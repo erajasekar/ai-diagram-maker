@@ -18,7 +18,7 @@ export default function ChatPage() {
   const [compiledSvg, setCompiledSvg] = useState<string>("");
   const [isCompiling, setIsCompiling] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
-  const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [zoomLevel, setZoomLevel] = useState<number>(5);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
@@ -56,8 +56,8 @@ export default function ChatPage() {
       if (response.ok) {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
-        // Reset zoom to actual size (100%) when new diagram loads
-        setZoomLevel(1);
+        // Reset zoom to a good visible size (250%) when new diagram loads
+        setZoomLevel(5);
       } else {
         setCompilationError(result.error);
         // Send error back to LLM for correction
