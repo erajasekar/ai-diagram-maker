@@ -94,3 +94,51 @@ pre {
   border-radius: 8px;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
 }
+
+/* Diagram content wrapper */
+.diagram-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: max-content;
+  min-height: max-content;
+}
+
+.diagram-content svg {
+  max-width: none;
+  max-height: none;
+  width: auto;
+  height: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Auto-fit mode styles */
+.diagram-content.auto-fit svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Ensure container for zoom is properly sized */
+.diagram-zoom-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+/* When zoomed out, ensure scrollbars appear */
+.diagram-zoom-container.zoomed-out {
+  overflow: auto;
+}
+
+/* When auto-fit, hide scrollbars */
+.diagram-zoom-container.auto-fit {
+  overflow: hidden;
+}

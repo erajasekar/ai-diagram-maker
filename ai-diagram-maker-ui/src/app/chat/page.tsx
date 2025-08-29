@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut, Maximize } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "ai/react";
 
@@ -18,7 +18,11 @@ export default function ChatPage() {
   const [compiledSvg, setCompiledSvg] = useState<string>("");
   const [isCompiling, setIsCompiling] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
+  const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [isAutoFit, setIsAutoFit] = useState<boolean>(true);
+  const [copySuccess, setCopySuccess] = useState<boolean>(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const diagramContainerRef = useRef<HTMLDivElement>(null);
 
   const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
     api: "/api/chat",
@@ -53,6 +57,9 @@ export default function ChatPage() {
       if (response.ok) {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
+        // Reset zoom when new diagram loads
+        setIsAutoFit(true);
+        setZoomLevel(1);
       } else {
         setCompilationError(result.error);
         // Send error back to LLM for correction
@@ -69,6 +76,52 @@ export default function ChatPage() {
     }
   };
 
+  const copyD2Code = async () => {
+    if (!currentD2Code) return;
+    
+    try {
+      await navigator.clipboard.writeText(currentD2Code);
+      setCopySuccess(true);
+      setTimeout(() => setCopySuccess(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy D2 code:", error);
+    }
+  };
+
+  const exportSvg = () => {
+    if (!compiledSvg) return;
+
+    // Create a Blob with the SVG content
+    const blob = new Blob([compiledSvg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    
+    // Create a temporary download link
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `diagram-${Date.now()}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Clean up the URL
+    URL.revokeObjectURL(url);
+  };
+
+  const handleZoomIn = () => {
+    setIsAutoFit(false);
+    setZoomLevel(prev => Math.min(prev * 1.25, 3));
+  };
+
+  const handleZoomOut = () => {
+    setIsAutoFit(false);
+    setZoomLevel(prev => Math.max(prev / 1.25, 0.25));
+  };
+
+  const handleAutoFit = () => {
+    setIsAutoFit(true);
+    setZoomLevel(1);
+  };
+
   const scrollToBottom = () => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -76,6 +129,42 @@ export default function ChatPage() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Auto-fit diagram when SVG content changes
+  useEffect(() => {
+    if (compiledSvg && isAutoFit && diagramContainerRef.current) {
+      // Use a timeout to ensure the DOM is fully rendered
+      const timeoutId = setTimeout(() => {
+        const container = diagramContainerRef.current;
+        if (!container) return;
+        
+        const svgElement = container.querySelector('svg');
+        if (!svgElement) return;
+
+        // Reset scale temporarily to get natural dimensions
+        const diagramContent = container.querySelector('.diagram-content') as HTMLElement;
+        if (diagramContent) {
+          diagramContent.style.transform = 'scale(1)';
+        }
+
+        // Get dimensions after a brief delay to ensure layout is complete
+        setTimeout(() => {
+          const svgRect = svgElement.getBoundingClientRect();
+          const containerRect = container.getBoundingClientRect();
+          
+          // Calculate scale to fit with some padding
+          const padding = 32; // 16px padding on each side
+          const scaleX = (containerRect.width - padding) / svgRect.width;
+          const scaleY = (containerRect.height - padding) / svgRect.height;
+          const autoScale = Math.min(scaleX, scaleY, 1); // Don't scale up beyond 100%
+          
+          setZoomLevel(autoScale);
+        }, 50);
+      }, 100);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [compiledSvg, isAutoFit]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,6 +294,64 @@ export default function ChatPage() {
             {viewMode === "canvas" ? "Diagram Canvas" : "D2 Code"}
           </h2>
           <div className="flex items-center space-x-2">
+            {/* Action Buttons */}
+            {currentD2Code && (
+              <>
+                <button
+                  onClick={copyD2Code}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  title="Copy D2 Code"
+                >
+                  <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : 'text-gray-600'}`} />
+                </button>
+                {compiledSvg && (
+                  <button
+                    onClick={exportSvg}
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    title="Export as SVG"
+                  >
+                    <Download className="w-4 h-4 text-gray-600" />
+                  </button>
+                )}
+              </>
+            )}
+            
+            {/* Zoom Controls for Canvas */}
+            {viewMode === "canvas" && compiledSvg && (
+              <>
+                <div className="w-px h-6 bg-gray-300" />
+                <button
+                  onClick={handleAutoFit}
+                  className={`p-2 hover:bg-gray-100 rounded-lg transition-colors ${
+                    isAutoFit ? 'bg-blue-100 text-blue-600' : 'text-gray-600'
+                  }`}
+                  title="Auto Fit"
+                >
+                  <Maximize className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={handleZoomIn}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  title="Zoom In"
+                >
+                  <ZoomIn className="w-4 h-4 text-gray-600" />
+                </button>
+                <button
+                  onClick={handleZoomOut}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  title="Zoom Out"
+                >
+                  <ZoomOut className="w-4 h-4 text-gray-600" />
+                </button>
+                <span className="text-xs text-gray-500 min-w-[3rem] text-center">
+                  {Math.round(zoomLevel * 100)}%
+                </span>
+              </>
+            )}
+            
+            <div className="w-px h-6 bg-gray-300" />
+            
+            {/* View Mode Buttons */}
             <button
               onClick={() => setViewMode("canvas")}
               className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
@@ -251,11 +398,23 @@ export default function ChatPage() {
                   </div>
                 </div>
               ) : compiledSvg ? (
-                <div className="bg-white rounded-lg shadow-sm p-6 h-full overflow-auto">
+                <div className="bg-white rounded-lg shadow-sm h-full">
                   <div 
-                    dangerouslySetInnerHTML={{ __html: compiledSvg }}
-                    className="w-full h-full flex items-center justify-center diagram-container"
-                  />
+                    ref={diagramContainerRef}
+                    className={`diagram-zoom-container p-4 ${
+                      isAutoFit ? 'auto-fit' : 'zoomed-out'
+                    }`}
+                  >
+                    <div 
+                      dangerouslySetInnerHTML={{ __html: compiledSvg }}
+                      className={`diagram-content ${isAutoFit ? 'auto-fit' : ''}`}
+                      style={{
+                        transform: `scale(${zoomLevel})`,
+                        transformOrigin: 'center center',
+                        transition: 'transform 0.2s ease-in-out',
+                      }}
+                    />
+                  </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-center h-full">
@@ -271,8 +430,17 @@ export default function ChatPage() {
           ) : (
             <div className="p-4 h-full">
               {currentD2Code ? (
-                <div className="bg-gray-900 rounded-lg p-4 h-full overflow-auto">
-                  <pre className="text-green-400 text-sm font-mono whitespace-pre-wrap">
+                <div className="bg-gray-900 rounded-lg h-full overflow-auto relative">
+                  <div className="absolute top-3 right-3 z-10">
+                    <button
+                      onClick={copyD2Code}
+                      className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                      title="Copy D2 Code"
+                    >
+                      <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-gray-400'}`} />
+                    </button>
+                  </div>
+                  <pre className="text-green-400 text-sm font-mono whitespace-pre-wrap p-4 pr-12">
                     {currentD2Code}
                   </pre>
                 </div>
