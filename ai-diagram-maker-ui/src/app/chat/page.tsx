@@ -187,7 +187,7 @@ export default function ChatPage() {
         const containerRect = container.getBoundingClientRect();
         
         // Calculate scale to fit with minimal padding
-        const padding = 20; // 10px padding on each side
+        const padding = 10; // 5px padding on each side
         const availableWidth = containerRect.width - padding;
         const availableHeight = containerRect.height - padding;
         
@@ -199,8 +199,8 @@ export default function ChatPage() {
         const scaleX = availableWidth / svgWidth;
         const scaleY = availableHeight / svgHeight;
         
-        // Use the larger scale to fill more space, with minimum of 3x
-        const autoScale = Math.max(Math.max(scaleX, scaleY), 3);
+        // Use the larger scale to fill more space, with minimum of 5x
+        const autoScale = Math.max(Math.max(scaleX, scaleY), 10);
         
         if (autoScale > 0 && isFinite(autoScale)) {
           setZoomLevel(autoScale);
@@ -216,7 +216,7 @@ export default function ChatPage() {
           });
         } else {
           console.warn('Invalid auto-fit scale calculated:', { svgWidth, svgHeight, availableWidth, availableHeight, autoScale });
-          setZoomLevel(3); // Force minimum 3x zoom
+          setZoomLevel(5); // Force minimum 5x zoom
         }
       }, 500);
 
@@ -386,20 +386,6 @@ export default function ChatPage() {
                   title="Auto Fit"
                 >
                   <Maximize className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => {
-                    console.log('Current state:', { 
-                      zoomLevel, 
-                      isAutoFit, 
-                      compiledSvg: !!compiledSvg,
-                      container: diagramContainerRef.current?.getBoundingClientRect()
-                    });
-                  }}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600"
-                  title="Debug Info"
-                >
-                  <Code className="w-4 h-4" />
                 </button>
                 <button
                   onClick={handleZoomIn}
