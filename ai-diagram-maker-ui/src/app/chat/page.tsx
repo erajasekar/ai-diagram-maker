@@ -59,7 +59,7 @@ export default function ChatPage() {
         setViewMode("canvas");
         // Reset zoom when new diagram loads
         setIsAutoFit(true);
-        setZoomLevel(1);
+        // Don't set zoom level here - let the useEffect handle it
       } else {
         setCompilationError(result.error);
         // Send error back to LLM for correction
@@ -109,17 +109,19 @@ export default function ChatPage() {
 
   const handleZoomIn = () => {
     setIsAutoFit(false);
-    setZoomLevel(prev => Math.min(prev * 1.25, 3));
+    setZoomLevel(prev => Math.min(prev * 1.25, 20));
   };
 
   const handleZoomOut = () => {
     setIsAutoFit(false);
-    setZoomLevel(prev => Math.max(prev / 1.25, 0.25));
+    setZoomLevel(prev => Math.max(prev / 1.25, 0.01));
   };
 
   const handleAutoFit = () => {
     setIsAutoFit(true);
+    // Force a recalculation by temporarily setting zoom to 1
     setZoomLevel(1);
+    // The useEffect will calculate and set the proper zoom level
   };
 
   const scrollToBottom = () => {
@@ -130,7 +132,7 @@ export default function ChatPage() {
     scrollToBottom();
   }, [messages]);
 
-  // Auto-fit diagram when SVG content changes
+    // Auto-fit diagram when SVG content changes
   useEffect(() => {
     if (compiledSvg && isAutoFit && diagramContainerRef.current) {
       // Use a timeout to ensure the DOM is fully rendered
@@ -141,26 +143,82 @@ export default function ChatPage() {
         const svgElement = container.querySelector('svg');
         if (!svgElement) return;
 
-        // Reset scale temporarily to get natural dimensions
-        const diagramContent = container.querySelector('.diagram-content') as HTMLElement;
-        if (diagramContent) {
-          diagramContent.style.transform = 'scale(1)';
+        // Get the SVG's natural dimensions - try multiple methods
+        let svgWidth, svgHeight;
+        
+        // Method 1: Try viewBox first
+        const viewBox = svgElement.getAttribute('viewBox');
+        if (viewBox) {
+          const parts = viewBox.split(' ').map(Number);
+          if (parts.length === 4) {
+            svgWidth = parts[2];
+            svgHeight = parts[3];
+          }
+        }
+        
+        // Method 2: If no viewBox, try getBBox
+        if (!svgWidth || !svgHeight) {
+          try {
+            const bbox = svgElement.getBBox();
+            svgWidth = bbox.width;
+            svgHeight = bbox.height;
+          } catch (e) {
+            console.warn('getBBox failed:', e);
+          }
+        }
+        
+        // Method 3: Fallback to client dimensions
+        if (!svgWidth || !svgHeight) {
+          svgWidth = svgElement.clientWidth || 100;
+          svgHeight = svgElement.clientHeight || 100;
+        }
+        
+        // Method 4: Last resort - parse SVG content
+        if (!svgWidth || !svgHeight) {
+          const widthAttr = svgElement.getAttribute('width');
+          const heightAttr = svgElement.getAttribute('height');
+          if (widthAttr && heightAttr) {
+            svgWidth = parseInt(widthAttr);
+            svgHeight = parseInt(heightAttr);
+          }
         }
 
-        // Get dimensions after a brief delay to ensure layout is complete
-        setTimeout(() => {
-          const svgRect = svgElement.getBoundingClientRect();
-          const containerRect = container.getBoundingClientRect();
-          
-          // Calculate scale to fit with some padding
-          const padding = 32; // 16px padding on each side
-          const scaleX = (containerRect.width - padding) / svgRect.width;
-          const scaleY = (containerRect.height - padding) / svgRect.height;
-          const autoScale = Math.min(scaleX, scaleY, 1); // Don't scale up beyond 100%
-          
+        // Get container dimensions
+        const containerRect = container.getBoundingClientRect();
+        
+        // Calculate scale to fit with minimal padding
+        const padding = 20; // 10px padding on each side
+        const availableWidth = containerRect.width - padding;
+        const availableHeight = containerRect.height - padding;
+        
+        // Force minimum dimensions if SVG is too small
+        const minSvgSize = 100;
+        if (svgWidth < minSvgSize) svgWidth = minSvgSize;
+        if (svgHeight < minSvgSize) svgHeight = minSvgSize;
+        
+        const scaleX = availableWidth / svgWidth;
+        const scaleY = availableHeight / svgHeight;
+        
+        // Use the larger scale to fill more space, with minimum of 3x
+        const autoScale = Math.max(Math.max(scaleX, scaleY), 3);
+        
+        if (autoScale > 0 && isFinite(autoScale)) {
           setZoomLevel(autoScale);
-        }, 50);
-      }, 100);
+          console.log('Auto-fit calculated:', { 
+            svgWidth, 
+            svgHeight, 
+            availableWidth, 
+            availableHeight, 
+            scaleX, 
+            scaleY, 
+            autoScale,
+            containerRect: { width: containerRect.width, height: containerRect.height }
+          });
+        } else {
+          console.warn('Invalid auto-fit scale calculated:', { svgWidth, svgHeight, availableWidth, availableHeight, autoScale });
+          setZoomLevel(3); // Force minimum 3x zoom
+        }
+      }, 500);
 
       return () => clearTimeout(timeoutId);
     }
@@ -330,6 +388,20 @@ export default function ChatPage() {
                   <Maximize className="w-4 h-4" />
                 </button>
                 <button
+                  onClick={() => {
+                    console.log('Current state:', { 
+                      zoomLevel, 
+                      isAutoFit, 
+                      compiledSvg: !!compiledSvg,
+                      container: diagramContainerRef.current?.getBoundingClientRect()
+                    });
+                  }}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600"
+                  title="Debug Info"
+                >
+                  <Code className="w-4 h-4" />
+                </button>
+                <button
                   onClick={handleZoomIn}
                   className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                   title="Zoom In"
@@ -378,9 +450,9 @@ export default function ChatPage() {
         </div>
 
         {/* Canvas/Code Content */}
-        <div className="flex-1 overflow-auto bg-gray-50">
+        <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
           {viewMode === "canvas" ? (
-            <div className="p-4 h-full">
+            <div className="w-full h-full p-4">
               {isCompiling ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center">
@@ -398,21 +470,28 @@ export default function ChatPage() {
                   </div>
                 </div>
               ) : compiledSvg ? (
-                <div className="bg-white rounded-lg shadow-sm h-full">
+                <div className="bg-white rounded-lg shadow-sm overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
                   <div 
                     ref={diagramContainerRef}
-                    className={`diagram-zoom-container p-4 ${
-                      isAutoFit ? 'auto-fit' : 'zoomed-out'
-                    }`}
+                    className="diagram-zoom-container w-full h-full"
+                    style={{
+                      overflow: zoomLevel > 1.2 ? 'auto' : 'hidden',
+                      position: 'relative',
+                      padding: '10px'
+                    }}
                   >
                     <div 
-                      dangerouslySetInnerHTML={{ __html: compiledSvg }}
-                      className={`diagram-content ${isAutoFit ? 'auto-fit' : ''}`}
+                      className="diagram-content"
                       style={{
                         transform: `scale(${zoomLevel})`,
-                        transformOrigin: 'center center',
-                        transition: 'transform 0.2s ease-in-out',
+                        transformOrigin: isAutoFit && zoomLevel <= 1.2 ? 'center center' : 'top left',
+                        transition: isAutoFit ? 'none' : 'transform 0.2s ease-in-out',
+                        display: 'inline-block',
+                        minWidth: 'max-content',
+                        minHeight: 'max-content',
+                        margin: isAutoFit && zoomLevel <= 1.2 ? 'auto' : '0'
                       }}
+                      dangerouslySetInnerHTML={{ __html: compiledSvg }}
                     />
                   </div>
                 </div>
