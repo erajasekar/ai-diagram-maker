@@ -254,7 +254,7 @@ export default function ChatPage() {
                 <div className="bg-white rounded-lg shadow-sm p-6 h-full overflow-auto">
                   <div 
                     dangerouslySetInnerHTML={{ __html: compiledSvg }}
-                    className="w-full h-full flex items-center justify-center"
+                    className="w-full h-full flex items-center justify-center diagram-container"
                   />
                 </div>
               ) : (

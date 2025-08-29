@@ -12,17 +12,20 @@ export async function POST(request: NextRequest) {
     }
 
     // Import D2 dynamically to avoid SSR issues
-    const { compile } = await import("@terrastruct/d2");
+    const { D2 } = await import("@terrastruct/d2");
 
     try {
-      // Compile D2 code to SVG
-      const result = await compile(d2Code, {
-        layout: "dagre",
-        format: "svg",
-      });
+      // Create D2 instance
+      const d2 = new D2();
 
-      return NextResponse.json({ svg: result.svg });
-    } catch (compilationError: any) {
+      // Compile D2 code
+      const result = await d2.compile(d2Code);
+
+      // Render to SVG
+      const svg = await d2.render(result.diagram, result.renderOptions);
+
+      return NextResponse.json({ svg });
+    } catch (compilationError: unknown) {
       console.error("D2 compilation error:", compilationError);
       
       // Extract meaningful error message
