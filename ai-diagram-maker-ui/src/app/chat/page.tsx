@@ -120,7 +120,7 @@ export default function ChatPage() {
   const handleAutoFit = () => {
     setIsAutoFit(true);
     // Force a recalculation by temporarily setting zoom to 1
-    setZoomLevel(1);
+   // setZoomLevel(1);
     // The useEffect will calculate and set the proper zoom level
   };
 
@@ -196,11 +196,11 @@ export default function ChatPage() {
         if (svgWidth < minSvgSize) svgWidth = minSvgSize;
         if (svgHeight < minSvgSize) svgHeight = minSvgSize;
         
-        const scaleX = availableWidth / svgWidth;
-        const scaleY = availableHeight / svgHeight;
+        const scaleX = svgWidth / availableWidth;
+        const scaleY = svgHeight / availableHeight;
         
         // Use the larger scale to fill more space, with minimum of 5x
-        const autoScale = Math.max(Math.max(scaleX, scaleY), 10);
+        const autoScale = Math.max(Math.max(scaleX, scaleY), 1);
         
         if (autoScale > 0 && isFinite(autoScale)) {
           setZoomLevel(autoScale);
@@ -402,7 +402,7 @@ export default function ChatPage() {
                   <ZoomOut className="w-4 h-4 text-gray-600" />
                 </button>
                 <span className="text-xs text-gray-500 min-w-[3rem] text-center">
-                  {Math.round(zoomLevel * 100)}%
+                  {Math.round(zoomLevel)}%
                 </span>
               </>
             )}
@@ -463,7 +463,7 @@ export default function ChatPage() {
                     style={{
                       overflow: zoomLevel > 1.2 ? 'auto' : 'hidden',
                       position: 'relative',
-                      padding: '10px'
+                      padding: '10px',
                     }}
                   >
                     <div 
