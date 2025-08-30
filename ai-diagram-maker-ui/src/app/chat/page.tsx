@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut, Save } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "ai/react";
 
@@ -15,8 +15,11 @@ interface Message {
 export default function ChatPage() {
   const [viewMode, setViewMode] = useState<"canvas" | "code">("canvas");
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
+  const [editableD2Code, setEditableD2Code] = useState<string>("");
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
   const [compiledSvg, setCompiledSvg] = useState<string>("");
   const [isCompiling, setIsCompiling] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
   const [zoomLevel, setZoomLevel] = useState<number>(5);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
@@ -31,6 +34,8 @@ export default function ChatPage() {
       if (d2CodeMatch) {
         const d2Code = d2CodeMatch[1];
         setCurrentD2Code(d2Code);
+        setEditableD2Code(d2Code);
+        setHasUnsavedChanges(false);
         compileD2Code(d2Code);
       }
     },
@@ -74,11 +79,35 @@ export default function ChatPage() {
     }
   };
 
+  const handleCodeChange = (newCode: string) => {
+    setEditableD2Code(newCode);
+    setHasUnsavedChanges(newCode !== currentD2Code);
+  };
+
+  const saveD2Code = async () => {
+    if (!hasUnsavedChanges) return;
+    
+    setIsSaving(true);
+    try {
+      // Update the current code
+      setCurrentD2Code(editableD2Code);
+      setHasUnsavedChanges(false);
+      
+      // Automatically compile the new code
+      await compileD2Code(editableD2Code);
+    } catch (error) {
+      console.error("Failed to save D2 code:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const copyD2Code = async () => {
-    if (!currentD2Code) return;
+    const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
+    if (!codeToCopy) return;
     
     try {
-      await navigator.clipboard.writeText(currentD2Code);
+      await navigator.clipboard.writeText(codeToCopy);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (error) {
@@ -120,6 +149,21 @@ export default function ChatPage() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Add keyboard shortcut for saving
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        if (viewMode === "code" && hasUnsavedChanges) {
+          saveD2Code();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [viewMode, hasUnsavedChanges, saveD2Code]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -252,6 +296,26 @@ export default function ChatPage() {
             {/* Action Buttons */}
             {currentD2Code && (
               <>
+                {/* Save Button - only show in code view */}
+                {viewMode === "code" && (
+                  <button
+                    onClick={saveD2Code}
+                    disabled={!hasUnsavedChanges || isSaving}
+                    className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1 ${
+                      hasUnsavedChanges && !isSaving
+                        ? "bg-blue-600 text-white hover:bg-blue-700"
+                        : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    }`}
+                    title={hasUnsavedChanges ? "Save changes and compile" : "No changes to save"}
+                  >
+                    {isSaving ? (
+                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                    ) : (
+                      <Save className="w-3 h-3" />
+                    )}
+                    <span>{isSaving ? "Saving..." : "Save"}</span>
+                  </button>
+                )}
                 <button
                   onClick={copyD2Code}
                   className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -382,19 +446,41 @@ export default function ChatPage() {
           ) : (
             <div className="p-4 h-full">
               {currentD2Code ? (
-                <div className="bg-gray-900 rounded-lg h-full overflow-auto relative">
-                  <div className="absolute top-3 right-3 z-10">
-                    <button
-                      onClick={copyD2Code}
-                      className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
-                      title="Copy D2 Code"
-                    >
-                      <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-gray-400'}`} />
-                    </button>
+                <div className="bg-gray-900 rounded-lg h-full overflow-hidden relative flex flex-col">
+                  {/* Header with unsaved changes indicator */}
+                  {hasUnsavedChanges && (
+                    <div className="bg-yellow-600 text-yellow-100 px-3 py-1 text-xs font-medium">
+                      Unsaved changes - Click Save to compile
+                    </div>
+                  )}
+                  
+                  {/* Code Editor */}
+                  <div className="flex-1 relative">
+                    <textarea
+                      value={editableD2Code}
+                      onChange={(e) => handleCodeChange(e.target.value)}
+                      className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4 pr-12"
+                      style={{
+                        minHeight: '100%',
+                        fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
+                        lineHeight: '1.5',
+                        tabSize: 2
+                      }}
+                      placeholder="Enter your D2 code here..."
+                      spellCheck={false}
+                    />
+                    
+                    {/* Copy button overlay */}
+                    <div className="absolute top-3 right-3 z-10">
+                      <button
+                        onClick={copyD2Code}
+                        className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                        title="Copy D2 Code"
+                      >
+                        <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-gray-400'}`} />
+                      </button>
+                    </div>
                   </div>
-                  <pre className="text-green-400 text-sm font-mono whitespace-pre-wrap p-4 pr-12">
-                    {currentD2Code}
-                  </pre>
                 </div>
               ) : (
                 <div className="flex items-center justify-center h-full">

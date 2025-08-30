@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { CompileOptions } from "@terrastruct/d2";
 
 const D2_CONFIG = {
   layout: (process.env.D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
   theme: parseInt(process.env.D2_THEME || '0')
 };
 
+const compileOptions: CompileOptions = {
+    layout: D2_CONFIG.layout,
+};
+
 const renderOptions = {
-  layout: D2_CONFIG.layout,
   themeID: D2_CONFIG.theme
-}
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -29,12 +33,7 @@ export async function POST(request: NextRequest) {
       const d2 = new D2();
 
       // Compile D2 code
-      const result = await d2.compile(d2Code, {
-        options: {
-          layout: renderOptions.layout,
-          themeID: renderOptions.themeID
-        }
-      });
+      const result = await d2.compile(d2Code, compileOptions as any);
 
       // Render to SVG
       const svg = await d2.render(result.diagram, renderOptions);
@@ -68,3 +67,4 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
