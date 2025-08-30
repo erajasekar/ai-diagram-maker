@@ -344,7 +344,7 @@ export default function ChatPage() {
                   </div>
                 </div>
               ) : compiledSvg ? (
-                <div className="bg-white rounded-lg shadow-sm overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
+                <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
                   <div 
                     ref={diagramContainerRef}
                     className="diagram-zoom-container w-full h-full"

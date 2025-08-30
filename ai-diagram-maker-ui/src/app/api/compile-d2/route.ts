@@ -1,5 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const D2_CONFIG = {
+  layout: (process.env.D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
+  theme: parseInt(process.env.D2_THEME || '0')
+};
+
+const renderOptions = {
+  layout: D2_CONFIG.layout,
+  themeID: D2_CONFIG.theme
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { d2Code } = await request.json();
@@ -19,10 +29,13 @@ export async function POST(request: NextRequest) {
       const d2 = new D2();
 
       // Compile D2 code
-      const result = await d2.compile(d2Code);
+      const result = await d2.compile(d2Code, {
+        options: renderOptions
+      });
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, result.renderOptions);
+      const svg = await d2.render(result.diagram, renderOptions);
+      console.log("Render options:", renderOptions);
 
       return NextResponse.json({ svg });
     } catch (compilationError: unknown) {
@@ -30,8 +43,8 @@ export async function POST(request: NextRequest) {
       
       // Extract meaningful error message
       let errorMessage = "Failed to compile D2 code";
-      if (compilationError.message) {
-        errorMessage = compilationError.message;
+      if (compilationError && typeof compilationError === 'object' && 'message' in compilationError) {
+        errorMessage = String(compilationError.message);
       } else if (typeof compilationError === "string") {
         errorMessage = compilationError;
       }
@@ -39,7 +52,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { 
           error: errorMessage,
-          details: compilationError.toString() 
+          details: String(compilationError)
         },
         { status: 400 }
       );
