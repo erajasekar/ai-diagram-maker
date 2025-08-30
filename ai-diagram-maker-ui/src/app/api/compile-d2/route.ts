@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const D2_CONFIG = {
-  layout: (process.env.D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
+  layout: (process.env.D2_LAYOUT),
   theme: parseInt(process.env.D2_THEME || '0')
 };
 
