@@ -5,6 +5,9 @@ import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomI
 import Link from "next/link";
 import { useChat } from "ai/react";
 
+// Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
+const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
+
 interface Message {
   id: string;
   role: "user" | "assistant";
@@ -23,10 +26,16 @@ export default function ChatPage() {
   const [compilationError, setCompilationError] = useState<string>("");
   const [zoomLevel, setZoomLevel] = useState<number>(5);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
+  
+  // Retry mechanism state
+  const [retryCount, setRetryCount] = useState<number>(0);
+  const [isLLMGenerated, setIsLLMGenerated] = useState<boolean>(false);
+  const [lastLLMGeneratedCode, setLastLLMGeneratedCode] = useState<string>("");
+  
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
+  const { messages, input, handleInputChange, handleSubmit, isLoading, append } = useChat({
     api: "/api/chat",
     onFinish: (message) => {
       // Extract D2 code from the response and compile it
@@ -36,12 +45,15 @@ export default function ChatPage() {
         setCurrentD2Code(d2Code);
         setEditableD2Code(d2Code);
         setHasUnsavedChanges(false);
-        compileD2Code(d2Code);
+        setIsLLMGenerated(true);
+        setLastLLMGeneratedCode(d2Code);
+        setRetryCount(0); // Reset retry count for new LLM-generated code
+        compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
       }
     },
   });
 
-  const compileD2Code = async (d2Code: string) => {
+  const compileD2Code = async (d2Code: string, isFromLLM: boolean = false) => {
     if (!d2Code.trim()) return;
     
     setIsCompiling(true);
@@ -63,12 +75,39 @@ export default function ChatPage() {
         setViewMode("canvas");
         // Reset zoom to a good visible size (250%) when new diagram loads
         setZoomLevel(5);
+        // Reset retry count on successful compilation
+        setRetryCount(0);
       } else {
         setCompilationError(result.error);
-        // Send error back to LLM for correction
-        if (result.error) {
-          // You can implement error feedback to LLM here
-          console.error("Compilation error:", result.error);
+        
+        // Only retry if this is LLM-generated code and we haven't exceeded max retries
+        if (isFromLLM && retryCount < MAX_LLM_D2_CODE_RETRY) {
+          console.log(`D2 compilation failed (attempt ${retryCount + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
+          
+          // Increment retry count
+          setRetryCount(prev => prev + 1);
+          
+          // Send error back to LLM for correction
+          const errorMessage = `The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
+
+Error: ${result.error}
+
+Please analyze the error and provide a corrected version of the D2 code.`;
+
+          // Use append to add a user message asking for correction
+          await append({
+            role: "user",
+            content: errorMessage
+          });
+        } else if (isFromLLM && retryCount >= MAX_LLM_D2_CODE_RETRY) {
+          // Max retries reached, show error and ask user to manually edit
+          setCompilationError(`Maximum retry attempts (${MAX_LLM_D2_CODE_RETRY}) reached. The LLM was unable to generate valid D2 code. Please manually edit the code in the Code view to fix the compilation error.
+
+Original error: ${result.error}`);
+          console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, result.error);
+        } else {
+          // This is user-edited code or not from LLM, just show the error
+          console.error("D2 compilation error (user-edited code):", result.error);
         }
       }
     } catch (error) {
@@ -82,6 +121,10 @@ export default function ChatPage() {
   const handleCodeChange = (newCode: string) => {
     setEditableD2Code(newCode);
     setHasUnsavedChanges(newCode !== currentD2Code);
+    // Mark as user-edited (not LLM-generated) when user makes changes
+    if (newCode !== lastLLMGeneratedCode) {
+      setIsLLMGenerated(false);
+    }
   };
 
   const saveD2Code = async () => {
@@ -93,8 +136,8 @@ export default function ChatPage() {
       setCurrentD2Code(editableD2Code);
       setHasUnsavedChanges(false);
       
-      // Automatically compile the new code
-      await compileD2Code(editableD2Code);
+      // Automatically compile the new code (pass false since this is user-saved code)
+      await compileD2Code(editableD2Code, false);
     } catch (error) {
       console.error("Failed to save D2 code:", error);
     } finally {
