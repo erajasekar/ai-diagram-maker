@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const D2_CONFIG = {
-  layout: (process.env.D2_LAYOUT),
+  layout: (process.env.D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
   theme: parseInt(process.env.D2_THEME || '0')
 };
 
@@ -30,7 +30,10 @@ export async function POST(request: NextRequest) {
 
       // Compile D2 code
       const result = await d2.compile(d2Code, {
-        options: renderOptions
+        options: {
+          layout: renderOptions.layout,
+          themeID: renderOptions.themeID
+        }
       });
 
       // Render to SVG
