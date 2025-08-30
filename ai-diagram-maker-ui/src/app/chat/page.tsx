@@ -130,7 +130,7 @@ export default function ChatPage() {
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Left Panel - Chat Interface */}
-      <div className="w-1/2 bg-white border-r border-gray-200 flex flex-col">
+      <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col">
         {/* Chat Header */}
         <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -222,12 +222,12 @@ export default function ChatPage() {
             >
               <Paperclip className="w-5 h-5 text-gray-400" />
             </button>
-            <input
-              type="text"
+            <textarea
               value={input}
               onChange={handleInputChange}
               placeholder="Describe your diagram..."
-              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              rows={3}
+              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
               disabled={isLoading}
             />
             <button
@@ -242,7 +242,7 @@ export default function ChatPage() {
       </div>
 
       {/* Right Panel - Canvas/Code View */}
-      <div className="w-1/2 flex flex-col">
+      <div className="w-2/3 flex flex-col">
         {/* Canvas Header */}
         <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">
