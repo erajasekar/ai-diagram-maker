@@ -1,0 +1,141 @@
+# Title with positioning
+title: {
+    label: |md
+      # Binary Search Algorithm
+      *Visual representation of binary search process*
+    |
+    near: top-center
+    style.fill: "#F9FBE7"
+    style.stroke: "#666666"
+  }
+  
+  # Main diagram elements
+  start: Start {
+    shape: oval
+    style.fill: "#E3F2FD"
+    style.stroke: "#666666"
+  }
+  
+  init: Initialize {
+    shape: rectangle
+    label: |md
+      Set left = 0
+      Set right = array.length - 1
+    |
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  check_condition: While Loop Check {
+    shape: diamond
+    label: "left <= right?"
+    style.fill: "#FFF3E0"
+    style.stroke: "#666666"
+  }
+  
+  calc_mid: Calculate Mid {
+    shape: rectangle
+    label: "mid = (left + right) / 2"
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  compare: Compare {
+    shape: diamond
+    label: "Compare target\nwith arr[mid]"
+    style.fill: "#FFF3E0"
+    style.stroke: "#666666"
+  }
+  
+  found: Found {
+    shape: rectangle
+    label: "Return mid"
+    style.fill: "#A5D6A7"
+    style.stroke: "#666666"
+  }
+  
+  adjust_left: Adjust Left {
+    shape: rectangle
+    label: "left = mid + 1"
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  adjust_right: Adjust Right {
+    shape: rectangle
+    label: "right = mid - 1"
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  not_found: Not Found {
+    shape: rectangle
+    label: "Return -1"
+    style.fill: "#FFCDD2"
+    style.stroke: "#666666"
+  }
+  
+  end: End {
+    shape: oval
+    style.fill: "#E3F2FD"
+    style.stroke: "#666666"
+  }
+  
+  # Connections with meaningful labels
+  start -> init: "Begin search"
+  init -> check_condition: "Check if search space exists"
+  check_condition -> calc_mid: "Yes"
+  check_condition -> not_found: "No"
+  calc_mid -> compare: "Calculate middle point"
+  compare -> found: "Equal"
+  compare -> adjust_left: "Target > mid"
+  compare -> adjust_right: "Target < mid"
+  adjust_left -> check_condition: "Update left pointer"
+  adjust_right -> check_condition: "Update right pointer"
+  found -> end: "Element found"
+  not_found -> end: "Element not found"
+  
+  # Add implementation reference
+  code_reference: {
+    shape: rectangle
+    style.fill: "#F3E5F5"
+    style.stroke: "#666666"
+    label: |python
+      def binary_search(arr, target):
+          left = 0
+          right = len(arr) - 1
+          
+          while left <= right:
+              mid = (left + right) // 2
+              
+              if arr[mid] == target:
+                  return mid
+              elif arr[mid] < target:
+                  left = mid + 1
+              else:
+                  right = mid - 1
+          
+          return -1
+    |
+    near: bottom-right
+  }
+  
+  # Add notes about complexity
+  notes: {
+    shape: rectangle
+    style.fill: "#E0F7FA"
+    style.stroke: "#666666"
+    label: |md
+      **Complexity Analysis:**
+      - Time: O(log n)
+      - Space: O(1)
+      
+      **Requirements:**
+      - Sorted array
+      - Random access to elements
+    |
+    near: bottom-left
+  }
+  
+  # Set overall direction
+  direction: down
