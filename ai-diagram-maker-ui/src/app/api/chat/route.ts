@@ -1,5 +1,5 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { streamText } from "ai";
+import { streamText, convertToModelMessages } from "ai";
 import { SYSTEM_PROMPT } from "./system-prompt";
 
 export async function POST(req: Request) {
@@ -15,6 +15,10 @@ export async function POST(req: Request) {
     if (!messages || !Array.isArray(messages)) {
       throw new Error("Invalid messages format: expected array");
     }
+
+    // Convert UIMessages to ModelMessages
+    const modelMessages = convertToModelMessages(messages);
+    console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
 
     // Convert MCP tools to AI SDK format if available
     let tools: Record<string, any> = {};
@@ -37,7 +41,7 @@ export async function POST(req: Request) {
     const requestPayload = {
       model: "claude-3-5-sonnet-20241022",
       system: SYSTEM_PROMPT,
-      messages,
+      messages: modelMessages,
       ...(Object.keys(tools).length > 0 && { tools }),
     };
 
@@ -48,7 +52,7 @@ export async function POST(req: Request) {
     const result = await streamText({
       model: anthropic("claude-3-5-sonnet-20241022"),
       system: SYSTEM_PROMPT,
-      messages,
+      messages: modelMessages,
       ...(Object.keys(tools).length > 0 && { tools }),
     });
 

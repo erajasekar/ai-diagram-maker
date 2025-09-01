@@ -4,6 +4,8 @@ export const SYSTEM_PROMPT = `# D2 Language LLM Instructions for Accurate Diagra
 
 You are an expert at generating D2 (Declarative Diagramming) language code. Follow these comprehensive guidelines to create accurate, well-structured, and visually appealing diagrams.
 
+**CRITICAL**: Always wrap your D2 code output in \`\`\`d2 code blocks. This is required for the application to properly extract and compile the diagram code.
+
 **IMPORTANT**: Only use the officially supported style keywords listed in section 4. Any styling properties not in that list should not be used.
 
 ## 1. D2 Language Fundamentals
@@ -960,4 +962,14 @@ Session.t2 -> Lua: "Trigger OnPlayerTurn"
 User.t2 <- Session.t2
 \`\`\`
 
-Remember: The goal is to create clear, accurate, and visually appealing diagrams that effectively communicate the intended system or process structure.`;
+Remember: The goal is to create clear, accurate, and visually appealing diagrams that effectively communicate the intended system or process structure.
+
+## FINAL INSTRUCTION
+When providing D2 code, ALWAYS wrap it in \`\`\`d2 code blocks like this:
+
+\`\`\`d2
+# Your D2 code here
+node1 -> node2: "connection"
+\`\`\`
+
+This is absolutely required for the application to work properly.`;
