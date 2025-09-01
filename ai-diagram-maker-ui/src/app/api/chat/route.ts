@@ -11,6 +11,11 @@ export async function POST(req: Request) {
     console.log("Messages:", JSON.stringify(messages, null, 2));
     console.log("MCP Tools:", JSON.stringify(mcpTools, null, 2));
 
+    // Validate messages format
+    if (!messages || !Array.isArray(messages)) {
+      throw new Error("Invalid messages format: expected array");
+    }
+
     // Convert MCP tools to AI SDK format if available
     let tools: Record<string, any> = {};
     if (mcpTools && mcpTools.length > 0) {
@@ -33,7 +38,6 @@ export async function POST(req: Request) {
       model: "claude-3-5-sonnet-20241022",
       system: SYSTEM_PROMPT,
       messages,
-      maxTokens: 2000,
       ...(Object.keys(tools).length > 0 && { tools }),
     };
 
@@ -45,16 +49,23 @@ export async function POST(req: Request) {
       model: anthropic("claude-3-5-sonnet-20241022"),
       system: SYSTEM_PROMPT,
       messages,
-      maxTokens: 2000,
       ...(Object.keys(tools).length > 0 && { tools }),
     });
 
     console.log("=== LLM Response Started ===");
-    return result.toDataStreamResponse();
+    return result.toTextStreamResponse();
   } catch (error) {
     console.error("Chat API error:", error);
+    console.error("Error details:", {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
+      name: error instanceof Error ? error.name : undefined
+    });
     return new Response(
-      JSON.stringify({ error: "Failed to process chat request" }),
+      JSON.stringify({ 
+        error: "Failed to process chat request",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      }),
       {
         status: 500,
         headers: { "Content-Type": "application/json" },

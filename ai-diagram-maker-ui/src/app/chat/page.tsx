@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut, Save, Server } from "lucide-react";
 import Link from "next/link";
-import { useChat } from "ai/react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 import { Client } from "@modelcontextprotocol/sdk/client";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
@@ -181,14 +182,19 @@ export default function ChatPage() {
     };
   }, [mcpClient]);
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading, append } = useChat({
-    api: "/api/chat",
-    body: {
-      mcpTools: mcpTools, // Pass MCP tools to the API
-    },
-    onFinish: (message) => {
+  const { messages, sendMessage, status, error } = useChat({
+    transport: new DefaultChatTransport({
+      api: "/api/chat",
+      body: {
+        mcpTools: mcpTools, // Pass MCP tools to the API
+      },
+    }),
+    onFinish: ({ message }) => {
       // Extract D2 code from the response and compile it
-      const d2CodeMatch = message.content.match(/```d2\n([\s\S]*?)\n```/);
+      // Find text parts in the message
+      const textParts = message.parts.filter((part: any) => part.type === 'text');
+      const fullText = textParts.map((part: any) => part.text).join('');
+      const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
       if (d2CodeMatch) {
         const d2Code = d2CodeMatch[1];
         setCurrentD2Code(d2Code);
@@ -201,6 +207,31 @@ export default function ChatPage() {
       }
     },
   });
+
+  // Add local state for input handling since the new API doesn't provide these
+  const [input, setInput] = useState("");
+  const isLoading = status === "submitted" || status === "streaming";
+  
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setInput(e.target.value);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+    sendMessage({ 
+      role: "user", 
+      parts: [{ type: "text", text: input }]
+    });
+    setInput("");
+  };
+
+  const append = async (message: { role: "user"; content: string }) => {
+    sendMessage({ 
+      role: "user", 
+      parts: [{ type: "text", text: message.content }]
+    });
+  };
 
   const compileD2Code = async (d2Code: string, isFromLLM: boolean = false) => {
     if (!d2Code.trim()) return;
@@ -492,7 +523,10 @@ Original error: ${result.error}`);
                 }`}
               >
                 <div className="whitespace-pre-wrap text-sm">
-                  {message.content}
+                  {message.parts
+                    .filter(part => part.type === 'text')
+                    .map(part => part.text)
+                    .join('')}
                 </div>
               </div>
             </div>

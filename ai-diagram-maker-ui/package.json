@@ -9,11 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^0.0.51",
+    "@ai-sdk/anthropic": "^2.0.9",
+    "@ai-sdk/react": "^2.0.29",
     "@anthropic-ai/sdk": "^0.27.0",
     "@modelcontextprotocol/sdk": "^1.17.4",
     "@terrastruct/d2": "^0.1.33",
-    "ai": "^3.3.0",
+    "ai": "^5.0.29",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.9",
     "lucide-react": "^0.460.0",
