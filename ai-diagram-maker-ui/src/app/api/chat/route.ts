@@ -37,27 +37,16 @@ export async function POST(req: Request) {
       console.log("Converted tools:", JSON.stringify(tools, null, 2));
     }
 
-    // Prepare the request payload
-    const requestPayload = {
-      model: "claude-3-5-sonnet-20241022",
-      system: SYSTEM_PROMPT,
-      messages: modelMessages,
-      ...(Object.keys(tools).length > 0 && { tools }),
-    };
-
-    // Log the full request being sent to LLM
-    console.log("=== Full LLM Request ===");
-    console.log(JSON.stringify(requestPayload, null, 2));
-
+    
     const result = await streamText({
       model: anthropic("claude-3-5-sonnet-20241022"),
       system: SYSTEM_PROMPT,
       messages: modelMessages,
-      ...(Object.keys(tools).length > 0 && { tools }),
+     // ...(Object.keys(tools).length > 0 && { tools }),
     });
 
     console.log("=== LLM Response Started ===");
-    return result.toTextStreamResponse();
+    return result.toUIMessageStreamResponse();
   } catch (error) {
     console.error("Chat API error:", error);
     console.error("Error details:", {

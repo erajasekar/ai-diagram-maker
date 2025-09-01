@@ -189,7 +189,14 @@ export default function ChatPage() {
         mcpTools: mcpTools, // Pass MCP tools to the API
       },
     }),
+    onData: (data) => {
+      console.log("Data:", data);
+    },
+    onToolCall: (data) => {
+      console.log("Tool call:", data);
+    },
     onFinish: ({ message }) => {
+      console.log("Message:", message);
       // Extract D2 code from the response and compile it
       // Find text parts in the message
       const textParts = message.parts.filter((part: any) => part.type === 'text');
