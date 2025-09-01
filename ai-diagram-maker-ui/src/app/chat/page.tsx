@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut, Save } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut, Save, Server } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "ai/react";
+import { Client } from "@modelcontextprotocol/sdk/client";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -13,6 +15,12 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   d2Code?: string;
+}
+
+interface MCPTool {
+  name: string;
+  description: string;
+  inputSchema: any;
 }
 
 export default function ChatPage() {
@@ -32,11 +40,152 @@ export default function ChatPage() {
   const [isLLMGenerated, setIsLLMGenerated] = useState<boolean>(false);
   const [lastLLMGeneratedCode, setLastLLMGeneratedCode] = useState<string>("");
   
+  // MCP integration state
+  const [mcpTools, setMcpTools] = useState<MCPTool[]>([]);
+  const [mcpConnectionStatus, setMcpConnectionStatus] = useState<"disconnected" | "connecting" | "connected" | "error">("disconnected");
+  const [mcpClient, setMcpClient] = useState<Client | null>(null);
+  
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
 
+  // Function to connect to MCP server and list available tools
+  const connectToMCPServer = async () => {
+    let client: Client | null = null;
+    let transport: StreamableHTTPClientTransport | null = null;
+
+    try {
+      setMcpConnectionStatus("connecting");
+      console.log('Connecting to MCP server at http://localhost:8080/mcp...');
+      
+      // Create the transport
+      transport = new StreamableHTTPClientTransport(
+        new URL('http://localhost:8080/mcp')
+      );
+
+      // Create the client
+      client = new Client({
+        name: "AI-Diagram-Maker-Client",
+        version: "1.0.0"
+      });
+
+      // Connect to the transport
+      await client.connect(transport);
+      console.log('✅ Successfully connected to MCP server!');
+      
+      // List tools
+      const result = await client.listTools({});
+      const tools = result.tools;
+
+      console.log('\n📋 Available MCP tools:');
+      console.log('==================');
+      
+      if (tools && tools.length > 0) {
+        const toolList: MCPTool[] = tools.map(tool => ({
+          name: tool.name,
+          description: tool.description || 'No description available',
+          inputSchema: tool.inputSchema || {}
+        }));
+        
+        setMcpTools(toolList);
+        setMcpClient(client);
+        setMcpConnectionStatus("connected");
+        
+        tools.forEach((tool, index) => {
+          console.log(`\n${index + 1}. Tool: ${tool.name}`);
+          console.log(`   Description: ${tool.description}`);
+          console.log(`   Input Schema:`, JSON.stringify(tool.inputSchema, null, 2));
+        });
+        
+        // Store tools in localStorage for persistence across sessions
+        localStorage.setItem('mcpTools', JSON.stringify(toolList));
+        
+      } else {
+        console.log('No tools found on the MCP server.');
+        setMcpConnectionStatus("connected");
+      }
+
+    } catch (error) {
+      console.error('❌ Error connecting to MCP server:', error);
+      setMcpConnectionStatus("error");
+      
+      // Try to load cached tools from localStorage
+      const cachedTools = localStorage.getItem('mcpTools');
+      if (cachedTools) {
+        try {
+          const tools = JSON.parse(cachedTools);
+          setMcpTools(tools);
+          console.log('Loaded cached MCP tools from localStorage');
+        } catch (parseError) {
+          console.error('Failed to parse cached MCP tools:', parseError);
+        }
+      }
+    } finally {
+      // Don't close the client here - we want to keep the connection open
+      // Only close transport if connection failed
+      if (mcpConnectionStatus === "error" && transport) {
+        try {
+          await transport.close();
+        } catch (closeError) {
+          console.error('Error closing transport:', closeError);
+        }
+      }
+    }
+  };
+
+  // Function to refresh MCP tools
+  const refreshMCPTools = async () => {
+    if (mcpClient) {
+      try {
+        const result = await mcpClient.listTools({});
+        const tools = result.tools;
+        
+        if (tools && tools.length > 0) {
+          const toolList: MCPTool[] = tools.map(tool => ({
+            name: tool.name,
+            description: tool.description || 'No description available',
+            inputSchema: tool.inputSchema || {}
+          }));
+          
+          setMcpTools(toolList);
+          localStorage.setItem('mcpTools', JSON.stringify(toolList));
+          console.log('MCP tools refreshed successfully');
+        }
+      } catch (error) {
+        console.error('Error refreshing MCP tools:', error);
+      }
+    }
+  };
+
+  // Load cached MCP tools on component mount
+  useEffect(() => {
+    const cachedTools = localStorage.getItem('mcpTools');
+    if (cachedTools) {
+      try {
+        const tools = JSON.parse(cachedTools);
+        setMcpTools(tools);
+        console.log('Loaded cached MCP tools from localStorage');
+      } catch (parseError) {
+        console.error('Failed to parse cached MCP tools:', parseError);
+      }
+    }
+  }, []);
+
+  // Cleanup MCP connection on component unmount
+  useEffect(() => {
+    return () => {
+      if (mcpClient) {
+        mcpClient.close().catch(error => {
+          console.error('Error closing MCP client on unmount:', error);
+        });
+      }
+    };
+  }, [mcpClient]);
+
   const { messages, input, handleInputChange, handleSubmit, isLoading, append } = useChat({
     api: "/api/chat",
+    body: {
+      mcpTools: mcpTools, // Pass MCP tools to the API
+    },
     onFinish: (message) => {
       // Extract D2 code from the response and compile it
       const d2CodeMatch = message.content.match(/```d2\n([\s\S]*?)\n```/);
@@ -77,6 +226,13 @@ export default function ChatPage() {
         setZoomLevel(5);
         // Reset retry count on successful compilation
         setRetryCount(0);
+        
+        // After successful D2 compilation, connect to MCP server if not already connected
+        if (mcpConnectionStatus === "disconnected" && mcpTools.length === 0) {
+          console.log('D2 compilation successful, now connecting to MCP server...');
+          connectToMCPServer();
+        }
+        
       } else {
         setCompilationError(result.error);
         
@@ -232,13 +388,41 @@ Original error: ${result.error}`);
               <p className="text-sm text-gray-500">Describe your system and get diagrams</p>
             </div>
           </div>
-          <button
-            onClick={() => window.location.reload()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Start new conversation"
-          >
-            <RotateCcw className="w-5 h-5 text-gray-600" />
-          </button>
+          
+          <div className="flex items-center space-x-3">
+            {/* MCP Connection Status */}
+            <div className="flex items-center space-x-2">
+              <div className={`w-2 h-2 rounded-full ${
+                mcpConnectionStatus === "connected" ? "bg-green-500" :
+                mcpConnectionStatus === "connecting" ? "bg-yellow-500" :
+                mcpConnectionStatus === "error" ? "bg-red-500" : "bg-gray-400"
+              }`} />
+              <span className="text-xs text-gray-600">
+                MCP: {mcpConnectionStatus === "connected" ? `${mcpTools.length} tools` : mcpConnectionStatus}
+              </span>
+            </div>
+            
+            {/* Manual MCP Connect Button */}
+            {mcpConnectionStatus === "disconnected" && (
+              <button
+                onClick={connectToMCPServer}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-xs text-gray-600"
+                title="Connect to MCP server"
+              >
+                <Server className="w-4 h-4" />
+              </button>
+            )}
+            
+            <div className="w-px h-6 bg-gray-300" />
+            
+            <button
+              onClick={() => window.location.reload()}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              title="Start new conversation"
+            >
+              <RotateCcw className="w-5 h-5 text-gray-600" />
+            </button>
+          </div>
         </div>
 
         {/* Chat Messages */}
@@ -261,6 +445,35 @@ Original error: ${result.error}`);
                   </ul>
                 </div>
               </div>
+              
+              {/* MCP Tools Display */}
+              {mcpTools.length > 0 && (
+                <div className="mt-6 bg-green-50 rounded-lg p-4 max-w-md mx-auto">
+                  <h4 className="text-sm font-medium text-green-900 mb-2 flex items-center">
+                    <Server className="w-4 h-4 mr-2" />
+                    Available MCP Tools
+                  </h4>
+                  <div className="text-left text-xs text-green-700 space-y-1">
+                    <p className="mb-2">The following tools are now available for enhanced diagram creation:</p>
+                    <ul className="space-y-1">
+                      {mcpTools.slice(0, 3).map((tool, index) => (
+                        <li key={index} className="flex items-start">
+                          <span className="text-green-600 mr-2">•</span>
+                          <div>
+                            <span className="font-medium">{tool.name}</span>
+                            <p className="text-green-600">{tool.description}</p>
+                          </div>
+                        </li>
+                      ))}
+                      {mcpTools.length > 3 && (
+                        <li className="text-green-600 text-center pt-1">
+                          +{mcpTools.length - 3} more tools available
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -301,6 +514,24 @@ Original error: ${result.error}`);
 
         {/* Chat Input */}
         <div className="border-t border-gray-200 p-4">
+          {/* MCP Tools Status */}
+          {mcpTools.length > 0 && (
+            <div className="mb-3 p-2 bg-green-50 border border-green-200 rounded-lg">
+              <div className="flex items-center justify-between text-xs text-green-700">
+                <span className="flex items-center">
+                  <Server className="w-3 h-3 mr-1" />
+                  {mcpTools.length} MCP tool{mcpTools.length !== 1 ? 's' : ''} available
+                </span>
+                <span className="text-green-600">
+                  Enhanced diagram creation enabled
+                </span>
+              </div>
+              <div className="mt-2 text-xs text-green-600">
+                <p>These tools enhance the AI's ability to create detailed and accurate diagrams.</p>
+              </div>
+            </div>
+          )}
+          
           <form onSubmit={handleFormSubmit} className="flex space-x-2">
             <button
               type="button"

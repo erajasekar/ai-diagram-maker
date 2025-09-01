@@ -9,26 +9,27 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "next": "15.5.2",
-    "@terrastruct/d2": "^0.1.33",
-    "ai": "^3.3.0",
     "@ai-sdk/anthropic": "^0.0.51",
     "@anthropic-ai/sdk": "^0.27.0",
-    "lucide-react": "^0.460.0",
+    "@modelcontextprotocol/sdk": "^1.17.4",
+    "@terrastruct/d2": "^0.1.33",
+    "ai": "^3.3.0",
     "clsx": "^2.1.1",
-    "framer-motion": "^11.11.9"
+    "framer-motion": "^11.11.9",
+    "lucide-react": "^0.460.0",
+    "next": "15.5.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "15.5.2",
-    "@eslint/eslintrc": "^3"
+    "tailwindcss": "^4",
+    "typescript": "^5"
   }
 }

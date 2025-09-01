@@ -1,23 +1,46 @@
-# AI Diagram Maker
+# AI Diagram Maker UI
 
-Create software engineering diagrams using AI-powered conversational interface. Built with Next.js, Vercel AI SDK, and D2 (Declarative Diagramming) language.
+A Next.js application that uses AI to generate D2 diagrams based on natural language descriptions.
 
 ## Features
 
-- **Conversational Interface**: Describe your system architecture in natural language
-- **AI-Powered Generation**: Uses Claude AI to generate professional D2 diagrams
-- **Real-time Compilation**: Instant SVG rendering of D2 code
-- **Dual View Mode**: Switch between visual diagram and D2 source code
-- **Error Handling**: Automatic error detection and correction suggestions
-- **Modern UI**: Clean, responsive interface optimized for productivity
+- **AI-Powered Diagram Generation**: Describe your system architecture in natural language and get professional D2 diagrams
+- **Real-time Compilation**: Instant D2 code compilation with error handling and retry mechanisms
+- **Interactive Canvas**: View, zoom, and export diagrams as SVG
+- **Code Editor**: Edit D2 code directly with syntax highlighting and live preview
+- **MCP Integration**: Connect to remote MCP servers for enhanced tool capabilities
 
-## Tech Stack
+## MCP (Model Context Protocol) Integration
 
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
-- **AI**: Vercel AI SDK with Claude 3.5 Sonnet
-- **Diagrams**: D2 (Declarative Diagramming) language via Terrastruct
-- **Icons**: Lucide React
-- **Styling**: Tailwind CSS with custom components
+The application includes built-in MCP client integration that automatically connects to MCP servers after successful D2 compilation.
+
+### How It Works
+
+1. **Automatic Connection**: After a D2 diagram is successfully compiled, the app automatically attempts to connect to an MCP server at `http://localhost:8080/mcp`
+2. **Tool Discovery**: The app discovers and lists all available MCP tools from the server
+3. **Enhanced LLM Capabilities**: Available MCP tools are automatically included in all future LLM requests, enabling enhanced diagram creation
+4. **Persistent Storage**: MCP tools are cached in localStorage for persistence across sessions
+
+### MCP Server Requirements
+
+- **Endpoint**: `http://localhost:8080/mcp`
+- **Protocol**: HTTP with streaming support
+- **Authentication**: None required (basic MCP server)
+
+### Manual Connection
+
+You can manually connect to an MCP server using the server icon button in the chat header:
+- **Connect Button**: Appears when disconnected
+- **Refresh Button**: Appears when connected, allows refreshing available tools
+- **Status Indicator**: Shows connection status and number of available tools
+
+### Available MCP Tools
+
+When connected, the app displays:
+- List of available tools in the welcome message
+- Tool descriptions and input schemas
+- Real-time status of MCP connection
+- Enhanced LLM capabilities for diagram creation
 
 ## Getting Started
 
@@ -25,153 +48,60 @@ Create software engineering diagrams using AI-powered conversational interface. 
 
 - Node.js 18+ 
 - npm or yarn
-- Anthropic API key (for Claude AI)
+- MCP server running at `http://localhost:8080/mcp` (optional)
 
 ### Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd ai-diagram-maker-ui
-   ```
+```bash
+npm install
+```
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+### Development
 
-3. **Set up environment variables**
-   ```bash
-   cp .env.local.example .env.local
-   ```
-   
-   Add your Anthropic API key to `.env.local`:
-   ```env
-   ANTHROPIC_API_KEY=your_anthropic_api_key_here
-   ```
+```bash
+npm run dev
+```
 
-4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
+The application will be available at `http://localhost:3000`
 
-5. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
+### Building for Production
+
+```bash
+npm run build
+npm start
+```
 
 ## Usage
 
-### Creating Your First Diagram
+1. **Describe Your System**: Enter a natural language description of the system you want to diagram
+2. **AI Generation**: The LLM will generate D2 code based on your description
+3. **Automatic Compilation**: D2 code is automatically compiled and displayed
+4. **MCP Integration**: If available, MCP tools are automatically connected for enhanced capabilities
+5. **Edit & Export**: Modify the code, view the diagram, and export as SVG
 
-1. **Start a Conversation**: Click "Get Started" or navigate to `/chat`
-2. **Describe Your System**: Use natural language to describe your architecture
-   - Example: "Create a microservices architecture with an API gateway, user service, payment service, and PostgreSQL database"
-3. **View Results**: The AI will generate D2 code and compile it to an SVG diagram
-4. **Toggle Views**: Switch between the visual diagram and D2 source code
-5. **Iterate**: Ask for modifications or create new diagrams
+## Example Prompts
 
-### Example Prompts
+- "Create a microservices architecture diagram"
+- "Show a database schema for an e-commerce application"
+- "Design a CI/CD pipeline diagram"
+- "Create a sequence diagram for user authentication"
 
-- **Microservices**: "Show me a microservices architecture for an e-commerce platform"
-- **Database Schema**: "Create a database schema for a blog application with users, posts, and comments"
-- **CI/CD Pipeline**: "Design a CI/CD pipeline with GitHub, Docker, and AWS deployment"
-- **System Architecture**: "Draw a high-level architecture for a real-time chat application"
-- **API Flow**: "Show the authentication flow for a REST API with JWT tokens"
+## Architecture
 
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── api/
-│   │   ├── chat/route.ts          # AI chat endpoint
-│   │   └── compile-d2/route.ts    # D2 compilation endpoint
-│   ├── chat/
-│   │   └── page.tsx               # Main chat interface
-│   ├── globals.css                # Global styles
-│   ├── layout.tsx                 # Root layout
-│   └── page.tsx                   # Landing page
-└── components/                    # Reusable components (future)
-```
-
-## API Endpoints
-
-### POST `/api/chat`
-Handles AI conversation for diagram generation.
-- **Input**: Array of chat messages
-- **Output**: Streamed AI response with D2 code
-
-### POST `/api/compile-d2`
-Compiles D2 code to SVG format.
-- **Input**: `{ d2Code: string }`
-- **Output**: `{ svg: string }` or `{ error: string }`
-
-## D2 Language Support
-
-This application uses D2 (Declarative Diagramming) language for creating diagrams. D2 features:
-
-- **Simple Syntax**: Easy-to-read text-based diagram definitions
-- **Rich Shapes**: Support for various shapes (rectangles, circles, cylinders, etc.)
-- **Styling**: Comprehensive styling options with colors and fonts
-- **Layouts**: Multiple layout engines (dagre, elk, etc.)
-- **Special Diagrams**: SQL tables, UML classes, sequence diagrams
-
-## Development
-
-### Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
-
-### Environment Variables
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `ANTHROPIC_API_KEY` | API key for Claude AI | Yes |
-
-## Deployment
-
-### Vercel (Recommended)
-
-1. **Connect Repository**: Import your repository to Vercel
-2. **Environment Variables**: Add `ANTHROPIC_API_KEY` in Vercel dashboard
-3. **Deploy**: Vercel will automatically build and deploy
-
-### Other Platforms
-
-Ensure your deployment platform:
-- Supports Node.js 18+
-- Can handle streaming responses
-- Has environment variable configuration
+- **Frontend**: Next.js 15 with React 19
+- **AI Integration**: Vercel AI SDK with Anthropic Claude
+- **Diagram Compilation**: D2 language support
+- **MCP Client**: Model Context Protocol integration
+- **Styling**: Tailwind CSS
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-- [D2 Language](https://d2lang.com/) by Terrastruct
-- [Vercel AI SDK](https://sdk.vercel.ai/) for AI integration
-- [Claude AI](https://www.anthropic.com/) by Anthropic
-- [Lucide](https://lucide.dev/) for beautiful icons
-
-## Support
-
-If you encounter issues or have questions:
-
-1. Check the [GitHub Issues](https://github.com/your-username/ai-diagram-maker-ui/issues)
-2. Create a new issue with detailed information
-3. Join our community discussions
-
----
-
-**Happy Diagramming!** 🎨✨
+MIT License
