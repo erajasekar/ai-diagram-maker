@@ -5,11 +5,14 @@ import { SYSTEM_PROMPT } from "./system-prompt";
 export async function POST(req: Request) {
   try {
     const { messages, mcpTools } = await req.json();
-
+    
     // Log the incoming request
     console.log("=== Chat API Request ===");
     console.log("Messages:", JSON.stringify(messages, null, 2));
     console.log("MCP Tools:", JSON.stringify(mcpTools, null, 2));
+    console.log("MCP Tools type:", typeof mcpTools);
+    console.log("MCP Tools is array:", Array.isArray(mcpTools));
+    console.log("MCP Tools length:", mcpTools?.length || 0);
 
     // Validate messages format
     if (!messages || !Array.isArray(messages)) {
@@ -22,7 +25,8 @@ export async function POST(req: Request) {
 
     // Convert MCP tools to AI SDK format if available
     let tools: Record<string, any> = {};
-    if (mcpTools && mcpTools.length > 0) {
+    if (mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
+      console.log("Processing MCP tools...");
       tools = mcpTools.reduce((acc: Record<string, any>, tool: any) => {
         acc[tool.name] = {
           type: "function" as const,
@@ -35,6 +39,8 @@ export async function POST(req: Request) {
         return acc;
       }, {});
       console.log("Converted tools:", JSON.stringify(tools, null, 2));
+    } else {
+      console.log("No MCP tools available or invalid format");
     }
 
     
@@ -42,7 +48,7 @@ export async function POST(req: Request) {
       model: anthropic("claude-3-5-sonnet-20241022"),
       system: SYSTEM_PROMPT,
       messages: modelMessages,
-     // ...(Object.keys(tools).length > 0 && { tools }),
+      ...(Object.keys(tools).length > 0 && { tools }),
     });
 
     console.log("=== LLM Response Started ===");

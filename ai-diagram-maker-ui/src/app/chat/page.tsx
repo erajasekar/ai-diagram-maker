@@ -46,6 +46,9 @@ export default function ChatPage() {
   const [mcpConnectionStatus, setMcpConnectionStatus] = useState<"disconnected" | "connecting" | "connected" | "error">("disconnected");
   const [mcpClient, setMcpClient] = useState<Client | null>(null);
   
+  // Ref to store current mcpTools for the transport body function
+  const mcpToolsRef = useRef<MCPTool[]>([]);
+  
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
 
@@ -185,8 +188,12 @@ export default function ChatPage() {
   const { messages, sendMessage, status, error } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: {
-        mcpTools: mcpTools, // Pass MCP tools to the API
+      body: () => {
+        console.log('Body function called with mcpToolsRef:', mcpToolsRef.current);
+        console.log('Body function mcpToolsRef length:', mcpToolsRef.current.length);
+        return {
+          mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
+        };
       },
     }),
     onData: (data) => {
@@ -214,6 +221,13 @@ export default function ChatPage() {
       }
     },
   });
+
+  // Update ref whenever mcpTools changes
+  useEffect(() => {
+    mcpToolsRef.current = mcpTools;
+    console.log('Updated mcpToolsRef:', mcpTools);
+    console.log('mcpToolsRef length:', mcpTools.length);
+  }, [mcpTools]);
 
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
