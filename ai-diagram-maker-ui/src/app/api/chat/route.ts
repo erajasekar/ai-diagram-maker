@@ -1,5 +1,6 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { streamText, convertToModelMessages } from "ai";
+import { streamText, convertToModelMessages, tool } from "ai";
+import { z } from "zod";
 import { SYSTEM_PROMPT } from "./system-prompt";
 
 export async function POST(req: Request) {
@@ -27,17 +28,42 @@ export async function POST(req: Request) {
     let tools: Record<string, any> = {};
     if (mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
       console.log("Processing MCP tools...");
-      tools = mcpTools.reduce((acc: Record<string, any>, tool: any) => {
-        acc[tool.name] = {
-          type: "function" as const,
-          function: {
-            name: tool.name,
-            description: tool.description,
-            parameters: tool.inputSchema,
+      mcpTools.forEach((mcpTool: any) => {
+        // Convert MCP inputSchema to Zod schema
+        let zodSchema: any = z.object({});
+        
+        if (mcpTool.inputSchema && mcpTool.inputSchema.properties) {
+          const schemaProperties: Record<string, any> = {};
+          
+          Object.entries(mcpTool.inputSchema.properties).forEach(([key, prop]: [string, any]) => {
+            if (prop.type === 'string') {
+              schemaProperties[key] = z.string().describe(prop.description || '');
+            } else if (prop.type === 'number' || prop.type === 'integer') {
+              schemaProperties[key] = z.number().describe(prop.description || '');
+            } else if (prop.type === 'boolean') {
+              schemaProperties[key] = z.boolean().describe(prop.description || '');
+            } else if (prop.type === 'array') {
+              schemaProperties[key] = z.array(z.string()).describe(prop.description || '');
+            } else {
+              schemaProperties[key] = z.string().describe(prop.description || '');
+            }
+          });
+          
+          zodSchema = z.object(schemaProperties);
+        }
+        
+        // Create tool using AI SDK tool helper
+        tools[mcpTool.name] = tool({
+          name: mcpTool.name,
+          description: mcpTool.description || 'No description available',
+          inputSchema: zodSchema,
+          execute: async (params: any) => {
+            // This is a placeholder - in a real implementation, you'd call the MCP tool
+            console.log(`Executing MCP tool ${mcpTool.name} with params:`, params);
+            return { result: `Tool ${mcpTool.name} executed with params: ${JSON.stringify(params)}` };
           },
-        };
-        return acc;
-      }, {});
+        });
+      });
       console.log("Converted tools:", JSON.stringify(tools, null, 2));
     } else {
       console.log("No MCP tools available or invalid format");
