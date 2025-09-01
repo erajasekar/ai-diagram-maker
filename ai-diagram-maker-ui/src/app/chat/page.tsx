@@ -46,8 +46,12 @@ export default function ChatPage() {
   const [mcpConnectionStatus, setMcpConnectionStatus] = useState<"disconnected" | "connecting" | "connected" | "error">("disconnected");
   const [mcpClient, setMcpClient] = useState<Client | null>(null);
   
-  // Ref to store current mcpTools for the transport body function
+  // Diagram management state
+  const [currentDiagramId, setCurrentDiagramId] = useState<string>("");
+  
+  // Refs to store current values for the transport body function
   const mcpToolsRef = useRef<MCPTool[]>([]);
+  const diagramIdRef = useRef<string>("");
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
@@ -80,8 +84,7 @@ export default function ChatPage() {
       const result = await client.listTools({});
       const tools = result.tools;
 
-      console.log('\n📋 Available MCP tools:');
-      console.log('==================');
+      console.log('\n📋 Available MCP tools:', tools.length);
       
       if (tools && tools.length > 0) {
         const toolList: MCPTool[] = tools.map(tool => ({
@@ -93,12 +96,6 @@ export default function ChatPage() {
         setMcpTools(toolList);
         setMcpClient(client);
         setMcpConnectionStatus("connected");
-        
-        tools.forEach((tool, index) => {
-          console.log(`\n${index + 1}. Tool: ${tool.name}`);
-          console.log(`   Description: ${tool.description}`);
-          console.log(`   Input Schema:`, JSON.stringify(tool.inputSchema, null, 2));
-        });
         
         // Store tools in localStorage for persistence across sessions
         localStorage.setItem('mcpTools', JSON.stringify(toolList));
@@ -136,31 +133,9 @@ export default function ChatPage() {
     }
   };
 
-  // Function to refresh MCP tools
-  const refreshMCPTools = async () => {
-    if (mcpClient) {
-      try {
-        const result = await mcpClient.listTools({});
-        const tools = result.tools;
-        
-        if (tools && tools.length > 0) {
-          const toolList: MCPTool[] = tools.map(tool => ({
-            name: tool.name,
-            description: tool.description || 'No description available',
-            inputSchema: tool.inputSchema || {}
-          }));
-          
-          setMcpTools(toolList);
-          localStorage.setItem('mcpTools', JSON.stringify(toolList));
-          console.log('MCP tools refreshed successfully');
-        }
-      } catch (error) {
-        console.error('Error refreshing MCP tools:', error);
-      }
-    }
-  };
 
-  // Load cached MCP tools on component mount
+
+  // Load cached MCP tools and diagram ID on component mount
   useEffect(() => {
     const cachedTools = localStorage.getItem('mcpTools');
     if (cachedTools) {
@@ -171,6 +146,13 @@ export default function ChatPage() {
       } catch (parseError) {
         console.error('Failed to parse cached MCP tools:', parseError);
       }
+    }
+
+    // Load current diagram ID
+    const storedDiagramId = localStorage.getItem('currentDiagramId');
+    if (storedDiagramId) {
+      setCurrentDiagramId(storedDiagramId);
+      console.log('Loaded current diagram ID:', storedDiagramId);
     }
   }, []);
 
@@ -191,8 +173,10 @@ export default function ChatPage() {
       body: () => {
         console.log('Body function called with mcpToolsRef:', mcpToolsRef.current);
         console.log('Body function mcpToolsRef length:', mcpToolsRef.current.length);
+        console.log('Current diagram ID:', diagramIdRef.current);
         return {
           mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
+          diagramId: diagramIdRef.current, // Pass current diagram ID
         };
       },
     }),
@@ -222,12 +206,17 @@ export default function ChatPage() {
     },
   });
 
-  // Update ref whenever mcpTools changes
+  // Update refs whenever state changes
   useEffect(() => {
     mcpToolsRef.current = mcpTools;
     console.log('Updated mcpToolsRef:', mcpTools);
     console.log('mcpToolsRef length:', mcpTools.length);
   }, [mcpTools]);
+
+  useEffect(() => {
+    diagramIdRef.current = currentDiagramId;
+    console.log('Updated diagramIdRef:', currentDiagramId);
+  }, [currentDiagramId]);
 
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
@@ -283,6 +272,12 @@ export default function ChatPage() {
         if (mcpConnectionStatus === "disconnected" && mcpTools.length === 0) {
           console.log('D2 compilation successful, now connecting to MCP server...');
           connectToMCPServer();
+        }
+        
+        // After successful compilation, create diagram using MCP tool
+        if (mcpConnectionStatus === "connected" && mcpTools.length > 0) {
+          console.log('D2 compilation successful, creating diagram with MCP...');
+          await createDiagramWithMCP(d2Code);
         }
         
       } else {
@@ -420,6 +415,73 @@ Original error: ${result.error}`);
     e.preventDefault();
     if (!input.trim()) return;
     handleSubmit(e);
+  };
+
+  // Function to generate a UUID
+  const generateUUID = (): string => {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  };
+
+  // Function to create diagram using MCP tool
+  const createDiagramWithMCP = async (d2Code: string) => {
+    
+    if (!mcpClient || mcpTools.length === 0) {
+      console.log('MCP client not available or no tools, skipping diagram creation');
+      return;
+    }
+
+    try {
+      // Check if we have a d2_create tool
+      const d2CreateTool = mcpTools.find(tool => tool.name === 'd2_create');
+      if (!d2CreateTool) {
+        console.log('d2_create tool not available');
+        return;
+      }
+
+      // Generate new UUID for the diagram
+      const diagramId = generateUUID();
+      console.log('Creating diagram with ID:', diagramId);
+
+      // Call the d2_create MCP tool
+      const createResult = await mcpClient.callTool({
+        name: 'd2_create',
+        arguments: {
+          id: diagramId,
+          content: d2Code
+        }
+      });
+
+      console.log('✅ Diagram created successfully!');
+      console.log('Result:', createResult);
+
+      // Store diagram_id in localStorage and state
+      localStorage.setItem('currentDiagramId', diagramId);
+      setCurrentDiagramId(diagramId);
+      diagramIdRef.current = diagramId;
+
+      console.log('Diagram ID stored:', diagramId);
+    } catch (error) {
+      console.error('❌ Error creating diagram with MCP:', error);
+    }
+  };
+
+
+
+  // Function to clear current diagram and start fresh
+  const clearCurrentDiagram = () => {
+    localStorage.removeItem('currentDiagramId');
+    setCurrentDiagramId("");
+    diagramIdRef.current = "";
+    setCurrentD2Code("");
+    setEditableD2Code("");
+    setCompiledSvg("");
+    setCompilationError("");
+    setHasUnsavedChanges(false);
+    console.log('Current diagram cleared, ready for new diagram');
   };
 
   return (
@@ -583,6 +645,28 @@ Original error: ${result.error}`);
               </div>
               <div className="mt-2 text-xs text-green-600">
                 <p>These tools enhance the AI's ability to create detailed and accurate diagrams.</p>
+              </div>
+            </div>
+          )}
+
+          {/* Current Diagram Status */}
+          {currentDiagramId && (
+            <div className="mb-3 p-2 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center justify-between text-xs text-blue-700">
+                <span className="flex items-center">
+                  <Eye className="w-3 h-3 mr-1" />
+                  Working with existing diagram
+                </span>
+                <button
+                  onClick={clearCurrentDiagram}
+                  className="text-blue-600 hover:text-blue-800 underline"
+                  title="Clear current diagram and start fresh"
+                >
+                  Start new diagram
+                </button>
+              </div>
+              <div className="mt-2 text-xs text-blue-600">
+                <p>Ask for changes to modify the current diagram, or "create a new diagram" for a fresh start.</p>
               </div>
             </div>
           )}

@@ -5,7 +5,7 @@ import { SYSTEM_PROMPT } from "./system-prompt";
 
 export async function POST(req: Request) {
   try {
-    const { messages, mcpTools } = await req.json();
+    const { messages, mcpTools, diagramId } = await req.json();
     
     // Log the incoming request
     console.log("=== Chat API Request ===");
@@ -14,6 +14,7 @@ export async function POST(req: Request) {
     console.log("MCP Tools type:", typeof mcpTools);
     console.log("MCP Tools is array:", Array.isArray(mcpTools));
     console.log("MCP Tools length:", mcpTools?.length || 0);
+    console.log("Diagram ID:", diagramId);
 
     // Validate messages format
     if (!messages || !Array.isArray(messages)) {
@@ -24,10 +25,10 @@ export async function POST(req: Request) {
     const modelMessages = convertToModelMessages(messages);
     console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
 
-    // Convert MCP tools to AI SDK format if available
+    // Convert MCP tools to AI SDK format only when diagramId is present
     let tools: Record<string, any> = {};
-    if (mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
-      console.log("Processing MCP tools...");
+    if (diagramId && mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
+      console.log("Processing MCP tools for diagram modification...");
       mcpTools.forEach((mcpTool: any) => {
         // Convert MCP inputSchema to Zod schema
         let zodSchema: any = z.object({});
@@ -65,14 +66,52 @@ export async function POST(req: Request) {
         });
       });
       console.log("Converted tools:", JSON.stringify(tools, null, 2));
+    } else if (diagramId) {
+      console.log("No MCP tools available for diagram modification");
     } else {
-      console.log("No MCP tools available or invalid format");
+      console.log("No diagram ID provided - MCP tools not included");
     }
+
+    // Modify system prompt based on whether we have a diagram ID
+    let systemPrompt = SYSTEM_PROMPT;
+    if (diagramId) {
+      const diagramModificationInstructions = `
+
+## DIAGRAM MODIFICATION MODE
+
+**IMPORTANT**: You are currently working with an existing diagram (ID: ${diagramId}). 
+
+### When User Asks for Changes to Existing Diagram:
+- **DO NOT** generate complete new D2 code
+- **DO** use the available MCP tools to modify the existing diagram
+- **DO** provide specific instructions on what changes to make
+- **DO** use tools like d2_oracle_set, d2_oracle_create, d2_oracle_delete, etc.
+
+### When User Asks for Completely New Diagram:
+- **DO** generate complete new D2 code wrapped in \`\`\`d2 blocks
+- **DO** follow all the standard D2 generation guidelines
+- **DO** apply proper styling and colors
+
+### Example Response for Diagram Modifications:
+Instead of generating new D2 code, provide instructions like:
+"To modify the existing diagram, I'll use the available MCP tools to make the requested changes. The diagram will be updated with the new elements while preserving the existing structure."
+
+### Example Response for New Diagrams:
+Generate complete D2 code as usual when the user explicitly requests a completely new diagram.`;
+
+      systemPrompt += diagramModificationInstructions;
+    }
+
+    // Log diagram ID and system prompt
+    console.log("=== System Configuration ===");
+    console.log("Diagram ID:", diagramId || "None");
+    console.log("System Prompt Length:", systemPrompt.length);
+    console.log("System Prompt Preview:", systemPrompt.substring(0, 500) + "...");
 
     
     const result = await streamText({
       model: anthropic("claude-3-5-sonnet-20241022"),
-      system: SYSTEM_PROMPT,
+      system: systemPrompt,
       messages: modelMessages,
       ...(Object.keys(tools).length > 0 && { tools }),
     });
