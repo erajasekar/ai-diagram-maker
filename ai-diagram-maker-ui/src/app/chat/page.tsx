@@ -123,6 +123,18 @@ export default function ChatPage() {
     };
   }, [mcpClient]);
 
+  // Helper function to process extracted D2 code
+  const processD2Code = (d2Code: string, source: string) => {
+    console.log(`Extracted D2 code from ${source}:`, d2Code);
+    setCurrentD2Code(d2Code);
+    setEditableD2Code(d2Code);
+    setHasUnsavedChanges(false);
+    setIsLLMGenerated(true);
+    setLastLLMGeneratedCode(d2Code);
+    setRetryCount(0); // Reset retry count for new LLM-generated code
+    compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
+  };
+
   const { messages, sendMessage, status, error } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -145,19 +157,22 @@ export default function ChatPage() {
     onFinish: ({ message }) => {
       console.log("Message:", message);
       // Extract D2 code from the response and compile it
-      // Find text parts in the message
+      
+      // First, check for D2 code in tool call results (tool-d2_oracle_set)
+      const toolParts = message.parts.filter((part: any) => part.type === 'tool-d2_oracle_set');
+      for (const toolPart of toolParts) {
+        if (toolPart.output?.success === true && toolPart.output?.d2Code) {
+          processD2Code(toolPart.output.d2Code, "tool call result");
+          return; // Exit early if we found D2 code in tool results
+        }
+      }
+      
+      // Fallback: Find text parts in the message and extract D2 code from markdown blocks
       const textParts = message.parts.filter((part: any) => part.type === 'text');
       const fullText = textParts.map((part: any) => part.text).join('');
       const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
       if (d2CodeMatch) {
-        const d2Code = d2CodeMatch[1];
-        setCurrentD2Code(d2Code);
-        setEditableD2Code(d2Code);
-        setHasUnsavedChanges(false);
-        setIsLLMGenerated(true);
-        setLastLLMGeneratedCode(d2Code);
-        setRetryCount(0); // Reset retry count for new LLM-generated code
-        compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
+        processD2Code(d2CodeMatch[1], "text markdown block");
       }
     },
   });
