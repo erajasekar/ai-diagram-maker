@@ -180,6 +180,8 @@ export default function ChatPage() {
           if (output?.success === true && output?.d2Code) {
             processD2Code(output.d2Code as string, `${toolType} result`);
             setStreamingD2Code(""); // Clear streaming code
+            // Auto-switch to canvas view when D2 code processing completes
+            setViewMode("canvas");
             return; // Exit early if we found D2 code in tool results
           }
         }
@@ -189,6 +191,8 @@ export default function ChatPage() {
       if (streamingD2Code.trim()) {
         processD2Code(streamingD2Code, "streamed D2 code");
         setStreamingD2Code(""); // Clear streaming code after processing
+        // Auto-switch to canvas view when D2 code processing completes
+        setViewMode("canvas");
         return;
       }
       
@@ -198,6 +202,8 @@ export default function ChatPage() {
       const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
       if (d2CodeMatch) {
         processD2Code(d2CodeMatch[1], "text markdown block");
+        // Auto-switch to canvas view when D2 code processing completes
+        setViewMode("canvas");
       }
     },
   });
@@ -236,7 +242,13 @@ export default function ChatPage() {
         const extractedD2Code = lastMatch.replace(/```d2\n/, '').replace(/\n```$/, '');
         setStreamingD2Code(extractedD2Code);
         setIsStreamingD2(true);
-        console.log('Streaming D2 code:', extractedD2Code);
+        
+        // Auto-switch to code view when D2 streaming starts
+        if (viewMode !== "code") {
+          setViewMode("code");
+        }
+        
+        //console.log('Streaming D2 code:', extractedD2Code);
       } else {
         // No D2 code found, reset streaming state if we were streaming
         if (isStreamingD2) {
@@ -244,7 +256,7 @@ export default function ChatPage() {
         }
       }
     }
-  }, [messages, streamingMessageText, isStreamingD2]);
+  }, [messages, streamingMessageText, isStreamingD2, viewMode]);
 
   // Function to generate a UUID
   const generateUUID = (): string => {
@@ -319,6 +331,14 @@ export default function ChatPage() {
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
   const isLoading = status === "submitted" || status === "streaming";
+
+  // Monitor when streaming should end (when LLM response is complete)
+  useEffect(() => {
+    // If we're not loading and we were streaming, reset the streaming state
+    if (!isLoading && isStreamingD2) {
+      setIsStreamingD2(false);
+    }
+  }, [isLoading, isStreamingD2]);
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setInput(e.target.value);
