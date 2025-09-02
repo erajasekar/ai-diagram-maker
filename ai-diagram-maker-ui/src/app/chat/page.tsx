@@ -43,7 +43,6 @@ export default function ChatPage() {
   
   // MCP integration state
   const [mcpTools, setMcpTools] = useState<MCPTool[]>([]);
-  const [mcpConnectionStatus, setMcpConnectionStatus] = useState<"disconnected" | "connecting" | "connected" | "error">("disconnected");
   const [mcpClient, setMcpClient] = useState<Client | null>(null);
   
   // Diagram management state
@@ -52,6 +51,7 @@ export default function ChatPage() {
   // Refs to store current values for the transport body function
   const mcpToolsRef = useRef<MCPTool[]>([]);
   const diagramIdRef = useRef<string>("");
+  const mcpClientRef = useRef<Client | null>(null);
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
@@ -62,7 +62,6 @@ export default function ChatPage() {
     let transport: StreamableHTTPClientTransport | null = null;
 
     try {
-      setMcpConnectionStatus("connecting");
       console.log('Connecting to MCP server at http://localhost:8080/mcp...');
       
       // Create the transport
@@ -80,34 +79,36 @@ export default function ChatPage() {
       await client.connect(transport);
       console.log('✅ Successfully connected to MCP server!');
       
-      // List tools
-      const result = await client.listTools({});
-      const tools = result.tools;
+      // Only list tools if we don't already have them cached
+      if (mcpTools.length === 0) {
+        const result = await client.listTools({});
+        const tools = result.tools;
 
-      console.log('\n📋 Available MCP tools:', tools.length);
-      
-      if (tools && tools.length > 0) {
-        const toolList: MCPTool[] = tools.map(tool => ({
-          name: tool.name,
-          description: tool.description || 'No description available',
-          inputSchema: tool.inputSchema || {}
-        }));
+        console.log('\n📋 Available MCP tools:', tools.length);
         
-        setMcpTools(toolList);
-        setMcpClient(client);
-        setMcpConnectionStatus("connected");
-        
-        // Store tools in localStorage for persistence across sessions
-        localStorage.setItem('mcpTools', JSON.stringify(toolList));
-        
+        if (tools && tools.length > 0) {
+          const toolList: MCPTool[] = tools.map(tool => ({
+            name: tool.name,
+            description: tool.description || 'No description available',
+            inputSchema: tool.inputSchema || {}
+          }));
+          
+          setMcpTools(toolList);
+          
+          // Store tools in localStorage for persistence across sessions
+          localStorage.setItem('mcpTools', JSON.stringify(toolList));
+        } else {
+          console.log('No tools found on the MCP server.');
+        }
       } else {
-        console.log('No tools found on the MCP server.');
-        setMcpConnectionStatus("connected");
+        console.log('Using cached MCP tools, skipping tool listing');
       }
-
+      
+      setMcpClient(client);
+      mcpClientRef.current = client;
+        
     } catch (error) {
       console.error('❌ Error connecting to MCP server:', error);
-      setMcpConnectionStatus("error");
       
       // Try to load cached tools from localStorage
       const cachedTools = localStorage.getItem('mcpTools');
@@ -123,7 +124,7 @@ export default function ChatPage() {
     } finally {
       // Don't close the client here - we want to keep the connection open
       // Only close transport if connection failed
-      if (mcpConnectionStatus === "error" && transport) {
+      if (!client && transport) {
         try {
           await transport.close();
         } catch (closeError) {
@@ -135,7 +136,7 @@ export default function ChatPage() {
 
 
 
-  // Load cached MCP tools and diagram ID on component mount
+  // Load cached MCP tools on component mount and connect to MCP server
   useEffect(() => {
     const cachedTools = localStorage.getItem('mcpTools');
     if (cachedTools) {
@@ -148,12 +149,8 @@ export default function ChatPage() {
       }
     }
 
-    // Load current diagram ID
-    const storedDiagramId = localStorage.getItem('currentDiagramId');
-    if (storedDiagramId) {
-      setCurrentDiagramId(storedDiagramId);
-      console.log('Loaded current diagram ID:', storedDiagramId);
-    }
+    // Always connect to MCP server on component mount
+    connectToMCPServer();
   }, []);
 
   // Cleanup MCP connection on component unmount
@@ -218,6 +215,16 @@ export default function ChatPage() {
     console.log('Updated diagramIdRef:', currentDiagramId);
   }, [currentDiagramId]);
 
+  // Handle MCP connection after diagram compilation
+  useEffect(() => {
+    // If we have compiled D2 code but no diagram ID yet, and MCP tools are now available,
+    // create the diagram with MCP
+    if (currentD2Code && !currentDiagramId && mcpClientRef.current && mcpToolsRef.current.length > 0) {
+      console.log('MCP tools available, creating diagram for compiled D2 code...');
+      createDiagramWithMCP(currentD2Code);
+    }
+  }, [mcpClient, mcpTools, currentD2Code, currentDiagramId]);
+
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
   const isLoading = status === "submitted" || status === "streaming";
@@ -268,17 +275,8 @@ export default function ChatPage() {
         // Reset retry count on successful compilation
         setRetryCount(0);
         
-        // After successful D2 compilation, connect to MCP server if not already connected
-        if (mcpConnectionStatus === "disconnected" && mcpTools.length === 0) {
-          console.log('D2 compilation successful, now connecting to MCP server...');
-          connectToMCPServer();
-        }
-        
-        // After successful compilation, create diagram using MCP tool
-        if (mcpConnectionStatus === "connected" && mcpTools.length > 0) {
-          console.log('D2 compilation successful, creating diagram with MCP...');
-          await createDiagramWithMCP(d2Code);
-        }
+        // Note: Diagram creation with MCP will be handled by useEffect when MCP tools become available
+        console.log('D2 compilation successful, diagram creation will be handled by MCP when tools are available');
         
       } else {
         setCompilationError(result.error);
@@ -429,14 +427,14 @@ Original error: ${result.error}`);
   // Function to create diagram using MCP tool
   const createDiagramWithMCP = async (d2Code: string) => {
     
-    if (!mcpClient || mcpTools.length === 0) {
+    if (!mcpClientRef.current || mcpToolsRef.current.length === 0) {
       console.log('MCP client not available or no tools, skipping diagram creation');
       return;
     }
 
     try {
       // Check if we have a d2_create tool
-      const d2CreateTool = mcpTools.find(tool => tool.name === 'd2_create');
+      const d2CreateTool = mcpToolsRef.current.find(tool => tool.name === 'd2_create');
       if (!d2CreateTool) {
         console.log('d2_create tool not available');
         return;
@@ -447,7 +445,7 @@ Original error: ${result.error}`);
       console.log('Creating diagram with ID:', diagramId);
 
       // Call the d2_create MCP tool
-      const createResult = await mcpClient.callTool({
+      const createResult = await mcpClientRef.current.callTool({
         name: 'd2_create',
         arguments: {
           id: diagramId,
@@ -458,8 +456,7 @@ Original error: ${result.error}`);
       console.log('✅ Diagram created successfully!');
       console.log('Result:', createResult);
 
-      // Store diagram_id in localStorage and state
-      localStorage.setItem('currentDiagramId', diagramId);
+      // Store diagram_id in state only
       setCurrentDiagramId(diagramId);
       diagramIdRef.current = diagramId;
 
@@ -473,7 +470,6 @@ Original error: ${result.error}`);
 
   // Function to clear current diagram and start fresh
   const clearCurrentDiagram = () => {
-    localStorage.removeItem('currentDiagramId');
     setCurrentDiagramId("");
     diagramIdRef.current = "";
     setCurrentD2Code("");
@@ -504,31 +500,6 @@ Original error: ${result.error}`);
           </div>
           
           <div className="flex items-center space-x-3">
-            {/* MCP Connection Status */}
-            <div className="flex items-center space-x-2">
-              <div className={`w-2 h-2 rounded-full ${
-                mcpConnectionStatus === "connected" ? "bg-green-500" :
-                mcpConnectionStatus === "connecting" ? "bg-yellow-500" :
-                mcpConnectionStatus === "error" ? "bg-red-500" : "bg-gray-400"
-              }`} />
-              <span className="text-xs text-gray-600">
-                MCP: {mcpConnectionStatus === "connected" ? `${mcpTools.length} tools` : mcpConnectionStatus}
-              </span>
-            </div>
-            
-            {/* Manual MCP Connect Button */}
-            {mcpConnectionStatus === "disconnected" && (
-              <button
-                onClick={connectToMCPServer}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-xs text-gray-600"
-                title="Connect to MCP server"
-              >
-                <Server className="w-4 h-4" />
-              </button>
-            )}
-            
-            <div className="w-px h-6 bg-gray-300" />
-            
             <button
               onClick={() => window.location.reload()}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
