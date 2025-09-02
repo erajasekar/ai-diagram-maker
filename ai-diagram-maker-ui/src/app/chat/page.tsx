@@ -6,7 +6,14 @@ import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Client } from "@modelcontextprotocol/sdk/client";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { 
+  connectToMCPServer, 
+  listMCPTools, 
+  loadCachedMCPTools, 
+  saveMCPToolsToCache,
+  MCPTool,
+  MCP_SERVER_URL 
+} from "@/lib/mcp-utils";
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -18,11 +25,7 @@ interface Message {
   d2Code?: string;
 }
 
-interface MCPTool {
-  name: string;
-  description: string;
-  inputSchema: any;
-}
+
 
 export default function ChatPage() {
   const [viewMode, setViewMode] = useState<"canvas" | "code">("canvas");
@@ -57,46 +60,23 @@ export default function ChatPage() {
   const diagramContainerRef = useRef<HTMLDivElement>(null);
 
   // Function to connect to MCP server and list available tools
-  const connectToMCPServer = async () => {
-    let client: Client | null = null;
-    let transport: StreamableHTTPClientTransport | null = null;
-
+  const connectToMCPServerAndListTools = async () => {
     try {
-      console.log('Connecting to MCP server at http://localhost:8080/mcp...');
+      console.log(`Connecting to MCP server at ${MCP_SERVER_URL}...`);
       
-      // Create the transport
-      transport = new StreamableHTTPClientTransport(
-        new URL('http://localhost:8080/mcp')
-      );
-
-      // Create the client
-      client = new Client({
-        name: "AI-Diagram-Maker-Client",
-        version: "1.0.0"
-      });
-
-      // Connect to the transport
-      await client.connect(transport);
-      console.log('✅ Successfully connected to MCP server!');
+      // Connect to MCP server
+      const client = await connectToMCPServer();
+      if (!client) {
+        throw new Error('Failed to connect to MCP server');
+      }
       
       // Only list tools if we don't already have them cached
       if (mcpTools.length === 0) {
-        const result = await client.listTools({});
-        const tools = result.tools;
-
-        console.log('\n📋 Available MCP tools:', tools.length);
+        const toolList = await listMCPTools(client);
         
-        if (tools && tools.length > 0) {
-          const toolList: MCPTool[] = tools.map(tool => ({
-            name: tool.name,
-            description: tool.description || 'No description available',
-            inputSchema: tool.inputSchema || {}
-          }));
-          
+        if (toolList.length > 0) {
           setMcpTools(toolList);
-          
-          // Store tools in localStorage for persistence across sessions
-          localStorage.setItem('mcpTools', JSON.stringify(toolList));
+          saveMCPToolsToCache(toolList);
         } else {
           console.log('No tools found on the MCP server.');
         }
@@ -111,25 +91,9 @@ export default function ChatPage() {
       console.error('❌ Error connecting to MCP server:', error);
       
       // Try to load cached tools from localStorage
-      const cachedTools = localStorage.getItem('mcpTools');
-      if (cachedTools) {
-        try {
-          const tools = JSON.parse(cachedTools);
-          setMcpTools(tools);
-          console.log('Loaded cached MCP tools from localStorage');
-        } catch (parseError) {
-          console.error('Failed to parse cached MCP tools:', parseError);
-        }
-      }
-    } finally {
-      // Don't close the client here - we want to keep the connection open
-      // Only close transport if connection failed
-      if (!client && transport) {
-        try {
-          await transport.close();
-        } catch (closeError) {
-          console.error('Error closing transport:', closeError);
-        }
+      const cachedTools = loadCachedMCPTools();
+      if (cachedTools.length > 0) {
+        setMcpTools(cachedTools);
       }
     }
   };
@@ -138,19 +102,14 @@ export default function ChatPage() {
 
   // Load cached MCP tools on component mount and connect to MCP server
   useEffect(() => {
-    const cachedTools = localStorage.getItem('mcpTools');
-    if (cachedTools) {
-      try {
-        const tools = JSON.parse(cachedTools);
-        setMcpTools(tools);
-        console.log('Loaded cached MCP tools from localStorage');
-      } catch (parseError) {
-        console.error('Failed to parse cached MCP tools:', parseError);
-      }
+    // Load cached tools first
+    const cachedTools = loadCachedMCPTools();
+    if (cachedTools.length > 0) {
+      setMcpTools(cachedTools);
     }
 
     // Always connect to MCP server on component mount
-    connectToMCPServer();
+    connectToMCPServerAndListTools();
   }, []);
 
   // Cleanup MCP connection on component unmount

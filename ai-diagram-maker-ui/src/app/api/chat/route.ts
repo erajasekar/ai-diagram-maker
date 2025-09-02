@@ -1,7 +1,8 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { streamText, convertToModelMessages, tool } from "ai";
+import { streamText, convertToModelMessages, tool, stepCountIs } from "ai";
 import { z } from "zod";
 import { SYSTEM_PROMPT } from "./system-prompt";
+import { connectToMCPServer, executeMCPToolAndGetD2Code, MCP_SERVER_URL } from "@/lib/mcp-utils";
 
 export async function POST(req: Request) {
   try {
@@ -59,9 +60,46 @@ export async function POST(req: Request) {
           description: mcpTool.description || 'No description available',
           inputSchema: zodSchema,
           execute: async (params: any) => {
-            // This is a placeholder - in a real implementation, you'd call the MCP tool
             console.log(`Executing MCP tool ${mcpTool.name} with params:`, params);
-            return { result: `Tool ${mcpTool.name} executed with params: ${JSON.stringify(params)}` };
+            
+            try {
+              // Connect to MCP server
+              const mcpClient = await connectToMCPServer();
+              if (!mcpClient) {
+                throw new Error('Failed to connect to MCP server');
+              }
+
+              // Execute the tool and get updated D2 code
+              const { toolResult, d2Code } = await executeMCPToolAndGetD2Code(
+                mcpClient,
+                mcpTool.name,
+                params,
+                diagramId
+              );
+
+              // Close the MCP client connection
+              await mcpClient.close();
+
+              // Return the result with D2 code if available
+              const result = {
+                success: true,
+                toolResult,
+                d2Code: d2Code || null,
+                message: `Tool ${mcpTool.name} executed successfully`
+              };
+
+              console.log(`✅ MCP tool ${mcpTool.name} executed successfully`);
+              console.log('D2 Code extracted:', d2Code ? 'Yes' : 'No');
+              
+              return result;
+            } catch (error) {
+              console.error(`❌ Error executing MCP tool ${mcpTool.name}:`, error);
+              return {
+                success: false,
+                error: error instanceof Error ? error.message : 'Unknown error',
+                message: `Failed to execute tool ${mcpTool.name}`
+              };
+            }
           },
         });
       });
@@ -111,6 +149,7 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     
     const result = await streamText({
       model: anthropic("claude-3-5-sonnet-20241022"),
+      stopWhen: stepCountIs(10),
       system: systemPrompt,
       messages: modelMessages,
       ...(Object.keys(tools).length > 0 && { tools }),
