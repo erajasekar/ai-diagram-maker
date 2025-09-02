@@ -158,12 +158,21 @@ export default function ChatPage() {
       console.log("Message:", message);
       // Extract D2 code from the response and compile it
       
-      // First, check for D2 code in tool call results (tool-d2_oracle_set)
-      const toolParts = message.parts.filter((part: any) => part.type === 'tool-d2_oracle_set');
-      for (const toolPart of toolParts) {
-        if (toolPart.output?.success === true && toolPart.output?.d2Code) {
-          processD2Code(toolPart.output.d2Code, "tool call result");
-          return; // Exit early if we found D2 code in tool results
+      // Check for D2 code in Oracle API tool call results
+      const oracleToolTypes = [
+        'tool-d2_oracle_set',
+        'tool-d2_oracle_delete', 
+        'tool-d2_oracle_move',
+        'tool-d2_oracle_rename'
+      ];
+      
+      for (const toolType of oracleToolTypes) {
+        const toolParts = message.parts.filter((part: any) => part.type === toolType);
+        for (const toolPart of toolParts) {
+          if (toolPart.output?.success === true && toolPart.output?.d2Code) {
+            processD2Code(toolPart.output.d2Code, `${toolType} result`);
+            return; // Exit early if we found D2 code in tool results
+          }
         }
       }
       
