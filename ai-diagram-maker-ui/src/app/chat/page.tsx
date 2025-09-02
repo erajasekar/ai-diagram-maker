@@ -36,6 +36,11 @@ export default function ChatPage() {
   
   // Retry mechanism state
   const [retryCount, setRetryCount] = useState<number>(0);
+  
+  // Streaming D2 code state
+  const [streamingD2Code, setStreamingD2Code] = useState<string>("");
+  const [isStreamingD2, setIsStreamingD2] = useState<boolean>(false);
+  const [streamingMessageText, setStreamingMessageText] = useState<string>("");
 
 
   
@@ -128,6 +133,17 @@ export default function ChatPage() {
     compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
   };
 
+  // Helper function to get text content without D2 code blocks
+  const getTextWithoutD2Code = (text: string): string => {
+    // Remove complete D2 blocks
+    let filteredText = text.replace(/```d2\n[\s\S]*?\n```/g, '');
+    
+    // Remove incomplete D2 blocks (streaming)
+    filteredText = filteredText.replace(/```d2\n[\s\S]*$/g, '');
+    
+    return filteredText.trim();
+  };
+
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -141,15 +157,12 @@ export default function ChatPage() {
         };
       },
     }),
-    onData: (data) => {
-      console.log("Data:", data);
-    },
-    onToolCall: (data) => {
-      console.log("Tool call:", data);
-    },
     onFinish: ({ message }) => {
       console.log("Message:", message);
-      // Extract D2 code from the response and compile it
+      
+      // Reset streaming state
+      setIsStreamingD2(false);
+      setStreamingMessageText("");
       
       // Check for D2 code in Oracle API tool call results
       const oracleToolTypes = [
@@ -166,9 +179,17 @@ export default function ChatPage() {
           const output = toolPartWithOutput.output as Record<string, unknown>;
           if (output?.success === true && output?.d2Code) {
             processD2Code(output.d2Code as string, `${toolType} result`);
+            setStreamingD2Code(""); // Clear streaming code
             return; // Exit early if we found D2 code in tool results
           }
         }
+      }
+      
+      // Check if we have streaming D2 code to process
+      if (streamingD2Code.trim()) {
+        processD2Code(streamingD2Code, "streamed D2 code");
+        setStreamingD2Code(""); // Clear streaming code after processing
+        return;
       }
       
       // Fallback: Find text parts in the message and extract D2 code from markdown blocks
@@ -192,6 +213,38 @@ export default function ChatPage() {
     diagramIdRef.current = currentDiagramId;
     console.log('Updated diagramIdRef:', currentDiagramId);
   }, [currentDiagramId]);
+
+  // Monitor messages for streaming D2 code extraction
+  useEffect(() => {
+    if (messages.length === 0) return;
+    
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage.role !== 'assistant') return;
+    
+    // Get the current streaming text from the last assistant message
+    const textParts = lastMessage.parts.filter((part: Record<string, unknown>) => part.type === 'text');
+    const currentText = textParts.map((part: Record<string, unknown>) => part.text as string).join('');
+    
+    // Check if this is different from our last processed text
+    if (currentText !== streamingMessageText) {
+      setStreamingMessageText(currentText);
+      
+      // Extract D2 code blocks from the current text
+      const d2CodeMatches = currentText.match(/```d2\n([\s\S]*?)(?:\n```|$)/g);
+      if (d2CodeMatches) {
+        const lastMatch = d2CodeMatches[d2CodeMatches.length - 1];
+        const extractedD2Code = lastMatch.replace(/```d2\n/, '').replace(/\n```$/, '');
+        setStreamingD2Code(extractedD2Code);
+        setIsStreamingD2(true);
+        console.log('Streaming D2 code:', extractedD2Code);
+      } else {
+        // No D2 code found, reset streaming state if we were streaming
+        if (isStreamingD2) {
+          setIsStreamingD2(false);
+        }
+      }
+    }
+  }, [messages, streamingMessageText, isStreamingD2]);
 
   // Function to generate a UUID
   const generateUUID = (): string => {
@@ -532,10 +585,12 @@ Original error: ${result.error}`);
                 }`}
               >
                 <div className="whitespace-pre-wrap text-sm">
-                  {message.parts
-                    .filter(part => part.type === 'text')
-                    .map(part => part.text)
-                    .join('')}
+                  {getTextWithoutD2Code(
+                    message.parts
+                      .filter(part => part.type === 'text')
+                      .map(part => part.text as string)
+                      .join('')
+                  )}
                 </div>
               </div>
             </div>
@@ -686,6 +741,9 @@ Original error: ${result.error}`);
             >
               <Code className="w-4 h-4 inline mr-1" />
               Code
+              {isStreamingD2 && (
+                <div className="inline-block ml-1 w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+              )}
             </button>
           </div>
         </div>
@@ -748,10 +806,18 @@ Original error: ${result.error}`);
             </div>
           ) : (
             <div className="p-4 h-full">
-              {currentD2Code ? (
+              {currentD2Code || streamingD2Code || isStreamingD2 ? (
                 <div className="bg-gray-900 rounded-lg h-full overflow-hidden relative flex flex-col">
+                  {/* Header with streaming indicator */}
+                  {isStreamingD2 && (
+                    <div className="bg-blue-600 text-blue-100 px-3 py-1 text-xs font-medium flex items-center space-x-2">
+                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-100"></div>
+                      <span>Streaming D2 code...</span>
+                    </div>
+                  )}
+                  
                   {/* Header with unsaved changes indicator */}
-                  {hasUnsavedChanges && (
+                  {hasUnsavedChanges && !isStreamingD2 && (
                     <div className="bg-yellow-600 text-yellow-100 px-3 py-1 text-xs font-medium">
                       Unsaved changes - Click Save to compile
                     </div>
@@ -760,7 +826,7 @@ Original error: ${result.error}`);
                   {/* Code Editor */}
                   <div className="flex-1 relative">
                     <textarea
-                      value={editableD2Code}
+                      value={isStreamingD2 ? streamingD2Code : editableD2Code}
                       onChange={(e) => handleCodeChange(e.target.value)}
                       className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4 pr-12"
                       style={{
@@ -771,6 +837,7 @@ Original error: ${result.error}`);
                       }}
                       placeholder="Enter your D2 code here..."
                       spellCheck={false}
+                      readOnly={isStreamingD2}
                     />
                     
                     {/* Copy button overlay */}
