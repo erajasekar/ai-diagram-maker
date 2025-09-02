@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       const d2 = new D2();
 
       // Compile D2 code
-      const result = await d2.compile(d2Code, compileOptions as any);
+      const result = await d2.compile(d2Code, { options: compileOptions });
 
       // Render to SVG
       const svg = await d2.render(result.diagram, renderOptions);

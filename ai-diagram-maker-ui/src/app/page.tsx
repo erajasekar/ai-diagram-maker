@@ -116,7 +116,7 @@ export default function HomePage() {
                 <div className="bg-gray-100 rounded-lg p-6">
                   <div className="bg-white rounded border p-4 mb-4">
                     <p className="text-sm text-gray-600 mb-2">User Input:</p>
-                    <p className="text-gray-900">"Create a microservices architecture with an API gateway, user service, payment service, and PostgreSQL database"</p>
+                    <p className="text-gray-900">&quot;Create a microservices architecture with an API gateway, user service, payment service, and PostgreSQL database&quot;</p>
                   </div>
                   <div className="bg-blue-50 rounded border p-4">
                     <p className="text-sm text-blue-600 mb-2">AI Output:</p>
@@ -170,7 +170,7 @@ export default function HomePage() {
               Ready to Transform Your Diagram Creation?
             </h2>
             <p className="text-xl text-blue-100 mb-8">
-              Join thousands of engineers who've already made the switch to AI-powered diagramming.
+              Join thousands of engineers who&apos;ve already made the switch to AI-powered diagramming.
             </p>
             <Link 
               href="/chat" 

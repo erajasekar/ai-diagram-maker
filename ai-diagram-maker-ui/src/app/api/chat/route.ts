@@ -1,8 +1,8 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { streamText, convertToModelMessages, tool, stepCountIs } from "ai";
+import { streamText, convertToModelMessages, tool, stepCountIs, type Tool } from "ai";
 import { z } from "zod";
 import { SYSTEM_PROMPT } from "./system-prompt";
-import { connectToMCPServer, executeMCPToolAndGetD2Code, MCP_SERVER_URL } from "@/lib/mcp-utils";
+import { connectToMCPServer, executeMCPToolAndGetD2Code } from "@/lib/mcp-utils";
 
 export async function POST(req: Request) {
   try {
@@ -27,27 +27,28 @@ export async function POST(req: Request) {
     console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
 
     // Convert MCP tools to AI SDK format only when diagramId is present
-    let tools: Record<string, any> = {};
+    const tools: Record<string, Tool> = {};
     if (diagramId && mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
       console.log("Processing MCP tools for diagram modification...");
-      mcpTools.forEach((mcpTool: any) => {
+      mcpTools.forEach((mcpTool: Record<string, unknown>) => {
         // Convert MCP inputSchema to Zod schema
-        let zodSchema: any = z.object({});
+        let zodSchema: z.ZodSchema = z.object({});
         
-        if (mcpTool.inputSchema && mcpTool.inputSchema.properties) {
-          const schemaProperties: Record<string, any> = {};
+        if (mcpTool.inputSchema && typeof mcpTool.inputSchema === 'object' && 'properties' in mcpTool.inputSchema) {
+          const schemaProperties: Record<string, z.ZodSchema> = {};
           
-          Object.entries(mcpTool.inputSchema.properties).forEach(([key, prop]: [string, any]) => {
-            if (prop.type === 'string') {
-              schemaProperties[key] = z.string().describe(prop.description || '');
-            } else if (prop.type === 'number' || prop.type === 'integer') {
-              schemaProperties[key] = z.number().describe(prop.description || '');
-            } else if (prop.type === 'boolean') {
-              schemaProperties[key] = z.boolean().describe(prop.description || '');
-            } else if (prop.type === 'array') {
-              schemaProperties[key] = z.array(z.string()).describe(prop.description || '');
+          Object.entries((mcpTool.inputSchema as Record<string, unknown>).properties as Record<string, unknown>).forEach(([key, prop]) => {
+            const propObj = prop as Record<string, unknown>;
+            if (propObj.type === 'string') {
+              schemaProperties[key] = z.string().describe((propObj.description as string) || '');
+            } else if (propObj.type === 'number' || propObj.type === 'integer') {
+              schemaProperties[key] = z.number().describe((propObj.description as string) || '');
+            } else if (propObj.type === 'boolean') {
+              schemaProperties[key] = z.boolean().describe((propObj.description as string) || '');
+            } else if (propObj.type === 'array') {
+              schemaProperties[key] = z.array(z.string()).describe((propObj.description as string) || '');
             } else {
-              schemaProperties[key] = z.string().describe(prop.description || '');
+              schemaProperties[key] = z.string().describe((propObj.description as string) || '');
             }
           });
           
@@ -55,12 +56,12 @@ export async function POST(req: Request) {
         }
         
         // Create tool using AI SDK tool helper
-        tools[mcpTool.name] = tool({
-          name: mcpTool.name,
-          description: mcpTool.description || 'No description available',
+        tools[mcpTool.name as string] = tool({
+          name: mcpTool.name as string,
+          description: (mcpTool.description as string) || 'No description available',
           inputSchema: zodSchema,
-          execute: async (params: any) => {
-            console.log(`Executing MCP tool ${mcpTool.name} with params:`, params);
+          execute: async (params: Record<string, unknown>) => {
+            console.log(`Executing MCP tool ${mcpTool.name as string} with params:`, params);
             
             try {
               // Connect to MCP server
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
               // Execute the tool and get updated D2 code
               const { toolResult, d2Code } = await executeMCPToolAndGetD2Code(
                 mcpClient,
-                mcpTool.name,
+                mcpTool.name as string,
                 params,
                 diagramId
               );
@@ -85,19 +86,19 @@ export async function POST(req: Request) {
                 success: true,
                 toolResult,
                 d2Code: d2Code || null,
-                message: `Tool ${mcpTool.name} executed successfully`
+                message: `Tool ${mcpTool.name as string} executed successfully`
               };
 
-              console.log(`✅ MCP tool ${mcpTool.name} executed successfully`);
+              console.log(`✅ MCP tool ${mcpTool.name as string} executed successfully`);
               console.log('D2 Code extracted:', d2Code ? 'Yes' : 'No');
               
               return result;
             } catch (error) {
-              console.error(`❌ Error executing MCP tool ${mcpTool.name}:`, error);
+              console.error(`❌ Error executing MCP tool ${mcpTool.name as string}:`, error);
               return {
                 success: false,
                 error: error instanceof Error ? error.message : 'Unknown error',
-                message: `Failed to execute tool ${mcpTool.name}`
+                message: `Failed to execute tool ${mcpTool.name as string}`
               };
             }
           },

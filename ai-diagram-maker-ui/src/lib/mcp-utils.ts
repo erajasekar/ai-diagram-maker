@@ -7,12 +7,13 @@ export const MCP_SERVER_URL = "http://localhost:8080/mcp";
 export interface MCPTool {
   name: string;
   description: string;
-  inputSchema: any;
+  inputSchema: Record<string, unknown>;
 }
 
 export interface MCPClientConfig {
   name: string;
   version: string;
+  [key: string]: unknown;
 }
 
 /**
@@ -91,8 +92,8 @@ export async function listMCPTools(client: Client): Promise<MCPTool[]> {
 export async function executeMCPTool(
   client: Client,
   toolName: string,
-  arguments_: Record<string, any>
-): Promise<any> {
+  arguments_: Record<string, unknown>
+): Promise<Record<string, unknown>> {
   try {
     console.log(`🔧 Executing MCP tool: ${toolName}`);
     console.log('Arguments:', arguments_);
@@ -133,8 +134,9 @@ export async function serializeDiagramAndExtractD2Code(
     console.log('Result:', serializeResult);
     
     // Extract D2 code from the response
-    if (serializeResult.content && serializeResult.content[0]?.text) {
-      const d2Code = serializeResult.content[0].text;
+    const content = serializeResult.content as Array<{ text: string }>;
+    if (content && content[0]?.text) {
+      const d2Code = content[0].text;
       console.log('Extracted D2 code:', d2Code);
       return d2Code;
     } else {
@@ -153,9 +155,9 @@ export async function serializeDiagramAndExtractD2Code(
 export async function executeMCPToolAndGetD2Code(
   client: Client,
   toolName: string,
-  arguments_: Record<string, any>,
+  arguments_: Record<string, unknown>,
   diagramId: string
-): Promise<{ toolResult: any; d2Code: string | null }> {
+): Promise<{ toolResult: Record<string, unknown>; d2Code: string | null }> {
   try {
     // Execute the requested tool
     const toolResult = await executeMCPTool(client, toolName, arguments_);

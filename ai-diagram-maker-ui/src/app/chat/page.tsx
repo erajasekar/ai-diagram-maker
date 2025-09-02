@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut, Save, Server } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
@@ -18,12 +18,7 @@ import {
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
 
-interface Message {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  d2Code?: string;
-}
+
 
 
 
@@ -41,8 +36,8 @@ export default function ChatPage() {
   
   // Retry mechanism state
   const [retryCount, setRetryCount] = useState<number>(0);
-  const [isLLMGenerated, setIsLLMGenerated] = useState<boolean>(false);
-  const [lastLLMGeneratedCode, setLastLLMGeneratedCode] = useState<string>("");
+
+
   
   // MCP integration state
   const [mcpTools, setMcpTools] = useState<MCPTool[]>([]);
@@ -60,7 +55,7 @@ export default function ChatPage() {
   const diagramContainerRef = useRef<HTMLDivElement>(null);
 
   // Function to connect to MCP server and list available tools
-  const connectToMCPServerAndListTools = async () => {
+  const connectToMCPServerAndListTools = useCallback(async () => {
     try {
       console.log(`Connecting to MCP server at ${MCP_SERVER_URL}...`);
       
@@ -96,7 +91,7 @@ export default function ChatPage() {
         setMcpTools(cachedTools);
       }
     }
-  };
+  }, [mcpTools.length]);
 
 
 
@@ -110,7 +105,7 @@ export default function ChatPage() {
 
     // Always connect to MCP server on component mount
     connectToMCPServerAndListTools();
-  }, []);
+  }, [connectToMCPServerAndListTools]);
 
   // Cleanup MCP connection on component unmount
   useEffect(() => {
@@ -129,13 +124,11 @@ export default function ChatPage() {
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);
     setHasUnsavedChanges(false);
-    setIsLLMGenerated(true);
-    setLastLLMGeneratedCode(d2Code);
     setRetryCount(0); // Reset retry count for new LLM-generated code
     compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
   };
 
-  const { messages, sendMessage, status, error } = useChat({
+  const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => {
@@ -167,18 +160,20 @@ export default function ChatPage() {
       ];
       
       for (const toolType of oracleToolTypes) {
-        const toolParts = message.parts.filter((part: any) => part.type === toolType);
+        const toolParts = message.parts.filter((part: Record<string, unknown>) => part.type === toolType);
         for (const toolPart of toolParts) {
-          if (toolPart.output?.success === true && toolPart.output?.d2Code) {
-            processD2Code(toolPart.output.d2Code, `${toolType} result`);
+          const toolPartWithOutput = toolPart as Record<string, unknown>;
+          const output = toolPartWithOutput.output as Record<string, unknown>;
+          if (output?.success === true && output?.d2Code) {
+            processD2Code(output.d2Code as string, `${toolType} result`);
             return; // Exit early if we found D2 code in tool results
           }
         }
       }
       
       // Fallback: Find text parts in the message and extract D2 code from markdown blocks
-      const textParts = message.parts.filter((part: any) => part.type === 'text');
-      const fullText = textParts.map((part: any) => part.text).join('');
+      const textParts = message.parts.filter((part: Record<string, unknown>) => part.type === 'text');
+      const fullText = textParts.map((part: Record<string, unknown>) => part.text as string).join('');
       const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
       if (d2CodeMatch) {
         processD2Code(d2CodeMatch[1], "text markdown block");
@@ -198,6 +193,66 @@ export default function ChatPage() {
     console.log('Updated diagramIdRef:', currentDiagramId);
   }, [currentDiagramId]);
 
+  // Function to generate a UUID
+  const generateUUID = (): string => {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  };
+
+  // Function to create diagram using MCP tool
+  const createDiagramWithMCP = useCallback(async (d2Code: string) => {
+    
+    if (!mcpClientRef.current || mcpToolsRef.current.length === 0) {
+      console.log('MCP client not available or no tools, skipping diagram creation');
+      return;
+    }
+
+    try {
+      // Check if we have a d2_create tool
+      const d2CreateTool = mcpToolsRef.current.find(tool => tool.name === 'd2_create');
+      if (!d2CreateTool) {
+        console.log('d2_create tool not available');
+        return;
+      }
+
+      // Log if we're replacing an existing diagram
+      const oldDiagramId = currentDiagramId;
+      if (oldDiagramId) {
+        console.log(`🔄 Replacing existing diagram (ID: ${oldDiagramId}) with new diagram`);
+      }
+
+      // Generate new UUID for the diagram
+      const diagramId = generateUUID();
+      console.log('Creating new diagram with ID:', diagramId);
+
+      // Call the d2_create MCP tool
+      const createResult = await mcpClientRef.current.callTool({
+        name: 'd2_create',
+        arguments: {
+          id: diagramId,
+          content: d2Code
+        }
+      });
+
+      console.log('✅ New diagram created successfully!');
+      console.log('Result:', createResult);
+
+      // Store new diagram_id in state (this discards the old one)
+      setCurrentDiagramId(diagramId);
+      diagramIdRef.current = diagramId;
+
+      console.log('New diagram ID stored:', diagramId);
+      if (oldDiagramId) {
+        console.log(`✅ Old diagram (${oldDiagramId}) discarded, using new diagram (${diagramId}) going forward`);
+      }
+    } catch (error) {
+      console.error('❌ Error creating diagram with MCP:', error);
+    }
+  }, [currentDiagramId]);
+
   // Handle MCP connection after diagram compilation
   useEffect(() => {
     // If we have compiled D2 code but no diagram ID yet, and MCP tools are now available,
@@ -206,7 +261,7 @@ export default function ChatPage() {
       console.log('MCP tools available, creating diagram for compiled D2 code...');
       createDiagramWithMCP(currentD2Code);
     }
-  }, [mcpClient, mcpTools, currentD2Code, currentDiagramId]);
+  }, [mcpClient, mcpTools, currentD2Code, currentDiagramId, createDiagramWithMCP]);
 
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
@@ -226,14 +281,14 @@ export default function ChatPage() {
     setInput("");
   };
 
-  const append = async (message: { role: "user"; content: string }) => {
+  const append = useCallback(async (message: { role: "user"; content: string }) => {
     sendMessage({ 
       role: "user", 
       parts: [{ type: "text", text: message.content }]
     });
-  };
+  }, [sendMessage]);
 
-  const compileD2Code = async (d2Code: string, isFromLLM: boolean = false) => {
+  const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
     if (!d2Code.trim()) return;
     
     setIsCompiling(true);
@@ -300,18 +355,14 @@ Original error: ${result.error}`);
     } finally {
       setIsCompiling(false);
     }
-  };
+  }, [retryCount, append]);
 
   const handleCodeChange = (newCode: string) => {
     setEditableD2Code(newCode);
     setHasUnsavedChanges(newCode !== currentD2Code);
-    // Mark as user-edited (not LLM-generated) when user makes changes
-    if (newCode !== lastLLMGeneratedCode) {
-      setIsLLMGenerated(false);
-    }
   };
 
-  const saveD2Code = async () => {
+  const saveD2Code = useCallback(async () => {
     if (!hasUnsavedChanges) return;
     
     setIsSaving(true);
@@ -322,12 +373,19 @@ Original error: ${result.error}`);
       
       // Automatically compile the new code (pass false since this is user-saved code)
       await compileD2Code(editableD2Code, false);
+      
+      // Create new diagram with MCP using the edited D2 code
+      // This will discard the old diagram ID and create a new one
+      if (mcpClientRef.current && mcpToolsRef.current.length > 0) {
+        console.log('User edited and saved D2 code, creating new diagram with MCP...');
+        await createDiagramWithMCP(editableD2Code);
+      }
     } catch (error) {
       console.error("Failed to save D2 code:", error);
     } finally {
       setIsSaving(false);
     }
-  };
+  }, [hasUnsavedChanges, editableD2Code, compileD2Code, createDiagramWithMCP]);
 
   const copyD2Code = async () => {
     const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
@@ -398,56 +456,7 @@ Original error: ${result.error}`);
     handleSubmit(e);
   };
 
-  // Function to generate a UUID
-  const generateUUID = (): string => {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-      const r = Math.random() * 16 | 0;
-      const v = c === 'x' ? r : (r & 0x3 | 0x8);
-      return v.toString(16);
-    });
-  };
 
-  // Function to create diagram using MCP tool
-  const createDiagramWithMCP = async (d2Code: string) => {
-    
-    if (!mcpClientRef.current || mcpToolsRef.current.length === 0) {
-      console.log('MCP client not available or no tools, skipping diagram creation');
-      return;
-    }
-
-    try {
-      // Check if we have a d2_create tool
-      const d2CreateTool = mcpToolsRef.current.find(tool => tool.name === 'd2_create');
-      if (!d2CreateTool) {
-        console.log('d2_create tool not available');
-        return;
-      }
-
-      // Generate new UUID for the diagram
-      const diagramId = generateUUID();
-      console.log('Creating diagram with ID:', diagramId);
-
-      // Call the d2_create MCP tool
-      const createResult = await mcpClientRef.current.callTool({
-        name: 'd2_create',
-        arguments: {
-          id: diagramId,
-          content: d2Code
-        }
-      });
-
-      console.log('✅ Diagram created successfully!');
-      console.log('Result:', createResult);
-
-      // Store diagram_id in state only
-      setCurrentDiagramId(diagramId);
-      diagramIdRef.current = diagramId;
-
-      console.log('Diagram ID stored:', diagramId);
-    } catch (error) {
-      console.error('❌ Error creating diagram with MCP:', error);
-    }
-  };
 
 
 
@@ -502,14 +511,14 @@ Original error: ${result.error}`);
                   Welcome to AI Diagram Maker!
                 </h3>
                 <p className="text-blue-700 text-sm mb-4">
-                  Describe your software architecture, and I'll create a professional diagram for you.
+                  Describe your software architecture, and I&apos;ll create a professional diagram for you.
                 </p>
                 <div className="text-left text-xs text-blue-600 space-y-1">
                   <p>Try examples like:</p>
                   <ul className="list-disc list-inside space-y-1 ml-2">
-                    <li>"Create a microservices architecture"</li>
-                    <li>"Show a database schema for an e-commerce app"</li>
-                    <li>"Design a CI/CD pipeline diagram"</li>
+                    <li>&quot;Create a microservices architecture&quot;</li>
+                    <li>&quot;Show a database schema for an e-commerce app&quot;</li>
+                    <li>&quot;Design a CI/CD pipeline diagram&quot;</li>
                   </ul>
                 </div>
               </div>
@@ -598,7 +607,7 @@ Original error: ${result.error}`);
                 </span>
               </div>
               <div className="mt-2 text-xs text-green-600">
-                <p>These tools enhance the AI's ability to create detailed and accurate diagrams.</p>
+                <p>These tools enhance the AI&apos;s ability to create detailed and accurate diagrams.</p>
               </div>
             </div>
           )}
@@ -620,7 +629,7 @@ Original error: ${result.error}`);
                 </button>
               </div>
               <div className="mt-2 text-xs text-blue-600">
-                <p>Ask for changes to modify the current diagram, or "create a new diagram" for a fresh start.</p>
+                <p>Ask for changes to modify the current diagram, or &quot;create a new diagram&quot; for a fresh start.</p>
               </div>
             </div>
           )}
