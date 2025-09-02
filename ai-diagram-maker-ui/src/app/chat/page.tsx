@@ -42,6 +42,8 @@ export default function ChatPage() {
   const [streamingD2Code, setStreamingD2Code] = useState<string>("");
   const [isStreamingD2, setIsStreamingD2] = useState<boolean>(false);
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
+  const [streamingD2Html, setStreamingD2Html] = useState<string>("");
+  const [isRenderingStreamingD2, setIsRenderingStreamingD2] = useState<boolean>(false);
 
 
   
@@ -146,6 +148,43 @@ export default function ChatPage() {
     return filteredText.trim();
   };
 
+  // Function to render D2 code using rehype-d2
+  const renderD2WithRehype = useCallback(async (d2Code: string) => {
+    console.log('🎨 renderD2WithRehype called with d2Code:', d2Code.substring(0, 100) + '...');
+    
+    if (!d2Code.trim()) {
+      setStreamingD2Html("");
+      return;
+    }
+
+    setIsRenderingStreamingD2(true);
+    try {
+      const response = await fetch("/api/render-d2-html", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ d2Code }),
+      });
+
+      const result = await response.json();
+      console.log('🎨 rehype-d2 API response:', result);
+
+      if (response.ok && result.success) {
+        console.log('🎨 Setting streamingD2Html with content length:', result.html.length);
+        setStreamingD2Html(result.html);
+      } else {
+        console.error("Error rendering D2 with rehype:", result.error);
+        setStreamingD2Html("");
+      }
+    } catch (error) {
+      console.error("Failed to render D2 with rehype:", error);
+      setStreamingD2Html("");
+    } finally {
+      setIsRenderingStreamingD2(false);
+    }
+  }, []);
+
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -165,6 +204,7 @@ export default function ChatPage() {
       // Reset streaming state
       setIsStreamingD2(false);
       setStreamingMessageText("");
+      setStreamingD2Html("");
       
       // Check for D2 code in Oracle API tool call results
       const oracleToolTypes = [
@@ -242,12 +282,20 @@ export default function ChatPage() {
       if (d2CodeMatches) {
         const lastMatch = d2CodeMatches[d2CodeMatches.length - 1];
         const extractedD2Code = lastMatch.replace(/```d2\n/, '').replace(/\n```$/, '');
+        console.log('🔄 Streaming D2 detected, code length:', extractedD2Code.length);
+        console.log('🔄 Setting isStreamingD2 to true');
+        
         setStreamingD2Code(extractedD2Code);
         setIsStreamingD2(true);
         
-        // Auto-switch to code view when D2 streaming starts
-        if (viewMode !== "code") {
-          setViewMode("code");
+        // Render D2 code with rehype-d2 for canvas view
+        console.log('🔄 Calling renderD2WithRehype...');
+        renderD2WithRehype(extractedD2Code);
+        
+        // Auto-switch to canvas view when D2 streaming starts to show live rendering
+        if (viewMode !== "canvas") {
+          console.log('🔄 Switching to canvas view');
+          setViewMode("canvas");
         }
         
         // Auto-scroll to bottom of code view when D2 code is streaming
@@ -797,6 +845,42 @@ Original error: ${result.error}`);
                       <h3 className="text-red-800 font-medium mb-2">Compilation Error</h3>
                       <p className="text-red-600 text-sm">{compilationError}</p>
                     </div>
+                  </div>
+                </div>
+              ) : isStreamingD2 ? (
+                <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
+                  <div className="w-full h-full p-4">
+                    {/* Debug info */}
+                    {process.env.NODE_ENV === 'development' && (
+                      <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mb-2 text-xs">
+                        <div>isStreamingD2: {String(isStreamingD2)}</div>
+                        <div>streamingD2Html length: {streamingD2Html.length}</div>
+                        <div>isRenderingStreamingD2: {String(isRenderingStreamingD2)}</div>
+                      </div>
+                    )}
+                    
+                    {(isRenderingStreamingD2 || !streamingD2Html) && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex items-center space-x-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                        <span className="text-blue-700 text-sm">
+                          {streamingD2Html ? 'Rendering streaming D2 diagram...' : 'Processing streaming D2 code...'}
+                        </span>
+                      </div>
+                    )}
+                    {streamingD2Html && (
+                      <div 
+                        className="streaming-d2-content"
+                        style={{
+                          transform: `scale(${zoomLevel})`,
+                          transformOrigin: 'top left',
+                          transition: 'transform 0.2s ease-in-out',
+                          display: 'inline-block',
+                          minWidth: 'max-content',
+                          minHeight: 'max-content'
+                        }}
+                        dangerouslySetInnerHTML={{ __html: streamingD2Html }}
+                      />
+                    )}
                   </div>
                 </div>
               ) : compiledSvg ? (
