@@ -460,17 +460,7 @@ Original error: ${result.error}`);
 
 
 
-  // Function to clear current diagram and start fresh
-  const clearCurrentDiagram = () => {
-    setCurrentDiagramId("");
-    diagramIdRef.current = "";
-    setCurrentD2Code("");
-    setEditableD2Code("");
-    setCompiledSvg("");
-    setCompilationError("");
-    setHasUnsavedChanges(false);
-    console.log('Current diagram cleared, ready for new diagram');
-  };
+
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -523,34 +513,7 @@ Original error: ${result.error}`);
                 </div>
               </div>
               
-              {/* MCP Tools Display */}
-              {mcpTools.length > 0 && (
-                <div className="mt-6 bg-green-50 rounded-lg p-4 max-w-md mx-auto">
-                  <h4 className="text-sm font-medium text-green-900 mb-2 flex items-center">
-                    <Server className="w-4 h-4 mr-2" />
-                    Available MCP Tools
-                  </h4>
-                  <div className="text-left text-xs text-green-700 space-y-1">
-                    <p className="mb-2">The following tools are now available for enhanced diagram creation:</p>
-                    <ul className="space-y-1">
-                      {mcpTools.slice(0, 3).map((tool, index) => (
-                        <li key={index} className="flex items-start">
-                          <span className="text-green-600 mr-2">•</span>
-                          <div>
-                            <span className="font-medium">{tool.name}</span>
-                            <p className="text-green-600">{tool.description}</p>
-                          </div>
-                        </li>
-                      ))}
-                      {mcpTools.length > 3 && (
-                        <li className="text-green-600 text-center pt-1">
-                          +{mcpTools.length - 3} more tools available
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-                </div>
-              )}
+
             </div>
           )}
 
@@ -594,45 +557,9 @@ Original error: ${result.error}`);
 
         {/* Chat Input */}
         <div className="border-t border-gray-200 p-4">
-          {/* MCP Tools Status */}
-          {mcpTools.length > 0 && (
-            <div className="mb-3 p-2 bg-green-50 border border-green-200 rounded-lg">
-              <div className="flex items-center justify-between text-xs text-green-700">
-                <span className="flex items-center">
-                  <Server className="w-3 h-3 mr-1" />
-                  {mcpTools.length} MCP tool{mcpTools.length !== 1 ? 's' : ''} available
-                </span>
-                <span className="text-green-600">
-                  Enhanced diagram creation enabled
-                </span>
-              </div>
-              <div className="mt-2 text-xs text-green-600">
-                <p>These tools enhance the AI&apos;s ability to create detailed and accurate diagrams.</p>
-              </div>
-            </div>
-          )}
 
-          {/* Current Diagram Status */}
-          {currentDiagramId && (
-            <div className="mb-3 p-2 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center justify-between text-xs text-blue-700">
-                <span className="flex items-center">
-                  <Eye className="w-3 h-3 mr-1" />
-                  Working with existing diagram
-                </span>
-                <button
-                  onClick={clearCurrentDiagram}
-                  className="text-blue-600 hover:text-blue-800 underline"
-                  title="Clear current diagram and start fresh"
-                >
-                  Start new diagram
-                </button>
-              </div>
-              <div className="mt-2 text-xs text-blue-600">
-                <p>Ask for changes to modify the current diagram, or &quot;create a new diagram&quot; for a fresh start.</p>
-              </div>
-            </div>
-          )}
+
+
           
           <form onSubmit={handleFormSubmit} className="flex space-x-2">
             <button
