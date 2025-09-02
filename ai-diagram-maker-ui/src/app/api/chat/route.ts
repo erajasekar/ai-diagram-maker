@@ -1,8 +1,44 @@
 import { anthropic } from "@ai-sdk/anthropic";
+import { openai } from "@ai-sdk/openai";
 import { streamText, convertToModelMessages, tool, stepCountIs, type Tool } from "ai";
 import { z } from "zod";
 import { SYSTEM_PROMPT } from "./system-prompt";
 import { connectToMCPServer, executeMCPToolAndGetD2Code } from "@/lib/mcp-utils";
+
+// Function to get model configuration from environment variables
+function getModelConfig() {
+  const provider = process.env.AI_PROVIDER || 'anthropic';
+  const anthropicModel = process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
+  const openaiModel = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+  
+  // Validate API keys based on provider
+  if (provider === 'anthropic' && !process.env.ANTHROPIC_API_KEY) {
+    throw new Error('ANTHROPIC_API_KEY is required when using Anthropic provider');
+  }
+  
+  if (provider === 'openai' && !process.env.OPENAI_API_KEY) {
+    throw new Error('OPENAI_API_KEY is required when using OpenAI provider');
+  }
+  
+  return {
+    provider,
+    anthropicModel,
+    openaiModel,
+    anthropicApiKey: process.env.ANTHROPIC_API_KEY,
+    openaiApiKey: process.env.OPENAI_API_KEY
+  };
+}
+
+// Function to get the configured model instance
+function getModel() {
+  const config = getModelConfig();
+  
+  if (config.provider === 'openai') {
+    return openai(config.openaiModel);
+  } else {
+    return anthropic(config.anthropicModel);
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -12,9 +48,6 @@ export async function POST(req: Request) {
     console.log("=== Chat API Request ===");
     console.log("Messages:", JSON.stringify(messages, null, 2));
     console.log("MCP Tools:", JSON.stringify(mcpTools, null, 2));
-    console.log("MCP Tools type:", typeof mcpTools);
-    console.log("MCP Tools is array:", Array.isArray(mcpTools));
-    console.log("MCP Tools length:", mcpTools?.length || 0);
     console.log("Diagram ID:", diagramId);
 
     // Validate messages format
@@ -141,15 +174,20 @@ Generate complete D2 code as usual when the user explicitly requests a completel
       systemPrompt += diagramModificationInstructions;
     }
 
-    // Log diagram ID and system prompt
+    // Get model configuration and log it
+    const modelConfig = getModelConfig();
+    const model = getModel();
+    
     console.log("=== System Configuration ===");
+    console.log("AI Provider:", modelConfig.provider);
+    console.log("Model:", modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel);
     console.log("Diagram ID:", diagramId || "None");
     console.log("System Prompt Length:", systemPrompt.length);
     console.log("System Prompt Preview:", systemPrompt.substring(0, 500) + "...");
 
     
     const result = await streamText({
-      model: anthropic("claude-3-5-sonnet-20241022"),
+      model,
       stopWhen: stepCountIs(10),
       system: systemPrompt,
       messages: modelMessages,

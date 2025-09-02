@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Client } from "@modelcontextprotocol/sdk/client";
+import { Streamdown } from "streamdown";
 import { 
   connectToMCPServer, 
   listMCPTools, 
@@ -58,6 +59,7 @@ export default function ChatPage() {
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
+  const codeViewRef = useRef<HTMLDivElement>(null);
 
   // Function to connect to MCP server and list available tools
   const connectToMCPServerAndListTools = useCallback(async () => {
@@ -247,6 +249,13 @@ export default function ChatPage() {
         if (viewMode !== "code") {
           setViewMode("code");
         }
+        
+        // Auto-scroll to bottom of code view when D2 code is streaming
+        setTimeout(() => {
+          if (codeViewRef.current) {
+            codeViewRef.current.scrollTop = codeViewRef.current.scrollHeight;
+          }
+        }, 50);
         
         //console.log('Streaming D2 code:', extractedD2Code);
       } else {
@@ -604,13 +613,15 @@ Original error: ${result.error}`);
                     : "bg-gray-100 text-gray-900"
                 }`}
               >
-                <div className="whitespace-pre-wrap text-sm">
-                  {getTextWithoutD2Code(
-                    message.parts
-                      .filter(part => part.type === 'text')
-                      .map(part => part.text as string)
-                      .join('')
-                  )}
+                <div className="text-sm">
+                  <Streamdown parseIncompleteMarkdown={true}>
+                    {getTextWithoutD2Code(
+                      message.parts
+                        .filter(part => part.type === 'text')
+                        .map(part => part.text as string)
+                        .join('')
+                    )}
+                  </Streamdown>
                 </div>
               </div>
             </div>
@@ -844,21 +855,43 @@ Original error: ${result.error}`);
                   )}
                   
                   {/* Code Editor */}
-                  <div className="flex-1 relative">
-                    <textarea
-                      value={isStreamingD2 ? streamingD2Code : editableD2Code}
-                      onChange={(e) => handleCodeChange(e.target.value)}
-                      className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4 pr-12"
-                      style={{
-                        minHeight: '100%',
-                        fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
-                        lineHeight: '1.5',
-                        tabSize: 2
-                      }}
-                      placeholder="Enter your D2 code here..."
-                      spellCheck={false}
-                      readOnly={isStreamingD2}
-                    />
+                  <div className="flex-1 relative overflow-auto" ref={codeViewRef}>
+                    {isStreamingD2 ? (
+                      <div className="p-4">
+                        <Streamdown 
+                          parseIncompleteMarkdown={true}
+                          className="text-green-400 text-sm font-mono"
+                          components={{
+                            pre: ({ children, ...props }) => (
+                              <pre {...props} className="bg-transparent text-green-400 text-sm font-mono whitespace-pre-wrap">
+                                {children}
+                              </pre>
+                            ),
+                            code: ({ children, ...props }) => (
+                              <code {...props} className="bg-transparent text-green-400 text-sm font-mono">
+                                {children}
+                              </code>
+                            )
+                          }}
+                        >
+                          {`\`\`\`d2\n${streamingD2Code}`}
+                        </Streamdown>
+                      </div>
+                    ) : (
+                      <textarea
+                        value={editableD2Code}
+                        onChange={(e) => handleCodeChange(e.target.value)}
+                        className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4 pr-12"
+                        style={{
+                          minHeight: '100%',
+                          fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
+                          lineHeight: '1.5',
+                          tabSize: 2
+                        }}
+                        placeholder="Enter your D2 code here..."
+                        spellCheck={false}
+                      />
+                    )}
                     
                     {/* Copy button overlay */}
                     <div className="absolute top-3 right-3 z-10">

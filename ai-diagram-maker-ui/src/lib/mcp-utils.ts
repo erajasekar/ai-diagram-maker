@@ -137,7 +137,6 @@ export async function serializeDiagramAndExtractD2Code(
     const content = serializeResult.content as Array<{ text: string }>;
     if (content && content[0]?.text) {
       const d2Code = content[0].text;
-      console.log('Extracted D2 code:', d2Code);
       return d2Code;
     } else {
       console.warn('No D2 code found in serialize result');

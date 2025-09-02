@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.9",
+    "@ai-sdk/openai": "^2.0.23",
     "@ai-sdk/react": "^2.0.29",
     "@anthropic-ai/sdk": "^0.27.0",
     "@modelcontextprotocol/sdk": "^1.17.4",
@@ -19,8 +20,10 @@
     "framer-motion": "^11.11.9",
     "lucide-react": "^0.460.0",
     "next": "15.5.2",
+    "openai": "^4.67.3",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "streamdown": "^1.1.6",
     "zod": "^3.25.76"
   },
   "devDependencies": {

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     // Import D2 dynamically to avoid SSR issues
     const { D2 } = await import("@terrastruct/d2");
 
-    try {
+  try {
       // Create D2 instance
       const d2 = new D2();
 
