@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
       const d2 = new D2();
 
       // Compile D2 code
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await d2.compile(d2Code, compileOptions as any);
 
       // Render to SVG
