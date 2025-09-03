@@ -37,11 +37,27 @@ export async function POST(request: NextRequest) {
       const result = await d2.compile(d2Code, compileOptions as any);
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, renderOptions);
+      const rawSvg = await d2.render(result.diagram, renderOptions);
+      
+      console.log('Raw SVG type:', typeof rawSvg);
+      console.log('Raw SVG preview:', rawSvg.substring(0, 100));
+      
+      // Clean up malformed SVG (fix double closing tags)
+      let cleanSvg = rawSvg;
+      
+      // Remove duplicate </svg> tags - keep only the last one
+      const svgCloseMatches = cleanSvg.match(/<\/svg>/g);
+      if (svgCloseMatches && svgCloseMatches.length > 1) {
+        console.log('Found', svgCloseMatches.length, 'closing </svg> tags, cleaning...');
+        // Remove all </svg> tags and add one at the end
+        cleanSvg = cleanSvg.replace(/<\/svg>/g, '') + '</svg>';
+      }
+      
+      console.log('Cleaned SVG ends with:', cleanSvg.substring(cleanSvg.length - 50));
 
       return NextResponse.json({ 
         success: true,
-        svg: svg
+        svg: cleanSvg
       });
     } catch (compilationError: unknown) {
       console.error("D2 compilation error:", compilationError);

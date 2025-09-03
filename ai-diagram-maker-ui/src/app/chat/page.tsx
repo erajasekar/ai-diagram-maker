@@ -160,6 +160,7 @@ export default function ChatPage() {
 
     setIsRenderingStreamingD2(true);
     try {
+      console.log('🎨 Making fetch request to /api/partial-render-d2');
       const response = await fetch("/api/partial-render-d2", {
         method: "POST",
         headers: {
@@ -168,15 +169,29 @@ export default function ChatPage() {
         body: JSON.stringify({ d2Code }),
       });
 
+      console.log('🎨 Response status:', response.status, 'ok:', response.ok);
       const result = await response.json();
-      console.log('🎨 terrastruct/d2 API response:', result);
+      console.log('🎨 Full API response:', JSON.stringify(result, null, 2));
 
       if (response.ok && result.svg) {
-        console.log('🎨 Setting streamingD2Html with SVG content length:', result.svg.length);
-        console.log('🎨 Compilation success:', result.success);
-        setStreamingD2Html(result.svg);
+        console.log('🎨 API Response - Success:', result.success, 'SVG Length:', result.svg.length);
+        
+        if (result.success === true) {
+          console.log('✅ SUCCESS CASE - Rendering SVG');
+          console.log('🎨 SVG type:', typeof result.svg);
+          console.log('🎨 SVG preview:', result.svg.substring(0, 200));
+          console.log('🎨 SVG ends with:', result.svg.substring(result.svg.length - 50));
+          console.log('🎨 SVG contains <svg>:', result.svg.includes('<svg'));
+          console.log('🎨 SVG contains </svg>:', result.svg.includes('</svg>'));
+          setStreamingD2Html(result.svg);
+          console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
+        } else {
+          console.log('❌ FAILURE CASE - NOT rendering SVG to avoid overwriting success');
+          console.log('🎨 Error:', result.error);
+          // Don't update streamingD2Html to preserve any successful render
+        }
       } else {
-        console.error("Error rendering D2 with terrastruct:", result.error);
+        console.log('🎨 Response not ok or no SVG:', { ok: response.ok, hasSvg: !!result.svg });
         setStreamingD2Html("");
       }
     } catch (error) {
@@ -449,8 +464,7 @@ export default function ChatPage() {
       if (response.ok) {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
-        // Reset zoom to a good visible size (250%) when new diagram loads
-        setZoomLevel(5);
+        // Reset zoom removed for debugging
         // Reset retry count on successful compilation
         setRetryCount(0);
         
@@ -783,29 +797,7 @@ Original error: ${result.error}`);
               </>
             )}
             
-            {/* Zoom Controls for Canvas */}
-            {viewMode === "canvas" && compiledSvg && (
-              <>
-                <div className="w-px h-6 bg-gray-300" />
-                <button
-                  onClick={handleZoomIn}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                  title="Zoom In"
-                >
-                  <ZoomIn className="w-4 h-4 text-gray-600" />
-                </button>
-                <button
-                  onClick={handleZoomOut}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                  title="Zoom Out"
-                >
-                  <ZoomOut className="w-4 h-4 text-gray-600" />
-                </button>
-                <span className="text-xs text-gray-500 min-w-[3rem] text-center">
-                  {Math.round(zoomLevel * 100)}%
-                </span>
-              </>
-            )}
+            {/* Zoom Controls removed for debugging */}
             
             <div className="w-px h-6 bg-gray-300" />
             
@@ -842,14 +834,14 @@ Original error: ${result.error}`);
         <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
           {viewMode === "canvas" ? (
             <div className="w-full h-full p-4">
-              {isCompiling ? (
+              {/* {isCompiling ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
                     <p className="text-gray-600">Compiling diagram...</p>
                   </div>
                 </div>
-              ) : compilationError ? (
+              ) : */ compilationError ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center max-w-md">
                     <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -882,9 +874,6 @@ Original error: ${result.error}`);
                       <div 
                         className="streaming-d2-content"
                         style={{
-                          transform: `scale(${zoomLevel})`,
-                          transformOrigin: 'top left',
-                          transition: 'transform 0.2s ease-in-out',
                           display: 'inline-block',
                           minWidth: 'max-content',
                           minHeight: 'max-content'
@@ -900,7 +889,7 @@ Original error: ${result.error}`);
                     ref={diagramContainerRef}
                     className="diagram-zoom-container w-full h-full"
                     style={{
-                      overflow: zoomLevel > 1 ? 'auto' : 'hidden',
+                      overflow: 'auto',
                       position: 'relative',
                       padding: '10px',
                     }}
@@ -908,9 +897,6 @@ Original error: ${result.error}`);
                     <div 
                       className="diagram-content"
                       style={{
-                        transform: `scale(${zoomLevel})`,
-                        transformOrigin: 'top left',
-                        transition: 'transform 0.2s ease-in-out',
                         display: 'inline-block',
                         minWidth: 'max-content',
                         minHeight: 'max-content'
