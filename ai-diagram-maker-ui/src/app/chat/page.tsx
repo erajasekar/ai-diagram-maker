@@ -15,6 +15,7 @@ import {
   MCPTool,
   MCP_SERVER_URL 
 } from "@/lib/mcp-utils";
+import { isD2CodeComplete } from '@/lib/d2-parser';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -315,62 +316,6 @@ export default function ChatPage() {
     console.log('Updated diagramIdRef:', currentDiagramId);
   }, [currentDiagramId]);
 
-  // D2 code completeness checker
-  const isD2CodeComplete = (d2Code: string): boolean => {
-    let braceCount = 0;
-    let inPipeBlock = false;
-    let pipeBlockDelimiter = '';
-    let pipeBlockStart = -1;
-    
-    const lines = d2Code.split('\n');
-    
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      
-      // Check for pipe block start (|+lang format, supporting multiple pipes)
-      const pipeStartMatch = line.match(/:\s*(\|+)(\w+)?\s*$/);
-      if (pipeStartMatch && !inPipeBlock) {
-        inPipeBlock = true;
-        pipeBlockDelimiter = pipeStartMatch[1]; // Store the exact pipe sequence (|, ||, |||, etc.)
-        pipeBlockStart = i;
-        console.log('🔍 Pipe block started at line', i + 1, 'with delimiter:', pipeBlockDelimiter, 'lang:', pipeStartMatch[2] || 'none');
-        continue;
-      }
-      
-      // Check for pipe block end (matching delimiter)
-      if (inPipeBlock && line.trim() === pipeBlockDelimiter) {
-        inPipeBlock = false;
-        console.log('🔍 Pipe block ended at line', i + 1, 'with delimiter:', pipeBlockDelimiter);
-        pipeBlockDelimiter = '';
-        continue;
-      }
-      
-      // Skip processing if we're inside a pipe block
-      if (inPipeBlock) {
-        continue;
-      }
-      
-      // Count braces outside of pipe blocks
-      for (const char of line) {
-        if (char === '{') {
-          braceCount++;
-        } else if (char === '}') {
-          braceCount--;
-        }
-      }
-    }
-    
-    const isComplete = braceCount === 0 && !inPipeBlock;
-    console.log('🔍 D2 completeness check:', {
-      braceCount,
-      inPipeBlock,
-      pipeBlockDelimiter,
-      isComplete,
-      totalLines: lines.length
-    });
-    
-    return isComplete;
-  };
 
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {
