@@ -20,6 +20,13 @@ import { isD2CodeComplete } from '@/lib/d2-parser';
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
 
+// Enum for D2 code source types
+enum D2CodeSource {
+  TOOL_RESULT = "tool_result",
+  STREAMED_D2_CODE = "streamed_d2_code",
+  TEXT_MARKDOWN_BLOCK = "text_markdown_block"
+}
+
 
 
 
@@ -129,8 +136,17 @@ export default function ChatPage() {
   }, [mcpClient]);
 
   // Helper function to process extracted D2 code
-  const processD2Code = (d2Code: string, source: string) => {
-    console.log(`Extracted D2 code from ${source}:`, d2Code);
+  const processD2Code = (d2Code: string, source: D2CodeSource) => {
+    console.log(`Extracted D2 code from ${source}:`);
+    
+    // If source is streamed D2 code, clear current diagram ID since LLM generated new diagram
+    // instead of using tools to modify existing diagram
+    if (source === D2CodeSource.STREAMED_D2_CODE) {
+      setCurrentDiagramId("");
+      diagramIdRef.current = "";
+      console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
+    }
+    
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);
     setHasUnsavedChanges(false);
@@ -222,7 +238,7 @@ export default function ChatPage() {
           const toolPartWithOutput = toolPart as Record<string, unknown>;
           const output = toolPartWithOutput.output as Record<string, unknown>;
           if (output?.success === true && output?.d2Code) {
-            processD2Code(output.d2Code as string, `${toolType} result`);
+            processD2Code(output.d2Code as string, D2CodeSource.TOOL_RESULT);
             setStreamingD2Code(""); // Clear streaming code
             // Auto-switch to canvas view when D2 code processing completes
             setViewMode("canvas");
@@ -233,7 +249,7 @@ export default function ChatPage() {
       
       // Check if we have streaming D2 code to process
       if (streamingD2Code.trim()) {
-        processD2Code(streamingD2Code, "streamed D2 code");
+        processD2Code(streamingD2Code, D2CodeSource.STREAMED_D2_CODE);
         setStreamingD2Code(""); // Clear streaming code after processing
         // Auto-switch to canvas view when D2 code processing completes
         setViewMode("canvas");
@@ -245,7 +261,7 @@ export default function ChatPage() {
       const fullText = textParts.map((part: Record<string, unknown>) => part.text as string).join('');
       const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
       if (d2CodeMatch) {
-        processD2Code(d2CodeMatch[1], "text markdown block");
+        processD2Code(d2CodeMatch[1], D2CodeSource.TEXT_MARKDOWN_BLOCK);
         // Auto-switch to canvas view when D2 code processing completes
         setViewMode("canvas");
       }
