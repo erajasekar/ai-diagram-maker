@@ -313,7 +313,6 @@ export default function ChatPage() {
           // Check if D2 code is complete (all blocks properly closed)
             const isComplete = isD2CodeComplete(extractedD2Code);
             if (isComplete) {
-              console.log('🔄 Complete D2 code passed to renderD2WithTerrastruct:', extractedD2Code);
               renderD2WithTerrastruct(extractedD2Code);
             } else {
               console.log('🔄 D2 code incomplete - waiting for complete blocks. Complete:', isComplete, 'Ends with newline:', extractedD2Code.endsWith('\n'));
