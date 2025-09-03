@@ -141,7 +141,7 @@ export default function ChatPage() {
     
     // If source is streamed D2 code, clear current diagram ID since LLM generated new diagram
     // instead of using tools to modify existing diagram
-    if (source === D2CodeSource.STREAMED_D2_CODE) {
+    if (source !== D2CodeSource.TOOL_RESULT) {
       setCurrentDiagramId("");
       diagramIdRef.current = "";
       console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
