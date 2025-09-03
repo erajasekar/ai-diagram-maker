@@ -45,6 +45,7 @@ export default function ChatPage() {
   const [streamingD2Html, setStreamingD2Html] = useState<string>("");
   const [isRenderingStreamingD2, setIsRenderingStreamingD2] = useState<boolean>(false);
   const [lastRenderedD2Code, setLastRenderedD2Code] = useState<string>("");
+  const [accumulatedD2Code, setAccumulatedD2Code] = useState<string>("");
 
 
   
@@ -334,6 +335,12 @@ export default function ChatPage() {
       console.log('🔄 New streaming text detected, length:', currentText.length);
       setStreamingMessageText(currentText);
       
+      // Reset accumulated code when new streaming text is detected (new message or significant change)
+      if (currentText.length < streamingMessageText.length) {
+        console.log('🔄 Resetting accumulated D2 code due to new message');
+        setAccumulatedD2Code("");
+      }
+      
       // Check if there's D2 code in the current streaming text
       if (currentText) {
         console.log('🔄 Current text length:', currentText.length);
@@ -365,10 +372,19 @@ export default function ChatPage() {
           setStreamingD2Code(extractedD2Code);
           setIsStreamingD2(true);
           
-          // Always render during streaming to see live updates
-          console.log('🔄 Calling renderD2WithTerrastruct with code length:', extractedD2Code.length);
-          console.log('🔄 D2 code preview:', extractedD2Code.substring(0, 50));
-          renderD2WithTerrastruct(extractedD2Code);
+          // Accumulate D2 code until we see a newline character
+          const newCodeSinceLastAccumulation = extractedD2Code.slice(accumulatedD2Code.length);
+          const updatedAccumulatedCode = accumulatedD2Code + newCodeSinceLastAccumulation;
+          setAccumulatedD2Code(updatedAccumulatedCode);
+          
+          // Check if the new code contains a newline character
+          if (newCodeSinceLastAccumulation.includes('\n')) {
+            console.log('🔄 Newline detected, calling renderD2WithTerrastruct');
+            console.log('🔄 Full D2 code passed to renderD2WithTerrastruct:', updatedAccumulatedCode);
+            renderD2WithTerrastruct(updatedAccumulatedCode);
+          } else {
+            console.log('🔄 No newline detected, accumulating code. Current length:', updatedAccumulatedCode.length);
+          }
           
           // Auto-switch to canvas view when D2 streaming starts to show live rendering
           if (viewMode !== "canvas") {
@@ -391,11 +407,12 @@ export default function ChatPage() {
             console.log('🔄 Resetting isStreamingD2 to false');
             setIsStreamingD2(false);
             setStreamingD2Html("");
+            setAccumulatedD2Code(""); // Reset accumulated code when streaming ends
           }
         }
       }
     }
-  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct]);
+  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct, accumulatedD2Code]);
 
   // Function to generate a UUID
   const generateUUID = (): string => {
