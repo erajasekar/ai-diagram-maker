@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, ZoomIn, ZoomOut, Save, Server } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -33,7 +33,6 @@ export default function ChatPage() {
   const [isCompiling, setIsCompiling] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
-  const [zoomLevel, setZoomLevel] = useState<number>(5);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
   
   // Retry mechanism state
@@ -465,7 +464,6 @@ export default function ChatPage() {
       if (response.ok) {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
-        // Reset zoom removed for debugging
         // Reset retry count on successful compilation
         setRetryCount(0);
         
@@ -573,14 +571,6 @@ Original error: ${result.error}`);
     
     // Clean up the URL
     URL.revokeObjectURL(url);
-  };
-
-  const handleZoomIn = () => {
-    setZoomLevel(prev => Math.min(prev * 1.25, 20));
-  };
-
-  const handleZoomOut = () => {
-    setZoomLevel(prev => Math.max(prev / 1.25, 0.01));
   };
 
   const scrollToBottom = () => {
@@ -798,7 +788,6 @@ Original error: ${result.error}`);
               </>
             )}
             
-            {/* Zoom Controls removed for debugging */}
             
             <div className="w-px h-6 bg-gray-300" />
             
@@ -899,9 +888,10 @@ Original error: ${result.error}`);
                     <div 
                       className="diagram-content"
                       style={{
-                        display: 'inline-block',
-                        minWidth: 'max-content',
-                        minHeight: 'max-content'
+                        display: 'block',
+                        width: '100%',
+                        height: 'auto',
+                        overflow: 'visible'
                       }}
                       dangerouslySetInnerHTML={{ __html: compiledSvg }}
                     />
