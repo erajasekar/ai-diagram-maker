@@ -184,12 +184,6 @@ export default function ChatPage() {
       if (response.ok && result.svg) {
         console.log('🎨 API Response - Success, SVG Length:', result.svg.length);
         
-        // Force streaming state to true to ensure container renders
-        if (!isStreamingD2) {
-          console.log('🎨 TODO Forcing isStreamingD2 to true for SVG display');
-          setIsStreamingD2(true);
-        }
-        
         setStreamingD2Html(result.svg);
         console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
         
@@ -289,7 +283,6 @@ export default function ChatPage() {
     // Get the current streaming text from the last assistant message
     const textParts = lastMessage.parts.filter((part: Record<string, unknown>) => part.type === 'text');
     const currentText = textParts.map((part: Record<string, unknown>) => part.text as string).join('');
-    console.log('📊 Current text preview:', currentText.substring(0, 200) + '...');
     
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
