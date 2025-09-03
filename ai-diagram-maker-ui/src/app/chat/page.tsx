@@ -319,6 +319,7 @@ export default function ChatPage() {
   const isD2CodeComplete = (d2Code: string): boolean => {
     let braceCount = 0;
     let inPipeBlock = false;
+    let pipeBlockDelimiter = '';
     let pipeBlockStart = -1;
     
     const lines = d2Code.split('\n');
@@ -326,19 +327,21 @@ export default function ChatPage() {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       
-      // Check for pipe block start (|lang format)
-      const pipeStartMatch = line.match(/:\s*\|(\w+)?\s*$/);
+      // Check for pipe block start (|+lang format, supporting multiple pipes)
+      const pipeStartMatch = line.match(/:\s*(\|+)(\w+)?\s*$/);
       if (pipeStartMatch && !inPipeBlock) {
         inPipeBlock = true;
+        pipeBlockDelimiter = pipeStartMatch[1]; // Store the exact pipe sequence (|, ||, |||, etc.)
         pipeBlockStart = i;
-        console.log('🔍 Pipe block started at line', i + 1, 'with lang:', pipeStartMatch[1] || 'none');
+        console.log('🔍 Pipe block started at line', i + 1, 'with delimiter:', pipeBlockDelimiter, 'lang:', pipeStartMatch[2] || 'none');
         continue;
       }
       
-      // Check for pipe block end (standalone |)
-      if (inPipeBlock && line.trim() === '|') {
+      // Check for pipe block end (matching delimiter)
+      if (inPipeBlock && line.trim() === pipeBlockDelimiter) {
         inPipeBlock = false;
-        console.log('🔍 Pipe block ended at line', i + 1);
+        console.log('🔍 Pipe block ended at line', i + 1, 'with delimiter:', pipeBlockDelimiter);
+        pipeBlockDelimiter = '';
         continue;
       }
       
@@ -361,6 +364,7 @@ export default function ChatPage() {
     console.log('🔍 D2 completeness check:', {
       braceCount,
       inPipeBlock,
+      pipeBlockDelimiter,
       isComplete,
       totalLines: lines.length
     });
