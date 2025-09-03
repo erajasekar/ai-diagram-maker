@@ -32,7 +32,7 @@ export default function ChatPage() {
   const [isCompiling, setIsCompiling] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
-  const [zoomLevel, setZoomLevel] = useState<number>(500);
+  const [zoomLevel, setZoomLevel] = useState<number>(5);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
   
   // Retry mechanism state
@@ -171,8 +171,9 @@ export default function ChatPage() {
       const result = await response.json();
       console.log('🎨 terrastruct/d2 API response:', result);
 
-      if (response.ok && result.success) {
+      if (response.ok && result.svg) {
         console.log('🎨 Setting streamingD2Html with SVG content length:', result.svg.length);
+        console.log('🎨 Compilation success:', result.success);
         setStreamingD2Html(result.svg);
       } else {
         console.error("Error rendering D2 with terrastruct:", result.error);
@@ -449,7 +450,7 @@ export default function ChatPage() {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
         // Reset zoom to a good visible size (250%) when new diagram loads
-        setZoomLevel(500);
+        setZoomLevel(5);
         // Reset retry count on successful compilation
         setRetryCount(0);
         

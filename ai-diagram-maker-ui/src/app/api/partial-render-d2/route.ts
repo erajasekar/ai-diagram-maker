@@ -54,23 +54,45 @@ export async function POST(request: NextRequest) {
         errorMessage = compilationError;
       }
 
-      return NextResponse.json(
-        { 
-          success: false,
-          error: errorMessage,
-          details: String(compilationError)
-        },
-        { status: 400 }
-      );
+      // Create fallback SVG with error message
+      const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200">
+        <rect width="400" height="200" fill="#fef2f2" stroke="#ef4444" stroke-width="2" rx="8"/>
+        <text x="200" y="80" text-anchor="middle" fill="#dc2626" font-family="Arial, sans-serif" font-size="16" font-weight="bold">
+          Compile Failed
+        </text>
+        <text x="200" y="110" text-anchor="middle" fill="#7f1d1d" font-family="Arial, sans-serif" font-size="12">
+          ${errorMessage.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+        </text>
+      </svg>`;
+
+      // Always return status 200 for streaming compatibility
+      return NextResponse.json({ 
+        success: false,
+        svg: fallbackSvg,
+        error: errorMessage,
+        details: String(compilationError)
+      });
     }
   } catch (error) {
     console.error("API error:", error);
+    
+    // Create fallback SVG for internal server error
+    const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200">
+      <rect width="400" height="200" fill="#fef2f2" stroke="#ef4444" stroke-width="2" rx="8"/>
+      <text x="200" y="80" text-anchor="middle" fill="#dc2626" font-family="Arial, sans-serif" font-size="16" font-weight="bold">
+        Internal Server Error
+      </text>
+      <text x="200" y="110" text-anchor="middle" fill="#7f1d1d" font-family="Arial, sans-serif" font-size="12">
+        Unable to process D2 code
+      </text>
+    </svg>`;
+
     return NextResponse.json(
       { 
         success: false,
+        svg: fallbackSvg,
         error: "Internal server error" 
-      },
-      { status: 500 }
+      }
     );
   }
 }
