@@ -37,7 +37,6 @@ export default function ChatPage() {
   const [editableD2Code, setEditableD2Code] = useState<string>("");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
   const [compiledSvg, setCompiledSvg] = useState<string>("");
-  const [isCompiling, setIsCompiling] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
@@ -51,7 +50,6 @@ export default function ChatPage() {
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const [streamingD2Html, setStreamingD2Html] = useState<string>("");
   const [isRenderingStreamingD2, setIsRenderingStreamingD2] = useState<boolean>(false);
-  const [lastRenderedD2Code, setLastRenderedD2Code] = useState<string>("");
 
 
   
@@ -456,7 +454,6 @@ export default function ChatPage() {
   const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
     if (!d2Code.trim()) return;
     
-    setIsCompiling(true);
     setCompilationError("");
     
     try {
@@ -516,7 +513,7 @@ Original error: ${result.error}`);
       setCompilationError("Failed to compile D2 code");
       console.error("Compilation error:", error);
     } finally {
-      setIsCompiling(false);
+      // Compilation complete
     }
   }, [retryCount, append]);
 
@@ -833,14 +830,7 @@ Original error: ${result.error}`);
         <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
           {viewMode === "canvas" ? (
             <div className="w-full h-full p-4">
-              {/* {isCompiling ? (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                    <p className="text-gray-600">Compiling diagram...</p>
-                  </div>
-                </div>
-              ) : */ compilationError ? (
+              {compilationError ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center max-w-md">
                     <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -853,11 +843,26 @@ Original error: ${result.error}`);
                 <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
                   <div className="w-full h-full p-4">
                     {(isRenderingStreamingD2 && !streamingD2Html) && (
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex items-center space-x-2">
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                        <span className="text-blue-700 text-sm">
-                          Processing streaming diagram code...
-                        </span>
+                      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4 shadow-sm">
+                        <div className="flex items-center space-x-3">
+                          <div className="relative">
+                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-200 border-t-blue-600"></div>
+                            <div className="absolute inset-0 rounded-full bg-blue-100 opacity-25 animate-pulse"></div>
+                          </div>
+                          <div className="flex-1">
+                            <div className="text-blue-800 text-sm font-medium mb-1">
+                              Rendering diagram...
+                            </div>
+                            <div className="text-blue-600 text-xs">
+                              Compiling D2 code into visual diagram
+                            </div>
+                          </div>
+                          <div className="flex space-x-1">
+                            <div className="w-1 h-4 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '0ms'}}></div>
+                            <div className="w-1 h-4 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '150ms'}}></div>
+                            <div className="w-1 h-4 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '300ms'}}></div>
+                          </div>
+                        </div>
                       </div>
                     )}
                     {streamingD2Html && (
