@@ -45,12 +45,21 @@ export async function POST(request: NextRequest) {
       // Clean up malformed SVG (fix double closing tags)
       let cleanSvg = rawSvg;
       
-      // Remove duplicate </svg> tags - keep only the last one
+      // Check for duplicate </svg> tags
       const svgCloseMatches = cleanSvg.match(/<\/svg>/g);
       if (svgCloseMatches && svgCloseMatches.length > 1) {
         console.log('Found', svgCloseMatches.length, 'closing </svg> tags, cleaning...');
-        // Remove all </svg> tags and add one at the end
-        cleanSvg = cleanSvg.replace(/<\/svg>/g, '') + '</svg>';
+        
+        // More sophisticated cleaning: find the last proper </svg> and remove duplicates before it
+        const lastSvgIndex = cleanSvg.lastIndexOf('</svg>');
+        if (lastSvgIndex !== -1) {
+          // Keep everything up to (but not including) the last </svg>
+          const beforeLastSvg = cleanSvg.substring(0, lastSvgIndex);
+          // Remove any </svg> tags from that part
+          const cleanedBeforeLastSvg = beforeLastSvg.replace(/<\/svg>/g, '');
+          // Reconstruct with single closing tag
+          cleanSvg = cleanedBeforeLastSvg + '</svg>';
+        }
       }
       
       console.log('Cleaned SVG ends with:', cleanSvg.substring(cleanSvg.length - 50));

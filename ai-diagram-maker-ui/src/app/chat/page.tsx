@@ -151,9 +151,11 @@ export default function ChatPage() {
 
   // Function to render D2 code using terrastruct/d2
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
-    console.log('🎨 renderD2WithTerrastruct called with d2Code:', d2Code.substring(0, 100) + '...');
+    console.log('🔥 STREAMING D2 FUNCTION CALLED - d2Code length:', d2Code.length);
+    console.log('🔥 d2Code preview:', d2Code.substring(0, 100));
     
     if (!d2Code.trim()) {
+      console.log('🔥 Empty d2Code, clearing streamingD2Html');
       setStreamingD2Html("");
       return;
     }
@@ -183,8 +185,42 @@ export default function ChatPage() {
           console.log('🎨 SVG ends with:', result.svg.substring(result.svg.length - 50));
           console.log('🎨 SVG contains <svg>:', result.svg.includes('<svg'));
           console.log('🎨 SVG contains </svg>:', result.svg.includes('</svg>'));
+          // Force streaming state to true to ensure container renders
+          if (!isStreamingD2) {
+            console.log('🎨 Forcing isStreamingD2 to true for SVG display');
+            setIsStreamingD2(true);
+          }
+          
           setStreamingD2Html(result.svg);
           console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
+          
+          // Log current state values immediately
+          console.log('🎨 IMMEDIATE STATE CHECK:');
+          console.log('🎨 - isStreamingD2:', isStreamingD2);
+          console.log('🎨 - viewMode:', viewMode);
+          console.log('🎨 - isLoading:', isLoading);
+          console.log('🎨 - streamingD2Html length:', result.svg.length);
+          
+          // Check if DOM element exists and has content (longer delay for React re-render)
+          setTimeout(() => {
+            const streamingElement = document.querySelector('.streaming-d2-content');
+            console.log('🎨 DOM element found:', !!streamingElement);
+            console.log('🎨 DOM innerHTML length:', streamingElement?.innerHTML?.length || 0);
+            console.log('🎨 DOM innerHTML preview:', streamingElement?.innerHTML?.substring(0, 100) || 'empty');
+            
+            // Check debug info from the yellow debug box
+            const debugInfo = document.querySelector('.bg-yellow-50');
+            if (debugInfo) {
+              console.log('🎨 Debug info found, content:', debugInfo.textContent);
+            } else {
+              console.log('🎨 Debug info box not found - streaming container not rendered');
+            }
+            
+            // Check if we're in canvas view
+            const canvasView = document.querySelector('[data-testid="canvas-view"]') || 
+                              document.querySelector('.bg-white.overflow-hidden');
+            console.log('🎨 Canvas view container found:', !!canvasView);
+          }, 300);
         } else {
           console.log('❌ FAILURE CASE - NOT rendering SVG to avoid overwriting success');
           console.log('🎨 Error:', result.error);
@@ -298,44 +334,64 @@ export default function ChatPage() {
       console.log('🔄 New streaming text detected, length:', currentText.length);
       setStreamingMessageText(currentText);
       
-      // Extract D2 code blocks from the current text
-      const d2CodeMatches = currentText.match(/```d2\n([\s\S]*?)(?:\n```|$)/g);
-      console.log('🔄 D2 code matches found:', d2CodeMatches ? d2CodeMatches.length : 0);
-      
-      if (d2CodeMatches) {
-        const lastMatch = d2CodeMatches[d2CodeMatches.length - 1];
-        const extractedD2Code = lastMatch.replace(/```d2\n/, '').replace(/\n```$/, '');
-        console.log('🔄 Streaming D2 detected, code length:', extractedD2Code.length);
-        console.log('🔄 Setting isStreamingD2 to true');
+      // Check if there's D2 code in the current streaming text
+      if (currentText) {
+        console.log('🔄 Current text length:', currentText.length);
+        console.log('🔄 Current text preview:', currentText.substring(0, 200));
         
-        setStreamingD2Code(extractedD2Code);
-        setIsStreamingD2(true);
+        // Look for both complete and incomplete D2 blocks during streaming
+        const completeD2Matches = currentText.match(/```d2\n([\s\S]*?)\n```/g);
+        const incompleteD2Match = currentText.match(/```d2\n([\s\S]*)$/);
         
-        // Always render during streaming to see live updates
-        console.log('🔄 Calling renderD2WithTerrastruct...');
-        renderD2WithTerrastruct(extractedD2Code);
+        console.log('🔄 Complete D2 matches found:', completeD2Matches?.length || 0);
+        console.log('🔄 Incomplete D2 match found:', !!incompleteD2Match);
         
-        // Auto-switch to canvas view when D2 streaming starts to show live rendering
-        if (viewMode !== "canvas") {
-          console.log('🔄 Switching to canvas view');
-          setViewMode("canvas");
+        let extractedD2Code = '';
+        
+        if (completeD2Matches) {
+          // Use the last complete match
+          const lastMatch = completeD2Matches[completeD2Matches.length - 1];
+          extractedD2Code = lastMatch.replace(/```d2\n/, '').replace(/\n```$/, '');
+          console.log('🔄 Using complete D2 block, code length:', extractedD2Code.length);
+        } else if (incompleteD2Match) {
+          // Use the incomplete match (streaming in progress)
+          extractedD2Code = incompleteD2Match[1];
+          console.log('🔄 Using incomplete D2 block (streaming), code length:', extractedD2Code.length);
         }
         
-        // Auto-scroll to bottom of code view when D2 code is streaming
-        setTimeout(() => {
-          if (codeViewRef.current) {
-            codeViewRef.current.scrollTop = codeViewRef.current.scrollHeight;
+        if (extractedD2Code.trim()) {
+          console.log('🔄 Streaming D2 detected, setting isStreamingD2 to true');
+          
+          setStreamingD2Code(extractedD2Code);
+          setIsStreamingD2(true);
+          
+          // Always render during streaming to see live updates
+          console.log('🔄 Calling renderD2WithTerrastruct with code length:', extractedD2Code.length);
+          console.log('🔄 D2 code preview:', extractedD2Code.substring(0, 50));
+          renderD2WithTerrastruct(extractedD2Code);
+          
+          // Auto-switch to canvas view when D2 streaming starts to show live rendering
+          if (viewMode !== "canvas") {
+            console.log('🔄 Switching to canvas view');
+            setViewMode("canvas");
           }
-        }, 50);
-        
-        //console.log('Streaming D2 code:', extractedD2Code);
-      } else {
-        // No D2 code found, reset streaming state if we were streaming
-        console.log('🔄 No D2 code matches found in current text');
-        if (isStreamingD2) {
-          console.log('🔄 Resetting isStreamingD2 to false');
-          setIsStreamingD2(false);
-          setStreamingD2Html("");
+          
+          // Auto-scroll to bottom of code view when D2 code is streaming
+          setTimeout(() => {
+            if (codeViewRef.current) {
+              codeViewRef.current.scrollTop = codeViewRef.current.scrollHeight;
+            }
+          }, 50);
+          
+          //console.log('Streaming D2 code:', extractedD2Code);
+        } else {
+          // No D2 code found, reset streaming state if we were streaming
+          console.log('🔄 No D2 code matches found in current text');
+          if (isStreamingD2) {
+            console.log('🔄 Resetting isStreamingD2 to false');
+            setIsStreamingD2(false);
+            setStreamingD2Html("");
+          }
         }
       }
     }
@@ -417,11 +473,14 @@ export default function ChatPage() {
 
   // Monitor when streaming should end (when LLM response is complete)
   useEffect(() => {
+    console.log('🔄 Streaming reset effect triggered:', { isLoading, isStreamingD2, hasStreamingHtml: !!streamingD2Html });
     // If we're not loading and we were streaming, reset the streaming state
-    if (!isLoading && isStreamingD2) {
+    // BUT keep streaming active if we have rendered SVG content to display
+    if (!isLoading && isStreamingD2 && !streamingD2Html) {
+      console.log('🔄 Resetting streaming state - no SVG content to preserve');
       setIsStreamingD2(false);
     }
-  }, [isLoading, isStreamingD2]);
+  }, [isLoading, isStreamingD2, streamingD2Html]);
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setInput(e.target.value);
@@ -862,11 +921,11 @@ Original error: ${result.error}`);
                       <div>viewMode: {viewMode}</div>
                     </div>
                     
-                    {(isRenderingStreamingD2 || !streamingD2Html) && (
+                    {(isRenderingStreamingD2 && !streamingD2Html) && (
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex items-center space-x-2">
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
                         <span className="text-blue-700 text-sm">
-                          {streamingD2Html ? 'Rendering streaming D2 diagram...' : 'Processing streaming D2 code...'}
+                          Processing streaming D2 code...
                         </span>
                       </div>
                     )}
@@ -874,9 +933,10 @@ Original error: ${result.error}`);
                       <div 
                         className="streaming-d2-content"
                         style={{
-                          display: 'inline-block',
-                          minWidth: 'max-content',
-                          minHeight: 'max-content'
+                          display: 'block',
+                          width: '100%',
+                          height: 'auto',
+                          overflow: 'visible'
                         }}
                         dangerouslySetInnerHTML={{ __html: streamingD2Html }}
                       />
