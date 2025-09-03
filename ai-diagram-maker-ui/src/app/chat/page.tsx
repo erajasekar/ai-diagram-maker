@@ -416,7 +416,7 @@ export default function ChatPage() {
           setStreamingD2Code(extractedD2Code);
           setIsStreamingD2(true);
           
-          if ( extractedD2Code.endsWith('\n')) {
+          //if ( extractedD2Code.endsWith('\n')) {
           // Check if D2 code is complete (all blocks properly closed)
             const isComplete = isD2CodeComplete(extractedD2Code);
             if (isComplete) {
@@ -425,7 +425,7 @@ export default function ChatPage() {
             } else {
               console.log('🔄 D2 code incomplete - waiting for complete blocks. Complete:', isComplete, 'Ends with newline:', extractedD2Code.endsWith('\n'));
             }
-          }
+          //}
           
           // Auto-switch to canvas view when D2 streaming starts to show live rendering
           if (viewMode !== "canvas") {
