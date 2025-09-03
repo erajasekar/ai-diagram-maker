@@ -288,7 +288,6 @@ export default function ChatPage() {
       
       // Check if there's D2 code in the current streaming text
       if (currentText) {
-        console.log('🔄 Current text length:', currentText.length);
         
         // Find the last newline in currentText to avoid partial lines during streaming
         const lastNewlineIndex = currentText.lastIndexOf('\n');
