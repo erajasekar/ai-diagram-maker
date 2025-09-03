@@ -149,9 +149,9 @@ export default function ChatPage() {
     return filteredText.trim();
   };
 
-  // Function to render D2 code using rehype-d2
-  const renderD2WithRehype = useCallback(async (d2Code: string) => {
-    console.log('🎨 renderD2WithRehype called with d2Code:', d2Code.substring(0, 100) + '...');
+  // Function to render D2 code using terrastruct/d2
+  const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
+    console.log('🎨 renderD2WithTerrastruct called with d2Code:', d2Code.substring(0, 100) + '...');
     
     if (!d2Code.trim()) {
       setStreamingD2Html("");
@@ -160,7 +160,7 @@ export default function ChatPage() {
 
     setIsRenderingStreamingD2(true);
     try {
-      const response = await fetch("/api/render-d2-html", {
+      const response = await fetch("/api/partial-render-d2", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -169,17 +169,17 @@ export default function ChatPage() {
       });
 
       const result = await response.json();
-      console.log('🎨 rehype-d2 API response:', result);
+      console.log('🎨 terrastruct/d2 API response:', result);
 
       if (response.ok && result.success) {
-        console.log('🎨 Setting streamingD2Html with content length:', result.html.length);
-        setStreamingD2Html(result.html);
+        console.log('🎨 Setting streamingD2Html with SVG content length:', result.svg.length);
+        setStreamingD2Html(result.svg);
       } else {
-        console.error("Error rendering D2 with rehype:", result.error);
+        console.error("Error rendering D2 with terrastruct:", result.error);
         setStreamingD2Html("");
       }
     } catch (error) {
-      console.error("Failed to render D2 with rehype:", error);
+      console.error("Failed to render D2 with terrastruct:", error);
       setStreamingD2Html("");
     } finally {
       setIsRenderingStreamingD2(false);
@@ -296,8 +296,8 @@ export default function ChatPage() {
         setIsStreamingD2(true);
         
         // Always render during streaming to see live updates
-        console.log('🔄 Calling renderD2WithRehype...');
-        renderD2WithRehype(extractedD2Code);
+        console.log('🔄 Calling renderD2WithTerrastruct...');
+        renderD2WithTerrastruct(extractedD2Code);
         
         // Auto-switch to canvas view when D2 streaming starts to show live rendering
         if (viewMode !== "canvas") {
@@ -323,7 +323,7 @@ export default function ChatPage() {
         }
       }
     }
-  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithRehype]);
+  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct]);
 
   // Function to generate a UUID
   const generateUUID = (): string => {
