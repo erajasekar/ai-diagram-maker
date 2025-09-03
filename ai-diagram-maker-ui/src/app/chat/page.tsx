@@ -346,14 +346,20 @@ export default function ChatPage() {
         console.log('🔄 Current text length:', currentText.length);
         console.log('🔄 RAJA Current text preview:', currentText);
         
-        // Extract D2 code by finding ```d2 block (complete or incomplete)
-        const d2Match = currentText.match(/```d2\n([\s\S]*?)(?:\n```|$)/);
+        // Find the last newline in currentText to avoid partial lines during streaming
+        const lastNewlineIndex = currentText.lastIndexOf('\n');
+        const textUpToLastNewline = lastNewlineIndex >= 0 ? currentText.substring(0, lastNewlineIndex + 1) : '';
+        
+        // Extract D2 code by finding ```d2 block (complete or incomplete) up to last newline
+        const d2Match = textUpToLastNewline.match(/```d2\n([\s\S]*?)(?:\n```|$)/);
         
         let extractedD2Code = '';
         if (d2Match) {
           extractedD2Code = d2Match[1];
-          console.log('🔄 D2 code extracted, length:', extractedD2Code.length);
+          console.log('🔄 RAJA NEW LINE:', textUpToLastNewline.endsWith('\n'), extractedD2Code.endsWith('\n'));
         }
+
+        console.log('🔄 RAJA Current text preview:', currentText);
         
         if (extractedD2Code.trim()) {
           console.log('🔄 Streaming D2 detected, setting isStreamingD2 to true');
@@ -361,7 +367,7 @@ export default function ChatPage() {
           setStreamingD2Code(extractedD2Code);
           setIsStreamingD2(true);
           
-          //if ( extractedD2Code.endsWith('\n')) {
+          if ( extractedD2Code.endsWith('\n')) {
           // Check if D2 code is complete (all blocks properly closed)
             const isComplete = isD2CodeComplete(extractedD2Code);
             if (isComplete) {
@@ -370,7 +376,7 @@ export default function ChatPage() {
             } else {
               console.log('🔄 D2 code incomplete - waiting for complete blocks. Complete:', isComplete, 'Ends with newline:', extractedD2Code.endsWith('\n'));
             }
-          //}
+          }
           
           // Auto-switch to canvas view when D2 streaming starts to show live rendering
           if (viewMode !== "canvas") {
