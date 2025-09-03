@@ -152,18 +152,9 @@ export default function ChatPage() {
 
   // Function to render D2 code using terrastruct/d2
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
-    console.log('🔥 STREAMING D2 FUNCTION CALLED - d2Code length:', d2Code.length);
-    console.log('🔥 d2Code preview:', d2Code.substring(0, 100));
     
-    if (!d2Code.trim()) {
-      console.log('🔥 Empty d2Code, clearing streamingD2Html');
-      setStreamingD2Html("");
-      return;
-    }
-
     setIsRenderingStreamingD2(true);
     try {
-      console.log('🎨 Making fetch request to /api/partial-render-d2');
       const response = await fetch("/api/partial-render-d2", {
         method: "POST",
         headers: {
@@ -174,54 +165,20 @@ export default function ChatPage() {
 
       console.log('🎨 Response status:', response.status, 'ok:', response.ok);
       const result = await response.json();
-      console.log('🎨 Full API response:', JSON.stringify(result, null, 2));
-
+    
       if (response.ok && result.svg) {
         console.log('🎨 API Response - Success:', result.success, 'SVG Length:', result.svg.length);
         
         if (result.success === true) {
-          console.log('✅ SUCCESS CASE - Rendering SVG');
-          console.log('🎨 SVG type:', typeof result.svg);
-          console.log('🎨 SVG preview:', result.svg.substring(0, 200));
-          console.log('🎨 SVG ends with:', result.svg.substring(result.svg.length - 50));
-          console.log('🎨 SVG contains <svg>:', result.svg.includes('<svg'));
-          console.log('🎨 SVG contains </svg>:', result.svg.includes('</svg>'));
           // Force streaming state to true to ensure container renders
           if (!isStreamingD2) {
-            console.log('🎨 Forcing isStreamingD2 to true for SVG display');
+            console.log('🎨 TODO Forcing isStreamingD2 to true for SVG display');
             setIsStreamingD2(true);
           }
           
           setStreamingD2Html(result.svg);
           console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
           
-          // Log current state values immediately
-          console.log('🎨 IMMEDIATE STATE CHECK:');
-          console.log('🎨 - isStreamingD2:', isStreamingD2);
-          console.log('🎨 - viewMode:', viewMode);
-          console.log('🎨 - isLoading:', isLoading);
-          console.log('🎨 - streamingD2Html length:', result.svg.length);
-          
-          // Check if DOM element exists and has content (longer delay for React re-render)
-          setTimeout(() => {
-            const streamingElement = document.querySelector('.streaming-d2-content');
-            console.log('🎨 DOM element found:', !!streamingElement);
-            console.log('🎨 DOM innerHTML length:', streamingElement?.innerHTML?.length || 0);
-            console.log('🎨 DOM innerHTML preview:', streamingElement?.innerHTML?.substring(0, 100) || 'empty');
-            
-            // Check debug info from the yellow debug box
-            const debugInfo = document.querySelector('.bg-yellow-50');
-            if (debugInfo) {
-              console.log('🎨 Debug info found, content:', debugInfo.textContent);
-            } else {
-              console.log('🎨 Debug info box not found - streaming container not rendered');
-            }
-            
-            // Check if we're in canvas view
-            const canvasView = document.querySelector('[data-testid="canvas-view"]') || 
-                              document.querySelector('.bg-white.overflow-hidden');
-            console.log('🎨 Canvas view container found:', !!canvasView);
-          }, 300);
         } else {
           console.log('❌ FAILURE CASE - NOT rendering SVG to avoid overwriting success');
           console.log('🎨 Error:', result.error);
@@ -243,9 +200,6 @@ export default function ChatPage() {
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => {
-        console.log('Body function called with mcpToolsRef:', mcpToolsRef.current);
-        console.log('Body function mcpToolsRef length:', mcpToolsRef.current.length);
-        console.log('Current diagram ID:', diagramIdRef.current);
         return {
           mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
           diagramId: diagramIdRef.current, // Pass current diagram ID
@@ -253,7 +207,7 @@ export default function ChatPage() {
       },
     }),
     onFinish: ({ message }) => {
-      console.log("Message:", message);
+      console.log("RAJA Message:", message);
       
       // Reset streaming state
       setIsStreamingD2(false);
@@ -307,8 +261,6 @@ export default function ChatPage() {
   // Update refs whenever state changes
   useEffect(() => {
     mcpToolsRef.current = mcpTools;
-    console.log('Updated mcpToolsRef:', mcpTools);
-    console.log('mcpToolsRef length:', mcpTools.length);
   }, [mcpTools]);
 
   useEffect(() => {
@@ -319,11 +271,9 @@ export default function ChatPage() {
 
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {
-    console.log('📊 Streaming monitor useEffect triggered, messages.length:', messages.length);
     if (messages.length === 0) return;
     
     const lastMessage = messages[messages.length - 1];
-    console.log('📊 Last message role:', lastMessage.role);
     if (lastMessage.role !== 'assistant') return;
     
     // Get the current streaming text from the last assistant message
@@ -335,11 +285,6 @@ export default function ChatPage() {
     if (currentText !== streamingMessageText) {
       console.log('🔄 New streaming text detected, length:', currentText.length);
       setStreamingMessageText(currentText);
-      
-      // Reset streaming state when new message starts (text length decreases)
-      if (currentText.length < streamingMessageText.length) {
-        console.log('🔄 New message detected, resetting streaming state');
-      }
       
       // Check if there's D2 code in the current streaming text
       if (currentText) {
