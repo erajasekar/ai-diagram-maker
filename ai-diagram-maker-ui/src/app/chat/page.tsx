@@ -45,7 +45,6 @@ export default function ChatPage() {
   const [streamingD2Html, setStreamingD2Html] = useState<string>("");
   const [isRenderingStreamingD2, setIsRenderingStreamingD2] = useState<boolean>(false);
   const [lastRenderedD2Code, setLastRenderedD2Code] = useState<string>("");
-  const [accumulatedD2Code, setAccumulatedD2Code] = useState<string>("");
 
 
   
@@ -335,35 +334,23 @@ export default function ChatPage() {
       console.log('🔄 New streaming text detected, length:', currentText.length);
       setStreamingMessageText(currentText);
       
-      // Reset accumulated code when new streaming text is detected (new message or significant change)
+      // Reset streaming state when new message starts (text length decreases)
       if (currentText.length < streamingMessageText.length) {
-        console.log('🔄 Resetting accumulated D2 code due to new message');
-        setAccumulatedD2Code("");
+        console.log('🔄 New message detected, resetting streaming state');
       }
       
       // Check if there's D2 code in the current streaming text
       if (currentText) {
         console.log('🔄 Current text length:', currentText.length);
-        console.log('🔄 Current text preview:', currentText.substring(0, 200));
+        console.log('🔄 RAJA Current text preview:', currentText);
         
-        // Look for both complete and incomplete D2 blocks during streaming
-        const completeD2Matches = currentText.match(/```d2\n([\s\S]*?)\n```/g);
-        const incompleteD2Match = currentText.match(/```d2\n([\s\S]*)$/);
-        
-        console.log('🔄 Complete D2 matches found:', completeD2Matches?.length || 0);
-        console.log('🔄 Incomplete D2 match found:', !!incompleteD2Match);
+        // Extract D2 code by finding ```d2 block (complete or incomplete)
+        const d2Match = currentText.match(/```d2\n([\s\S]*?)(?:\n```|$)/);
         
         let extractedD2Code = '';
-        
-        if (completeD2Matches) {
-          // Use the last complete match
-          const lastMatch = completeD2Matches[completeD2Matches.length - 1];
-          extractedD2Code = lastMatch.replace(/```d2\n/, '').replace(/\n```$/, '');
-          console.log('🔄 Using complete D2 block, code length:', extractedD2Code.length);
-        } else if (incompleteD2Match) {
-          // Use the incomplete match (streaming in progress)
-          extractedD2Code = incompleteD2Match[1];
-          console.log('🔄 Using incomplete D2 block (streaming), code length:', extractedD2Code.length);
+        if (d2Match) {
+          extractedD2Code = d2Match[1];
+          console.log('🔄 D2 code extracted, length:', extractedD2Code.length);
         }
         
         if (extractedD2Code.trim()) {
@@ -372,18 +359,12 @@ export default function ChatPage() {
           setStreamingD2Code(extractedD2Code);
           setIsStreamingD2(true);
           
-          // Accumulate D2 code until we see a newline character
-          const newCodeSinceLastAccumulation = extractedD2Code.slice(accumulatedD2Code.length);
-          const updatedAccumulatedCode = accumulatedD2Code + newCodeSinceLastAccumulation;
-          setAccumulatedD2Code(updatedAccumulatedCode);
-          
-          // Check if the new code contains a newline character
-          if (newCodeSinceLastAccumulation.includes('\n')) {
-            console.log('🔄 Newline detected, calling renderD2WithTerrastruct');
-            console.log('🔄 Full D2 code passed to renderD2WithTerrastruct:', updatedAccumulatedCode);
-            renderD2WithTerrastruct(updatedAccumulatedCode);
+          // Only render if the D2 code ends with a newline (complete line)
+          if (extractedD2Code.endsWith('\n')) {
+            console.log('🔄 RAJA Full D2 code passed to renderD2WithTerrastruct:', extractedD2Code);
+            renderD2WithTerrastruct(extractedD2Code);
           } else {
-            console.log('🔄 No newline detected, accumulating code. Current length:', updatedAccumulatedCode.length);
+            console.log('🔄 D2 code incomplete (no trailing newline), waiting. Current length:', extractedD2Code.length);
           }
           
           // Auto-switch to canvas view when D2 streaming starts to show live rendering
@@ -407,12 +388,11 @@ export default function ChatPage() {
             console.log('🔄 Resetting isStreamingD2 to false');
             setIsStreamingD2(false);
             setStreamingD2Html("");
-            setAccumulatedD2Code(""); // Reset accumulated code when streaming ends
           }
         }
       }
     }
-  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct, accumulatedD2Code]);
+  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct]);
 
   // Function to generate a UUID
   const generateUUID = (): string => {
