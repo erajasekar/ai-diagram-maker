@@ -155,7 +155,7 @@ export default function ChatPage() {
     
     setIsRenderingStreamingD2(true);
     try {
-      const response = await fetch("/api/partial-render-d2", {
+      const response = await fetch("/api/compile-d2", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -167,26 +167,21 @@ export default function ChatPage() {
       const result = await response.json();
     
       if (response.ok && result.svg) {
-        console.log('🎨 API Response - Success:', result.success, 'SVG Length:', result.svg.length);
+        console.log('🎨 API Response - Success, SVG Length:', result.svg.length);
         
-        if (result.success === true) {
-          // Force streaming state to true to ensure container renders
-          if (!isStreamingD2) {
-            console.log('🎨 TODO Forcing isStreamingD2 to true for SVG display');
-            setIsStreamingD2(true);
-          }
-          
-          setStreamingD2Html(result.svg);
-          console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
-          
-        } else {
-          console.log('❌ FAILURE CASE - NOT rendering SVG to avoid overwriting success');
-          console.log('🎨 Error:', result.error);
-          // Don't update streamingD2Html to preserve any successful render
+        // Force streaming state to true to ensure container renders
+        if (!isStreamingD2) {
+          console.log('🎨 TODO Forcing isStreamingD2 to true for SVG display');
+          setIsStreamingD2(true);
         }
+        
+        setStreamingD2Html(result.svg);
+        console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
+        
       } else {
-        console.log('🎨 Response not ok or no SVG:', { ok: response.ok, hasSvg: !!result.svg });
-        setStreamingD2Html("");
+        console.log('❌ COMPILATION FAILED - Error:', result.error);
+        // Don't update streamingD2Html to preserve any successful render
+        // The compile-d2 endpoint returns non-200 status for compilation errors
       }
     } catch (error) {
       console.error("Failed to render D2 with terrastruct:", error);
