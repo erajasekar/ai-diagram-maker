@@ -41,34 +41,11 @@ export async function POST(request: NextRequest) {
       const result = await d2.compile(d2Code, compileOptions as any);
 
       // Render to SVG
-      const rawSvg = await d2.render(result.diagram, renderOptions);
-      
-      
-      // Clean up malformed SVG (fix double closing tags)
-      let cleanSvg = rawSvg;
-      
-      // Check for duplicate </svg> tags
-      const svgCloseMatches = cleanSvg.match(/<\/svg>/g);
-      if (svgCloseMatches && svgCloseMatches.length > 1) {
-        //console.log('Found', svgCloseMatches.length, 'closing </svg> tags, cleaning...');
-        
-        // More sophisticated cleaning: find the last proper </svg> and remove duplicates before it
-        const lastSvgIndex = cleanSvg.lastIndexOf('</svg>');
-        if (lastSvgIndex !== -1) {
-          // Keep everything up to (but not including) the last </svg>
-          const beforeLastSvg = cleanSvg.substring(0, lastSvgIndex);
-          // Remove any </svg> tags from that part
-          const cleanedBeforeLastSvg = beforeLastSvg.replace(/<\/svg>/g, '');
-          // Reconstruct with single closing tag
-          cleanSvg = cleanedBeforeLastSvg + '</svg>';
-        }
-      }
-      
-      //console.log('Cleaned SVG ends with:', cleanSvg.substring(cleanSvg.length - 50));
+      const svg = await d2.render(result.diagram, renderOptions);
 
       return NextResponse.json({ 
         success: true,
-        svg: cleanSvg
+        svg: svg
       });
     } catch (compilationError: unknown) {
       console.error("D2 compilation error:", compilationError);
