@@ -315,6 +315,59 @@ export default function ChatPage() {
     console.log('Updated diagramIdRef:', currentDiagramId);
   }, [currentDiagramId]);
 
+  // D2 code completeness checker
+  const isD2CodeComplete = (d2Code: string): boolean => {
+    let braceCount = 0;
+    let inPipeBlock = false;
+    let pipeBlockStart = -1;
+    
+    const lines = d2Code.split('\n');
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      
+      // Check for pipe block start (|lang format)
+      const pipeStartMatch = line.match(/:\s*\|(\w+)?\s*$/);
+      if (pipeStartMatch && !inPipeBlock) {
+        inPipeBlock = true;
+        pipeBlockStart = i;
+        console.log('🔍 Pipe block started at line', i + 1, 'with lang:', pipeStartMatch[1] || 'none');
+        continue;
+      }
+      
+      // Check for pipe block end (standalone |)
+      if (inPipeBlock && line.trim() === '|') {
+        inPipeBlock = false;
+        console.log('🔍 Pipe block ended at line', i + 1);
+        continue;
+      }
+      
+      // Skip processing if we're inside a pipe block
+      if (inPipeBlock) {
+        continue;
+      }
+      
+      // Count braces outside of pipe blocks
+      for (const char of line) {
+        if (char === '{') {
+          braceCount++;
+        } else if (char === '}') {
+          braceCount--;
+        }
+      }
+    }
+    
+    const isComplete = braceCount === 0 && !inPipeBlock;
+    console.log('🔍 D2 completeness check:', {
+      braceCount,
+      inPipeBlock,
+      isComplete,
+      totalLines: lines.length
+    });
+    
+    return isComplete;
+  };
+
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {
     console.log('📊 Streaming monitor useEffect triggered, messages.length:', messages.length);
@@ -359,12 +412,14 @@ export default function ChatPage() {
           setStreamingD2Code(extractedD2Code);
           setIsStreamingD2(true);
           
-          // Only render if the D2 code ends with a newline (complete line)
-          if (extractedD2Code.endsWith('\n')) {
-            console.log('🔄 RAJA Full D2 code passed to renderD2WithTerrastruct:', extractedD2Code);
+          // Check if D2 code is complete (all blocks properly closed)
+          const isComplete = isD2CodeComplete(extractedD2Code);
+          
+          if (isComplete && extractedD2Code.endsWith('\n')) {
+            console.log('🔄 Complete D2 code passed to renderD2WithTerrastruct:', extractedD2Code);
             renderD2WithTerrastruct(extractedD2Code);
           } else {
-            console.log('🔄 D2 code incomplete (no trailing newline), waiting. Current length:', extractedD2Code.length);
+            console.log('🔄 D2 code incomplete - waiting for complete blocks. Complete:', isComplete, 'Ends with newline:', extractedD2Code.endsWith('\n'));
           }
           
           // Auto-switch to canvas view when D2 streaming starts to show live rendering
