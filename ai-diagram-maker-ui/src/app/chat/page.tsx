@@ -183,6 +183,7 @@ export default function ChatPage() {
         console.log('🎨 API Response - Success, SVG Length:', result.svg.length);
         
         setStreamingD2Html(result.svg);
+        setCompiledSvg(result.svg);
         console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
         
       } else {
