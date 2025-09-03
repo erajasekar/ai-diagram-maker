@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -41,6 +41,14 @@ export default function ChatPage() {
   const [compilationError, setCompilationError] = useState<string>("");
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
   
+  // Zoom control state
+  const [zoomScale, setZoomScale] = useState<number>(1);
+  const [zoomTranslateX, setZoomTranslateX] = useState<number>(0);
+  const [zoomTranslateY, setZoomTranslateY] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [lastMouseX, setLastMouseX] = useState<number>(0);
+  const [lastMouseY, setLastMouseY] = useState<number>(0);
+  
   // Retry mechanism state
   const [retryCount, setRetryCount] = useState<number>(0);
   
@@ -67,6 +75,7 @@ export default function ChatPage() {
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
+  const svgWrapperRef = useRef<HTMLDivElement>(null);
   const codeViewRef = useRef<HTMLDivElement>(null);
 
   // Function to connect to MCP server and list available tools
@@ -450,6 +459,142 @@ export default function ChatPage() {
       parts: [{ type: "text", text: message.content }]
     });
   }, [sendMessage]);
+
+  // Zoom control functions
+  const minScale = 0.1;
+  const maxScale = 10;
+  const zoomStep = 0.2;
+
+  const updateZoomTransform = useCallback(() => {
+    if (svgWrapperRef.current) {
+      svgWrapperRef.current.style.transform = `translate(${zoomTranslateX}px, ${zoomTranslateY}px) scale(${zoomScale})`;
+    }
+  }, [zoomScale, zoomTranslateX, zoomTranslateY]);
+
+  const setZoom = useCallback((newScale: number) => {
+    const clampedScale = Math.max(minScale, Math.min(maxScale, newScale));
+    setZoomScale(clampedScale);
+  }, []);
+
+  const zoomIn = useCallback(() => {
+    setZoom(zoomScale + zoomStep);
+  }, [zoomScale, setZoom]);
+
+  const zoomOut = useCallback(() => {
+    setZoom(zoomScale - zoomStep);
+  }, [zoomScale, setZoom]);
+
+  const fitToPage = useCallback(() => {
+    if (!diagramContainerRef.current || !svgWrapperRef.current) return;
+    
+    const container = diagramContainerRef.current;
+    const svgElement = svgWrapperRef.current.querySelector('svg');
+    if (!svgElement) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const svgRect = svgElement.getBBox();
+    
+    const containerWidth = containerRect.width - 40; // padding
+    const containerHeight = containerRect.height - 40; // padding
+    
+    const scaleX = containerWidth / svgRect.width;
+    const scaleY = containerHeight / svgRect.height;
+    
+    const newScale = Math.min(scaleX, scaleY, 1); // Don't zoom in beyond 100%
+    setZoomScale(newScale);
+    setZoomTranslateX(0);
+    setZoomTranslateY(0);
+  }, []);
+
+  const resetZoom = useCallback(() => {
+    setZoomScale(1);
+    setZoomTranslateX(0);
+    setZoomTranslateY(0);
+  }, []);
+
+  const handleWheel = useCallback((e: WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -zoomStep : zoomStep;
+    setZoom(zoomScale + delta);
+  }, [zoomScale, setZoom]);
+
+  const startDrag = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    setIsDragging(true);
+    
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    
+    setLastMouseX(clientX);
+    setLastMouseY(clientY);
+    
+    if (svgWrapperRef.current) {
+      svgWrapperRef.current.style.cursor = 'grabbing';
+    }
+    e.preventDefault();
+  }, []);
+
+  const handleDrag = useCallback((e: MouseEvent | TouchEvent) => {
+    if (!isDragging) return;
+    
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    
+    const deltaX = clientX - lastMouseX;
+    const deltaY = clientY - lastMouseY;
+    
+    setZoomTranslateX(prev => prev + deltaX);
+    setZoomTranslateY(prev => prev + deltaY);
+    
+    setLastMouseX(clientX);
+    setLastMouseY(clientY);
+    
+    e.preventDefault();
+  }, [isDragging, lastMouseX, lastMouseY]);
+
+  const endDrag = useCallback(() => {
+    setIsDragging(false);
+    if (svgWrapperRef.current) {
+      svgWrapperRef.current.style.cursor = 'grab';
+    }
+  }, []);
+
+  // Update transform when zoom values change
+  useEffect(() => {
+    updateZoomTransform();
+  }, [updateZoomTransform]);
+
+  // Reset zoom when new SVG is compiled
+  useEffect(() => {
+    if (compiledSvg) {
+      setTimeout(() => fitToPage(), 100);
+    }
+  }, [compiledSvg, fitToPage]);
+
+  // Add event listeners for drag and wheel
+  useEffect(() => {
+    const container = diagramContainerRef.current;
+    if (!container) return;
+
+    const handleMouseMove = (e: MouseEvent) => handleDrag(e);
+    const handleMouseUp = () => endDrag();
+    const handleTouchMove = (e: TouchEvent) => handleDrag(e);
+    const handleTouchEnd = () => endDrag();
+    const handleWheelEvent = (e: WheelEvent) => handleWheel(e);
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('touchmove', handleTouchMove);
+    document.addEventListener('touchend', handleTouchEnd);
+    container.addEventListener('wheel', handleWheelEvent);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('touchend', handleTouchEnd);
+      container.removeEventListener('wheel', handleWheelEvent);
+    };
+  }, [handleDrag, endDrag, handleWheel]);
 
   const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
     if (!d2Code.trim()) return;
@@ -881,23 +1026,69 @@ Original error: ${result.error}`);
                 </div>
               ) : compiledSvg ? (
                 <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
+                  {/* Zoom Controls Toolbar */}
+                  <div className="bg-white border-b border-gray-200 p-3 flex items-center gap-3 shadow-sm">
+                    <button
+                      onClick={zoomIn}
+                      disabled={zoomScale >= maxScale}
+                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-1.5"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-4 h-4" />
+                      Zoom In
+                    </button>
+                    <button
+                      onClick={zoomOut}
+                      disabled={zoomScale <= minScale}
+                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-1.5"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-4 h-4" />
+                      Zoom Out
+                    </button>
+                    <button
+                      onClick={fitToPage}
+                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 flex items-center gap-1.5"
+                      title="Fit to Page"
+                    >
+                      <Maximize className="w-4 h-4" />
+                      Fit Page
+                    </button>
+                    <button
+                      onClick={resetZoom}
+                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 flex items-center gap-1.5"
+                      title="Reset Zoom"
+                    >
+                      <RotateCw className="w-4 h-4" />
+                      Reset
+                    </button>
+                    <div className="bg-gray-100 px-3 py-1.5 rounded-md text-sm text-gray-700 border">
+                      {Math.round(zoomScale * 100)}%
+                    </div>
+                    <div className="text-xs text-gray-500 ml-2">
+                      Wheel: zoom • Drag: pan • Double-click: fit
+                    </div>
+                  </div>
+                  
+                  {/* SVG Container */}
                   <div 
                     ref={diagramContainerRef}
-                    className="diagram-zoom-container w-full h-full"
+                    className="diagram-zoom-container w-full overflow-hidden position-relative bg-white flex items-center justify-center"
                     style={{
-                      overflow: 'auto',
-                      position: 'relative',
-                      padding: '10px',
+                      height: 'calc(100% - 60px)',
+                      cursor: isDragging ? 'grabbing' : 'grab'
                     }}
+                    onDoubleClick={fitToPage}
                   >
                     <div 
-                      className="diagram-content"
+                      ref={svgWrapperRef}
+                      className="diagram-content transition-transform duration-300 ease-out"
                       style={{
-                        display: 'block',
-                        width: '100%',
-                        height: 'auto',
-                        overflow: 'visible'
+                        transformOrigin: 'center center',
+                        cursor: 'grab'
                       }}
+                      onMouseDown={startDrag}
+                      onTouchStart={startDrag}
                       dangerouslySetInnerHTML={{ __html: compiledSvg }}
                     />
                   </div>
