@@ -344,7 +344,6 @@ export default function ChatPage() {
       // Check if there's D2 code in the current streaming text
       if (currentText) {
         console.log('🔄 Current text length:', currentText.length);
-        console.log('🔄 RAJA Current text preview:', currentText);
         
         // Find the last newline in currentText to avoid partial lines during streaming
         const lastNewlineIndex = currentText.lastIndexOf('\n');
@@ -356,11 +355,8 @@ export default function ChatPage() {
         let extractedD2Code = '';
         if (d2Match) {
           extractedD2Code = d2Match[1];
-          console.log('🔄 RAJA NEW LINE:', textUpToLastNewline.endsWith('\n'), extractedD2Code.endsWith('\n'));
         }
 
-        console.log('🔄 RAJA Current text preview:', currentText);
-        
         if (extractedD2Code.trim()) {
           console.log('🔄 Streaming D2 detected, setting isStreamingD2 to true');
           
@@ -391,7 +387,6 @@ export default function ChatPage() {
             }
           }, 50);
           
-          //console.log('Streaming D2 code:', extractedD2Code);
         } else {
           // No D2 code found, reset streaming state if we were streaming
           console.log('🔄 No D2 code matches found in current text');
