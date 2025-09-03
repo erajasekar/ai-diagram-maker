@@ -859,20 +859,11 @@ Original error: ${result.error}`);
               ) : isStreamingD2 ? (
                 <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
                   <div className="w-full h-full p-4">
-                    {/* Debug info */}
-                    <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mb-2 text-xs">
-                      <div>isStreamingD2: {String(isStreamingD2)}</div>
-                      <div>streamingD2Code length: {streamingD2Code.length}</div>
-                      <div>streamingD2Html length: {streamingD2Html.length}</div>
-                      <div>isRenderingStreamingD2: {String(isRenderingStreamingD2)}</div>
-                      <div>viewMode: {viewMode}</div>
-                    </div>
-                    
                     {(isRenderingStreamingD2 && !streamingD2Html) && (
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex items-center space-x-2">
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
                         <span className="text-blue-700 text-sm">
-                          Processing streaming D2 code...
+                          Processing streaming diagram code...
                         </span>
                       </div>
                     )}
