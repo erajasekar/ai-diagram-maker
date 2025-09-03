@@ -32,7 +32,7 @@ export default function ChatPage() {
   const [isCompiling, setIsCompiling] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
-  const [zoomLevel, setZoomLevel] = useState<number>(5);
+  const [zoomLevel, setZoomLevel] = useState<number>(500);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
   
   // Retry mechanism state
@@ -44,6 +44,7 @@ export default function ChatPage() {
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const [streamingD2Html, setStreamingD2Html] = useState<string>("");
   const [isRenderingStreamingD2, setIsRenderingStreamingD2] = useState<boolean>(false);
+  const [lastRenderedD2Code, setLastRenderedD2Code] = useState<string>("");
 
 
   
@@ -264,21 +265,27 @@ export default function ChatPage() {
 
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {
+    console.log('📊 Streaming monitor useEffect triggered, messages.length:', messages.length);
     if (messages.length === 0) return;
     
     const lastMessage = messages[messages.length - 1];
+    console.log('📊 Last message role:', lastMessage.role);
     if (lastMessage.role !== 'assistant') return;
     
     // Get the current streaming text from the last assistant message
     const textParts = lastMessage.parts.filter((part: Record<string, unknown>) => part.type === 'text');
     const currentText = textParts.map((part: Record<string, unknown>) => part.text as string).join('');
+    console.log('📊 Current text preview:', currentText.substring(0, 200) + '...');
     
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
+      console.log('🔄 New streaming text detected, length:', currentText.length);
       setStreamingMessageText(currentText);
       
       // Extract D2 code blocks from the current text
       const d2CodeMatches = currentText.match(/```d2\n([\s\S]*?)(?:\n```|$)/g);
+      console.log('🔄 D2 code matches found:', d2CodeMatches ? d2CodeMatches.length : 0);
+      
       if (d2CodeMatches) {
         const lastMatch = d2CodeMatches[d2CodeMatches.length - 1];
         const extractedD2Code = lastMatch.replace(/```d2\n/, '').replace(/\n```$/, '');
@@ -288,7 +295,7 @@ export default function ChatPage() {
         setStreamingD2Code(extractedD2Code);
         setIsStreamingD2(true);
         
-        // Render D2 code with rehype-d2 for canvas view
+        // Always render during streaming to see live updates
         console.log('🔄 Calling renderD2WithRehype...');
         renderD2WithRehype(extractedD2Code);
         
@@ -308,12 +315,15 @@ export default function ChatPage() {
         //console.log('Streaming D2 code:', extractedD2Code);
       } else {
         // No D2 code found, reset streaming state if we were streaming
+        console.log('🔄 No D2 code matches found in current text');
         if (isStreamingD2) {
+          console.log('🔄 Resetting isStreamingD2 to false');
           setIsStreamingD2(false);
+          setStreamingD2Html("");
         }
       }
     }
-  }, [messages, streamingMessageText, isStreamingD2, viewMode]);
+  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithRehype]);
 
   // Function to generate a UUID
   const generateUUID = (): string => {
@@ -439,7 +449,7 @@ export default function ChatPage() {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
         // Reset zoom to a good visible size (250%) when new diagram loads
-        setZoomLevel(5);
+        setZoomLevel(500);
         // Reset retry count on successful compilation
         setRetryCount(0);
         
@@ -851,13 +861,13 @@ Original error: ${result.error}`);
                 <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
                   <div className="w-full h-full p-4">
                     {/* Debug info */}
-                    {process.env.NODE_ENV === 'development' && (
-                      <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mb-2 text-xs">
-                        <div>isStreamingD2: {String(isStreamingD2)}</div>
-                        <div>streamingD2Html length: {streamingD2Html.length}</div>
-                        <div>isRenderingStreamingD2: {String(isRenderingStreamingD2)}</div>
-                      </div>
-                    )}
+                    <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mb-2 text-xs">
+                      <div>isStreamingD2: {String(isStreamingD2)}</div>
+                      <div>streamingD2Code length: {streamingD2Code.length}</div>
+                      <div>streamingD2Html length: {streamingD2Html.length}</div>
+                      <div>isRenderingStreamingD2: {String(isRenderingStreamingD2)}</div>
+                      <div>viewMode: {viewMode}</div>
+                    </div>
                     
                     {(isRenderingStreamingD2 || !streamingD2Html) && (
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex items-center space-x-2">
