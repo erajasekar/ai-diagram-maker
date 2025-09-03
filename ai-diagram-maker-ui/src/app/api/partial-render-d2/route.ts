@@ -32,6 +32,10 @@ export async function POST(request: NextRequest) {
       // Create D2 instance
       const d2 = new D2();
 
+      console.log('==================================')
+      console.log('Partial render D2 code:', d2Code);
+      console.log('==================================')
+
       // Compile D2 code
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await d2.compile(d2Code, compileOptions as any);
@@ -39,8 +43,6 @@ export async function POST(request: NextRequest) {
       // Render to SVG
       const rawSvg = await d2.render(result.diagram, renderOptions);
       
-      console.log('Raw SVG type:', typeof rawSvg);
-      console.log('Raw SVG preview:', rawSvg.substring(0, 100));
       
       // Clean up malformed SVG (fix double closing tags)
       let cleanSvg = rawSvg;
@@ -48,7 +50,7 @@ export async function POST(request: NextRequest) {
       // Check for duplicate </svg> tags
       const svgCloseMatches = cleanSvg.match(/<\/svg>/g);
       if (svgCloseMatches && svgCloseMatches.length > 1) {
-        console.log('Found', svgCloseMatches.length, 'closing </svg> tags, cleaning...');
+        //console.log('Found', svgCloseMatches.length, 'closing </svg> tags, cleaning...');
         
         // More sophisticated cleaning: find the last proper </svg> and remove duplicates before it
         const lastSvgIndex = cleanSvg.lastIndexOf('</svg>');
@@ -62,7 +64,7 @@ export async function POST(request: NextRequest) {
         }
       }
       
-      console.log('Cleaned SVG ends with:', cleanSvg.substring(cleanSvg.length - 50));
+      //console.log('Cleaned SVG ends with:', cleanSvg.substring(cleanSvg.length - 50));
 
       return NextResponse.json({ 
         success: true,
