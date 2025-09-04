@@ -493,18 +493,59 @@ export default function ChatPage() {
 
     try {
       const containerRect = container.getBoundingClientRect();
-      const svgRect = svgElement.getBoundingClientRect();
       
-      const containerWidth = containerRect.width - 40; // padding
-      const containerHeight = containerRect.height - 40; // padding
+      // Get SVG's natural dimensions from viewBox or attributes
+      const svgWidth = svgElement.viewBox?.baseVal?.width || parseFloat(svgElement.getAttribute('width') || '0');
+      const svgHeight = svgElement.viewBox?.baseVal?.height || parseFloat(svgElement.getAttribute('height') || '0');
       
-      const scaleX = containerWidth / svgRect.width;
-      const scaleY = containerHeight / svgRect.height;
+      console.log('=== FIT TO PAGE DEBUG ===');
+      console.log('Container dimensions:', containerRect.width, 'x', containerRect.height);
+      console.log('SVG dimensions:', svgWidth, 'x', svgHeight);
       
-      const newScale = Math.min(scaleX, scaleY, 3); // Allow zoom up to 300%
-      setZoomScale(newScale);
-      setZoomTranslateX(0);
-      setZoomTranslateY(0);
+      if (svgWidth && svgHeight) {
+        // Use 85% of available space for better fit
+        const availableWidth = containerRect.width * 0.85;
+        const availableHeight = containerRect.height * 0.85;
+        
+        const scaleX = availableWidth / svgWidth;
+        const scaleY = availableHeight / svgHeight;
+        
+        // Use the smaller scale to ensure diagram fits completely
+        const calculatedScale = Math.min(scaleX, scaleY);
+        
+        // Adaptive scaling based on how small the SVG is relative to container
+        const svgArea = svgWidth * svgHeight;
+        const containerArea = containerRect.width * containerRect.height;
+        const areaRatio = svgArea / containerArea;
+        
+        let finalScale;
+        if (areaRatio < 0.1) {
+          // Very small SVG - scale aggressively (6-8x)
+          finalScale = Math.max(calculatedScale, 7.0);
+        } else if (areaRatio < 0.3) {
+          // Small SVG - scale moderately (4-5x)
+          finalScale = Math.max(calculatedScale, 4.5);
+        } else if (areaRatio < 0.6) {
+          // Medium SVG - scale significantly (2.5-3x)
+          finalScale = Math.max(calculatedScale, 2.8);
+        } else {
+          // Large SVG - use calculated scale or moderate boost
+          finalScale = Math.max(calculatedScale, 1.5);
+        }
+        
+        console.log('Area ratio (SVG/Container):', areaRatio.toFixed(3));
+        
+        console.log('Available space:', availableWidth, 'x', availableHeight);
+        console.log('ScaleX:', scaleX.toFixed(2), 'ScaleY:', scaleY.toFixed(2));
+        console.log('Calculated scale:', calculatedScale.toFixed(2));
+        console.log('Final scale (adaptive):', finalScale.toFixed(2));
+        console.log('========================');
+        
+        // Reset position and apply new scale
+        setZoomTranslateX(0);
+        setZoomTranslateY(0);
+        setZoomScale(finalScale);
+      }
     } catch (error) {
       console.log('Fit to page calculation failed, using reset zoom');
       resetZoom();
@@ -1081,10 +1122,11 @@ Original error: ${result.error}`);
                   {/* SVG Container */}
                   <div 
                     ref={diagramContainerRef}
-                    className="diagram-zoom-container w-full overflow-auto bg-white flex justify-center items-start p-4"
+                    className="diagram-zoom-container w-full overflow-auto bg-white flex justify-center items-center"
                     style={{
                       height: 'calc(100% - 60px)',
-                      cursor: isDragging ? 'grabbing' : 'grab'
+                      cursor: isDragging ? 'grabbing' : 'grab',
+                      minHeight: '400px'
                     }}
                     onDoubleClick={fitToPage}
                   >
@@ -1098,8 +1140,15 @@ Original error: ${result.error}`);
                       }}
                       onMouseDown={startDrag}
                       onTouchStart={startDrag}
-                      dangerouslySetInnerHTML={{ __html: compiledSvg }}
-                    />
+                    >
+                      <div 
+                        style={{
+                          display: 'inline-block',
+                          lineHeight: 0
+                        }}
+                        dangerouslySetInnerHTML={{ __html: compiledSvg }}
+                      />
+                    </div>
                   </div>
                 </div>
               ) : (
