@@ -491,19 +491,24 @@ export default function ChatPage() {
     const svgElement = svgWrapperRef.current.querySelector('svg');
     if (!svgElement) return;
 
-    const containerRect = container.getBoundingClientRect();
-    const svgRect = svgElement.getBBox();
-    
-    const containerWidth = containerRect.width - 40; // padding
-    const containerHeight = containerRect.height - 40; // padding
-    
-    const scaleX = containerWidth / svgRect.width;
-    const scaleY = containerHeight / svgRect.height;
-    
-    const newScale = Math.min(scaleX, scaleY, 1); // Don't zoom in beyond 100%
-    setZoomScale(newScale);
-    setZoomTranslateX(0);
-    setZoomTranslateY(0);
+    try {
+      const containerRect = container.getBoundingClientRect();
+      const svgRect = svgElement.getBoundingClientRect();
+      
+      const containerWidth = containerRect.width - 40; // padding
+      const containerHeight = containerRect.height - 40; // padding
+      
+      const scaleX = containerWidth / svgRect.width;
+      const scaleY = containerHeight / svgRect.height;
+      
+      const newScale = Math.min(scaleX, scaleY, 3); // Allow zoom up to 300%
+      setZoomScale(newScale);
+      setZoomTranslateX(0);
+      setZoomTranslateY(0);
+    } catch (error) {
+      console.log('Fit to page calculation failed, using reset zoom');
+      resetZoom();
+    }
   }, []);
 
   const resetZoom = useCallback(() => {
@@ -563,12 +568,15 @@ export default function ChatPage() {
     updateZoomTransform();
   }, [updateZoomTransform]);
 
-  // Reset zoom when new SVG is compiled
+  // Reset zoom to original size when new SVG is compiled
   useEffect(() => {
     if (compiledSvg) {
-      setTimeout(() => fitToPage(), 100);
+      // Start at original size (100%), not auto-fit
+      setZoomScale(1);
+      setZoomTranslateX(0);
+      setZoomTranslateY(0);
     }
-  }, [compiledSvg, fitToPage]);
+  }, [compiledSvg]);
 
   // Add event listeners for drag and wheel
   useEffect(() => {
@@ -986,7 +994,7 @@ Original error: ${result.error}`);
                 </div>
               ) : isStreamingD2 ? (
                 <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
-                  <div className="w-full h-full p-4">
+                  <div className="w-full h-full overflow-auto p-4">
                     {(isRenderingStreamingD2 && !streamingD2Html) && (
                       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4 shadow-sm">
                         <div className="flex items-center space-x-3">
@@ -1012,7 +1020,7 @@ Original error: ${result.error}`);
                     )}
                     {streamingD2Html && (
                       <div 
-                        className="streaming-d2-content"
+                        className="streaming-d2-content flex justify-center"
                         style={{
                           display: 'block',
                           width: '100%',
@@ -1073,7 +1081,7 @@ Original error: ${result.error}`);
                   {/* SVG Container */}
                   <div 
                     ref={diagramContainerRef}
-                    className="diagram-zoom-container w-full overflow-hidden position-relative bg-white flex items-center justify-center"
+                    className="diagram-zoom-container w-full overflow-auto bg-white flex justify-center items-start p-4"
                     style={{
                       height: 'calc(100% - 60px)',
                       cursor: isDragging ? 'grabbing' : 'grab'
@@ -1085,7 +1093,8 @@ Original error: ${result.error}`);
                       className="diagram-content transition-transform duration-300 ease-out"
                       style={{
                         transformOrigin: 'center center',
-                        cursor: 'grab'
+                        cursor: 'grab',
+                        display: 'inline-block'
                       }}
                       onMouseDown={startDrag}
                       onTouchStart={startDrag}
