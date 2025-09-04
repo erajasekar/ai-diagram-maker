@@ -149,13 +149,23 @@ export default function HomePage() {
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <Code2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Git-Native</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Git-Native*</h3>
                 <p className="text-gray-600">D2 diagrams live in your repo. Track changes, review diffs, and collaborate through your existing workflow.</p>
+                <div className="mt-2">
+                  <span className="bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full font-medium">
+                    Coming Soon
+                  </span>
+                </div>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <FileText className="w-12 h-12 text-orange-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Code-to-Diagram</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Code-to-Diagram*</h3>
                 <p className="text-gray-600">Import existing code, docs, or notes. AI transforms your development artifacts into visual diagrams.</p>
+                <div className="mt-2">
+                  <span className="bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full font-medium">
+                    Coming Soon
+                  </span>
+                </div>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <MessageSquare className="w-12 h-12 text-indigo-500 mx-auto mb-4" />
