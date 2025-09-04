@@ -1150,50 +1150,7 @@ Original error: ${result.error}`);
                   </div>
                 </div>
               ) : compiledSvg ? (
-                <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
-                  {/* Zoom Controls Toolbar */}
-                  <div className="bg-white border-b border-gray-200 p-3 flex items-center gap-3 shadow-sm">
-                    <button
-                      onClick={zoomIn}
-                      disabled={zoomScale >= maxScale}
-                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-1.5"
-                      title="Zoom In"
-                    >
-                      <ZoomIn className="w-4 h-4" />
-                      Zoom In
-                    </button>
-                    <button
-                      onClick={zoomOut}
-                      disabled={zoomScale <= minScale}
-                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-1.5"
-                      title="Zoom Out"
-                    >
-                      <ZoomOut className="w-4 h-4" />
-                      Zoom Out
-                    </button>
-                    <button
-                      onClick={fitToPage}
-                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 flex items-center gap-1.5"
-                      title="Fit to Page"
-                    >
-                      <Maximize className="w-4 h-4" />
-                      Fit Page
-                    </button>
-                    <button
-                      onClick={resetZoom}
-                      className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all hover:bg-blue-700 flex items-center gap-1.5"
-                      title="Reset Zoom"
-                    >
-                      <RotateCw className="w-4 h-4" />
-                      Reset
-                    </button>
-                    <div className="bg-gray-100 px-3 py-1.5 rounded-md text-sm text-gray-700 border">
-                      {Math.round(zoomScale * 100)}%
-                    </div>
-                    <div className="text-xs text-gray-500 ml-2">
-                      Wheel: zoom • Drag: pan • Double-click: fit
-                    </div>
-                  </div>
+                <div className="bg-white overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
                   
                   {/* SVG Container - Match working example structure */}
                   <div 
@@ -1259,6 +1216,40 @@ Original error: ${result.error}`);
                           })()
                         }}
                       />
+                    </div>
+                    
+                    {/* Zoom Controls - Bottom Right */}
+                    <div className="absolute bottom-4 right-4 flex flex-col gap-2 bg-white rounded-lg shadow-lg border border-gray-200 p-2">
+                      <button
+                        onClick={zoomIn}
+                        disabled={zoomScale >= maxScale}
+                        className="w-10 h-10 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed border border-gray-200 rounded-md flex items-center justify-center transition-all"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        onClick={zoomOut}
+                        disabled={zoomScale <= minScale}
+                        className="w-10 h-10 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed border border-gray-200 rounded-md flex items-center justify-center transition-all"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        onClick={fitToPage}
+                        className="w-10 h-10 bg-white hover:bg-gray-50 border border-gray-200 rounded-md flex items-center justify-center transition-all"
+                        title="Fit to Page"
+                      >
+                        <Maximize className="w-4 h-4 text-gray-700" />
+                      </button>
+                      <button
+                        onClick={resetZoom}
+                        className="w-10 h-10 bg-white hover:bg-gray-50 border border-gray-200 rounded-md flex items-center justify-center transition-all"
+                        title="Reset Zoom"
+                      >
+                        <RotateCw className="w-4 h-4 text-gray-700" />
+                      </button>
                     </div>
                   </div>
                 </div>
