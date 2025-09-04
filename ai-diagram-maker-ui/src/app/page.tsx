@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock, FileX, FileText, MessageSquare } from "lucide-react";
+import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock, RefreshCw, FileText, MessageSquare } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -72,7 +72,7 @@ export default function HomePage() {
                 <p className="text-gray-600">Steep learning curves for tools like Visio, Lucidchart, or draw.io that require design expertise</p>
               </div>
               <div className="p-6 bg-red-50 rounded-lg">
-                <FileX className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                <RefreshCw className="w-12 h-12 text-red-500 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Manual Diagram Translation</h3>
                 <p className="text-gray-600">Unable to directly convert existing meeting notes, documentation, or source code into visual diagrams</p>
               </div>
