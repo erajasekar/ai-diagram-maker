@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { CompileOptions } from "@terrastruct/d2";
+import { D2 } from '@terrastruct/d2';
 
 const D2_CONFIG = {
   layout: (process.env.D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
@@ -24,9 +25,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    // Import D2 dynamically to avoid SSR issues
-    const { D2 } = await import("@terrastruct/d2");
 
   try {
       // Create D2 instance
