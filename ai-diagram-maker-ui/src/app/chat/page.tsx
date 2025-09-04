@@ -624,26 +624,54 @@ export default function ChatPage() {
     if (svgWrapperRef.current) {
       svgWrapperRef.current.style.cursor = 'grabbing';
     }
+    
     e.preventDefault();
   }, []);
 
   const handleDrag = useCallback((e: MouseEvent | TouchEvent) => {
-    if (!isDragging) return;
-    
+    if (!isDragging || !diagramContainerRef.current || !svgWrapperRef.current) return;
+
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-    
+
     const deltaX = clientX - lastMouseX;
     const deltaY = clientY - lastMouseY;
+
+    // Calculate new positions with boundaries
+    const newTranslateX = zoomTranslateX + deltaX;
+    const newTranslateY = zoomTranslateY + deltaY;
+
+    // Get container and SVG dimensions for boundary calculation
+    const containerRect = diagramContainerRef.current.getBoundingClientRect();
+    const svgElement = svgWrapperRef.current.querySelector('svg');
     
-    setZoomTranslateX(prev => prev + deltaX);
-    setZoomTranslateY(prev => prev + deltaY);
-    
+    if (svgElement) {
+      const svgRect = svgElement.getBBox();
+      const scaledWidth = svgRect.width * zoomScale;
+      const scaledHeight = svgRect.height * zoomScale;
+      
+      // Define boundaries - keep at least 100px of the diagram visible
+      const minVisibleSize = 100;
+      const maxTranslateX = containerRect.width - minVisibleSize;
+      const minTranslateX = -(scaledWidth - minVisibleSize);
+      const maxTranslateY = containerRect.height - minVisibleSize;
+      const minTranslateY = -(scaledHeight - minVisibleSize);
+      
+      // Apply constraints
+      const constrainedX = Math.max(minTranslateX, Math.min(maxTranslateX, newTranslateX));
+      const constrainedY = Math.max(minTranslateY, Math.min(maxTranslateY, newTranslateY));
+      
+      setZoomTranslateX(constrainedX);
+      setZoomTranslateY(constrainedY);
+    } else {
+      // Fallback if SVG not found
+      setZoomTranslateX(newTranslateX);
+      setZoomTranslateY(newTranslateY);
+    }
+
     setLastMouseX(clientX);
     setLastMouseY(clientY);
-    
-    e.preventDefault();
-  }, [isDragging, lastMouseX, lastMouseY]);
+  }, [isDragging, zoomTranslateX, zoomTranslateY, zoomScale, lastMouseX, lastMouseY]);
 
   const endDrag = useCallback(() => {
     setIsDragging(false);
