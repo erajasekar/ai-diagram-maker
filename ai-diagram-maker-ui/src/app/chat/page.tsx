@@ -469,9 +469,6 @@ export default function ChatPage() {
     if (svgWrapperRef.current) {
       const transformValue = `translate(${zoomTranslateX}px, ${zoomTranslateY}px) scale(${zoomScale})`;
       svgWrapperRef.current.style.transform = transformValue;
-      console.log('Applied transform:', transformValue);
-      console.log('SVG wrapper element:', svgWrapperRef.current);
-      console.log('SVG wrapper bounds:', svgWrapperRef.current.getBoundingClientRect());
     }
   }, [zoomScale, zoomTranslateX, zoomTranslateY]);
 
@@ -499,43 +496,16 @@ export default function ChatPage() {
       const containerRect = container.getBoundingClientRect();
       const svgRect = svgElement.getBBox();
       
-      console.log('=== FIT TO PAGE DEBUG ===');
-      console.log('Container rect:', {
-        width: containerRect.width,
-        height: containerRect.height
-      });
-      console.log('SVG getBBox:', {
-        width: svgRect.width,
-        height: svgRect.height,
-        x: svgRect.x,
-        y: svgRect.y
-      });
-      
-      // Try different approaches like the working example
-      console.log('SVG viewBox:', svgElement.viewBox?.baseVal);
-      console.log('SVG width attr:', svgElement.getAttribute('width'));
-      console.log('SVG height attr:', svgElement.getAttribute('height'));
       
       const containerWidth = containerRect.width - 80; // padding (40px on each side)
       const containerHeight = containerRect.height - 80; // padding (40px on each side)
       
-      console.log('Available space:', containerWidth, 'x', containerHeight);
-      
       const scaleX = containerWidth / svgRect.width;
       const scaleY = containerHeight / svgRect.height;
-      
-      console.log('Scale calculations - X:', scaleX.toFixed(3), 'Y:', scaleY.toFixed(3));
       
       // Match working example exactly - limit to 100% max
       const calculatedScale = Math.min(scaleX, scaleY);
       const newScale = Math.min(calculatedScale, 1); // Don't zoom in beyond 100%
-      
-      console.log('Calculated scale:', calculatedScale.toFixed(3));
-      console.log('Applied scale (limited to 1):', newScale.toFixed(3));
-      
-      console.log('Final scale:', newScale.toFixed(3));
-      console.log('Would result in scaled size:', (svgRect.width * newScale).toFixed(1), 'x', (svgRect.height * newScale).toFixed(1));
-      console.log('========================');
       
       // Calculate centering offset for the scaled SVG
       const scaledWidth = svgRect.width * newScale;
@@ -553,49 +523,8 @@ export default function ChatPage() {
         const wrapperElement = svgWrapperRef.current;
         const containerElement = diagramContainerRef.current;
         
-        console.log('=== VISIBILITY DEBUG ===');
-        const svgBounds = svgElement?.getBoundingClientRect();
-        const wrapperBounds = wrapperElement?.getBoundingClientRect();
-        const containerBounds = containerElement?.getBoundingClientRect();
-        
-        console.log('SVG bounds:', svgBounds ? {
-          x: svgBounds.x,
-          y: svgBounds.y,
-          width: svgBounds.width,
-          height: svgBounds.height,
-          top: svgBounds.top,
-          left: svgBounds.left,
-          right: svgBounds.right,
-          bottom: svgBounds.bottom
-        } : 'No SVG');
-        
-        console.log('Wrapper bounds:', wrapperBounds ? {
-          x: wrapperBounds.x,
-          y: wrapperBounds.y,
-          width: wrapperBounds.width,
-          height: wrapperBounds.height,
-          top: wrapperBounds.top,
-          left: wrapperBounds.left,
-          right: wrapperBounds.right,
-          bottom: wrapperBounds.bottom
-        } : 'No wrapper');
-        
-        console.log('Container bounds:', containerBounds ? {
-          x: containerBounds.x,
-          y: containerBounds.y,
-          width: containerBounds.width,
-          height: containerBounds.height,
-          top: containerBounds.top,
-          left: containerBounds.left,
-          right: containerBounds.right,
-          bottom: containerBounds.bottom
-        } : 'No container');
-        
-        console.log('Wrapper transform:', wrapperElement?.style.transform);
-        console.log('========================');
       }, 100);
     } catch (error) {
-      console.log('Fit to page calculation failed, using reset zoom');
       resetZoom();
     }
   }, []);
@@ -1189,7 +1118,6 @@ Original error: ${result.error}`);
                         }}
                         dangerouslySetInnerHTML={{ 
                           __html: (() => {
-                            console.log('Injecting SVG, length:', compiledSvg.length);
                             let modifiedSvg = compiledSvg
                               // Remove preserveAspectRatio but extract viewBox dimensions to set explicit width/height
                               .replace(/preserveAspectRatio="[^"]*"/g, '');
@@ -1200,7 +1128,6 @@ Original error: ${result.error}`);
                               const viewBoxValues = viewBoxMatch[1].split(' ');
                               const width = viewBoxValues[2];
                               const height = viewBoxValues[3];
-                              console.log('Extracted viewBox dimensions:', width, 'x', height);
                               modifiedSvg = modifiedSvg.replace(
                                 /<svg([^>]*)>/,
                                 `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none;">`
@@ -1211,7 +1138,6 @@ Original error: ${result.error}`);
                                 '<svg$1 style="display: block; max-width: none; max-height: none;">'
                               );
                             }
-                            console.log('Modified SVG preview:', modifiedSvg.substring(0, 200) + '...');
                             return modifiedSvg;
                           })()
                         }}
