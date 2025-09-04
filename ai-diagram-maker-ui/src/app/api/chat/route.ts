@@ -188,7 +188,7 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     
     const result = await streamText({
       model,
-      stopWhen: stepCountIs(10),
+      stopWhen: stepCountIs(3),
       system: systemPrompt,
       messages: modelMessages,
       ...(Object.keys(tools).length > 0 && { tools }),
