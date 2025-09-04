@@ -516,8 +516,8 @@ export default function ChatPage() {
       console.log('SVG width attr:', svgElement.getAttribute('width'));
       console.log('SVG height attr:', svgElement.getAttribute('height'));
       
-      const containerWidth = containerRect.width - 40; // padding
-      const containerHeight = containerRect.height - 40; // padding
+      const containerWidth = containerRect.width - 80; // padding (40px on each side)
+      const containerHeight = containerRect.height - 80; // padding (40px on each side)
       
       console.log('Available space:', containerWidth, 'x', containerHeight);
       
@@ -1212,7 +1212,10 @@ Original error: ${result.error}`);
                             // Extract viewBox dimensions and set explicit width/height
                             const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
                             if (viewBoxMatch) {
-                              const [, , , width, height] = viewBoxMatch[1].split(' ');
+                              const viewBoxValues = viewBoxMatch[1].split(' ');
+                              const width = viewBoxValues[2];
+                              const height = viewBoxValues[3];
+                              console.log('Extracted viewBox dimensions:', width, 'x', height);
                               modifiedSvg = modifiedSvg.replace(
                                 /<svg([^>]*)>/,
                                 `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none;">`
