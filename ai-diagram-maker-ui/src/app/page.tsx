@@ -111,6 +111,10 @@ export default function HomePage() {
                       <Code2 className="w-5 h-5 text-green-500" />
                       Generates clean D2 code
                     </li>
+                    <li className="flex items-center gap-2">
+                      <Users className="w-5 h-5 text-green-500" />
+                      Edit through natural conversation
+                    </li>
                   </ul>
                 </div>
                 <div className="bg-gray-100 rounded-lg p-6">
