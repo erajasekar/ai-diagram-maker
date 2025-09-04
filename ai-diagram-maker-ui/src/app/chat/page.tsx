@@ -461,13 +461,17 @@ export default function ChatPage() {
   }, [sendMessage]);
 
   // Zoom control functions
-  const minScale = 0.1;
+  const minScale = 0.01;
   const maxScale = 10;
   const zoomStep = 0.2;
 
   const updateZoomTransform = useCallback(() => {
     if (svgWrapperRef.current) {
-      svgWrapperRef.current.style.transform = `translate(${zoomTranslateX}px, ${zoomTranslateY}px) scale(${zoomScale})`;
+      const transformValue = `translate(${zoomTranslateX}px, ${zoomTranslateY}px) scale(${zoomScale})`;
+      svgWrapperRef.current.style.transform = transformValue;
+      console.log('Applied transform:', transformValue);
+      console.log('SVG wrapper element:', svgWrapperRef.current);
+      console.log('SVG wrapper bounds:', svgWrapperRef.current.getBoundingClientRect());
     }
   }, [zoomScale, zoomTranslateX, zoomTranslateY]);
 
@@ -496,8 +500,21 @@ export default function ChatPage() {
       const svgRect = svgElement.getBBox();
       
       console.log('=== FIT TO PAGE DEBUG ===');
-      console.log('Container rect:', containerRect);
-      console.log('SVG getBBox:', svgRect);
+      console.log('Container rect:', {
+        width: containerRect.width,
+        height: containerRect.height
+      });
+      console.log('SVG getBBox:', {
+        width: svgRect.width,
+        height: svgRect.height,
+        x: svgRect.x,
+        y: svgRect.y
+      });
+      
+      // Try different approaches like the working example
+      console.log('SVG viewBox:', svgElement.viewBox?.baseVal);
+      console.log('SVG width attr:', svgElement.getAttribute('width'));
+      console.log('SVG height attr:', svgElement.getAttribute('height'));
       
       const containerWidth = containerRect.width - 40; // padding
       const containerHeight = containerRect.height - 40; // padding
@@ -509,16 +526,74 @@ export default function ChatPage() {
       
       console.log('Scale calculations - X:', scaleX.toFixed(3), 'Y:', scaleY.toFixed(3));
       
-      // Remove the Math.min(..., 1) limit to allow zooming in beyond 100%
-      const newScale = Math.min(scaleX, scaleY);
+      // Match working example exactly - limit to 100% max
+      const calculatedScale = Math.min(scaleX, scaleY);
+      const newScale = Math.min(calculatedScale, 1); // Don't zoom in beyond 100%
+      
+      console.log('Calculated scale:', calculatedScale.toFixed(3));
+      console.log('Applied scale (limited to 1):', newScale.toFixed(3));
       
       console.log('Final scale:', newScale.toFixed(3));
+      console.log('Would result in scaled size:', (svgRect.width * newScale).toFixed(1), 'x', (svgRect.height * newScale).toFixed(1));
       console.log('========================');
       
-      // Reset position and apply new scale
-      setZoomTranslateX(0);
-      setZoomTranslateY(0);
+      // Calculate centering offset for the scaled SVG
+      const scaledWidth = svgRect.width * newScale;
+      const scaledHeight = svgRect.height * newScale;
+      const centerX = (containerRect.width - scaledWidth) / 2;
+      const centerY = (containerRect.height - scaledHeight) / 2;
+      
+      setZoomTranslateX(Math.max(0, centerX));
+      setZoomTranslateY(Math.max(0, centerY));
       setZoomScale(newScale);
+      
+      // Debug: Check if SVG exists and is visible
+      setTimeout(() => {
+        const svgElement = svgWrapperRef.current?.querySelector('svg');
+        const wrapperElement = svgWrapperRef.current;
+        const containerElement = diagramContainerRef.current;
+        
+        console.log('=== VISIBILITY DEBUG ===');
+        const svgBounds = svgElement?.getBoundingClientRect();
+        const wrapperBounds = wrapperElement?.getBoundingClientRect();
+        const containerBounds = containerElement?.getBoundingClientRect();
+        
+        console.log('SVG bounds:', svgBounds ? {
+          x: svgBounds.x,
+          y: svgBounds.y,
+          width: svgBounds.width,
+          height: svgBounds.height,
+          top: svgBounds.top,
+          left: svgBounds.left,
+          right: svgBounds.right,
+          bottom: svgBounds.bottom
+        } : 'No SVG');
+        
+        console.log('Wrapper bounds:', wrapperBounds ? {
+          x: wrapperBounds.x,
+          y: wrapperBounds.y,
+          width: wrapperBounds.width,
+          height: wrapperBounds.height,
+          top: wrapperBounds.top,
+          left: wrapperBounds.left,
+          right: wrapperBounds.right,
+          bottom: wrapperBounds.bottom
+        } : 'No wrapper');
+        
+        console.log('Container bounds:', containerBounds ? {
+          x: containerBounds.x,
+          y: containerBounds.y,
+          width: containerBounds.width,
+          height: containerBounds.height,
+          top: containerBounds.top,
+          left: containerBounds.left,
+          right: containerBounds.right,
+          bottom: containerBounds.bottom
+        } : 'No container');
+        
+        console.log('Wrapper transform:', wrapperElement?.style.transform);
+        console.log('========================');
+      }, 100);
     } catch (error) {
       console.log('Fit to page calculation failed, using reset zoom');
       resetZoom();
@@ -1092,37 +1167,66 @@ Original error: ${result.error}`);
                     </div>
                   </div>
                   
-                  {/* SVG Container */}
+                  {/* SVG Container - Match working example structure */}
                   <div 
                     ref={diagramContainerRef}
-                    className="diagram-zoom-container w-full overflow-hidden bg-white"
+                    className="svg-container"
                     style={{
+                      flex: 1,
+                      overflow: 'visible',
+                      position: 'relative',
+                      background: 'white',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'flex-start',
                       height: 'calc(100% - 60px)',
                       minHeight: '400px',
-                      position: 'relative',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
+                      padding: '20px'
                     }}
                     onDoubleClick={fitToPage}
                   >
                     <div 
                       ref={svgWrapperRef}
-                      className="diagram-content transition-transform duration-300 ease-out"
+                      className="svg-wrapper"
                       style={{
-                        transformOrigin: 'center center',
-                        cursor: isDragging ? 'grabbing' : 'grab'
+                        transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        cursor: isDragging ? 'grabbing' : 'grab',
+                        transformOrigin: 'top left',
+                        width: 'fit-content',
+                        height: 'fit-content'
                       }}
                       onMouseDown={startDrag}
                       onTouchStart={startDrag}
                     >
                       <div 
                         style={{
-                          display: 'block',
-                          maxWidth: 'none',
-                          maxHeight: 'none'
+                          display: 'block'
                         }}
-                        dangerouslySetInnerHTML={{ __html: compiledSvg }}
+                        dangerouslySetInnerHTML={{ 
+                          __html: (() => {
+                            console.log('Injecting SVG, length:', compiledSvg.length);
+                            let modifiedSvg = compiledSvg
+                              // Remove preserveAspectRatio but extract viewBox dimensions to set explicit width/height
+                              .replace(/preserveAspectRatio="[^"]*"/g, '');
+                            
+                            // Extract viewBox dimensions and set explicit width/height
+                            const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
+                            if (viewBoxMatch) {
+                              const [, , , width, height] = viewBoxMatch[1].split(' ');
+                              modifiedSvg = modifiedSvg.replace(
+                                /<svg([^>]*)>/,
+                                `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none;">`
+                              );
+                            } else {
+                              modifiedSvg = modifiedSvg.replace(
+                                /<svg([^>]*)>/,
+                                '<svg$1 style="display: block; max-width: none; max-height: none;">'
+                              );
+                            }
+                            console.log('Modified SVG preview:', modifiedSvg.substring(0, 200) + '...');
+                            return modifiedSvg;
+                          })()
+                        }}
                       />
                     </div>
                   </div>
