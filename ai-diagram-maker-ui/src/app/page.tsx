@@ -30,21 +30,21 @@ export default function HomePage() {
       <section className="container mx-auto px-4 py-16 text-center">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            Create Software Diagrams
+            The AI-Powered Diagram IDE
             <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent block">
-              Through Conversation
+              Like Cursor, But for Diagrams
             </span>
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Skip the complex diagramming tools. Just describe your system architecture, 
-            and watch as AI transforms your words into professional software engineering diagrams.
+            Experience the future of diagramming. Chat with AI to create, edit, and iterate on 
+            software diagrams as naturally as writing code. No drag-and-drop, no complex tools—just conversation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 
               href="/chat" 
               className="bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors inline-flex items-center justify-center gap-2"
             >
-              Start Creating Diagrams <ArrowRight className="w-5 h-5" />
+              Start Diagramming <ArrowRight className="w-5 h-5" />
             </Link>
             <button className="border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-lg text-lg font-semibold hover:border-gray-400 transition-colors">
               Watch Demo
@@ -86,17 +86,18 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl font-bold text-gray-900 mb-8">
-              Our Solution: AI-Powered Diagram Generation
+              The Diagram IDE That Thinks Like You Do
             </h2>
             <div className="bg-white rounded-2xl p-8 shadow-lg mb-12">
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div className="text-left">
                   <h3 className="text-2xl font-semibold text-gray-900 mb-4">
-                    Just Describe Your System
+                    Chat Your Way to Perfect Diagrams
                   </h3>
                   <p className="text-gray-600 mb-6">
-                    Use natural language to describe your software design or architecture. Our AI understands 
-                    technical concepts and automatically generates professional diagrams using D2 language.
+                    Like pair programming with Cursor, but for diagrams. Describe your architecture, 
+                    iterate with feedback, and refine through conversation. AI understands context and 
+                    generates professional D2 diagrams instantly.
                   </p>
                   <ul className="space-y-3 text-gray-600">
                     <li className="flex items-center gap-2">
@@ -138,28 +139,28 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl font-bold text-gray-900 mb-8">
-              Why Choose AI Diagram Maker?
+              Why Developers Choose Our Diagram IDE
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <Zap className="w-12 h-12 text-blue-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">10x Faster</h3>
-                <p className="text-gray-600">Create diagrams in seconds, not hours. Focus on architecture, not tool mechanics.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Developer Velocity</h3>
+                <p className="text-gray-600">Ship diagrams as fast as you ship code. Focus on architecture, not tool learning curves.</p>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <Code2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Version Controlled</h3>
-                <p className="text-gray-600">D2 diagrams live in your codebase. Track changes, review diffs, and collaborate like code.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Git-Native</h3>
+                <p className="text-gray-600">D2 diagrams live in your repo. Track changes, review diffs, and collaborate through your existing workflow.</p>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <FileText className="w-12 h-12 text-orange-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">From Existing Sources</h3>
-                <p className="text-gray-600">Transform meeting notes, documentation, and source code into visual diagrams instantly.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Code-to-Diagram</h3>
+                <p className="text-gray-600">Import existing code, docs, or notes. AI transforms your development artifacts into visual diagrams.</p>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <MessageSquare className="w-12 h-12 text-indigo-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Natural Language</h3>
-                <p className="text-gray-600">Describe changes in plain English. No complex UI or manual positioning required.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Conversational</h3>
+                <p className="text-gray-600">Iterate like pair programming. Describe changes in plain English, get instant visual feedback.</p>
               </div>
             </div>
           </div>
@@ -171,16 +172,17 @@ export default function HomePage() {
         <div className="container mx-auto px-4 text-center">
           <div className="max-w-3xl mx-auto">
             <h2 className="text-3xl font-bold text-white mb-4">
-              Ready to Transform Your Diagram Creation?
+              Ready to Experience the Future of Diagramming?
             </h2>
             <p className="text-xl text-blue-100 mb-8">
-              Join thousands of engineers who&apos;ve already made the switch to AI-powered diagramming.
+              Join developers who&apos;ve discovered the power of conversational diagram creation. 
+              Start building like you think.
             </p>
             <Link 
               href="/chat" 
               className="bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors inline-flex items-center gap-2"
             >
-              Start Creating Now <ArrowRight className="w-5 h-5" />
+              Start Diagramming <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
         </div>
