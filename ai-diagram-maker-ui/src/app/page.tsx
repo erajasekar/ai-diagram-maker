@@ -140,31 +140,26 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold text-gray-900 mb-8">
               Why Choose AI Diagram Maker?
             </h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <Zap className="w-12 h-12 text-blue-500 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">10x Faster</h3>
                 <p className="text-gray-600">Create diagrams in seconds, not hours. Focus on architecture, not tool mechanics.</p>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
-                <Brain className="w-12 h-12 text-purple-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">AI-Powered</h3>
-                <p className="text-gray-600">Leverages advanced AI to understand context and generate appropriate diagrams.</p>
-              </div>
-              <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <Code2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Code-Based</h3>
-                <p className="text-gray-600">Uses D2 language for version control, reproducibility, and easy modifications.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Version Controlled</h3>
+                <p className="text-gray-600">D2 diagrams live in your codebase. Track changes, review diffs, and collaborate like code.</p>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <FileText className="w-12 h-12 text-orange-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Multi-Source Input</h3>
-                <p className="text-gray-600">Create diagrams from existing sources like meeting notes, docs, and source code.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">From Existing Sources</h3>
+                <p className="text-gray-600">Transform meeting notes, documentation, and source code into visual diagrams instantly.</p>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <MessageSquare className="w-12 h-12 text-indigo-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Conversational Interface</h3>
-                <p className="text-gray-600">Offers a frictionless, two-way conversational interface that combines D2's power with AI co-pilot experience.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Natural Language</h3>
+                <p className="text-gray-600">Describe changes in plain English. No complex UI or manual positioning required.</p>
               </div>
             </div>
           </div>
