@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock, FileX } from "lucide-react";
+import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock, FileX, FileText, MessageSquare } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -140,7 +140,7 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold text-gray-900 mb-8">
               Why Choose AI Diagram Maker?
             </h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
                 <Zap className="w-12 h-12 text-blue-500 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">10x Faster</h3>
@@ -157,9 +157,14 @@ export default function HomePage() {
                 <p className="text-gray-600">Uses D2 language for version control, reproducibility, and easy modifications.</p>
               </div>
               <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
-                <Users className="w-12 h-12 text-orange-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Team Friendly</h3>
-                <p className="text-gray-600">Easy to share, iterate, and collaborate with your engineering team.</p>
+                <FileText className="w-12 h-12 text-orange-500 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Multi-Source Input</h3>
+                <p className="text-gray-600">Create diagrams from existing sources like meeting notes, docs, and source code.</p>
+              </div>
+              <div className="p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow">
+                <MessageSquare className="w-12 h-12 text-indigo-500 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Conversational Interface</h3>
+                <p className="text-gray-600">Offers a frictionless, two-way conversational interface that combines D2's power with AI co-pilot experience.</p>
               </div>
             </div>
           </div>
