@@ -13,7 +13,7 @@ import {
   loadCachedMCPTools, 
   saveMCPToolsToCache,
   MCPTool,
-  MCP_SERVER_URL 
+  D2_API_MCP_SERVER_URL 
 } from "@/lib/mcp-utils";
 import { isD2CodeComplete } from '@/lib/d2-parser';
 
@@ -81,7 +81,7 @@ export default function ChatPage() {
   // Function to connect to MCP server and list available tools
   const connectToMCPServerAndListTools = useCallback(async () => {
     try {
-      console.log(`Connecting to MCP server at ${MCP_SERVER_URL}...`);
+      console.log(`Connecting to MCP server at ${D2_API_MCP_SERVER_URL}...`);
       
       // Connect to MCP server
       const client = await connectToMCPServer();

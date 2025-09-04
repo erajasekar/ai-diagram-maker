@@ -2,7 +2,7 @@ import { Client } from "@modelcontextprotocol/sdk/client";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 // MCP Server Configuration
-export const MCP_SERVER_URL = "http://localhost:8080/mcp";
+export const D2_API_MCP_SERVER_URL = process.env.D2_API_MCP_SERVER_URL || "http://localhost:8080/mcp";
 
 export interface MCPTool {
   name: string;
@@ -27,11 +27,11 @@ export async function connectToMCPServer(config: MCPClientConfig = {
   let transport: StreamableHTTPClientTransport | null = null;
 
   try {
-    console.log(`Connecting to MCP server at ${MCP_SERVER_URL}...`);
+    console.log(`Connecting to MCP server at ${D2_API_MCP_SERVER_URL}...`);
     
     // Create the transport
     transport = new StreamableHTTPClientTransport(
-      new URL(MCP_SERVER_URL)
+      new URL(D2_API_MCP_SERVER_URL)
     );
 
     // Create the client
