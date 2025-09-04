@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -427,6 +427,10 @@ export default function ChatPage() {
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
   const isLoading = status === "submitted" || status === "streaming";
+  
+  // File upload state
+  const [files, setFiles] = useState<FileList | undefined>(undefined);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Monitor when streaming should end (when LLM response is complete)
   useEffect(() => {
@@ -445,12 +449,18 @@ export default function ChatPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() && !files?.length) return;
+    
     sendMessage({ 
-      role: "user", 
-      parts: [{ type: "text", text: input }]
+      text: input,
+      files: files
     });
+    
     setInput("");
+    setFiles(undefined);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const append = useCallback(async (message: { role: "user"; content: string }) => {
@@ -803,8 +813,34 @@ Original error: ${result.error}`);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() && !files?.length) return;
     handleSubmit(e);
+  };
+
+  // File handling functions
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setFiles(e.target.files);
+    }
+  };
+
+  const removeFile = (index: number) => {
+    if (!files) return;
+    const newFiles = Array.from(files);
+    newFiles.splice(index, 1);
+    
+    // Create new FileList
+    const dt = new DataTransfer();
+    newFiles.forEach(file => dt.items.add(file));
+    setFiles(dt.files.length > 0 ? dt.files : undefined);
+    
+    if (fileInputRef.current && dt.files.length === 0) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
   };
 
 
@@ -882,6 +918,48 @@ Original error: ${result.error}`);
                     : "bg-gray-100 text-gray-900"
                 }`}
               >
+                {/* Display file attachments */}
+                {message.parts
+                  .filter(part => part.type === 'file')
+                  .map((part, index) => {
+                    const filePart = part as { type: 'file'; url: string; filename?: string; mediaType?: string };
+                    return (
+                      <div key={`file-${index}`} className="mb-2">
+                        {filePart.mediaType?.startsWith('image/') ? (
+                          <div className="mb-2">
+                            <img 
+                              src={filePart.url} 
+                              alt={filePart.filename || 'Uploaded image'}
+                              className="max-w-full h-auto rounded border"
+                              style={{ maxHeight: '200px' }}
+                            />
+                            {filePart.filename && (
+                              <div className={`text-xs mt-1 ${
+                                message.role === "user" ? "text-blue-100" : "text-gray-600"
+                              }`}>
+                                {filePart.filename}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={`flex items-center space-x-2 p-2 rounded border ${
+                            message.role === "user" ? "bg-blue-500 border-blue-400" : "bg-white border-gray-200"
+                          }`}>
+                            <FileText className={`w-4 h-4 ${
+                              message.role === "user" ? "text-blue-100" : "text-gray-500"
+                            }`} />
+                            <span className={`text-sm ${
+                              message.role === "user" ? "text-blue-100" : "text-gray-700"
+                            }`}>
+                              {filePart.filename || 'Uploaded file'}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                
+                {/* Display text content */}
                 <div className="text-sm">
                   <Streamdown parseIncompleteMarkdown={true}>
                     {getTextWithoutD2Code(
@@ -912,17 +990,58 @@ Original error: ${result.error}`);
 
         {/* Chat Input */}
         <div className="border-t border-gray-200 p-4">
-
-
-
+          {/* File Attachments Preview */}
+          {files && files.length > 0 && (
+            <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="text-xs text-gray-600 mb-2 font-medium">Attachments ({files.length}):</div>
+              <div className="space-y-2">
+                {Array.from(files).map((file, index) => (
+                  <div key={index} className="flex items-center justify-between bg-white p-2 rounded border">
+                    <div className="flex items-center space-x-2 flex-1 min-w-0">
+                      {file.type.startsWith('image/') ? (
+                        <FileImage className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                      ) : (
+                        <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                      )}
+                      <span className="text-sm text-gray-700 truncate" title={file.name}>
+                        {file.name}
+                      </span>
+                      <span className="text-xs text-gray-500 flex-shrink-0">
+                        ({(file.size / 1024).toFixed(1)} KB)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(index)}
+                      className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+                      title="Remove file"
+                    >
+                      <X className="w-3 h-3 text-gray-400" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* Hidden file input */}
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            multiple
+            accept="image/*,.pdf,.txt,.md,.doc,.docx"
+            className="hidden"
+          />
           
           <form onSubmit={handleFormSubmit} className="flex space-x-2">
             <button
               type="button"
+              onClick={triggerFileInput}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              title="Attach files (coming soon)"
+              title="Attach files (images, PDFs, documents)"
             >
-              <Paperclip className="w-5 h-5 text-gray-400" />
+              <Paperclip className="w-5 h-5 text-gray-600" />
             </button>
             <textarea
               value={input}
@@ -934,7 +1053,7 @@ Original error: ${result.error}`);
             />
             <button
               type="submit"
-              disabled={isLoading || !input.trim()}
+              disabled={isLoading || (!input.trim() && !files?.length)}
               className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Send className="w-5 h-5" />
