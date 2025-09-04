@@ -37,7 +37,7 @@ export default function HomePage() {
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
             Experience the future of diagramming. Chat with AI to create, edit, and iterate on 
-            software diagrams as naturally as writing code. No drag-and-drop, no complex tools—just conversation.
+            software diagrams in natural language. No drag-and-drop, no complex tools—just conversation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 
