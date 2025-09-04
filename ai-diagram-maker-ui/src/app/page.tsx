@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock } from "lucide-react";
+import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock, FileX } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -72,9 +72,9 @@ export default function HomePage() {
                 <p className="text-gray-600">Steep learning curves for tools like Visio, Lucidchart, or draw.io that require design expertise</p>
               </div>
               <div className="p-6 bg-red-50 rounded-lg">
-                <Users className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Poor Collaboration</h3>
-                <p className="text-gray-600">Difficult to iterate quickly or collaborate effectively when changes require manual redesign</p>
+                <FileX className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Manual Diagram Translation</h3>
+                <p className="text-gray-600">Unable to directly convert existing meeting notes, documentation, or source code into visual diagrams</p>
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function HomePage() {
                     Just Describe Your System
                   </h3>
                   <p className="text-gray-600 mb-6">
-                    Use natural language to describe your software architecture. Our AI understands 
+                    Use natural language to describe your software design or architecture. Our AI understands 
                     technical concepts and automatically generates professional diagrams using D2 language.
                   </p>
                   <ul className="space-y-3 text-gray-600">
