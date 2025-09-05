@@ -1,7 +1,43 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock, RefreshCw, FileText, MessageSquare } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Zap, Brain, Code2, Palette, Users, Clock, RefreshCw, FileText, MessageSquare, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 
 export default function HomePage() {
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
+  const toggleFaq = (index: number) => {
+    setOpenFaqIndex(openFaqIndex === index ? null : index);
+  };
+
+  const faqs = [
+    {
+      question: "How does AI generate diagrams from text?",
+      answer: "Our AI agent uses advanced language models to understand your natural language descriptions and converts them into structured diagram code. The AI analyzes your requirements, identifies components and relationships, then generates clean D2 code that represents your architecture visually."
+    },
+    {
+      question: "What is D2 and why do you use it?",
+      answer: "D2 (Declarative Diagramming) is a modern diagram-as-code language that's perfect for AI generation. We chose D2 because it has simple, intuitive syntax that's easy for AI to generate, powerful automatic layout engines that handle positioning and alignment, flexible styling and theming options, and integrations with popular tools like Confluence, Obsidian, and many developer workflows."
+    },
+    {
+      question: "Can I edit the generated diagrams?",
+      answer: "Absolutely! You can switch to code view to see and edit the underlying D2 code directly, or simply chat with the AI to request changes in natural language. The AI understands context and can modify existing diagrams based on your feedback, making iterative improvements easy."
+    },
+    {
+      question: "What types of diagrams can I create?",
+      answer: "You can create any type of software architecture diagram including system architecture, microservices, database schemas, network diagrams, flowcharts, sequence diagrams, and more. The AI is trained to understand various architectural patterns and can generate appropriate visual representations."
+    },
+    {
+      question: "Do I need to learn D2 syntax?",
+      answer: "Not at all! The AI handles all the D2 code generation for you. You just describe what you want in plain English. However, if you want to make manual tweaks, D2's syntax is very readable and easy to learn. You can reference the D2 documentation for advanced customizations."
+    },
+    {
+      question: "How does this compare to traditional diagramming tools?",
+      answer: "Traditional tools require manual drag-and-drop, complex UI navigation, and design skills. Our AI approach lets you focus on the architecture itself rather than tool mechanics. You get professional-looking diagrams instantly, with automatic layout and styling, plus the ability to iterate through conversation rather than manual editing."
+    }
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       {/* Header */}
@@ -171,6 +207,91 @@ export default function HomePage() {
                 <MessageSquare className="w-12 h-12 text-indigo-500 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Conversational</h3>
                 <p className="text-gray-600">Iterate like pair programming. Describe changes in plain English, get instant visual feedback.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section id="faq" className="py-16 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                Frequently Asked Questions
+              </h2>
+              <p className="text-xl text-gray-600">
+                Learn how AI-powered diagram generation works and why we use D2
+              </p>
+            </div>
+            
+            <div className="space-y-4">
+              {faqs.map((faq, index) => (
+                <div key={index} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                  <button
+                    onClick={() => toggleFaq(index)}
+                    className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
+                  >
+                    <h3 className="text-lg font-semibold text-gray-900 pr-4">
+                      {faq.question}
+                    </h3>
+                    {openFaqIndex === index ? (
+                      <ChevronUp className="w-5 h-5 text-gray-500 flex-shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 text-gray-500 flex-shrink-0" />
+                    )}
+                  </button>
+                  {openFaqIndex === index && (
+                    <div className="px-6 pb-4">
+                      <div className="border-t border-gray-100 pt-4">
+                        <p className="text-gray-600 leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Additional Resources */}
+            <div className="mt-12 bg-white rounded-xl p-6 border border-gray-200">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                Learn More About D2
+              </h3>
+              <p className="text-gray-600 mb-4">
+                D2 is the diagram-as-code language that powers our AI agent. It's designed for simplicity, 
+                flexibility, and automatic layout - perfect for AI generation.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="https://d2lang.com/tour/hello-world/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  D2 Language Tour
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://d2lang.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  D2 Documentation
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://text-to-diagram.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Compare Diagram Languages
+                  <ExternalLink className="w-4 h-4" />
+                </a>
               </div>
             </div>
           </div>
