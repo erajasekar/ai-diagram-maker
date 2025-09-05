@@ -679,16 +679,18 @@ export default function ChatPage() {
           setIsAutoFixingError(true);
           setCompilationError(""); // Clear any previous compilation error
           
+          console.log("RAJA RETRY COUNT: ", retryCount);
           // Increment retry count
           setRetryCount(prev => prev + 1);
           console.log("RAJA RETRY COUNT: ", retryCount);
           
           // Send error back to LLM for correction (but don't show in chat)
-          const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
+          //const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
+          const llmErrorMessage = `
 
-Error: Intentionally make error to test the auto fix feature
+Error: Intentionally make error`;
 
-Please analyze the error and provide a corrected version of the D2 code.`;
+///*Please analyze the error and provide a corrected version of the D2 code.*/`;
 
           // Use append to add a user message asking for correction
           await append({
@@ -905,7 +907,7 @@ Original error: ${errorMessage}`);
                   .filter(part => part.type === 'text')
                   .map(part => typeof part.text === 'string' ? part.text : JSON.stringify(part.text))
                   .join('');
-                return !textContent.startsWith('[AUTO_ERROR_FIX]');
+                return !textContent.startsWith('[AUTO_ERROR_FIX_RAJA]');
               }
               return true;
             })
