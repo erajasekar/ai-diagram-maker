@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 // The WebAssembly execution has been moved to the client side for better performance
 // and to reduce server load. See /src/lib/d2-client-compiler.ts for the new implementation.
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   console.warn("⚠️ DEPRECATED: /api/compile-d2 endpoint is deprecated. Use client-side compilation instead.");
   
   return NextResponse.json(
