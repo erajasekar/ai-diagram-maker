@@ -40,6 +40,7 @@ export default function ChatPage() {
   const [compiledSvg, setCompiledSvg] = useState<string>("");
   const [isSaving, setIsSaving] = useState(false);
   const [compilationError, setCompilationError] = useState<string>("");
+  const [isAutoFixingError, setIsAutoFixingError] = useState<boolean>(false);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
   
   // Zoom control state
@@ -219,6 +220,7 @@ export default function ChatPage() {
       setIsStreamingD2(false);
       setStreamingMessageText("");
       setStreamingD2Html("");
+      setIsAutoFixingError(false); // Clear auto-fixing state when LLM response finishes
       
       // Check for D2 code in Oracle API tool call results
       const oracleToolTypes = [
@@ -668,45 +670,56 @@ export default function ChatPage() {
         setViewMode("canvas");
         // Reset retry count on successful compilation
         setRetryCount(0);
+        setIsAutoFixingError(false); // Clear auto-fixing state on success
         
         // Note: Diagram creation with MCP will be handled by useEffect when MCP tools become available
         console.log('Client-side D2 compilation successful, diagram creation will be handled by MCP when tools are available');
         
       } else {
-        setCompilationError(result.error || 'Unknown compilation error');
+        const errorMessage = result.error || 'Unknown compilation error';
+        console.error("D2 compilation error:", errorMessage);
         
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
         if (isFromLLM && retryCount < MAX_LLM_D2_CODE_RETRY) {
           console.log(`D2 compilation failed (attempt ${retryCount + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
           
+          // Set auto-fixing state to show "Automatically fixing errors" in canvas
+          setIsAutoFixingError(true);
+          setCompilationError(""); // Clear any previous compilation error
+          
           // Increment retry count
           setRetryCount(prev => prev + 1);
           
-          // Send error back to LLM for correction
-          const errorMessage = `The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
+          // Send error back to LLM for correction (but don't show in chat)
+          const llmErrorMessage = `The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
 
-Error: ${result.error}
+Error: ${errorMessage}
 
 Please analyze the error and provide a corrected version of the D2 code.`;
 
           // Use append to add a user message asking for correction
           await append({
             role: "user",
-            content: errorMessage
+            content: llmErrorMessage
           });
         } else if (isFromLLM && retryCount >= MAX_LLM_D2_CODE_RETRY) {
           // Max retries reached, show error and ask user to manually edit
+          setIsAutoFixingError(false);
           setCompilationError(`Maximum retry attempts (${MAX_LLM_D2_CODE_RETRY}) reached. The LLM was unable to generate valid D2 code. Please manually edit the code in the Code view to fix the compilation error.
 
-Original error: ${result.error}`);
-          console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, result.error);
+Original error: ${errorMessage}`);
+          console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
         } else {
           // This is user-edited code or not from LLM, just show the error
-          console.error("D2 compilation error (user-edited code):", result.error);
+          setIsAutoFixingError(false);
+          setCompilationError(errorMessage);
+          console.error("D2 compilation error (user-edited code):", errorMessage);
         }
       }
     } catch (error) {
-      setCompilationError("Failed to compile D2 code on client side");
+      const errorMessage = "Failed to compile D2 code on client side";
+      setCompilationError(errorMessage);
+      setIsAutoFixingError(false);
       console.error("Client-side compilation error:", error);
     } finally {
       // Compilation complete
@@ -1135,7 +1148,19 @@ Original error: ${result.error}`);
         <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
           {viewMode === "canvas" ? (
             <div className="w-full h-full p-4">
-              {compilationError ? (
+              {isAutoFixingError ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center max-w-md">
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                      <div className="flex items-center justify-center mb-3">
+                        <div className="animate-spin rounded-full h-6 w-6 border-2 border-yellow-200 border-t-yellow-600"></div>
+                      </div>
+                      <h3 className="text-yellow-800 font-medium mb-2">Automatically fixing errors</h3>
+                      <p className="text-yellow-600 text-sm">The AI is analyzing and correcting the D2 code...</p>
+                    </div>
+                  </div>
+                </div>
+              ) : compilationError ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center max-w-md">
                     <div className="bg-red-50 border border-red-200 rounded-lg p-4">
