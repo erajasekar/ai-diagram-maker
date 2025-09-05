@@ -184,7 +184,9 @@ export default function ChatPage() {
       if (result.svg) {
         console.log('🎨 Client-side compilation - Success, SVG Length:', result.svg.length);
         
-        setStreamingD2Html(result.svg);
+        const svgToSet = typeof result.svg === 'string' ? result.svg : '';
+        console.log('🐛 Setting streamingD2Html - type:', typeof result.svg, 'isString:', typeof result.svg === 'string');
+        setStreamingD2Html(svgToSet);
         setCompiledSvg(result.svg);
         console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
         
@@ -252,7 +254,7 @@ export default function ChatPage() {
       
       // Fallback: Find text parts in the message and extract D2 code from markdown blocks
       const textParts = message.parts.filter((part: Record<string, unknown>) => part.type === 'text');
-      const fullText = textParts.map((part: Record<string, unknown>) => part.text as string).join('');
+      const fullText = textParts.map((part: Record<string, unknown>) => typeof part.text === 'string' ? part.text : JSON.stringify(part.text)).join('');
       const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
       if (d2CodeMatch) {
         processD2Code(d2CodeMatch[1], D2CodeSource.TEXT_MARKDOWN_BLOCK);
@@ -282,7 +284,7 @@ export default function ChatPage() {
     
     // Get the current streaming text from the last assistant message
     const textParts = lastMessage.parts.filter((part: Record<string, unknown>) => part.type === 'text');
-    const currentText = textParts.map((part: Record<string, unknown>) => part.text as string).join('');
+    const currentText = textParts.map((part: Record<string, unknown>) => typeof part.text === 'string' ? part.text : JSON.stringify(part.text)).join('');
     
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
@@ -950,7 +952,7 @@ Original error: ${result.error}`);
                     {getTextWithoutD2Code(
                       message.parts
                         .filter(part => part.type === 'text')
-                        .map(part => part.text as string)
+                        .map(part => typeof part.text === 'string' ? part.text : JSON.stringify(part.text))
                         .join('')
                     )}
                   </Streamdown>
@@ -1177,7 +1179,7 @@ Original error: ${result.error}`);
                           height: 'auto',
                           overflow: 'visible'
                         }}
-                        dangerouslySetInnerHTML={{ __html: streamingD2Html }}
+                        dangerouslySetInnerHTML={{ __html: typeof streamingD2Html === 'string' ? streamingD2Html : '' }}
                       />
                     )}
                   </div>
