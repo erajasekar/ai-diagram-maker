@@ -1222,6 +1222,11 @@ Original error: ${result.error}`);
                         }}
                         dangerouslySetInnerHTML={{ 
                           __html: (() => {
+                            // Ensure compiledSvg is a string before calling replace
+                            if (typeof compiledSvg !== 'string' || !compiledSvg) {
+                              return '';
+                            }
+                            
                             let modifiedSvg = compiledSvg
                               // Remove preserveAspectRatio but extract viewBox dimensions to set explicit width/height
                               .replace(/preserveAspectRatio="[^"]*"/g, '');
