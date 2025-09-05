@@ -709,10 +709,8 @@ Error: Intentionally make error`;
         } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
           // Max retries reached, show error and ask user to manually edit
           setIsAutoFixingError(false);
-          setCompilationError(`I couldn't automatically fix the diagram code. You can:
-
-• Rephrase your request to make a simpler diagram
-• Switch to Code view to manually edit the D2 code`);
+          setCompilationError(`I couldn't automatically fix the diagram code. You can Rephrase your request to make a simpler diagram
+or Switch to Code view to manually edit the D2 code`);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
         } else {
           // This is user-edited code or not from LLM, just show the error
@@ -1181,7 +1179,7 @@ Error: Intentionally make error`;
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center max-w-md">
                     <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                      <h3 className="text-red-800 font-medium mb-2">Compilation Error</h3>
+                      <h3 className="text-red-800 font-medium mb-2">Can't fix diagram</h3>
                       <p className="text-red-600 text-sm">{compilationError}</p>
                     </div>
                   </div>
