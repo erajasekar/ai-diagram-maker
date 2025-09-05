@@ -661,7 +661,7 @@ export default function ChatPage() {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
         // Reset retry count on successful compilation
-        setRetryCount(0);
+       // setRetryCount(0);
         setIsAutoFixingError(false); // Clear auto-fixing state on success
         
         // Note: Diagram creation with MCP will be handled by useEffect when MCP tools become available
