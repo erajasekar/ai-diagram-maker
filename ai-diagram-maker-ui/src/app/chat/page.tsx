@@ -676,7 +676,7 @@ export default function ChatPage() {
         const errorMessage = result.error || 'Unknown compilation error';
         console.error("D2 compilation error:", errorMessage);
         
-        console.log("RAJA RETRY COUNT BEFORE: ", retryCountRef.current);
+        console.log("RETRY COUNT BEFORE: ", retryCountRef.current);
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
         if (isFromLLM && retryCountRef.current < MAX_LLM_D2_CODE_RETRY) {
           console.log(`D2 compilation failed (attempt ${retryCountRef.current + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
@@ -689,17 +689,16 @@ export default function ChatPage() {
           // Increment retry count
           setRetryCount(prev => {
             const newRetryCount = prev + 1;
-            console.log("RAJA RETRY COUNT AFTER: ", newRetryCount);
+            console.log("RETRY COUNT AFTER: ", newRetryCount);
             return newRetryCount;
           });
           
           // Send error back to LLM for correction (but don't show in chat)
-          //const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
-          const llmErrorMessage = `
+          const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
 
-Error: Intentionally make error`;
+Error: ${errorMessage}
 
-///*Please analyze the error and provide a corrected version of the D2 code.*/`;
+Please analyze the error and provide a corrected version of the D2 code.`;
 
           // Use append to add a user message asking for correction
           await append({
@@ -915,7 +914,7 @@ or Switch to Code view to manually edit the D2 code`);
                   .filter(part => part.type === 'text')
                   .map(part => typeof part.text === 'string' ? part.text : JSON.stringify(part.text))
                   .join('');
-                return !textContent.startsWith('[AUTO_ERROR_FIX_RAJA]');
+                return !textContent.startsWith('[AUTO_ERROR_FIX]');
               }
               return true;
             })
