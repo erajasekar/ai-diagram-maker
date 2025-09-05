@@ -2,7 +2,7 @@ import { Client } from "@modelcontextprotocol/sdk/client";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 // MCP Server Configuration
-export const D2_API_MCP_SERVER_URL = process.env.D2_API_MCP_SERVER_URL || "http://localhost:8080/mcp";
+export const D2_API_MCP_SERVER_URL = process.env.NEXT_PUBLIC_D2_API_MCP_SERVER_URL || "http://localhost:8080/mcp";
 
 export interface MCPTool {
   name: string;
