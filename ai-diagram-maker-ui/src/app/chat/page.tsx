@@ -709,9 +709,10 @@ Error: Intentionally make error`;
         } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
           // Max retries reached, show error and ask user to manually edit
           setIsAutoFixingError(false);
-          setCompilationError(`Maximum retry attempts (${MAX_LLM_D2_CODE_RETRY}) reached. The LLM was unable to generate valid D2 code. Please manually edit the code in the Code view to fix the compilation error.
+          setCompilationError(`I couldn't automatically fix the diagram code. You can:
 
-Original error: ${errorMessage}`);
+• Rephrase your request to make a simpler diagram
+• Switch to Code view to manually edit the D2 code`);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
         } else {
           // This is user-edited code or not from LLM, just show the error
