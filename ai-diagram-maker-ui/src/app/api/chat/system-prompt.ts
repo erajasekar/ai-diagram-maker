@@ -357,7 +357,6 @@ database: {
 users: {
   shape: sql_table
   style.fill: "#E0F7FA"
-  style.stroke: "#666666"
   id: int {constraint: primary_key}
   name: varchar(255)
   email: varchar(255) {constraint: unique}
@@ -370,7 +369,6 @@ users: {
 Animal: {
   shape: class
   style.fill: "#F3E5F5"
-  style.stroke: "#666666"
   +name: string
   +age: int
   +speak(): void
