@@ -74,6 +74,7 @@ export default function ChatPage() {
   const mcpToolsRef = useRef<MCPTool[]>([]);
   const diagramIdRef = useRef<string>("");
   const mcpClientRef = useRef<Client | null>(null);
+  const retryCountRef = useRef<number>(0);
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
@@ -272,6 +273,10 @@ export default function ChatPage() {
     diagramIdRef.current = currentDiagramId;
     console.log('Updated diagramIdRef:', currentDiagramId);
   }, [currentDiagramId]);
+
+  useEffect(() => {
+    retryCountRef.current = retryCount;
+  }, [retryCount]);
 
 
   // Monitor messages for streaming D2 code extraction
@@ -661,7 +666,7 @@ export default function ChatPage() {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
         // Reset retry count on successful compilation
-       // setRetryCount(0);
+        setRetryCount(0);
         setIsAutoFixingError(false); // Clear auto-fixing state on success
         
         // Note: Diagram creation with MCP will be handled by useEffect when MCP tools become available
@@ -671,18 +676,22 @@ export default function ChatPage() {
         const errorMessage = result.error || 'Unknown compilation error';
         console.error("D2 compilation error:", errorMessage);
         
+        console.log("RAJA RETRY COUNT BEFORE: ", retryCountRef.current);
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
-        if (isFromLLM && retryCount < MAX_LLM_D2_CODE_RETRY) {
-          console.log(`D2 compilation failed (attempt ${retryCount + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
+        if (isFromLLM && retryCountRef.current < MAX_LLM_D2_CODE_RETRY) {
+          console.log(`D2 compilation failed (attempt ${retryCountRef.current + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
           
           // Set auto-fixing state to show "Automatically fixing errors" in canvas
           setIsAutoFixingError(true);
           setCompilationError(""); // Clear any previous compilation error
           
-          console.log("RAJA RETRY COUNT: ", retryCount);
+          
           // Increment retry count
-          setRetryCount(prev => prev + 1);
-          console.log("RAJA RETRY COUNT: ", retryCount);
+          setRetryCount(prev => {
+            const newRetryCount = prev + 1;
+            console.log("RAJA RETRY COUNT AFTER: ", newRetryCount);
+            return newRetryCount;
+          });
           
           // Send error back to LLM for correction (but don't show in chat)
           //const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
@@ -697,7 +706,7 @@ Error: Intentionally make error`;
             role: "user",
             content: llmErrorMessage
           });
-        } else if (isFromLLM && retryCount >= MAX_LLM_D2_CODE_RETRY) {
+        } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
           // Max retries reached, show error and ask user to manually edit
           setIsAutoFixingError(false);
           setCompilationError(`Maximum retry attempts (${MAX_LLM_D2_CODE_RETRY}) reached. The LLM was unable to generate valid D2 code. Please manually edit the code in the Code view to fix the compilation error.
@@ -719,7 +728,7 @@ Original error: ${errorMessage}`);
     } finally {
       // Compilation complete
     }
-  }, [retryCount, append]);
+  }, [append]);
 
   const handleCodeChange = (newCode: string) => {
     setEditableD2Code(newCode);
