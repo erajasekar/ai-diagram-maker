@@ -1,69 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { CompileOptions } from "@terrastruct/d2";
-import { D2 } from '@terrastruct/d2';
 
-const D2_CONFIG = {
-  layout: (process.env.D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
-  theme: parseInt(process.env.D2_THEME || '0')
-};
-
-const compileOptions: CompileOptions = {
-    layout: D2_CONFIG.layout,
-};
-
-const renderOptions = {
-  themeID: D2_CONFIG.theme
-};
+// DEPRECATED: This endpoint has been replaced by client-side D2 compilation
+// The WebAssembly execution has been moved to the client side for better performance
+// and to reduce server load. See /src/lib/d2-client-compiler.ts for the new implementation.
 
 export async function POST(request: NextRequest) {
-  try {
-    const { d2Code } = await request.json();
-
-    if (!d2Code) {
-      return NextResponse.json(
-        { error: "D2 code is required" },
-        { status: 400 }
-      );
-    }
-
-  try {
-      // Create D2 instance
-      const d2 = new D2();
-
-      // Compile D2 code
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, compileOptions as any);
-
-      // Render to SVG
-      const svg = await d2.render(result.diagram, renderOptions);
-      console.log("Render options:", renderOptions);
-
-      return NextResponse.json({ svg });
-    } catch (compilationError: unknown) {
-      console.error("D2 compilation error:", compilationError);
-      
-      // Extract meaningful error message
-      let errorMessage = "Failed to compile D2 code";
-      if (compilationError && typeof compilationError === 'object' && 'message' in compilationError) {
-        errorMessage = String(compilationError.message);
-      } else if (typeof compilationError === "string") {
-        errorMessage = compilationError;
-      }
-
-      return NextResponse.json(
-        { 
-          error: errorMessage,
-          details: String(compilationError)
-        },
-        { status: 400 }
-      );
-    }
-  } catch (error) {
-    console.error("API error:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
-  }
+  console.warn("⚠️ DEPRECATED: /api/compile-d2 endpoint is deprecated. Use client-side compilation instead.");
+  
+  return NextResponse.json(
+    { 
+      error: "This endpoint is deprecated. D2 compilation has been moved to client-side.",
+      deprecated: true,
+      migration: "Use the compileD2ClientSide function from /src/lib/d2-client-compiler.ts"
+    },
+    { status: 410 } // 410 Gone - indicates the resource is no longer available
+  );
 }
 

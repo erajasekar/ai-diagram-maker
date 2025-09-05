@@ -16,6 +16,7 @@ import {
   D2_API_MCP_SERVER_URL 
 } from "@/lib/mcp-utils";
 import { isD2CodeComplete } from '@/lib/d2-parser';
+import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -172,36 +173,27 @@ export default function ChatPage() {
     return filteredText.trim();
   };
 
-  // Function to render D2 code using terrastruct/d2
+  // Function to render D2 code using client-side terrastruct/d2
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
     
     setIsRenderingStreamingD2(true);
     try {
-      const response = await fetch("/api/compile-d2", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ d2Code }),
-      });
-
-      console.log('🎨 Response status:', response.status, 'ok:', response.ok);
-      const result = await response.json();
+      console.log('🎨 Starting client-side D2 compilation...');
+      const result: D2CompilationResult = await compileD2ClientSide(d2Code);
     
-      if (response.ok && result.svg) {
-        console.log('🎨 API Response - Success, SVG Length:', result.svg.length);
+      if (result.svg) {
+        console.log('🎨 Client-side compilation - Success, SVG Length:', result.svg.length);
         
         setStreamingD2Html(result.svg);
         setCompiledSvg(result.svg);
         console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
         
       } else {
-        console.log('❌ COMPILATION FAILED - Error:', result.error);
+        console.log('❌ CLIENT-SIDE COMPILATION FAILED - Error:', result.error);
         // Don't update streamingD2Html to preserve any successful render
-        // The compile-d2 endpoint returns non-200 status for compilation errors
       }
     } catch (error) {
-      console.error("Failed to render D2 with terrastruct:", error);
+      console.error("Failed to render D2 with client-side terrastruct:", error);
       setStreamingD2Html("");
     } finally {
       setIsRenderingStreamingD2(false);
@@ -666,27 +658,20 @@ export default function ChatPage() {
     setCompilationError("");
     
     try {
-      const response = await fetch("/api/compile-d2", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ d2Code }),
-      });
+      console.log('🔧 Starting client-side D2 compilation...');
+      const result: D2CompilationResult = await compileD2ClientSide(d2Code);
 
-      const result = await response.json();
-
-      if (response.ok) {
+      if (result.svg) {
         setCompiledSvg(result.svg);
         setViewMode("canvas");
         // Reset retry count on successful compilation
         setRetryCount(0);
         
         // Note: Diagram creation with MCP will be handled by useEffect when MCP tools become available
-        console.log('D2 compilation successful, diagram creation will be handled by MCP when tools are available');
+        console.log('Client-side D2 compilation successful, diagram creation will be handled by MCP when tools are available');
         
       } else {
-        setCompilationError(result.error);
+        setCompilationError(result.error || 'Unknown compilation error');
         
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
         if (isFromLLM && retryCount < MAX_LLM_D2_CODE_RETRY) {
@@ -719,8 +704,8 @@ Original error: ${result.error}`);
         }
       }
     } catch (error) {
-      setCompilationError("Failed to compile D2 code");
-      console.error("Compilation error:", error);
+      setCompilationError("Failed to compile D2 code on client side");
+      console.error("Client-side compilation error:", error);
     } finally {
       // Compilation complete
     }
