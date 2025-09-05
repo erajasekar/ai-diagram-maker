@@ -1078,9 +1078,22 @@ or Switch to Code view to manually edit the D2 code`);
       <div className="w-2/3 flex flex-col">
         {/* Canvas Header */}
         <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">
-            {viewMode === "canvas" ? "Diagram Canvas" : "D2 Code"}
-          </h2>
+          <div className="flex items-center space-x-3">
+            <h2 className="text-lg font-semibold text-gray-900">
+              {viewMode === "canvas" ? "Diagram Canvas" : "D2 Code"}
+            </h2>
+            {viewMode === "code" && (
+              <a
+                href="https://d2lang.com/tour/hello-world/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+                title="D2 Language Specification"
+              >
+                D2 Language Reference
+              </a>
+            )}
+          </div>
           <div className="flex items-center space-x-2">
             {/* Action Buttons */}
             {currentD2Code && (
