@@ -261,7 +261,7 @@ export default function HomePage() {
                 Learn More About D2
               </h3>
               <p className="text-gray-600 mb-4">
-                D2 is the diagram-as-code language that powers our AI agent. It's designed for simplicity, 
+                D2 is the diagram-as-code language that powers our AI agent. It&apos;s designed for simplicity, 
                 flexibility, and automatic layout - perfect for AI generation.
               </p>
               <div className="flex flex-wrap gap-3">
