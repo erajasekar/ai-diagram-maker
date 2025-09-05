@@ -10,7 +10,8 @@
     "test": "node test-simple.mjs",
     "test:vitest": "vitest",
     "test:watch": "vitest --watch",
-    "test:ui": "vitest --ui"
+    "test:ui": "vitest --ui",
+    "test:mcp": "node src/test/mcp-client-example.js"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.9",
