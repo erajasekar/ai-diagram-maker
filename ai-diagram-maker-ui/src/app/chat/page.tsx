@@ -691,7 +691,7 @@ export default function ChatPage() {
           setRetryCount(prev => prev + 1);
           
           // Send error back to LLM for correction (but don't show in chat)
-          const llmErrorMessage = `The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
+          const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
 
 Error: ${errorMessage}
 
@@ -904,7 +904,19 @@ Original error: ${errorMessage}`);
             </div>
           )}
 
-          {messages.map((message) => (
+          {messages
+            .filter((message) => {
+              // Filter out auto error fix messages from display
+              if (message.role === "user") {
+                const textContent = message.parts
+                  .filter(part => part.type === 'text')
+                  .map(part => typeof part.text === 'string' ? part.text : JSON.stringify(part.text))
+                  .join('');
+                return !textContent.startsWith('[AUTO_ERROR_FIX]');
+              }
+              return true;
+            })
+            .map((message) => (
             <div
               key={message.id}
               className={`flex ${
