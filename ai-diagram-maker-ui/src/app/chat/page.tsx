@@ -1168,7 +1168,7 @@ Original error: ${errorMessage}`);
                         <div className="animate-spin rounded-full h-6 w-6 border-2 border-yellow-200 border-t-yellow-600"></div>
                       </div>
                       <h3 className="text-yellow-800 font-medium mb-2">Automatically fixing errors</h3>
-                      <p className="text-yellow-600 text-sm">I found a small problem and I'm working on fixing it for you...</p>
+                      <p className="text-yellow-600 text-sm">I found a small problem and I&apos;m working on fixing it for you...</p>
                     </div>
                   </div>
                 </div>
