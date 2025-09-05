@@ -159,7 +159,6 @@ export default function ChatPage() {
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);
     setHasUnsavedChanges(false);
-    setRetryCount(0); // Reset retry count for new LLM-generated code
     compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
   };
 
@@ -290,7 +289,6 @@ export default function ChatPage() {
     
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
-      console.log('🔄 New streaming text detected, length:', currentText.length);
       setStreamingMessageText(currentText);
       
       // Check if there's D2 code in the current streaming text
@@ -309,7 +307,6 @@ export default function ChatPage() {
         }
 
         if (extractedD2Code.trim()) {
-          console.log('🔄 Streaming D2 detected, setting isStreamingD2 to true');
           
           setStreamingD2Code(extractedD2Code);
           setIsStreamingD2(true);
@@ -319,14 +316,11 @@ export default function ChatPage() {
             const isComplete = isD2CodeComplete(extractedD2Code);
             if (isComplete) {
               renderD2WithTerrastruct(extractedD2Code);
-            } else {
-              console.log('🔄 D2 code incomplete - waiting for complete blocks. Complete:', isComplete, 'Ends with newline:', extractedD2Code.endsWith('\n'));
             }
           }
           
           // Auto-switch to canvas view when D2 streaming starts to show live rendering
           if (viewMode !== "canvas") {
-            console.log('🔄 Switching to canvas view');
             setViewMode("canvas");
           }
           
