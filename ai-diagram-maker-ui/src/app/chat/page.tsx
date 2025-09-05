@@ -893,9 +893,9 @@ or Switch to Code view to manually edit the D2 code`);
                 <div className="text-left text-xs text-blue-600 space-y-1">
                   <p>Try examples like:</p>
                   <ul className="list-disc list-inside space-y-1 ml-2">
-                    <li>&quot;Create a microservices architecture&quot;</li>
-                    <li>&quot;Show a database schema for an e-commerce app&quot;</li>
-                    <li>&quot;Design a CI/CD pipeline diagram&quot;</li>
+                    <li>&quot;Create a diagram for user calling API which executes database query &quot;</li>
+                    <li>&quot;Create a simple diagram to explain binary search algorithm&quot;</li>
+                    <li>&quot;Create a diagram from uploaded image&quot;</li>
                   </ul>
                 </div>
               </div>
