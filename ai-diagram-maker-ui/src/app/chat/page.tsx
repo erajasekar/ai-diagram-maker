@@ -427,11 +427,9 @@ export default function ChatPage() {
 
   // Monitor when streaming should end (when LLM response is complete)
   useEffect(() => {
-    console.log('🔄 Streaming reset effect triggered:', { isLoading, isStreamingD2, hasStreamingHtml: !!streamingD2Html });
     // If we're not loading and we were streaming, reset the streaming state
     // BUT keep streaming active if we have rendered SVG content to display
     if (!isLoading && isStreamingD2 && !streamingD2Html) {
-      console.log('🔄 Resetting streaming state - no SVG content to preserve');
       setIsStreamingD2(false);
     }
   }, [isLoading, isStreamingD2, streamingD2Html]);
