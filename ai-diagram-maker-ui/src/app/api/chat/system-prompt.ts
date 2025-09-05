@@ -353,10 +353,15 @@ database: {
 ## 6. Advanced Features
 
 ### SQL Tables
+
+**IMPORTANT**: For \`sql_table\` shapes, never use \`style.stroke\` as it can cause rendering issues. use \`style.fill\` color value #0A0F25.
+
 \`\`\`d2
 users: {
   shape: sql_table
-  style.fill: "#E0F7FA"
+  # Use style.fill value #0A0F25
+  style.fill: "#0A0F25"
+  # Never use style.stroke for sql_table shapes
   id: int {constraint: primary_key}
   name: varchar(255)
   email: varchar(255) {constraint: unique}
