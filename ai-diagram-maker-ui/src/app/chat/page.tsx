@@ -185,11 +185,9 @@ export default function ChatPage() {
         console.log('🎨 Client-side compilation - Success, SVG Length:', result.svg.length);
         
         const svgToSet = typeof result.svg === 'string' ? result.svg : '';
-        console.log('🐛 Setting streamingD2Html - type:', typeof result.svg, 'isString:', typeof result.svg === 'string');
         setStreamingD2Html(svgToSet);
         setCompiledSvg(result.svg);
-        console.log('🎨 streamingD2Html state updated with SUCCESS SVG');
-        
+       
       } else {
         console.log('❌ CLIENT-SIDE COMPILATION FAILED - Error:', result.error);
         // Don't update streamingD2Html to preserve any successful render
@@ -683,11 +681,12 @@ export default function ChatPage() {
           
           // Increment retry count
           setRetryCount(prev => prev + 1);
+          console.log("RAJA RETRY COUNT: ", retryCount);
           
           // Send error back to LLM for correction (but don't show in chat)
           const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
 
-Error: ${errorMessage}
+Error: Intentionally make error to test the auto fix feature
 
 Please analyze the error and provide a corrected version of the D2 code.`;
 
