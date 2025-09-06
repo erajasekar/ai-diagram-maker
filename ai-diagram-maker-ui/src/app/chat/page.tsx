@@ -5,14 +5,15 @@ import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save,
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { Client } from "@modelcontextprotocol/sdk/client";
 import { Streamdown } from "streamdown";
 import { 
   connectToMCPServer, 
   listMCPTools, 
   loadCachedMCPTools, 
   saveMCPToolsToCache,
+  executeMCPTool,
   MCPTool,
+  MCPClient,
   D2_API_MCP_SERVER_URL 
 } from "@/lib/mcp-utils";
 import { isD2CodeComplete } from '@/lib/d2-parser';
@@ -63,9 +64,8 @@ export default function ChatPage() {
 
 
   
-  // MCP integration state
+  // MCP tools state
   const [mcpTools, setMcpTools] = useState<MCPTool[]>([]);
-  const [mcpClient, setMcpClient] = useState<Client | null>(null);
   
   // Diagram management state
   const [currentDiagramId, setCurrentDiagramId] = useState<string>("");
@@ -73,7 +73,6 @@ export default function ChatPage() {
   // Refs to store current values for the transport body function
   const mcpToolsRef = useRef<MCPTool[]>([]);
   const diagramIdRef = useRef<string>("");
-  const mcpClientRef = useRef<Client | null>(null);
   const retryCountRef = useRef<number>(0);
   
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -81,20 +80,20 @@ export default function ChatPage() {
   const svgWrapperRef = useRef<HTMLDivElement>(null);
   const codeViewRef = useRef<HTMLDivElement>(null);
 
-  // Function to connect to MCP server and list available tools
-  const connectToMCPServerAndListTools = useCallback(async () => {
+  // Function to test MCP connection and list available tools
+  const loadMCPTools = useCallback(async () => {
     try {
-      console.log(`Connecting to MCP server at ${D2_API_MCP_SERVER_URL}...`);
+      console.log(`Testing MCP server connection at ${D2_API_MCP_SERVER_URL}...`);
       
-      // Connect to MCP server
-      const client = await connectToMCPServer();
-      if (!client) {
+      // Test MCP server connection via proxy
+      const connectionTest = await connectToMCPServer();
+      if (!connectionTest) {
         throw new Error('Failed to connect to MCP server');
       }
       
       // Only list tools if we don't already have them cached
       if (mcpTools.length === 0) {
-        const toolList = await listMCPTools(client);
+        const toolList = await listMCPTools(connectionTest);
         
         if (toolList.length > 0) {
           setMcpTools(toolList);
@@ -105,9 +104,6 @@ export default function ChatPage() {
       } else {
         console.log('Using cached MCP tools, skipping tool listing');
       }
-      
-      setMcpClient(client);
-      mcpClientRef.current = client;
         
     } catch (error) {
       console.error('❌ Error connecting to MCP server:', error);
@@ -130,20 +126,17 @@ export default function ChatPage() {
       setMcpTools(cachedTools);
     }
 
-    // Always connect to MCP server on component mount
-    connectToMCPServerAndListTools();
-  }, [connectToMCPServerAndListTools]);
+    // Always load MCP tools on component mount
+    loadMCPTools();
+  }, [loadMCPTools]);
 
   // Cleanup MCP connection on component unmount
   useEffect(() => {
     return () => {
-      if (mcpClient) {
-        mcpClient.close().catch(error => {
-          console.error('Error closing MCP client on unmount:', error);
-        });
-      }
+      // MCP client cleanup is handled by the server-side proxy
+      // No need to close the client connection from browser side
     };
-  }, [mcpClient]);
+  }, []);
 
   // Helper function to process extracted D2 code
   const processD2Code = (d2Code: string, source: D2CodeSource) => {
@@ -359,8 +352,8 @@ export default function ChatPage() {
   // Function to create diagram using MCP tool
   const createDiagramWithMCP = useCallback(async (d2Code: string) => {
     
-    if (!mcpClientRef.current || mcpToolsRef.current.length === 0) {
-      console.log('MCP client not available or no tools, skipping diagram creation');
+    if (mcpToolsRef.current.length === 0) {
+      console.log('MCP tools not available, skipping diagram creation');
       return;
     }
 
@@ -382,13 +375,11 @@ export default function ChatPage() {
       const diagramId = generateUUID();
       console.log('Creating new diagram with ID:', diagramId);
 
-      // Call the d2_create MCP tool
-      const createResult = await mcpClientRef.current.callTool({
-        name: 'd2_create',
-        arguments: {
-          id: diagramId,
-          content: d2Code
-        }
+      // Call the d2_create MCP tool via proxy
+      const mockClient = { connected: true }; // Mock client for API compatibility
+      const createResult = await executeMCPTool(mockClient, 'd2_create', {
+        id: diagramId,
+        content: d2Code
       });
 
       console.log('✅ New diagram created successfully!');
@@ -411,11 +402,11 @@ export default function ChatPage() {
   useEffect(() => {
     // If we have compiled D2 code but no diagram ID yet, and MCP tools are now available,
     // create the diagram with MCP
-    if (currentD2Code && !currentDiagramId && mcpClientRef.current && mcpToolsRef.current.length > 0) {
+    if (currentD2Code && !currentDiagramId && mcpToolsRef.current.length > 0) {
       console.log('MCP tools available, creating diagram for compiled D2 code...');
       createDiagramWithMCP(currentD2Code);
     }
-  }, [mcpClient, mcpTools, currentD2Code, currentDiagramId, createDiagramWithMCP]);
+  }, [mcpTools, currentD2Code, currentDiagramId, createDiagramWithMCP]);
 
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
@@ -745,7 +736,7 @@ or Switch to Code view to manually edit the D2 code`);
       
       // Create new diagram with MCP using the edited D2 code
       // This will discard the old diagram ID and create a new one
-      if (mcpClientRef.current && mcpToolsRef.current.length > 0) {
+      if (mcpToolsRef.current.length > 0) {
         console.log('User edited and saved D2 code, creating new diagram with MCP...');
         await createDiagramWithMCP(editableD2Code);
       }
