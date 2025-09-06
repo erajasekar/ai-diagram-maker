@@ -46,8 +46,8 @@ export async function POST(req: Request) {
     
     // Log the incoming request
     console.log("=== Chat API Request ===");
-    console.log("Messages:", JSON.stringify(messages, null, 2));
-    console.log("MCP Tools:", JSON.stringify(mcpTools, null, 2));
+    //console.log("Messages:", JSON.stringify(messages, null, 2));
+    //console.log("MCP Tools:", JSON.stringify(mcpTools, null, 2));
     console.log("Diagram ID:", diagramId);
 
     // Validate messages format
@@ -182,8 +182,8 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     console.log("AI Provider:", modelConfig.provider);
     console.log("Model:", modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel);
     console.log("Diagram ID:", diagramId || "None");
-    console.log("System Prompt Length:", systemPrompt.length);
-    console.log("System Prompt Preview:", systemPrompt.substring(0, 500) + "...");
+   // console.log("System Prompt Length:", systemPrompt.length);
+  //  console.log("System Prompt Preview:", systemPrompt.substring(0, 500) + "...");
 
     
     const result = await streamText({
