@@ -57,7 +57,7 @@ export async function POST(req: Request) {
 
     // Convert UIMessages to ModelMessages
     const modelMessages = convertToModelMessages(messages);
-    console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
+    //console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
 
     // Convert MCP tools to AI SDK format only when diagramId is present
     const tools: Record<string, Tool> = {};
@@ -110,6 +110,8 @@ export async function POST(req: Request) {
                 params,
                 diagramId
               );
+
+              console.log(`RAJA Tool ${mcpTool.name as string} result: ${JSON.stringify(toolResult)}`);
 
               // Note: No need to close connection as we're using HTTP requests via proxy
 
