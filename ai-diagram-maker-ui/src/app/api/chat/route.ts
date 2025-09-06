@@ -111,8 +111,7 @@ export async function POST(req: Request) {
                 diagramId
               );
 
-              // Close the MCP client connection
-              await mcpClient.close();
+              // Note: No need to close connection as we're using HTTP requests via proxy
 
               // Return the result with D2 code if available
               const result = {

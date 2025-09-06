@@ -1,5 +1,10 @@
-// MCP Server Configuration - now using proxy API
-export const MCP_API_URL = "/api/mcp";
+// MCP Server Configuration - server-side only now
+function getMCPApiUrl(): string {
+  // Server-side: construct absolute URL
+  const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
+  const host = process.env.SERVER_BASE_URL || process.env.NEXT_PUBLIC_SERVER_BASE_URL || 'localhost:3000';
+  return `${protocol}://${host}/api/mcp`;
+}
 export const D2_API_MCP_SERVER_URL = process.env.NEXT_PUBLIC_D2_API_MCP_SERVER_URL || "http://localhost:8080/mcp";
 
 export interface MCPTool {
@@ -21,7 +26,7 @@ export async function connectToMCPServer(): Promise<MCPClient | null> {
     console.log('Connecting to MCP server via proxy API...');
     
     // Test connection via proxy API
-    const response = await fetch(MCP_API_URL, {
+    const response = await fetch(getMCPApiUrl(), {
       method: 'GET',
     });
 
@@ -48,7 +53,7 @@ export async function connectToMCPServer(): Promise<MCPClient | null> {
  */
 export async function listMCPTools(client: MCPClient): Promise<MCPTool[]> {
   try {
-    const response = await fetch(MCP_API_URL, {
+    const response = await fetch(getMCPApiUrl(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -89,7 +94,7 @@ export async function executeMCPTool(
     console.log(`🔧 Executing MCP tool: ${toolName}`);
     console.log('Arguments:', arguments_);
     
-    const response = await fetch(MCP_API_URL, {
+    const response = await fetch(getMCPApiUrl(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -128,7 +133,7 @@ export async function serializeDiagramAndExtractD2Code(
   try {
     console.log(`🔧 Serializing diagram: ${diagramId}`);
     
-    const response = await fetch(MCP_API_URL, {
+    const response = await fetch(getMCPApiUrl(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -165,7 +170,7 @@ export async function executeMCPToolAndGetD2Code(
   diagramId: string
 ): Promise<{ toolResult: Record<string, unknown>; d2Code: string | null }> {
   try {
-    const response = await fetch(MCP_API_URL, {
+    const response = await fetch(getMCPApiUrl(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

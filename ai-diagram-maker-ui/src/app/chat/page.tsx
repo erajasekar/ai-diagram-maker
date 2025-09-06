@@ -7,14 +7,9 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Streamdown } from "streamdown";
 import { 
-  connectToMCPServer, 
-  listMCPTools, 
   loadCachedMCPTools, 
   saveMCPToolsToCache,
-  executeMCPTool,
-  MCPTool,
-  MCPClient,
-  D2_API_MCP_SERVER_URL 
+  MCPTool
 } from "@/lib/mcp-utils";
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
@@ -83,17 +78,35 @@ export default function ChatPage() {
   // Function to test MCP connection and list available tools
   const loadMCPTools = useCallback(async () => {
     try {
-      console.log(`Testing MCP server connection at ${D2_API_MCP_SERVER_URL}...`);
+      console.log('Testing MCP server connection via API...');
       
-      // Test MCP server connection via proxy
-      const connectionTest = await connectToMCPServer();
-      if (!connectionTest) {
-        throw new Error('Failed to connect to MCP server');
+      // Test MCP server connection via API
+      const healthResponse = await fetch('/api/mcp');
+      if (!healthResponse.ok) {
+        throw new Error(`MCP server health check failed: ${healthResponse.status}`);
+      }
+      
+      const healthData = await healthResponse.json();
+      if (healthData.status !== 'connected') {
+        throw new Error('MCP server is not connected');
       }
       
       // Only list tools if we don't already have them cached
       if (mcpTools.length === 0) {
-        const toolList = await listMCPTools(connectionTest);
+        const toolsResponse = await fetch('/api/mcp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ action: 'listTools' }),
+        });
+        
+        if (!toolsResponse.ok) {
+          throw new Error(`Failed to list tools: ${toolsResponse.status}`);
+        }
+        
+        const toolsData = await toolsResponse.json();
+        const toolList = toolsData.tools || [];
         
         if (toolList.length > 0) {
           setMcpTools(toolList);
@@ -197,12 +210,10 @@ export default function ChatPage() {
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: () => {
-        return {
-          mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
-          diagramId: diagramIdRef.current, // Pass current diagram ID
-        };
-      },
+      body: () => ({
+        mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
+        diagramId: diagramIdRef.current, // Pass current diagram ID
+      }),
     }),
     onFinish: ({ message }) => {
       console.log("RAJA Message:", message);
@@ -375,12 +386,27 @@ export default function ChatPage() {
       const diagramId = generateUUID();
       console.log('Creating new diagram with ID:', diagramId);
 
-      // Call the d2_create MCP tool via proxy
-      const mockClient = { connected: true }; // Mock client for API compatibility
-      const createResult = await executeMCPTool(mockClient, 'd2_create', {
-        id: diagramId,
-        content: d2Code
+      // Call the d2_create MCP tool via API
+      const createResponse = await fetch('/api/mcp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'callTool',
+          toolName: 'd2_create',
+          arguments: {
+            id: diagramId,
+            content: d2Code
+          }
+        }),
       });
+
+      if (!createResponse.ok) {
+        throw new Error(`Failed to create diagram: ${createResponse.status}`);
+      }
+
+      const createResult = await createResponse.json();
 
       console.log('✅ New diagram created successfully!');
       console.log('Result:', createResult);
