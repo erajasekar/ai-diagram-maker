@@ -1,11 +1,12 @@
-// MCP Server Configuration - server-side only now
-function getMCPApiUrl(): string {
-  // Server-side: construct absolute URL
-  const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
-  const host = process.env.SERVER_BASE_URL || process.env.NEXT_PUBLIC_SERVER_BASE_URL || 'localhost:3000';
-  return `${protocol}://${host}/api/mcp`;
-}
+import { Client } from "@modelcontextprotocol/sdk/client";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+// MCP Server Configuration - server-side only
 export const D2_API_MCP_SERVER_URL = process.env.NEXT_PUBLIC_D2_API_MCP_SERVER_URL || "http://localhost:8080/mcp";
+
+// Cache for MCP client connection
+let mcpClient: Client | null = null;
+let mcpTransport: StreamableHTTPClientTransport | null = null;
 
 export interface MCPTool {
   name: string;
@@ -13,60 +14,58 @@ export interface MCPTool {
   inputSchema: Record<string, unknown>;
 }
 
-// Mock client interface for compatibility
+// Real MCP client interface
 export interface MCPClient {
   connected: boolean;
+  client: Client;
 }
 
 /**
- * Connect to MCP server via proxy API (browser-compatible)
+ * Connect to MCP server directly (server-side only)
  */
 export async function connectToMCPServer(): Promise<MCPClient | null> {
+  if (mcpClient) {
+    return { connected: true, client: mcpClient };
+  }
+
   try {
-    console.log('Connecting to MCP server via proxy API...');
+    console.log(`Connecting to MCP server at ${D2_API_MCP_SERVER_URL}...`);
     
-    // Test connection via proxy API
-    const response = await fetch(getMCPApiUrl(), {
-      method: 'GET',
+    // Create the transport
+    mcpTransport = new StreamableHTTPClientTransport(
+      new URL(D2_API_MCP_SERVER_URL)
+    );
+
+    // Create the client
+    mcpClient = new Client({
+      name: "AI-Diagram-Maker-Server",
+      version: "1.0.0"
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const result = await response.json();
+    // Connect to the transport
+    await mcpClient.connect(mcpTransport);
+    console.log('✅ Successfully connected to MCP server!');
     
-    if (result.status === 'connected') {
-      console.log('✅ Successfully connected to MCP server via proxy!');
-      return { connected: true };
-    } else {
-      throw new Error(`MCP server status: ${result.status}`);
-    }
+    return { connected: true, client: mcpClient };
   } catch (error) {
     console.error('❌ Error connecting to MCP server:', error);
+    mcpClient = null;
+    mcpTransport = null;
     return null;
   }
 }
 
 /**
- * List available MCP tools from the server via proxy API
+ * List available MCP tools from the server directly
  */
 export async function listMCPTools(client: MCPClient): Promise<MCPTool[]> {
   try {
-    const response = await fetch(getMCPApiUrl(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ action: 'listTools' }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const result = await response.json();
-    const tools = result.tools;
+    const result = await client.client.listTools({});
+    const tools = result.tools.map(tool => ({
+      name: tool.name,
+      description: tool.description || 'No description available',
+      inputSchema: tool.inputSchema || {}
+    }));
 
     console.log(`📋 Available MCP tools: ${tools.length}`);
     
@@ -83,7 +82,7 @@ export async function listMCPTools(client: MCPClient): Promise<MCPTool[]> {
 }
 
 /**
- * Execute an MCP tool call via proxy API
+ * Execute an MCP tool call directly
  */
 export async function executeMCPTool(
   client: MCPClient,
@@ -94,24 +93,10 @@ export async function executeMCPTool(
     console.log(`🔧 Executing MCP tool: ${toolName}`);
     console.log('Arguments:', arguments_);
     
-    const response = await fetch(getMCPApiUrl(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        action: 'callTool',
-        toolName,
-        arguments: arguments_
-      }),
+    const result = await client.client.callTool({
+      name: toolName,
+      arguments: arguments_
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    const result = data.result;
     
     console.log(`✅ Tool ${toolName} executed successfully!`);
     console.log('Result:', result);
@@ -124,7 +109,7 @@ export async function executeMCPTool(
 }
 
 /**
- * Serialize a diagram using d2_oracle_serialize and extract D2 code via proxy API
+ * Serialize a diagram using d2_oracle_serialize and extract D2 code directly
  */
 export async function serializeDiagramAndExtractD2Code(
   client: MCPClient,
@@ -133,27 +118,21 @@ export async function serializeDiagramAndExtractD2Code(
   try {
     console.log(`🔧 Serializing diagram: ${diagramId}`);
     
-    const response = await fetch(getMCPApiUrl(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        action: 'serializeDiagram',
-        diagramId
-      }),
+    const result = await client.client.callTool({
+      name: 'd2_oracle_serialize',
+      arguments: {
+        diagram_id: diagramId
+      }
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const data = await response.json();
+    
+    // Extract D2 code from the response
+    const content = result.content as Array<{ text: string }>;
+    const d2Code = content && content[0]?.text ? content[0].text : null;
     
     console.log('✅ Diagram serialized successfully!');
-    console.log('Result:', data.fullResult);
+    console.log('Result:', result);
     
-    return data.d2Code;
+    return d2Code;
   } catch (error) {
     console.error(`❌ Error serializing diagram ${diagramId}:`, error);
     throw error;
@@ -161,7 +140,7 @@ export async function serializeDiagramAndExtractD2Code(
 }
 
 /**
- * Execute MCP tool and then serialize diagram to get updated D2 code via proxy API
+ * Execute MCP tool and then serialize diagram to get updated D2 code directly
  */
 export async function executeMCPToolAndGetD2Code(
   client: MCPClient,
@@ -170,26 +149,24 @@ export async function executeMCPToolAndGetD2Code(
   diagramId: string
 ): Promise<{ toolResult: Record<string, unknown>; d2Code: string | null }> {
   try {
-    const response = await fetch(getMCPApiUrl(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        action: 'executeToolAndGetD2Code',
-        toolName,
-        arguments: arguments_,
-        diagramId
-      }),
+    // Execute the requested tool
+    const toolResult = await client.client.callTool({
+      name: toolName,
+      arguments: arguments_
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const data = await response.json();
     
-    return { toolResult: data.toolResult, d2Code: data.d2Code };
+    // Always serialize the diagram after tool execution to get updated D2 code
+    const serializeResult = await client.client.callTool({
+      name: 'd2_oracle_serialize',
+      arguments: {
+        diagram_id: diagramId
+      }
+    });
+    
+    const content = serializeResult.content as Array<{ text: string }>;
+    const d2Code = content && content[0]?.text ? content[0].text : null;
+    
+    return { toolResult, d2Code };
   } catch (error) {
     console.error('Error in executeMCPToolAndGetD2Code:', error);
     throw error;
