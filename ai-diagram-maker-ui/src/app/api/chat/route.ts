@@ -138,7 +138,6 @@ export async function POST(req: Request) {
           },
         });
       });
-      console.log("Converted tools:", JSON.stringify(tools, null, 2));
     } else if (diagramId) {
       console.log("No MCP tools available for diagram modification");
     } else {
