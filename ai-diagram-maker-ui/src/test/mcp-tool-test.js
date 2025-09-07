@@ -31,14 +31,14 @@ async function testMCPTool() {
     await client.connect(transport);
     console.log('✅ Successfully connected to MCP server!');
     
-    // Step 1: Create a diagram "x -> y"
-    console.log('\n🔧 Step 1: Creating diagram "x -> y"...');
+    // Step 1: Create a diagram "x -> y -> z"
+    console.log('\n🔧 Step 1: Creating diagram "x -> y -> z"...');
     try {
       const createResult = await client.callTool({
         name: 'd2_create',
         arguments: {
           id: diagramId,
-          content: 'x -> y'
+          content: 'x -> y -> z'
         }
       });
       console.log('✅ Diagram created successfully!');
@@ -48,27 +48,25 @@ async function testMCPTool() {
       throw toolError;
     }
 
-    // Step 2: Change shape of x to "person"
-    console.log('\n🔧 Step 2: Changing shape of x to "person"...');
+    // Step 2: Delete element y from the diagram
+    console.log('\n🔧 Step 2: Deleting element y from the diagram...');
     try {
-      const setResult = await client.callTool({
-        name: 'd2_oracle_set',
+      const deleteResult = await client.callTool({
+        name: 'd2_oracle_delete',
         arguments: {
           diagram_id: diagramId,
-          key: 'x->y[0]',
-          tag: 'style.fill',
-          value: '#FF0000'
+          key: 'y'
         }
       });
-      console.log('✅ Shape changed successfully!');
-      console.log('Result:', setResult);
+      console.log('✅ Element y deleted successfully!');
+      console.log('Result:', deleteResult);
     } catch (toolError) {
-      console.log('❌ Set shape failed:', toolError.message);
+      console.log('❌ Delete element failed:', toolError.message);
       throw toolError;
     }
 
-    // Step 3: Serialize the diagram to see the result
-    console.log('\n🔧 Step 3: Serializing diagram to see the result...');
+    // Step 3: Serialize the diagram to see the result after deletion
+    console.log('\n🔧 Step 3: Serializing diagram to see the result after deletion...');
     try {
       const serializeResult = await client.callTool({
         name: 'd2_oracle_serialize',
@@ -77,7 +75,7 @@ async function testMCPTool() {
         }
       });
       console.log('✅ Diagram serialized successfully!');
-      console.log('Final diagram content:');
+      console.log('Final diagram content after deleting y:');
       console.log(serializeResult.content[0]?.text || 'No content found');
     } catch (toolError) {
       console.log('❌ Serialize failed:', toolError.message);
@@ -85,7 +83,7 @@ async function testMCPTool() {
     }
 
     console.log('\n✨ Test completed successfully!');
-    console.log('The diagram "x -> y" was created and x was changed to a person shape.');
+    console.log('The diagram "x -> y -> z" was created and element y was deleted, leaving x -> z.');
 
   } catch (error) {
     console.error('❌ Error in MCP tool test:', error.message);

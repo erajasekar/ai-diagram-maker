@@ -111,7 +111,7 @@ export async function POST(req: Request) {
                 diagramId
               );
 
-              console.log(`RAJA Tool ${mcpTool.name as string} result: ${JSON.stringify(toolResult)}`);
+              console.log(`${mcpTool.name as string} result: ${JSON.stringify(toolResult)}`);
 
               // Note: No need to close connection as we're using HTTP requests via proxy
 
@@ -120,10 +120,11 @@ export async function POST(req: Request) {
                 success: true,
                 toolResult,
                 d2Code: d2Code || null,
-                message: `Tool ${mcpTool.name as string} executed successfully`
+                message: `Tool ${mcpTool.name as string} executed successfully`,
+                sequenceId: Date.now()
               };
 
-              console.log(`✅ MCP tool ${mcpTool.name as string} executed successfully`);
+              console.log(`✅ MCP tool ${mcpTool.name as string} executed successfully, sequenceId: ${result.sequenceId}`);
               console.log('D2 Code extracted:', d2Code ? 'Yes' : 'No');
               
               return result;
@@ -132,7 +133,8 @@ export async function POST(req: Request) {
               return {
                 success: false,
                 error: error instanceof Error ? error.message : 'Unknown error',
-                message: `Failed to execute tool ${mcpTool.name as string}`
+                message: `Failed to execute tool ${mcpTool.name as string}`,
+                sequenceId: Date.now()
               };
             }
           },
@@ -206,7 +208,8 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     return new Response(
       JSON.stringify({ 
         error: "Failed to process chat request",
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: error instanceof Error ? error.message : 'Unknown error',
+        sequenceId: Date.now()
       }),
       {
         status: 500,

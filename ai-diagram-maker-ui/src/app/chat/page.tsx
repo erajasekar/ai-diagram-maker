@@ -232,19 +232,37 @@ export default function ChatPage() {
         'tool-d2_oracle_rename'
       ];
       
+      // Collect all tool outputs with D2 code and their sequence IDs
+      const toolOutputsWithD2Code: Array<{ d2Code: string; sequenceId: number }> = [];
+      
       for (const toolType of oracleToolTypes) {
         const toolParts = message.parts.filter((part: Record<string, unknown>) => part.type === toolType);
         for (const toolPart of toolParts) {
           const toolPartWithOutput = toolPart as Record<string, unknown>;
           const output = toolPartWithOutput.output as Record<string, unknown>;
-          if (output?.success === true && output?.d2Code) {
-            processD2Code(output.d2Code as string, D2CodeSource.TOOL_RESULT);
-            setStreamingD2Code(""); // Clear streaming code
-            // Auto-switch to canvas view when D2 code processing completes
-            setViewMode("canvas");
-            return; // Exit early if we found D2 code in tool results
+          if (output?.success === true && output?.d2Code && output?.sequenceId) {
+            console.log('Found D2 code in tool results with sequenceId:', output.sequenceId);
+            toolOutputsWithD2Code.push({
+              d2Code: output.d2Code as string,
+              sequenceId: output.sequenceId as number
+            });
           }
         }
+      }
+      
+      // If we found tool outputs with D2 code, pick the one with the largest sequenceId
+      if (toolOutputsWithD2Code.length > 0) {
+        const latestToolOutput = toolOutputsWithD2Code.reduce((latest, current) => 
+          current.sequenceId > latest.sequenceId ? current : latest
+        );
+        
+        console.log('Selected tool output with largest sequenceId:', latestToolOutput.sequenceId);
+        
+        processD2Code(latestToolOutput.d2Code, D2CodeSource.TOOL_RESULT);
+        setStreamingD2Code(""); // Clear streaming code
+        // Auto-switch to canvas view when D2 code processing completes
+        setViewMode("canvas");
+        return; // Exit early if we found D2 code in tool results
       }
       
       // Check if we have streaming D2 code to process
