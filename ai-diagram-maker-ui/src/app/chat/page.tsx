@@ -201,7 +201,6 @@ export default function ChatPage() {
       }
     } catch (error) {
       console.error("Failed to render D2 with client-side terrastruct:", error);
-      setStreamingD2Html("");
     } finally {
       setIsRenderingStreamingD2(false);
     }
