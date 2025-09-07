@@ -1231,29 +1231,6 @@ or Switch to Code view to manually edit the D2 code`);
               ) : isStreamingD2 ? (
                 <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
                   <div className="w-full h-full overflow-auto p-4">
-                    {(isRenderingStreamingD2 && !streamingD2Html) && (
-                      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4 shadow-sm">
-                        <div className="flex items-center space-x-3">
-                          <div className="relative">
-                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-200 border-t-blue-600"></div>
-                            <div className="absolute inset-0 rounded-full bg-blue-100 opacity-25 animate-pulse"></div>
-                          </div>
-                          <div className="flex-1">
-                            <div className="text-blue-800 text-sm font-medium mb-1">
-                              Rendering diagram...
-                            </div>
-                            <div className="text-blue-600 text-xs">
-                              Compiling D2 code into visual diagram
-                            </div>
-                          </div>
-                          <div className="flex space-x-1">
-                            <div className="w-1 h-4 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '0ms'}}></div>
-                            <div className="w-1 h-4 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '150ms'}}></div>
-                            <div className="w-1 h-4 bg-blue-400 rounded-full animate-pulse" style={{animationDelay: '300ms'}}></div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
                     {streamingD2Html && (
                       <div 
                         className="streaming-d2-content flex justify-center"
