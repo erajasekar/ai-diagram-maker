@@ -13,6 +13,7 @@ import {
 } from "@/lib/mcp-utils";
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
+import { getToolDisplayName } from '@/lib/d2-mcp-tools-utils';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -180,20 +181,6 @@ export default function ChatPage() {
     return filteredText.trim();
   };
 
-  // Helper function to get tool call display name
-  const getToolDisplayName = (toolType: string): string => {
-    const toolMap: Record<string, string> = {
-      'tool-d2_oracle_set': 'Set Diagram Element',
-      'tool-d2_oracle_delete': 'Delete Diagram Element',
-      'tool-d2_oracle_move': 'Move Diagram Element',
-      'tool-d2_oracle_rename': 'Rename Diagram Element',
-      'tool-d2_create': 'Create Diagram',
-      'tool-d2_read': 'Read Diagram',
-      'tool-d2_update': 'Update Diagram',
-      'tool-d2_delete': 'Delete Diagram'
-    };
-    return toolMap[toolType] || toolType.replace('tool-', '').replace(/_/g, ' ');
-  };
 
   // Helper function to render tool calls
   const renderToolCalls = (message: any) => {
@@ -209,7 +196,6 @@ export default function ChatPage() {
           const toolName = getToolDisplayName(toolPart.type);
           const hasOutput = toolPart.output !== undefined;
           const isSuccess = hasOutput && toolPart.output?.success !== false;
-          const isError = hasOutput && toolPart.output?.success === false;
           
           return (
             <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -237,43 +223,6 @@ export default function ChatPage() {
                   )}
                 </div>
               </div>
-              
-              {/* Tool arguments */}
-              {toolPart.args && Object.keys(toolPart.args).length > 0 && (
-                <div className="mb-2">
-                  <div className="text-xs text-gray-600 mb-1">Arguments:</div>
-                  <div className="bg-white rounded border p-2 text-xs font-mono">
-                    {Object.entries(toolPart.args).map(([key, value]: [string, any]) => (
-                      <div key={key} className="text-gray-700">
-                        <span className="text-blue-600">{key}:</span> {typeof value === 'string' ? value : JSON.stringify(value)}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              
-              {/* Tool output */}
-              {hasOutput && (
-                <div>
-                  <div className="text-xs text-gray-600 mb-1">Result:</div>
-                  <div className={`bg-white rounded border p-2 text-xs ${
-                    isError ? 'border-red-200 bg-red-50' : 'border-gray-200'
-                  }`}>
-                    {isError ? (
-                      <div className="text-red-700">
-                        {toolPart.output?.error || 'Tool execution failed'}
-                      </div>
-                    ) : (
-                      <div className="text-gray-700 font-mono">
-                        {typeof toolPart.output === 'string' 
-                          ? toolPart.output 
-                          : JSON.stringify(toolPart.output, null, 2)
-                        }
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
           );
         })}
