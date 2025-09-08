@@ -1,0 +1,80 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("SUPABASE_DIRECT_URL")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Users {
+  id             String           @id @default(cuid())
+  email          String           @unique
+  username       String?
+  createdAt      DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime         @default(now()) @db.Timestamptz(6)
+  emailVerified  DateTime?
+  image          String?
+  userPlan       UserPlan?
+  UserOnboarding UserOnboarding[]
+
+  @@index([email])
+}
+
+model SubscriptionPlan {
+  id         String         @id @default(cuid())
+  name       String
+  productId  String
+  price      String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  properties PlanProperty[]
+  users      UserPlan[]
+}
+
+model PlanProperty {
+  id           String           @id @default(cuid())
+  planId       String
+  propertyName String
+  value        String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  plan         SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+}
+
+model UserPlan {
+  id                  String           @id @default(cuid())
+  userId              String           @unique
+  planId              String
+  lemonOrderId        String?
+  lemonProductId      String
+  lemonVariantId      String?
+  lemonPlanName       String?
+  lemonPlanPrice      String?
+  lemonSubscriptionId String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  validUntil          DateTime?
+  cancelUrl           String?
+  updateUrl           String?
+  status              String?
+  plan                SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user                Users            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([planId])
+}
+
+model UserOnboarding {
+  id         String   @id @default(cuid())
+  userId     String
+  isComplete Boolean  @default(false)
+  role       String?
+  source     String?
+  goal       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       Users    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
