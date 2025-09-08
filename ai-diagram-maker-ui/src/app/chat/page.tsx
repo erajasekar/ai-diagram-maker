@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText, Settings, CheckCircle, AlertCircle, Clock } from "lucide-react";
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -178,6 +178,107 @@ export default function ChatPage() {
     filteredText = filteredText.replace(/```d2\n[\s\S]*$/g, '');
     
     return filteredText.trim();
+  };
+
+  // Helper function to get tool call display name
+  const getToolDisplayName = (toolType: string): string => {
+    const toolMap: Record<string, string> = {
+      'tool-d2_oracle_set': 'Set Diagram Element',
+      'tool-d2_oracle_delete': 'Delete Diagram Element',
+      'tool-d2_oracle_move': 'Move Diagram Element',
+      'tool-d2_oracle_rename': 'Rename Diagram Element',
+      'tool-d2_create': 'Create Diagram',
+      'tool-d2_read': 'Read Diagram',
+      'tool-d2_update': 'Update Diagram',
+      'tool-d2_delete': 'Delete Diagram'
+    };
+    return toolMap[toolType] || toolType.replace('tool-', '').replace(/_/g, ' ');
+  };
+
+  // Helper function to render tool calls
+  const renderToolCalls = (message: any) => {
+    const toolParts = message.parts.filter((part: Record<string, unknown>) => 
+      typeof part.type === 'string' && part.type.startsWith('tool-')
+    );
+
+    if (toolParts.length === 0) return null;
+
+    return (
+      <div className="mt-3 space-y-2">
+        {toolParts.map((toolPart: any, index: number) => {
+          const toolName = getToolDisplayName(toolPart.type);
+          const hasOutput = toolPart.output !== undefined;
+          const isSuccess = hasOutput && toolPart.output?.success !== false;
+          const isError = hasOutput && toolPart.output?.success === false;
+          
+          return (
+            <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center space-x-2">
+                  <Settings className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm font-medium text-gray-900">{toolName}</span>
+                </div>
+                <div className="flex items-center space-x-1">
+                  {!hasOutput ? (
+                    <>
+                      <Clock className="w-3 h-3 text-yellow-500" />
+                      <span className="text-xs text-yellow-600">Executing...</span>
+                    </>
+                  ) : isSuccess ? (
+                    <>
+                      <CheckCircle className="w-3 h-3 text-green-500" />
+                      <span className="text-xs text-green-600">Success</span>
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="w-3 h-3 text-red-500" />
+                      <span className="text-xs text-red-600">Error</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              
+              {/* Tool arguments */}
+              {toolPart.args && Object.keys(toolPart.args).length > 0 && (
+                <div className="mb-2">
+                  <div className="text-xs text-gray-600 mb-1">Arguments:</div>
+                  <div className="bg-white rounded border p-2 text-xs font-mono">
+                    {Object.entries(toolPart.args).map(([key, value]: [string, any]) => (
+                      <div key={key} className="text-gray-700">
+                        <span className="text-blue-600">{key}:</span> {typeof value === 'string' ? value : JSON.stringify(value)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {/* Tool output */}
+              {hasOutput && (
+                <div>
+                  <div className="text-xs text-gray-600 mb-1">Result:</div>
+                  <div className={`bg-white rounded border p-2 text-xs ${
+                    isError ? 'border-red-200 bg-red-50' : 'border-gray-200'
+                  }`}>
+                    {isError ? (
+                      <div className="text-red-700">
+                        {toolPart.output?.error || 'Tool execution failed'}
+                      </div>
+                    ) : (
+                      <div className="text-gray-700 font-mono">
+                        {typeof toolPart.output === 'string' 
+                          ? toolPart.output 
+                          : JSON.stringify(toolPart.output, null, 2)
+                        }
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
   };
 
   // Function to render D2 code using client-side terrastruct/d2
@@ -1016,6 +1117,9 @@ or Switch to Code view to manually edit the D2 code`);
                     )}
                   </Streamdown>
                 </div>
+                
+                {/* Display tool calls */}
+                {message.role === 'assistant' && renderToolCalls(message)}
               </div>
             </div>
           ))}
