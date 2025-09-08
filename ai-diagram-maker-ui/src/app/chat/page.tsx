@@ -183,7 +183,7 @@ export default function ChatPage() {
 
 
   // Helper function to render tool calls
-  const renderToolCalls = (message: any) => {
+  const renderToolCalls = (message: { parts: Array<Record<string, unknown>> }) => {
     const toolParts = message.parts.filter((part: Record<string, unknown>) => 
       typeof part.type === 'string' && part.type.startsWith('tool-')
     );
@@ -192,10 +192,11 @@ export default function ChatPage() {
 
     return (
       <div className="mt-3 space-y-2">
-        {toolParts.map((toolPart: any, index: number) => {
-          const toolName = getToolDisplayName(toolPart.type);
+        {toolParts.map((toolPart: Record<string, unknown>, index: number) => {
+          const toolName = getToolDisplayName(toolPart.type as string);
           const hasOutput = toolPart.output !== undefined;
-          const isSuccess = hasOutput && toolPart.output?.success !== false;
+          const output = toolPart.output as Record<string, unknown> | undefined;
+          const isSuccess = hasOutput && output?.success !== false;
           
           return (
             <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
