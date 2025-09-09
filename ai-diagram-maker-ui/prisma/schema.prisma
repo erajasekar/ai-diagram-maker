@@ -11,13 +11,15 @@ datasource db {
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model Users {
-  id             String           @id @default(cuid())
+  id             String           @id // Supabase auth user ID
   email          String           @unique
   username       String?
+  fullName       String?
+  image          String?
   createdAt      DateTime         @default(now()) @db.Timestamptz(6)
   updatedAt      DateTime         @default(now()) @db.Timestamptz(6)
   emailVerified  DateTime?
-  image          String?
+  lastSignInAt   DateTime?
   userPlan       UserPlan?
   UserOnboarding UserOnboarding[]
 

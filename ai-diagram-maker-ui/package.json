@@ -21,6 +21,8 @@
     "@anthropic-ai/sdk": "^0.27.0",
     "@modelcontextprotocol/sdk": "^1.17.4",
     "@prisma/client": "^6.15.0",
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.57.2",
     "@terrastruct/d2": "^0.1.33",
     "ai": "^5.0.29",
     "clsx": "^2.1.1",

@@ -1,0 +1,45 @@
+import { createClient } from '@/lib/supabase/server'
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient()
+
+export async function getUser() {
+  const supabase = await createClient()
+  
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser()
+    
+    if (error || !user) {
+      return null
+    }
+
+    // Get user from our database
+    const dbUser = await prisma.users.findUnique({
+      where: { id: user.id },
+      include: {
+        userPlan: {
+          include: {
+            plan: true
+          }
+        }
+      }
+    })
+
+    return {
+      id: user.id,
+      email: user.email,
+      dbUser
+    }
+  } catch (error) {
+    console.error('Error getting user:', error)
+    return null
+  }
+}
+
+export async function requireAuth() {
+  const user = await getUser()
+  if (!user) {
+    throw new Error('Authentication required')
+  }
+  return user
+}
