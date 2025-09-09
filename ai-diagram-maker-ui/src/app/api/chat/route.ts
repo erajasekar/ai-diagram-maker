@@ -194,6 +194,21 @@ Generate complete D2 code as usual when the user explicitly requests a completel
       system: systemPrompt,
       messages: modelMessages,
       ...(Object.keys(tools).length > 0 && { tools }),
+      onFinish: ({ usage, finishReason, text, toolCalls, toolResults, response }) => {
+        // Log token usage information
+        console.log("=== Token Usage ===");
+        console.log("Prompt tokens:", usage.inputTokens);
+        console.log("Completion tokens:", usage.outputTokens);
+        console.log("Total tokens:", usage.totalTokens);
+        
+        // Log additional information
+        console.log("=== Response Details ===");
+        console.log("Text length:", text?.length || 0);
+        console.log("Tool calls count:", toolCalls?.length || 0);
+        console.log("Tool results count:", toolResults?.length || 0);
+        
+        console.log("=== End Token Usage Report ===");
+      },
     });
 
     console.log("=== LLM Response Started ===");
