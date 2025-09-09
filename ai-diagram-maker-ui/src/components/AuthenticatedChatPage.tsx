@@ -16,6 +16,7 @@ import {
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { getToolDisplayName } from '@/lib/d2-mcp-tools-utils';
+import { extractCurrentD2Code } from '@/lib/message-utils';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -266,10 +267,17 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: () => ({
-        mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
-        diagramId: diagramIdRef.current, // Pass current diagram ID
-      }),
+      body: () => {
+        // Extract current d2Code from messages to pass to API
+        const currentD2CodeFromMessages = extractCurrentD2Code(messages);
+        const d2CodeToSend = currentD2CodeFromMessages || currentD2Code;
+        
+        return {
+          mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
+          diagramId: diagramIdRef.current, // Pass current diagram ID
+          d2Code: d2CodeToSend, // Pass current D2 code for context
+        };
+      },
     }),
     onFinish: ({ message }) => {
       console.log("RAJA Message:", message);

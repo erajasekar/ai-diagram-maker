@@ -5,6 +5,7 @@ import { z } from "zod";
 import { SYSTEM_PROMPT } from "./system-prompt";
 import { connectToMCPServer, executeMCPToolAndGetD2Code } from "@/lib/mcp-utils";
 import { calculateLLMCost } from "@/lib/model-pricing";
+import { stripD2CodeFromMessages } from "@/lib/message-utils";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {
@@ -48,22 +49,26 @@ function getModel() {
 
 export async function POST(req: Request) {
   try {
-    const { messages, mcpTools, diagramId } = await req.json();
+    const { messages, mcpTools, diagramId, d2Code } = await req.json();
     
     // Log the incoming request
     console.log("=== Chat API Request ===");
     //console.log("Messages:", JSON.stringify(messages, null, 2));
     //console.log("MCP Tools:", JSON.stringify(mcpTools, null, 2));
     console.log("Diagram ID:", diagramId);
+    console.log("D2 Code length:", d2Code ? d2Code.length : 0);
 
     // Validate messages format
     if (!messages || !Array.isArray(messages)) {
       throw new Error("Invalid messages format: expected array");
     }
 
+    // Strip d2Code from tool results to reduce token usage before converting to model messages
+    const messagesWithoutD2Code = stripD2CodeFromMessages(messages);
+    
     // Convert UIMessages to ModelMessages
-    const modelMessages = convertToModelMessages(messages);
-    console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
+    const modelMessages = convertToModelMessages(messagesWithoutD2Code);
+    console.log("Converted messages (d2Code stripped):", JSON.stringify(modelMessages, null, 2));
 
     // Convert MCP tools to AI SDK format only when diagramId is present
     const tools: Record<string, Tool> = {};
@@ -175,11 +180,17 @@ export async function POST(req: Request) {
 
 **IMPORTANT**: You are currently working with an existing diagram (ID: ${diagramId}). 
 
+### Current Diagram D2 Code:
+\`\`\`d2
+${d2Code || 'No current D2 code available'}
+\`\`\`
+
 ### When User Asks for Changes to Existing Diagram:
 - **DO NOT** generate complete new D2 code
 - **DO** use the available MCP tools to modify the existing diagram
 - **DO** provide specific instructions on what changes to make
 - **DO** use tools like d2_oracle_set, d2_oracle_create, d2_oracle_delete, etc.
+- **REFERENCE** the current D2 code above to understand the existing structure
 
 ### When User Asks for Completely New Diagram:
 - **DO** generate complete new D2 code wrapped in \`\`\`d2 blocks
