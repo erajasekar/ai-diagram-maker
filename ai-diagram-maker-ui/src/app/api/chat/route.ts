@@ -4,6 +4,7 @@ import { streamText, convertToModelMessages, tool, stepCountIs, type Tool } from
 import { z } from "zod";
 import { SYSTEM_PROMPT } from "./system-prompt";
 import { connectToMCPServer, executeMCPToolAndGetD2Code } from "@/lib/mcp-utils";
+import { calculateLLMCost } from "@/lib/model-pricing";
 
 // Function to get model configuration from environment variables
 function getModelConfig() {
@@ -197,10 +198,27 @@ Generate complete D2 code as usual when the user explicitly requests a completel
       onFinish: ({ usage, finishReason, text, toolCalls, toolResults, response }) => {
         // Log token usage information
         console.log("=== Token Usage ===");
-        console.log("Prompt tokens:", usage.inputTokens);
-        console.log("Completion tokens:", usage.outputTokens);
+        console.log("Input tokens:", usage.inputTokens);
+        console.log("Cached Input tokens:", usage.cachedInputTokens);
+        console.log("Output tokens:", usage.outputTokens);
         console.log("Total tokens:", usage.totalTokens);
         
+        // Calculate LLM cost
+        const currentModel = modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel;
+        const costCalculation = calculateLLMCost(
+          currentModel,
+          usage.inputTokens || 0,
+          usage.outputTokens || 0
+        );
+        
+        // Log cost information
+        console.log("=== Cost Calculation ===");
+        console.log("Model:", costCalculation.modelName);
+        console.log("Input cost:", `$${costCalculation.inputCost.toFixed(6)}`);
+        console.log("Output cost:", `$${costCalculation.outputCost.toFixed(6)}`);
+        console.log("Total cost:", `$${costCalculation.totalCost.toFixed(6)}`);
+        console.log("Pricing found:", costCalculation.pricingFound ? "Yes" : "No");
+      
         // Log additional information
         console.log("=== Response Details ===");
         console.log("Text length:", text?.length || 0);
