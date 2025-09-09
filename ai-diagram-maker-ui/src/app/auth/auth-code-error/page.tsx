@@ -13,7 +13,7 @@ export default function AuthCodeError() {
             Authentication Error
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            Sorry, we couldn't log you in. There was an issue with the authentication process.
+            Sorry, we couldn&apos;t log you in. There was an issue with the authentication process.
           </p>
         </div>
         

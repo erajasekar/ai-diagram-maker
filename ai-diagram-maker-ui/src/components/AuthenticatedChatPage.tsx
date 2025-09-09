@@ -202,14 +202,14 @@ function ChatPageWithAuth({ user }: { user: User }) {
                   Welcome to AI Diagram Maker!
                 </h3>
                 <p className="text-blue-700 text-sm mb-4">
-                  Describe your software architecture, and I'll create a professional diagram for you.
+                  Describe your software architecture, and I&apos;ll create a professional diagram for you.
                 </p>
                 <div className="text-left text-xs text-blue-600 space-y-1">
                   <p>Try examples like:</p>
                   <ul className="list-disc list-inside space-y-1 ml-2">
-                    <li>"Create a diagram for user calling API which executes database query"</li>
-                    <li>"Create a simple diagram to explain binary search algorithm"</li>
-                    <li>"Create a diagram from uploaded image"</li>
+                    <li>&quot;Create a diagram for user calling API which executes database query&quot;</li>
+                    <li>&quot;Create a simple diagram to explain binary search algorithm&quot;</li>
+                    <li>&quot;Create a diagram from uploaded image&quot;</li>
                   </ul>
                 </div>
               </div>
