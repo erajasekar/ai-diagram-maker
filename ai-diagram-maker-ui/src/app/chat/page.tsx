@@ -1,5 +1,13 @@
-import AuthenticatedChatPage from '@/components/AuthenticatedChatPage';
+import { redirect } from 'next/navigation'
+import { getUser } from '@/lib/auth'
+import AuthenticatedChatPage from '@/components/AuthenticatedChatPage'
 
-export default function ChatPageWrapper() {
-  return <AuthenticatedChatPage />;
+export default async function ChatPageWrapper() {
+  const user = await getUser()
+  
+  if (!user) {
+    redirect('/login')
+  }
+
+  return <AuthenticatedChatPage user={user} />
 }

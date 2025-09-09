@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText, Settings, CheckCircle, AlertCircle, Clock } from "lucide-react";
 import Link from "next/link";
+import { User } from '@supabase/supabase-js';
+import Header from './Header';
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Streamdown } from "streamdown";
@@ -29,7 +31,15 @@ enum D2CodeSource {
 
 
 
-export default function AuthenticatedChatPage() {
+interface AuthenticatedChatPageProps {
+  user: {
+    id: string;
+    email: string | undefined;
+    dbUser: any;
+  };
+}
+
+export default function AuthenticatedChatPage({ user }: AuthenticatedChatPageProps) {
   const [viewMode, setViewMode] = useState<"canvas" | "code">("canvas");
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
   const [editableD2Code, setEditableD2Code] = useState<string>("");
@@ -934,35 +944,42 @@ or Switch to Code view to manually edit the D2 code`);
 
 
 
+  // Convert user data to match Supabase User type for Header component
+  const supabaseUser = {
+    id: user.id,
+    email: user.email,
+    user_metadata: {},
+    app_metadata: {},
+    aud: 'authenticated',
+    created_at: '',
+    role: '',
+    updated_at: ''
+  } as User;
+
   return (
-    <div className="flex h-screen bg-gray-50">
-      {/* Left Panel - Chat Interface */}
-      <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col">
-        {/* Chat Header */}
-        <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Link 
-              href="/"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-            </Link>
-            <div>
-              <h1 className="text-lg font-semibold text-gray-900">AI Diagram Chat</h1>
-              <p className="text-sm text-gray-500">Describe your system and get diagrams</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-3">
+    <div className="flex h-screen bg-gray-50 flex-col">
+      {/* Header */}
+      <Header 
+        user={supabaseUser} 
+        title="AI Diagram Chat" 
+        showBackButton={true} 
+        backHref="/" 
+      />
+      
+      <div className="flex flex-1">
+        {/* Left Panel - Chat Interface */}
+        <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col">
+          {/* Chat subheader */}
+          <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
+            <p className="text-sm text-gray-600">Describe your system and get diagrams</p>
             <button
               onClick={() => window.location.reload()}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-1.5 hover:bg-gray-200 rounded-lg transition-colors"
               title="Start new conversation"
             >
-              <RotateCcw className="w-5 h-5 text-gray-600" />
+              <RotateCcw className="w-4 h-4 text-gray-600" />
             </button>
           </div>
-        </div>
 
         {/* Chat Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -1499,6 +1516,7 @@ or Switch to Code view to manually edit the D2 code`);
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
