@@ -19,7 +19,6 @@ model Users {
   createdAt      DateTime         @default(now()) @db.Timestamptz(6)
   updatedAt      DateTime         @default(now()) @db.Timestamptz(6)
   emailVerified  DateTime?
-  lastSignInAt   DateTime?
   userPlan       UserPlan?
   UserOnboarding UserOnboarding[]
 

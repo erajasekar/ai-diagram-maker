@@ -30,7 +30,6 @@ export async function GET(request: Request) {
               fullName: data.user.user_metadata?.full_name || data.user.user_metadata?.name,
               image: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture,
               emailVerified: data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null,
-              lastSignInAt: new Date(),
             }
           })
         } else {
@@ -38,7 +37,6 @@ export async function GET(request: Request) {
           await prisma.users.update({
             where: { id: data.user.id },
             data: {
-              lastSignInAt: new Date(),
               // Update profile info in case it changed
               fullName: data.user.user_metadata?.full_name || data.user.user_metadata?.name || existingUser.fullName,
               image: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture || existingUser.image,
