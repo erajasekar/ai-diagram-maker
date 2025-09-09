@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { User } from '@supabase/supabase-js'
 import { LogOut, User as UserIcon, ChevronDown } from 'lucide-react'
@@ -11,6 +11,7 @@ interface UserProfileProps {
 
 export default function UserProfile({ user }: UserProfileProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const [imageError, setImageError] = useState(false)
   const supabase = createClient()
 
   const handleSignOut = async () => {
@@ -19,7 +20,19 @@ export default function UserProfile({ user }: UserProfileProps) {
   }
 
   const displayName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User'
-  const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture
+  
+  // Try multiple possible avatar URL fields from different OAuth providers
+  const avatarUrl = user.user_metadata?.avatar_url || 
+                   user.user_metadata?.picture || 
+                   user.user_metadata?.photo_url ||
+                   user.user_metadata?.image_url
+  
+  
+  
+  // Reset image error when avatar URL changes
+  useEffect(() => {
+    setImageError(false)
+  }, [avatarUrl])
 
   return (
     <div className="relative">
@@ -27,20 +40,27 @@ export default function UserProfile({ user }: UserProfileProps) {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors"
       >
-        {avatarUrl ? (
+        {avatarUrl && !imageError ? (
           <img
             src={avatarUrl}
             alt={displayName}
-            className="w-8 h-8 rounded-full"
+            className="w-8 h-8 rounded-full object-cover border border-gray-200 bg-gray-100"
+            onError={() => {
+              console.error('Failed to load avatar image:', avatarUrl)
+              setImageError(true)
+            }}
+            onLoad={() => {
+              console.log('Avatar image loaded successfully:', avatarUrl)
+              setImageError(false)
+            }}
+            loading="lazy"
+            referrerPolicy="no-referrer"
           />
         ) : (
-          <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+          <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center border border-gray-200">
             <UserIcon className="w-4 h-4 text-white" />
           </div>
         )}
-        <span className="text-sm font-medium text-gray-700 hidden sm:block">
-          {displayName}
-        </span>
         <ChevronDown className="w-4 h-4 text-gray-500" />
       </button>
 
