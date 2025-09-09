@@ -29,6 +29,12 @@ export async function getUser() {
     return {
       id: user.id,
       email: user.email,
+      user_metadata: user.user_metadata,
+      app_metadata: user.app_metadata,
+      aud: user.aud,
+      created_at: user.created_at,
+      role: user.role,
+      updated_at: user.updated_at,
       dbUser
     }
   } catch (error) {

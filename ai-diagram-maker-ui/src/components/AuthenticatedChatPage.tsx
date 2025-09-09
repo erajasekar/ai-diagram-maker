@@ -35,6 +35,12 @@ interface AuthenticatedChatPageProps {
   user: {
     id: string;
     email: string | undefined;
+    user_metadata: any;
+    app_metadata: any;
+    aud: string;
+    created_at: string;
+    role: string;
+    updated_at: string;
     dbUser: any;
   };
 }
@@ -944,17 +950,8 @@ or Switch to Code view to manually edit the D2 code`);
 
 
 
-  // Convert user data to match Supabase User type for Header component
-  const supabaseUser = {
-    id: user.id,
-    email: user.email,
-    user_metadata: {},
-    app_metadata: {},
-    aud: 'authenticated',
-    created_at: '',
-    role: '',
-    updated_at: ''
-  } as User;
+  // Use user data directly since it now includes all Supabase User properties
+  const supabaseUser = user as User;
 
   return (
     <div className="flex h-screen bg-gray-50 flex-col">
