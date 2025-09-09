@@ -6,6 +6,11 @@ import { SYSTEM_PROMPT } from "./system-prompt";
 import { connectToMCPServer, executeMCPToolAndGetD2Code } from "@/lib/mcp-utils";
 import { calculateLLMCost } from "@/lib/model-pricing";
 
+// Cache control configuration for Anthropic provider
+const ANTHROPIC_CACHE_CONTROL = {
+  anthropic: { cacheControl: { type: 'ephemeral' } }
+} as const;
+
 // Function to get model configuration from environment variables
 function getModelConfig() {
   const provider = process.env.AI_PROVIDER || 'anthropic';
@@ -58,7 +63,7 @@ export async function POST(req: Request) {
 
     // Convert UIMessages to ModelMessages
     const modelMessages = convertToModelMessages(messages);
-    //console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
+    console.log("Converted messages:", JSON.stringify(modelMessages, null, 2));
 
     // Convert MCP tools to AI SDK format only when diagramId is present
     const tools: Record<string, Tool> = {};
@@ -89,7 +94,7 @@ export async function POST(req: Request) {
           zodSchema = z.object(schemaProperties);
         }
         
-        // Create tool using AI SDK tool helper
+        // Create tool using AI SDK tool helper with caching
         tools[mcpTool.name as string] = tool({
           name: mcpTool.name as string,
           description: (mcpTool.description as string) || 'No description available',
@@ -147,8 +152,22 @@ export async function POST(req: Request) {
       console.log("No diagram ID provided - MCP tools not included");
     }
 
-    // Modify system prompt based on whether we have a diagram ID
-    let systemPrompt = SYSTEM_PROMPT;
+    // Prepare system messages array with proper typing
+    const systemMessages: Array<{
+      role: 'system';
+      content: string;
+      providerOptions?: {
+        anthropic?: { cacheControl?: { type: string } };
+      };
+    }> = [
+      {
+        role: 'system' as const,
+        content: SYSTEM_PROMPT,
+        providerOptions: ANTHROPIC_CACHE_CONTROL,
+      }
+    ];
+
+    // Add diagram modification instructions as separate system message if diagramId exists
     if (diagramId) {
       const diagramModificationInstructions = `
 
@@ -174,7 +193,11 @@ Instead of generating new D2 code, provide instructions like:
 ### Example Response for New Diagrams:
 Generate complete D2 code as usual when the user explicitly requests a completely new diagram.`;
 
-      systemPrompt += diagramModificationInstructions;
+      systemMessages.push({
+        role: 'system' as const,
+        content: diagramModificationInstructions,
+        // No caching for modification instructions - explicitly set to undefined or omit providerOptions
+      });
     }
 
     // Get model configuration and log it
@@ -192,8 +215,7 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     const result = await streamText({
       model,
       stopWhen: stepCountIs(3),
-      system: systemPrompt,
-      messages: modelMessages,
+      messages: [...systemMessages, ...modelMessages],
       ...(Object.keys(tools).length > 0 && { tools }),
       onFinish: ({ usage, finishReason, text, toolCalls, toolResults, response }) => {
         // Log token usage information
