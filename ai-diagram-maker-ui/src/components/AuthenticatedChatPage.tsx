@@ -268,9 +268,8 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => {
-        // Extract current d2Code from messages to pass to API
-        const currentD2CodeFromMessages = extractCurrentD2Code(messages);
-        const d2CodeToSend = currentD2CodeFromMessages || currentD2Code;
+        // Lazy extraction: only extract from messages if currentD2Code doesn't exist
+        const d2CodeToSend = currentD2Code || extractCurrentD2Code(messages);
         
         return {
           mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
