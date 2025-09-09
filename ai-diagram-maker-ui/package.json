@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "db:create-migration": "prisma migrate dev --create-only",
+    "db:run-migration": "prisma migrate deploy",
     "test": "node test-simple.mjs",
     "test:vitest": "vitest",
     "test:watch": "vitest --watch",
