@@ -39,8 +39,8 @@ interface AuthenticatedChatPageProps {
     app_metadata: any;
     aud: string;
     created_at: string;
-    role: string;
-    updated_at: string;
+    role: string | undefined;
+    updated_at: string | undefined;
     dbUser: any;
   };
 }
