@@ -32,17 +32,7 @@ enum D2CodeSource {
 
 
 interface AuthenticatedChatPageProps {
-  user: {
-    id: string;
-    email: string | undefined;
-    user_metadata: any;
-    app_metadata: any;
-    aud: string;
-    created_at: string;
-    role: string | undefined;
-    updated_at: string | undefined;
-    dbUser: any;
-  };
+  user: User;
 }
 
 export default function AuthenticatedChatPage({ user }: AuthenticatedChatPageProps) {
@@ -950,14 +940,13 @@ or Switch to Code view to manually edit the D2 code`);
 
 
 
-  // Use user data directly since it now includes all Supabase User properties
-  const supabaseUser = user as User;
+  // User is already the correct Supabase User type
 
   return (
     <div className="flex h-screen bg-gray-50 flex-col">
       {/* Header */}
       <Header 
-        user={supabaseUser} 
+        user={user} 
         title="AI Diagram Chat" 
         showBackButton={true} 
         backHref="/" 
