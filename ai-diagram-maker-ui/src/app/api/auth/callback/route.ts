@@ -1,9 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
-import { PrismaClient } from '@prisma/client/edge'
-import { withAccelerate } from '@prisma/extension-accelerate'
-
-const prisma = new PrismaClient().$extends(withAccelerate())
+import { prismaClient } from '@/prisma/db'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -18,13 +15,13 @@ export async function GET(request: Request) {
     if (!error && data.user) {
       // Check if user exists in our database, if not create them
       try {
-        const existingUser = await prisma.users.findUnique({
+        const existingUser = await prismaClient.users.findUnique({
           where: { id: data.user.id }
         })
 
         if (!existingUser) {
           // Create new user in our database
-          await prisma.users.create({
+          await prismaClient.users.create({
             data: {
               id: data.user.id,
               email: data.user.email!,
@@ -35,7 +32,7 @@ export async function GET(request: Request) {
           })
         } else {
           // Update last sign in time
-          await prisma.users.update({
+          await prismaClient.users.update({
             where: { id: data.user.id },
             data: {
               // Update profile info in case it changed

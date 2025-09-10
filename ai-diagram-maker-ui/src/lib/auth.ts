@@ -1,8 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { PrismaClient } from '@prisma/client/edge'
-import { withAccelerate } from '@prisma/extension-accelerate'
-
-const prisma = new PrismaClient().$extends(withAccelerate())
+import { prismaClient } from '@/prisma/db'
 
 export async function getUser() {
   const supabase = await createClient()
@@ -15,7 +12,7 @@ export async function getUser() {
     }
 
     // Get user from our database
-    const dbUser = await prisma.users.findUnique({
+    const dbUser = await prismaClient.users.findUnique({
       where: { id: user.id },
       include: {
         userPlan: {
