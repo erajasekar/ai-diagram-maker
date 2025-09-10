@@ -72,6 +72,8 @@ export async function POST(req: Request) {
     // Strip d2Code from tool results after conversion to reduce token usage
     const modelMessages = stripD2CodeFromMessages(convertedMessages);
     
+    console.log("Model messages :", JSON.stringify(modelMessages.slice, null, 2));
+
     // Convert MCP tools to AI SDK format only when diagramId is present
     const tools: Record<string, Tool> = {};
     if (diagramId && mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
