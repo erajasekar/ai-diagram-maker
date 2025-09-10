@@ -4,44 +4,46 @@
 
 /**
  * Removes d2Code from tool results in message parts to reduce token usage
- * @param messages Array of UI messages
+ * Should be called AFTER convertToModelMessages() to ensure consistent message format
+ * @param messages Array of model messages (after AI SDK conversion)
  * @returns Array of messages with d2Code stripped from tool results
  */
 export function stripD2CodeFromMessages(messages: any[]): any[] {
   return messages.map(message => {
-    if (!message.parts || !Array.isArray(message.parts)) {
-      return message;
-    }
-
-    const processedParts = message.parts.map((part: any) => {
-      // Check if this is a tool-result part
-      if (part.type === 'tool-result' && part.output && typeof part.output === 'object') {
-        // Create a deep copy to avoid mutating the original
-        const processedPart = { ...part };
-        const processedOutput = { ...part.output };
-        
-        // Remove d2Code from the output if it exists
-        if ('d2Code' in processedOutput) {
-          delete processedOutput.d2Code;
+    // After convertToModelMessages, tool messages have content array (AI SDK format)
+    if (message.role === 'tool' && message.content && Array.isArray(message.content)) {
+      const processedContent = message.content.map((item: any) => {
+        if (item.type === 'tool-result' && item.output && typeof item.output === 'object') {
+          const processedItem = { ...item };
+          const processedOutput = { ...item.output };
+          
+          // Remove d2Code from direct output
+          if ('d2Code' in processedOutput) {
+            console.log("Removing d2Code from tool result (direct)");
+            delete processedOutput.d2Code;
+          }
+          
+          // Remove d2Code from nested value
+          if (processedOutput.value && typeof processedOutput.value === 'object' && 'd2Code' in processedOutput.value) {
+            console.log("Removing d2Code from tool result (nested value)");
+            processedOutput.value = { ...processedOutput.value };
+            delete processedOutput.value.d2Code;
+          }
+          
+          processedItem.output = processedOutput;
+          return processedItem;
         }
         
-        // Also check if there's a nested value object with d2Code
-        if (processedOutput.value && typeof processedOutput.value === 'object' && 'd2Code' in processedOutput.value) {
-          processedOutput.value = { ...processedOutput.value };
-          delete processedOutput.value.d2Code;
-        }
-        
-        processedPart.output = processedOutput;
-        return processedPart;
-      }
+        return item;
+      });
       
-      return part;
-    });
-
-    return {
-      ...message,
-      parts: processedParts
-    };
+      return {
+        ...message,
+        content: processedContent
+      };
+    }
+    
+    return message;
   });
 }
 

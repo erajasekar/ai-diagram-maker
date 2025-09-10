@@ -63,12 +63,17 @@ export async function POST(req: Request) {
       throw new Error("Invalid messages format: expected array");
     }
 
-    // Strip d2Code from tool results to reduce token usage before converting to model messages
-    const messagesWithoutD2Code = stripD2CodeFromMessages(messages);
+    // Convert UIMessages to ModelMessages first
+    console.log("=== Message Processing ===");
+    console.log("Original messages count:", messages.length);
     
-    // Convert UIMessages to ModelMessages
-    const modelMessages = convertToModelMessages(messagesWithoutD2Code);
-    console.log("Converted messages (d2Code stripped):", JSON.stringify(modelMessages, null, 2));
+    const convertedMessages = convertToModelMessages(messages);
+    console.log("Converted model messages count:", convertedMessages.length);
+    
+    // Strip d2Code from tool results after conversion to reduce token usage
+    const modelMessages = stripD2CodeFromMessages(convertedMessages);
+    console.log("Messages after stripping d2Code count:", modelMessages.length);
+    console.log("Stripped messages sample:", JSON.stringify(modelMessages, null, 2));
 
     // Convert MCP tools to AI SDK format only when diagramId is present
     const tools: Record<string, Tool> = {};
@@ -203,6 +208,10 @@ Instead of generating new D2 code, provide instructions like:
 
 ### Example Response for New Diagrams:
 Generate complete D2 code as usual when the user explicitly requests a completely new diagram.`;
+
+      console.log("=== Diagram Modification Instructions ===");
+      console.log("Length:", diagramModificationInstructions.length);
+      console.log("Content preview:", diagramModificationInstructions.substring(0, 500) + "...");
 
       systemMessages.push({
         role: 'system' as const,
