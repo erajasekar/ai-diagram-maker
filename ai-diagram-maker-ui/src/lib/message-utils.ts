@@ -31,13 +31,11 @@ export function stripD2CodeFromMessages(messages: ModelMessage[]): ModelMessage[
           
           // Remove d2Code from direct output
           if ('d2Code' in processedOutput) {
-            console.log("Removing d2Code from tool result (direct)");
             delete processedOutput.d2Code;
           }
           
           // Remove d2Code from nested value
           if (processedOutput.value && typeof processedOutput.value === 'object' && 'd2Code' in processedOutput.value) {
-            console.log("Removing d2Code from tool result (nested value)");
             processedOutput.value = { ...processedOutput.value };
             delete processedOutput.value.d2Code;
           }
