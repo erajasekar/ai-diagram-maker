@@ -270,15 +270,10 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       api: "/api/chat",
       body: () => {
 
-        console.log("RAJA currentD2CodeRef.current: ", currentD2CodeRef.current);
-        // Lazy extraction: only extract from messages if currentD2CodeRef doesn't exist
-        const d2CodeToSend = currentD2CodeRef.current;
-        console.log("RAJA d2CodeToSend: ", d2CodeToSend);
-        
         return {
           mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
           diagramId: diagramIdRef.current, // Pass current diagram ID
-          d2Code: d2CodeToSend, // Pass current D2 code for context
+          d2Code: currentD2CodeRef.current, // Pass current D2 code for context
         };
       },
     }),

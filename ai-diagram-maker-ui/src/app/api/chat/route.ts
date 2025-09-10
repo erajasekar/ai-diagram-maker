@@ -68,17 +68,13 @@ export async function POST(req: Request) {
     console.log("Original messages count:", messages.length);
     
     const convertedMessages = convertToModelMessages(messages);
-    console.log("Converted model messages count:", convertedMessages.length);
     
     // Strip d2Code from tool results after conversion to reduce token usage
     const modelMessages = stripD2CodeFromMessages(convertedMessages);
-    console.log("Messages after stripping d2Code count:", modelMessages.length);
-    console.log("Stripped messages sample:", JSON.stringify(modelMessages, null, 2));
-
+    
     // Convert MCP tools to AI SDK format only when diagramId is present
     const tools: Record<string, Tool> = {};
     if (diagramId && mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
-      console.log("Processing MCP tools for diagram modification...");
       mcpTools.forEach((mcpTool: Record<string, unknown>) => {
         // Convert MCP inputSchema to Zod schema
         let zodSchema: z.ZodSchema = z.object({});
@@ -209,10 +205,6 @@ Instead of generating new D2 code, provide instructions like:
 ### Example Response for New Diagrams:
 Generate complete D2 code as usual when the user explicitly requests a completely new diagram.`;
 
-      console.log("=== Diagram Modification Instructions ===");
-      console.log("Length:", diagramModificationInstructions.length);
-      console.log("Content preview:", diagramModificationInstructions.substring(0, 500) + "...");
-
       systemMessages.push({
         role: 'system' as const,
         content: diagramModificationInstructions,
@@ -228,9 +220,6 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     console.log("AI Provider:", modelConfig.provider);
     console.log("Model:", modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel);
     console.log("Diagram ID:", diagramId || "None");
-   // console.log("System Prompt Length:", systemPrompt.length);
-  //  console.log("System Prompt Preview:", systemPrompt.substring(0, 500) + "...");
-
     
     const result = await streamText({
       model,
