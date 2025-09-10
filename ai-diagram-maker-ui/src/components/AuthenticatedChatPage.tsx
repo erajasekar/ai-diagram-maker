@@ -76,6 +76,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   // Refs to store current values for the transport body function
   const mcpToolsRef = useRef<MCPTool[]>([]);
   const diagramIdRef = useRef<string>("");
+  const currentD2CodeRef = useRef<string>("");
   const retryCountRef = useRef<number>(0);
   
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -268,8 +269,11 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => {
-        // Lazy extraction: only extract from messages if currentD2Code doesn't exist
-        const d2CodeToSend = currentD2Code || extractCurrentD2Code(messages);
+
+        console.log("RAJA currentD2CodeRef.current: ", currentD2CodeRef.current);
+        // Lazy extraction: only extract from messages if currentD2CodeRef doesn't exist
+        const d2CodeToSend = currentD2CodeRef.current;
+        console.log("RAJA d2CodeToSend: ", d2CodeToSend);
         
         return {
           mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
@@ -358,6 +362,11 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     diagramIdRef.current = currentDiagramId;
     console.log('Updated diagramIdRef:', currentDiagramId);
   }, [currentDiagramId]);
+
+  useEffect(() => {
+    currentD2CodeRef.current = currentD2Code;
+    console.log('Updated currentD2CodeRef:', currentD2Code);
+  }, [currentD2Code]);
 
   useEffect(() => {
     retryCountRef.current = retryCount;
