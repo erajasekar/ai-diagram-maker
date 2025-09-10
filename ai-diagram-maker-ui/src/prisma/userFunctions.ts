@@ -1,0 +1,93 @@
+import { prismaClient } from './db'
+import type { Users } from '@prisma/client'
+
+interface UserMetadata {
+  full_name?: string
+  name?: string
+  avatar_url?: string
+  picture?: string
+  [key: string]: unknown
+}
+
+/**
+ * Find a user by ID with their plan information
+ */
+export async function findUserById(userId: string) {
+  return await prismaClient.users.findUnique({
+    where: { id: userId },
+    include: {
+      userPlan: {
+        include: {
+          plan: true
+        }
+      }
+    }
+  })
+}
+
+/**
+ * Create a new user in the database
+ */
+export async function createUser(userData: {
+  id: string
+  email: string
+  fullName?: string | null
+  image?: string | null
+  emailVerified?: Date | null
+}) {
+  return await prismaClient.users.create({
+    data: userData
+  })
+}
+
+/**
+ * Update an existing user's profile information
+ */
+export async function updateUserProfile(userId: string, updates: {
+  fullName?: string | null
+  image?: string | null
+}) {
+  return await prismaClient.users.update({
+    where: { id: userId },
+    data: updates
+  })
+}
+
+/**
+ * Find or create a user during authentication callback
+ * Returns the user record and a boolean indicating if it was newly created
+ */
+export async function findOrCreateUser(supabaseUser: {
+  id: string
+  email?: string | null
+  user_metadata?: UserMetadata
+  email_confirmed_at?: string | null
+}): Promise<{ user: Users, isNewUser: boolean }> {
+  const existingUser = await prismaClient.users.findUnique({
+    where: { id: supabaseUser.id }
+  })
+
+  if (!existingUser) {
+    // Create new user
+    const newUser = await prismaClient.users.create({
+      data: {
+        id: supabaseUser.id,
+        email: supabaseUser.email || '',
+        fullName: supabaseUser.user_metadata?.full_name || supabaseUser.user_metadata?.name,
+        image: supabaseUser.user_metadata?.avatar_url || supabaseUser.user_metadata?.picture,
+        emailVerified: supabaseUser.email_confirmed_at ? new Date(supabaseUser.email_confirmed_at) : null,
+      }
+    })
+    return { user: newUser, isNewUser: true }
+  } else {
+    // Update existing user profile info
+    const updatedUser = await prismaClient.users.update({
+      where: { id: supabaseUser.id },
+      data: {
+        fullName: supabaseUser.user_metadata?.full_name || supabaseUser.user_metadata?.name || existingUser.fullName,
+        image: supabaseUser.user_metadata?.avatar_url || supabaseUser.user_metadata?.picture || existingUser.image,
+      }
+    })
+    return { user: updatedUser, isNewUser: false }
+  }
+}

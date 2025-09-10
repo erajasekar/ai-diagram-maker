@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
-import { prismaClient } from '@/prisma/db'
+import { findOrCreateUser } from '@/prisma/userFunctions'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -15,32 +15,7 @@ export async function GET(request: Request) {
     if (!error && data.user) {
       // Check if user exists in our database, if not create them
       try {
-        const existingUser = await prismaClient.users.findUnique({
-          where: { id: data.user.id }
-        })
-
-        if (!existingUser) {
-          // Create new user in our database
-          await prismaClient.users.create({
-            data: {
-              id: data.user.id,
-              email: data.user.email!,
-              fullName: data.user.user_metadata?.full_name || data.user.user_metadata?.name,
-              image: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture,
-              emailVerified: data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null,
-            }
-          })
-        } else {
-          // Update last sign in time
-          await prismaClient.users.update({
-            where: { id: data.user.id },
-            data: {
-              // Update profile info in case it changed
-              fullName: data.user.user_metadata?.full_name || data.user.user_metadata?.name || existingUser.fullName,
-              image: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture || existingUser.image,
-            }
-          })
-        }
+        await findOrCreateUser(data.user)
       } catch (dbError) {
         console.error('Database error during user creation/update:', dbError)
         // Continue with redirect even if DB operation fails
