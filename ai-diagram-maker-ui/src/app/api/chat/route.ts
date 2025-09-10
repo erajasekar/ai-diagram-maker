@@ -221,12 +221,25 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     console.log("Model:", modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel);
     console.log("Diagram ID:", diagramId || "None");
     
+    // Track LLM completion time
+    const llmStartTime = Date.now();
+    console.log("=== LLM Request Started ===");
+    console.log("Start time:", new Date(llmStartTime).toISOString());
+    
     const result = await streamText({
       model,
       stopWhen: stepCountIs(3),
       messages: [...systemMessages, ...modelMessages],
       ...(Object.keys(tools).length > 0 && { tools }),
       onFinish: ({ usage, finishReason, text, toolCalls, toolResults, response }) => {
+        // Calculate LLM completion time
+        const llmEndTime = Date.now();
+        const llmCompletionTime = llmEndTime - llmStartTime;
+        
+        // Log completion time information
+        console.log("Total completion time:", `${(llmCompletionTime / 1000).toFixed(2)}s`);
+        console.log("Finish reason:", finishReason);
+        
         // Log token usage information
         console.log("=== Token Usage ===");
         console.log("Input tokens:", usage.inputTokens);
