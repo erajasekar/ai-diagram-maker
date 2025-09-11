@@ -11,16 +11,19 @@ datasource db {
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model Users {
-  id             String           @id // Supabase auth user ID
-  email          String           @unique
-  username       String?
-  fullName       String?
-  image          String?
-  createdAt      DateTime         @default(now()) @db.Timestamptz(6)
-  updatedAt      DateTime         @default(now()) @db.Timestamptz(6)
-  emailVerified  DateTime?
-  userPlan       UserPlan?
-  UserOnboarding UserOnboarding[]
+  id                  String                @id // Supabase auth user ID
+  email               String                @unique
+  username            String?
+  fullName            String?
+  image               String?
+  createdAt           DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime              @default(now()) @db.Timestamptz(6)
+  emailVerified       DateTime?
+  userPlan            UserPlan?
+  UserOnboarding      UserOnboarding[]
+  workspaces          Workspace[]
+  diagramConversations DiagramConversation[]
+  aiCreditUsage       AiCreditUsage[]
 
   @@index([email])
 }
@@ -78,4 +81,86 @@ model UserOnboarding {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   user       Users    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+// New models for workspace and diagram management
+model Workspace {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  userId      String
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+  user        Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagrams    Diagram[]
+
+  @@index([userId])
+  @@index([userId, createdAt])
+}
+
+model Diagram {
+  id                   String                @id @default(cuid())
+  title                String
+  workspaceId          String
+  createdAt            DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(6)
+  workspace            Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  revisions            DiagramRevision[]
+  diagramConversations DiagramConversation[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, createdAt])
+}
+
+model DiagramRevision {
+  id            String   @id @default(cuid())
+  diagramId     String
+  version       Int      // Auto-incrementing version number
+  diagramCode   String   @db.Text // Store the actual diagram code (D2, etc.)
+  changeComment String?  // Optional comment about what changed
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  diagram       Diagram  @relation(fields: [diagramId], references: [id], onDelete: Cascade)
+
+  @@unique([diagramId, version])
+  @@index([diagramId, version])
+}
+
+// Audit and tracking models
+model DiagramConversation {
+  id             String   @id @default(cuid())
+  userId         String
+  diagramId      String?
+  workspaceId    String? // Denormalized for easier querying
+  prompt         String   @db.Text
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
+  totalTokens    Int      @default(0)
+  costInCredits  Decimal  @db.Decimal(10, 4) // Cost in AI credits
+  costInUsd      Decimal? @db.Decimal(10, 6) // Actual USD cost (optional)
+  processingTime Int?     // Processing time in milliseconds
+  errorMessage   String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  user           Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagram        Diagram? @relation(fields: [diagramId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([diagramId])
+  @@index([workspaceId])
+}
+
+// AI Credit tracking
+model AiCreditUsage {
+  id               String   @id @default(cuid())
+  userId           String
+  billingCycleDate DateTime @db.Timestamptz(6) // Date when billing cycle starts/resets
+  creditsUsed      Decimal  @db.Decimal(10, 4)
+  creditsLimit     Decimal? @db.Decimal(10, 4) // Monthly limit based on plan
+  modelUsed        String   // 'gpt-4', 'claude-3', etc.
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+  user             Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, billingCycleDate])
+  @@index([userId, billingCycleDate])
+  @@index([modelUsed, createdAt]) // For cost analysis by model
 }
