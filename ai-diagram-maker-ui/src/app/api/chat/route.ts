@@ -9,6 +9,7 @@ import { getUserId } from "@/lib/server/session-utils";
 import { resolveWorkspaceId } from "@/lib/server/workspace-resolver";
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { createMessageMetadataHandler, createMetadataHandlerConfig } from "@/lib/server/message-metadata-handler";
+import { calculateLLMCost } from "@/lib/model-pricing";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {
@@ -244,6 +245,7 @@ Generate complete D2 code as usual when the user explicitly requests a completel
       onFinish: ({ usage, finishReason, text, toolCalls, toolResults, response }) => {
         console.log("=== Token Usage ===");
         console.log("Cached input tokens:", usage.cachedInputTokens);
+        console.log("Total tokens:", usage.totalTokens);
       },
     });
 

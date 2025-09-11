@@ -59,7 +59,7 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         part.totalUsage?.inputTokens || 0,
         part.totalUsage?.outputTokens || 0
       );
-      
+
       // Create comprehensive metadata for finished response
       return createMessageMetadata({
         model: currentModel,
@@ -69,7 +69,7 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         totalTokens: part.totalUsage?.totalTokens,
         inputTokens: part.totalUsage?.inputTokens,
         outputTokens: part.totalUsage?.outputTokens,
-        
+
         // Cost information
         totalCost: costCalculation.totalCost,
         inputCost: costCalculation.inputCost,
