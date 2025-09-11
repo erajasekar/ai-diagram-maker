@@ -8,6 +8,7 @@ import { calculateLLMCost } from "@/lib/model-pricing";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { getUserId } from "@/lib/server/session-utils";
 import { resolveWorkspaceId } from "@/lib/server/workspace-resolver";
+import { type CustomUIMessage, createMessageMetadata, updateMessageMetadata } from "@/types/chat";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {
@@ -51,7 +52,13 @@ function getModel() {
 
 export async function POST(req: Request) {
   try {
-    const { messages, mcpTools, diagramId, d2Code, workspaceId } = await req.json();
+    const { messages, mcpTools, diagramId, d2Code, workspaceId }: { 
+      messages: CustomUIMessage[];
+      mcpTools?: unknown[];
+      diagramId?: string;
+      d2Code?: string;
+      workspaceId?: string;
+    } = await req.json();
     const userId = await getUserId();
     console.log("User ID:", userId);
     
@@ -82,14 +89,15 @@ export async function POST(req: Request) {
     // Convert MCP tools to AI SDK format only when diagramId is present
     const tools: Record<string, Tool> = {};
     if (diagramId && mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
-      mcpTools.forEach((mcpTool: Record<string, unknown>) => {
+      mcpTools.forEach((mcpTool: unknown) => {
+        const mcpToolObj = mcpTool as Record<string, unknown>;
         // Convert MCP inputSchema to Zod schema
         let zodSchema: z.ZodSchema = z.object({});
         
-        if (mcpTool.inputSchema && typeof mcpTool.inputSchema === 'object' && 'properties' in mcpTool.inputSchema) {
+        if (mcpToolObj.inputSchema && typeof mcpToolObj.inputSchema === 'object' && 'properties' in mcpToolObj.inputSchema) {
           const schemaProperties: Record<string, z.ZodSchema> = {};
           
-          Object.entries((mcpTool.inputSchema as Record<string, unknown>).properties as Record<string, unknown>).forEach(([key, prop]) => {
+          Object.entries((mcpToolObj.inputSchema as Record<string, unknown>).properties as Record<string, unknown>).forEach(([key, prop]) => {
             const propObj = prop as Record<string, unknown>;
             if (propObj.type === 'string') {
               schemaProperties[key] = z.string().describe((propObj.description as string) || '');
@@ -108,12 +116,12 @@ export async function POST(req: Request) {
         }
         
         // Create tool using AI SDK tool helper with caching
-        tools[mcpTool.name as string] = tool({
-          name: mcpTool.name as string,
-          description: (mcpTool.description as string) || 'No description available',
+        tools[mcpToolObj.name as string] = tool({
+          name: mcpToolObj.name as string,
+          description: (mcpToolObj.description as string) || 'No description available',
           inputSchema: zodSchema,
           execute: async (params: Record<string, unknown>) => {
-            console.log(`Executing MCP tool ${mcpTool.name as string} with params:`, params);
+            console.log(`Executing MCP tool ${mcpToolObj.name as string} with params:`, params);
             
             try {
               // Connect to MCP server
@@ -125,12 +133,12 @@ export async function POST(req: Request) {
               // Execute the tool and get updated D2 code
               const { toolResult, d2Code } = await executeMCPToolAndGetD2Code(
                 mcpClient,
-                mcpTool.name as string,
+                mcpToolObj.name as string,
                 params,
                 diagramId
               );
 
-              console.log(`${mcpTool.name as string} result: ${JSON.stringify(toolResult)}`);
+              console.log(`${mcpToolObj.name as string} result: ${JSON.stringify(toolResult)}`);
 
               // Note: No need to close connection as we're using HTTP requests via proxy
 
@@ -139,20 +147,20 @@ export async function POST(req: Request) {
                 success: true,
                 toolResult,
                 d2Code: d2Code || null,
-                message: `Tool ${mcpTool.name as string} executed successfully`,
+                message: `Tool ${mcpToolObj.name as string} executed successfully`,
                 sequenceId: Date.now()
               };
 
-              console.log(`✅ MCP tool ${mcpTool.name as string} executed successfully, sequenceId: ${result.sequenceId}`);
+              console.log(`✅ MCP tool ${mcpToolObj.name as string} executed successfully, sequenceId: ${result.sequenceId}`);
               console.log('D2 Code extracted:', d2Code ? 'Yes' : 'No');
               
               return result;
             } catch (error) {
-              console.error(`❌ Error executing MCP tool ${mcpTool.name as string}:`, error);
+              console.error(`❌ Error executing MCP tool ${mcpToolObj.name as string}:`, error);
               return {
                 success: false,
                 error: error instanceof Error ? error.message : 'Unknown error',
-                message: `Failed to execute tool ${mcpTool.name as string}`,
+                message: `Failed to execute tool ${mcpToolObj.name as string}`,
                 sequenceId: Date.now()
               };
             }
@@ -281,7 +289,64 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     });
 
     console.log("=== LLM Response Started ===");
-    return result.toUIMessageStreamResponse();
+    return result.toUIMessageStreamResponse({
+      originalMessages: messages,
+      messageMetadata: ({ part }) => {
+        if (part.type === 'start') {
+          // Create initial metadata when streaming starts
+          return createMessageMetadata({
+            model: modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel,
+            provider: modelConfig.provider as 'anthropic' | 'openai',
+            diagramId: diagramId || undefined,
+            hasD2Code: Boolean(d2Code),
+          });
+        }
+        
+        if (part.type === 'finish') {
+          // Calculate execution time
+          const executionTime = Date.now() - llmStartTime;
+          
+          // Calculate cost information
+          const currentModel = modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel;
+          const costCalculation = calculateLLMCost(
+            currentModel,
+            part.totalUsage?.inputTokens || 0,
+            part.totalUsage?.outputTokens || 0
+          );
+          
+          // Note: For finish parts, we don't have text or tool info directly
+          // These will be available in the onFinish callback separately
+          
+          // Create comprehensive metadata for finished response
+          return createMessageMetadata({
+            model: currentModel,
+            provider: modelConfig.provider as 'anthropic' | 'openai',
+            executionTime,
+            
+            // Token usage
+            totalTokens: part.totalUsage?.totalTokens,
+            inputTokens: part.totalUsage?.inputTokens,
+            outputTokens: part.totalUsage?.outputTokens,
+            cachedInputTokens: part.totalUsage?.cachedInputTokens,
+            
+            // Cost information
+            totalCost: costCalculation.totalCost,
+            inputCost: costCalculation.inputCost,
+            outputCost: costCalculation.outputCost,
+            pricingFound: costCalculation.pricingFound,
+            
+            // Response details
+            finishReason: part.finishReason,
+            
+            // Diagram-specific information
+            diagramId: diagramId || undefined,
+          });
+        }
+        
+        // Return undefined for other part types (they won't have metadata)
+        return undefined;
+      },
+    });
   } catch (error) {
     console.error("Chat API error:", error);
     console.error("Error details:", {

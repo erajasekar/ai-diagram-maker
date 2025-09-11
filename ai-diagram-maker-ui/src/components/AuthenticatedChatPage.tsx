@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText, Settings, CheckCircle, AlertCircle, Clock } from "lucide-react";
+import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText, Settings, CheckCircle, AlertCircle, Clock, DollarSign, Timer, Cpu } from "lucide-react";
 import Link from "next/link";
 import { User } from '@supabase/supabase-js';
 import Header from './Header';
@@ -16,6 +16,7 @@ import {
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { getToolDisplayName } from '@/lib/d2-mcp-tools-utils';
+import { type CustomUIMessage, hasMessageMetadata } from '@/types/chat';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -238,6 +239,61 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     );
   };
 
+  // Helper function to render message metadata
+  const renderMessageMetadata = (message: CustomUIMessage) => {
+    if (!hasMessageMetadata(message) || !message.metadata) return null;
+
+    const metadata = message.metadata;
+    const hasRelevantMetadata = 
+      metadata.totalTokens || 
+      metadata.totalCost || 
+      metadata.executionTime || 
+      metadata.model;
+
+    if (!hasRelevantMetadata) return null;
+
+    return (
+      <div className="mt-2 pt-2 border-t border-gray-200">
+        <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+          {metadata.model && (
+            <div className="flex items-center space-x-1" title="AI Model">
+              <Cpu className="w-3 h-3" />
+              <span>{metadata.model}</span>
+            </div>
+          )}
+          
+          {metadata.totalTokens && (
+            <div className="flex items-center space-x-1" title="Token Usage">
+              <span className="w-3 h-3 text-center text-xs font-bold">T</span>
+              <span>{metadata.totalTokens.toLocaleString()}</span>
+            </div>
+          )}
+          
+          {metadata.totalCost && (
+            <div className="flex items-center space-x-1" title="Cost">
+              <DollarSign className="w-3 h-3" />
+              <span>${metadata.totalCost.toFixed(4)}</span>
+            </div>
+          )}
+          
+          {metadata.executionTime && (
+            <div className="flex items-center space-x-1" title="Execution Time">
+              <Timer className="w-3 h-3" />
+              <span>{(metadata.executionTime / 1000).toFixed(1)}s</span>
+            </div>
+          )}
+          
+          {metadata.toolCallsCount && metadata.toolCallsCount > 0 && (
+            <div className="flex items-center space-x-1" title="Tools Used">
+              <Settings className="w-3 h-3" />
+              <span>{metadata.toolCallsCount}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   // Function to render D2 code using client-side terrastruct/d2
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
     
@@ -264,7 +320,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     }
   }, []);
 
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => {
@@ -1083,6 +1139,9 @@ or Switch to Code view to manually edit the D2 code`);
                 
                 {/* Display tool calls */}
                 {message.role === 'assistant' && renderToolCalls(message)}
+                
+                {/* Display metadata for assistant messages */}
+                {message.role === 'assistant' && renderMessageMetadata(message)}
               </div>
             </div>
           ))}
