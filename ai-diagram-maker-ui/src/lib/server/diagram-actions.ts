@@ -344,7 +344,7 @@ export async function getUserConversationsAction(
  * Combined action: Create or update diagram with conversation tracking
  * This is the main action that should be called from the chat onFinish callback
  */
-export async function saveChartResultAction(input: {
+export async function saveDiagramAndRevisionAndConversationAction(input: {
   // Diagram data
   diagramId?: string
   title?: string
@@ -367,6 +367,7 @@ export async function saveChartResultAction(input: {
 }>> {
   try {
     const userId = await getUserId()
+    //TODO: GET RID OF RESOLVE WORKSPACE ID
     const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
 
     let diagram: DiagramWithRevisions
