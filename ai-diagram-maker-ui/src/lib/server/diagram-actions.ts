@@ -15,12 +15,23 @@ import {
   getDiagramConversations,
   getUserConversations,
   updateDiagramConversation,
-  type CreateDiagramData,
-  type UpdateDiagramData,
-  type CreateDiagramConversationData,
   type DiagramWithRevisions,
   type DiagramWithLatestRevision
 } from '@/prisma/diagramFunctions'
+import { DiagramRevision, DiagramConversation, Prisma } from '@prisma/client'
+
+// Type for conversation with diagram info
+type ConversationWithDiagram = Prisma.DiagramConversationGetPayload<{
+  include: {
+    diagram: {
+      select: {
+        id: true
+        title: true
+        workspaceId: true
+      }
+    }
+  }
+}>
 
 // Return types for server actions (ensure serializable)
 export interface DiagramActionResult<T = unknown> {
@@ -154,7 +165,7 @@ export async function updateDiagramCodeAction(
 /**
  * Get all revisions for a diagram
  */
-export async function getDiagramRevisionsAction(diagramId: string): Promise<DiagramActionResult<any[]>> {
+export async function getDiagramRevisionsAction(diagramId: string): Promise<DiagramActionResult<DiagramRevision[]>> {
   try {
     const userId = await getUserId()
     const revisions = await getDiagramRevisions(diagramId, userId)
@@ -179,7 +190,7 @@ export async function getDiagramRevisionsAction(diagramId: string): Promise<Diag
 export async function getDiagramRevisionAction(
   diagramId: string, 
   version: number
-): Promise<DiagramActionResult<any>> {
+): Promise<DiagramActionResult<DiagramRevision>> {
   try {
     const userId = await getUserId()
     const revision = await getDiagramRevision(diagramId, version, userId)
@@ -234,7 +245,7 @@ export async function createConversationAction(input: {
   costInUsd?: number
   processingTime?: number
   errorMessage?: string
-}): Promise<DiagramActionResult<any>> {
+}): Promise<DiagramActionResult<DiagramConversation>> {
   try {
     const userId = await getUserId()
     const resolvedWorkspaceId = input.workspaceId ? 
@@ -279,7 +290,7 @@ export async function updateConversationAction(
     processingTime?: number
     errorMessage?: string
   }
-): Promise<DiagramActionResult<any>> {
+): Promise<DiagramActionResult<DiagramConversation>> {
   try {
     const conversation = await updateDiagramConversation(conversationId, updates)
     return { success: true, data: conversation }
@@ -295,7 +306,7 @@ export async function updateConversationAction(
 /**
  * Get conversation history for a diagram
  */
-export async function getDiagramConversationsAction(diagramId: string): Promise<DiagramActionResult<any[]>> {
+export async function getDiagramConversationsAction(diagramId: string): Promise<DiagramActionResult<DiagramConversation[]>> {
   try {
     const userId = await getUserId()
     const conversations = await getDiagramConversations(diagramId, userId)
@@ -315,7 +326,7 @@ export async function getDiagramConversationsAction(diagramId: string): Promise<
 export async function getUserConversationsAction(
   limit: number = 50, 
   offset: number = 0
-): Promise<DiagramActionResult<any[]>> {
+): Promise<DiagramActionResult<ConversationWithDiagram[]>> {
   try {
     const userId = await getUserId()
     const conversations = await getUserConversations(userId, limit, offset)
@@ -352,7 +363,7 @@ export async function saveChartResultAction(input: {
   errorMessage?: string
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
-  conversation: any
+  conversation: DiagramConversation
 }>> {
   try {
     const userId = await getUserId()
