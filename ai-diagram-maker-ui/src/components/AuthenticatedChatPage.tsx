@@ -224,6 +224,14 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         diagramRevisionIdRef.current = latestRevision.id;
         
         console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
+        
+        // Create MCP diagram after saving to database (except for tool outputs)
+        if (source !== D2CodeSource.TOOL_RESULT) {
+          console.log(`🔧 Creating MCP diagram for source: ${source}`);
+          await createDiagramWithMCP(d2Code);
+        } else {
+          console.log(`⏭️ Skipping MCP diagram creation for tool output (already exists)`);
+        }
       } else {
         console.error('❌ Failed to save diagram:', result.error);
       }
@@ -563,11 +571,16 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     }
   }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct]);
 
-  // Function to create diagram using MCP tool
+  // Function to create diagram using MCP tool (only creates MCP diagram, doesn't save to database)
   const createDiagramWithMCP = useCallback(async (d2Code: string) => {
     
     if (mcpToolsRef.current.length === 0) {
       console.log('MCP tools not available, skipping diagram creation');
+      return;
+    }
+
+    if (!currentDiagramRevisionId) {
+      console.log('No diagram revision ID available, cannot create MCP diagram');
       return;
     }
 
@@ -579,50 +592,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         return;
       }
 
-      // Log if we're replacing an existing diagram
-      const oldDiagramId = currentDiagramId;
-      if (oldDiagramId) {
-        console.log(`🔄 Replacing existing diagram (ID: ${oldDiagramId}) with new diagram`);
-      }
+      console.log(`🔧 Creating MCP diagram with revision ID: ${currentDiagramRevisionId}`);
 
-      // First, save the diagram to the database to get proper IDs
-      console.log('💾 Creating new diagram in database first...');
-      
-      const title = lastUserPrompt.length > 50 ? 
-        lastUserPrompt.substring(0, 47) + '...' : 
-        lastUserPrompt || 'AI Generated Diagram';
-
-      const result = await saveDiagramAndRevisionAndConversationAction({
-        // Diagram data - create new diagram
-        diagramId: undefined, // Create new diagram
-        title,
-        d2Code,
-        changeComment: 'Initial creation from AI chat (MCP)',
-        workspaceId: undefined, // Will use default workspace
-        
-        // Conversation data
-        prompt: lastUserPrompt,
-        inputTokens: undefined,
-        outputTokens: undefined,
-        totalTokens: undefined,
-        costInCredits: undefined,
-        costInUsd: undefined,
-        processingTime: undefined,
-        errorMessage: undefined
-      });
-
-      if (!result.success || !result.data) {
-        throw new Error(`Failed to save diagram to database: ${result.error}`);
-      }
-
-      const { diagram } = result.data;
-      const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
-      
-      console.log('✅ Diagram saved to database!');
-      console.log('Diagram ID:', diagram.id);
-      console.log('Latest Revision ID:', latestRevision.id);
-
-      // Now call the d2_create MCP tool with the revision ID
+      // Call the d2_create MCP tool with the current revision ID
       const createResponse = await fetch('/api/mcp', {
         method: 'POST',
         headers: {
@@ -632,7 +604,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
           action: 'callTool',
           toolName: 'd2_create',
           arguments: {
-            id: latestRevision.id, // Use revision ID instead of diagram ID
+            id: currentDiagramRevisionId, // Use current revision ID for MCP tools
             content: d2Code
           }
         }),
@@ -644,31 +616,13 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
       const createResult = await createResponse.json();
 
-      console.log('✅ New diagram created with MCP successfully!');
+      console.log('✅ MCP diagram created successfully!');
       console.log('Result:', createResult);
-
-      // Store new diagram_id in state (this discards the old one)
-      setCurrentDiagramId(latestRevision.id); // Store revision ID instead of diagram ID
-      diagramIdRef.current = latestRevision.id;
-
-      console.log('New diagram revision ID stored:', latestRevision.id);
-      if (oldDiagramId) {
-        console.log(`✅ Old diagram (${oldDiagramId}) discarded, using new diagram revision (${latestRevision.id}) going forward`);
-      }
     } catch (error) {
       console.error('❌ Error creating diagram with MCP:', error);
     }
-  }, [currentDiagramId, lastUserPrompt]);
+  }, [currentDiagramRevisionId]);
 
-  // Handle MCP connection after diagram compilation
-  useEffect(() => {
-    // If we have compiled D2 code but no diagram ID yet, and MCP tools are now available,
-    // create the diagram with MCP
-    if (currentD2Code && !currentDiagramId && mcpToolsRef.current.length > 0) {
-      console.log('MCP tools available, creating diagram for compiled D2 code...');
-      createDiagramWithMCP(currentD2Code);
-    }
-  }, [mcpTools, currentD2Code, currentDiagramId, createDiagramWithMCP]);
 
   // Add local state for input handling since the new API doesn't provide these
   const [input, setInput] = useState("");
@@ -1005,14 +959,7 @@ or Switch to Code view to manually edit the D2 code`);
       // Automatically compile the new code (pass false since this is user-saved code)
       await compileD2Code(editableD2Code, false);
       
-      // Create new diagram with MCP using the edited D2 code
-      // This will discard the old diagram ID and create a new one
-      if (mcpToolsRef.current.length > 0) {
-        console.log('User edited and saved D2 code, creating new diagram with MCP...');
-        await createDiagramWithMCP(editableD2Code);
-      }
-      
-      // Save user-edited code to database
+      // Save user-edited code to database (which will also create MCP diagram)
       if (lastUserPrompt) {
         // Create a mock message for user-edited content
         const mockMessage: CustomUIMessage = {
@@ -1033,7 +980,7 @@ or Switch to Code view to manually edit the D2 code`);
     } finally {
       setIsSaving(false);
     }
-  }, [hasUnsavedChanges, editableD2Code, compileD2Code, createDiagramWithMCP]);
+  }, [hasUnsavedChanges, editableD2Code, compileD2Code, lastUserPrompt]);
 
   const copyD2Code = async () => {
     const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
