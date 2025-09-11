@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { findOrCreateUser } from '@/prisma/userFunctions'
+import { createDefaultWorkspace } from '@/prisma/workspaceFunctions'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -15,7 +16,17 @@ export async function GET(request: Request) {
     if (!error && data.user) {
       // Check if user exists in our database, if not create them
       try {
-        await findOrCreateUser(data.user)
+        const { user, isNewUser } = await findOrCreateUser(data.user)
+        
+        // If this is a new user, create a default workspace
+        if (isNewUser) {
+          try {
+            await createDefaultWorkspace(user.id)
+          } catch (workspaceError) {
+            console.error('Error creating default workspace for new user:', workspaceError)
+            // Continue with redirect even if workspace creation fails
+          }
+        }
       } catch (dbError) {
         console.error('Database error during user creation/update:', dbError)
         // Continue with redirect even if DB operation fails
