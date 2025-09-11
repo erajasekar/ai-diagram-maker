@@ -246,6 +246,8 @@ Generate complete D2 code as usual when the user explicitly requests a completel
         console.log("=== Token Usage ===");
         console.log("Cached input tokens:", usage.cachedInputTokens);
         console.log("Total tokens:", usage.totalTokens);
+        console.log("Input Tokens", usage.inputTokens);
+        console.log("Output Tokens", usage.outputTokens);
       },
     });
 

@@ -60,6 +60,8 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         part.totalUsage?.outputTokens || 0
       );
 
+      console.log(part.totalUsage);
+
       // Create comprehensive metadata for finished response
       return createMessageMetadata({
         model: currentModel,
