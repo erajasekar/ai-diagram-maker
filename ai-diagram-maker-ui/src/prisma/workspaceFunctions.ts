@@ -74,6 +74,33 @@ export async function updateWorkspace(
 }
 
 /**
+ * Find a workspace by name for a specific user
+ */
+export async function findWorkspaceByName(userId: string, name: string) {
+  return await prismaClient.workspace.findFirst({
+    where: {
+      userId,
+      name
+    }
+  })
+}
+
+/**
+ * Find or create the default workspace for a user
+ */
+export async function findOrCreateDefaultWorkspace(userId: string) {
+  // First try to find existing default workspace
+  let defaultWorkspace = await findWorkspaceByName(userId, DEFAULT_WORKSPACE_NAME)
+  
+  // If not found, create it
+  if (!defaultWorkspace) {
+    defaultWorkspace = await createDefaultWorkspace(userId)
+  }
+  
+  return defaultWorkspace
+}
+
+/**
  * Delete a workspace and all its diagrams
  */
 export async function deleteWorkspace(workspaceId: string, userId: string) {

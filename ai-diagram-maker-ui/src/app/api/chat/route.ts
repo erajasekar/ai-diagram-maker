@@ -6,6 +6,8 @@ import { SYSTEM_PROMPT } from "./system-prompt";
 import { connectToMCPServer, executeMCPToolAndGetD2Code } from "@/lib/mcp-utils";
 import { calculateLLMCost } from "@/lib/model-pricing";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
+import { getUserId } from "@/lib/server/session-utils";
+import { resolveWorkspaceId } from "@/lib/server/workspace-resolver";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {
@@ -49,7 +51,12 @@ function getModel() {
 
 export async function POST(req: Request) {
   try {
-    const { messages, mcpTools, diagramId, d2Code } = await req.json();
+    const { messages, mcpTools, diagramId, d2Code, workspaceId } = await req.json();
+    const userId = await getUserId();
+    console.log("User ID:", userId);
+    
+    // Handle workspace resolution
+    const resolvedWorkspaceId = await resolveWorkspaceId(workspaceId, userId);
     
     // Log the incoming request
     console.log("=== Chat API Request ===");
