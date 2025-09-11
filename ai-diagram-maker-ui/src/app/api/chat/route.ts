@@ -53,10 +53,10 @@ function getModel() {
 
 export async function POST(req: Request) {
   try {
-    const { messages, mcpTools, diagramId, d2Code, workspaceId }: { 
+    const { messages, mcpTools, diagramRevisionId, d2Code, workspaceId }: { 
       messages: CustomUIMessage[];
       mcpTools?: unknown[];
-      diagramId?: string;
+      diagramRevisionId?: string; // Diagram revision ID for MCP tools
       d2Code?: string;
       workspaceId?: string;
     } = await req.json();
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     console.log("=== Chat API Request ===");
     //console.log("Messages:", JSON.stringify(messages, null, 2));
     //console.log("MCP Tools:", JSON.stringify(mcpTools, null, 2));
-    console.log("Diagram ID:", diagramId);
+    console.log("Diagram Revision ID:", diagramRevisionId);
     console.log("D2 Code length:", d2Code ? d2Code.length : 0);
 
     // Validate messages format
@@ -87,9 +87,9 @@ export async function POST(req: Request) {
     // Strip d2Code from tool results after conversion to reduce token usage
     const modelMessages = stripD2CodeFromMessages(convertedMessages);
     
-    // Convert MCP tools to AI SDK format only when diagramId is present
+    // Convert MCP tools to AI SDK format only when diagramRevisionId is present
     const tools: Record<string, Tool> = {};
-    if (diagramId && mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
+    if (diagramRevisionId && mcpTools && Array.isArray(mcpTools) && mcpTools.length > 0) {
       mcpTools.forEach((mcpTool: unknown) => {
         const mcpToolObj = mcpTool as Record<string, unknown>;
         // Convert MCP inputSchema to Zod schema
@@ -136,7 +136,7 @@ export async function POST(req: Request) {
                 mcpClient,
                 mcpToolObj.name as string,
                 params,
-                diagramId
+                diagramRevisionId
               );
 
               console.log(`${mcpToolObj.name as string} result: ${JSON.stringify(toolResult)}`);
@@ -168,10 +168,10 @@ export async function POST(req: Request) {
           },
         });
       });
-    } else if (diagramId) {
+    } else if (diagramRevisionId) {
       console.log("No MCP tools available for diagram modification");
     } else {
-      console.log("No diagram ID provided - MCP tools not included");
+      console.log("No diagram revision ID provided - MCP tools not included");
     }
 
     // Prepare system messages array with proper typing
@@ -189,13 +189,13 @@ export async function POST(req: Request) {
       }
     ];
 
-    // Add diagram modification instructions as separate system message if diagramId exists
-    if (diagramId) {
+    // Add diagram modification instructions as separate system message if diagramRevisionId exists
+    if (diagramRevisionId) {
       const diagramModificationInstructions = `
 
 ## DIAGRAM MODIFICATION MODE
 
-**IMPORTANT**: You are currently working with an existing diagram (ID: ${diagramId}). 
+**IMPORTANT**: You are currently working with an existing diagram (Revision ID: ${diagramRevisionId}). 
 
 ### Current Diagram D2 Code:
 \`\`\`d2
@@ -232,7 +232,7 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     const modelConfig = getModelConfig();
     const model = getModel();
     
-    console.log("Diagram ID:", diagramId || "None");
+    console.log("Diagram Revision ID:", diagramRevisionId || "None");
     
     // Track LLM completion time
     const llmStartTime = Date.now();

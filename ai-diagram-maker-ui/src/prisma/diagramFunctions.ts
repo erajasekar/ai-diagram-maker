@@ -260,6 +260,32 @@ export async function getDiagramRevision(
 }
 
 /**
+ * Get diagram ID from revision ID
+ */
+export async function getDiagramIdFromRevisionId(
+  revisionId: string, 
+  userId: string
+): Promise<string | null> {
+  const revision = await prismaClient.diagramRevision.findUnique({
+    where: { id: revisionId },
+    include: {
+      diagram: {
+        include: {
+          workspace: true
+        }
+      }
+    }
+  })
+  
+  // Verify user has access to this diagram
+  if (!revision || revision.diagram.workspace.userId !== userId) {
+    return null
+  }
+  
+  return revision.diagramId
+}
+
+/**
  * Delete a diagram and all its revisions
  */
 export async function deleteDiagram(diagramId: string, userId: string): Promise<boolean> {

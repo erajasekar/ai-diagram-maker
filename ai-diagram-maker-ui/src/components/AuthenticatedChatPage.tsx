@@ -72,14 +72,16 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const [mcpTools, setMcpTools] = useState<MCPTool[]>([]);
   
   // Diagram management state
-  const [currentDiagramId, setCurrentDiagramId] = useState<string>("");
+  const [currentDiagramId, setCurrentDiagramId] = useState<string>(""); // Database diagram ID
+  const [currentDiagramRevisionId, setCurrentDiagramRevisionId] = useState<string>(""); // Latest revision ID for MCP tools
   
   // Track the last user prompt for saving to database
   const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
   
   // Refs to store current values for the transport body function
   const mcpToolsRef = useRef<MCPTool[]>([]);
-  const diagramIdRef = useRef<string>("");
+  const diagramIdRef = useRef<string>(""); // Database diagram ID
+  const diagramRevisionIdRef = useRef<string>(""); // Latest revision ID
   const currentD2CodeRef = useRef<string>("");
   const retryCountRef = useRef<number>(0);
   
@@ -206,18 +208,22 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       
       if (result.success && result.data) {
         const { diagram, conversation } = result.data;
+        const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
+        
         console.log(`✅ Diagram saved successfully:`, {
           diagramId: diagram.id,
+          latestRevisionId: latestRevision.id,
           conversationId: conversation.id,
           isNewDiagram: !shouldUpdateExisting
         });
         
-        // Update current diagram ID if we created a new diagram
-        if (!shouldUpdateExisting) {
-          setCurrentDiagramId(diagram.id);
-          diagramIdRef.current = diagram.id;
-          console.log(`📝 Updated current diagram ID to: ${diagram.id}`);
-        }
+        // Always update both diagram ID and revision ID
+        setCurrentDiagramId(diagram.id); // Store diagram ID for database operations
+        setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID for MCP tools
+        diagramIdRef.current = diagram.id;
+        diagramRevisionIdRef.current = latestRevision.id;
+        
+        console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
       } else {
         console.error('❌ Failed to save diagram:', result.error);
       }
@@ -380,7 +386,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
         return {
           mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
-          diagramId: diagramIdRef.current, // Pass current diagram ID
+          diagramRevisionId: diagramRevisionIdRef.current, // Pass current diagram revision ID for MCP tools
           d2Code: currentD2CodeRef.current, // Pass current D2 code for context
         };
       },
@@ -557,15 +563,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     }
   }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct]);
 
-  // Function to generate a UUID
-  const generateUUID = (): string => {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-      const r = Math.random() * 16 | 0;
-      const v = c === 'x' ? r : (r & 0x3 | 0x8);
-      return v.toString(16);
-    });
-  };
-
   // Function to create diagram using MCP tool
   const createDiagramWithMCP = useCallback(async (d2Code: string) => {
     
@@ -588,11 +585,44 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         console.log(`🔄 Replacing existing diagram (ID: ${oldDiagramId}) with new diagram`);
       }
 
-      // Generate new UUID for the diagram
-      const diagramId = generateUUID();
-      console.log('Creating new diagram with ID:', diagramId);
+      // First, save the diagram to the database to get proper IDs
+      console.log('💾 Creating new diagram in database first...');
+      
+      const title = lastUserPrompt.length > 50 ? 
+        lastUserPrompt.substring(0, 47) + '...' : 
+        lastUserPrompt || 'AI Generated Diagram';
 
-      // Call the d2_create MCP tool via API
+      const result = await saveDiagramAndRevisionAndConversationAction({
+        // Diagram data - create new diagram
+        diagramId: undefined, // Create new diagram
+        title,
+        d2Code,
+        changeComment: 'Initial creation from AI chat (MCP)',
+        workspaceId: undefined, // Will use default workspace
+        
+        // Conversation data
+        prompt: lastUserPrompt,
+        inputTokens: undefined,
+        outputTokens: undefined,
+        totalTokens: undefined,
+        costInCredits: undefined,
+        costInUsd: undefined,
+        processingTime: undefined,
+        errorMessage: undefined
+      });
+
+      if (!result.success || !result.data) {
+        throw new Error(`Failed to save diagram to database: ${result.error}`);
+      }
+
+      const { diagram } = result.data;
+      const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
+      
+      console.log('✅ Diagram saved to database!');
+      console.log('Diagram ID:', diagram.id);
+      console.log('Latest Revision ID:', latestRevision.id);
+
+      // Now call the d2_create MCP tool with the revision ID
       const createResponse = await fetch('/api/mcp', {
         method: 'POST',
         headers: {
@@ -602,33 +632,33 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
           action: 'callTool',
           toolName: 'd2_create',
           arguments: {
-            id: diagramId,
+            id: latestRevision.id, // Use revision ID instead of diagram ID
             content: d2Code
           }
         }),
       });
 
       if (!createResponse.ok) {
-        throw new Error(`Failed to create diagram: ${createResponse.status}`);
+        throw new Error(`Failed to create diagram with MCP: ${createResponse.status}`);
       }
 
       const createResult = await createResponse.json();
 
-      console.log('✅ New diagram created successfully!');
+      console.log('✅ New diagram created with MCP successfully!');
       console.log('Result:', createResult);
 
       // Store new diagram_id in state (this discards the old one)
-      setCurrentDiagramId(diagramId);
-      diagramIdRef.current = diagramId;
+      setCurrentDiagramId(latestRevision.id); // Store revision ID instead of diagram ID
+      diagramIdRef.current = latestRevision.id;
 
-      console.log('New diagram ID stored:', diagramId);
+      console.log('New diagram revision ID stored:', latestRevision.id);
       if (oldDiagramId) {
-        console.log(`✅ Old diagram (${oldDiagramId}) discarded, using new diagram (${diagramId}) going forward`);
+        console.log(`✅ Old diagram (${oldDiagramId}) discarded, using new diagram revision (${latestRevision.id}) going forward`);
       }
     } catch (error) {
       console.error('❌ Error creating diagram with MCP:', error);
     }
-  }, [currentDiagramId]);
+  }, [currentDiagramId, lastUserPrompt]);
 
   // Handle MCP connection after diagram compilation
   useEffect(() => {

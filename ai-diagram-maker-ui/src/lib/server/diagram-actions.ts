@@ -346,7 +346,7 @@ export async function getUserConversationsAction(
  */
 export async function saveDiagramAndRevisionAndConversationAction(input: {
   // Diagram data
-  diagramId?: string
+  diagramId?: string // Always a diagram ID (not revision ID)
   title?: string
   d2Code: string
   changeComment?: string
