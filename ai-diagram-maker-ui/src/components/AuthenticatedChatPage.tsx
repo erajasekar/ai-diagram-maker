@@ -179,7 +179,8 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
       
       // Determine if we should update existing diagram or create new one
-      const shouldUpdateExisting = source === D2CodeSource.TOOL_RESULT && currentDiagramId;
+      // Update existing for tool results and user edits when there's a current diagram
+      const shouldUpdateExisting = currentDiagramId && (source === D2CodeSource.TOOL_RESULT || source === D2CodeSource.TEXT_MARKDOWN_BLOCK);
       
       // Generate a title based on the user prompt (first 50 chars)
       const title = userPrompt.length > 50 ? 
@@ -245,9 +246,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const processD2Code = (d2Code: string, source: D2CodeSource) => {
     console.log(`Extracted D2 code from ${source}:`);
     
-    // If source is streamed D2 code, clear current diagram ID since LLM generated new diagram
-    // instead of using tools to modify existing diagram
-    if (source !== D2CodeSource.TOOL_RESULT) {
+    // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
+    // Tool results keep existing diagram ID since they modify the current diagram
+    if (source === D2CodeSource.STREAMED_D2_CODE) {
       setCurrentDiagramId("");
       diagramIdRef.current = "";
       console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');

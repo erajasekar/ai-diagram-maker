@@ -33,6 +33,31 @@ type ConversationWithDiagram = Prisma.DiagramConversationGetPayload<{
   }
 }>
 
+// Serialized conversation type for client components (with Decimal fields converted to numbers)
+export interface SerializedDiagramConversation {
+  id: string
+  userId: string
+  diagramId: string | null
+  workspaceId: string | null
+  prompt: string
+  inputTokens: number
+  outputTokens: number
+  totalTokens: number
+  costInCredits: number // Serialized from Decimal
+  costInUsd: number | null // Serialized from Decimal
+  processingTime: number | null
+  errorMessage: string | null
+  createdAt: Date
+}
+
+export interface SerializedConversationWithDiagram extends SerializedDiagramConversation {
+  diagram: {
+    id: string
+    title: string
+    workspaceId: string
+  } | null
+}
+
 // Return types for server actions (ensure serializable)
 export interface DiagramActionResult<T = unknown> {
   success: boolean
@@ -245,7 +270,7 @@ export async function createConversationAction(input: {
   costInUsd?: number
   processingTime?: number
   errorMessage?: string
-}): Promise<DiagramActionResult<DiagramConversation>> {
+}): Promise<DiagramActionResult<SerializedDiagramConversation>> {
   try {
     const userId = await getUserId()
     const resolvedWorkspaceId = input.workspaceId ? 
@@ -266,7 +291,14 @@ export async function createConversationAction(input: {
       errorMessage: input.errorMessage
     })
 
-    return { success: true, data: conversation }
+    // Convert Decimal fields to numbers for serialization
+    const serializedConversation = {
+      ...conversation,
+      costInCredits: conversation.costInCredits ? Number(conversation.costInCredits) : 0,
+      costInUsd: conversation.costInUsd ? Number(conversation.costInUsd) : null,
+    }
+
+    return { success: true, data: serializedConversation }
   } catch (error) {
     console.error('Error creating conversation:', error)
     return { 
@@ -290,10 +322,18 @@ export async function updateConversationAction(
     processingTime?: number
     errorMessage?: string
   }
-): Promise<DiagramActionResult<DiagramConversation>> {
+): Promise<DiagramActionResult<SerializedDiagramConversation>> {
   try {
     const conversation = await updateDiagramConversation(conversationId, updates)
-    return { success: true, data: conversation }
+    
+    // Convert Decimal fields to numbers for serialization
+    const serializedConversation = {
+      ...conversation,
+      costInCredits: conversation.costInCredits ? Number(conversation.costInCredits) : 0,
+      costInUsd: conversation.costInUsd ? Number(conversation.costInUsd) : null,
+    }
+    
+    return { success: true, data: serializedConversation }
   } catch (error) {
     console.error('Error updating conversation:', error)
     return { 
@@ -306,11 +346,19 @@ export async function updateConversationAction(
 /**
  * Get conversation history for a diagram
  */
-export async function getDiagramConversationsAction(diagramId: string): Promise<DiagramActionResult<DiagramConversation[]>> {
+export async function getDiagramConversationsAction(diagramId: string): Promise<DiagramActionResult<SerializedDiagramConversation[]>> {
   try {
     const userId = await getUserId()
     const conversations = await getDiagramConversations(diagramId, userId)
-    return { success: true, data: conversations }
+    
+    // Convert Decimal fields to numbers for serialization
+    const serializedConversations = conversations.map(conversation => ({
+      ...conversation,
+      costInCredits: conversation.costInCredits ? Number(conversation.costInCredits) : 0,
+      costInUsd: conversation.costInUsd ? Number(conversation.costInUsd) : null,
+    }))
+    
+    return { success: true, data: serializedConversations }
   } catch (error) {
     console.error('Error getting diagram conversations:', error)
     return { 
@@ -326,11 +374,19 @@ export async function getDiagramConversationsAction(diagramId: string): Promise<
 export async function getUserConversationsAction(
   limit: number = 50, 
   offset: number = 0
-): Promise<DiagramActionResult<ConversationWithDiagram[]>> {
+): Promise<DiagramActionResult<SerializedConversationWithDiagram[]>> {
   try {
     const userId = await getUserId()
     const conversations = await getUserConversations(userId, limit, offset)
-    return { success: true, data: conversations }
+    
+    // Convert Decimal fields to numbers for serialization
+    const serializedConversations = conversations.map(conversation => ({
+      ...conversation,
+      costInCredits: conversation.costInCredits ? Number(conversation.costInCredits) : 0,
+      costInUsd: conversation.costInUsd ? Number(conversation.costInUsd) : null,
+    }))
+    
+    return { success: true, data: serializedConversations }
   } catch (error) {
     console.error('Error getting user conversations:', error)
     return { 
@@ -363,7 +419,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   errorMessage?: string
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
-  conversation: DiagramConversation
+  conversation: SerializedDiagramConversation
 }>> {
   try {
     const userId = await getUserId()
@@ -411,10 +467,17 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       errorMessage: input.errorMessage
     })
 
-    return { 
-      success: true, 
-      data: { diagram, conversation } 
-    }
+  // Convert Decimal fields to numbers for serialization
+  const serializedConversation = {
+    ...conversation,
+    costInCredits: conversation.costInCredits ? Number(conversation.costInCredits) : 0,
+    costInUsd: conversation.costInUsd ? Number(conversation.costInUsd) : null,
+  }
+
+  return { 
+    success: true, 
+    data: { diagram, conversation: serializedConversation } 
+  }
   } catch (error) {
     console.error('Error saving chart result:', error)
     return { 
