@@ -256,7 +256,6 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     // Create metadata handler configuration
     const metadataConfig = createMetadataHandlerConfig(
       modelConfig,
-      diagramId,
       d2Code,
       llmStartTime
     );
