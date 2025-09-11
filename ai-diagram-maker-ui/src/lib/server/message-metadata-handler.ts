@@ -24,7 +24,6 @@ interface MetadataHandlerConfig {
   modelProvider: 'anthropic' | 'openai';
   anthropicModel: string;
   openaiModel: string;
-  diagramId?: string;
   d2Code?: string;
   llmStartTime: number;
 }
@@ -44,7 +43,6 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
       // Create initial metadata when streaming starts
       return createMessageMetadata({
         model: currentModel,
-        diagramId: config.diagramId || undefined,
         hasD2Code: Boolean(config.d2Code),
       });
     }
@@ -80,9 +78,6 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         
         // Response details
         finishReason: part.finishReason,
-        
-        // Diagram-specific information
-        diagramId: config.diagramId || undefined,
       });
     }
     
@@ -94,7 +89,6 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
 /**
  * Utility function to create metadata handler config from model configuration
  * @param modelConfig Model configuration object
- * @param diagramId Optional diagram ID
  * @param d2Code Optional D2 code
  * @param llmStartTime Start time of LLM request
  * @returns Configuration object for metadata handler
@@ -105,7 +99,6 @@ export function createMetadataHandlerConfig(
     anthropicModel: string;
     openaiModel: string;
   },
-  diagramId?: string,
   d2Code?: string,
   llmStartTime: number = Date.now()
 ): MetadataHandlerConfig {
@@ -113,7 +106,6 @@ export function createMetadataHandlerConfig(
     modelProvider: modelConfig.provider as 'anthropic' | 'openai',
     anthropicModel: modelConfig.anthropicModel,
     openaiModel: modelConfig.openaiModel,
-    diagramId,
     d2Code,
     llmStartTime,
   };

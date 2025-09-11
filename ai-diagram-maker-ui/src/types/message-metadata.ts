@@ -37,7 +37,6 @@ export const messageMetadataSchema = z.object({
   finishReason: z.string().optional().describe('Reason why the response finished'),
   
   // Diagram-specific metadata
-  diagramId: z.string().optional().describe('ID of the diagram being modified'),
   hasD2Code: z.boolean().optional().describe('Whether the response contains D2 code'),
   
   // Sequence tracking
