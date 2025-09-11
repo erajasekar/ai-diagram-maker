@@ -33,6 +33,9 @@ export const messageMetadataSchema = z.object({
   outputCost: z.number().optional().describe('Output token cost in USD'),
   pricingFound: z.boolean().optional().describe('Whether pricing information was available'),
   
+  // Response details
+  finishReason: z.string().optional().describe('Reason why the response finished'),
+  
   // Diagram-specific metadata
   diagramId: z.string().optional().describe('ID of the diagram being modified'),
   hasD2Code: z.boolean().optional().describe('Whether the response contains D2 code'),
@@ -122,28 +125,11 @@ export function isValidMessageMetadata(metadata: unknown): metadata is MessageMe
 }
 
 // ============================================================================
-// Cost Calculation Types
+// Re-exported Types from Model Pricing
 // ============================================================================
 
-/**
- * Cost calculation result structure
- */
-export interface CostCalculation {
-  modelName: string;
-  inputCost: number;
-  outputCost: number;
-  totalCost: number;
-  pricingFound: boolean;
-}
-
-/**
- * Token usage information structure
- */
-export interface TokenUsage {
-  inputTokens: number;
-  outputTokens: number;
-  totalTokens: number;
-}
+// Re-export pricing-related types for convenience
+export type { CostCalculation, TokenUsage } from '@/lib/model-pricing';
 
 // ============================================================================
 // Export Types for Easy Import

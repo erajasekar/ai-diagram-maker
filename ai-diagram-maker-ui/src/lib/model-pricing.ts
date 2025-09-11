@@ -74,6 +74,15 @@ export interface CostCalculation {
   pricingFound: boolean;
 }
 
+/**
+ * Token usage information structure
+ */
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
 export function calculateLLMCost(
   modelName: string,
   inputTokens: number,

@@ -4,11 +4,11 @@ import { streamText, convertToModelMessages, tool, stepCountIs, type Tool } from
 import { z } from "zod";
 import { SYSTEM_PROMPT } from "./system-prompt";
 import { connectToMCPServer, executeMCPToolAndGetD2Code } from "@/lib/mcp-utils";
-import { calculateLLMCost } from "@/lib/model-pricing";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { getUserId } from "@/lib/server/session-utils";
 import { resolveWorkspaceId } from "@/lib/server/workspace-resolver";
-import { type CustomUIMessage, createMessageMetadata, updateMessageMetadata } from "@/types/message-metadata";
+import { type CustomUIMessage } from "@/types/message-metadata";
+import { createMessageMetadataHandler, createMetadataHandlerConfig } from "@/lib/server/message-metadata-handler";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {
@@ -231,15 +231,10 @@ Generate complete D2 code as usual when the user explicitly requests a completel
     const modelConfig = getModelConfig();
     const model = getModel();
     
-    console.log("=== System Configuration ===");
-    console.log("AI Provider:", modelConfig.provider);
-    console.log("Model:", modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel);
     console.log("Diagram ID:", diagramId || "None");
     
     // Track LLM completion time
     const llmStartTime = Date.now();
-    console.log("=== LLM Request Started ===");
-    console.log("Start time:", new Date(llmStartTime).toISOString());
     
     const result = await streamText({
       model,
@@ -247,105 +242,24 @@ Generate complete D2 code as usual when the user explicitly requests a completel
       messages: [...systemMessages, ...modelMessages],
       ...(Object.keys(tools).length > 0 && { tools }),
       onFinish: ({ usage, finishReason, text, toolCalls, toolResults, response }) => {
-        // Calculate LLM completion time
-        const llmEndTime = Date.now();
-        const llmCompletionTime = llmEndTime - llmStartTime;
-        
-        // Log completion time information
-        console.log("Total completion time:", `${(llmCompletionTime / 1000).toFixed(2)}s`);
-        console.log("Finish reason:", finishReason);
-        
-        // Log token usage information
         console.log("=== Token Usage ===");
-        console.log("Input tokens:", usage.inputTokens);
-        console.log("Cached Input tokens:", usage.cachedInputTokens);
-        console.log("Output tokens:", usage.outputTokens);
-        console.log("Total tokens:", usage.totalTokens);
-        
-        // Calculate LLM cost
-        const currentModel = modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel;
-        const costCalculation = calculateLLMCost(
-          currentModel,
-          usage.inputTokens || 0,
-          usage.outputTokens || 0
-        );
-        
-        // Log cost information
-        console.log("=== Cost Calculation ===");
-        console.log("Model:", costCalculation.modelName);
-        console.log("Input cost:", `$${costCalculation.inputCost.toFixed(6)}`);
-        console.log("Output cost:", `$${costCalculation.outputCost.toFixed(6)}`);
-        console.log("Total cost:", `$${costCalculation.totalCost.toFixed(6)}`);
-        console.log("Pricing found:", costCalculation.pricingFound ? "Yes" : "No");
-      
-        // Log additional information
-        console.log("=== Response Details ===");
-        console.log("Text length:", text?.length || 0);
-        console.log("Tool calls count:", toolCalls?.length || 0);
-        console.log("Tool results count:", toolResults?.length || 0);
-        
-        console.log("=== End Token Usage Report ===");
+        console.log("Cached input tokens:", usage.cachedInputTokens);
       },
     });
 
     console.log("=== LLM Response Started ===");
+    
+    // Create metadata handler configuration
+    const metadataConfig = createMetadataHandlerConfig(
+      modelConfig,
+      diagramId,
+      d2Code,
+      llmStartTime
+    );
+    
     return result.toUIMessageStreamResponse({
       originalMessages: messages,
-      messageMetadata: ({ part }) => {
-        if (part.type === 'start') {
-          // Create initial metadata when streaming starts
-          return createMessageMetadata({
-            model: modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel,
-            provider: modelConfig.provider as 'anthropic' | 'openai',
-            diagramId: diagramId || undefined,
-            hasD2Code: Boolean(d2Code),
-          });
-        }
-        
-        if (part.type === 'finish') {
-          // Calculate execution time
-          const executionTime = Date.now() - llmStartTime;
-          
-          // Calculate cost information
-          const currentModel = modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel;
-          const costCalculation = calculateLLMCost(
-            currentModel,
-            part.totalUsage?.inputTokens || 0,
-            part.totalUsage?.outputTokens || 0
-          );
-          
-          // Note: For finish parts, we don't have text or tool info directly
-          // These will be available in the onFinish callback separately
-          
-          // Create comprehensive metadata for finished response
-          return createMessageMetadata({
-            model: currentModel,
-            provider: modelConfig.provider as 'anthropic' | 'openai',
-            executionTime,
-            
-            // Token usage
-            totalTokens: part.totalUsage?.totalTokens,
-            inputTokens: part.totalUsage?.inputTokens,
-            outputTokens: part.totalUsage?.outputTokens,
-            cachedInputTokens: part.totalUsage?.cachedInputTokens,
-            
-            // Cost information
-            totalCost: costCalculation.totalCost,
-            inputCost: costCalculation.inputCost,
-            outputCost: costCalculation.outputCost,
-            pricingFound: costCalculation.pricingFound,
-            
-            // Response details
-            finishReason: part.finishReason,
-            
-            // Diagram-specific information
-            diagramId: diagramId || undefined,
-          });
-        }
-        
-        // Return undefined for other part types (they won't have metadata)
-        return undefined;
-      },
+      messageMetadata: createMessageMetadataHandler(metadataConfig),
     });
   } catch (error) {
     console.error("Chat API error:", error);

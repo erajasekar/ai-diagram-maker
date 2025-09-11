@@ -283,12 +283,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
             </div>
           )}
           
-          {metadata.toolCallsCount && metadata.toolCallsCount > 0 && (
-            <div className="flex items-center space-x-1" title="Tools Used">
-              <Settings className="w-3 h-3" />
-              <span>{metadata.toolCallsCount}</span>
-            </div>
-          )}
         </div>
       </div>
     );
