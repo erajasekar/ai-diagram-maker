@@ -17,6 +17,7 @@ import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { getToolDisplayName } from '@/lib/d2-mcp-tools-utils';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
+import { saveDiagramAndRevisionAndConversationAction } from '@/lib/server/diagram-actions';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -72,6 +73,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   
   // Diagram management state
   const [currentDiagramId, setCurrentDiagramId] = useState<string>("");
+  
+  // Track the last user prompt for saving to database
+  const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
   
   // Refs to store current values for the transport body function
   const mcpToolsRef = useRef<MCPTool[]>([]);
@@ -159,6 +163,68 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       // No need to close the client connection from browser side
     };
   }, []);
+
+  // Helper function to save diagram to database asynchronously
+  const saveDiagramToDatabase = async (
+    d2Code: string, 
+    message: CustomUIMessage, 
+    userPrompt: string,
+    source: D2CodeSource
+  ) => {
+    try {
+      // Extract metadata from the message if available
+      const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
+      
+      // Determine if we should update existing diagram or create new one
+      const shouldUpdateExisting = source === D2CodeSource.TOOL_RESULT && currentDiagramId;
+      
+      // Generate a title based on the user prompt (first 50 chars)
+      const title = userPrompt.length > 50 ? 
+        userPrompt.substring(0, 47) + '...' : 
+        userPrompt || 'AI Generated Diagram';
+      
+      console.log(`💾 Saving diagram to database (${shouldUpdateExisting ? 'update' : 'create'})...`);
+      
+      const result = await saveDiagramAndRevisionAndConversationAction({
+        // Diagram data
+        diagramId: shouldUpdateExisting ? currentDiagramId : undefined,
+        title: shouldUpdateExisting ? undefined : title,
+        d2Code,
+        changeComment: `Generated from AI chat (${source})`,
+        workspaceId: undefined, // Will use default workspace
+        
+        // Conversation data
+        prompt: userPrompt,
+        inputTokens: metadata?.inputTokens,
+        outputTokens: metadata?.outputTokens,
+        totalTokens: metadata?.totalTokens,
+        costInCredits: undefined, // We're using USD costs
+        costInUsd: metadata?.totalCost,
+        processingTime: metadata?.executionTime,
+        errorMessage: undefined
+      });
+      
+      if (result.success && result.data) {
+        const { diagram, conversation } = result.data;
+        console.log(`✅ Diagram saved successfully:`, {
+          diagramId: diagram.id,
+          conversationId: conversation.id,
+          isNewDiagram: !shouldUpdateExisting
+        });
+        
+        // Update current diagram ID if we created a new diagram
+        if (!shouldUpdateExisting) {
+          setCurrentDiagramId(diagram.id);
+          diagramIdRef.current = diagram.id;
+          console.log(`📝 Updated current diagram ID to: ${diagram.id}`);
+        }
+      } else {
+        console.error('❌ Failed to save diagram:', result.error);
+      }
+    } catch (error) {
+      console.error('❌ Error saving diagram to database:', error);
+    }
+  };
 
   // Helper function to process extracted D2 code
   const processD2Code = (d2Code: string, source: D2CodeSource) => {
@@ -255,13 +321,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     return (
       <div className="mt-2 pt-2 border-t border-gray-200">
         <div className="flex flex-wrap gap-3 text-xs text-gray-500">
-          {metadata.model && (
-            <div className="flex items-center space-x-1" title="AI Model">
-              <Cpu className="w-3 h-3" />
-              <span>{metadata.model}</span>
-            </div>
-          )}
-          
           {metadata.totalTokens && (
             <div className="flex items-center space-x-1" title="Token Usage">
               <span className="w-3 h-3 text-center text-xs font-bold">T</span>
@@ -373,6 +432,13 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         setStreamingD2Code(""); // Clear streaming code
         // Auto-switch to canvas view when D2 code processing completes
         setViewMode("canvas");
+        
+        // Save to database asynchronously (optimized for performance)
+        if (lastUserPrompt) {
+          saveDiagramToDatabase(latestToolOutput.d2Code, message, lastUserPrompt, D2CodeSource.TOOL_RESULT)
+            .catch(error => console.error('Background database save failed:', error));
+        }
+        
         return; // Exit early if we found D2 code in tool results
       }
       
@@ -393,6 +459,12 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         processD2Code(d2CodeMatch[1], D2CodeSource.TEXT_MARKDOWN_BLOCK);
         // Auto-switch to canvas view when D2 code processing completes
         setViewMode("canvas");
+        
+        // Save to database asynchronously (optimized for performance)
+        if (lastUserPrompt) {
+          saveDiagramToDatabase(d2CodeMatch[1], message, lastUserPrompt, D2CodeSource.TEXT_MARKDOWN_BLOCK)
+            .catch(error => console.error('Background database save failed:', error));
+        }
       }
     },
   });
@@ -593,6 +665,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     e.preventDefault();
     if (!input.trim() && !files?.length) return;
     
+    // Track the user prompt for database saving
+    setLastUserPrompt(input.trim());
+    
     sendMessage({ 
       text: input,
       files: files
@@ -606,6 +681,11 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   };
 
   const append = useCallback(async (message: { role: "user"; content: string }) => {
+    // Only track user prompts that are not auto-fix messages
+    if (!message.content.startsWith('[AUTO_ERROR_FIX]')) {
+      setLastUserPrompt(message.content);
+    }
+    
     sendMessage({ 
       role: "user", 
       parts: [{ type: "text", text: message.content }]
@@ -850,6 +930,7 @@ Error: ${errorMessage}
 Please analyze the error and provide a corrected version of the D2 code.`;
 
           // Use append to add a user message asking for correction
+          // Don't update lastUserPrompt for auto-fix messages as they should use the original prompt
           await append({
             role: "user",
             content: llmErrorMessage
@@ -899,6 +980,23 @@ or Switch to Code view to manually edit the D2 code`);
       if (mcpToolsRef.current.length > 0) {
         console.log('User edited and saved D2 code, creating new diagram with MCP...');
         await createDiagramWithMCP(editableD2Code);
+      }
+      
+      // Save user-edited code to database
+      if (lastUserPrompt) {
+        // Create a mock message for user-edited content
+        const mockMessage: CustomUIMessage = {
+          id: `user-edit-${Date.now()}`,
+          role: 'assistant',
+          parts: [],
+          metadata: {
+            sequenceId: Date.now(),
+            hasD2Code: true
+          }
+        };
+        
+        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPrompt + ' (user edited)', D2CodeSource.TEXT_MARKDOWN_BLOCK)
+          .catch(error => console.error('Background database save failed:', error));
       }
     } catch (error) {
       console.error("Failed to save D2 code:", error);
