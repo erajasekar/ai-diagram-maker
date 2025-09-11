@@ -17,33 +17,21 @@ import { z } from 'zod';
  * This schema ensures type safety and runtime validation of metadata
  */
 export const messageMetadataSchema = z.object({
-  // Timing information
-  createdAt: z.number().optional().describe('Unix timestamp when the message was created'),
   executionTime: z.number().optional().describe('Total execution time in milliseconds'),
   
   // Model information
   model: z.string().optional().describe('AI model identifier used for generation'),
-  provider: z.enum(['anthropic', 'openai']).optional().describe('AI provider used'),
   
   // Token usage metrics
   totalTokens: z.number().optional().describe('Total tokens consumed'),
   inputTokens: z.number().optional().describe('Input tokens consumed'),
   outputTokens: z.number().optional().describe('Output tokens generated'),
-  cachedInputTokens: z.number().optional().describe('Cached input tokens (if applicable)'),
   
   // Cost information
   totalCost: z.number().optional().describe('Total cost in USD'),
   inputCost: z.number().optional().describe('Input token cost in USD'),
   outputCost: z.number().optional().describe('Output token cost in USD'),
   pricingFound: z.boolean().optional().describe('Whether pricing information was available'),
-  
-  // Tool execution information
-  toolCallsCount: z.number().optional().describe('Number of tool calls made'),
-  toolResultsCount: z.number().optional().describe('Number of tool results received'),
-  
-  // Response details
-  finishReason: z.string().optional().describe('Reason the response finished'),
-  responseLength: z.number().optional().describe('Length of the response text'),
   
   // Diagram-specific metadata
   diagramId: z.string().optional().describe('ID of the diagram being modified'),
@@ -80,7 +68,6 @@ export type CustomUIMessage = UIMessage<MessageMetadata>;
  */
 export function createMessageMetadata(options: Partial<MessageMetadata> = {}): MessageMetadata {
   const metadata: MessageMetadata = {
-    createdAt: Date.now(),
     sequenceId: Date.now(),
     ...options,
   };
@@ -156,7 +143,6 @@ export interface TokenUsage {
   inputTokens: number;
   outputTokens: number;
   totalTokens: number;
-  cachedInputTokens?: number;
 }
 
 // ============================================================================

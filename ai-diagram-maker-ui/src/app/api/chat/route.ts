@@ -8,7 +8,7 @@ import { calculateLLMCost } from "@/lib/model-pricing";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { getUserId } from "@/lib/server/session-utils";
 import { resolveWorkspaceId } from "@/lib/server/workspace-resolver";
-import { type CustomUIMessage, createMessageMetadata, updateMessageMetadata } from "@/types/chat";
+import { type CustomUIMessage, createMessageMetadata, updateMessageMetadata } from "@/types/message-metadata";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {

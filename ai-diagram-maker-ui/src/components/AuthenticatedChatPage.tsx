@@ -16,7 +16,7 @@ import {
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { getToolDisplayName } from '@/lib/d2-mcp-tools-utils';
-import { type CustomUIMessage, hasMessageMetadata } from '@/types/chat';
+import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
