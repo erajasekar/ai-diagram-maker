@@ -84,6 +84,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const diagramRevisionIdRef = useRef<string>(""); // Latest revision ID
   const currentD2CodeRef = useRef<string>("");
   const retryCountRef = useRef<number>(0);
+  const lastUserPromptRef = useRef<string>("");
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
@@ -448,8 +449,8 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         setViewMode("canvas");
         
         // Save to database asynchronously (optimized for performance)
-        if (lastUserPrompt) {
-          saveDiagramToDatabase(latestToolOutput.d2Code, message, lastUserPrompt, D2CodeSource.TOOL_RESULT)
+        if (lastUserPromptRef.current) {
+          saveDiagramToDatabase(latestToolOutput.d2Code, message, lastUserPromptRef.current, D2CodeSource.TOOL_RESULT)
             .catch(error => console.error('Background database save failed:', error));
         }
         
@@ -475,8 +476,8 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         setViewMode("canvas");
         
         // Save to database asynchronously (optimized for performance)
-        if (lastUserPrompt) {
-          saveDiagramToDatabase(d2CodeMatch[1], message, lastUserPrompt, D2CodeSource.TEXT_MARKDOWN_BLOCK)
+        if (lastUserPromptRef.current) {
+          saveDiagramToDatabase(d2CodeMatch[1], message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK)
             .catch(error => console.error('Background database save failed:', error));
         }
       }
@@ -501,6 +502,10 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   useEffect(() => {
     retryCountRef.current = retryCount;
   }, [retryCount]);
+
+  useEffect(() => {
+    lastUserPromptRef.current = lastUserPrompt;
+  }, [lastUserPrompt]);
 
 
   // Monitor messages for streaming D2 code extraction
@@ -960,7 +965,7 @@ or Switch to Code view to manually edit the D2 code`);
       await compileD2Code(editableD2Code, false);
       
       // Save user-edited code to database (which will also create MCP diagram)
-      if (lastUserPrompt) {
+      if (lastUserPromptRef.current) {
         // Create a mock message for user-edited content
         const mockMessage: CustomUIMessage = {
           id: `user-edit-${Date.now()}`,
@@ -972,7 +977,7 @@ or Switch to Code view to manually edit the D2 code`);
           }
         };
         
-        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPrompt + ' (user edited)', D2CodeSource.TEXT_MARKDOWN_BLOCK)
+        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.TEXT_MARKDOWN_BLOCK)
           .catch(error => console.error('Background database save failed:', error));
       }
     } catch (error) {
@@ -980,7 +985,7 @@ or Switch to Code view to manually edit the D2 code`);
     } finally {
       setIsSaving(false);
     }
-  }, [hasUnsavedChanges, editableD2Code, compileD2Code, lastUserPrompt]);
+  }, [hasUnsavedChanges, editableD2Code, compileD2Code]);
 
   const copyD2Code = async () => {
     const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
