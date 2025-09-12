@@ -18,7 +18,7 @@ import {
   type DiagramWithRevisions,
   type DiagramWithLatestRevision
 } from '@/prisma/diagramFunctions'
-import { DiagramRevision, Prisma } from '@prisma/client'
+import { DiagramRevision } from '@prisma/client'
 
 // Minimal client-friendly types - only send what the client actually needs
 // Cost and token data stays on server for analytics/billing

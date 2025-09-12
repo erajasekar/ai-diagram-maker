@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Code, Eye, ArrowLeft, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText, Settings, CheckCircle, AlertCircle, Clock, DollarSign, Timer, Cpu } from "lucide-react";
-import Link from "next/link";
+import { Send, Code, Eye, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText, DollarSign, Timer } from "lucide-react";
 import { User } from '@supabase/supabase-js';
+import Image from 'next/image';
 import Header from './Header';
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -59,7 +59,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const [isStreamingD2, setIsStreamingD2] = useState<boolean>(false);
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const [streamingD2Html, setStreamingD2Html] = useState<string>("");
-  const [isRenderingStreamingD2, setIsRenderingStreamingD2] = useState<boolean>(false);
 
 
   
@@ -267,8 +266,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
   // Function to render D2 code using client-side terrastruct/d2
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
-    
-    setIsRenderingStreamingD2(true);
     try {
       console.log('🎨 Starting client-side D2 compilation...');
       const result: D2CompilationResult = await compileD2ClientSide(d2Code);
@@ -286,8 +283,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       }
     } catch (error) {
       console.error("Failed to render D2 with client-side terrastruct:", error);
-    } finally {
-      setIsRenderingStreamingD2(false);
     }
   }, []);
 
@@ -511,6 +506,12 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     setZoom(zoomScale - zoomStep);
   }, [zoomScale, setZoom]);
 
+  const resetZoom = useCallback(() => {
+    setZoomScale(1);
+    setZoomTranslateX(0);
+    setZoomTranslateY(0);
+  }, []);
+
   const fitToPage = useCallback(() => {
     if (!diagramContainerRef.current || !svgWrapperRef.current) return;
     
@@ -545,21 +546,12 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       
       // Debug: Check if SVG exists and is visible
       setTimeout(() => {
-        const svgElement = svgWrapperRef.current?.querySelector('svg');
-        const wrapperElement = svgWrapperRef.current;
-        const containerElement = diagramContainerRef.current;
-        
+        // Debug logging can be added here if needed
       }, 100);
-    } catch (error) {
+    } catch {
       resetZoom();
     }
-  }, []);
-
-  const resetZoom = useCallback(() => {
-    setZoomScale(1);
-    setZoomTranslateX(0);
-    setZoomTranslateY(0);
-  }, []);
+  }, [resetZoom]);
 
   const handleWheel = useCallback((e: WheelEvent) => {
     e.preventDefault();
@@ -971,9 +963,11 @@ or Switch to Code view to manually edit the D2 code`);
                       <div key={`file-${index}`} className="mb-2">
                         {filePart.mediaType?.startsWith('image/') ? (
                           <div className="mb-2">
-                            <img 
+                            <Image 
                               src={filePart.url} 
                               alt={filePart.filename || 'Uploaded image'}
+                              width={400}
+                              height={200}
                               className="max-w-full h-auto rounded border"
                               style={{ maxHeight: '200px' }}
                             />
