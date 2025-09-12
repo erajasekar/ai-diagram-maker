@@ -3,14 +3,26 @@
  * This allows testing without incurring LLM costs during development
  */
 
+import type { CustomUIMessage } from '@/types/message-metadata';
+
+export interface ToolCallArgs {
+  d2Code?: string;
+  [key: string]: unknown;
+}
+
+export interface ToolCallResult {
+  success: boolean;
+  [key: string]: unknown;
+}
+
 export interface MockResponse {
   id: string;
   prompt: string;
   response: string;
   toolCalls?: Array<{
     toolName: string;
-    args: Record<string, any>;
-    result?: any;
+    args: ToolCallArgs;
+    result?: ToolCallResult;
   }>;
   delayMs?: number;
 }
@@ -436,7 +448,7 @@ export function findMockResponse(prompt: string): MockResponse {
 /**
  * Extract the last user message from the messages array
  */
-export function extractUserPrompt(messages: any[]): string {
+export function extractUserPrompt(messages: CustomUIMessage[]): string {
   console.log("=== Extracting User Prompt ===");
   console.log("Messages array length:", messages.length);
   console.log("Messages structure:", JSON.stringify(messages, null, 2));
@@ -446,32 +458,20 @@ export function extractUserPrompt(messages: any[]): string {
     const message = messages[i];
     console.log(`Message ${i}:`, { 
       role: message.role, 
-      content: message.content, 
       parts: message.parts,
-      type: typeof message.content 
+      partsLength: message.parts?.length 
     });
     
     if (message.role === 'user') {
-      // Handle different content formats
+      // Extract text from parts array (AI SDK UIMessage format)
       let content = '';
       
-      // Check if message has 'parts' array (AI SDK format)
       if (message.parts && Array.isArray(message.parts)) {
-        const textParts = message.parts.filter((part: any) => part.type === 'text');
-        content = textParts.map((part: any) => part.text).join(' ');
-      }
-      // Check if content is a string
-      else if (typeof message.content === 'string') {
-        content = message.content;
-      } 
-      // Check if content is an array of parts
-      else if (Array.isArray(message.content)) {
-        const textParts = message.content.filter((part: any) => part.type === 'text');
-        content = textParts.map((part: any) => part.text).join(' ');
-      } 
-      // Check if content is an object with text property
-      else if (message.content && typeof message.content === 'object' && message.content.text) {
-        content = message.content.text;
+        // Filter for text parts and extract text content
+        const textParts = message.parts.filter((part): part is { type: 'text'; text: string } => 
+          part.type === 'text' && 'text' in part
+        );
+        content = textParts.map(part => part.text).join(' ');
       }
       
       console.log("Extracted content:", content);

@@ -7,9 +7,8 @@ import { getUserId } from "@/lib/server/session-utils";
 import { resolveWorkspaceId } from "@/lib/server/workspace-resolver";
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { createMessageMetadataHandler, createMetadataHandlerConfig } from "@/lib/server/message-metadata-handler";
-import { calculateLLMCost } from "@/lib/model-pricing";
-import { findMockResponse, extractUserPrompt } from "@/lib/mock-responses";
-import { createMockStreamResponse } from "@/lib/mock-stream-generator";
+import { findMockResponse, extractUserPrompt } from "@/lib/mocks/mock-responses";
+import { createMockStreamResponse } from "@/lib/mocks/mock-stream-generator";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {

@@ -12,8 +12,8 @@ export interface MockStreamChunk {
   delta?: string;
   toolCallId?: string;
   toolName?: string;
-  args?: any;
-  result?: any;
+  args?: Record<string, unknown>;
+  result?: Record<string, unknown>;
   finishReason?: string;
   usage?: {
     inputTokens: number;
