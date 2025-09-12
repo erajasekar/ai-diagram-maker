@@ -78,44 +78,35 @@ This flowchart shows a basic process with a decision point and feedback loop.`,
     response: `I'll create a system architecture diagram showing a typical web application setup.
 
 \`\`\`d2
-# API Database Query Flow
-title: {
-  label: |md
-    # User API Database Query Flow
-    *Simple three-tier architecture interaction*
-  |
-  near: top-center
-  style.fill: "#F9FBE7"
-  style.stroke: "#666666"
+# Simple Process Flowchart changed
+StartNew: {
+  shape: rectangle
+  style.fill: "#e1f5fe"
 }
 
-# Define main components
-user: User {
-  shape: person
-  style.fill: "#E3F2FD"        # User-facing: light blue
-  style.stroke: "#666666"
+Process: {
+  shape: rectangle
+  style.fill: "#f3e5f5"
 }
 
-api: REST API {
-  shape: hexagon
-  style.fill: "#E8F5E8"        # API service: light green
-  style.stroke: "#666666"
+Decision: {
+  shape: diamond
+  style.fill: "#fff3e0"
 }
 
-database: Database {
-  shape: cylinder
-  style.fill: "#E0F7FA"        # Storage: light cyan
-  style.stroke: "#666666"
+End: {
+  shape: oval
+  style.fill: "#e8f5e8"
 }
 
-# Define the flow
-user -> api: "HTTP Request\n(GET /users/123)"
-api -> database: "SQL Query\n(SELECT * FROM users WHERE id = 123)"
-database -> api: "Query Results\n(User data)"
-api -> user: "HTTP Response\n(JSON payload)"
-
-# Set layout direction for better flow visualization
-direction: right
+StartNew -> Process: "Begin"
+Process -> Decision: "Evaluate"
+Decision -> End: "Yes" {
+  style.stroke: "#4caf50"
+}
+Decision -> Process: "No" {
+  style.stroke: "#f44336"
+}
 \`\`\`
 
 This architecture shows the flow from frontend through API gateway to backend services, with database and caching layers.`,
@@ -128,51 +119,35 @@ This architecture shows the flow from frontend through API gateway to backend se
     response: `I'll add a load balancer to the existing architecture to improve scalability and reliability.
 
 \`\`\`d2
-# Simple x to y connection diagram
-title: {
-  label: |md
-    # Basic Connection Diagram
-    *Simple directional relationship*
-  |
-  near: top-center
-  style.fill: "#F9FBE7"
-  style.stroke: "#666666"
-}
-
-# Define container c with nodes inside
-c: Container C {
-  style.fill: "#F3E5F5" # Container: light purple
-  style.stroke: "#666666"
-
-  # Define the nodes inside container
-  x: Node X {
-    shape: rectangle
-    style.fill: "#E3F2FD" # Source: light blue
-    style.stroke: "#666666"
-  }
-
-  a: Node A {
-    shape: rectangle
-    style.fill: "#E8F5E8" # Target: light green
-    style.stroke: "#666666"
-  }
-
-  # Connection inside container
-  x -> a: "Direct Connection"
-}
-
-# Define external node y
-y: Node Y {
+# Simple Process Flowchart changed
+StartNew: {
   shape: rectangle
-  style.fill: "#FFE0B2" # External node: light orange
-  style.stroke: "#666666"
+  style.fill: "#e1f5fe"
 }
 
-# Create connection from external node to container
-y -> c: "External Connection"
+Process: {
+  shape: hexagon
+  style.fill: "#f3e5f5"
+}
 
-# Set layout direction
-direction: right
+Decision: {
+  shape: diamond
+  style.fill: "#fff3e0"
+}
+
+End: {
+  shape: oval
+  style.fill: "#e8f5e8"
+}
+
+StartNew -> Process: "Begin2"
+Process -> Decision: "Evaluate2"
+Decision -> End: "Yes" {
+  style.stroke: "#4caf50"
+}
+Decision -> Process: "No" {
+  style.stroke: "#f44336"
+}
 \`\`\`
 
 I've added a load balancer between the frontend and API gateway to distribute incoming requests and improve system reliability.`,
