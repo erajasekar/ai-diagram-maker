@@ -11,7 +11,7 @@ import { Streamdown } from "streamdown";
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
-import { saveDiagramAndRevisionAndConversationAction } from '@/lib/server/diagram-actions';
+import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/lib/server/diagram-actions';
 
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
 const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
@@ -82,16 +82,13 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const svgWrapperRef = useRef<HTMLDivElement>(null);
   const codeViewRef = useRef<HTMLDivElement>(null);
 
-
-
-
-
   // Helper function to save diagram to database asynchronously
   const saveDiagramToDatabase = async (
     d2Code: string, 
     message: CustomUIMessage, 
     userPrompt: string,
-    source: D2CodeSource
+    source: D2CodeSource,
+    revisionOnly: boolean = false
   ) => {
     try {
       console.log(`💾 Saving diagram to database with diagramId: ${diagramIdRef.current} and source: ${source}...`);
@@ -107,47 +104,81 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         userPrompt.substring(0, 47) + '...' : 
         userPrompt || 'AI Generated Diagram';
       
-      console.log(`💾 Saving diagram to database (${shouldUpdateExisting ? 'update' : 'create'})...`);
+      console.log(`💾 Saving diagram to database (${shouldUpdateExisting ? 'update' : 'create'})${revisionOnly ? ' - revision only' : ''}...`);
       
-      const result = await saveDiagramAndRevisionAndConversationAction({
-        // Diagram data
-        diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
-        title: shouldUpdateExisting ? undefined : title,
-        d2Code,
-        changeComment: `Generated from AI chat (${source})`,
-        workspaceId: undefined, // Will use default workspace
-        
-        // Conversation data
-        prompt: userPrompt,
-        inputTokens: metadata?.inputTokens,
-        outputTokens: metadata?.outputTokens,
-        totalTokens: metadata?.totalTokens,
-        costInCredits: undefined, // We're using USD costs
-        costInUsd: metadata?.totalCost,
-        processingTime: metadata?.executionTime,
-        errorMessage: undefined
-      });
-      
-      if (result.success && result.data) {
-        const { diagram, conversation } = result.data;
-        const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
-        
-        console.log(`✅ Diagram saved successfully:`, {
-          diagramId: diagram.id,
-          latestRevisionId: latestRevision.id,
-          conversationId: conversation.id,
-          isNewDiagram: !shouldUpdateExisting
+      if (revisionOnly) {
+        // Save only diagram revision without conversation tracking
+        const result = await saveDiagramRevisionOnlyAction({
+          // Diagram data
+          diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
+          title: shouldUpdateExisting ? undefined : title,
+          d2Code,
+          changeComment: `Generated from AI chat (${source})`,
+          workspaceId: undefined, // Will use default workspace
         });
         
-        // Always update both diagram ID and revision ID
-        setCurrentDiagramId(diagram.id); // Store diagram ID for database operations
-        setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID
-        diagramIdRef.current = diagram.id;
-        diagramRevisionIdRef.current = latestRevision.id;
-        
-        console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
+        if (result.success && result.data) {
+          const { diagram } = result.data;
+          const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
+          
+          console.log(`✅ Diagram revision saved successfully:`, {
+            diagramId: diagram.id,
+            latestRevisionId: latestRevision.id,
+            isNewDiagram: !shouldUpdateExisting
+          });
+          
+          // Always update both diagram ID and revision ID
+          setCurrentDiagramId(diagram.id); // Store diagram ID for database operations
+          setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID
+          diagramIdRef.current = diagram.id;
+          diagramRevisionIdRef.current = latestRevision.id;
+          
+          console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
+        } else {
+          console.error('❌ Failed to save diagram revision:', result.error);
+        }
       } else {
-        console.error('❌ Failed to save diagram:', result.error);
+        // Save diagram revision with conversation tracking
+        const result = await saveDiagramAndRevisionAndConversationAction({
+          // Diagram data
+          diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
+          title: shouldUpdateExisting ? undefined : title,
+          d2Code,
+          changeComment: `Generated from AI chat (${source})`,
+          workspaceId: undefined, // Will use default workspace
+          
+          // Conversation data
+          prompt: userPrompt,
+          inputTokens: metadata?.inputTokens,
+          outputTokens: metadata?.outputTokens,
+          totalTokens: metadata?.totalTokens,
+          costInCredits: undefined, // We're using USD costs
+          costInUsd: metadata?.totalCost,
+          processingTime: metadata?.executionTime,
+          errorMessage: undefined
+        });
+        
+        if (result.success && result.data) {
+          const { diagram, conversation } = result.data;
+          const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
+          
+          console.log(`✅ Diagram saved successfully:`, {
+            diagramId: diagram.id,
+            latestRevisionId: latestRevision.id,
+            conversationId: conversation.id,
+            isNewDiagram: !shouldUpdateExisting
+          });
+          
+          // Always update both diagram ID and revision ID
+          setCurrentDiagramId(diagram.id); // Store diagram ID for database operations
+          setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID
+          diagramIdRef.current = diagram.id;
+          diagramRevisionIdRef.current = latestRevision.id;
+          
+          console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
+        } else {
+          console.error('❌ Failed to save diagram:', result.error);
+        }
       }
     } catch (error) {
       console.error('❌ Error saving diagram to database:', error);
@@ -187,6 +218,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
   // Helper function to render message metadata
   const renderMessageMetadata = (message: CustomUIMessage) => {
+    // Only show metadata in development environment
+    if (process.env.NODE_ENV === 'production') return null;
+    
     if (!hasMessageMetadata(message) || !message.metadata) return null;
 
     const metadata = message.metadata;
@@ -743,7 +777,7 @@ or Switch to Code view to manually edit the D2 code`);
           }
         };
         
-        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.USER_EDIT)
+        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.USER_EDIT, true)
           .catch(error => console.error('Background database save failed:', error));
       }
     } catch (error) {

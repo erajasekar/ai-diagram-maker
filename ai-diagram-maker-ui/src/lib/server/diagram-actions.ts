@@ -379,6 +379,64 @@ export async function getUserConversationsAction(
 }
 
 /**
+ * Save diagram revision only (no conversation tracking)
+ * Used for user edits where we don't want to create conversation records
+ */
+export async function saveDiagramRevisionOnlyAction(input: {
+  // Diagram data
+  diagramId?: string // Always a diagram ID (not revision ID)
+  title?: string
+  d2Code: string
+  changeComment?: string
+  workspaceId?: string
+}): Promise<DiagramActionResult<{
+  diagram: DiagramWithRevisions
+}>> {
+  try {
+    const userId = await getUserId()
+    const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
+
+    let diagram: DiagramWithRevisions
+
+    if (input.diagramId) {
+      // Update existing diagram with new revision
+      const updatedDiagram = await addDiagramRevision(
+        input.diagramId, 
+        userId, 
+        input.d2Code, 
+        input.changeComment
+      )
+      
+      if (!updatedDiagram) {
+        return { success: false, error: 'Diagram not found or access denied' }
+      }
+      
+      diagram = updatedDiagram
+    } else {
+      // Create new diagram
+      diagram = await createDiagram({
+        title: input.title || 'Untitled Diagram',
+        workspaceId: resolvedWorkspaceId,
+        initialD2Code: input.d2Code,
+        changeComment: input.changeComment || 'Initial creation from user edit'
+      })
+    }
+
+    // Return only the diagram data (no conversation)
+    return { 
+      success: true, 
+      data: { diagram } 
+    }
+  } catch (error) {
+    console.error('Error saving diagram revision:', error)
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Failed to save diagram revision' 
+    }
+  }
+}
+
+/**
  * Combined action: Create or update diagram with conversation tracking
  * This is the main action that should be called from the chat onFinish callback
  */
