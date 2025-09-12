@@ -8,6 +8,8 @@ import { resolveWorkspaceId } from "@/lib/server/workspace-resolver";
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { createMessageMetadataHandler, createMetadataHandlerConfig } from "@/lib/server/message-metadata-handler";
 import { calculateLLMCost } from "@/lib/model-pricing";
+import { findMockResponse, extractUserPrompt } from "@/lib/mock-responses";
+import { createMockStreamResponse } from "@/lib/mock-stream-generator";
 
 // Cache control configuration for Anthropic provider
 const ANTHROPIC_CACHE_CONTROL = {
@@ -57,6 +59,21 @@ export async function POST(req: Request) {
       d2Code?: string;
       workspaceId?: string;
     } = await req.json();
+    
+    // Check if mock mode is enabled
+    const isMockMode = process.env.ENABLE_MOCK_RESPONSES === 'true';
+    
+    if (isMockMode) {
+      console.log("=== MOCK MODE ENABLED ===");
+      const userPrompt = extractUserPrompt(messages);
+      console.log("User prompt:", userPrompt);
+      
+      const mockResponse = findMockResponse(userPrompt);
+      console.log("Using mock response:", mockResponse.id);
+      
+      return createMockStreamResponse(mockResponse);
+    }
+    
     const userId = await getUserId();
     console.log("User ID:", userId);
     
