@@ -103,7 +103,11 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       const title = userPrompt.length > 50 ? 
         userPrompt.substring(0, 47) + '...' : 
         userPrompt || 'AI Generated Diagram';
-      
+
+      const changeComment = userPrompt ? 
+        `Changes for: ${userPrompt.length > 100 ? userPrompt.substring(0, 97) + '...' : userPrompt}` :
+        `Generated from AI chat (${source})`;
+
       console.log(`💾 Saving diagram to database (${shouldUpdateExisting ? 'update' : 'create'})${revisionOnly ? ' - revision only' : ''}...`);
       
       if (revisionOnly) {
@@ -113,7 +117,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
           d2Code,
-          changeComment: `Generated from AI chat (${source})`,
+          changeComment: changeComment,
           workspaceId: undefined, // Will use default workspace
         });
         
@@ -144,7 +148,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
           d2Code,
-          changeComment: `Generated from AI chat (${source})`,
+          changeComment: changeComment,
           workspaceId: undefined, // Will use default workspace
           
           // Conversation data
