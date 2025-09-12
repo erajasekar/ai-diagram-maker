@@ -8,14 +8,8 @@ import Header from './Header';
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Streamdown } from "streamdown";
-import { 
-  loadCachedMCPTools, 
-  saveMCPToolsToCache,
-  MCPTool
-} from "@/lib/mcp-utils";
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
-import { getToolDisplayName } from '@/lib/d2-mcp-tools-utils';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { saveDiagramAndRevisionAndConversationAction } from '@/lib/server/diagram-actions';
 
@@ -69,21 +63,16 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
 
   
-  // MCP tools state
-  const [mcpTools, setMcpTools] = useState<MCPTool[]>([]);
-  
   // Diagram management state
   const [currentDiagramId, setCurrentDiagramId] = useState<string>(""); // Database diagram ID
-  const [currentDiagramRevisionId, setCurrentDiagramRevisionId] = useState<string>(""); // Latest revision ID for MCP tools
+  const [currentDiagramRevisionId, setCurrentDiagramRevisionId] = useState<string>(""); // Latest revision ID
   
   // Track the last user prompt for saving to database
   const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
   
   // Refs to store current values for the transport body function
-  const mcpToolsRef = useRef<MCPTool[]>([]);
   const diagramIdRef = useRef<string>(""); // Database diagram ID
   const diagramRevisionIdRef = useRef<string>(""); // Latest revision ID
-  const mcpDiagramRevisionIdRef = useRef<string>(""); // Revision ID when last createDiagramWithMCP was called
   const currentD2CodeRef = useRef<string>("");
   const retryCountRef = useRef<number>(0);
   const lastUserPromptRef = useRef<string>("");
@@ -93,81 +82,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const svgWrapperRef = useRef<HTMLDivElement>(null);
   const codeViewRef = useRef<HTMLDivElement>(null);
 
-  // Function to test MCP connection and list available tools
-  const loadMCPTools = useCallback(async () => {
-    try {
-      console.log('Testing MCP server connection via API...');
-      
-      // Test MCP server connection via API
-      const healthResponse = await fetch('/api/mcp');
-      if (!healthResponse.ok) {
-        throw new Error(`MCP server health check failed: ${healthResponse.status}`);
-      }
-      
-      const healthData = await healthResponse.json();
-      if (healthData.status !== 'connected') {
-        throw new Error('MCP server is not connected');
-      }
-      
-      // Only list tools if we don't already have them cached
-      if (mcpTools.length === 0) {
-        const toolsResponse = await fetch('/api/mcp', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ action: 'listTools' }),
-        });
-        
-        if (!toolsResponse.ok) {
-          throw new Error(`Failed to list tools: ${toolsResponse.status}`);
-        }
-        
-        const toolsData = await toolsResponse.json();
-        const toolList = toolsData.tools || [];
-        
-        if (toolList.length > 0) {
-          setMcpTools(toolList);
-          saveMCPToolsToCache(toolList);
-        } else {
-          console.log('No tools found on the MCP server.');
-        }
-      } else {
-        console.log('Using cached MCP tools, skipping tool listing');
-      }
-        
-    } catch (error) {
-      console.error('❌ Error connecting to MCP server:', error);
-      
-      // Try to load cached tools from localStorage
-      const cachedTools = loadCachedMCPTools();
-      if (cachedTools.length > 0) {
-        setMcpTools(cachedTools);
-      }
-    }
-  }, [mcpTools.length]);
 
 
 
-  // Load cached MCP tools on component mount and connect to MCP server
-  useEffect(() => {
-    // Load cached tools first
-    const cachedTools = loadCachedMCPTools();
-    if (cachedTools.length > 0) {
-      setMcpTools(cachedTools);
-    }
-
-    // Always load MCP tools on component mount
-    loadMCPTools();
-  }, [loadMCPTools]);
-
-  // Cleanup MCP connection on component unmount
-  useEffect(() => {
-    return () => {
-      // MCP client cleanup is handled by the server-side proxy
-      // No need to close the client connection from browser side
-    };
-  }, []);
 
   // Helper function to save diagram to database asynchronously
   const saveDiagramToDatabase = async (
@@ -224,19 +141,11 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         
         // Always update both diagram ID and revision ID
         setCurrentDiagramId(diagram.id); // Store diagram ID for database operations
-        setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID for MCP tools
+        setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID
         diagramIdRef.current = diagram.id;
         diagramRevisionIdRef.current = latestRevision.id;
         
         console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
-        
-        // Create MCP diagram after saving to database (except for tool outputs)
-        if (source !== D2CodeSource.TOOL_RESULT) {
-          console.log(`🔧 Creating MCP diagram for source: ${source}`);
-          await createDiagramWithMCP(d2Code);
-        } else {
-          console.log(`⏭️ Skipping MCP diagram creation for tool output (already exists)`);
-        }
       } else {
         console.error('❌ Failed to save diagram:', result.error);
       }
@@ -275,54 +184,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   };
 
 
-  // Helper function to render tool calls
-  const renderToolCalls = (message: { parts: Array<Record<string, unknown>> }) => {
-    const toolParts = message.parts.filter((part: Record<string, unknown>) => 
-      typeof part.type === 'string' && part.type.startsWith('tool-')
-    );
-
-    if (toolParts.length === 0) return null;
-
-    return (
-      <div className="mt-3 space-y-2">
-        {toolParts.map((toolPart: Record<string, unknown>, index: number) => {
-          const toolName = getToolDisplayName(toolPart.type as string);
-          const hasOutput = toolPart.output !== undefined;
-          const output = toolPart.output as Record<string, unknown> | undefined;
-          const isSuccess = hasOutput && output?.success !== false;
-          
-          return (
-            <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center space-x-2">
-                  <Settings className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium text-gray-900">{toolName}</span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  {!hasOutput ? (
-                    <>
-                      <Clock className="w-3 h-3 text-yellow-500" />
-                      <span className="text-xs text-yellow-600">Executing...</span>
-                    </>
-                  ) : isSuccess ? (
-                    <>
-                      <CheckCircle className="w-3 h-3 text-green-500" />
-                      <span className="text-xs text-green-600">Success</span>
-                    </>
-                  ) : (
-                    <>
-                      <AlertCircle className="w-3 h-3 text-red-500" />
-                      <span className="text-xs text-red-600">Error</span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
 
   // Helper function to render message metadata
   const renderMessageMetadata = (message: CustomUIMessage) => {
@@ -398,8 +259,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       body: () => {
 
         return {
-          mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
-          diagramRevisionId: mcpDiagramRevisionIdRef.current, // Pass diagram revision ID when last createDiagramWithMCP was called
+          diagramRevisionId: diagramRevisionIdRef.current, // Pass diagram revision ID for context
           d2Code: currentD2CodeRef.current, // Pass current D2 code for context
         };
       },
@@ -413,53 +273,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       setStreamingD2Html("");
       setIsAutoFixingError(false); // Clear auto-fixing state when LLM response finishes
       
-      // Check for D2 code in Oracle API tool call results
-      const oracleToolTypes = [
-        'tool-d2_oracle_set',
-        'tool-d2_oracle_delete', 
-        'tool-d2_oracle_move',
-        'tool-d2_oracle_rename'
-      ];
-      
-      // Collect all tool outputs with D2 code and their sequence IDs
-      const toolOutputsWithD2Code: Array<{ d2Code: string; sequenceId: number }> = [];
-      
-      for (const toolType of oracleToolTypes) {
-        const toolParts = message.parts.filter((part: Record<string, unknown>) => part.type === toolType);
-        for (const toolPart of toolParts) {
-          const toolPartWithOutput = toolPart as Record<string, unknown>;
-          const output = toolPartWithOutput.output as Record<string, unknown>;
-          if (output?.success === true && output?.d2Code && output?.sequenceId) {
-            console.log('Found D2 code in tool results with sequenceId:', output.sequenceId);
-            toolOutputsWithD2Code.push({
-              d2Code: output.d2Code as string,
-              sequenceId: output.sequenceId as number
-            });
-          }
-        }
-      }
-      
-      // If we found tool outputs with D2 code, pick the one with the largest sequenceId
-      if (toolOutputsWithD2Code.length > 0) {
-        const latestToolOutput = toolOutputsWithD2Code.reduce((latest, current) => 
-          current.sequenceId > latest.sequenceId ? current : latest
-        );
-        
-        console.log('Selected tool output with largest sequenceId:', latestToolOutput.sequenceId);
-        
-        processD2Code(latestToolOutput.d2Code, D2CodeSource.TOOL_RESULT);
-        setStreamingD2Code(""); // Clear streaming code
-        // Auto-switch to canvas view when D2 code processing completes
-        setViewMode("canvas");
-        
-        // Save to database asynchronously (optimized for performance)
-        if (lastUserPromptRef.current) {
-          saveDiagramToDatabase(latestToolOutput.d2Code, message, lastUserPromptRef.current, D2CodeSource.TOOL_RESULT)
-            .catch(error => console.error('Background database save failed:', error));
-        }
-        
-        return; // Exit early if we found D2 code in tool results
-      }
       
       // Check if we have streaming D2 code to process
       if (streamingD2Code.trim()) {
@@ -488,10 +301,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     },
   });
 
-  // Update refs whenever state changes
-  useEffect(() => {
-    mcpToolsRef.current = mcpTools;
-  }, [mcpTools]);
 
   useEffect(() => {
     diagramIdRef.current = currentDiagramId;
@@ -585,61 +394,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     }
   }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct]);
 
-  // Function to create diagram using MCP tool (only creates MCP diagram, doesn't save to database)
-  const createDiagramWithMCP = useCallback(async (d2Code: string) => {
-    
-    if (mcpToolsRef.current.length === 0) {
-      console.log('MCP tools not available, skipping diagram creation');
-      return;
-    }
-
-    if (!diagramRevisionIdRef.current) {
-      console.log('No diagram revision ID available, cannot create MCP diagram');
-      return;
-    }
-
-    try {
-      // Check if we have a d2_create tool
-      const d2CreateTool = mcpToolsRef.current.find(tool => tool.name === 'd2_create');
-      if (!d2CreateTool) {
-        console.log('d2_create tool not available');
-        return;
-      }
-
-      console.log(`🔧 Creating MCP diagram with revision ID: ${diagramRevisionIdRef.current}`);
-
-      // Call the d2_create MCP tool with the current revision ID
-      const createResponse = await fetch('/api/mcp', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          action: 'callTool',
-          toolName: 'd2_create',
-          arguments: {
-            id: diagramRevisionIdRef.current, // Use current revision ID for MCP tools
-            content: d2Code
-          }
-        }),
-      });
-
-      if (!createResponse.ok) {
-        throw new Error(`Failed to create diagram with MCP: ${createResponse.status}`);
-      }
-
-      const createResult = await createResponse.json();
-
-      // Update MCP diagram revision ID ref when successfully created
-      mcpDiagramRevisionIdRef.current = diagramRevisionIdRef.current;
-      console.log(`📝 Updated mcpDiagramRevisionIdRef to: ${mcpDiagramRevisionIdRef.current}`);
-
-      console.log('✅ MCP diagram created successfully!');
-      console.log('Result:', createResult);
-    } catch (error) {
-      console.error('❌ Error creating diagram with MCP:', error);
-    }
-  }, []);
 
 
   // Add local state for input handling since the new API doesn't provide these
@@ -900,8 +654,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         setRetryCount(0);
         setIsAutoFixingError(false); // Clear auto-fixing state on success
         
-        // Note: Diagram creation with MCP will be handled by useEffect when MCP tools become available
-        console.log('Client-side D2 compilation successful, diagram creation will be handled by MCP when tools are available');
+        console.log('Client-side D2 compilation successful');
         
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
@@ -977,7 +730,7 @@ or Switch to Code view to manually edit the D2 code`);
       // Automatically compile the new code (pass false since this is user-saved code)
       await compileD2Code(editableD2Code, false);
       
-      // Save user-edited code to database (which will also create MCP diagram)
+      // Save user-edited code to database
       if (lastUserPromptRef.current) {
         // Create a mock message for user-edited content
         const mockMessage: CustomUIMessage = {
@@ -1223,9 +976,6 @@ or Switch to Code view to manually edit the D2 code`);
                     )}
                   </Streamdown>
                 </div>
-                
-                {/* Display tool calls */}
-                {message.role === 'assistant' && renderToolCalls(message)}
                 
                 {/* Display metadata for assistant messages */}
                 {message.role === 'assistant' && renderMessageMetadata(message)}

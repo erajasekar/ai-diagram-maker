@@ -71,7 +71,7 @@ Enhanced the chat API to include metadata in responses:
 - ✅ Implemented `messageMetadata` callback in `toUIMessageStreamResponse`
 - ✅ Added metadata for 'start' and 'finish' stream parts
 - ✅ Integrated existing cost calculation logic with metadata
-- ✅ Fixed TypeScript issues with MCP tool processing
+- ✅ Fixed TypeScript issues with tool processing
 
 #### Metadata Flow:
 1. **Stream Start**: Creates initial metadata with model info and diagram context
