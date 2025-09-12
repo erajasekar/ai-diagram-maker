@@ -70,44 +70,7 @@ Decision -> Process: "No" {
 \`\`\`
 
 This flowchart shows a basic process with a decision point and feedback loop.`,
-    toolCalls: [
-      {
-        toolName: "d2_oracle_set",
-        args: {
-          d2Code: `# Simple Process Flowchart
-Start: {
-  shape: oval
-  style.fill: "#e1f5fe"
-}
-
-Process: {
-  shape: rectangle
-  style.fill: "#f3e5f5"
-}
-
-Decision: {
-  shape: diamond
-  style.fill: "#fff3e0"
-}
-
-End: {
-  shape: oval
-  style.fill: "#e8f5e8"
-}
-
-Start -> Process: "Begin"
-Process -> Decision: "Evaluate"
-Decision -> End: "Yes" {
-  style.stroke: "#4caf50"
-}
-Decision -> Process: "No" {
-  style.stroke: "#f44336"
-}`
-        },
-        result: { success: true }
-      }
-    ],
-    delayMs: 300
+    delayMs: 100
   },
   {
     id: "create-architecture-diagram",
@@ -115,116 +78,49 @@ Decision -> Process: "No" {
     response: `I'll create a system architecture diagram showing a typical web application setup.
 
 \`\`\`d2
-# System Architecture Diagram
-title: Web Application Architecture
-
-# Frontend Layer
-frontend: {
-  label: "Frontend\n(React/Next.js)"
-  shape: rectangle
-  style.fill: "#e3f2fd"
-  style.stroke: "#1976d2"
+# API Database Query Flow
+title: {
+  label: |md
+    # User API Database Query Flow
+    *Simple three-tier architecture interaction*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
 }
 
-# API Gateway
-api_gateway: {
-  label: "API Gateway"
-  shape: rectangle
-  style.fill: "#f3e5f5"
-  style.stroke: "#7b1fa2"
+# Define main components
+user: User {
+  shape: person
+  style.fill: "#E3F2FD"        # User-facing: light blue
+  style.stroke: "#666666"
 }
 
-# Backend Services
-backend: {
-  label: "Backend API\n(Node.js)"
-  shape: rectangle
-  style.fill: "#e8f5e8"
-  style.stroke: "#388e3c"
+api: REST API {
+  shape: hexagon
+  style.fill: "#E8F5E8"        # API service: light green
+  style.stroke: "#666666"
 }
 
-# Database
-database: {
-  label: "Database\n(PostgreSQL)"
+database: Database {
   shape: cylinder
-  style.fill: "#fff3e0"
-  style.stroke: "#f57c00"
+  style.fill: "#E0F7FA"        # Storage: light cyan
+  style.stroke: "#666666"
 }
 
-# Cache
-cache: {
-  label: "Redis Cache"
-  shape: rectangle
-  style.fill: "#fce4ec"
-  style.stroke: "#c2185b"
-}
+# Define the flow
+user -> api: "HTTP Request\n(GET /users/123)"
+api -> database: "SQL Query\n(SELECT * FROM users WHERE id = 123)"
+database -> api: "Query Results\n(User data)"
+api -> user: "HTTP Response\n(JSON payload)"
 
-# Connections
-frontend -> api_gateway: "HTTPS Requests"
-api_gateway -> backend: "Route Requests"
-backend -> database: "SQL Queries"
-backend -> cache: "Cache Operations"
-cache -> backend: "Cached Data"
+# Set layout direction for better flow visualization
+direction: right
 \`\`\`
 
 This architecture shows the flow from frontend through API gateway to backend services, with database and caching layers.`,
-    toolCalls: [
-      {
-        toolName: "d2_oracle_set",
-        args: {
-          d2Code: `# System Architecture Diagram
-title: Web Application Architecture
 
-# Frontend Layer
-frontend: {
-  label: "Frontend\\n(React/Next.js)"
-  shape: rectangle
-  style.fill: "#e3f2fd"
-  style.stroke: "#1976d2"
-}
-
-# API Gateway
-api_gateway: {
-  label: "API Gateway"
-  shape: rectangle
-  style.fill: "#f3e5f5"
-  style.stroke: "#7b1fa2"
-}
-
-# Backend Services
-backend: {
-  label: "Backend API\\n(Node.js)"
-  shape: rectangle
-  style.fill: "#e8f5e8"
-  style.stroke: "#388e3c"
-}
-
-# Database
-database: {
-  label: "Database\\n(PostgreSQL)"
-  shape: cylinder
-  style.fill: "#fff3e0"
-  style.stroke: "#f57c00"
-}
-
-# Cache
-cache: {
-  label: "Redis Cache"
-  shape: rectangle
-  style.fill: "#fce4ec"
-  style.stroke: "#c2185b"
-}
-
-# Connections
-frontend -> api_gateway: "HTTPS Requests"
-api_gateway -> backend: "Route Requests"
-backend -> database: "SQL Queries"
-backend -> cache: "Cache Operations"
-cache -> backend: "Cached Data"`
-        },
-        result: { success: true }
-      }
-    ],
-    delayMs: 500
+    delayMs: 100
   },
   {
     id: "modify-existing-diagram",
@@ -232,134 +128,55 @@ cache -> backend: "Cached Data"`
     response: `I'll add a load balancer to the existing architecture to improve scalability and reliability.
 
 \`\`\`d2
-# System Architecture Diagram
-title: Web Application Architecture with Load Balancer
+# Simple x to y connection diagram
+title: {
+  label: |md
+    # Basic Connection Diagram
+    *Simple directional relationship*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
 
-# Frontend Layer
-frontend: {
-  label: "Frontend\n(React/Next.js)"
+# Define container c with nodes inside
+c: Container C {
+  style.fill: "#F3E5F5" # Container: light purple
+  style.stroke: "#666666"
+
+  # Define the nodes inside container
+  x: Node X {
+    shape: rectangle
+    style.fill: "#E3F2FD" # Source: light blue
+    style.stroke: "#666666"
+  }
+
+  a: Node A {
+    shape: rectangle
+    style.fill: "#E8F5E8" # Target: light green
+    style.stroke: "#666666"
+  }
+
+  # Connection inside container
+  x -> a: "Direct Connection"
+}
+
+# Define external node y
+y: Node Y {
   shape: rectangle
-  style.fill: "#e3f2fd"
-  style.stroke: "#1976d2"
+  style.fill: "#FFE0B2" # External node: light orange
+  style.stroke: "#666666"
 }
 
-# Load Balancer (NEW)
-load_balancer: {
-  label: "Load Balancer\n(NGINX)"
-  shape: rectangle
-  style.fill: "#e1f5fe"
-  style.stroke: "#0277bd"
-}
+# Create connection from external node to container
+y -> c: "External Connection"
 
-# API Gateway
-api_gateway: {
-  label: "API Gateway"
-  shape: rectangle
-  style.fill: "#f3e5f5"
-  style.stroke: "#7b1fa2"
-}
-
-# Backend Services
-backend: {
-  label: "Backend API\n(Node.js)"
-  shape: rectangle
-  style.fill: "#e8f5e8"
-  style.stroke: "#388e3c"
-}
-
-# Database
-database: {
-  label: "Database\n(PostgreSQL)"
-  shape: cylinder
-  style.fill: "#fff3e0"
-  style.stroke: "#f57c00"
-}
-
-# Cache
-cache: {
-  label: "Redis Cache"
-  shape: rectangle
-  style.fill: "#fce4ec"
-  style.stroke: "#c2185b"
-}
-
-# Updated Connections
-frontend -> load_balancer: "HTTPS Requests"
-load_balancer -> api_gateway: "Balanced Requests"
-api_gateway -> backend: "Route Requests"
-backend -> database: "SQL Queries"
-backend -> cache: "Cache Operations"
-cache -> backend: "Cached Data"
+# Set layout direction
+direction: right
 \`\`\`
 
 I've added a load balancer between the frontend and API gateway to distribute incoming requests and improve system reliability.`,
-    toolCalls: [
-      {
-        toolName: "d2_oracle_set",
-        args: {
-          d2Code: `# System Architecture Diagram
-title: Web Application Architecture with Load Balancer
-
-# Frontend Layer
-frontend: {
-  label: "Frontend\\n(React/Next.js)"
-  shape: rectangle
-  style.fill: "#e3f2fd"
-  style.stroke: "#1976d2"
-}
-
-# Load Balancer (NEW)
-load_balancer: {
-  label: "Load Balancer\\n(NGINX)"
-  shape: rectangle
-  style.fill: "#e1f5fe"
-  style.stroke: "#0277bd"
-}
-
-# API Gateway
-api_gateway: {
-  label: "API Gateway"
-  shape: rectangle
-  style.fill: "#f3e5f5"
-  style.stroke: "#7b1fa2"
-}
-
-# Backend Services
-backend: {
-  label: "Backend API\\n(Node.js)"
-  shape: rectangle
-  style.fill: "#e8f5e8"
-  style.stroke: "#388e3c"
-}
-
-# Database
-database: {
-  label: "Database\\n(PostgreSQL)"
-  shape: cylinder
-  style.fill: "#fff3e0"
-  style.stroke: "#f57c00"
-}
-
-# Cache
-cache: {
-  label: "Redis Cache"
-  shape: rectangle
-  style.fill: "#fce4ec"
-  style.stroke: "#c2185b"
-}
-
-# Updated Connections
-frontend -> load_balancer: "HTTPS Requests"
-load_balancer -> api_gateway: "Balanced Requests"
-api_gateway -> backend: "Route Requests"
-backend -> database: "SQL Queries"
-backend -> cache: "Cache Operations"
-cache -> backend: "Cached Data"`
-        },
-        result: { success: true }
-      }
-    ],
-    delayMs: 400
+    delayMs: 100
   },
   {
     id: "general-question",
