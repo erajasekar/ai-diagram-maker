@@ -83,6 +83,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const mcpToolsRef = useRef<MCPTool[]>([]);
   const diagramIdRef = useRef<string>(""); // Database diagram ID
   const diagramRevisionIdRef = useRef<string>(""); // Latest revision ID
+  const mcpDiagramRevisionIdRef = useRef<string>(""); // Revision ID when last createDiagramWithMCP was called
   const currentD2CodeRef = useRef<string>("");
   const retryCountRef = useRef<number>(0);
   const lastUserPromptRef = useRef<string>("");
@@ -176,12 +177,13 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     source: D2CodeSource
   ) => {
     try {
+      console.log(`💾 Saving diagram to database with diagramId: ${diagramIdRef.current} and source: ${source}...`);
       // Extract metadata from the message if available
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
       
       // Determine if we should update existing diagram or create new one
       // Update existing for tool results and user edits when there's a current diagram
-      const shouldUpdateExisting = currentDiagramId && ( source !== D2CodeSource.STREAMED_D2_CODE);
+      const shouldUpdateExisting = diagramIdRef.current && ( source === D2CodeSource.USER_EDIT || source === D2CodeSource.TEXT_MARKDOWN_BLOCK) || source === D2CodeSource.TOOL_RESULT;
       
       // Generate a title based on the user prompt (first 50 chars)
       const title = userPrompt.length > 50 ? 
@@ -192,7 +194,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       
       const result = await saveDiagramAndRevisionAndConversationAction({
         // Diagram data
-        diagramId: shouldUpdateExisting ? currentDiagramId : undefined,
+        diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
         title: shouldUpdateExisting ? undefined : title,
         d2Code,
         changeComment: `Generated from AI chat (${source})`,
@@ -397,7 +399,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
         return {
           mcpTools: mcpToolsRef.current, // Pass MCP tools to the API
-          diagramRevisionId: diagramRevisionIdRef.current, // Pass current diagram revision ID for MCP tools
+          diagramRevisionId: mcpDiagramRevisionIdRef.current, // Pass diagram revision ID when last createDiagramWithMCP was called
           d2Code: currentD2CodeRef.current, // Pass current D2 code for context
         };
       },
@@ -627,6 +629,10 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       }
 
       const createResult = await createResponse.json();
+
+      // Update MCP diagram revision ID ref when successfully created
+      mcpDiagramRevisionIdRef.current = diagramRevisionIdRef.current;
+      console.log(`📝 Updated mcpDiagramRevisionIdRef to: ${mcpDiagramRevisionIdRef.current}`);
 
       console.log('✅ MCP diagram created successfully!');
       console.log('Result:', createResult);
