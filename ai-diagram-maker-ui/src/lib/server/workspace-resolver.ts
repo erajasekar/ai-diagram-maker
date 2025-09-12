@@ -1,4 +1,4 @@
-import { findOrCreateDefaultWorkspace, findWorkspaceById } from "@/prisma/workspaceFunctions";
+import { findOrCreateDefaultWorkspace } from "@/prisma/workspaceFunctions";
 
 /**
  * Resolves workspace ID for a user request

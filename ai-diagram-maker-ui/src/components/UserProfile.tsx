@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { User } from '@supabase/supabase-js'
 import { LogOut, User as UserIcon, ChevronDown } from 'lucide-react'
@@ -41,9 +42,11 @@ export default function UserProfile({ user }: UserProfileProps) {
         className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors"
       >
         {avatarUrl && !imageError ? (
-          <img
+          <Image
             src={avatarUrl}
             alt={displayName}
+            width={32}
+            height={32}
             className="w-8 h-8 rounded-full object-cover border border-gray-200 bg-gray-100"
             onError={() => {
               console.error('Failed to load avatar image:', avatarUrl)

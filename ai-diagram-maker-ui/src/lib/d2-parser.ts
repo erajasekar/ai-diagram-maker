@@ -25,7 +25,6 @@ export function isD2CodeComplete(d2Code: string): boolean {
   let braceCount = 0;
   let inPipeBlock = false;
   let pipeBlockDelimiter = '';
-  let pipeBlockStart = -1;
   
   const lines = d2Code.split('\n');
   
@@ -37,7 +36,6 @@ export function isD2CodeComplete(d2Code: string): boolean {
     if (pipeStartMatch && !inPipeBlock) {
       inPipeBlock = true;
       pipeBlockDelimiter = pipeStartMatch[1]; // Store the exact pipe sequence (|, ||, |||, etc.)
-      pipeBlockStart = i;
       continue;
     }
     

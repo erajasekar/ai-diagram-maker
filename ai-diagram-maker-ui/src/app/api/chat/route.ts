@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     console.log("User ID:", userId);
     
     // Handle workspace resolution
-    const resolvedWorkspaceId = await resolveWorkspaceId(workspaceId, userId);
+    await resolveWorkspaceId(workspaceId, userId);
     
     // Log the incoming request
     console.log("=== Chat API Request ===");
@@ -171,7 +171,7 @@ ${d2Code || 'No current D2 code available'}
       model,
       stopWhen: stepCountIs(3),
       messages: [...systemMessages, ...modelMessages],
-      onFinish: ({ usage, finishReason, text, toolCalls, toolResults, response }) => {
+      onFinish: ({ usage }) => {
         console.log("=== Token Usage ===");
         console.log("Cached input tokens:", usage.cachedInputTokens);
         console.log("Total tokens:", usage.totalTokens);

@@ -18,20 +18,7 @@ import {
   type DiagramWithRevisions,
   type DiagramWithLatestRevision
 } from '@/prisma/diagramFunctions'
-import { DiagramRevision, DiagramConversation, Prisma } from '@prisma/client'
-
-// Type for conversation with diagram info
-type ConversationWithDiagram = Prisma.DiagramConversationGetPayload<{
-  include: {
-    diagram: {
-      select: {
-        id: true
-        title: true
-        workspaceId: true
-      }
-    }
-  }
-}>
+import { DiagramRevision, Prisma } from '@prisma/client'
 
 // Minimal client-friendly types - only send what the client actually needs
 // Cost and token data stays on server for analytics/billing
