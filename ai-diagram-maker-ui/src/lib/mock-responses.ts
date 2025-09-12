@@ -404,13 +404,31 @@ What kind of diagram would you like to create or modify?`,
 export function findMockResponse(prompt: string): MockResponse {
   const normalizedPrompt = prompt.toLowerCase().trim();
   
-  // Try to find exact or partial matches
+  console.log("=== Mock Response Matching ===");
+  console.log("Input prompt:", prompt);
+  console.log("Normalized prompt:", normalizedPrompt);
+  
+  // Try to find matches using keywords
   for (const mockResponse of MOCK_RESPONSES) {
-    if (normalizedPrompt.includes(mockResponse.prompt.toLowerCase())) {
+    const mockPrompt = mockResponse.prompt.toLowerCase();
+    console.log(`Checking against: "${mockResponse.prompt}" (${mockResponse.id})`);
+    
+    // Skip empty prompts (like default)
+    if (mockPrompt === "") {
+      continue;
+    }
+    
+    // Split mock prompt into keywords and check if any match
+    const keywords = mockPrompt.split(' ').filter(word => word.length > 2);
+    const hasMatch = keywords.some(keyword => normalizedPrompt.includes(keyword));
+    
+    if (hasMatch) {
+      console.log(`✓ Match found: ${mockResponse.id} (matched keywords: ${keywords.filter(k => normalizedPrompt.includes(k)).join(', ')})`);
       return mockResponse;
     }
   }
   
+  console.log("No match found, using default response");
   // Return default response if no match found
   return MOCK_RESPONSES.find(r => r.id === "default") || MOCK_RESPONSES[0];
 }
@@ -419,11 +437,48 @@ export function findMockResponse(prompt: string): MockResponse {
  * Extract the last user message from the messages array
  */
 export function extractUserPrompt(messages: any[]): string {
+  console.log("=== Extracting User Prompt ===");
+  console.log("Messages array length:", messages.length);
+  console.log("Messages structure:", JSON.stringify(messages, null, 2));
+  
   // Find the last user message
   for (let i = messages.length - 1; i >= 0; i--) {
-    if (messages[i].role === 'user') {
-      return messages[i].content || '';
+    const message = messages[i];
+    console.log(`Message ${i}:`, { 
+      role: message.role, 
+      content: message.content, 
+      parts: message.parts,
+      type: typeof message.content 
+    });
+    
+    if (message.role === 'user') {
+      // Handle different content formats
+      let content = '';
+      
+      // Check if message has 'parts' array (AI SDK format)
+      if (message.parts && Array.isArray(message.parts)) {
+        const textParts = message.parts.filter((part: any) => part.type === 'text');
+        content = textParts.map((part: any) => part.text).join(' ');
+      }
+      // Check if content is a string
+      else if (typeof message.content === 'string') {
+        content = message.content;
+      } 
+      // Check if content is an array of parts
+      else if (Array.isArray(message.content)) {
+        const textParts = message.content.filter((part: any) => part.type === 'text');
+        content = textParts.map((part: any) => part.text).join(' ');
+      } 
+      // Check if content is an object with text property
+      else if (message.content && typeof message.content === 'object' && message.content.text) {
+        content = message.content.text;
+      }
+      
+      console.log("Extracted content:", content);
+      return content || '';
     }
   }
+  
+  console.log("No user message found");
   return '';
 }
