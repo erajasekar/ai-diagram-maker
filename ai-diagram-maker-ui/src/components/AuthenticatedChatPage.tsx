@@ -26,7 +26,8 @@ const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_R
 enum D2CodeSource {
   TOOL_RESULT = "tool_result",
   STREAMED_D2_CODE = "streamed_d2_code",
-  TEXT_MARKDOWN_BLOCK = "text_markdown_block"
+  TEXT_MARKDOWN_BLOCK = "text_markdown_block",
+  USER_EDIT = "user_edit"
 }
 
 
@@ -180,7 +181,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       
       // Determine if we should update existing diagram or create new one
       // Update existing for tool results and user edits when there's a current diagram
-      const shouldUpdateExisting = currentDiagramId && (source === D2CodeSource.TOOL_RESULT || source === D2CodeSource.TEXT_MARKDOWN_BLOCK);
+      const shouldUpdateExisting = currentDiagramId && ( source !== D2CodeSource.STREAMED_D2_CODE);
       
       // Generate a title based on the user prompt (first 50 chars)
       const title = userPrompt.length > 50 ? 
@@ -496,6 +497,11 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   }, [currentDiagramId]);
 
   useEffect(() => {
+    diagramRevisionIdRef.current = currentDiagramRevisionId;
+    console.log('Updated diagramRevisionIdRef:', currentDiagramRevisionId);
+  }, [currentDiagramRevisionId]);
+
+  useEffect(() => {
     currentD2CodeRef.current = currentD2Code;
     console.log('Updated currentD2CodeRef:', currentD2Code);
   }, [currentD2Code]);
@@ -585,7 +591,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       return;
     }
 
-    if (!currentDiagramRevisionId) {
+    if (!diagramRevisionIdRef.current) {
       console.log('No diagram revision ID available, cannot create MCP diagram');
       return;
     }
@@ -598,7 +604,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         return;
       }
 
-      console.log(`🔧 Creating MCP diagram with revision ID: ${currentDiagramRevisionId}`);
+      console.log(`🔧 Creating MCP diagram with revision ID: ${diagramRevisionIdRef.current}`);
 
       // Call the d2_create MCP tool with the current revision ID
       const createResponse = await fetch('/api/mcp', {
@@ -610,7 +616,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
           action: 'callTool',
           toolName: 'd2_create',
           arguments: {
-            id: currentDiagramRevisionId, // Use current revision ID for MCP tools
+            id: diagramRevisionIdRef.current, // Use current revision ID for MCP tools
             content: d2Code
           }
         }),
@@ -627,7 +633,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     } catch (error) {
       console.error('❌ Error creating diagram with MCP:', error);
     }
-  }, [currentDiagramRevisionId]);
+  }, []);
 
 
   // Add local state for input handling since the new API doesn't provide these
@@ -978,7 +984,7 @@ or Switch to Code view to manually edit the D2 code`);
           }
         };
         
-        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.TEXT_MARKDOWN_BLOCK)
+        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.USER_EDIT)
           .catch(error => console.error('Background database save failed:', error));
       }
     } catch (error) {
