@@ -48,9 +48,6 @@ export const ChatInterface = ({
       {messages.length === 0 && (
         <div className="text-center py-8">
           <div className="bg-blue-50 rounded-lg p-6 max-w-md mx-auto">
-            <h3 className="text-lg font-medium text-blue-900 mb-2">
-              Welcome to AI Diagram Maker!
-            </h3>
             <p className="text-blue-700 text-sm mb-4">
               Describe your software architecture, and I&apos;ll create a professional diagram for you.
             </p>

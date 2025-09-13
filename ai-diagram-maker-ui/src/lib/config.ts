@@ -84,16 +84,13 @@ function validateEnum<T extends string>(
 
 // Check if we're in a build/compile context where env vars might not be available
 function isBuildTime(): boolean {
-  // Only check process.argv in Node.js environment
+  // Browser environment is never build time
   if (typeof window !== 'undefined') {
-    return false; // Browser environment, not build time
+    return false;
   }
   
-  // Server-side checks
-  return process.env.NODE_ENV === undefined || 
-    (typeof process !== 'undefined' && 
-     process.argv && 
-     process.argv.some(arg => arg.includes('next build') || arg.includes('tsc') || arg.includes('eslint')));
+  // Simple server-side check - if NODE_ENV is undefined, we're likely in build time
+  return process.env.NODE_ENV === undefined;
 }
 
 // Load and validate configuration with build-time safety

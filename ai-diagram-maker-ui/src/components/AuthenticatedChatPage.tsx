@@ -181,15 +181,18 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-white border-r border-gray-200 flex flex-col`}>
           {/* Chat subheader */}
           <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
+            <div className="flex-1"></div>
             <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
-            <button
-              onClick={() => window.location.reload()}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium text-gray-700"
-              title="Create new diagram"
-            >
-              <FilePlus className="w-4 h-4" />
-              <span>New</span>
-            </button>
+            <div className="flex-1 flex justify-end">
+              <button
+                onClick={() => window.location.reload()}
+                className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium text-gray-700"
+                title="Create new diagram"
+              >
+                <FilePlus className="w-4 h-4" />
+                <span>New</span>
+              </button>
+            </div>
           </div>
 
           {/* Chat Messages or Code View */}
