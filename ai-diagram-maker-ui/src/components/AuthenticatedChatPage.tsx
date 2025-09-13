@@ -33,7 +33,7 @@ interface AuthenticatedChatPageProps {
 }
 
 export default function AuthenticatedChatPage({ user }: AuthenticatedChatPageProps) {
-  const [viewMode, setViewMode] = useState<"canvas" | "code">("canvas");
+  const [viewMode, setViewMode] = useState<"chat" | "code">("chat");
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
   const [editableD2Code, setEditableD2Code] = useState<string>("");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
@@ -311,8 +311,8 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       if (streamingD2Code.trim()) {
         processD2Code(streamingD2Code, D2CodeSource.STREAMED_D2_CODE);
         setStreamingD2Code(""); // Clear streaming code after processing
-        // Auto-switch to canvas view when D2 code processing completes
-        setViewMode("canvas");
+        // Auto-switch to chat view when D2 code processing completes
+        setViewMode("chat");
         return;
       }
       
@@ -322,8 +322,8 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
       if (d2CodeMatch) {
         processD2Code(d2CodeMatch[1], D2CodeSource.TEXT_MARKDOWN_BLOCK);
-        // Auto-switch to canvas view when D2 code processing completes
-        setViewMode("canvas");
+        // Auto-switch to chat view when D2 code processing completes
+        setViewMode("chat");
         
         // Save to database asynchronously (optimized for performance)
         if (lastUserPromptRef.current) {
@@ -402,9 +402,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
             }
           }
           
-          // Auto-switch to canvas view when D2 streaming starts to show live rendering
-          if (viewMode !== "canvas") {
-            setViewMode("canvas");
+          // Auto-switch to chat view when D2 streaming starts to show live rendering
+          if (viewMode !== "chat") {
+            setViewMode("chat");
           }
           
           // Auto-scroll to bottom of code view when D2 code is streaming
@@ -679,7 +679,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
       if (result.svg) {
         setCompiledSvg(result.svg);
-        setViewMode("canvas");
+        setViewMode("chat");
         // Reset retry count on successful compilation
         setRetryCount(0);
         setIsAutoFixingError(false); // Clear auto-fixing state on success
@@ -890,10 +890,35 @@ or Switch to Code view to manually edit the D2 code`);
       
       <div className="flex flex-1">
         {/* Left Panel - Chat Interface */}
-        <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col">
+        <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-white border-r border-gray-200 flex flex-col`}>
           {/* Chat subheader */}
           <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
-            <p className="text-sm text-gray-600">Describe your system and get diagrams</p>
+            <div className="flex items-center space-x-3">
+              <p className="text-sm text-gray-600">Describe your system and get diagrams</p>
+              {/* View Mode Toggle */}
+              <div className="flex items-center space-x-1 bg-white rounded-lg p-1 border border-gray-200">
+                <button
+                  onClick={() => setViewMode("chat")}
+                  className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
+                    viewMode === "chat"
+                      ? "bg-blue-100 text-blue-700"
+                      : "text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  Chat
+                </button>
+                <button
+                  onClick={() => setViewMode("code")}
+                  className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
+                    viewMode === "code"
+                      ? "bg-blue-100 text-blue-700"
+                      : "text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  Code
+                </button>
+              </div>
+            </div>
             <button
               onClick={() => window.location.reload()}
               className="p-1.5 hover:bg-gray-200 rounded-lg transition-colors"
@@ -903,8 +928,10 @@ or Switch to Code view to manually edit the D2 code`);
             </button>
           </div>
 
-        {/* Chat Messages */}
+        {/* Chat Messages or Code View */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {viewMode === "chat" ? (
+            <>
           {messages.length === 0 && (
             <div className="text-center py-8">
               <div className="bg-blue-50 rounded-lg p-6 max-w-md mx-auto">
@@ -1027,6 +1054,124 @@ or Switch to Code view to manually edit the D2 code`);
           )}
 
           <div ref={chatEndRef} />
+            </>
+          ) : (
+            /* Code View */
+            <div className="h-full">
+              {currentD2Code || streamingD2Code || isStreamingD2 ? (
+                <div className="bg-gray-900 rounded-lg h-full overflow-hidden relative flex flex-col">
+                  {/* Header with D2 language reference and save button */}
+                  <div className="bg-gray-800 px-3 py-2 flex items-center justify-between border-b border-gray-700">
+                    <div className="flex items-center space-x-3">
+                      <a
+                        href="https://d2lang.com/tour/hello-world/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-blue-400 hover:text-blue-300 hover:underline transition-colors"
+                        title="D2 Language Specification"
+                      >
+                        D2 Language Reference
+                      </a>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      {/* Save Button */}
+                      {viewMode === "code" && (
+                        <button
+                          onClick={saveD2Code}
+                          disabled={!hasUnsavedChanges || isSaving}
+                          className={`px-3 py-1 rounded text-xs font-medium transition-colors flex items-center space-x-1 ${
+                            hasUnsavedChanges && !isSaving
+                              ? "bg-green-600 text-white hover:bg-green-700"
+                              : "bg-gray-600 text-gray-400 cursor-not-allowed"
+                          }`}
+                          title={hasUnsavedChanges ? "Save changes and compile" : "No changes to save"}
+                        >
+                          {isSaving ? (
+                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                          ) : (
+                            <Save className="w-3 h-3" />
+                          )}
+                          <span>{isSaving ? "Saving..." : "Save"}</span>
+                        </button>
+                      )}
+                      {/* Copy button */}
+                      <button
+                        onClick={copyD2Code}
+                        className="p-1 hover:bg-gray-700 rounded transition-colors"
+                        title="Copy D2 Code"
+                      >
+                        <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-gray-400'}`} />
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {/* Streaming indicator */}
+                  {isStreamingD2 && (
+                    <div className="bg-blue-600 text-blue-100 px-3 py-1 text-xs font-medium flex items-center space-x-2">
+                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-100"></div>
+                      <span>Streaming D2 code...</span>
+                    </div>
+                  )}
+                  
+                  {/* Unsaved changes indicator */}
+                  {hasUnsavedChanges && !isStreamingD2 && (
+                    <div className="bg-yellow-600 text-yellow-100 px-3 py-1 text-xs font-medium">
+                      Unsaved changes - Click Save to compile
+                    </div>
+                  )}
+                  
+                  {/* Code Editor */}
+                  <div className="flex-1 relative overflow-auto" ref={codeViewRef}>
+                    {isStreamingD2 ? (
+                      <div className="p-4">
+                        <Streamdown 
+                          parseIncompleteMarkdown={true}
+                          className="text-green-400 text-sm font-mono"
+                          components={{
+                            pre: ({ children, ...props }) => (
+                              <pre {...props} className="bg-transparent text-green-400 text-sm font-mono whitespace-pre-wrap">
+                                {children}
+                              </pre>
+                            ),
+                            code: ({ children, ...props }) => (
+                              <code {...props} className="bg-transparent text-green-400 text-sm font-mono">
+                                {children}
+                              </code>
+                            )
+                          }}
+                        >
+                          {`\`\`\`d2\n${streamingD2Code}`}
+                        </Streamdown>
+                      </div>
+                    ) : (
+                      <textarea
+                        value={editableD2Code}
+                        onChange={(e) => handleCodeChange(e.target.value)}
+                        className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4"
+                        style={{
+                          minHeight: '100%',
+                          fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
+                          lineHeight: '1.5',
+                          tabSize: 2
+                        }}
+                        placeholder="Enter your D2 code here..."
+                        spellCheck={false}
+                      />
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Code className="w-8 h-8 text-gray-400" />
+                    </div>
+                    <p className="text-gray-500">D2 code will appear here</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Chat Input */}
@@ -1103,50 +1248,19 @@ or Switch to Code view to manually edit the D2 code`);
         </div>
       </div>
 
-      {/* Right Panel - Canvas/Code View */}
-      <div className="w-2/3 flex flex-col">
+      {/* Right Panel - Canvas View */}
+      <div className={`${viewMode === "chat" ? "w-2/3" : "w-1/2"} flex flex-col`}>
         {/* Canvas Header */}
         <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <h2 className="text-lg font-semibold text-gray-900">
-              {viewMode === "canvas" ? "Diagram Canvas" : "D2 Code"}
+              Diagram Canvas
             </h2>
-            {viewMode === "code" && (
-              <a
-                href="https://d2lang.com/tour/hello-world/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-blue-600 hover:text-blue-800 hover:underline transition-colors"
-                title="D2 Language Specification"
-              >
-                D2 Language Reference
-              </a>
-            )}
           </div>
           <div className="flex items-center space-x-2">
             {/* Action Buttons */}
             {currentD2Code && (
               <>
-                {/* Save Button - only show in code view */}
-                {viewMode === "code" && (
-                  <button
-                    onClick={saveD2Code}
-                    disabled={!hasUnsavedChanges || isSaving}
-                    className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors flex items-center space-x-1 ${
-                      hasUnsavedChanges && !isSaving
-                        ? "bg-blue-600 text-white hover:bg-blue-700"
-                        : "bg-gray-100 text-gray-400 cursor-not-allowed"
-                    }`}
-                    title={hasUnsavedChanges ? "Save changes and compile" : "No changes to save"}
-                  >
-                    {isSaving ? (
-                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                    ) : (
-                      <Save className="w-3 h-3" />
-                    )}
-                    <span>{isSaving ? "Saving..." : "Save"}</span>
-                  </button>
-                )}
                 <button
                   onClick={copyD2Code}
                   className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -1165,43 +1279,12 @@ or Switch to Code view to manually edit the D2 code`);
                 )}
               </>
             )}
-            
-            
-            <div className="w-px h-6 bg-gray-300" />
-            
-            {/* View Mode Buttons */}
-            <button
-              onClick={() => setViewMode("canvas")}
-              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-                viewMode === "canvas"
-                  ? "bg-blue-100 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              <Eye className="w-4 h-4 inline mr-1" />
-              Canvas
-            </button>
-            <button
-              onClick={() => setViewMode("code")}
-              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-                viewMode === "code"
-                  ? "bg-blue-100 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              <Code className="w-4 h-4 inline mr-1" />
-              Code
-              {isStreamingD2 && (
-                <div className="inline-block ml-1 w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-              )}
-            </button>
           </div>
         </div>
 
-        {/* Canvas/Code Content */}
+        {/* Canvas Content */}
         <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
-          {viewMode === "canvas" ? (
-            <div className="w-full h-full p-4">
+          <div className="w-full h-full p-4">
               {isAutoFixingError ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center max-w-md">
@@ -1357,90 +1440,8 @@ or Switch to Code view to manually edit the D2 code`);
                 </div>
               )}
             </div>
-          ) : (
-            <div className="p-4 h-full">
-              {currentD2Code || streamingD2Code || isStreamingD2 ? (
-                <div className="bg-gray-900 rounded-lg h-full overflow-hidden relative flex flex-col">
-                  {/* Header with streaming indicator */}
-                  {isStreamingD2 && (
-                    <div className="bg-blue-600 text-blue-100 px-3 py-1 text-xs font-medium flex items-center space-x-2">
-                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-100"></div>
-                      <span>Streaming D2 code...</span>
-                    </div>
-                  )}
-                  
-                  {/* Header with unsaved changes indicator */}
-                  {hasUnsavedChanges && !isStreamingD2 && (
-                    <div className="bg-yellow-600 text-yellow-100 px-3 py-1 text-xs font-medium">
-                      Unsaved changes - Click Save to compile
-                    </div>
-                  )}
-                  
-                  {/* Code Editor */}
-                  <div className="flex-1 relative overflow-auto" ref={codeViewRef}>
-                    {isStreamingD2 ? (
-                      <div className="p-4">
-                        <Streamdown 
-                          parseIncompleteMarkdown={true}
-                          className="text-green-400 text-sm font-mono"
-                          components={{
-                            pre: ({ children, ...props }) => (
-                              <pre {...props} className="bg-transparent text-green-400 text-sm font-mono whitespace-pre-wrap">
-                                {children}
-                              </pre>
-                            ),
-                            code: ({ children, ...props }) => (
-                              <code {...props} className="bg-transparent text-green-400 text-sm font-mono">
-                                {children}
-                              </code>
-                            )
-                          }}
-                        >
-                          {`\`\`\`d2\n${streamingD2Code}`}
-                        </Streamdown>
-                      </div>
-                    ) : (
-                      <textarea
-                        value={editableD2Code}
-                        onChange={(e) => handleCodeChange(e.target.value)}
-                        className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4 pr-12"
-                        style={{
-                          minHeight: '100%',
-                          fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
-                          lineHeight: '1.5',
-                          tabSize: 2
-                        }}
-                        placeholder="Enter your D2 code here..."
-                        spellCheck={false}
-                      />
-                    )}
-                    
-                    {/* Copy button overlay */}
-                    <div className="absolute top-3 right-3 z-10">
-                      <button
-                        onClick={copyD2Code}
-                        className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
-                        title="Copy D2 Code"
-                      >
-                        <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-gray-400'}`} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center">
-                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Code className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <p className="text-gray-500">D2 code will appear here</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );
