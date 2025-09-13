@@ -25,10 +25,12 @@
     "@modelcontextprotocol/sdk": "^1.17.4",
     "@prisma/client": "^6.15.0",
     "@prisma/extension-accelerate": "^2.0.2",
+    "@radix-ui/react-slot": "^1.2.3",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.57.2",
     "@terrastruct/d2": "^0.1.33",
     "ai": "^5.0.29",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.9",
     "lucide-react": "^0.460.0",
@@ -37,6 +39,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "streamdown": "^1.1.6",
+    "tailwind-merge": "^3.3.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -51,6 +54,7 @@
     "prisma": "^6.15.0",
     "tailwindcss": "^4",
     "tsx": "^4.20.5",
+    "tw-animate-css": "^1.3.8",
     "typescript": "^5",
     "vitest": "^2.0.0"
   }

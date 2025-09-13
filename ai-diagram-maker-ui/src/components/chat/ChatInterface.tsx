@@ -6,6 +6,7 @@ import { Streamdown } from "streamdown";
 import { getTextWithoutD2Code } from '@/lib/diagram-utils';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
+import { InlineEditableTitle } from '@/components/ui/inline-editable-title';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -18,14 +19,32 @@ interface ChatInterfaceProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
+  // Title management props
+  diagramTitle: string;
+  onTitleUpdate: (newTitle: string) => Promise<void>;
+  canEditTitle: boolean;
 }
 
 export const ChatInterface = ({
   messages,
-  isLoading
+  isLoading,
+  diagramTitle,
+  onTitleUpdate,
+  canEditTitle
 }: ChatInterfaceProps) => {
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      {/* Diagram Title */}
+      <div className="border-b border-gray-200 pb-3 mb-4">
+        <InlineEditableTitle
+          value={diagramTitle}
+          onSave={onTitleUpdate}
+          placeholder="New Diagram"
+          disabled={!canEditTitle}
+          className="justify-center"
+        />
+      </div>
+
       {messages.length === 0 && (
         <div className="text-center py-8">
           <div className="bg-blue-50 rounded-lg p-6 max-w-md mx-auto">

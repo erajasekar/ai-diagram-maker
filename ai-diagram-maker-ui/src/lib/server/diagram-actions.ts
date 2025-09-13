@@ -7,6 +7,7 @@ import {
   findDiagramById,
   findDiagramsByWorkspace,
   updateDiagram,
+  updateDiagramTitle,
   addDiagramRevision,
   getDiagramRevisions,
   getDiagramRevision,
@@ -137,6 +138,45 @@ export async function updateDiagramAction(
     return { 
       success: false, 
       error: error instanceof Error ? error.message : 'Failed to update diagram' 
+    }
+  }
+}
+
+/**
+ * Update only a diagram's title (optimized for title-only updates)
+ */
+export async function updateDiagramTitleAction(
+  diagramId: string,
+  title: string
+): Promise<DiagramActionResult<{ id: string; title: string; updatedAt: Date }>> {
+  try {
+    // Validate input
+    if (!title || typeof title !== 'string') {
+      return { success: false, error: 'Title is required and must be a string' }
+    }
+
+    const trimmedTitle = title.trim()
+    if (!trimmedTitle) {
+      return { success: false, error: 'Title cannot be empty' }
+    }
+
+    if (trimmedTitle.length > 100) {
+      return { success: false, error: 'Title is too long (maximum 100 characters)' }
+    }
+
+    const userId = await getUserId()
+    const result = await updateDiagramTitle(diagramId, userId, trimmedTitle)
+    
+    if (!result) {
+      return { success: false, error: 'Diagram not found or access denied' }
+    }
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('Error updating diagram title:', error)
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Failed to update diagram title' 
     }
   }
 }

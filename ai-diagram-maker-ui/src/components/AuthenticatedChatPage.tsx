@@ -11,6 +11,7 @@ import { ViewModeToggle } from './ui/ViewModeToggle';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
+import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 
@@ -42,6 +43,12 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   const zoomControls = useZoomControls({
     diagramContainerRef,
     svgWrapperRef
+  });
+
+  // Initialize diagram title hook
+  const diagramTitle = useDiagramTitle({
+    diagramId: d2Processor.currentDiagramId || null,
+    initialTitle: "New Diagram"
   });
 
   // Initialize chat interface hook
@@ -78,6 +85,20 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   useEffect(() => {
     lastUserPromptRef.current = d2Processor.lastUserPrompt;
   }, [d2Processor.lastUserPrompt]);
+
+  // Update diagram title when diagram ID changes (new diagram created)
+  useEffect(() => {
+    if (d2Processor.currentDiagramId && d2Processor.lastUserPrompt) {
+      // Generate title from the last user prompt and update the title hook
+      const generatedTitle = d2Processor.lastUserPrompt.slice(0, 50).trim();
+      if (generatedTitle && generatedTitle !== diagramTitle.title) {
+        diagramTitle.setTitle(generatedTitle);
+      }
+    } else if (!d2Processor.currentDiagramId) {
+      // Reset to "New Diagram" when no diagram is active
+      diagramTitle.setTitle("New Diagram");
+    }
+  }, [d2Processor.currentDiagramId, d2Processor.lastUserPrompt, diagramTitle]);
 
   // Handle user prompt tracking for chat
   const handleUserPromptTracking = useCallback((prompt: string) => {
@@ -174,6 +195,9 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
                 onFileChange={chat.handleFileChange}
                 onRemoveFile={chat.removeFile}
                 onTriggerFileInput={chat.triggerFileInput}
+                diagramTitle={diagramTitle.title}
+                onTitleUpdate={diagramTitle.updateTitle}
+                canEditTitle={!!d2Processor.currentDiagramId}
               />
               <div ref={chatEndRef} />
             </>

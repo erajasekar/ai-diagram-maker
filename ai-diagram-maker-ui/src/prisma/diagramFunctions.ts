@@ -166,6 +166,34 @@ export async function updateDiagram(
 }
 
 /**
+ * Update only the diagram title (optimized for title-only updates)
+ */
+export async function updateDiagramTitle(
+  diagramId: string,
+  userId: string,
+  title: string
+): Promise<{ id: string; title: string; updatedAt: Date } | null> {
+  // First verify user has access to this diagram
+  const existingDiagram = await findDiagramById(diagramId, userId)
+  if (!existingDiagram) {
+    return null
+  }
+
+  return await prismaClient.diagram.update({
+    where: { id: diagramId },
+    data: { 
+      title: title.trim(),
+      updatedAt: new Date()
+    },
+    select: {
+      id: true,
+      title: true,
+      updatedAt: true
+    }
+  })
+}
+
+/**
  * Add a new revision to an existing diagram
  */
 export async function addDiagramRevision(
