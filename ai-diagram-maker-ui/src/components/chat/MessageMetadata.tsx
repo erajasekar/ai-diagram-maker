@@ -1,0 +1,51 @@
+"use client";
+
+import { DollarSign, Timer } from "lucide-react";
+import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
+
+interface MessageMetadataProps {
+  message: CustomUIMessage;
+}
+
+export const MessageMetadata = ({ message }: MessageMetadataProps) => {
+  // Only show metadata in development environment
+  if (process.env.NODE_ENV === 'production') return null;
+  
+  if (!hasMessageMetadata(message) || !message.metadata) return null;
+
+  const metadata = message.metadata;
+  const hasRelevantMetadata = 
+    metadata.totalTokens || 
+    metadata.totalCost || 
+    metadata.executionTime || 
+    metadata.model;
+
+  if (!hasRelevantMetadata) return null;
+
+  return (
+    <div className="mt-2 pt-2 border-t border-gray-200">
+      <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+        {metadata.totalTokens && (
+          <div className="flex items-center space-x-1" title="Token Usage">
+            <span className="w-3 h-3 text-center text-xs font-bold">T</span>
+            <span>{metadata.totalTokens.toLocaleString()}</span>
+          </div>
+        )}
+        
+        {metadata.totalCost && (
+          <div className="flex items-center space-x-1" title="Cost">
+            <DollarSign className="w-3 h-3" />
+            <span>${metadata.totalCost.toFixed(4)}</span>
+          </div>
+        )}
+        
+        {metadata.executionTime && (
+          <div className="flex items-center space-x-1" title="Execution Time">
+            <Timer className="w-3 h-3" />
+            <span>{(metadata.executionTime / 1000).toFixed(1)}s</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

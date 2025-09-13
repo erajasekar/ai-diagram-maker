@@ -1,902 +1,137 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Code, Eye, Paperclip, RotateCcw, Copy, Download, Save, ZoomIn, ZoomOut, Maximize, RotateCw, X, FileImage, FileText, DollarSign, Timer } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { User } from '@supabase/supabase-js';
-import Image from 'next/image';
 import Header from './Header';
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
-import { Streamdown } from "streamdown";
-import { isD2CodeComplete } from '@/lib/d2-parser';
-import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
-import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
-import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/lib/server/diagram-actions';
-
-// Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
-const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
-
-// Enum for D2 code source types
-enum D2CodeSource {
-  TOOL_RESULT = "tool_result",
-  STREAMED_D2_CODE = "streamed_d2_code",
-  TEXT_MARKDOWN_BLOCK = "text_markdown_block",
-  USER_EDIT = "user_edit"
-}
-
-
-
-
+import { ChatInterface, ChatInput } from './chat/ChatInterface';
+import { CodeEditor } from './editor/CodeEditor';
+import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
+import { ViewModeToggle } from './ui/ViewModeToggle';
+import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
+import { useZoomControls } from '@/hooks/useZoomControls';
+import { useChatInterface } from '@/hooks/useChatInterface';
+import { type ViewMode, D2CodeSource } from '@/lib/diagram-types';
+import { isAutoFixMessage } from '@/lib/diagram-utils';
 
 interface AuthenticatedChatPageProps {
   user: User;
 }
 
 export default function AuthenticatedChatPage({ user }: AuthenticatedChatPageProps) {
-  const [viewMode, setViewMode] = useState<"chat" | "code">("chat");
-  const [currentD2Code, setCurrentD2Code] = useState<string>("");
-  const [editableD2Code, setEditableD2Code] = useState<string>("");
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
-  const [compiledSvg, setCompiledSvg] = useState<string>("");
-  const [isSaving, setIsSaving] = useState(false);
-  const [compilationError, setCompilationError] = useState<string>("");
-  const [isAutoFixingError, setIsAutoFixingError] = useState<boolean>(false);
-  const [copySuccess, setCopySuccess] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<ViewMode>("chat");
   
-  // Zoom control state
-  const [zoomScale, setZoomScale] = useState<number>(1);
-  const [zoomTranslateX, setZoomTranslateX] = useState<number>(0);
-  const [zoomTranslateY, setZoomTranslateY] = useState<number>(0);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [lastMouseX, setLastMouseX] = useState<number>(0);
-  const [lastMouseY, setLastMouseY] = useState<number>(0);
-  
-  // Retry mechanism state
-  const [retryCount, setRetryCount] = useState<number>(0);
-  
-  // Streaming D2 code state
-  const [streamingD2Code, setStreamingD2Code] = useState<string>("");
-  const [isStreamingD2, setIsStreamingD2] = useState<boolean>(false);
-  const [streamingMessageText, setStreamingMessageText] = useState<string>("");
-  const [streamingD2Html, setStreamingD2Html] = useState<string>("");
-
-
-  
-  // Diagram management state
-  const [currentDiagramId, setCurrentDiagramId] = useState<string>(""); // Database diagram ID
-  const [currentDiagramRevisionId, setCurrentDiagramRevisionId] = useState<string>(""); // Latest revision ID
-  
-  // Track the last user prompt for saving to database
-  const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
-  
-  // Refs to store current values for the transport body function
-  const diagramIdRef = useRef<string>(""); // Database diagram ID
-  const diagramRevisionIdRef = useRef<string>(""); // Latest revision ID
-  const currentD2CodeRef = useRef<string>("");
-  const retryCountRef = useRef<number>(0);
-  const lastUserPromptRef = useRef<string>("");
-  
+  // Refs for components
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
-  const codeViewRef = useRef<HTMLDivElement>(null);
+  
+  // Refs for stable references in hooks
+  const diagramRevisionIdRef = useRef<string>("");
+  const currentD2CodeRef = useRef<string>("");
+  const lastUserPromptRef = useRef<string>("");
 
-  // Helper function to save diagram to database asynchronously
-  const saveDiagramToDatabase = async (
-    d2Code: string, 
-    message: CustomUIMessage, 
-    userPrompt: string,
-    source: D2CodeSource,
-    revisionOnly: boolean = false
-  ) => {
-    try {
-      console.log(`💾 Saving diagram to database with diagramId: ${diagramIdRef.current} and source: ${source}...`);
-      // Extract metadata from the message if available
-      const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
-      
-      // Determine if we should update existing diagram or create new one
-      // Update existing for tool results and user edits when there's a current diagram
-      const shouldUpdateExisting = diagramIdRef.current && ( source === D2CodeSource.USER_EDIT || source === D2CodeSource.TEXT_MARKDOWN_BLOCK) || source === D2CodeSource.TOOL_RESULT;
-      
-      // Generate a title based on the user prompt (first 50 chars)
-      const title = userPrompt.length > 50 ? 
-        userPrompt.substring(0, 47) + '...' : 
-        userPrompt || 'AI Generated Diagram';
-
-      const changeComment = userPrompt ? 
-        `Changes for: ${userPrompt.length > 100 ? userPrompt.substring(0, 97) + '...' : userPrompt}` :
-        `Generated from AI chat (${source})`;
-
-      console.log(`💾 Saving diagram to database (${shouldUpdateExisting ? 'update' : 'create'})${revisionOnly ? ' - revision only' : ''}...`);
-      
-      if (revisionOnly) {
-        // Save only diagram revision without conversation tracking
-        const result = await saveDiagramRevisionOnlyAction({
-          // Diagram data
-          diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
-          title: shouldUpdateExisting ? undefined : title,
-          d2Code,
-          changeComment: changeComment,
-          workspaceId: undefined, // Will use default workspace
-        });
-        
-        if (result.success && result.data) {
-          const { diagram } = result.data;
-          const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
-          
-          console.log(`✅ Diagram revision saved successfully:`, {
-            diagramId: diagram.id,
-            latestRevisionId: latestRevision.id,
-            isNewDiagram: !shouldUpdateExisting
-          });
-          
-          // Always update both diagram ID and revision ID
-          setCurrentDiagramId(diagram.id); // Store diagram ID for database operations
-          setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID
-          diagramIdRef.current = diagram.id;
-          diagramRevisionIdRef.current = latestRevision.id;
-          
-          console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
-        } else {
-          console.error('❌ Failed to save diagram revision:', result.error);
-        }
-      } else {
-        // Save diagram revision with conversation tracking
-        const result = await saveDiagramAndRevisionAndConversationAction({
-          // Diagram data
-          diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
-          title: shouldUpdateExisting ? undefined : title,
-          d2Code,
-          changeComment: changeComment,
-          workspaceId: undefined, // Will use default workspace
-          
-          // Conversation data
-          prompt: userPrompt,
-          inputTokens: metadata?.inputTokens,
-          outputTokens: metadata?.outputTokens,
-          totalTokens: metadata?.totalTokens,
-          costInCredits: undefined, // We're using USD costs
-          costInUsd: metadata?.totalCost,
-          processingTime: metadata?.executionTime,
-          errorMessage: undefined
-        });
-        
-        if (result.success && result.data) {
-          const { diagram, conversation } = result.data;
-          const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
-          
-          console.log(`✅ Diagram saved successfully:`, {
-            diagramId: diagram.id,
-            latestRevisionId: latestRevision.id,
-            conversationId: conversation.id,
-            isNewDiagram: !shouldUpdateExisting
-          });
-          
-          // Always update both diagram ID and revision ID
-          setCurrentDiagramId(diagram.id); // Store diagram ID for database operations
-          setCurrentDiagramRevisionId(latestRevision.id); // Store revision ID
-          diagramIdRef.current = diagram.id;
-          diagramRevisionIdRef.current = latestRevision.id;
-          
-          console.log(`📝 Updated diagram ID: ${diagram.id}, revision ID: ${latestRevision.id}`);
-        } else {
-          console.error('❌ Failed to save diagram:', result.error);
-        }
-      }
-    } catch (error) {
-      console.error('❌ Error saving diagram to database:', error);
-    }
-  };
-
-  // Helper function to process extracted D2 code
-  const processD2Code = (d2Code: string, source: D2CodeSource) => {
-    console.log(`Extracted D2 code from ${source}:`);
-    
-    // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
-    // Tool results keep existing diagram ID since they modify the current diagram
-    if (source === D2CodeSource.STREAMED_D2_CODE) {
-      setCurrentDiagramId("");
-      diagramIdRef.current = "";
-      console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
-    }
-    
-    setCurrentD2Code(d2Code);
-    setEditableD2Code(d2Code);
-    setHasUnsavedChanges(false);
-    compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
-  };
-
-  // Helper function to get text content without D2 code blocks
-  const getTextWithoutD2Code = (text: string): string => {
-    // Remove complete D2 blocks
-    let filteredText = text.replace(/```d2\n[\s\S]*?\n```/g, '');
-    
-    // Remove incomplete D2 blocks (streaming)
-    filteredText = filteredText.replace(/```d2\n[\s\S]*$/g, '');
-    
-    return filteredText.trim();
-  };
-
-
-
-  // Helper function to render message metadata
-  const renderMessageMetadata = (message: CustomUIMessage) => {
-    // Only show metadata in development environment
-    if (process.env.NODE_ENV === 'production') return null;
-    
-    if (!hasMessageMetadata(message) || !message.metadata) return null;
-
-    const metadata = message.metadata;
-    const hasRelevantMetadata = 
-      metadata.totalTokens || 
-      metadata.totalCost || 
-      metadata.executionTime || 
-      metadata.model;
-
-    if (!hasRelevantMetadata) return null;
-
-    return (
-      <div className="mt-2 pt-2 border-t border-gray-200">
-        <div className="flex flex-wrap gap-3 text-xs text-gray-500">
-          {metadata.totalTokens && (
-            <div className="flex items-center space-x-1" title="Token Usage">
-              <span className="w-3 h-3 text-center text-xs font-bold">T</span>
-              <span>{metadata.totalTokens.toLocaleString()}</span>
-            </div>
-          )}
-          
-          {metadata.totalCost && (
-            <div className="flex items-center space-x-1" title="Cost">
-              <DollarSign className="w-3 h-3" />
-              <span>${metadata.totalCost.toFixed(4)}</span>
-            </div>
-          )}
-          
-          {metadata.executionTime && (
-            <div className="flex items-center space-x-1" title="Execution Time">
-              <Timer className="w-3 h-3" />
-              <span>{(metadata.executionTime / 1000).toFixed(1)}s</span>
-            </div>
-          )}
-          
-        </div>
-      </div>
-    );
-  };
-
-  // Function to render D2 code using client-side terrastruct/d2
-  const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
-    try {
-      console.log('🎨 Starting client-side D2 compilation...');
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code);
-    
-      if (result.svg) {
-        console.log('🎨 Client-side compilation - Success, SVG Length:', result.svg.length);
-        
-        const svgToSet = typeof result.svg === 'string' ? result.svg : '';
-        setStreamingD2Html(svgToSet);
-        setCompiledSvg(result.svg);
-       
-      } else {
-        console.log('❌ CLIENT-SIDE COMPILATION FAILED - Error:', result.error);
-        // Don't update streamingD2Html to preserve any successful render
-      }
-    } catch (error) {
-      console.error("Failed to render D2 with client-side terrastruct:", error);
-    }
-  }, []);
-
-  const { messages, sendMessage, status } = useChat<CustomUIMessage>({
-    transport: new DefaultChatTransport({
-      api: "/api/chat",
-      body: () => {
-
-        return {
-          diagramRevisionId: diagramRevisionIdRef.current, // Pass diagram revision ID for context
-          d2Code: currentD2CodeRef.current, // Pass current D2 code for context
-        };
-      },
-    }),
-    onFinish: ({ message }) => {
-      console.log("RAJA Message:", message);
-      
-      // Reset streaming state
-      setIsStreamingD2(false);
-      setStreamingMessageText("");
-      setStreamingD2Html("");
-      setIsAutoFixingError(false); // Clear auto-fixing state when LLM response finishes
-      
-      
-      // Check if we have streaming D2 code to process
-      if (streamingD2Code.trim()) {
-        processD2Code(streamingD2Code, D2CodeSource.STREAMED_D2_CODE);
-        setStreamingD2Code(""); // Clear streaming code after processing
-        // Auto-switch to chat view when D2 code processing completes
-        setViewMode("chat");
-        return;
-      }
-      
-      // Fallback: Find text parts in the message and extract D2 code from markdown blocks
-      const textParts = message.parts.filter((part: Record<string, unknown>) => part.type === 'text');
-      const fullText = textParts.map((part: Record<string, unknown>) => typeof part.text === 'string' ? part.text : JSON.stringify(part.text)).join('');
-      const d2CodeMatch = fullText.match(/```d2\n([\s\S]*?)\n```/);
-      if (d2CodeMatch) {
-        processD2Code(d2CodeMatch[1], D2CodeSource.TEXT_MARKDOWN_BLOCK);
-        // Auto-switch to chat view when D2 code processing completes
-        setViewMode("chat");
-        
-        // Save to database asynchronously (optimized for performance)
-        if (lastUserPromptRef.current) {
-          saveDiagramToDatabase(d2CodeMatch[1], message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK)
-            .catch(error => console.error('Background database save failed:', error));
-        }
-      }
-    },
+  // Initialize D2 processor hook
+  const d2Processor = useD2CodeProcessor({
+    onAppendMessage: useCallback(async (message: { role: "user"; content: string }) => {
+      // This will be set up after chat hook is initialized
+      return Promise.resolve();
+    }, [])
   });
 
+  const zoomControls = useZoomControls({
+    diagramContainerRef,
+    svgWrapperRef
+  });
+
+  // Initialize chat interface hook
+  const chat = useChatInterface({
+    diagramRevisionIdRef,
+    currentD2CodeRef,
+    onD2CodeProcessed: d2Processor.processD2Code,
+    onStreamingD2Code: (d2Code: string) => {
+      d2Processor.setStreamingD2Code(d2Code);
+    },
+    onRenderD2: d2Processor.renderD2WithTerrastruct,
+    onSaveDiagram: d2Processor.saveDiagramToDatabase,
+    onSetStreamingState: (state) => {
+      if (state.streamingD2Code !== undefined) d2Processor.setStreamingD2Code(state.streamingD2Code);
+      if (state.isStreamingD2 !== undefined) d2Processor.setIsStreamingD2(state.isStreamingD2);
+      if (state.streamingMessageText !== undefined) d2Processor.setStreamingMessageText(state.streamingMessageText);
+      if (state.streamingD2Html !== undefined) d2Processor.setStreamingD2Html(state.streamingD2Html);
+      if (state.isAutoFixingError !== undefined) d2Processor.setIsAutoFixingError(state.isAutoFixingError);
+    },
+    lastUserPromptRef,
+    viewMode,
+    onViewModeChange: setViewMode
+  });
+
+  // Update refs when values change
+  useEffect(() => {
+    diagramRevisionIdRef.current = d2Processor.currentDiagramRevisionId;
+  }, [d2Processor.currentDiagramRevisionId]);
 
   useEffect(() => {
-    diagramIdRef.current = currentDiagramId;
-    console.log('Updated diagramIdRef:', currentDiagramId);
-  }, [currentDiagramId]);
+    currentD2CodeRef.current = d2Processor.currentD2Code;
+  }, [d2Processor.currentD2Code]);
 
   useEffect(() => {
-    diagramRevisionIdRef.current = currentDiagramRevisionId;
-    console.log('Updated diagramRevisionIdRef:', currentDiagramRevisionId);
-  }, [currentDiagramRevisionId]);
+    lastUserPromptRef.current = d2Processor.lastUserPrompt;
+  }, [d2Processor.lastUserPrompt]);
 
-  useEffect(() => {
-    currentD2CodeRef.current = currentD2Code;
-    console.log('Updated currentD2CodeRef:', currentD2Code);
-  }, [currentD2Code]);
-
-  useEffect(() => {
-    retryCountRef.current = retryCount;
-  }, [retryCount]);
-
-  useEffect(() => {
-    lastUserPromptRef.current = lastUserPrompt;
-  }, [lastUserPrompt]);
-
-
-  // Monitor messages for streaming D2 code extraction
-  useEffect(() => {
-    if (messages.length === 0) return;
-    
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage.role !== 'assistant') return;
-    
-    // Get the current streaming text from the last assistant message
-    const textParts = lastMessage.parts.filter((part: Record<string, unknown>) => part.type === 'text');
-    const currentText = textParts.map((part: Record<string, unknown>) => typeof part.text === 'string' ? part.text : JSON.stringify(part.text)).join('');
-    
-    // Check if this is different from our last processed text
-    if (currentText !== streamingMessageText) {
-      setStreamingMessageText(currentText);
-      
-      // Check if there's D2 code in the current streaming text
-      if (currentText) {
-        
-        // Find the last newline in currentText to avoid partial lines during streaming
-        const lastNewlineIndex = currentText.lastIndexOf('\n');
-        const textUpToLastNewline = lastNewlineIndex >= 0 ? currentText.substring(0, lastNewlineIndex + 1) : '';
-        
-        // Extract D2 code by finding ```d2 block (complete or incomplete) up to last newline
-        const d2Match = textUpToLastNewline.match(/```d2\n([\s\S]*?)(?:\n```|$)/);
-        
-        let extractedD2Code = '';
-        if (d2Match) {
-          extractedD2Code = d2Match[1];
-        }
-
-        if (extractedD2Code.trim()) {
-          
-          setStreamingD2Code(extractedD2Code);
-          setIsStreamingD2(true);
-          
-          if ( extractedD2Code.endsWith('\n')) {
-          // Check if D2 code is complete (all blocks properly closed)
-            const isComplete = isD2CodeComplete(extractedD2Code);
-            if (isComplete) {
-              renderD2WithTerrastruct(extractedD2Code);
-            }
-          }
-          
-          // Auto-switch to chat view when D2 streaming starts to show live rendering
-          if (viewMode !== "chat") {
-            setViewMode("chat");
-          }
-          
-          // Auto-scroll to bottom of code view when D2 code is streaming
-          setTimeout(() => {
-            if (codeViewRef.current) {
-              codeViewRef.current.scrollTop = codeViewRef.current.scrollHeight;
-            }
-          }, 50);
-          
-        } else {
-          // No D2 code found, reset streaming state if we were streaming
-          console.log('🔄 No D2 code matches found in current text');
-          if (isStreamingD2) {
-            console.log('🔄 Resetting isStreamingD2 to false');
-            setIsStreamingD2(false);
-            setStreamingD2Html("");
-          }
-        }
-      }
+  // Handle user prompt tracking for chat
+  const handleUserPromptTracking = useCallback((prompt: string) => {
+    if (!isAutoFixMessage(prompt)) {
+      lastUserPromptRef.current = prompt;
+      d2Processor.setLastUserPrompt(prompt);
     }
-  }, [messages, streamingMessageText, isStreamingD2, viewMode, renderD2WithTerrastruct]);
+  }, [d2Processor]);
 
-
-
-  // Add local state for input handling since the new API doesn't provide these
-  const [input, setInput] = useState("");
-  const isLoading = status === "submitted" || status === "streaming";
-  
-  // File upload state
-  const [files, setFiles] = useState<FileList | undefined>(undefined);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Monitor when streaming should end (when LLM response is complete)
+  // Update the D2 processor's append function
   useEffect(() => {
-    // If we're not loading and we were streaming, reset the streaming state
-    // BUT keep streaming active if we have rendered SVG content to display
-    if (!isLoading && isStreamingD2 && !streamingD2Html) {
-      setIsStreamingD2(false);
-    }
-  }, [isLoading, isStreamingD2, streamingD2Html]);
-  
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setInput(e.target.value);
-  };
+    // This is a bit of a hack to update the onAppendMessage function
+    // In a real implementation, you might want to restructure this
+    const originalAppend = d2Processor.onAppendMessage;
+    d2Processor.onAppendMessage = async (message: { role: "user"; content: string }) => {
+      handleUserPromptTracking(message.content);
+      return chat.append(message);
+    };
+  }, [chat.append, handleUserPromptTracking, d2Processor]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Handle input submission
+  const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() && !files?.length) return;
+    if (!chat.input.trim() && !chat.files?.length) return;
     
     // Track the user prompt for database saving
-    setLastUserPrompt(input.trim());
+    handleUserPromptTracking(chat.input.trim());
     
-    sendMessage({ 
-      text: input,
-      files: files
-    });
-    
-    setInput("");
-    setFiles(undefined);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
+    chat.handleSubmit(e);
+  }, [chat, handleUserPromptTracking]);
 
-  const append = useCallback(async (message: { role: "user"; content: string }) => {
-    // Only track user prompts that are not auto-fix messages
-    if (!message.content.startsWith('[AUTO_ERROR_FIX]')) {
-      setLastUserPrompt(message.content);
-    }
-    
-    sendMessage({ 
-      role: "user", 
-      parts: [{ type: "text", text: message.content }]
-    });
-  }, [sendMessage]);
-
-  // Zoom control functions
-  const minScale = 0.01;
-  const maxScale = 10;
-  const zoomStep = 0.2;
-
-  const updateZoomTransform = useCallback(() => {
-    if (svgWrapperRef.current) {
-      const transformValue = `translate(${zoomTranslateX}px, ${zoomTranslateY}px) scale(${zoomScale})`;
-      svgWrapperRef.current.style.transform = transformValue;
-    }
-  }, [zoomScale, zoomTranslateX, zoomTranslateY]);
-
-  const setZoom = useCallback((newScale: number) => {
-    const clampedScale = Math.max(minScale, Math.min(maxScale, newScale));
-    setZoomScale(clampedScale);
-  }, []);
-
-  const zoomIn = useCallback(() => {
-    setZoom(zoomScale + zoomStep);
-  }, [zoomScale, setZoom]);
-
-  const zoomOut = useCallback(() => {
-    setZoom(zoomScale - zoomStep);
-  }, [zoomScale, setZoom]);
-
-  const resetZoom = useCallback(() => {
-    setZoomScale(1);
-    setZoomTranslateX(0);
-    setZoomTranslateY(0);
-  }, []);
-
-  const fitToPage = useCallback(() => {
-    if (!diagramContainerRef.current || !svgWrapperRef.current) return;
-    
-    const container = diagramContainerRef.current;
-    const svgElement = svgWrapperRef.current.querySelector('svg');
-    if (!svgElement) return;
-
-    try {
-      const containerRect = container.getBoundingClientRect();
-      const svgRect = svgElement.getBBox();
-      
-      
-      const containerWidth = containerRect.width - 80; // padding (40px on each side)
-      const containerHeight = containerRect.height - 80; // padding (40px on each side)
-      
-      const scaleX = containerWidth / svgRect.width;
-      const scaleY = containerHeight / svgRect.height;
-      
-      // Match working example exactly - limit to 100% max
-      const calculatedScale = Math.min(scaleX, scaleY);
-      const newScale = Math.min(calculatedScale, 1); // Don't zoom in beyond 100%
-      
-      // Calculate centering offset for the scaled SVG
-      const scaledWidth = svgRect.width * newScale;
-      const scaledHeight = svgRect.height * newScale;
-      const centerX = (containerRect.width - scaledWidth) / 2;
-      const centerY = (containerRect.height - scaledHeight) / 2;
-      
-      setZoomTranslateX(Math.max(0, centerX));
-      setZoomTranslateY(Math.max(0, centerY));
-      setZoomScale(newScale);
-      
-      // Debug: Check if SVG exists and is visible
-      setTimeout(() => {
-        // Debug logging can be added here if needed
-      }, 100);
-    } catch {
-      resetZoom();
-    }
-  }, [resetZoom]);
-
-  const handleWheel = useCallback((e: WheelEvent) => {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -zoomStep : zoomStep;
-    setZoom(zoomScale + delta);
-  }, [zoomScale, setZoom]);
-
-  const startDrag = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    setIsDragging(true);
-    
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-    
-    setLastMouseX(clientX);
-    setLastMouseY(clientY);
-    
-    if (svgWrapperRef.current) {
-      svgWrapperRef.current.style.cursor = 'grabbing';
-    }
-    
-    e.preventDefault();
-  }, []);
-
-  const handleDrag = useCallback((e: MouseEvent | TouchEvent) => {
-    if (!isDragging || !diagramContainerRef.current || !svgWrapperRef.current) return;
-
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-
-    const deltaX = clientX - lastMouseX;
-    const deltaY = clientY - lastMouseY;
-
-    // Calculate new positions with boundaries
-    const newTranslateX = zoomTranslateX + deltaX;
-    const newTranslateY = zoomTranslateY + deltaY;
-
-    // Get container and SVG dimensions for boundary calculation
-    const containerRect = diagramContainerRef.current.getBoundingClientRect();
-    const svgElement = svgWrapperRef.current.querySelector('svg');
-    
-    if (svgElement) {
-      const svgRect = svgElement.getBBox();
-      const scaledWidth = svgRect.width * zoomScale;
-      const scaledHeight = svgRect.height * zoomScale;
-      
-      // Define boundaries - keep at least 100px of the diagram visible
-      const minVisibleSize = 100;
-      const maxTranslateX = containerRect.width - minVisibleSize;
-      const minTranslateX = -(scaledWidth - minVisibleSize);
-      const maxTranslateY = containerRect.height - minVisibleSize;
-      const minTranslateY = -(scaledHeight - minVisibleSize);
-      
-      // Apply constraints
-      const constrainedX = Math.max(minTranslateX, Math.min(maxTranslateX, newTranslateX));
-      const constrainedY = Math.max(minTranslateY, Math.min(maxTranslateY, newTranslateY));
-      
-      setZoomTranslateX(constrainedX);
-      setZoomTranslateY(constrainedY);
-    } else {
-      // Fallback if SVG not found
-      setZoomTranslateX(newTranslateX);
-      setZoomTranslateY(newTranslateY);
-    }
-
-    setLastMouseX(clientX);
-    setLastMouseY(clientY);
-  }, [isDragging, zoomTranslateX, zoomTranslateY, zoomScale, lastMouseX, lastMouseY]);
-
-  const endDrag = useCallback(() => {
-    setIsDragging(false);
-    if (svgWrapperRef.current) {
-      svgWrapperRef.current.style.cursor = 'grab';
-    }
-  }, []);
-
-  // Update transform when zoom values change
-  useEffect(() => {
-    updateZoomTransform();
-  }, [updateZoomTransform]);
-
-  // Reset zoom to original size when new SVG is compiled
-  useEffect(() => {
-    if (compiledSvg) {
-      // Start at original size (100%), not auto-fit
-      setZoomScale(1);
-      setZoomTranslateX(0);
-      setZoomTranslateY(0);
-    }
-  }, [compiledSvg]);
-
-  // Add event listeners for drag and wheel
-  useEffect(() => {
-    const container = diagramContainerRef.current;
-    if (!container) return;
-
-    const handleMouseMove = (e: MouseEvent) => handleDrag(e);
-    const handleMouseUp = () => endDrag();
-    const handleTouchMove = (e: TouchEvent) => handleDrag(e);
-    const handleTouchEnd = () => endDrag();
-    const handleWheelEvent = (e: WheelEvent) => handleWheel(e);
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    document.addEventListener('touchmove', handleTouchMove);
-    document.addEventListener('touchend', handleTouchEnd);
-    container.addEventListener('wheel', handleWheelEvent);
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.removeEventListener('touchmove', handleTouchMove);
-      document.removeEventListener('touchend', handleTouchEnd);
-      container.removeEventListener('wheel', handleWheelEvent);
-    };
-  }, [handleDrag, endDrag, handleWheel]);
-
-  const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
-    if (!d2Code.trim()) return;
-    
-    setCompilationError("");
-    
-    try {
-      console.log('🔧 Starting client-side D2 compilation...');
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code);
-
-      if (result.svg) {
-        setCompiledSvg(result.svg);
-        // Don't auto-switch view mode when saving - keep current view
-        // Reset retry count on successful compilation
-        setRetryCount(0);
-        setIsAutoFixingError(false); // Clear auto-fixing state on success
-        
-        console.log('Client-side D2 compilation successful');
-        
-      } else {
-        const errorMessage = result.error || 'Unknown compilation error';
-        console.error("D2 compilation error:", errorMessage);
-        
-        console.log("RETRY COUNT BEFORE: ", retryCountRef.current);
-        // Only retry if this is LLM-generated code and we haven't exceeded max retries
-        if (isFromLLM && retryCountRef.current < MAX_LLM_D2_CODE_RETRY) {
-          console.log(`D2 compilation failed (attempt ${retryCountRef.current + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
-          
-          // Set auto-fixing state to show "Automatically fixing errors" in canvas
-          setIsAutoFixingError(true);
-          setCompilationError(""); // Clear any previous compilation error
-          
-          
-          // Increment retry count
-          setRetryCount(prev => {
-            const newRetryCount = prev + 1;
-            console.log("RETRY COUNT AFTER: ", newRetryCount);
-            return newRetryCount;
-          });
-          
-          // Send error back to LLM for correction (but don't show in chat)
-          const llmErrorMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
-
-Error: ${errorMessage}
-
-Please analyze the error and provide a corrected version of the D2 code.`;
-
-          // Use append to add a user message asking for correction
-          // Don't update lastUserPrompt for auto-fix messages as they should use the original prompt
-          await append({
-            role: "user",
-            content: llmErrorMessage
-          });
-        } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
-          // Max retries reached, show error and ask user to manually edit
-          setIsAutoFixingError(false);
-          setCompilationError(`Unable to automatically fix the diagram code. You can:
-• Rephrase your request to make a simpler diagram
-• Switch to Code view to manually edit the D2 code`);
-          console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
-        } else {
-          // This is user-edited code or not from LLM, just show the error
-          setIsAutoFixingError(false);
-          setCompilationError(errorMessage);
-          console.error("D2 compilation error (user-edited code):", errorMessage);
-        }
-      }
-    } catch (error) {
-      const errorMessage = "Failed to compile D2 code on client side";
-      setCompilationError(errorMessage);
-      setIsAutoFixingError(false);
-      console.error("Client-side compilation error:", error);
-    } finally {
-      // Compilation complete
-    }
-  }, [append]);
-
-  const handleCodeChange = (newCode: string) => {
-    setEditableD2Code(newCode);
-    setHasUnsavedChanges(newCode !== currentD2Code);
-  };
-
-  const saveD2Code = useCallback(async () => {
-    if (!hasUnsavedChanges) return;
-    
-    setIsSaving(true);
-    try {
-      // First, compile the code to check if it's valid
-      console.log('🔧 Compiling user-edited code before saving...');
-      const result: D2CompilationResult = await compileD2ClientSide(editableD2Code);
-      
-      if (result.svg) {
-        // Compilation successful - proceed with saving
-        console.log('✅ User-edited code compiled successfully, saving to database...');
-        
-        // Update the current code and clear unsaved changes
-        setCurrentD2Code(editableD2Code);
-        setHasUnsavedChanges(false);
-        
-        // Update the compiled SVG
-        setCompiledSvg(result.svg);
-        setCompilationError(""); // Clear any previous errors
-        
-        // Save user-edited code to database
-        if (lastUserPromptRef.current) {
-          // Create a mock message for user-edited content
-          const mockMessage: CustomUIMessage = {
-            id: `user-edit-${Date.now()}`,
-            role: 'assistant',
-            parts: [],
-            metadata: {
-              sequenceId: Date.now(),
-              hasD2Code: true
-            }
-          };
-          
-          saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.USER_EDIT, true)
-            .catch(error => console.error('Background database save failed:', error));
-        }
-      } else {
-        // Compilation failed - don't save, show error
-        const errorMessage = result.error || 'Unknown compilation error';
-        console.error('❌ User-edited code compilation failed:', errorMessage);
-        setCompilationError(errorMessage);
-        
-        // Don't update currentD2Code or clear hasUnsavedChanges
-        // This keeps the user's changes in the editor so they can fix them
-      }
-    } catch (error) {
-      console.error("Failed to compile user-edited D2 code:", error);
-      setCompilationError("Failed to compile D2 code");
-    } finally {
-      setIsSaving(false);
-    }
-  }, [hasUnsavedChanges, editableD2Code]);
-
-  const copyD2Code = async () => {
-    const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
-    if (!codeToCopy) return;
-    
-    try {
-      await navigator.clipboard.writeText(codeToCopy);
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy D2 code:", error);
-    }
-  };
-
-  const exportSvg = () => {
-    if (!compiledSvg) return;
-
-    // Create a Blob with the SVG content
-    const blob = new Blob([compiledSvg], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(blob);
-    
-    // Create a temporary download link
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `diagram-${Date.now()}.svg`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    // Clean up the URL
-    URL.revokeObjectURL(url);
-  };
-
+  // Auto-scroll to bottom of chat
   const scrollToBottom = () => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [chat.messages]);
 
   // Add keyboard shortcut for saving
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
-        if (viewMode === "code" && hasUnsavedChanges) {
-          saveD2Code();
+        if (viewMode === "code" && d2Processor.hasUnsavedChanges) {
+          d2Processor.saveD2Code();
         }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewMode, hasUnsavedChanges, saveD2Code]);
-
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() && !files?.length) return;
-    handleSubmit(e);
-  };
-
-  // File handling functions
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFiles(e.target.files);
-    }
-  };
-
-  const removeFile = (index: number) => {
-    if (!files) return;
-    const newFiles = Array.from(files);
-    newFiles.splice(index, 1);
-    
-    // Create new FileList
-    const dt = new DataTransfer();
-    newFiles.forEach(file => dt.items.add(file));
-    setFiles(dt.files.length > 0 ? dt.files : undefined);
-    
-    if (fileInputRef.current && dt.files.length === 0) {
-      fileInputRef.current.value = '';
-    }
-  };
-
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
-
-
-
-
-
-
-
-  // User is already the correct Supabase User type
+  }, [viewMode, d2Processor.hasUnsavedChanges, d2Processor.saveD2Code]);
 
   return (
     <div className="flex h-screen bg-gray-50 flex-col">
@@ -915,29 +150,7 @@ Please analyze the error and provide a corrected version of the D2 code.`;
           <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <p className="text-sm text-gray-600">Describe your system and get diagrams</p>
-              {/* View Mode Toggle */}
-              <div className="flex items-center space-x-1 bg-white rounded-lg p-1 border border-gray-200">
-                <button
-                  onClick={() => setViewMode("chat")}
-                  className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                    viewMode === "chat"
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  Chat
-                </button>
-                <button
-                  onClick={() => setViewMode("code")}
-                  className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                    viewMode === "code"
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  Code
-                </button>
-              </div>
+              <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
             </div>
             <button
               onClick={() => window.location.reload()}
@@ -948,519 +161,83 @@ Please analyze the error and provide a corrected version of the D2 code.`;
             </button>
           </div>
 
-        {/* Chat Messages or Code View */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Chat Messages or Code View */}
           {viewMode === "chat" ? (
             <>
-          {messages.length === 0 && (
-            <div className="text-center py-8">
-              <div className="bg-blue-50 rounded-lg p-6 max-w-md mx-auto">
-                <h3 className="text-lg font-medium text-blue-900 mb-2">
-                  Welcome to AI Diagram Maker!
-                </h3>
-                <p className="text-blue-700 text-sm mb-4">
-                  Describe your software architecture, and I&apos;ll create a professional diagram for you.
-                </p>
-                <div className="text-left text-xs text-blue-600 space-y-1">
-                  <p>Try examples like:</p>
-                  <ul className="list-disc list-inside space-y-1 ml-2">
-                    <li>&quot;Create a diagram for user calling API which executes database query &quot;</li>
-                    <li>&quot;Create a simple diagram to explain binary search algorithm&quot;</li>
-                    <li>&quot;Create a diagram from uploaded image&quot;</li>
-                  </ul>
-                </div>
-              </div>
-              
-
-            </div>
-          )}
-
-          {messages
-            .filter((message) => {
-              // Filter out auto error fix messages from display
-              if (message.role === "user") {
-                const textContent = message.parts
-                  .filter(part => part.type === 'text')
-                  .map(part => typeof part.text === 'string' ? part.text : JSON.stringify(part.text))
-                  .join('');
-                return !textContent.startsWith('[AUTO_ERROR_FIX]');
-              }
-              return true;
-            })
-            .map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${
-                message.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div
-                className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                  message.role === "user"
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-100 text-gray-900"
-                }`}
-              >
-                {/* Display file attachments */}
-                {message.parts
-                  .filter(part => part.type === 'file')
-                  .map((part, index) => {
-                    const filePart = part as { type: 'file'; url: string; filename?: string; mediaType?: string };
-                    return (
-                      <div key={`file-${index}`} className="mb-2">
-                        {filePart.mediaType?.startsWith('image/') ? (
-                          <div className="mb-2">
-                            <Image 
-                              src={filePart.url} 
-                              alt={filePart.filename || 'Uploaded image'}
-                              width={400}
-                              height={200}
-                              className="max-w-full h-auto rounded border"
-                              style={{ maxHeight: '200px' }}
-                            />
-                            {filePart.filename && (
-                              <div className={`text-xs mt-1 ${
-                                message.role === "user" ? "text-blue-100" : "text-gray-600"
-                              }`}>
-                                {filePart.filename}
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <div className={`flex items-center space-x-2 p-2 rounded border ${
-                            message.role === "user" ? "bg-blue-500 border-blue-400" : "bg-white border-gray-200"
-                          }`}>
-                            <FileText className={`w-4 h-4 ${
-                              message.role === "user" ? "text-blue-100" : "text-gray-500"
-                            }`} />
-                            <span className={`text-sm ${
-                              message.role === "user" ? "text-blue-100" : "text-gray-700"
-                            }`}>
-                              {filePart.filename || 'Uploaded file'}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                
-                {/* Display text content */}
-                <div className="text-sm">
-                  <Streamdown parseIncompleteMarkdown={true}>
-                    {getTextWithoutD2Code(
-                      message.parts
-                        .filter(part => part.type === 'text')
-                        .map(part => typeof part.text === 'string' ? part.text : JSON.stringify(part.text))
-                        .join('')
-                    )}
-                  </Streamdown>
-                </div>
-                
-                {/* Display metadata for assistant messages */}
-                {message.role === 'assistant' && renderMessageMetadata(message)}
-              </div>
-            </div>
-          ))}
-
-          {isLoading && (
-            <div className="flex justify-start">
-              <div className="bg-gray-100 rounded-lg px-4 py-2 max-w-[80%]">
-                <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                  <span className="text-sm text-gray-600">Generating diagram...</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div ref={chatEndRef} />
+              <ChatInterface
+                messages={chat.messages}
+                input={chat.input}
+                onInputChange={chat.handleInputChange}
+                onSubmit={handleSubmit}
+                isLoading={chat.isLoading}
+                files={chat.files}
+                fileInputRef={chat.fileInputRef}
+                onFileChange={chat.handleFileChange}
+                onRemoveFile={chat.removeFile}
+                onTriggerFileInput={chat.triggerFileInput}
+              />
+              <div ref={chatEndRef} />
             </>
           ) : (
-            /* Code View */
-            <div className="h-full">
-              {currentD2Code || streamingD2Code || isStreamingD2 ? (
-                <div className="bg-gray-900 rounded-lg h-full overflow-hidden relative flex flex-col">
-                  {/* Header with D2 language reference and save button */}
-                  <div className="bg-gray-800 px-3 py-2 flex items-center justify-between border-b border-gray-700">
-                    <div className="flex items-center space-x-3">
-                      <a
-                        href="https://d2lang.com/tour/hello-world/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-blue-400 hover:text-blue-300 hover:underline transition-colors"
-                        title="D2 Language Specification"
-                      >
-                        D2 Language Reference
-                      </a>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      {/* Save Button */}
-                      {viewMode === "code" && (
-                        <button
-                          onClick={saveD2Code}
-                          disabled={!hasUnsavedChanges || isSaving}
-                          className={`px-3 py-1 rounded text-xs font-medium transition-colors flex items-center space-x-1 ${
-                            hasUnsavedChanges && !isSaving
-                              ? "bg-green-600 text-white hover:bg-green-700"
-                              : "bg-gray-600 text-gray-400 cursor-not-allowed"
-                          }`}
-                          title={hasUnsavedChanges ? "Save changes and compile" : "No changes to save"}
-                        >
-                          {isSaving ? (
-                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                          ) : (
-                            <Save className="w-3 h-3" />
-                          )}
-                          <span>{isSaving ? "Compiling..." : "Save"}</span>
-                        </button>
-                      )}
-                      {/* Copy button */}
-                      <button
-                        onClick={copyD2Code}
-                        className="p-1 hover:bg-gray-700 rounded transition-colors"
-                        title="Copy D2 Code"
-                      >
-                        <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-gray-400'}`} />
-                      </button>
-                    </div>
-                  </div>
-                  
-                  {/* Streaming indicator */}
-                  {isStreamingD2 && (
-                    <div className="bg-blue-600 text-blue-100 px-3 py-1 text-xs font-medium flex items-center space-x-2">
-                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-100"></div>
-                      <span>Streaming D2 code...</span>
-                    </div>
-                  )}
-                  
-                  {/* Unsaved changes indicator */}
-                  {hasUnsavedChanges && !isStreamingD2 && (
-                    <div className="bg-yellow-600 text-yellow-100 px-3 py-1 text-xs font-medium">
-                      Unsaved changes - Click Save to compile and save
-                    </div>
-                  )}
-                  
-                  {/* Code Editor */}
-                  <div className="flex-1 relative overflow-auto" ref={codeViewRef}>
-                    {isStreamingD2 ? (
-                      <div className="p-4">
-                        <Streamdown 
-                          parseIncompleteMarkdown={true}
-                          className="text-green-400 text-sm font-mono"
-                          components={{
-                            pre: ({ children, ...props }) => (
-                              <pre {...props} className="bg-transparent text-green-400 text-sm font-mono whitespace-pre-wrap">
-                                {children}
-                              </pre>
-                            ),
-                            code: ({ children, ...props }) => (
-                              <code {...props} className="bg-transparent text-green-400 text-sm font-mono">
-                                {children}
-                              </code>
-                            )
-                          }}
-                        >
-                          {`\`\`\`d2\n${streamingD2Code}`}
-                        </Streamdown>
-                      </div>
-                    ) : (
-                      <textarea
-                        value={editableD2Code}
-                        onChange={(e) => handleCodeChange(e.target.value)}
-                        className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4"
-                        style={{
-                          minHeight: '100%',
-                          fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
-                          lineHeight: '1.5',
-                          tabSize: 2
-                        }}
-                        placeholder="Enter your D2 code here..."
-                        spellCheck={false}
-                      />
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center">
-                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Code className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <p className="text-gray-500">D2 code will appear here</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Chat Input */}
-        <div className="border-t border-gray-200 p-4">
-          {/* File Attachments Preview */}
-          {files && files.length > 0 && (
-            <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-              <div className="text-xs text-gray-600 mb-2 font-medium">Attachments ({files.length}):</div>
-              <div className="space-y-2">
-                {Array.from(files).map((file, index) => (
-                  <div key={index} className="flex items-center justify-between bg-white p-2 rounded border">
-                    <div className="flex items-center space-x-2 flex-1 min-w-0">
-                      {file.type.startsWith('image/') ? (
-                        <FileImage className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                      ) : (
-                        <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" />
-                      )}
-                      <span className="text-sm text-gray-700 truncate" title={file.name}>
-                        {file.name}
-                      </span>
-                      <span className="text-xs text-gray-500 flex-shrink-0">
-                        ({(file.size / 1024).toFixed(1)} KB)
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeFile(index)}
-                      className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
-                      title="Remove file"
-                    >
-                      <X className="w-3 h-3 text-gray-400" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          
-          {/* Hidden file input */}
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            multiple
-            accept="image/*,.pdf,.txt,.md,.doc,.docx"
-            className="hidden"
-          />
-          
-          <form onSubmit={handleFormSubmit} className="flex space-x-2">
-            <button
-              type="button"
-              onClick={triggerFileInput}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              title="Attach files (images, PDFs, documents)"
-            >
-              <Paperclip className="w-5 h-5 text-gray-600" />
-            </button>
-            <textarea
-              value={input}
-              onChange={handleInputChange}
-              placeholder="Describe your diagram..."
-              rows={3}
-              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-              disabled={isLoading}
+            <CodeEditor
+              currentD2Code={d2Processor.currentD2Code}
+              editableD2Code={d2Processor.editableD2Code}
+              streamingD2Code={d2Processor.streamingD2Code}
+              isStreamingD2={d2Processor.isStreamingD2}
+              hasUnsavedChanges={d2Processor.hasUnsavedChanges}
+              isSaving={d2Processor.isSaving}
+              copySuccess={d2Processor.copySuccess}
+              onCodeChange={d2Processor.handleCodeChange}
+              onSave={d2Processor.saveD2Code}
+              onCopy={() => d2Processor.copyD2Code(viewMode)}
             />
-            <button
-              type="submit"
-              disabled={isLoading || (!input.trim() && !files?.length)}
-              className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Send className="w-5 h-5" />
-            </button>
-          </form>
-        </div>
-      </div>
+          )}
 
-      {/* Right Panel - Canvas View */}
-      <div className={`${viewMode === "chat" ? "w-2/3" : "w-1/2"} flex flex-col`}>
-        {/* Canvas Header */}
-        <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Diagram Canvas
-            </h2>
-          </div>
-          <div className="flex items-center space-x-2">
-            {/* Action Buttons */}
-            {currentD2Code && (
-              <>
-                <button
-                  onClick={copyD2Code}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                  title="Copy D2 Code"
-                >
-                  <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : 'text-gray-600'}`} />
-                </button>
-                {compiledSvg && (
-                  <button
-                    onClick={exportSvg}
-                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                    title="Export as SVG"
-                  >
-                    <Download className="w-4 h-4 text-gray-600" />
-                  </button>
-                )}
-              </>
-            )}
-          </div>
+          {/* Chat Input */}
+          {viewMode === "chat" && (
+            <ChatInput
+              input={chat.input}
+              onInputChange={chat.handleInputChange}
+              onSubmit={handleSubmit}
+              isLoading={chat.isLoading}
+              files={chat.files}
+              fileInputRef={chat.fileInputRef}
+              onFileChange={chat.handleFileChange}
+              onRemoveFile={chat.removeFile}
+              onTriggerFileInput={chat.triggerFileInput}
+            />
+          )}
         </div>
 
-        {/* Canvas Content */}
-        <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
-          <div className="w-full h-full p-4">
-              {isAutoFixingError ? (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center max-w-md">
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-                      <div className="flex items-center justify-center mb-3">
-                        <div className="animate-spin rounded-full h-6 w-6 border-2 border-yellow-200 border-t-yellow-600"></div>
-                      </div>
-                      <h3 className="text-yellow-800 font-medium mb-2">Automatically fixing errors</h3>
-                      <p className="text-yellow-600 text-sm">I found a small problem and I&apos;m working on fixing it for you...</p>
-                    </div>
-                  </div>
-                </div>
-              ) : compilationError ? (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center max-w-md">
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                      <h3 className="text-red-800 font-medium mb-2">Diagram compilation failed</h3>
-                      <p className="text-red-600 text-sm">{compilationError}</p>
-                    </div>
-                  </div>
-                </div>
-              ) : isStreamingD2 ? (
-                <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
-                  <div className="w-full h-full overflow-auto p-4">
-                    {streamingD2Html && (
-                      <div 
-                        className="streaming-d2-content flex justify-center"
-                        style={{
-                          display: 'block',
-                          width: '100%',
-                          height: 'auto',
-                          overflow: 'visible'
-                        }}
-                        dangerouslySetInnerHTML={{ __html: typeof streamingD2Html === 'string' ? streamingD2Html : '' }}
-                      />
-                    )}
-                  </div>
-                </div>
-              ) : compiledSvg ? (
-                <div className="bg-white overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
-                  
-                  {/* SVG Container - Match working example structure */}
-                  <div 
-                    ref={diagramContainerRef}
-                    className="svg-container"
-                    style={{
-                      flex: 1,
-                      overflow: 'visible',
-                      position: 'relative',
-                      background: 'white',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      justifyContent: 'flex-start',
-                      height: 'calc(100% - 60px)',
-                      minHeight: '400px',
-                      padding: '20px'
-                    }}
-                    onDoubleClick={fitToPage}
-                  >
-                    <div 
-                      ref={svgWrapperRef}
-                      className="svg-wrapper"
-                      style={{
-                        transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                        cursor: isDragging ? 'grabbing' : 'grab',
-                        transformOrigin: 'top left',
-                        width: 'fit-content',
-                        height: 'fit-content'
-                      }}
-                      onMouseDown={startDrag}
-                      onTouchStart={startDrag}
-                    >
-                      <div 
-                        style={{
-                          display: 'block'
-                        }}
-                        dangerouslySetInnerHTML={{ 
-                          __html: (() => {
-                            // Ensure compiledSvg is a string before calling replace
-                            if (typeof compiledSvg !== 'string' || !compiledSvg) {
-                              return '';
-                            }
-                            
-                            let modifiedSvg = compiledSvg
-                              // Remove preserveAspectRatio but extract viewBox dimensions to set explicit width/height
-                              .replace(/preserveAspectRatio="[^"]*"/g, '');
-                            
-                            // Extract viewBox dimensions and set explicit width/height
-                            const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
-                            if (viewBoxMatch) {
-                              const viewBoxValues = viewBoxMatch[1].split(' ');
-                              const width = viewBoxValues[2];
-                              const height = viewBoxValues[3];
-                              modifiedSvg = modifiedSvg.replace(
-                                /<svg([^>]*)>/,
-                                `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none;">`
-                              );
-                            } else {
-                              modifiedSvg = modifiedSvg.replace(
-                                /<svg([^>]*)>/,
-                                '<svg$1 style="display: block; max-width: none; max-height: none;">'
-                              );
-                            }
-                            return modifiedSvg;
-                          })()
-                        }}
-                      />
-                    </div>
-                    
-                    {/* Zoom Controls - Bottom Right */}
-                    <div className="absolute bottom-4 right-4 flex flex-col gap-2 bg-white rounded-lg shadow-lg border border-gray-200 p-2">
-                      <button
-                        onClick={zoomIn}
-                        disabled={zoomScale >= maxScale}
-                        className="w-10 h-10 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed border border-gray-200 rounded-md flex items-center justify-center transition-all"
-                        title="Zoom In"
-                      >
-                        <ZoomIn className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        onClick={zoomOut}
-                        disabled={zoomScale <= minScale}
-                        className="w-10 h-10 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed border border-gray-200 rounded-md flex items-center justify-center transition-all"
-                        title="Zoom Out"
-                      >
-                        <ZoomOut className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        onClick={fitToPage}
-                        className="w-10 h-10 bg-white hover:bg-gray-50 border border-gray-200 rounded-md flex items-center justify-center transition-all"
-                        title="Fit to Page"
-                      >
-                        <Maximize className="w-4 h-4 text-gray-700" />
-                      </button>
-                      <button
-                        onClick={resetZoom}
-                        className="w-10 h-10 bg-white hover:bg-gray-50 border border-gray-200 rounded-md flex items-center justify-center transition-all"
-                        title="Reset Zoom"
-                      >
-                        <RotateCw className="w-4 h-4 text-gray-700" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center">
-                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Eye className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <p className="text-gray-500">Your diagram will appear here</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+        {/* Right Panel - Canvas View */}
+        <div className={`${viewMode === "chat" ? "w-2/3" : "w-1/2"} flex flex-col`}>
+          <DiagramCanvasHeader
+            currentD2Code={d2Processor.currentD2Code}
+            compiledSvg={d2Processor.compiledSvg}
+            copySuccess={d2Processor.copySuccess}
+            onCopy={() => d2Processor.copyD2Code(viewMode)}
+            onExport={d2Processor.exportSvg}
+          />
+
+          <DiagramCanvas
+            compiledSvg={d2Processor.compiledSvg}
+            streamingD2Html={d2Processor.streamingD2Html}
+            isStreamingD2={d2Processor.isStreamingD2}
+            isAutoFixingError={d2Processor.isAutoFixingError}
+            compilationError={d2Processor.compilationError}
+            copySuccess={d2Processor.copySuccess}
+            diagramContainerRef={diagramContainerRef}
+            svgWrapperRef={svgWrapperRef}
+            zoomScale={zoomControls.zoomScale}
+            isDragging={zoomControls.isDragging}
+            onCopy={() => d2Processor.copyD2Code(viewMode)}
+            onExport={d2Processor.exportSvg}
+            onStartDrag={zoomControls.startDrag}
+            onFitToPage={zoomControls.fitToPage}
+            onZoomIn={zoomControls.zoomIn}
+            onZoomOut={zoomControls.zoomOut}
+            onResetZoom={zoomControls.resetZoom}
+          />
         </div>
       </div>
     </div>

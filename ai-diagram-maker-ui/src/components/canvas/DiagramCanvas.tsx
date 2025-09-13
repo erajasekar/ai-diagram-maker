@@ -1,0 +1,247 @@
+"use client";
+
+import { Eye, Copy, Download, ZoomIn, ZoomOut, Maximize, RotateCw } from "lucide-react";
+import { ZOOM_CONFIG } from '@/lib/diagram-types';
+import { ZoomControls } from './ZoomControls';
+
+interface DiagramCanvasProps {
+  compiledSvg: string;
+  streamingD2Html: string;
+  isStreamingD2: boolean;
+  isAutoFixingError: boolean;
+  compilationError: string;
+  copySuccess: boolean;
+  diagramContainerRef: React.RefObject<HTMLDivElement | null>;
+  svgWrapperRef: React.RefObject<HTMLDivElement | null>;
+  zoomScale: number;
+  isDragging: boolean;
+  onCopy: () => void;
+  onExport: () => void;
+  onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
+  onFitToPage: () => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onResetZoom: () => void;
+}
+
+export const DiagramCanvas = ({
+  compiledSvg,
+  streamingD2Html,
+  isStreamingD2,
+  isAutoFixingError,
+  compilationError,
+  copySuccess,
+  diagramContainerRef,
+  svgWrapperRef,
+  zoomScale,
+  isDragging,
+  onCopy,
+  onExport,
+  onStartDrag,
+  onFitToPage,
+  onZoomIn,
+  onZoomOut,
+  onResetZoom
+}: DiagramCanvasProps) => {
+  const renderCanvasContent = () => {
+    if (isAutoFixingError) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center max-w-md">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+              <div className="flex items-center justify-center mb-3">
+                <div className="animate-spin rounded-full h-6 w-6 border-2 border-yellow-200 border-t-yellow-600"></div>
+              </div>
+              <h3 className="text-yellow-800 font-medium mb-2">Automatically fixing errors</h3>
+              <p className="text-yellow-600 text-sm">I found a small problem and I&apos;m working on fixing it for you...</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (compilationError) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center max-w-md">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <h3 className="text-red-800 font-medium mb-2">Diagram compilation failed</h3>
+              <p className="text-red-600 text-sm">{compilationError}</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (isStreamingD2) {
+      return (
+        <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
+          <div className="w-full h-full overflow-auto p-4">
+            {streamingD2Html && (
+              <div 
+                className="streaming-d2-content flex justify-center"
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  height: 'auto',
+                  overflow: 'visible'
+                }}
+                dangerouslySetInnerHTML={{ __html: typeof streamingD2Html === 'string' ? streamingD2Html : '' }}
+              />
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    if (compiledSvg) {
+      return (
+        <div className="bg-white overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
+          {/* SVG Container */}
+          <div 
+            ref={diagramContainerRef}
+            className="svg-container"
+            style={{
+              flex: 1,
+              overflow: 'visible',
+              position: 'relative',
+              background: 'white',
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'flex-start',
+              height: 'calc(100% - 60px)',
+              minHeight: '400px',
+              padding: '20px'
+            }}
+            onDoubleClick={onFitToPage}
+          >
+            <div 
+              ref={svgWrapperRef}
+              className="svg-wrapper"
+              style={{
+                transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                cursor: isDragging ? 'grabbing' : 'grab',
+                transformOrigin: 'top left',
+                width: 'fit-content',
+                height: 'fit-content'
+              }}
+              onMouseDown={onStartDrag}
+              onTouchStart={onStartDrag}
+            >
+              <div 
+                style={{
+                  display: 'block'
+                }}
+                dangerouslySetInnerHTML={{ 
+                  __html: (() => {
+                    if (typeof compiledSvg !== 'string' || !compiledSvg) {
+                      return '';
+                    }
+                    
+                    let modifiedSvg = compiledSvg
+                      .replace(/preserveAspectRatio="[^"]*"/g, '');
+                    
+                    // Extract viewBox dimensions and set explicit width/height
+                    const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
+                    if (viewBoxMatch) {
+                      const viewBoxValues = viewBoxMatch[1].split(' ');
+                      const width = viewBoxValues[2];
+                      const height = viewBoxValues[3];
+                      modifiedSvg = modifiedSvg.replace(
+                        /<svg([^>]*)>/,
+                        `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none;">`
+                      );
+                    } else {
+                      modifiedSvg = modifiedSvg.replace(
+                        /<svg([^>]*)>/,
+                        '<svg$1 style="display: block; max-width: none; max-height: none;">'
+                      );
+                    }
+                    return modifiedSvg;
+                  })()
+                }}
+              />
+            </div>
+            
+            {/* Zoom Controls */}
+            <ZoomControls
+              zoomScale={zoomScale}
+              onZoomIn={onZoomIn}
+              onZoomOut={onZoomOut}
+              onFitToPage={onFitToPage}
+              onResetZoom={onResetZoom}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Eye className="w-8 h-8 text-gray-400" />
+          </div>
+          <p className="text-gray-500">Your diagram will appear here</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
+      <div className="w-full h-full p-4">
+        {renderCanvasContent()}
+      </div>
+    </div>
+  );
+};
+
+interface DiagramCanvasHeaderProps {
+  currentD2Code: string;
+  compiledSvg: string;
+  copySuccess: boolean;
+  onCopy: () => void;
+  onExport: () => void;
+}
+
+export const DiagramCanvasHeader = ({
+  currentD2Code,
+  compiledSvg,
+  copySuccess,
+  onCopy,
+  onExport
+}: DiagramCanvasHeaderProps) => {
+  return (
+    <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+      <div className="flex items-center space-x-3">
+        <h2 className="text-lg font-semibold text-gray-900">
+          Diagram Canvas
+        </h2>
+      </div>
+      <div className="flex items-center space-x-2">
+        {/* Action Buttons */}
+        {currentD2Code && (
+          <>
+            <button
+              onClick={onCopy}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              title="Copy D2 Code"
+            >
+              <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : 'text-gray-600'}`} />
+            </button>
+            {compiledSvg && (
+              <button
+                onClick={onExport}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                title="Export as SVG"
+              >
+                <Download className="w-4 h-4 text-gray-600" />
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
