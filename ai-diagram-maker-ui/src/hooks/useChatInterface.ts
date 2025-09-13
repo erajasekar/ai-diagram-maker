@@ -36,14 +36,15 @@ interface UseChatInterfaceReturn {
   isLoading: boolean;
   files: FileList | undefined;
   setFiles: (files: FileList | undefined) => void;
-  fileInputRef: React.RefObject<HTMLInputElement>;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
   handleSubmit: (e: React.FormEvent) => void;
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   removeFile: (index: number) => void;
   triggerFileInput: () => void;
   append: (message: { role: "user"; content: string }) => Promise<void>;
-  sendMessage: (message: any) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  sendMessage: any;
   status: string;
 }
 
