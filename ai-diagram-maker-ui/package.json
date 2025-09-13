@@ -11,6 +11,7 @@
     "db:create-migration": "prisma migrate dev --create-only",
     "db:run-migration": "prisma migrate deploy",
     "db:cleanup-diagrams": "tsx scripts/cleanup-diagrams.ts",
+    "validate-config": "tsx scripts/validate-config.ts",
     "test": "node test-simple.mjs",
     "test:vitest": "vitest",
     "test:watch": "vitest --watch",

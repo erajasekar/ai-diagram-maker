@@ -1,19 +1,23 @@
 import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
+import { config } from '@/lib/config';
 
-// D2 configuration - matches server-side config
-const D2_CONFIG = {
-  layout: (process.env.NEXT_PUBLIC_D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
-  theme: parseInt(process.env.NEXT_PUBLIC_D2_THEME || '0')
+// D2 configuration - uses centralized config
+const getD2Config = () => {
+  const d2Config = config.d2.client;
+  return {
+    layout: d2Config.layout,
+    theme: d2Config.theme
+  };
 };
 
-const compileOptions: CompileOptions = {
-  layout: D2_CONFIG.layout,
-};
+const getCompileOptions = (): CompileOptions => ({
+  layout: getD2Config().layout,
+});
 
-const renderOptions = {
-  themeID: D2_CONFIG.theme
-};
+const getRenderOptions = () => ({
+  themeID: getD2Config().theme
+});
 
 export interface D2CompilationResult {
   svg?: string;
@@ -66,10 +70,10 @@ class ClientD2Compiler {
       
       // Compile D2 code
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await this.d2Instance.compile(d2Code, compileOptions as any);
+      const result = await this.d2Instance.compile(d2Code, getCompileOptions() as any);
 
       // Render to SVG
-      const svg = await this.d2Instance.render(result.diagram, renderOptions);
+      const svg = await this.d2Instance.render(result.diagram, getRenderOptions());
       
       console.log('✅ Client-side D2 compilation successful, SVG length:', svg.length);
       

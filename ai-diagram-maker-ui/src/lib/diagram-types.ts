@@ -2,8 +2,10 @@
  * Types and constants for diagram functionality
  */
 
+import { config } from '@/lib/config';
+
 // Maximum number of times to retry D2 code generation when LLM-generated code fails compilation
-export const MAX_LLM_D2_CODE_RETRY = parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || "3");
+export const MAX_LLM_D2_CODE_RETRY = config.app.maxLlmD2CodeRetry;
 
 // Enum for D2 code source types
 export enum D2CodeSource {

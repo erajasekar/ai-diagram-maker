@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
+import { config } from '@/lib/config';
 
-const D2_CONFIG = {
-  layout: (process.env.D2_LAYOUT as 'dagre' | 'elk') || 'dagre',
-  theme: parseInt(process.env.D2_THEME || '0')
+const getD2Config = () => {
+  const d2Config = config.d2.server;
+  return {
+    layout: d2Config.layout,
+    theme: d2Config.theme
+  };
 };
 
-const compileOptions: CompileOptions = {
-    layout: D2_CONFIG.layout,
-};
+const getCompileOptions = (): CompileOptions => ({
+  layout: getD2Config().layout,
+});
 
-const renderOptions = {
-  themeID: D2_CONFIG.theme
-};
+const getRenderOptions = () => ({
+  themeID: getD2Config().theme
+});
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,11 +36,11 @@ export async function POST(request: NextRequest) {
 
       // Compile D2 code
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, compileOptions as any);
+      const result = await d2.compile(d2Code, getCompileOptions() as any);
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, renderOptions);
-      console.log("Render options:", renderOptions);
+      const svg = await d2.render(result.diagram, getRenderOptions());
+      console.log("Render options:", getRenderOptions());
 
       return NextResponse.json({ svg });
     } catch (compilationError: unknown) {

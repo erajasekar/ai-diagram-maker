@@ -7,9 +7,11 @@ interface MessageMetadataProps {
   message: CustomUIMessage;
 }
 
+import { config } from '@/lib/config';
+
 export const MessageMetadata = ({ message }: MessageMetadataProps) => {
   // Only show metadata in development environment
-  if (process.env.NODE_ENV === 'production') return null;
+  if (config.env.isProduction) return null;
   
   if (!hasMessageMetadata(message) || !message.metadata) return null;
 
