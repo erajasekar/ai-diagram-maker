@@ -254,6 +254,14 @@ export function validateConfig(): { isValid: boolean; errors: string[] } {
 }
 
 /**
+ * Get raw configuration without validation
+ * Useful for validation scripts that need to check config without triggering errors
+ */
+export function getRawConfig(): EnvironmentConfig {
+  return getConfig();
+}
+
+/**
  * Safe configuration access with lazy loading
  * This class ensures configuration is only loaded when actually needed
  */

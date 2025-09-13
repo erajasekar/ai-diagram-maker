@@ -9,7 +9,7 @@
  * Usage: npm run validate-config
  */
 
-import { validateConfig, config } from '../src/lib/config';
+import { validateConfig, getRawConfig } from '../src/lib/config';
 
 function main() {
   console.log('🔍 Validating application configuration...\n');
@@ -24,24 +24,25 @@ function main() {
     console.log('─'.repeat(50));
     
     try {
-      const cfg = config;
+      // Get raw config without triggering validation
+      const rawConfig = getRawConfig();
       
-      console.log(`Environment: ${cfg.env.nodeEnv}`);
-      console.log(`AI Provider: ${cfg.ai.provider}`);
-      console.log(`AI Model: ${cfg.ai.provider === 'openai' ? cfg.ai.openai.model : cfg.ai.anthropic.model}`);
-      console.log(`Mock Responses: ${cfg.features.mockResponses ? 'Enabled' : 'Disabled'}`);
-      console.log(`Supabase URL: ${cfg.supabase.url ? '✓ Set' : '✗ Missing'}`);
-      console.log(`Supabase Key: ${cfg.supabase.anonKey ? '✓ Set' : '✗ Missing'}`);
-      console.log(`D2 Layout (Client): ${cfg.d2.client.layout}`);
-      console.log(`D2 Theme (Client): ${cfg.d2.client.theme}`);
-      console.log(`D2 Layout (Server): ${cfg.d2.server.layout}`);
-      console.log(`D2 Theme (Server): ${cfg.d2.server.theme}`);
-      console.log(`Max LLM Retry: ${cfg.app.maxLlmD2CodeRetry}`);
+      console.log(`Environment: ${rawConfig.NODE_ENV}`);
+      console.log(`AI Provider: ${rawConfig.AI_PROVIDER}`);
+      console.log(`AI Model: ${rawConfig.AI_PROVIDER === 'openai' ? rawConfig.OPENAI_MODEL : rawConfig.ANTHROPIC_MODEL}`);
+      console.log(`Mock Responses: ${rawConfig.ENABLE_MOCK_RESPONSES ? 'Enabled' : 'Disabled'}`);
+      console.log(`Supabase URL: ${rawConfig.NEXT_PUBLIC_SUPABASE_URL ? '✓ Set' : '✗ Missing'}`);
+      console.log(`Supabase Key: ${rawConfig.NEXT_PUBLIC_SUPABASE_ANON_KEY ? '✓ Set' : '✗ Missing'}`);
+      console.log(`D2 Layout (Client): ${rawConfig.NEXT_PUBLIC_D2_LAYOUT}`);
+      console.log(`D2 Theme (Client): ${rawConfig.NEXT_PUBLIC_D2_THEME}`);
+      console.log(`D2 Layout (Server): ${rawConfig.D2_LAYOUT}`);
+      console.log(`D2 Theme (Server): ${rawConfig.D2_THEME}`);
+      console.log(`Max LLM Retry: ${rawConfig.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY}`);
       
-      if (cfg.ai.provider === 'anthropic') {
-        console.log(`Anthropic API Key: ${cfg.ai.anthropic.apiKey ? '✓ Set' : '✗ Missing'}`);
+      if (rawConfig.AI_PROVIDER === 'anthropic') {
+        console.log(`Anthropic API Key: ${rawConfig.ANTHROPIC_API_KEY ? '✓ Set' : '✗ Missing'}`);
       } else {
-        console.log(`OpenAI API Key: ${cfg.ai.openai.apiKey ? '✓ Set' : '✗ Missing'}`);
+        console.log(`OpenAI API Key: ${rawConfig.OPENAI_API_KEY ? '✓ Set' : '✗ Missing'}`);
       }
       
     } catch (error) {
