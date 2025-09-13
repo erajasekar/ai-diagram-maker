@@ -679,7 +679,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
       if (result.svg) {
         setCompiledSvg(result.svg);
-        setViewMode("chat");
+        // Don't auto-switch view mode when saving - keep current view
         // Reset retry count on successful compilation
         setRetryCount(0);
         setIsAutoFixingError(false); // Clear auto-fixing state on success
