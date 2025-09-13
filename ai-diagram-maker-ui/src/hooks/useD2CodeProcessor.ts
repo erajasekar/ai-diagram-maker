@@ -36,9 +36,11 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   // Diagram management
   currentDiagramId: string;
   currentDiagramRevisionId: string;
+  currentDiagramTitle: string;
   lastUserPrompt: string;
   setCurrentDiagramId: (id: string) => void;
   setCurrentDiagramRevisionId: (id: string) => void;
+  setCurrentDiagramTitle: (title: string) => void;
   setLastUserPrompt: (prompt: string) => void;
   // Streaming state setters
   setStreamingD2Code: (code: string) => void;
@@ -73,6 +75,7 @@ export const useD2CodeProcessor = ({
   // Diagram management state
   const [currentDiagramId, setCurrentDiagramId] = useState<string>("");
   const [currentDiagramRevisionId, setCurrentDiagramRevisionId] = useState<string>("");
+  const [currentDiagramTitle, setCurrentDiagramTitle] = useState<string>("");
   const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
 
   // Refs for stable references
@@ -151,6 +154,7 @@ export const useD2CodeProcessor = ({
           
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
+          setCurrentDiagramTitle(diagram.title);
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
         } else {
@@ -188,6 +192,7 @@ export const useD2CodeProcessor = ({
           
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
+          setCurrentDiagramTitle(diagram.title);
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
         } else {
@@ -283,6 +288,7 @@ export const useD2CodeProcessor = ({
     // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
     if (source === D2CodeSource.STREAMED_D2_CODE) {
       setCurrentDiagramId("");
+      setCurrentDiagramTitle("");
       diagramIdRef.current = "";
       console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
     }
@@ -397,9 +403,11 @@ export const useD2CodeProcessor = ({
     // Diagram management
     currentDiagramId,
     currentDiagramRevisionId,
+    currentDiagramTitle,
     lastUserPrompt,
     setCurrentDiagramId,
     setCurrentDiagramRevisionId,
+    setCurrentDiagramTitle,
     setLastUserPrompt,
     
     // Actions

@@ -86,19 +86,32 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
     lastUserPromptRef.current = d2Processor.lastUserPrompt;
   }, [d2Processor.lastUserPrompt]);
 
-  // Update diagram title when diagram ID changes (new diagram created)
+  // Update diagram title when diagram title from database changes
   useEffect(() => {
-    if (d2Processor.currentDiagramId && d2Processor.lastUserPrompt) {
-      // Generate title from the last user prompt and update the title hook
-      const generatedTitle = d2Processor.lastUserPrompt.slice(0, 50).trim();
-      if (generatedTitle && generatedTitle !== diagramTitle.title) {
-        diagramTitle.setTitle(generatedTitle);
+    if (d2Processor.currentDiagramId && d2Processor.currentDiagramTitle) {
+      // Use the actual title from the database
+      if (d2Processor.currentDiagramTitle !== diagramTitle.title) {
+        diagramTitle.setTitle(d2Processor.currentDiagramTitle);
       }
     } else if (!d2Processor.currentDiagramId) {
       // Reset to "New Diagram" when no diagram is active
       diagramTitle.setTitle("New Diagram");
     }
-  }, [d2Processor.currentDiagramId, d2Processor.lastUserPrompt, diagramTitle]);
+  }, [d2Processor.currentDiagramId, d2Processor.currentDiagramTitle, diagramTitle]);
+
+  // Custom title update function that syncs both hooks
+  const handleTitleUpdate = useCallback(async (newTitle: string) => {
+    try {
+      // Update via the title hook (which calls the server action)
+      await diagramTitle.updateTitle(newTitle);
+      
+      // Also update the D2 processor hook to keep them in sync
+      d2Processor.setCurrentDiagramTitle(newTitle);
+    } catch (error) {
+      // Re-throw the error so the inline editor can handle it
+      throw error;
+    }
+  }, [diagramTitle, d2Processor]);
 
   // Handle user prompt tracking for chat
   const handleUserPromptTracking = useCallback((prompt: string) => {
@@ -169,7 +182,6 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
           {/* Chat subheader */}
           <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <p className="text-sm text-gray-600">Describe your system and get diagrams</p>
               <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
             </div>
             <button
@@ -196,7 +208,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
                 onRemoveFile={chat.removeFile}
                 onTriggerFileInput={chat.triggerFileInput}
                 diagramTitle={diagramTitle.title}
-                onTitleUpdate={diagramTitle.updateTitle}
+                onTitleUpdate={handleTitleUpdate}
                 canEditTitle={!!d2Processor.currentDiagramId}
               />
               <div ref={chatEndRef} />
