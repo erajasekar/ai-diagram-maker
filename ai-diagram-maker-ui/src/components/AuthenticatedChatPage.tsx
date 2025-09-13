@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { RotateCcw } from "lucide-react";
+import { FilePlus } from "lucide-react";
 import { User } from '@supabase/supabase-js';
 import Header from './Header';
 import { ChatInterface, ChatInput } from './chat/ChatInterface';
@@ -181,15 +181,14 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
         <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-white border-r border-gray-200 flex flex-col`}>
           {/* Chat subheader */}
           <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
-            </div>
+            <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
             <button
               onClick={() => window.location.reload()}
-              className="p-1.5 hover:bg-gray-200 rounded-lg transition-colors"
-              title="Start new conversation"
+              className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium text-gray-700"
+              title="Create new diagram"
             >
-              <RotateCcw className="w-4 h-4 text-gray-600" />
+              <FilePlus className="w-4 h-4" />
+              <span>New</span>
             </button>
           </div>
 

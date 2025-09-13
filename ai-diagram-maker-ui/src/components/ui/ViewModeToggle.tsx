@@ -1,6 +1,8 @@
 "use client";
 
+import { MessageSquare, Code } from "lucide-react";
 import { type ViewMode } from '@/lib/diagram-types';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 interface ViewModeToggleProps {
   viewMode: ViewMode;
@@ -9,27 +11,21 @@ interface ViewModeToggleProps {
 
 export const ViewModeToggle = ({ viewMode, onViewModeChange }: ViewModeToggleProps) => {
   return (
-    <div className="flex items-center space-x-1 bg-white rounded-lg p-1 border border-gray-200">
-      <button
-        onClick={() => onViewModeChange("chat")}
-        className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-          viewMode === "chat"
-            ? "bg-blue-100 text-blue-700"
-            : "text-gray-600 hover:bg-gray-50"
-        }`}
-      >
-        Chat
-      </button>
-      <button
-        onClick={() => onViewModeChange("code")}
-        className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-          viewMode === "code"
-            ? "bg-blue-100 text-blue-700"
-            : "text-gray-600 hover:bg-gray-50"
-        }`}
-      >
-        Code
-      </button>
-    </div>
+    <ToggleGroup 
+      type="single" 
+      value={viewMode} 
+      onValueChange={(value) => value && onViewModeChange(value as ViewMode)}
+      variant="outline"
+      size="sm"
+    >
+      <ToggleGroupItem value="chat" aria-label="Chat view">
+        <MessageSquare className="h-4 w-4" />
+        <span className="ml-1 text-xs">Chat</span>
+      </ToggleGroupItem>
+      <ToggleGroupItem value="code" aria-label="Code view">
+        <Code className="h-4 w-4" />
+        <span className="ml-1 text-xs">Code</span>
+      </ToggleGroupItem>
+    </ToggleGroup>
   );
 };
