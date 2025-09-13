@@ -753,35 +753,54 @@ or Switch to Code view to manually edit the D2 code`);
     
     setIsSaving(true);
     try {
-      // Update the current code
-      setCurrentD2Code(editableD2Code);
-      setHasUnsavedChanges(false);
+      // First, compile the code to check if it's valid
+      console.log('🔧 Compiling user-edited code before saving...');
+      const result: D2CompilationResult = await compileD2ClientSide(editableD2Code);
       
-      // Automatically compile the new code (pass false since this is user-saved code)
-      await compileD2Code(editableD2Code, false);
-      
-      // Save user-edited code to database
-      if (lastUserPromptRef.current) {
-        // Create a mock message for user-edited content
-        const mockMessage: CustomUIMessage = {
-          id: `user-edit-${Date.now()}`,
-          role: 'assistant',
-          parts: [],
-          metadata: {
-            sequenceId: Date.now(),
-            hasD2Code: true
-          }
-        };
+      if (result.svg) {
+        // Compilation successful - proceed with saving
+        console.log('✅ User-edited code compiled successfully, saving to database...');
         
-        saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.USER_EDIT, true)
-          .catch(error => console.error('Background database save failed:', error));
+        // Update the current code and clear unsaved changes
+        setCurrentD2Code(editableD2Code);
+        setHasUnsavedChanges(false);
+        
+        // Update the compiled SVG
+        setCompiledSvg(result.svg);
+        setCompilationError(""); // Clear any previous errors
+        
+        // Save user-edited code to database
+        if (lastUserPromptRef.current) {
+          // Create a mock message for user-edited content
+          const mockMessage: CustomUIMessage = {
+            id: `user-edit-${Date.now()}`,
+            role: 'assistant',
+            parts: [],
+            metadata: {
+              sequenceId: Date.now(),
+              hasD2Code: true
+            }
+          };
+          
+          saveDiagramToDatabase(editableD2Code, mockMessage, lastUserPromptRef.current + ' (user edited)', D2CodeSource.USER_EDIT, true)
+            .catch(error => console.error('Background database save failed:', error));
+        }
+      } else {
+        // Compilation failed - don't save, show error
+        const errorMessage = result.error || 'Unknown compilation error';
+        console.error('❌ User-edited code compilation failed:', errorMessage);
+        setCompilationError(errorMessage);
+        
+        // Don't update currentD2Code or clear hasUnsavedChanges
+        // This keeps the user's changes in the editor so they can fix them
       }
     } catch (error) {
-      console.error("Failed to save D2 code:", error);
+      console.error("Failed to compile user-edited D2 code:", error);
+      setCompilationError("Failed to compile D2 code");
     } finally {
       setIsSaving(false);
     }
-  }, [hasUnsavedChanges, editableD2Code, compileD2Code]);
+  }, [hasUnsavedChanges, editableD2Code]);
 
   const copyD2Code = async () => {
     const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
@@ -1091,7 +1110,7 @@ or Switch to Code view to manually edit the D2 code`);
                           ) : (
                             <Save className="w-3 h-3" />
                           )}
-                          <span>{isSaving ? "Saving..." : "Save"}</span>
+                          <span>{isSaving ? "Compiling..." : "Save"}</span>
                         </button>
                       )}
                       {/* Copy button */}
@@ -1116,7 +1135,7 @@ or Switch to Code view to manually edit the D2 code`);
                   {/* Unsaved changes indicator */}
                   {hasUnsavedChanges && !isStreamingD2 && (
                     <div className="bg-yellow-600 text-yellow-100 px-3 py-1 text-xs font-medium">
-                      Unsaved changes - Click Save to compile
+                      Unsaved changes - Click Save to compile and save
                     </div>
                   )}
                   
