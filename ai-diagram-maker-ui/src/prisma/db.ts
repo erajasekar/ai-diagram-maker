@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client/edge";
 import { withAccelerate } from "@prisma/extension-accelerate";
+import { config } from "@/lib/config";
 
 declare global {
   var prisma: ReturnType<typeof createPrismaClient> | undefined;
@@ -11,6 +12,6 @@ const createPrismaClient = () => {
 
 export const prismaClient = globalThis.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") {
+if (!config.env.isProduction) {
   globalThis.prisma = prismaClient;
 }

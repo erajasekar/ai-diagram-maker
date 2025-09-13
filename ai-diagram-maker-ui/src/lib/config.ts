@@ -1,0 +1,346 @@
+/**
+ * Centralized Configuration System
+ * 
+ * This module provides a single source of truth for all environment variables
+ * and application configuration. It includes validation, type safety, and
+ * proper error handling for missing required variables.
+ * 
+ * Features:
+ * - Lazy loading to prevent premature validation
+ * - Singleton pattern ensures config is loaded only once
+ * - Graceful handling of missing environment variables during build/compile time
+ */
+
+// Environment variable schema with validation
+interface EnvironmentConfig {
+  // Node.js Environment
+  NODE_ENV: 'development' | 'production' | 'test';
+  
+  // Supabase Configuration
+  NEXT_PUBLIC_SUPABASE_URL: string;
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: string;
+  
+  // AI Provider Configuration
+  AI_PROVIDER: 'anthropic' | 'openai';
+  ANTHROPIC_API_KEY?: string;
+  ANTHROPIC_MODEL: string;
+  OPENAI_API_KEY?: string;
+  OPENAI_MODEL: string;
+  
+  // Feature Flags
+  ENABLE_MOCK_RESPONSES: boolean;
+  
+  // Database Configuration
+  DATABASE_URL?: string;
+  
+  // D2 Configuration
+  NEXT_PUBLIC_D2_LAYOUT: 'dagre' | 'elk';
+  NEXT_PUBLIC_D2_THEME: number;
+  D2_LAYOUT: 'dagre' | 'elk';
+  D2_THEME: number;
+  
+  // Application Configuration
+  NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: number;
+}
+
+// Configuration validation errors
+class ConfigValidationError extends Error {
+  constructor(message: string) {
+    super(`Configuration Error: ${message}`);
+    this.name = 'ConfigValidationError';
+  }
+}
+
+// Helper function to parse boolean environment variables
+function parseBoolean(value: string | undefined, defaultValue: boolean = false): boolean {
+  if (value === undefined) return defaultValue;
+  return value.toLowerCase() === 'true';
+}
+
+// Helper function to validate required environment variables with context
+function requireEnvVar(key: string, value: string | undefined, context?: string): string {
+  if (!value) {
+    const contextMsg = context ? ` (${context})` : '';
+    throw new ConfigValidationError(`Required environment variable ${key} is not set${contextMsg}`);
+  }
+  return value;
+}
+
+// Helper function to validate enum values
+function validateEnum<T extends string>(
+  key: string, 
+  value: string | undefined, 
+  validValues: readonly T[], 
+  defaultValue: T
+): T {
+  if (!value) return defaultValue;
+  if (!validValues.includes(value as T)) {
+    throw new ConfigValidationError(
+      `Invalid value for ${key}: ${value}. Must be one of: ${validValues.join(', ')}`
+    );
+  }
+  return value as T;
+}
+
+// Check if we're in a build/compile context where env vars might not be available
+function isBuildTime(): boolean {
+  return typeof window === 'undefined' && (
+    process.env.NODE_ENV === undefined || 
+    process.argv.some(arg => arg.includes('next build') || arg.includes('tsc') || arg.includes('eslint'))
+  );
+}
+
+// Load and validate configuration with build-time safety
+function loadConfig(): EnvironmentConfig {
+  // During build time, provide safe defaults to prevent validation errors
+  if (isBuildTime()) {
+    return {
+      NODE_ENV: 'development',
+      NEXT_PUBLIC_SUPABASE_URL: 'https://placeholder.supabase.co',
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'placeholder-key',
+      AI_PROVIDER: 'anthropic',
+      ANTHROPIC_API_KEY: undefined,
+      ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
+      OPENAI_API_KEY: undefined,
+      OPENAI_MODEL: 'gpt-4o-mini',
+      ENABLE_MOCK_RESPONSES: false,
+      DATABASE_URL: undefined,
+      NEXT_PUBLIC_D2_LAYOUT: 'dagre',
+      NEXT_PUBLIC_D2_THEME: 0,
+      D2_LAYOUT: 'dagre',
+      D2_THEME: 0,
+      NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: 3,
+    };
+  }
+
+  const nodeEnv = validateEnum(
+    'NODE_ENV',
+    process.env.NODE_ENV,
+    ['development', 'production', 'test'] as const,
+    'development'
+  );
+
+  const aiProvider = validateEnum(
+    'AI_PROVIDER',
+    process.env.AI_PROVIDER,
+    ['anthropic', 'openai'] as const,
+    'anthropic'
+  );
+
+  // Only validate API keys in runtime, not during build
+  if (aiProvider === 'anthropic' && !process.env.ANTHROPIC_API_KEY) {
+    throw new ConfigValidationError('ANTHROPIC_API_KEY is required when AI_PROVIDER is set to anthropic');
+  }
+  
+  if (aiProvider === 'openai' && !process.env.OPENAI_API_KEY) {
+    throw new ConfigValidationError('OPENAI_API_KEY is required when AI_PROVIDER is set to openai');
+  }
+
+  return {
+    NODE_ENV: nodeEnv,
+    
+    // Supabase (required for app functionality)
+    NEXT_PUBLIC_SUPABASE_URL: requireEnvVar('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL, 'required for database connection'),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: requireEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'required for database authentication'),
+    
+    // AI Configuration
+    AI_PROVIDER: aiProvider,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    OPENAI_MODEL: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    
+    // Feature Flags
+    ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
+    
+    // Database
+    DATABASE_URL: process.env.DATABASE_URL,
+    
+    // D2 Configuration
+    NEXT_PUBLIC_D2_LAYOUT: validateEnum('NEXT_PUBLIC_D2_LAYOUT', process.env.NEXT_PUBLIC_D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
+    NEXT_PUBLIC_D2_THEME: parseInt(process.env.NEXT_PUBLIC_D2_THEME || '0'),
+    D2_LAYOUT: validateEnum('D2_LAYOUT', process.env.D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
+    D2_THEME: parseInt(process.env.D2_THEME || '0'),
+    
+    // Application Configuration
+    NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || '3'),
+  };
+}
+
+// Singleton configuration instance with proper state management
+let configInstance: EnvironmentConfig | null = null;
+let configLoadError: Error | null = null;
+let isLoading = false;
+
+/**
+ * Get the application configuration
+ * Loads and validates environment variables on first call
+ * Uses singleton pattern to ensure config is loaded only once
+ */
+export function getConfig(): EnvironmentConfig {
+  // If we already have a successful config, return it
+  if (configInstance) {
+    return configInstance;
+  }
+
+  // If we previously failed to load config, throw the cached error
+  if (configLoadError) {
+    throw configLoadError;
+  }
+
+  // Prevent concurrent loading attempts
+  if (isLoading) {
+    throw new ConfigValidationError('Configuration is currently being loaded. Please try again.');
+  }
+
+  try {
+    isLoading = true;
+    configInstance = loadConfig();
+    return configInstance;
+  } catch (error) {
+    // Cache the error to avoid repeated validation attempts
+    if (error instanceof ConfigValidationError) {
+      configLoadError = error;
+      console.error('❌ Configuration validation failed:', error.message);
+    } else {
+      configLoadError = new ConfigValidationError(`Failed to load configuration: ${error}`);
+    }
+    throw configLoadError;
+  } finally {
+    isLoading = false;
+  }
+}
+
+/**
+ * Reset configuration (useful for testing)
+ */
+export function resetConfig(): void {
+  configInstance = null;
+  configLoadError = null;
+  isLoading = false;
+}
+
+/**
+ * Check if configuration is loaded without triggering validation
+ */
+export function isConfigLoaded(): boolean {
+  return configInstance !== null;
+}
+
+/**
+ * Validate configuration without throwing errors
+ * Returns validation result with any errors found
+ */
+export function validateConfig(): { isValid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  
+  try {
+    // Reset any cached errors for fresh validation
+    const originalError = configLoadError;
+    configLoadError = null;
+    
+    loadConfig();
+    return { isValid: true, errors: [] };
+  } catch (error) {
+    if (error instanceof ConfigValidationError) {
+      errors.push(error.message);
+    } else {
+      errors.push(`Unexpected error: ${error}`);
+    }
+    return { isValid: false, errors };
+  } finally {
+    // Don't cache validation errors from this function
+    configLoadError = null;
+  }
+}
+
+/**
+ * Safe configuration access with lazy loading
+ * This class ensures configuration is only loaded when actually needed
+ */
+class ConfigProxy {
+  // AI Configuration
+  get ai() {
+    const cfg = getConfig();
+    return {
+      provider: cfg.AI_PROVIDER,
+      anthropic: {
+        apiKey: cfg.ANTHROPIC_API_KEY,
+        model: cfg.ANTHROPIC_MODEL,
+      },
+      openai: {
+        apiKey: cfg.OPENAI_API_KEY,
+        model: cfg.OPENAI_MODEL,
+      },
+    };
+  }
+
+  // Supabase Configuration
+  get supabase() {
+    const cfg = getConfig();
+    return {
+      url: cfg.NEXT_PUBLIC_SUPABASE_URL,
+      anonKey: cfg.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    };
+  }
+
+  // Feature Flags
+  get features() {
+    const cfg = getConfig();
+    return {
+      mockResponses: cfg.ENABLE_MOCK_RESPONSES,
+    };
+  }
+
+  // Environment
+  get env() {
+    const cfg = getConfig();
+    return {
+      nodeEnv: cfg.NODE_ENV,
+      isDevelopment: cfg.NODE_ENV === 'development',
+      isProduction: cfg.NODE_ENV === 'production',
+      isTest: cfg.NODE_ENV === 'test',
+    };
+  }
+
+  // Database
+  get database() {
+    const cfg = getConfig();
+    return {
+      url: cfg.DATABASE_URL,
+    };
+  }
+
+  // D2 Configuration
+  get d2() {
+    const cfg = getConfig();
+    return {
+      client: {
+        layout: cfg.NEXT_PUBLIC_D2_LAYOUT,
+        theme: cfg.NEXT_PUBLIC_D2_THEME,
+      },
+      server: {
+        layout: cfg.D2_LAYOUT,
+        theme: cfg.D2_THEME,
+      },
+    };
+  }
+
+  // Application Configuration
+  get app() {
+    const cfg = getConfig();
+    return {
+      maxLlmD2CodeRetry: cfg.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY,
+    };
+  }
+}
+
+/**
+ * Main configuration export with lazy loading
+ * Configuration is only loaded when properties are actually accessed
+ */
+export const config = new ConfigProxy();
+
+// Export types for use in other modules
+export type { EnvironmentConfig };
+export { ConfigValidationError };

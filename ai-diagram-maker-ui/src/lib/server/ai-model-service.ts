@@ -7,6 +7,7 @@
 
 import { anthropic } from "@ai-sdk/anthropic";
 import { openai } from "@ai-sdk/openai";
+import { config } from "@/lib/config";
 
 export type AIProvider = 'anthropic' | 'openai';
 
@@ -43,23 +44,21 @@ export class AIModelService {
   }
 
   /**
-   * Get model configuration from environment variables
+   * Get model configuration from centralized config
    */
   public getModelConfig(): ModelConfig {
     if (this.modelConfig) {
       return this.modelConfig;
     }
 
-    const provider = (process.env.AI_PROVIDER || 'anthropic') as AIProvider;
-    const anthropicModel = process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
-    const openaiModel = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+    const aiConfig = config.ai;
     
     this.modelConfig = {
-      provider,
-      anthropicModel,
-      openaiModel,
-      anthropicApiKey: process.env.ANTHROPIC_API_KEY,
-      openaiApiKey: process.env.OPENAI_API_KEY
+      provider: aiConfig.provider,
+      anthropicModel: aiConfig.anthropic.model,
+      openaiModel: aiConfig.openai.model,
+      anthropicApiKey: aiConfig.anthropic.apiKey,
+      openaiApiKey: aiConfig.openai.apiKey
     };
 
     return this.modelConfig;

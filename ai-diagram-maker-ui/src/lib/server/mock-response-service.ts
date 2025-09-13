@@ -8,6 +8,7 @@
 import { findMockResponse, extractUserPrompt } from "@/lib/mocks/mock-responses";
 import { createMockStreamResponse } from "@/lib/mocks/mock-stream-generator";
 import { type CustomUIMessage } from "@/types/message-metadata";
+import { config } from "@/lib/config";
 
 export interface MockResponseResult {
   response: Response;
@@ -18,13 +19,11 @@ export interface MockResponseResult {
  * Mock Response Service class for handling mock responses
  */
 export class MockResponseService {
-  private static readonly MOCK_MODE_ENV_KEY = 'ENABLE_MOCK_RESPONSES';
-
   /**
    * Check if mock mode is enabled
    */
   public static isMockModeEnabled(): boolean {
-    return process.env[this.MOCK_MODE_ENV_KEY] === 'true';
+    return config.features.mockResponses;
   }
 
   /**
