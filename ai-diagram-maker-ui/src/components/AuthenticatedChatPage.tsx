@@ -11,7 +11,7 @@ import { ViewModeToggle } from './ui/ViewModeToggle';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
-import { type ViewMode, D2CodeSource } from '@/lib/diagram-types';
+import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 
 interface AuthenticatedChatPageProps {
@@ -33,7 +33,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
   // Initialize D2 processor hook
   const d2Processor = useD2CodeProcessor({
-    onAppendMessage: useCallback(async (message: { role: "user"; content: string }) => {
+    onAppendMessage: useCallback(async () => {
       // This will be set up after chat hook is initialized
       return Promise.resolve();
     }, [])
@@ -91,12 +91,11 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
   useEffect(() => {
     // This is a bit of a hack to update the onAppendMessage function
     // In a real implementation, you might want to restructure this
-    const originalAppend = d2Processor.onAppendMessage;
     d2Processor.onAppendMessage = async (message: { role: "user"; content: string }) => {
       handleUserPromptTracking(message.content);
       return chat.append(message);
     };
-  }, [chat.append, handleUserPromptTracking, d2Processor]);
+  }, [chat, handleUserPromptTracking, d2Processor]);
 
   // Handle input submission
   const handleSubmit = useCallback((e: React.FormEvent) => {
@@ -131,7 +130,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewMode, d2Processor.hasUnsavedChanges, d2Processor.saveD2Code]);
+  }, [viewMode, d2Processor.hasUnsavedChanges, d2Processor.saveD2Code, d2Processor]);
 
   return (
     <div className="flex h-screen bg-gray-50 flex-col">

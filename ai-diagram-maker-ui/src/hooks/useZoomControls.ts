@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { ZOOM_CONFIG, type ZoomState } from '@/lib/diagram-types';
 
 interface UseZoomControlsProps {

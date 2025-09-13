@@ -1,6 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
-import { isD2CodeComplete } from '@/lib/d2-parser';
 import { 
   D2CodeSource, 
   MAX_LLM_D2_CODE_RETRY,
@@ -221,23 +220,6 @@ export const useD2CodeProcessor = ({
     }
   }, []);
 
-  // Helper function to process extracted D2 code
-  const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {
-    console.log(`Extracted D2 code from ${source}:`);
-    
-    // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
-    if (source === D2CodeSource.STREAMED_D2_CODE) {
-      setCurrentDiagramId("");
-      diagramIdRef.current = "";
-      console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
-    }
-    
-    setCurrentD2Code(d2Code);
-    setEditableD2Code(d2Code);
-    setHasUnsavedChanges(false);
-    compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
-  }, []);
-
   const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
     if (!d2Code.trim()) return;
     
@@ -293,6 +275,23 @@ export const useD2CodeProcessor = ({
       console.error("Client-side compilation error:", error);
     }
   }, [onAppendMessage]);
+
+  // Helper function to process extracted D2 code
+  const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {
+    console.log(`Extracted D2 code from ${source}:`);
+    
+    // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
+    if (source === D2CodeSource.STREAMED_D2_CODE) {
+      setCurrentDiagramId("");
+      diagramIdRef.current = "";
+      console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
+    }
+    
+    setCurrentD2Code(d2Code);
+    setEditableD2Code(d2Code);
+    setHasUnsavedChanges(false);
+    compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
+  }, [compileD2Code]);
 
   const handleCodeChange = useCallback((newCode: string) => {
     setEditableD2Code(newCode);

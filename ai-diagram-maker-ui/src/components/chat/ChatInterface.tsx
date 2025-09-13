@@ -4,7 +4,7 @@ import { Send, Paperclip, X, FileImage, FileText } from "lucide-react";
 import Image from 'next/image';
 import { Streamdown } from "streamdown";
 import { getTextWithoutD2Code } from '@/lib/diagram-utils';
-import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
+import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
 
 interface ChatInterfaceProps {
@@ -22,15 +22,7 @@ interface ChatInterfaceProps {
 
 export const ChatInterface = ({
   messages,
-  input,
-  onInputChange,
-  onSubmit,
-  isLoading,
-  files,
-  fileInputRef,
-  onFileChange,
-  onRemoveFile,
-  onTriggerFileInput
+  isLoading
 }: ChatInterfaceProps) => {
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-4">

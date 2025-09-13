@@ -1,7 +1,6 @@
 "use client";
 
-import { Eye, Copy, Download, ZoomIn, ZoomOut, Maximize, RotateCw } from "lucide-react";
-import { ZOOM_CONFIG } from '@/lib/diagram-types';
+import { Eye, Copy, Download } from "lucide-react";
 import { ZoomControls } from './ZoomControls';
 
 interface DiagramCanvasProps {
@@ -30,13 +29,10 @@ export const DiagramCanvas = ({
   isStreamingD2,
   isAutoFixingError,
   compilationError,
-  copySuccess,
   diagramContainerRef,
   svgWrapperRef,
   zoomScale,
   isDragging,
-  onCopy,
-  onExport,
   onStartDrag,
   onFitToPage,
   onZoomIn,
