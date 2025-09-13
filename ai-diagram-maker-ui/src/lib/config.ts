@@ -127,14 +127,8 @@ function loadConfig(): EnvironmentConfig {
     'anthropic'
   );
 
-  // Only validate API keys in runtime, not during build
-  if (aiProvider === 'anthropic' && !process.env.ANTHROPIC_API_KEY) {
-    throw new ConfigValidationError('ANTHROPIC_API_KEY is required when AI_PROVIDER is set to anthropic');
-  }
-  
-  if (aiProvider === 'openai' && !process.env.OPENAI_API_KEY) {
-    throw new ConfigValidationError('OPENAI_API_KEY is required when AI_PROVIDER is set to openai');
-  }
+  // Note: API key validation is deferred to when AI services are actually used
+  // This prevents configuration errors when only accessing non-AI parts of the config
 
   return {
     NODE_ENV: nodeEnv,
@@ -262,6 +256,16 @@ class ConfigProxy {
   // AI Configuration
   get ai() {
     const cfg = getConfig();
+    
+    // Validate API keys when AI config is accessed
+    if (cfg.AI_PROVIDER === 'anthropic' && !cfg.ANTHROPIC_API_KEY) {
+      throw new ConfigValidationError('ANTHROPIC_API_KEY is required when AI_PROVIDER is set to anthropic');
+    }
+    
+    if (cfg.AI_PROVIDER === 'openai' && !cfg.OPENAI_API_KEY) {
+      throw new ConfigValidationError('OPENAI_API_KEY is required when AI_PROVIDER is set to openai');
+    }
+    
     return {
       provider: cfg.AI_PROVIDER,
       anthropic: {
