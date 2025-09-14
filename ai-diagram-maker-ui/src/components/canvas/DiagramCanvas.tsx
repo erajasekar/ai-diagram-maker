@@ -174,11 +174,14 @@ export const DiagramCanvas = ({
 
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Eye className="w-8 h-8 text-gray-400" />
+        <div className="text-center max-w-md">
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Eye className="w-8 h-8 text-blue-500" />
           </div>
-          <p className="text-gray-500">Your diagram will appear here</p>
+          <h3 className="text-gray-900 font-medium mb-2">Ready to create your diagram!</h3>
+          <p className="text-blue-600 text-xs font-medium">
+            💬 Use the chat panel to get started →
+          </p>
         </div>
       </div>
     );
