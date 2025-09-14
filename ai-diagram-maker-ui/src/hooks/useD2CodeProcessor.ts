@@ -12,10 +12,13 @@ import {
   generateChangeComment
 } from '@/lib/diagram-utils';
 import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/app/actions/diagram-actions';
+import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
+  initialDiagramId?: string;
+  initialDiagram?: DiagramWithLatestRevision;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -53,7 +56,9 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
 }
 
 export const useD2CodeProcessor = ({ 
-  onAppendMessage 
+  onAppendMessage,
+  initialDiagramId,
+  initialDiagram
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -105,6 +110,7 @@ export const useD2CodeProcessor = ({
   useEffect(() => {
     lastUserPromptRef.current = lastUserPrompt;
   }, [lastUserPrompt]);
+
 
   // Helper function to save diagram to database asynchronously
   const saveDiagramToDatabase = useCallback(async (
@@ -280,6 +286,41 @@ export const useD2CodeProcessor = ({
       console.error("Client-side compilation error:", error);
     }
   }, [onAppendMessage]);
+
+  // Load initial diagram data if provided
+  useEffect(() => {
+    if (initialDiagram && initialDiagramId && initialDiagramId !== "new") {
+      console.log('🔄 Loading initial diagram:', initialDiagram.id);
+      
+      // Set diagram metadata
+      setCurrentDiagramId(initialDiagram.id);
+      setCurrentDiagramTitle(initialDiagram.title);
+      diagramIdRef.current = initialDiagram.id;
+      
+      // Get latest revision
+      const latestRevision = initialDiagram.revisions[0];
+      if (latestRevision) {
+        setCurrentDiagramRevisionId(latestRevision.id);
+        diagramRevisionIdRef.current = latestRevision.id;
+        
+        // Load D2 code and compile it
+        const d2Code = latestRevision.diagramCode;
+        setCurrentD2Code(d2Code);
+        setEditableD2Code(d2Code);
+        setHasUnsavedChanges(false);
+        
+        // Compile the D2 code to show the diagram
+        compileD2Code(d2Code, false);
+        
+        console.log('✅ Initial diagram loaded successfully:', {
+          diagramId: initialDiagram.id,
+          title: initialDiagram.title,
+          revisionId: latestRevision.id,
+          d2CodeLength: d2Code.length
+        });
+      }
+    }
+  }, [initialDiagram, initialDiagramId, compileD2Code]);
 
   // Helper function to process extracted D2 code
   const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {

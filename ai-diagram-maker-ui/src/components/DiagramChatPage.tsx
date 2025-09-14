@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { FilePlus } from "lucide-react";
 import { User } from '@supabase/supabase-js';
+import { useRouter } from 'next/navigation';
 import Header from './Header';
 import { ChatInterface, ChatInput } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
@@ -14,13 +15,20 @@ import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
+import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 
 interface DiagramChatPageProps {
   user: User;
+  diagramId?: string; // "new" for new diagram, actual ID for existing
+  initialDiagram?: DiagramWithLatestRevision; // Pre-loaded diagram data
 }
 
-export default function DiagramChatPage({ user }: DiagramChatPageProps) {
+export default function DiagramChatPage({ user, diagramId, initialDiagram }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
+  const router = useRouter();
+  
+  // Determine if this is a new diagram
+  const isNewDiagram = diagramId === "new" || !diagramId;
   
   // Refs for components
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -30,6 +38,7 @@ export default function DiagramChatPage({ user }: DiagramChatPageProps) {
   // Refs for stable references in hooks
   const diagramRevisionIdRef = useRef<string>("");
   const currentD2CodeRef = useRef<string>("");
+  const currentDiagramIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
 
   // Initialize D2 processor hook
@@ -37,7 +46,9 @@ export default function DiagramChatPage({ user }: DiagramChatPageProps) {
     onAppendMessage: useCallback(async () => {
       // This will be set up after chat hook is initialized
       return Promise.resolve();
-    }, [])
+    }, []),
+    initialDiagramId: isNewDiagram ? undefined : diagramId,
+    initialDiagram: initialDiagram
   });
 
   const zoomControls = useZoomControls({
@@ -55,6 +66,7 @@ export default function DiagramChatPage({ user }: DiagramChatPageProps) {
   const chat = useChatInterface({
     diagramRevisionIdRef,
     currentD2CodeRef,
+    currentDiagramIdRef,
     onD2CodeProcessed: d2Processor.processD2Code,
     onStreamingD2Code: (d2Code: string) => {
       d2Processor.setStreamingD2Code(d2Code);
@@ -73,6 +85,14 @@ export default function DiagramChatPage({ user }: DiagramChatPageProps) {
     onViewModeChange: setViewMode
   });
 
+  // Update URL when new diagram is saved
+  useEffect(() => {
+    if (isNewDiagram && d2Processor.currentDiagramId) {
+      // Update URL to the actual diagram ID without causing a page reload
+      router.replace(`/diagram/${d2Processor.currentDiagramId}`);
+    }
+  }, [d2Processor.currentDiagramId, isNewDiagram, router]);
+
   // Update refs when values change
   useEffect(() => {
     diagramRevisionIdRef.current = d2Processor.currentDiagramRevisionId;
@@ -81,6 +101,10 @@ export default function DiagramChatPage({ user }: DiagramChatPageProps) {
   useEffect(() => {
     currentD2CodeRef.current = d2Processor.currentD2Code;
   }, [d2Processor.currentD2Code]);
+
+  useEffect(() => {
+    currentDiagramIdRef.current = d2Processor.currentDiagramId;
+  }, [d2Processor.currentDiagramId]);
 
   useEffect(() => {
     lastUserPromptRef.current = d2Processor.lastUserPrompt;
@@ -185,7 +209,7 @@ export default function DiagramChatPage({ user }: DiagramChatPageProps) {
             <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
             <div className="flex-1 flex justify-end">
               <button
-                onClick={() => window.location.reload()}
+                onClick={() => router.push('/diagram/new')}
                 className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium text-gray-700"
                 title="Create new diagram"
               >
