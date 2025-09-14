@@ -65,7 +65,7 @@ export default function HomePage() {
             <a href="#features" className="text-gray-600 hover:text-gray-900 transition-colors">Features</a>
             <a href="#benefits" className="text-gray-600 hover:text-gray-900 transition-colors">Benefits</a>
             <Link 
-              href={user ? "/chat" : "/login"} 
+              href={user ? "/DiagramChat" : "/login"} 
               className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
             >
               Get Started
@@ -89,7 +89,7 @@ export default function HomePage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 
-              href="/chat" 
+              href="/DiagramChat" 
               className="bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors inline-flex items-center justify-center gap-2"
             >
               Start Diagramming <ArrowRight className="w-5 h-5" />
@@ -322,7 +322,7 @@ export default function HomePage() {
               Start building like you think.
             </p>
             <Link 
-              href="/chat" 
+              href="/DiagramChat" 
               className="bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors inline-flex items-center gap-2"
             >
               Start Diagramming <ArrowRight className="w-5 h-5" />

@@ -81,7 +81,7 @@ Enhanced the chat API to include metadata in responses:
    - Execution timing from request start to finish
    - Model and provider information
 
-### 3. Client-Side Implementation (`src/components/AuthenticatedChatPage.tsx`)
+### 3. Client-Side Implementation (`src/components/DiagramChatPage.tsx`)
 
 Updated the chat interface to display metadata:
 
@@ -141,7 +141,7 @@ src/
 ├── app/api/chat/
 │   └── route.ts                   # Server-side metadata implementation
 └── components/
-    └── AuthenticatedChatPage.tsx  # Client-side metadata display
+    └── DiagramChatPage.tsx  # Client-side metadata display
 ```
 
 ## Usage Examples

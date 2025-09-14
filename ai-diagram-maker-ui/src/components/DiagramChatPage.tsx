@@ -15,11 +15,11 @@ import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 
-interface AuthenticatedChatPageProps {
+interface DiagramChatPageProps {
   user: User;
 }
 
-export default function AuthenticatedChatPage({ user }: AuthenticatedChatPageProps) {
+export default function DiagramChatPage({ user }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   
   // Refs for components
