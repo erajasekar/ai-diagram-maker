@@ -11,7 +11,7 @@ import {
   generateDiagramTitle,
   generateChangeComment
 } from '@/lib/diagram-utils';
-import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/lib/server/diagram-actions';
+import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/app/actions/diagram-actions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 
 interface UseD2CodeProcessorProps {

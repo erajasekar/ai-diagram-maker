@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { updateDiagramTitleAction } from '@/lib/server/diagram-actions';
+import { updateDiagramTitleAction } from '@/app/actions/diagram-actions';
 
 interface UseDiagramTitleProps {
   diagramId: string | null;

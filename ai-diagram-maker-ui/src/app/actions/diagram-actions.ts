@@ -1,7 +1,7 @@
 'use server'
 
-import { getUserId } from './session-utils'
-import { resolveWorkspaceId } from './workspace-resolver'
+import { getUserId } from '@/lib/server/session-utils'
+import { resolveWorkspaceId } from '@/lib/server/workspace-resolver'
 import {
   createDiagram,
   findDiagramById,
