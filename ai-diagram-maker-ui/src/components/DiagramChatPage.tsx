@@ -36,7 +36,6 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   const svgWrapperRef = useRef<HTMLDivElement>(null);
   
   // Refs for stable references in hooks
-  const diagramRevisionIdRef = useRef<string>("");
   const currentD2CodeRef = useRef<string>("");
   const currentDiagramIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
@@ -64,7 +63,6 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
 
   // Initialize chat interface hook
   const chat = useChatInterface({
-    diagramRevisionIdRef,
     currentD2CodeRef,
     currentDiagramIdRef,
     onD2CodeProcessed: d2Processor.processD2Code,
@@ -94,10 +92,6 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   }, [d2Processor.currentDiagramId, isNewDiagram, router]);
 
   // Update refs when values change
-  useEffect(() => {
-    diagramRevisionIdRef.current = d2Processor.currentDiagramRevisionId;
-  }, [d2Processor.currentDiagramRevisionId]);
-
   useEffect(() => {
     currentD2CodeRef.current = d2Processor.currentD2Code;
   }, [d2Processor.currentD2Code]);

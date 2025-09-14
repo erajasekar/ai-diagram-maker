@@ -12,7 +12,7 @@ import { SYSTEM_PROMPT } from "@/app/api/chat/system-prompt";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
-  diagramRevisionId?: string;
+  diagramId?: string;
   d2Code?: string;
   workspaceId?: string;
 }
@@ -73,7 +73,7 @@ export class ChatRequestProcessor {
    * Generate system messages based on request context
    */
   public static generateSystemMessages(
-    diagramRevisionId?: string, 
+    diagramId?: string, 
     d2Code?: string
   ): SystemMessage[] {
     const systemMessages: SystemMessage[] = [
@@ -85,7 +85,7 @@ export class ChatRequestProcessor {
     ];
 
     // Add diagram modification instructions if working with existing diagram
-    if (diagramRevisionId) {
+    if (diagramId) {
       const diagramModificationInstructions = this.generateDiagramModificationInstructions(d2Code);
       
       systemMessages.push({
@@ -145,7 +145,7 @@ ${d2Code || 'No current D2 code available'}
     
     const modelMessages = this.processMessages(request.messages);
     const systemMessages = this.generateSystemMessages(
-      request.diagramRevisionId, 
+      request.diagramId, 
       request.d2Code
     );
 

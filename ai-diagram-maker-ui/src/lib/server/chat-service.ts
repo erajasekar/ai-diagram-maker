@@ -71,7 +71,7 @@ export class ChatService {
   private logRequest(request: ChatRequest): void {
     console.log("=== Chat API Request ===");
     console.log("Messages count:", request.messages?.length || 0);
-    console.log("Diagram Revision ID:", request.diagramRevisionId || "None");
+    console.log("Diagram ID:", request.diagramId || "None");
     console.log("D2 Code length:", request.d2Code ? request.d2Code.length : 0);
     console.log("Workspace ID:", request.workspaceId || "None");
   }

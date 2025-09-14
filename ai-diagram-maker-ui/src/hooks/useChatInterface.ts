@@ -11,7 +11,6 @@ import { isD2CodeComplete } from '@/lib/d2-parser';
 import { D2CodeSource } from '@/lib/diagram-types';
 
 interface UseChatInterfaceProps {
-  diagramRevisionIdRef: React.RefObject<string>;
   currentD2CodeRef: React.RefObject<string>;
   currentDiagramIdRef?: React.RefObject<string>;
   onD2CodeProcessed: (d2Code: string, source: D2CodeSource) => void;
@@ -50,7 +49,6 @@ interface UseChatInterfaceReturn {
 }
 
 export const useChatInterface = ({
-  diagramRevisionIdRef,
   currentD2CodeRef,
   currentDiagramIdRef,
   onD2CodeProcessed,
@@ -71,7 +69,7 @@ export const useChatInterface = ({
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => ({
-        diagramRevisionId: currentDiagramIdRef?.current, // Send diagram ID, not revision ID
+        diagramId: currentDiagramIdRef?.current,
         d2Code: currentD2CodeRef.current,
         workspaceId: undefined, // Will use default workspace
       }),
