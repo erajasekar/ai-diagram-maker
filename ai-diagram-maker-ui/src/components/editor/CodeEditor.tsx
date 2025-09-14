@@ -49,7 +49,7 @@ export const CodeEditor = ({
           <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
             <Code className="w-8 h-8 text-gray-400" />
           </div>
-          <p className="text-gray-500">D2 code will appear here</p>
+          <p className="text-gray-500">Start chatting to generate your diagram code</p>
         </div>
       </div>
     );
