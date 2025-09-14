@@ -174,14 +174,31 @@ export const DiagramCanvas = ({
 
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="text-center max-w-md">
-          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Eye className="w-8 h-8 text-blue-500" />
+        <div className="text-center max-w-md space-y-6">
+          <div>
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Eye className="w-8 h-8 text-blue-500" />
+            </div>
+            <h3 className="text-gray-900 font-medium mb-2">Ready to create your diagram!</h3>
+            <p className="text-blue-600 text-xs font-medium">
+              💬 Use the chat panel to get started →
+            </p>
           </div>
-          <h3 className="text-gray-900 font-medium mb-2">Ready to create your diagram!</h3>
-          <p className="text-blue-600 text-xs font-medium">
-            💬 Use the chat panel to get started →
-          </p>
+          
+          {/* Usage Example Card */}
+          <div className="bg-blue-50 rounded-lg p-6 max-w-md mx-auto">
+            <p className="text-blue-700 text-sm mb-4">
+              Describe your software architecture, and I&apos;ll create a professional diagram for you.
+            </p>
+            <div className="text-left text-xs text-blue-600 space-y-1">
+              <p>Try examples like:</p>
+              <ul className="list-disc list-inside space-y-1 ml-2">
+                <li>&quot;Create a diagram for user calling API which executes database query&quot;</li>
+                <li>&quot;Create a simple diagram to explain binary search algorithm&quot;</li>
+                <li>&quot;Create a diagram from uploaded image&quot;</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     );

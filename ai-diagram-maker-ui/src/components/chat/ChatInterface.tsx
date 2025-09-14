@@ -45,23 +45,6 @@ export const ChatInterface = ({
         />
       </div>
 
-      {messages.length === 0 && (
-        <div className="text-center py-8">
-          <div className="bg-blue-50 rounded-lg p-6 max-w-md mx-auto">
-            <p className="text-blue-700 text-sm mb-4">
-              Describe your software architecture, and I&apos;ll create a professional diagram for you.
-            </p>
-            <div className="text-left text-xs text-blue-600 space-y-1">
-              <p>Try examples like:</p>
-              <ul className="list-disc list-inside space-y-1 ml-2">
-                <li>&quot;Create a diagram for user calling API which executes database query&quot;</li>
-                <li>&quot;Create a simple diagram to explain binary search algorithm&quot;</li>
-                <li>&quot;Create a diagram from uploaded image&quot;</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      )}
 
       {messages.map((message) => (
         <div
