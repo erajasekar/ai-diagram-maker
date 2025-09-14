@@ -38,8 +38,22 @@ export default function Header({ user, title = "AI Diagram Maker", showBackButto
             </div>
           </div>
 
-          {/* Right side - User Profile */}
-          <div className="flex items-center">
+          {/* Right side - Navigation and User Profile */}
+          <div className="flex items-center space-x-4">
+            <nav className="flex items-center space-x-4">
+              <Link 
+                href="/dashboard"
+                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Dashboard
+              </Link>
+              <Link 
+                href="/diagram/new"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                New Diagram
+              </Link>
+            </nav>
             <UserProfile user={user} />
           </div>
         </div>
