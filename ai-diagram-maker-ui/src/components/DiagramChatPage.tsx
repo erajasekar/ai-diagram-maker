@@ -87,9 +87,11 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   useEffect(() => {
     if (isNewDiagram && d2Processor.currentDiagramId) {
       // Update URL to the actual diagram ID without causing a page reload
-      router.replace(`/diagram/${d2Processor.currentDiagramId}`);
+      // Use window.history.replaceState to avoid any potential reload issues with router.replace
+      const newUrl = `/diagram/${d2Processor.currentDiagramId}`;
+      window.history.replaceState(null, '', newUrl);
     }
-  }, [d2Processor.currentDiagramId, isNewDiagram, router]);
+  }, [d2Processor.currentDiagramId, isNewDiagram]);
 
   // Update refs when values change
   useEffect(() => {
