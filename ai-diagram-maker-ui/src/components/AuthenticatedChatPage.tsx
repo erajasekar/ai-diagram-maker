@@ -171,7 +171,7 @@ export default function AuthenticatedChatPage({ user }: AuthenticatedChatPagePro
       {/* Header */}
       <Header 
         user={user} 
-        title="AI Diagram Chat" 
+        title="AI Diagram Maker" 
         showBackButton={true} 
         backHref="/" 
       />
