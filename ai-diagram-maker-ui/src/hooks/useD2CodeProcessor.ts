@@ -310,7 +310,9 @@ export const useD2CodeProcessor = ({
         setHasUnsavedChanges(false);
         
         // Compile the D2 code to show the diagram
+        // Also call renderD2WithTerrastruct to ensure streamingD2Html is set
         compileD2Code(d2Code, false);
+        renderD2WithTerrastruct(d2Code);
         
         console.log('✅ Initial diagram loaded successfully:', {
           diagramId: initialDiagram.id,
@@ -320,7 +322,7 @@ export const useD2CodeProcessor = ({
         });
       }
     }
-  }, [initialDiagram, initialDiagramId, compileD2Code]);
+  }, [initialDiagram, initialDiagramId, compileD2Code, renderD2WithTerrastruct]);
 
   // Helper function to process extracted D2 code
   const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {

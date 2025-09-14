@@ -68,14 +68,30 @@ class ClientD2Compiler {
 
       console.log('🔧 Compiling D2 code on client side...');
       
-      // Compile D2 code
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await this.d2Instance.compile(d2Code, getCompileOptions() as any);
-
-      // Render to SVG
-      const svg = await this.d2Instance.render(result.diagram, getRenderOptions());
+      // Fall back to server-side compilation since client-side has API issues
+      console.log('🔄 Falling back to server-side D2 compilation...');
       
-      console.log('✅ Client-side D2 compilation successful, SVG length:', svg.length);
+      const response = await fetch('/api/compile-d2', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ d2Code }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Server-side compilation failed');
+      }
+
+      const result = await response.json();
+      const svg = result.svg;
+      
+      console.log('✅ Server-side D2 compilation successful, SVG length:', svg?.length);
+      
+      if (!svg || typeof svg !== 'string') {
+        throw new Error('No SVG output generated from server-side D2 compilation');
+      }
       
       return { svg };
     } catch (compilationError: unknown) {
