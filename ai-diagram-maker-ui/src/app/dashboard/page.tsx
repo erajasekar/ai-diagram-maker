@@ -1,0 +1,31 @@
+import { Suspense } from 'react'
+import { getDashboardDataAction } from '@/app/actions/dashboard-actions'
+import { DashboardContent } from '@/components/dashboard/DashboardContent'
+import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton'
+
+export default async function DashboardPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardWrapper />
+      </Suspense>
+    </div>
+  )
+}
+
+async function DashboardWrapper() {
+  try {
+    const data = await getDashboardDataAction()
+    return <DashboardContent initialData={data} />
+  } catch (error) {
+    console.error('Failed to load dashboard:', error)
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Failed to load dashboard</h1>
+          <p className="text-gray-600">Please try refreshing the page</p>
+        </div>
+      </div>
+    )
+  }
+}

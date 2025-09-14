@@ -383,3 +383,162 @@ export async function updateDiagramConversation(
     data: updates
   })
 }
+
+/**
+ * Get recent diagrams across all workspaces for a user
+ */
+export async function getRecentDiagrams(userId: string, limit: number = 10) {
+  return await prismaClient.diagram.findMany({
+    where: {
+      workspace: {
+        userId
+      }
+    },
+    include: {
+      workspace: {
+        select: {
+          id: true,
+          name: true
+        }
+      },
+      revisions: {
+        orderBy: { version: 'desc' },
+        take: 1
+      }
+    },
+    orderBy: { updatedAt: 'desc' },
+    take: limit
+  })
+}
+
+/**
+ * Get all diagrams for a user with workspace information
+ */
+export async function getAllUserDiagrams(userId: string) {
+  return await prismaClient.diagram.findMany({
+    where: {
+      workspace: {
+        userId
+      }
+    },
+    include: {
+      workspace: {
+        select: {
+          id: true,
+          name: true
+        }
+      },
+      revisions: {
+        orderBy: { version: 'desc' },
+        take: 1
+      }
+    },
+    orderBy: [
+      { workspace: { name: 'asc' } },
+      { updatedAt: 'desc' }
+    ]
+  })
+}
+
+/**
+ * Move a diagram to a different workspace
+ */
+export async function moveDiagramToWorkspace(
+  diagramId: string,
+  newWorkspaceId: string,
+  userId: string
+): Promise<DiagramWithLatestRevision | null> {
+  // First verify user has access to both the diagram and target workspace
+  const [existingDiagram, targetWorkspace] = await Promise.all([
+    findDiagramById(diagramId, userId),
+    prismaClient.workspace.findFirst({
+      where: {
+        id: newWorkspaceId,
+        userId
+      }
+    })
+  ])
+
+  if (!existingDiagram || !targetWorkspace) {
+    return null
+  }
+
+  return await prismaClient.diagram.update({
+    where: { id: diagramId },
+    data: { 
+      workspaceId: newWorkspaceId,
+      updatedAt: new Date()
+    },
+    include: {
+      workspace: true,
+      revisions: {
+        orderBy: { version: 'desc' },
+        take: 1
+      }
+    }
+  })
+}
+
+/**
+ * Get workspace statistics (diagram count, recent activity)
+ */
+export async function getWorkspaceStats(workspaceId: string, userId: string) {
+  // Verify user has access to workspace
+  const workspace = await prismaClient.workspace.findFirst({
+    where: {
+      id: workspaceId,
+      userId
+    }
+  })
+
+  if (!workspace) {
+    return null
+  }
+
+  const [diagramCount, recentActivity] = await Promise.all([
+    prismaClient.diagram.count({
+      where: { workspaceId }
+    }),
+    prismaClient.diagram.findFirst({
+      where: { workspaceId },
+      orderBy: { updatedAt: 'desc' },
+      select: { updatedAt: true }
+    })
+  ])
+
+  return {
+    diagramCount,
+    lastActivity: recentActivity?.updatedAt || workspace.createdAt
+  }
+}
+
+/**
+ * Search diagrams by title across user's workspaces
+ */
+export async function searchUserDiagrams(userId: string, searchTerm: string, limit: number = 20) {
+  return await prismaClient.diagram.findMany({
+    where: {
+      workspace: {
+        userId
+      },
+      title: {
+        contains: searchTerm,
+        mode: 'insensitive'
+      }
+    },
+    include: {
+      workspace: {
+        select: {
+          id: true,
+          name: true
+        }
+      },
+      revisions: {
+        orderBy: { version: 'desc' },
+        take: 1
+      }
+    },
+    orderBy: { updatedAt: 'desc' },
+    take: limit
+  })
+}
