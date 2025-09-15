@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getUserId } from '@/lib/server/session-utils'
 import {
   createWorkspace,
   updateWorkspace,
@@ -20,21 +20,10 @@ import {
   getWorkspaceStats
 } from '@/prisma/diagramFunctions'
 
-// Helper function to get authenticated user
-async function getAuthenticatedUser() {
-  const supabase = await createClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-  
-  if (error || !user) {
-    throw new Error('Unauthorized')
-  }
-  
-  return user
-}
 
 // Workspace Actions
 export async function createWorkspaceAction(formData: FormData) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   const name = formData.get('name') as string
   const description = formData.get('description') as string | null
@@ -45,7 +34,7 @@ export async function createWorkspaceAction(formData: FormData) {
   
   try {
     await createWorkspace({
-      userId: user.id,
+      userId,
       name: name.trim(),
       description: description?.trim() || null
     })
@@ -59,7 +48,7 @@ export async function createWorkspaceAction(formData: FormData) {
 }
 
 export async function updateWorkspaceAction(workspaceId: string, formData: FormData) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   const name = formData.get('name') as string
   const description = formData.get('description') as string | null
@@ -69,7 +58,7 @@ export async function updateWorkspaceAction(workspaceId: string, formData: FormD
   }
   
   try {
-    const result = await updateWorkspace(workspaceId, user.id, {
+    const result = await updateWorkspace(workspaceId, userId, {
       name: name.trim(),
       description: description?.trim() || null
     })
@@ -87,11 +76,11 @@ export async function updateWorkspaceAction(workspaceId: string, formData: FormD
 }
 
 export async function deleteWorkspaceAction(workspaceId: string) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   try {
     // Check if this is the default workspace
-    const workspace = await findWorkspaceById(workspaceId, user.id)
+    const workspace = await findWorkspaceById(workspaceId, userId)
     if (!workspace) {
       throw new Error('Workspace not found')
     }
@@ -100,7 +89,7 @@ export async function deleteWorkspaceAction(workspaceId: string) {
       throw new Error('Cannot delete the default workspace')
     }
     
-    await deleteWorkspace(workspaceId, user.id)
+    await deleteWorkspace(workspaceId, userId)
     
     revalidatePath('/dashboard')
     return { success: true }
@@ -112,10 +101,10 @@ export async function deleteWorkspaceAction(workspaceId: string) {
 
 // Diagram Actions
 export async function deleteDiagramAction(diagramId: string) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   try {
-    const success = await deleteDiagram(diagramId, user.id)
+    const success = await deleteDiagram(diagramId, userId)
     
     if (!success) {
       throw new Error('Diagram not found or access denied')
@@ -130,10 +119,10 @@ export async function deleteDiagramAction(diagramId: string) {
 }
 
 export async function moveDiagramAction(diagramId: string, newWorkspaceId: string) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   try {
-    const result = await moveDiagramToWorkspace(diagramId, newWorkspaceId, user.id)
+    const result = await moveDiagramToWorkspace(diagramId, newWorkspaceId, userId)
     
     if (!result) {
       throw new Error('Failed to move diagram - diagram or workspace not found')
@@ -148,14 +137,14 @@ export async function moveDiagramAction(diagramId: string, newWorkspaceId: strin
 }
 
 export async function renameDiagramAction(diagramId: string, newTitle: string) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   if (!newTitle?.trim()) {
     throw new Error('Diagram title is required')
   }
   
   try {
-    const result = await updateDiagramTitle(diagramId, user.id, newTitle.trim())
+    const result = await updateDiagramTitle(diagramId, userId, newTitle.trim())
     
     if (!result) {
       throw new Error('Diagram not found or access denied')
@@ -171,19 +160,19 @@ export async function renameDiagramAction(diagramId: string, newTitle: string) {
 
 // Data Fetching Actions
 export async function getDashboardDataAction() {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   try {
     const [workspaces, recentDiagrams, allDiagrams] = await Promise.all([
-      findUserWorkspaces(user.id),
-      getRecentDiagrams(user.id, 10),
-      getAllUserDiagrams(user.id)
+      findUserWorkspaces(userId),
+      getRecentDiagrams(userId, 10),
+      getAllUserDiagrams(userId)
     ])
     
     // Get stats for each workspace
     const workspacesWithStats = await Promise.all(
       workspaces.map(async (workspace) => {
-        const stats = await getWorkspaceStats(workspace.id, user.id)
+        const stats = await getWorkspaceStats(workspace.id, userId)
         return {
           ...workspace,
           diagramCount: stats?.diagramCount || 0,
@@ -204,14 +193,14 @@ export async function getDashboardDataAction() {
 }
 
 export async function searchDiagramsAction(searchTerm: string) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   if (!searchTerm?.trim()) {
     return []
   }
   
   try {
-    return await searchUserDiagrams(user.id, searchTerm.trim(), 20)
+    return await searchUserDiagrams(userId, searchTerm.trim(), 20)
   } catch (error) {
     console.error('Failed to search diagrams:', error)
     throw new Error('Failed to search diagrams')
@@ -220,7 +209,7 @@ export async function searchDiagramsAction(searchTerm: string) {
 
 // Navigation Actions
 export async function createNewDiagramAction(workspaceId?: string) {
-  const user = await getAuthenticatedUser()
+  const userId = await getUserId()
   
   // If no workspace specified, redirect to general new diagram page
   if (!workspaceId) {
@@ -228,7 +217,7 @@ export async function createNewDiagramAction(workspaceId?: string) {
   }
   
   // Verify user has access to the workspace
-  const workspace = await findWorkspaceById(workspaceId, user.id)
+  const workspace = await findWorkspaceById(workspaceId, userId)
   if (!workspace) {
     throw new Error('Workspace not found or access denied')
   }
