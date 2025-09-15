@@ -14,24 +14,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { createWorkspaceAction, updateWorkspaceAction } from '@/app/actions/dashboard-actions'
+import type { WorkspaceDialogProps, WorkspaceFormData, FormErrors } from '@/types/dashboard'
 
-interface Workspace {
-  id: string
-  name: string
-  description: string | null
-  diagramCount: number
-  lastActivity: Date
-  createdAt: Date
-  updatedAt: Date
-}
-
-interface WorkspaceDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  mode: 'create' | 'edit'
-  workspace?: Workspace
-  onSuccess?: () => void
-}
 
 export function WorkspaceDialog({ 
   open, 
@@ -41,11 +25,11 @@ export function WorkspaceDialog({
   onSuccess 
 }: WorkspaceDialogProps) {
   const [isPending, startTransition] = useTransition()
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<WorkspaceFormData>({
     name: workspace?.name || '',
     description: workspace?.description || ''
   })
-  const [errors, setErrors] = useState<{ name?: string; general?: string }>({})
+  const [errors, setErrors] = useState<FormErrors>({})
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

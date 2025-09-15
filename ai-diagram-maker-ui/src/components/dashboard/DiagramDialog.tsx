@@ -19,44 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import type { DiagramDialogProps } from '@/types/dashboard'
 
-interface Workspace {
-  id: string
-  name: string
-  description: string | null
-  diagramCount: number
-  lastActivity: Date
-  createdAt: Date
-  updatedAt: Date
-}
-
-interface Diagram {
-  id: string
-  title: string
-  updatedAt: Date
-  createdAt: Date
-  workspaceId?: string
-  workspace?: {
-    id: string
-    name: string
-  }
-  revisions?: Array<{
-    id: string
-    version: number
-    diagramCode: string
-    createdAt: Date
-  }>
-}
-
-interface DiagramDialogProps {
-  open: boolean
-  mode: 'rename' | 'move'
-  diagram?: Diagram
-  workspaces: Workspace[]
-  onClose: () => void
-  onRename: (diagramId: string, newTitle: string) => void
-  onMove: (diagramId: string, newWorkspaceId: string) => void
-}
 
 export function DiagramDialog({ 
   open, 

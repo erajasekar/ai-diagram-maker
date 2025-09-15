@@ -10,42 +10,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { AlertTriangle } from 'lucide-react'
+import type { DeleteConfirmDialogProps } from '@/types/dashboard'
 
-interface Workspace {
-  id: string
-  name: string
-  description: string | null
-  diagramCount: number
-  lastActivity: Date
-  createdAt: Date
-  updatedAt: Date
-}
-
-interface Diagram {
-  id: string
-  title: string
-  updatedAt: Date
-  createdAt: Date
-  workspaceId?: string
-  workspace?: {
-    id: string
-    name: string
-  }
-  revisions?: Array<{
-    id: string
-    version: number
-    diagramCode: string
-    createdAt: Date
-  }>
-}
-
-interface DeleteConfirmDialogProps {
-  open: boolean
-  type: 'workspace' | 'diagram'
-  item?: Workspace | Diagram
-  onClose: () => void
-  onConfirm: () => void
-}
 
 export function DeleteConfirmDialog({ 
   open, 
@@ -56,12 +22,12 @@ export function DeleteConfirmDialog({
 }: DeleteConfirmDialogProps) {
   if (!item) return null
 
-  const isWorkspace = type === 'workspace'
-  const workspace = isWorkspace ? item as Workspace : null
-  const diagram = !isWorkspace ? item as Diagram : null
+  const isWorkspaceItem = type === 'workspace'
+  const workspace = isWorkspaceItem ? item as Workspace : null
+  const diagram = !isWorkspaceItem ? item as Diagram : null
 
-  const itemName = isWorkspace ? workspace?.name : diagram?.title
-  const warningMessage = isWorkspace 
+  const itemName = isWorkspaceItem ? workspace?.name : diagram?.title
+  const warningMessage = isWorkspaceItem 
     ? `This will permanently delete the workspace "${workspace?.name}" and all ${workspace?.diagramCount || 0} diagrams inside it.`
     : `This will permanently delete the diagram "${diagram?.title}".`
 
@@ -75,7 +41,7 @@ export function DeleteConfirmDialog({
             </div>
             <div>
               <DialogTitle className="text-left">
-                Delete {isWorkspace ? 'Workspace' : 'Diagram'}
+                Delete {isWorkspaceItem ? 'Workspace' : 'Diagram'}
               </DialogTitle>
               <DialogDescription className="text-left">
                 This action cannot be undone.
@@ -89,7 +55,7 @@ export function DeleteConfirmDialog({
             {warningMessage}
           </p>
           
-          {isWorkspace && workspace?.diagramCount && workspace.diagramCount > 0 && (
+          {isWorkspaceItem && workspace?.diagramCount && workspace.diagramCount > 0 && (
             <div className="bg-red-50 border border-red-200 rounded-md p-3">
               <p className="text-sm text-red-800 font-medium">
                 ⚠️ Warning: This workspace contains {workspace.diagramCount} diagram{workspace.diagramCount !== 1 ? 's' : ''}
@@ -102,9 +68,9 @@ export function DeleteConfirmDialog({
           
           <div className="mt-4 p-3 bg-gray-50 rounded-md">
             <p className="text-sm font-medium text-gray-900">
-              {isWorkspace ? 'Workspace:' : 'Diagram:'} {itemName}
+              {isWorkspaceItem ? 'Workspace:' : 'Diagram:'} {itemName}
             </p>
-            {isWorkspace && workspace?.description && (
+            {isWorkspaceItem && workspace?.description && (
               <p className="text-sm text-gray-600 mt-1">
                 {workspace.description}
               </p>
@@ -122,7 +88,7 @@ export function DeleteConfirmDialog({
             Cancel
           </Button>
           <Button variant="destructive" onClick={onConfirm}>
-            Delete {isWorkspace ? 'Workspace' : 'Diagram'}
+            Delete {isWorkspaceItem ? 'Workspace' : 'Diagram'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -53,73 +53,42 @@ import {
   deleteWorkspaceAction,
   searchDiagramsAction 
 } from '@/app/actions/dashboard-actions'
+import type {
+  Workspace,
+  Diagram,
+  DashboardContentProps,
+  WorkspaceDialogState,
+  DiagramDialogState,
+  DeleteDialogState,
+  WorkspaceSelection
+} from '@/types/dashboard'
 
-interface Workspace {
-  id: string
-  name: string
-  description: string | null
-  diagramCount: number
-  lastActivity: Date
-  createdAt: Date
-  updatedAt: Date
-}
-
-interface Diagram {
-  id: string
-  title: string
-  updatedAt: Date
-  createdAt: Date
-  workspaceId?: string
-  workspace?: {
-    id: string
-    name: string
-  }
-  revisions?: Array<{
-    id: string
-    version: number
-    diagramCode: string
-    createdAt: Date
-  }>
-}
-
-interface DashboardData {
-  workspaces: Workspace[]
-  recentDiagrams: Diagram[]
-  allDiagrams: Diagram[]
-}
-
-interface DashboardContentProps {
-  initialData: DashboardData
-}
 
 export function DashboardContent({ initialData }: DashboardContentProps) {
   const router = useRouter()
   const [, startTransition] = useTransition()
   
   // State management
-  const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>('recent')
+  const [selectedWorkspace, setSelectedWorkspace] = useState<WorkspaceSelection>('recent')
   const [searchTerm, setSearchTerm] = useState('')
   const [searchResults, setSearchResults] = useState<Diagram[]>([])
   const [, setIsSearching] = useState(false)
   
   // Dialog states
-  const [workspaceDialog, setWorkspaceDialog] = useState<{
-    open: boolean
-    mode: 'create' | 'edit'
-    workspace?: Workspace
-  }>({ open: false, mode: 'create' })
+  const [workspaceDialog, setWorkspaceDialog] = useState<WorkspaceDialogState>({
+    open: false, 
+    mode: 'create' 
+  })
   
-  const [diagramDialog, setDiagramDialog] = useState<{
-    open: boolean
-    mode: 'rename' | 'move'
-    diagram?: Diagram
-  }>({ open: false, mode: 'rename' })
+  const [diagramDialog, setDiagramDialog] = useState<DiagramDialogState>({
+    open: false, 
+    mode: 'rename' 
+  })
   
-  const [deleteDialog, setDeleteDialog] = useState<{
-    open: boolean
-    type: 'workspace' | 'diagram'
-    item?: Workspace | Diagram
-  }>({ open: false, type: 'diagram' })
+  const [deleteDialog, setDeleteDialog] = useState<DeleteDialogState>({
+    open: false, 
+    type: 'diagram' 
+  })
 
   // Computed values
   const filteredDiagrams = useMemo(() => {
