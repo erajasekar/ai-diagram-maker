@@ -193,7 +193,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
         user={user} 
         title="AI Diagram Maker" 
         showBackButton={true} 
-        backHref="/" 
+        backHref="/dashboard" 
       />
       
       <div className="flex flex-1">
