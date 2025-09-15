@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import type { Workspace, WorkspaceSelection } from '@/types/dashboard'
+import type { Workspace } from '@/types/dashboard'
 
 interface WorkspaceListItemProps {
   workspace: Workspace

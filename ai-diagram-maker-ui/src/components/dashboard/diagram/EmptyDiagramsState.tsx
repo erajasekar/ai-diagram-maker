@@ -9,8 +9,7 @@ interface EmptyDiagramsStateProps {
 }
 
 export function EmptyDiagramsState({ 
-  isSearchResult = false, 
-  searchTerm 
+  isSearchResult = false 
 }: EmptyDiagramsStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">

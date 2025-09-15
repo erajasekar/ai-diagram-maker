@@ -36,7 +36,6 @@ export function DashboardContent({ initialData }: DashboardContentProps) {
     openMoveDiagram,
     openDeleteDiagram,
     openDeleteWorkspace,
-    closeWorkspaceDialog,
     closeDiagramDialog,
     closeDeleteDialog,
     setWorkspaceDialog

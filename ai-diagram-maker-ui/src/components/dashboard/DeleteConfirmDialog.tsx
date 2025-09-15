@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { AlertTriangle } from 'lucide-react'
-import type { DeleteConfirmDialogProps } from '@/types/dashboard'
+import type { DeleteConfirmDialogProps, Workspace, Diagram } from '@/types/dashboard'
 
 
 export function DeleteConfirmDialog({ 
