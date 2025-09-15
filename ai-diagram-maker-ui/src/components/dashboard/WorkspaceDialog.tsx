@@ -10,9 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+import { InputField, TextareaField } from './forms/FormField'
+import { ErrorMessage } from './forms/ErrorMessage'
 import { createWorkspaceAction, updateWorkspaceAction } from '@/app/actions/dashboard-actions'
 import type { WorkspaceDialogProps, WorkspaceFormData, FormErrors } from '@/types/dashboard'
 
@@ -99,34 +98,28 @@ export function WorkspaceDialog({
           </DialogHeader>
           
           <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                value={formData.name}
-                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="Enter workspace name"
-                className={errors.name ? 'border-red-500' : ''}
-              />
-              {errors.name && (
-                <p className="text-sm text-red-500">{errors.name}</p>
-              )}
-            </div>
+            <InputField
+              id="name"
+              label="Name"
+              value={formData.name}
+              onChange={(value) => setFormData(prev => ({ ...prev, name: value }))}
+              placeholder="Enter workspace name"
+              error={errors.name}
+              required
+              disabled={isPending}
+            />
             
-            <div className="grid gap-2">
-              <Label htmlFor="description">Description (optional)</Label>
-              <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                placeholder="Enter workspace description"
-                rows={3}
-              />
-            </div>
+            <TextareaField
+              id="description"
+              label="Description (optional)"
+              value={formData.description}
+              onChange={(value) => setFormData(prev => ({ ...prev, description: value }))}
+              placeholder="Enter workspace description"
+              disabled={isPending}
+              rows={3}
+            />
             
-            {errors.general && (
-              <p className="text-sm text-red-500">{errors.general}</p>
-            )}
+            <ErrorMessage message={errors.general} variant="block" />
           </div>
           
           <DialogFooter>

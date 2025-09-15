@@ -2,7 +2,6 @@
 
 import { useState, useTransition, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Dialog,
@@ -19,7 +18,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import type { DiagramDialogProps } from '@/types/dashboard'
+import { InputField } from './forms/FormField'
+import { ErrorMessage } from './forms/ErrorMessage'
+import type { DiagramDialogProps, Workspace } from '@/types/dashboard'
 
 
 export function DiagramDialog({ 
@@ -34,11 +35,11 @@ export function DiagramDialog({
   const [isPending, startTransition] = useTransition()
   const [title, setTitle] = useState('')
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | undefined>(undefined)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
+    setError(undefined)
 
     if (!diagram) return
 
@@ -74,7 +75,7 @@ export function DiagramDialog({
     onClose()
     setTitle('')
     setSelectedWorkspaceId('')
-    setError(null)
+    setError(undefined)
   }
 
   // Update form data when dialog opens
@@ -86,7 +87,7 @@ export function DiagramDialog({
       setTitle('')
       setSelectedWorkspaceId('')
     }
-    setError(null)
+    setError(undefined)
   }, [diagram, open])
 
 
@@ -107,17 +108,15 @@ export function DiagramDialog({
         
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'rename' ? (
-            <div className="space-y-2">
-              <Label htmlFor="title">Diagram Title</Label>
-              <Input
-                id="title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Enter diagram title..."
-                disabled={isPending}
-                required
-              />
-            </div>
+            <InputField
+              id="title"
+              label="Diagram Title"
+              value={title}
+              onChange={setTitle}
+              placeholder="Enter diagram title..."
+              disabled={isPending}
+              required
+            />
           ) : (
             <div className="space-y-2">
               <Label htmlFor="workspace">Move to Workspace</Label>
@@ -149,11 +148,7 @@ export function DiagramDialog({
             </div>
           )}
 
-          {error && (
-            <div className="text-sm text-red-600 bg-red-50 p-2 rounded">
-              {error}
-            </div>
-          )}
+          <ErrorMessage message={error} variant="block" />
 
           <DialogFooter>
             <Button 
