@@ -70,6 +70,7 @@ class ClientD2Compiler {
       const d2 = new D2();
       console.log('🔧 Compiling D2 code on client side...');
       
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await d2.compile(d2Code, getCompileOptions() as any);
 
       // Render to SVG

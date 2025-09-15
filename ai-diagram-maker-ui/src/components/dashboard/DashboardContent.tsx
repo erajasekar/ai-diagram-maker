@@ -13,7 +13,6 @@ import {
   Edit2, 
   Move,
   FileText,
-  Calendar,
   Brain
 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
@@ -95,13 +94,13 @@ interface DashboardContentProps {
 
 export function DashboardContent({ initialData }: DashboardContentProps) {
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [, startTransition] = useTransition()
   
   // State management
   const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>('recent')
   const [searchTerm, setSearchTerm] = useState('')
   const [searchResults, setSearchResults] = useState<Diagram[]>([])
-  const [isSearching, setIsSearching] = useState(false)
+  const [, setIsSearching] = useState(false)
   
   // Dialog states
   const [workspaceDialog, setWorkspaceDialog] = useState<{

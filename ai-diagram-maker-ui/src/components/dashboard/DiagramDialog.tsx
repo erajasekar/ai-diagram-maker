@@ -125,7 +125,6 @@ export function DiagramDialog({
     setError(null)
   }, [diagram, open])
 
-  const currentWorkspace = diagram ? workspaces.find(w => w.id === (diagram.workspace?.id || diagram.workspaceId)) : undefined
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
