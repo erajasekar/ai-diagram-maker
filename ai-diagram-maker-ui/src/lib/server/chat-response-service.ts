@@ -44,7 +44,7 @@ export class ChatResponseService {
     console.log("=== LLM Response Started ===");
     console.log("Model:", this.modelInstance.config.provider);
     console.log("Diagram Revision ID:", d2Code ? "Present" : "None");
-    
+    console.log("Temperature:", this.modelInstance.config.temperature);
     // Default streaming options
     const defaultOptions: StreamingOptions = {
       stopWhen: stepCountIs(3),
@@ -62,6 +62,7 @@ export class ChatResponseService {
     // Generate streaming response
     const result = await streamText({
       model: this.modelInstance.model,
+      temperature: this.modelInstance.config.temperature,
       stopWhen: streamingOptions.stopWhen,
       messages: [...processedRequest.systemMessages, ...processedRequest.modelMessages],
       onFinish: streamingOptions.onFinish,

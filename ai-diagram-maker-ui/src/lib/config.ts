@@ -26,6 +26,7 @@ interface EnvironmentConfig {
   ANTHROPIC_MODEL: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
+  AI_TEMPERATURE: number;
   
   // Feature Flags
   ENABLE_MOCK_RESPONSES: boolean;
@@ -106,6 +107,7 @@ function loadConfig(): EnvironmentConfig {
       ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
       OPENAI_API_KEY: undefined,
       OPENAI_MODEL: 'gpt-4o-mini',
+      AI_TEMPERATURE: 0.0,
       ENABLE_MOCK_RESPONSES: false,
       DATABASE_URL: undefined,
       NEXT_PUBLIC_D2_LAYOUT: 'dagre',
@@ -146,6 +148,7 @@ function loadConfig(): EnvironmentConfig {
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     OPENAI_MODEL: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    AI_TEMPERATURE: parseFloat(process.env.AI_TEMPERATURE || '0.0'),
     
     // Feature Flags
     ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
@@ -278,6 +281,7 @@ class ConfigProxy {
     
     return {
       provider: cfg.AI_PROVIDER,
+      temperature: cfg.AI_TEMPERATURE,
       anthropic: {
         apiKey: cfg.ANTHROPIC_API_KEY,
         model: cfg.ANTHROPIC_MODEL,

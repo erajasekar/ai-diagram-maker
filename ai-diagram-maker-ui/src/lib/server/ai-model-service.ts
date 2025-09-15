@@ -13,6 +13,7 @@ export type AIProvider = 'anthropic' | 'openai';
 
 export interface ModelConfig {
   provider: AIProvider;
+  temperature: number;
   anthropicModel: string;
   openaiModel: string;
   anthropicApiKey?: string;
@@ -55,6 +56,7 @@ export class AIModelService {
     
     this.modelConfig = {
       provider: aiConfig.provider,
+      temperature: aiConfig.temperature,
       anthropicModel: aiConfig.anthropic.model,
       openaiModel: aiConfig.openai.model,
       anthropicApiKey: aiConfig.anthropic.apiKey,
