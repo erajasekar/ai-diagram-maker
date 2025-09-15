@@ -98,7 +98,7 @@ export function DashboardContent({ initialData }: DashboardContentProps) {
   const [isPending, startTransition] = useTransition()
   
   // State management
-  const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>(null)
+  const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>('recent')
   const [searchTerm, setSearchTerm] = useState('')
   const [searchResults, setSearchResults] = useState<Diagram[]>([])
   const [isSearching, setIsSearching] = useState(false)
@@ -136,7 +136,8 @@ export function DashboardContent({ initialData }: DashboardContentProps) {
       return initialData.allDiagrams.filter(d => d.workspace?.id === selectedWorkspace || d.workspaceId === selectedWorkspace)
     }
     
-    return initialData.allDiagrams
+    // Default to recent diagrams if no workspace is selected
+    return initialData.recentDiagrams
   }, [selectedWorkspace, searchTerm, searchResults, initialData])
 
   // Event handlers
@@ -350,7 +351,7 @@ export function DashboardContent({ initialData }: DashboardContentProps) {
                     ? initialData.workspaces.find(w => w.id === selectedWorkspace)?.name || 'Workspace'
                     : searchTerm 
                       ? `Search Results for "${searchTerm}"`
-                      : 'All Diagrams'
+                      : 'Recent Diagrams'
                 }
               </h1>
               <p className="text-muted-foreground">
