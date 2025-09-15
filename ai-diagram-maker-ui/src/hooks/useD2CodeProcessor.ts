@@ -175,13 +175,14 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: undefined,
           
-          // Conversation data
+          // Conversation data, TODO: RAJA COMPUTE CREDITS USED
           prompt: userPrompt,
           inputTokens: metadata?.inputTokens,
           outputTokens: metadata?.outputTokens,
           totalTokens: metadata?.totalTokens,
-          costInCredits: undefined,
-          costInUsd: metadata?.totalCost,
+          creditsUsed: undefined,
+          costUsd: metadata?.totalCost,
+          modelUsed: metadata?.model,
           processingTime: metadata?.executionTime,
           errorMessage: undefined
         });

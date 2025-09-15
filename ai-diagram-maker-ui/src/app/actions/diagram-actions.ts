@@ -286,8 +286,9 @@ export async function createConversationAction(input: {
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
-  costInCredits?: number
-  costInUsd?: number
+  creditsUsed?: number
+  costUsd?: number
+  modelUsed?: string
   processingTime?: number
   errorMessage?: string
 }): Promise<DiagramActionResult<ConversationSummary>> {
@@ -305,8 +306,9 @@ export async function createConversationAction(input: {
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       totalTokens: input.totalTokens,
-      costInCredits: input.costInCredits,
-      costInUsd: input.costInUsd,
+      creditsUsed: input.creditsUsed,
+      costUsd: input.costUsd,
+      modelUsed: input.modelUsed,
       processingTime: input.processingTime,
       errorMessage: input.errorMessage
     })
@@ -480,8 +482,9 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
-  costInCredits?: number
-  costInUsd?: number
+  creditsUsed?: number
+  costUsd?: number
+  modelUsed?: string
   processingTime?: number
   errorMessage?: string
 }): Promise<DiagramActionResult<{
@@ -528,8 +531,9 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       totalTokens: input.totalTokens,
-      costInCredits: input.costInCredits,
-      costInUsd: input.costInUsd,
+      creditsUsed: input.creditsUsed,
+      costUsd: input.costUsd,
+      modelUsed: input.modelUsed,
       processingTime: input.processingTime,
       errorMessage: input.errorMessage
     })

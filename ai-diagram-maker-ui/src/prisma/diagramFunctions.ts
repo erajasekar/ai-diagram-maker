@@ -23,8 +23,9 @@ export interface CreateDiagramConversationData {
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
-  costInCredits?: number
-  costInUsd?: number
+  creditsUsed?: number
+  costUsd?: number
+  modelUsed?: string
   processingTime?: number
   errorMessage?: string
 }
@@ -317,8 +318,9 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
       inputTokens: data.inputTokens || 0,
       outputTokens: data.outputTokens || 0,
       totalTokens: data.totalTokens || 0,
-      costInCredits: data.costInCredits || 0,
-      costInUsd: data.costInUsd,
+      creditsUsed: data.creditsUsed || 0,
+      costUsd: data.costUsd,
+      modelUsed: data.modelUsed,
       processingTime: data.processingTime,
       errorMessage: data.errorMessage
     }
