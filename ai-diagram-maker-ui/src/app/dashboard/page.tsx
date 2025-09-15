@@ -3,6 +3,9 @@ import { getDashboardDataAction } from '@/app/actions/dashboard-actions'
 import { DashboardContent } from '@/components/dashboard/DashboardContent'
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton'
 
+// Force dynamic rendering since we use cookies for authentication
+export const dynamic = 'force-dynamic'
+
 export default async function DashboardPage() {
   return (
     <div className="min-h-screen bg-background">
