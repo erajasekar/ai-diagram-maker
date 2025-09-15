@@ -23,10 +23,15 @@ model Users {
   UserOnboarding      UserOnboarding[]
   workspaces          Workspace[]
   diagramConversations DiagramConversation[]
-  aiCreditUsage       AiCreditUsage[]
+  
+  // New credit tracking relationships
+  creditBalance        UserCreditBalance?    // Current billing cycle
+  creditHistory        UserCreditHistory[]   // Historical data
+  creditTopups         CreditTopup[]         // Top-up purchases
 
   @@index([email])
 }
+
 
 model SubscriptionPlan {
   id         String         @id @default(cuid())
@@ -126,6 +131,110 @@ model DiagramRevision {
 }
 
 // Audit and tracking models
+
+// Keep your existing models unchanged (Users, SubscriptionPlan, etc.)
+// Only showing the modified/new models for AI credit tracking
+
+model SubscriptionPlan {
+  id         String         @id @default(cuid())
+  name       String
+  productId  String
+  price      String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  properties PlanProperty[]
+  users      UserPlan[]
+}
+
+model PlanProperty {
+  id           String           @id @default(cuid())
+  planId       String
+  propertyName String // e.g., "ai_credits_limit", "diagram_limit", etc.
+  value        String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  plan         SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+}
+
+// NEW: Current billing cycle tracking (optimized for frequent updates)
+model UserCreditBalance {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  billingCycleStartDate DateTime  @db.Timestamptz(6)
+  billingCycleEndDate   DateTime  @db.Timestamptz(6)
+  
+  // Plan-based credits
+  planCreditsLimit      Decimal   @db.Decimal(10, 4)
+  planCreditsUsed       Decimal   @db.Decimal(10, 4) @default(0)
+  planCostUsd           Decimal   @db.Decimal(10, 6) @default(0)
+  
+  // Top-up credits (purchased separately)
+  topupCreditsAvailable Decimal   @db.Decimal(10, 4) @default(0)
+  topupCreditsUsed      Decimal   @db.Decimal(10, 4) @default(0)
+  topupCostUsd          Decimal   @db.Decimal(10, 6) @default(0)
+  
+  // Computed fields for quick access
+  totalCreditsLimit     Decimal   @db.Decimal(10, 4) // planCreditsLimit + topupCreditsAvailable
+  totalCreditsUsed      Decimal   @db.Decimal(10, 4) // planCreditsUsed + topupCreditsUsed
+  totalCostUsd          Decimal   @db.Decimal(10, 6) // planCostUsd + topupCostUsd
+  
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
+  
+  user                  Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([billingCycleEndDate]) // For finding cycles that need reset
+}
+
+// NEW: Historical tracking (optimized for reporting)
+model UserCreditHistory {
+  id                    String    @id @default(cuid())
+  userId                String
+  billingCycleStartDate DateTime  @db.Timestamptz(6)
+  billingCycleEndDate   DateTime  @db.Timestamptz(6)
+  
+  // Final totals from the completed billing cycle
+  planCreditsLimit      Decimal   @db.Decimal(10, 4)
+  planCreditsUsed       Decimal   @db.Decimal(10, 4)
+  planCostUsd           Decimal   @db.Decimal(10, 6)
+  
+  topupCreditsAvailable Decimal   @db.Decimal(10, 4)
+  topupCreditsUsed      Decimal   @db.Decimal(10, 4)
+  topupCostUsd          Decimal   @db.Decimal(10, 6)
+  topupCreditsCarried   Decimal   @db.Decimal(10, 4) // Unused topup carried to next cycle
+  
+  totalCreditsLimit     Decimal   @db.Decimal(10, 4)
+  totalCreditsUsed      Decimal   @db.Decimal(10, 4)
+  totalCostUsd          Decimal   @db.Decimal(10, 6)
+  
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  
+  user                  Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, billingCycleStartDate])
+  @@index([billingCycleStartDate]) // For reporting across users
+}
+
+// NEW: Top-up credit purchases
+model CreditTopup {
+  id              String   @id @default(cuid())
+  userId          String
+  creditsAmount   Decimal  @db.Decimal(10, 4)
+  priceUsd        Decimal  @db.Decimal(10, 6)
+  paymentProvider String   // "lemon_squeezy", "stripe", etc.
+  externalOrderId String?
+  status          String   // "pending", "completed", "failed", "refunded"
+  expiresAt       DateTime? @db.Timestamptz(6) // Optional expiry for credits
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+  
+  user            Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
 model DiagramConversation {
   id             String   @id @default(cuid())
   userId         String
@@ -135,32 +244,98 @@ model DiagramConversation {
   inputTokens    Int      @default(0)
   outputTokens   Int      @default(0)
   totalTokens    Int      @default(0)
-  costInCredits  Decimal  @db.Decimal(10, 4) // Cost in AI credits
-  costInUsd      Decimal? @db.Decimal(10, 6) // Actual USD cost (optional)
+  
+  // Simplified credit tracking - just the amount used
+  creditsUsed    Decimal  @db.Decimal(10, 4)
+  costUsd        Decimal? @db.Decimal(10, 6)
+  modelUsed      String   // 'gpt-4', 'claude-3', etc.
+  
   processingTime Int?     // Processing time in milliseconds
   errorMessage   String?
   createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  
   user           Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
   diagram        Diagram? @relation(fields: [diagramId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
   @@index([diagramId])
   @@index([workspaceId])
+  @@index([modelUsed, createdAt]) // For cost analysis by model
 }
 
-// AI Credit tracking
-model AiCreditUsage {
-  id               String   @id @default(cuid())
-  userId           String
-  billingCycleDate DateTime @db.Timestamptz(6) // Date when billing cycle starts/resets
-  creditsUsed      Decimal  @db.Decimal(10, 4)
-  creditsLimit     Decimal? @db.Decimal(10, 4) // Monthly limit based on plan
-  modelUsed        String   // 'gpt-4', 'claude-3', etc.
-  createdAt        DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
-  user             Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+model CreditTopup {
+  id              String   @id @default(cuid())
+  userId          String
+  creditsAmount   Decimal  @db.Decimal(10, 4)
+  priceUsd        Decimal  @db.Decimal(10, 6)
+  paymentProvider String   // "lemon_squeezy", "stripe", etc.
+  externalOrderId String?
+  status          String   // "pending", "completed", "failed", "refunded"
+  expiresAt       DateTime? @db.Timestamptz(6) // Optional expiry for credits
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+  
+  user            Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
 
-  @@unique([userId, billingCycleDate])
-  @@index([userId, billingCycleDate])
-  @@index([modelUsed, createdAt]) // For cost analysis by model
+model UserCreditHistory {
+  id                    String    @id @default(cuid())
+  userId                String
+  billingCycleStartDate DateTime  @db.Timestamptz(6)
+  billingCycleEndDate   DateTime  @db.Timestamptz(6)
+  
+  // Final totals from the completed billing cycle
+  planCreditsLimit      Decimal   @db.Decimal(10, 4)
+  planCreditsUsed       Decimal   @db.Decimal(10, 4)
+  planCostUsd           Decimal   @db.Decimal(10, 6)
+  
+  topupCreditsAvailable Decimal   @db.Decimal(10, 4)
+  topupCreditsUsed      Decimal   @db.Decimal(10, 4)
+  topupCostUsd          Decimal   @db.Decimal(10, 6)
+  topupCreditsCarried   Decimal   @db.Decimal(10, 4) // Unused topup carried to next cycle
+  
+  totalCreditsLimit     Decimal   @db.Decimal(10, 4)
+  totalCreditsUsed      Decimal   @db.Decimal(10, 4)
+  totalCostUsd          Decimal   @db.Decimal(10, 6)
+  
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  
+  user                  Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, billingCycleStartDate])
+  @@index([billingCycleStartDate]) // For reporting across users
+}
+
+// NEW: Current billing cycle tracking (optimized for frequent updates)
+model UserCreditBalance {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  billingCycleStartDate DateTime  @db.Timestamptz(6)
+  billingCycleEndDate   DateTime  @db.Timestamptz(6)
+  
+  // Plan-based credits
+  planCreditsLimit      Decimal   @db.Decimal(10, 4)
+  planCreditsUsed       Decimal   @db.Decimal(10, 4) @default(0)
+  planCostUsd           Decimal   @db.Decimal(10, 6) @default(0)
+  
+  // Top-up credits (purchased separately)
+  topupCreditsAvailable Decimal   @db.Decimal(10, 4) @default(0)
+  topupCreditsUsed      Decimal   @db.Decimal(10, 4) @default(0)
+  topupCostUsd          Decimal   @db.Decimal(10, 6) @default(0)
+  
+  // Computed fields for quick access
+  totalCreditsLimit     Decimal   @db.Decimal(10, 4) // planCreditsLimit + topupCreditsAvailable
+  totalCreditsUsed      Decimal   @db.Decimal(10, 4) // planCreditsUsed + topupCreditsUsed
+  totalCostUsd          Decimal   @db.Decimal(10, 6) // planCostUsd + topupCostUsd
+  
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
+  
+  user                  Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([billingCycleEndDate]) // For finding cycles that need reset
 }
