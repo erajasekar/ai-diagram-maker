@@ -66,32 +66,16 @@ class ClientD2Compiler {
         throw new Error('D2 instance not initialized');
       }
 
+      //TODO : Single D2 instance is not working for editing diagram, so we are creating a new instance for each compilation.
+      const d2 = new D2();
       console.log('🔧 Compiling D2 code on client side...');
       
-      // Fall back to server-side compilation since client-side has API issues
-      console.log('🔄 Falling back to server-side D2 compilation...');
-      
-      const response = await fetch('/api/compile-d2', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ d2Code }),
-      });
+      const result = await d2.compile(d2Code, getCompileOptions() as any);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Server-side compilation failed');
-      }
+      // Render to SVG
+      const svg = await d2.render(result.diagram, getRenderOptions());
 
-      const result = await response.json();
-      const svg = result.svg;
-      
-      console.log('✅ Server-side D2 compilation successful, SVG length:', svg?.length);
-      
-      if (!svg || typeof svg !== 'string') {
-        throw new Error('No SVG output generated from server-side D2 compilation');
-      }
+      console.log('✅ Client-side D2 compilation successful, SVG length:', svg.length);
       
       return { svg };
     } catch (compilationError: unknown) {
