@@ -286,7 +286,6 @@ export async function createConversationAction(input: {
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
-  creditsUsed?: number
   costUsd?: number
   modelUsed?: string
   processingTime?: number
@@ -306,7 +305,6 @@ export async function createConversationAction(input: {
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       totalTokens: input.totalTokens,
-      creditsUsed: input.creditsUsed,
       costUsd: input.costUsd,
       modelUsed: input.modelUsed,
       processingTime: input.processingTime,
@@ -333,7 +331,6 @@ export async function updateConversationAction(
     inputTokens?: number
     outputTokens?: number
     totalTokens?: number
-    costInCredits?: number
     costInUsd?: number
     processingTime?: number
     errorMessage?: string
@@ -482,7 +479,6 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
-  creditsUsed?: number
   costUsd?: number
   modelUsed?: string
   processingTime?: number
@@ -531,7 +527,6 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       totalTokens: input.totalTokens,
-      creditsUsed: input.creditsUsed,
       costUsd: input.costUsd,
       modelUsed: input.modelUsed,
       processingTime: input.processingTime,

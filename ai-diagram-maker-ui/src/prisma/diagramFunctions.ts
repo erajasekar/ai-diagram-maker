@@ -23,7 +23,7 @@ export interface CreateDiagramConversationData {
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
-  creditsUsed?: number
+  creditsUsed?: number // Optional - will be auto-calculated from totalTokens if not provided
   costUsd?: number
   modelUsed?: string
   processingTime?: number
@@ -309,6 +309,12 @@ export async function deleteDiagram(diagramId: string, userId: string): Promise<
  * Create a diagram conversation record
  */
 export async function createDiagramConversation(data: CreateDiagramConversationData) {
+  const totalTokens = data.totalTokens || 0
+  // Auto-calculate creditsUsed as ceil(totalTokens/1000) if not explicitly provided
+  const creditsUsed = data.creditsUsed !== undefined 
+    ? data.creditsUsed 
+    : Math.ceil(totalTokens / 1000)
+
   return await prismaClient.diagramConversation.create({
     data: {
       userId: data.userId,
@@ -317,8 +323,8 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
       prompt: data.prompt,
       inputTokens: data.inputTokens || 0,
       outputTokens: data.outputTokens || 0,
-      totalTokens: data.totalTokens || 0,
-      creditsUsed: data.creditsUsed || 0,
+      totalTokens,
+      creditsUsed,
       costUsd: data.costUsd,
       modelUsed: data.modelUsed || 'unknown',
       processingTime: data.processingTime,
@@ -374,15 +380,20 @@ export async function updateDiagramConversation(
     inputTokens?: number
     outputTokens?: number
     totalTokens?: number
-    costInCredits?: number
     costInUsd?: number
     processingTime?: number
     errorMessage?: string
   }
 ) {
+  // Auto-calculate creditsUsed if totalTokens is provided
+  const data: any = { ...updates }
+  if (updates.totalTokens !== undefined) {
+    data.creditsUsed = Math.ceil(updates.totalTokens / 1000)
+  }
+
   return await prismaClient.diagramConversation.update({
     where: { id: conversationId },
-    data: updates
+    data
   })
 }
 

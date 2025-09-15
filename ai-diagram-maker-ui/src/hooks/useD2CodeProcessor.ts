@@ -175,12 +175,11 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: undefined,
           
-          // Conversation data, TODO: RAJA COMPUTE CREDITS USED
+          // Conversation data - creditsUsed will be auto-calculated from totalTokens
           prompt: userPrompt,
           inputTokens: metadata?.inputTokens,
           outputTokens: metadata?.outputTokens,
           totalTokens: metadata?.totalTokens,
-          creditsUsed: undefined,
           costUsd: metadata?.totalCost,
           modelUsed: metadata?.model,
           processingTime: metadata?.executionTime,
