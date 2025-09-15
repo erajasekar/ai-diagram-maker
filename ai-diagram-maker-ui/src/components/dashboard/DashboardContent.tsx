@@ -383,79 +383,77 @@ export function DashboardContent({ initialData }: DashboardContentProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {filteredDiagrams.map((diagram) => (
-                  <Card key={diagram.id} className="group hover:shadow-md transition-shadow">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-start justify-between">
-                        <CardTitle className="text-base line-clamp-2">
-                          {diagram.title}
-                        </CardTitle>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <div className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </div>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link href={`/diagram/${diagram.id}`}>
-                                <FileText className="w-4 h-4 mr-2" />
-                                Open
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setDiagramDialog({
-                                open: true,
-                                mode: 'rename',
-                                diagram
-                              })}
-                            >
-                              <Edit2 className="w-4 h-4 mr-2" />
-                              Rename
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => setDiagramDialog({
-                                open: true,
-                                mode: 'move',
-                                diagram
-                              })}
-                            >
-                              <Move className="w-4 h-4 mr-2" />
-                              Move to...
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onClick={() => setDeleteDialog({
-                                open: true,
-                                type: 'diagram',
-                                item: diagram
-                              })}
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </CardHeader>
-                    
-                    <CardContent>
-                      <div className="space-y-2">
-                        <p className="text-sm text-muted-foreground">
-                          {diagram.workspace?.name || 'Unknown'} • {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}
-                        </p>
-                      </div>
+                  <Card key={diagram.id} className="group hover:shadow-md transition-all duration-200 hover:scale-105 cursor-pointer">
+                    <Link 
+                      href={`/diagram/${diagram.id}`} 
+                      className="block focus:outline-none focus-visible:outline-none"
+                      aria-label={`Open diagram: ${diagram.title}`}
+                    >
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between">
+                          <CardTitle className="text-base line-clamp-2 group-hover:text-primary transition-colors duration-200 relative">
+                            {diagram.title}
+                          </CardTitle>
+                          <div onClick={(e) => e.preventDefault()}>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <div className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </div>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
+                                  <Link href={`/diagram/${diagram.id}`}>
+                                    <FileText className="w-4 h-4 mr-2" />
+                                    Open
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => setDiagramDialog({
+                                    open: true,
+                                    mode: 'rename',
+                                    diagram
+                                  })}
+                                >
+                                  <Edit2 className="w-4 h-4 mr-2" />
+                                  Rename
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => setDiagramDialog({
+                                    open: true,
+                                    mode: 'move',
+                                    diagram
+                                  })}
+                                >
+                                  <Move className="w-4 h-4 mr-2" />
+                                  Move to...
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onClick={() => setDeleteDialog({
+                                    open: true,
+                                    type: 'diagram',
+                                    item: diagram
+                                  })}
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </div>
+                      </CardHeader>
                       
-                      <Button 
-                        asChild 
-                        className="w-full mt-4"
-                        variant="outline"
-                      >
-                        <Link href={`/diagram/${diagram.id}`}>
-                          Open Diagram
-                        </Link>
-                      </Button>
-                    </CardContent>
+                      <CardContent>
+                        <div className="space-y-2">
+                          <p className="text-sm text-muted-foreground">
+                            {diagram.workspace?.name || 'Unknown'} • {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Link>
                   </Card>
                 ))}
               </div>
