@@ -320,7 +320,7 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
       totalTokens: data.totalTokens || 0,
       creditsUsed: data.creditsUsed || 0,
       costUsd: data.costUsd,
-      modelUsed: data.modelUsed,
+      modelUsed: data.modelUsed || 'unknown',
       processingTime: data.processingTime,
       errorMessage: data.errorMessage
     }
