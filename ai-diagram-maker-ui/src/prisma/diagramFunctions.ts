@@ -386,7 +386,7 @@ export async function updateDiagramConversation(
   }
 ) {
   // Auto-calculate creditsUsed if totalTokens is provided
-  const data: any = { ...updates }
+  const data: typeof updates & { creditsUsed?: number } = { ...updates }
   if (updates.totalTokens !== undefined) {
     data.creditsUsed = Math.ceil(updates.totalTokens / 1000)
   }
