@@ -1,4 +1,5 @@
 import { prismaClient } from './db'
+import { Prisma } from '@prisma/client'
 
 // Constants for Basic subscription plan
 export const BASIC_PLAN_NAME = 'Basic'
@@ -76,12 +77,11 @@ async function createCreditBalanceData(
  * Create history record for completed billing cycle
  */
 async function createCreditBalanceHistory(
-  tx: any,
+  tx: Parameters<Parameters<typeof prismaClient.$transaction>[0]>[0],
   userId: string,
-  currentBalance: any
+  currentBalance:  Prisma.UserCreditBalanceGetPayload<Record<string, never>>
 ) {
   const carryOverTopupCredits = Math.max(0, Number(currentBalance.topupCreditsAvailable) - Number(currentBalance.topupCreditsUsed))
-  
   await tx.userCreditHistory.create({
     data: {
       userId,
@@ -107,7 +107,7 @@ async function createCreditBalanceHistory(
  * Calculate new credit balance data after consumption and billing cycle reset (if needed)
  */
 function calculateNewCreditBalanceData(
-  currentBalance: any,
+  currentBalance: Prisma.UserCreditBalanceGetPayload<Record<string, never>>,
   creditsUsed: number,
   costUsd: number,
   needsBillingCycleReset: boolean,
