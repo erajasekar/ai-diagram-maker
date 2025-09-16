@@ -41,6 +41,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   // Refs for stable references in hooks
   const currentD2CodeRef = useRef<string>("");
   const currentDiagramIdRef = useRef<string>("");
+  const currentWorkspaceIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
 
   // Initialize workspace selector hook
@@ -75,6 +76,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   const chat = useChatInterface({
     currentD2CodeRef,
     currentDiagramIdRef,
+    currentWorkspaceIdRef,
     onD2CodeProcessed: d2Processor.processD2Code,
     onStreamingD2Code: (d2Code: string) => {
       d2Processor.setStreamingD2Code(d2Code);
@@ -116,6 +118,10 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   useEffect(() => {
     currentDiagramIdRef.current = d2Processor.currentDiagramId;
   }, [d2Processor.currentDiagramId]);
+
+  useEffect(() => {
+    currentWorkspaceIdRef.current = workspaceSelector.currentWorkspace?.id || "";
+  }, [workspaceSelector.currentWorkspace]);
 
   useEffect(() => {
     lastUserPromptRef.current = d2Processor.lastUserPrompt;

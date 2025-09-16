@@ -1,4 +1,4 @@
-import { findOrCreateDefaultWorkspace } from "@/prisma/workspaceFunctions";
+import { findOrCreateDefaultWorkspace, findWorkspaceById } from "@/prisma/workspaceFunctions";
 
 /**
  * Resolves workspace ID for a user request
@@ -15,6 +15,10 @@ export async function resolveWorkspaceId(
   
   if (workspaceId) {
     // Verify the provided workspaceId belongs to the user
+    const workspace = await findWorkspaceById(workspaceId, userId);
+    if (!workspace) {
+      throw new Error(`Workspace not found or access denied: ${workspaceId}`);
+    }
     resolvedWorkspaceId = workspaceId;
   } else {
     // Find or create default workspace for the user

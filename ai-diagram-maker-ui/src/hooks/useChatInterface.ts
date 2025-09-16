@@ -13,6 +13,7 @@ import { D2CodeSource } from '@/lib/diagram-types';
 interface UseChatInterfaceProps {
   currentD2CodeRef: React.RefObject<string>;
   currentDiagramIdRef?: React.RefObject<string>;
+  currentWorkspaceIdRef?: React.RefObject<string>;
   onD2CodeProcessed: (d2Code: string, source: D2CodeSource) => void;
   onStreamingD2Code: (d2Code: string) => void;
   onRenderD2: (d2Code: string) => Promise<void>;
@@ -51,6 +52,7 @@ interface UseChatInterfaceReturn {
 export const useChatInterface = ({
   currentD2CodeRef,
   currentDiagramIdRef,
+  currentWorkspaceIdRef,
   onD2CodeProcessed,
   onStreamingD2Code,
   onRenderD2,
@@ -71,7 +73,7 @@ export const useChatInterface = ({
       body: () => ({
         diagramId: currentDiagramIdRef?.current,
         d2Code: currentD2CodeRef.current,
-        workspaceId: undefined, // Will use default workspace
+        workspaceId: currentWorkspaceIdRef?.current, // Use selected workspace
       }),
     }),
     onFinish: ({ message }) => {

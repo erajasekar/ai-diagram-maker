@@ -6,10 +6,11 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import { WorkspaceDialog } from '@/components/dashboard/WorkspaceDialog'
 import type { Workspace } from '@prisma/client'
 
@@ -20,7 +21,6 @@ interface WorkspaceSelectorProps {
   onWorkspaceCreated?: () => void
   className?: string
   size?: 'sm' | 'default'
-  showCreateButton?: boolean
 }
 
 export function WorkspaceSelector({
@@ -29,16 +29,19 @@ export function WorkspaceSelector({
   onWorkspaceChange,
   onWorkspaceCreated,
   className,
-  size = 'default',
-  showCreateButton = true
+  size = 'default'
 }: WorkspaceSelectorProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
-  const handleWorkspaceChange = (workspaceId: string) => {
-    startTransition(() => {
-      onWorkspaceChange(workspaceId)
-    })
+  const handleWorkspaceChange = (value: string) => {
+    if (value === 'create-new') {
+      setIsCreateDialogOpen(true)
+    } else {
+      startTransition(() => {
+        onWorkspaceChange(value)
+      })
+    }
   }
 
   const handleWorkspaceCreated = () => {
@@ -49,12 +52,15 @@ export function WorkspaceSelector({
   return (
     <>
       <div className={`flex items-center gap-2 ${className}`}>
+        <Label htmlFor="workspace-select" className="text-sm font-medium text-gray-700">
+          Workspace:
+        </Label>
         <Select
           value={currentWorkspace?.id || ''}
           onValueChange={handleWorkspaceChange}
           disabled={isPending}
         >
-          <SelectTrigger size={size} className="min-w-[160px]">
+          <SelectTrigger id="workspace-select" size={size} className="min-w-[160px]">
             <div className="flex items-center gap-2">
               <Folder className="w-4 h-4 text-muted-foreground" />
               <SelectValue placeholder="Select workspace">
@@ -74,21 +80,15 @@ export function WorkspaceSelector({
                 </div>
               </SelectItem>
             ))}
+            <SelectSeparator />
+            <SelectItem value="create-new">
+              <div className="flex items-center gap-2">
+                <Plus className="w-4 h-4 text-muted-foreground" />
+                <span>New Workspace</span>
+              </div>
+            </SelectItem>
           </SelectContent>
         </Select>
-
-        {showCreateButton && (
-          <Button
-            variant="outline"
-            size={size === 'sm' ? 'sm' : 'default'}
-            onClick={() => setIsCreateDialogOpen(true)}
-            disabled={isPending}
-            className="flex items-center gap-1"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">New</span>
-          </Button>
-        )}
       </div>
 
       <WorkspaceDialog
