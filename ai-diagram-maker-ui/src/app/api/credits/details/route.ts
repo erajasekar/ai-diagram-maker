@@ -14,20 +14,13 @@ export async function GET(request: NextRequest) {
     // Get authenticated user
     const userId = await getUserId();
     
-    // Get detailed credit information
-    const [hasCredits, remainingCredits] = await Promise.all([
-      SimpleCreditValidationService.hasCreditsRemaining(userId),
-      SimpleCreditValidationService.getRemainingCreditsCount(userId)
-    ]);
-    
-    // For total credits, we'd need to query the plan limit
-    // For now, we'll calculate it from remaining + used
-    // This could be optimized with the boolean field approach
+    // Get detailed credit information from a single query
+    const remainingCredits = await SimpleCreditValidationService.getRemainingCreditsCount(userId);
+    const hasCredits = remainingCredits > 0;
     
     return Response.json({
       hasCredits,
       remainingCredits,
-      totalCredits: remainingCredits > 0 ? remainingCredits : 0, // Simplified for now
       lastUpdated: new Date().toISOString()
     });
 
@@ -38,7 +31,6 @@ export async function GET(request: NextRequest) {
     return Response.json({
       hasCredits: true,
       remainingCredits: 0,
-      totalCredits: 0,
       error: "Unable to fetch credit details"
     }, { status: 200 });
   }

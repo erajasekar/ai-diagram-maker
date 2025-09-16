@@ -10,7 +10,6 @@ import useSWR from 'swr';
 interface CreditStatus {
   hasCredits: boolean;
   remainingCredits: number;
-  totalCredits: number;
   isLoading: boolean;
   error?: Error;
 }
@@ -55,15 +54,13 @@ export function useCreditDetails(): CreditStatus {
     revalidateOnReconnect: true,
     fallbackData: { 
       hasCredits: true,
-      remainingCredits: 0,
-      totalCredits: 0
+      remainingCredits: 0
     }
   });
 
   return {
     hasCredits: data?.hasCredits ?? true,
     remainingCredits: data?.remainingCredits ?? 0,
-    totalCredits: data?.totalCredits ?? 0,
     isLoading,
     error
   };

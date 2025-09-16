@@ -28,6 +28,12 @@ export interface ConversationSummary {
   id: string
 }
 
+// Extended conversation summary with credit information for SWR sync
+export interface ConversationSummaryWithCredits {
+  id: string
+  creditsConsumed?: number
+}
+
 // For cross-diagram operations where client needs diagram context for each conversation
 export interface ConversationWithDiagramInfo {
   id: string
@@ -457,7 +463,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   errorMessage?: string
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
-  conversation: ConversationSummary
+  conversation: ConversationSummaryWithCredits
 }>> {
   try {
     const userId = await getUserId()
@@ -505,11 +511,20 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       errorMessage: input.errorMessage
     })
 
-  // Return only the fields needed by the client
-  return { 
-    success: true, 
-    data: { diagram, conversation: { id: conversation.id } } 
-  }
+    // Signal that credits were consumed (for client-side cache sync)
+    // Note: Actual credit consumption happens in createDiagramConversation
+    
+    // Return only the fields needed by the client
+    return { 
+      success: true, 
+      data: { 
+        diagram, 
+        conversation: { 
+          id: conversation.id,
+          creditsConsumed: Number(conversation.creditsUsed) // Let client know credits were used
+        }
+      } 
+    }
   } catch (error) {
     console.error('Error saving chart result:', error)
     return { 

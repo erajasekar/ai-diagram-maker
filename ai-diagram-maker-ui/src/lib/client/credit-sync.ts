@@ -1,0 +1,76 @@
+/**
+ * Credit Sync Service
+ * 
+ * Manages SWR cache updates when credits are consumed.
+ * Ensures UI stays in sync with server-side credit changes.
+ */
+
+import { mutate } from 'swr';
+
+/**
+ * Credit Sync Service
+ * Handles cache invalidation when credits are consumed
+ */
+export class CreditSyncService {
+  
+  /**
+   * Invalidate credit cache after credits are consumed
+   * Call this after successful diagram saves or AI operations
+   */
+  static async invalidateCreditCache(): Promise<void> {
+    try {
+      // Invalidate all credit-related SWR cache keys
+      await Promise.all([
+        mutate('/api/credits/check'),
+        mutate('/api/credits/details')
+      ]);
+    } catch (error) {
+      console.error('Error invalidating credit cache:', error);
+    }
+  }
+
+  /**
+   * Optimistically update credit cache (optional)
+   * Updates UI immediately before server confirmation
+   */
+  static async optimisticallyUpdateCredits(creditsUsed: number): Promise<void> {
+    try {
+      // Get current cache data
+      const currentCheck = await mutate('/api/credits/check');
+      const currentDetails = await mutate('/api/credits/details');
+
+      if (currentDetails?.data?.remainingCredits) {
+        const newRemainingCredits = Math.max(0, currentDetails.data.remainingCredits - creditsUsed);
+        
+        // Optimistically update cache
+        await mutate('/api/credits/details', {
+          ...currentDetails.data,
+          remainingCredits: newRemainingCredits,
+          hasCredits: newRemainingCredits > 0
+        }, false); // Don't revalidate immediately
+
+        await mutate('/api/credits/check', {
+          ...currentCheck?.data,
+          hasCredits: newRemainingCredits > 0
+        }, false);
+      }
+    } catch (error) {
+      console.error('Error optimistically updating credits:', error);
+    }
+  }
+
+  /**
+   * Force refresh credit data from server
+   * Use when you want to ensure fresh data
+   */
+  static async refreshCreditData(): Promise<void> {
+    try {
+      await Promise.all([
+        mutate('/api/credits/check', undefined, { revalidate: true }),
+        mutate('/api/credits/details', undefined, { revalidate: true })
+      ]);
+    } catch (error) {
+      console.error('Error refreshing credit data:', error);
+    }
+  }
+}

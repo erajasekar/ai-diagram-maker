@@ -14,6 +14,7 @@ import {
 import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/app/actions/diagram-actions';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
+import { CreditSyncService } from '@/lib/client/credit-sync';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -201,6 +202,12 @@ export const useD2CodeProcessor = ({
           setCurrentDiagramTitle(diagram.title);
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
+
+          // Sync credit cache if credits were consumed
+          if (result.data.conversation.creditsConsumed && result.data.conversation.creditsConsumed > 0) {
+            console.log(`💳 Credits consumed: ${result.data.conversation.creditsConsumed}, syncing cache...`);
+            CreditSyncService.invalidateCreditCache();
+          }
         } else {
           console.error('❌ Failed to save diagram:', result.error);
         }
