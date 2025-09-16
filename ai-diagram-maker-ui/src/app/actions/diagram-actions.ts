@@ -15,7 +15,6 @@ import {
   createDiagramConversation,
   getDiagramConversations,
   getUserConversations,
-  updateDiagramConversation,
   type DiagramWithRevisions,
   type DiagramWithLatestRevision
 } from '@/prisma/diagramFunctions'
@@ -322,33 +321,6 @@ export async function createConversationAction(input: {
   }
 }
 
-/**
- * Update conversation with usage metrics after AI response
- */
-export async function updateConversationAction(
-  conversationId: string,
-  updates: {
-    inputTokens?: number
-    outputTokens?: number
-    totalTokens?: number
-    costInUsd?: number
-    processingTime?: number
-    errorMessage?: string
-  }
-): Promise<DiagramActionResult<ConversationSummary>> {
-  try {
-    const conversation = await updateDiagramConversation(conversationId, updates)
-    
-    // Return only the fields needed by the client
-    return { success: true, data: { id: conversation.id } }
-  } catch (error) {
-    console.error('Error updating conversation:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to update conversation' 
-    }
-  }
-}
 
 /**
  * Get conversation history for a diagram

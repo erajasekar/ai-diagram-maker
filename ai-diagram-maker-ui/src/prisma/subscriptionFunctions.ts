@@ -47,45 +47,135 @@ function calculateBillingCycleDates() {
 }
 
 /**
+ * Create initial credit balance data structure
+ */
+async function createCreditBalanceData(
+  userId: string, 
+  planCreditLimit: number, 
+  topupCreditsAvailable: number = 0
+) {
+  const { billingCycleStartDate, billingCycleEndDate } = calculateBillingCycleDates()
+  
+  return {
+    userId,
+    billingCycleStartDate,
+    billingCycleEndDate,
+    planCreditsLimit: planCreditLimit,
+    planCreditsUsed: 0,
+    planCostUsd: 0,
+    topupCreditsAvailable,
+    topupCreditsUsed: 0,
+    topupCostUsd: 0,
+    totalCreditsLimit: planCreditLimit + topupCreditsAvailable,
+    totalCreditsUsed: 0,
+    totalCostUsd: 0
+  }
+}
+
+/**
+ * Create history record for completed billing cycle
+ */
+async function createCreditBalanceHistory(
+  tx: any,
+  userId: string,
+  currentBalance: any
+) {
+  const carryOverTopupCredits = Math.max(0, Number(currentBalance.topupCreditsAvailable) - Number(currentBalance.topupCreditsUsed))
+  
+  await tx.userCreditHistory.create({
+    data: {
+      userId,
+      billingCycleStartDate: currentBalance.billingCycleStartDate,
+      billingCycleEndDate: currentBalance.billingCycleEndDate,
+      planCreditsLimit: currentBalance.planCreditsLimit,
+      planCreditsUsed: currentBalance.planCreditsUsed,
+      planCostUsd: currentBalance.planCostUsd,
+      topupCreditsAvailable: currentBalance.topupCreditsAvailable,
+      topupCreditsUsed: currentBalance.topupCreditsUsed,
+      topupCostUsd: currentBalance.topupCostUsd,
+      topupCreditsCarried: carryOverTopupCredits,
+      totalCreditsLimit: currentBalance.totalCreditsLimit,
+      totalCreditsUsed: currentBalance.totalCreditsUsed,
+      totalCostUsd: currentBalance.totalCostUsd
+    }
+  })
+  
+  return carryOverTopupCredits
+}
+
+/**
+ * Calculate new credit balance data after consumption and billing cycle reset (if needed)
+ */
+function calculateNewCreditBalanceData(
+  currentBalance: any,
+  creditsUsed: number,
+  costUsd: number,
+  needsBillingCycleReset: boolean,
+  carryOverTopupCredits?: number
+) {
+  const now = new Date()
+  
+  if (needsBillingCycleReset) {
+    // Reset for new billing cycle with consumed credits
+    const { billingCycleStartDate, billingCycleEndDate } = calculateBillingCycleDates()
+    const topupCredits = carryOverTopupCredits || 0
+    
+    return {
+      billingCycleStartDate,
+      billingCycleEndDate,
+      planCreditsUsed: creditsUsed,
+      planCostUsd: costUsd,
+      topupCreditsAvailable: topupCredits,
+      topupCreditsUsed: 0,
+      topupCostUsd: 0,
+      totalCreditsLimit: Number(currentBalance.planCreditsLimit) + topupCredits,
+      totalCreditsUsed: creditsUsed,
+      totalCostUsd: costUsd,
+      updatedAt: now
+    }
+  } else {
+    // Normal credit consumption
+    return {
+      planCreditsUsed: Number(currentBalance.planCreditsUsed) + creditsUsed,
+      planCostUsd: Number(currentBalance.planCostUsd) + costUsd,
+      totalCreditsUsed: Number(currentBalance.totalCreditsUsed) + creditsUsed,
+      totalCostUsd: Number(currentBalance.totalCostUsd) + costUsd,
+      updatedAt: now
+    }
+  }
+}
+
+/**
  * Setup complete subscription for a new user
  * Creates both UserPlan and UserCreditBalance
  */
 export async function setupNewUserSubscription(userId: string) {
   // Use transaction to ensure both records are created atomically
   return await prismaClient.$transaction(async (tx) => {
+    // Get basic plan once to avoid multiple calls
+    const basicPlan = await getBasicSubscriptionPlan()
+    if (!basicPlan) {
+      throw new Error('Basic subscription plan not found')
+    }
+    
     // Create UserPlan
     const userPlan = await tx.userPlan.create({
       data: {
         userId,
-        planId: (await getBasicSubscriptionPlan())!.id,
+        planId: basicPlan.id,
         lemonOrderId: BASIC_PLAN_LEMON_ORDER_ID,
-        lemonProductId: (await getBasicSubscriptionPlan())!.productId,
+        lemonProductId: basicPlan.productId,
         lemonPlanName: BASIC_PLAN_NAME,
-        lemonPlanPrice: (await getBasicSubscriptionPlan())!.price,
+        lemonPlanPrice: basicPlan.price,
         status: 'active'
       }
     })
 
-    // Create UserCreditBalance
-    const basicPlan = await getBasicSubscriptionPlan()
-    const planCreditLimit = await getPlanCreditLimit(basicPlan!.id)
-    const { billingCycleStartDate, billingCycleEndDate } = calculateBillingCycleDates()
-
+    // Create UserCreditBalance using helper function
+    const planCreditLimit = await getPlanCreditLimit(basicPlan.id)
+    const creditBalanceData = await createCreditBalanceData(userId, planCreditLimit)
     const creditBalance = await tx.userCreditBalance.create({
-      data: {
-        userId,
-        billingCycleStartDate,
-        billingCycleEndDate,
-        planCreditsLimit: planCreditLimit,
-        planCreditsUsed: 0,
-        planCostUsd: 0,
-        topupCreditsAvailable: 0,
-        topupCreditsUsed: 0,
-        topupCostUsd: 0,
-        totalCreditsLimit: planCreditLimit + 0,
-        totalCreditsUsed: 0,
-        totalCostUsd: 0
-      }
+      data: creditBalanceData
     })
 
     return { userPlan, creditBalance }
@@ -114,5 +204,72 @@ export async function getUserPlan(userId: string) {
         }
       }
     }
+  })
+}
+
+/**
+ * Update user credit balance when credits are consumed
+ * Handles billing cycle reset if needed
+ */
+export async function updateUserCreditBalance(
+  userId: string, 
+  creditsUsed: number, 
+  costUsd?: number
+) {
+  return await prismaClient.$transaction(async (tx) => {
+    const now = new Date()
+    
+    // Get current credit balance
+    let currentBalance = await tx.userCreditBalance.findUnique({
+      where: { userId }
+    })
+    
+    // If no balance exists, create one (new user)
+    if (!currentBalance) {
+      const userPlan = await tx.userPlan.findUnique({
+        where: { userId },
+        include: { plan: true }
+      })
+      
+      if (!userPlan) {
+        throw new Error(`No user plan found for user ${userId}`)
+      }
+      
+      const planCreditLimit = await getPlanCreditLimit(userPlan.planId)
+      const creditBalanceData = await createCreditBalanceData(userId, planCreditLimit)
+      
+      currentBalance = await tx.userCreditBalance.create({
+        data: creditBalanceData
+      })
+    }
+    
+    // At this point currentBalance is guaranteed to exist, but TypeScript needs assurance
+    if (!currentBalance) {
+      throw new Error(`Failed to create or retrieve credit balance for user ${userId}`)
+    }
+    
+    // Check if billing cycle has ended and handle accordingly
+    const needsBillingCycleReset = now > currentBalance.billingCycleEndDate
+    let carryOverTopupCredits: number | undefined
+    
+    if (needsBillingCycleReset) {
+      // Create history record and get carry-over credits (calculated only once)
+      carryOverTopupCredits = await createCreditBalanceHistory(tx, userId, currentBalance)
+    }
+    
+    // Calculate new credit balance data (single calculation)
+    const updateData = calculateNewCreditBalanceData(
+      currentBalance,
+      creditsUsed,
+      costUsd || 0,
+      needsBillingCycleReset,
+      carryOverTopupCredits
+    )
+    
+    // Single database update combining billing cycle reset (if needed) and credit consumption
+    return await tx.userCreditBalance.update({
+      where: { userId },
+      data: updateData
+    })
   })
 }

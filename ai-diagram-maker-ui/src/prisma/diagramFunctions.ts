@@ -1,5 +1,6 @@
 import { prismaClient } from './db'
 import { Prisma } from '@prisma/client'
+import { updateUserCreditBalance } from './subscriptionFunctions'
 
 // Types for better type safety
 export interface CreateDiagramData {
@@ -315,21 +316,31 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
     ? data.creditsUsed 
     : Math.ceil(totalTokens / 1000)
 
-  return await prismaClient.diagramConversation.create({
-    data: {
-      userId: data.userId,
-      diagramId: data.diagramId,
-      workspaceId: data.workspaceId,
-      prompt: data.prompt,
-      inputTokens: data.inputTokens || 0,
-      outputTokens: data.outputTokens || 0,
-      totalTokens,
-      creditsUsed,
-      costUsd: data.costUsd,
-      modelUsed: data.modelUsed || 'unknown',
-      processingTime: data.processingTime,
-      errorMessage: data.errorMessage
+  return await prismaClient.$transaction(async (tx) => {
+    // Create the conversation record
+    const conversation = await tx.diagramConversation.create({
+      data: {
+        userId: data.userId,
+        diagramId: data.diagramId,
+        workspaceId: data.workspaceId,
+        prompt: data.prompt,
+        inputTokens: data.inputTokens || 0,
+        outputTokens: data.outputTokens || 0,
+        totalTokens,
+        creditsUsed,
+        costUsd: data.costUsd,
+        modelUsed: data.modelUsed || 'unknown',
+        processingTime: data.processingTime,
+        errorMessage: data.errorMessage
+      }
+    })
+
+    // Update user credit balance if credits were used
+    if (creditsUsed > 0) {
+      await updateUserCreditBalance(data.userId, creditsUsed, data.costUsd)
     }
+
+    return conversation
   })
 }
 
@@ -371,31 +382,6 @@ export async function getUserConversations(
   })
 }
 
-/**
- * Update a diagram conversation with results (tokens, cost, etc.)
- */
-export async function updateDiagramConversation(
-  conversationId: string,
-  updates: {
-    inputTokens?: number
-    outputTokens?: number
-    totalTokens?: number
-    costInUsd?: number
-    processingTime?: number
-    errorMessage?: string
-  }
-) {
-  // Auto-calculate creditsUsed if totalTokens is provided
-  const data: typeof updates & { creditsUsed?: number } = { ...updates }
-  if (updates.totalTokens !== undefined) {
-    data.creditsUsed = Math.ceil(updates.totalTokens / 1000)
-  }
-
-  return await prismaClient.diagramConversation.update({
-    where: { id: conversationId },
-    data
-  })
-}
 
 /**
  * Get recent diagrams across all workspaces for a user
