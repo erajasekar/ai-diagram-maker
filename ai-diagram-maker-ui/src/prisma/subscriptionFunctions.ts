@@ -224,25 +224,6 @@ export async function updateUserCreditBalance(
       where: { userId }
     })
     
-    // If no balance exists, create one (new user)
-    if (!currentBalance) {
-      const userPlan = await tx.userPlan.findUnique({
-        where: { userId },
-        include: { plan: true }
-      })
-      
-      if (!userPlan) {
-        throw new Error(`No user plan found for user ${userId}`)
-      }
-      
-      const planCreditLimit = await getPlanCreditLimit(userPlan.planId)
-      const creditBalanceData = await createCreditBalanceData(userId, planCreditLimit)
-      
-      currentBalance = await tx.userCreditBalance.create({
-        data: creditBalanceData
-      })
-    }
-    
     // At this point currentBalance is guaranteed to exist, but TypeScript needs assurance
     if (!currentBalance) {
       throw new Error(`Failed to create or retrieve credit balance for user ${userId}`)
