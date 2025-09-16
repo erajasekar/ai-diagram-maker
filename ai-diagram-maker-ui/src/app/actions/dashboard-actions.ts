@@ -8,7 +8,8 @@ import {
   updateWorkspace,
   deleteWorkspace,
   findUserWorkspaces,
-  findWorkspaceById
+  findWorkspaceById,
+  getCurrentWorkspace
 } from '@/prisma/workspaceFunctions'
 import {
   deleteDiagram,
@@ -223,4 +224,28 @@ export async function createNewDiagramAction(workspaceId?: string) {
   }
   
   redirect(`/diagram/new?workspace=${workspaceId}`)
+}
+
+// Get current workspace for diagram chat page
+export async function getCurrentWorkspaceAction() {
+  const userId = await getUserId()
+  
+  try {
+    return await getCurrentWorkspace(userId)
+  } catch (error) {
+    console.error('Failed to get current workspace:', error)
+    throw new Error('Failed to get current workspace')
+  }
+}
+
+// Get all workspaces for dropdown
+export async function getWorkspacesForDropdownAction() {
+  const userId = await getUserId()
+  
+  try {
+    return await findUserWorkspaces(userId)
+  } catch (error) {
+    console.error('Failed to get workspaces:', error)
+    throw new Error('Failed to get workspaces')
+  }
 }

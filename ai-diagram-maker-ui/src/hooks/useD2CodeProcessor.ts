@@ -20,6 +20,7 @@ interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
   initialDiagramId?: string;
   initialDiagram?: DiagramWithLatestRevision;
+  workspaceId?: string;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -59,7 +60,8 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
 export const useD2CodeProcessor = ({ 
   onAppendMessage,
   initialDiagramId,
-  initialDiagram
+  initialDiagram,
+  workspaceId
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -146,7 +148,7 @@ export const useD2CodeProcessor = ({
           title: shouldUpdateExisting ? undefined : title,
           d2Code,
           changeComment: changeComment,
-          workspaceId: undefined, // Will use default workspace
+          workspaceId: workspaceId, // Use provided workspace or default
         });
         
         if (result.success && result.data) {
@@ -174,7 +176,7 @@ export const useD2CodeProcessor = ({
           title: shouldUpdateExisting ? undefined : title,
           d2Code,
           changeComment: changeComment,
-          workspaceId: undefined,
+          workspaceId: workspaceId,
           
           // Conversation data - creditsUsed will be auto-calculated from totalTokens
           prompt: userPrompt,
@@ -217,7 +219,7 @@ export const useD2CodeProcessor = ({
     } catch (error) {
       console.error('❌ Error saving diagram to database:', error);
     }
-  }, []);
+  }, [workspaceId]);
 
   // Function to render D2 code using client-side terrastruct/d2
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {

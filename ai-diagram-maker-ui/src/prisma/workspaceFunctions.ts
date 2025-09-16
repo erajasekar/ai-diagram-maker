@@ -101,6 +101,34 @@ export async function findOrCreateDefaultWorkspace(userId: string) {
 }
 
 /**
+ * Get the current workspace for a user based on their most recently updated diagram
+ * Falls back to default workspace if no diagrams exist
+ */
+export async function getCurrentWorkspace(userId: string) {
+  // First, try to find the workspace of the most recently updated diagram
+  const recentDiagram = await prismaClient.diagram.findFirst({
+    where: {
+      workspace: {
+        userId
+      }
+    },
+    include: {
+      workspace: true
+    },
+    orderBy: {
+      updatedAt: 'desc'
+    }
+  })
+
+  if (recentDiagram?.workspace) {
+    return recentDiagram.workspace
+  }
+
+  // If no diagrams exist, return the default workspace
+  return await findOrCreateDefaultWorkspace(userId)
+}
+
+/**
  * Delete a workspace and all its diagrams
  */
 export async function deleteWorkspace(workspaceId: string, userId: string) {

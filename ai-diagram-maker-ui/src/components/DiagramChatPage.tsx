@@ -9,10 +9,12 @@ import { ChatInterface, ChatInput } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { ViewModeToggle } from './ui/ViewModeToggle';
+import { WorkspaceSelector } from './workspace/WorkspaceSelector';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
+import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
@@ -41,6 +43,12 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   const currentDiagramIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
 
+  // Initialize workspace selector hook
+  const workspaceSelector = useWorkspaceSelector({
+    diagramId,
+    initialDiagram
+  });
+
   // Initialize D2 processor hook
   const d2Processor = useD2CodeProcessor({
     onAppendMessage: useCallback(async () => {
@@ -48,7 +56,8 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
       return Promise.resolve();
     }, []),
     initialDiagramId: isNewDiagram ? undefined : diagramId,
-    initialDiagram: initialDiagram
+    initialDiagram: initialDiagram,
+    workspaceId: workspaceSelector.currentWorkspace?.id
   });
 
   const zoomControls = useZoomControls({
@@ -207,7 +216,18 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
         <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-white border-r border-gray-200 flex flex-col`}>
           {/* Chat subheader */}
           <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
-            <div className="flex-1"></div>
+            <div className="flex-1">
+              {!workspaceSelector.isLoading && (
+                <WorkspaceSelector
+                  workspaces={workspaceSelector.workspaces}
+                  currentWorkspace={workspaceSelector.currentWorkspace}
+                  onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+                  onWorkspaceCreated={workspaceSelector.handleWorkspaceCreated}
+                  size="sm"
+                  className="max-w-xs"
+                />
+              )}
+            </div>
             <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
             <div className="flex-1 flex justify-end">
               <button
