@@ -12,6 +12,8 @@ import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor
 import { ChatResponseService } from "./chat-response-service";
 import { MockResponseService } from "./mock-response-service";
 import { ChatErrorHandler } from "./chat-error-handler";
+// Simple credit validation - just check if credits exist
+import { SimpleCreditValidationService } from "./credit-validation-simple";
 
 /**
  * Main Chat Service class that orchestrates all chat operations
@@ -39,6 +41,16 @@ export class ChatService {
       const userId = await getUserId();
       console.log("User ID:", userId);
       
+      // Simple credit check - just verify user has any credits remaining
+      const hasCredits = await SimpleCreditValidationService.hasCreditsRemaining(userId);
+      
+      if (!hasCredits) {
+        console.log(`User ${userId} has no credits remaining`);
+        return SimpleCreditValidationService.createNoCreditsResponse();
+      }
+      
+      console.log(`Credit check passed. User ${userId} has credits available.`);
+      
       // Handle workspace resolution
       await resolveWorkspaceId(request.workspaceId, userId);
       
@@ -51,12 +63,15 @@ export class ChatService {
       // Create model instance
       const modelInstance = this.modelService.createModelInstance();
       
-      // Generate response
+      // Generate response and consume credits upon success
       const responseService = new ChatResponseService(modelInstance);
       const response = await responseService.generateStreamingResponse(
         processedRequest,
         request.d2Code
       );
+
+      // Credits will be consumed automatically when diagram is saved
+      // (This happens in the existing diagram save logic)
 
       return response;
 

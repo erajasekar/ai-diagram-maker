@@ -17,6 +17,14 @@ export interface ErrorResponse {
   details: string;
   sequenceId: number;
   timestamp: string;
+  errorCode?: string;
+  errorDetails?: Record<string, unknown>;
+}
+
+export interface ErrorOptions {
+  statusCode?: number;
+  errorCode?: string;
+  details?: Record<string, unknown>;
 }
 
 /**
@@ -77,9 +85,16 @@ export class ChatErrorHandler {
   public static createErrorResponse(
     error: unknown, 
     context?: string,
-    statusCode: number = 500
+    options?: ErrorOptions | number // Support legacy number parameter
   ): Response {
     const details = this.extractErrorDetails(error);
+    
+    // Handle legacy number parameter
+    const errorOptions: ErrorOptions = typeof options === 'number' 
+      ? { statusCode: options }
+      : options || {};
+    
+    const { statusCode = 500, errorCode, details: extraDetails } = errorOptions;
     
     // Log the error
     this.logError(error, context);
@@ -89,6 +104,8 @@ export class ChatErrorHandler {
       details: details.message,
       sequenceId: Date.now(),
       timestamp: new Date().toISOString(),
+      ...(errorCode && { errorCode }),
+      ...(extraDetails && { errorDetails: extraDetails }),
     };
 
     return new Response(
