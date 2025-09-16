@@ -1,13 +1,13 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText, Crown, CreditCard } from "lucide-react";
+import { Send, Paperclip, X, FileImage, FileText } from "lucide-react";
 import Image from 'next/image';
 import { Streamdown } from "streamdown";
 import { getTextWithoutD2Code } from '@/lib/diagram-utils';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
 import { InlineEditableTitle } from '@/components/ui/inline-editable-title';
-import { useHasCredits, useCreditDetails } from '@/hooks/useCredits';
+import { useHasCredits } from '@/hooks/useCredits';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -160,46 +160,11 @@ export const ChatInput = ({
   onTriggerFileInput
 }: ChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
-  const { remainingCredits, isLoading: detailsLoading } = useCreditDetails();
-
-  const handleUpgradeClick = () => {
-    // TODO: Navigate to upgrade/billing page
-    window.open('/upgrade', '_blank');
-  };
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
   return (
     <div className="border-t border-gray-200 p-4">
-      {/* Credit Status Bar */}
-      <div className="mb-3 flex items-center justify-between text-sm">
-        <div className="flex items-center space-x-2">
-          <CreditCard className="w-4 h-4 text-gray-500" />
-          <span className="text-gray-600">
-            {detailsLoading ? (
-              "Loading credits..."
-            ) : hasCredits ? (
-              <span className="text-green-600">
-                {remainingCredits} credits remaining
-              </span>
-            ) : (
-              <span className="text-red-600">
-                No credits remaining
-              </span>
-            )}
-          </span>
-        </div>
-        
-        {!hasCredits && !creditsLoading && (
-          <button
-            onClick={handleUpgradeClick}
-            className="flex items-center space-x-1 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs rounded-full hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-sm"
-          >
-            <Crown className="w-3 h-3" />
-            <span>Upgrade</span>
-          </button>
-        )}
-      </div>
       {/* File Attachments Preview */}
       {files && files.length > 0 && (
         <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
@@ -262,34 +227,22 @@ export const ChatInput = ({
               ? "Loading..." 
               : hasCredits 
                 ? "Describe your diagram..." 
-                : "Upgrade to continue chatting..."
+                : "No credits available..."
           }
           rows={3}
           className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none disabled:bg-gray-50 disabled:text-gray-500"
           disabled={isLoading || !hasCredits}
         />
         
-        {/* Conditional Submit/Upgrade Button */}
-        {hasCredits ? (
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Send message"
-          >
-            <Send className="w-5 h-5" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleUpgradeClick}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-sm flex items-center space-x-2"
-            title="Upgrade to continue"
-          >
-            <Crown className="w-4 h-4" />
-            <span className="text-sm font-medium">Upgrade</span>
-          </button>
-        )}
+        {/* Send Button */}
+        <button
+          type="submit"
+          disabled={!canSubmit}
+          className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          title={hasCredits ? "Send message" : "No credits available"}
+        >
+          <Send className="w-5 h-5" />
+        </button>
       </form>
     </div>
   );

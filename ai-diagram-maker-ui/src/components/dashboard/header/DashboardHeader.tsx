@@ -3,7 +3,6 @@
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { SearchBar } from './SearchBar'
 import { CreateDiagramButton } from './CreateDiagramButton'
-import { CreditCounter } from '../CreditDisplay'
 
 interface DashboardHeaderProps {
   searchTerm: string
@@ -22,7 +21,6 @@ export function DashboardHeader({ searchTerm, onSearch }: DashboardHeaderProps) 
           className="flex-1 max-w-md"
         />
         
-        <CreditCounter className="hidden sm:flex" />
         <CreateDiagramButton />
       </div>
     </header>

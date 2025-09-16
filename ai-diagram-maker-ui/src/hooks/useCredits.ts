@@ -1,8 +1,11 @@
 /**
  * Client-side Credit Hooks using SWR
  * 
- * Optimized for minimal API calls - only refreshes manually after credit consumption.
- * Server-side validation is still required for security.
+ * Performance Optimization Strategy:
+ * - Use useHasCredits() for general UI state (send button enable/disable)  
+ * - Use useCreditDetails() only in dedicated usage page for detailed information
+ * - Only refreshes manually after credit consumption, no automatic polling
+ * - Server-side validation is still required for security
  */
 
 import useSWR from 'swr';

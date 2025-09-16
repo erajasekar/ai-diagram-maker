@@ -7,19 +7,16 @@
 
 "use client";
 
-import { CreditCard, Crown, RefreshCw } from "lucide-react";
+import { CreditCard, RefreshCw } from "lucide-react";
 import { useCreditDetails, useCanPerformAction } from "@/hooks/useCredits";
-import Link from "next/link";
 
 interface CreditDisplayProps {
   className?: string;
-  showUpgradeButton?: boolean;
   variant?: "compact" | "full";
 }
 
 export function CreditDisplay({ 
   className = "", 
-  showUpgradeButton = true,
   variant = "full" 
 }: CreditDisplayProps) {
   const { hasCredits, remainingCredits, isLoading } = useCreditDetails();
@@ -41,14 +38,6 @@ export function CreditDisplay({
         <span className={`text-sm font-medium ${hasCredits ? 'text-green-600' : 'text-red-600'}`}>
           {remainingCredits}
         </span>
-        {!hasCredits && showUpgradeButton && (
-          <Link
-            href="/upgrade"
-            className="text-xs text-purple-600 hover:text-purple-700 font-medium"
-          >
-            Upgrade
-          </Link>
-        )}
       </div>
     );
   }
@@ -73,30 +62,11 @@ export function CreditDisplay({
             </button>
           </div>
           <p className="text-xs text-gray-500">
-            {hasCredits ? "Ready to create diagrams" : "Upgrade to continue"}
+            {hasCredits ? "Ready to create diagrams" : "No credits remaining"}
           </p>
         </div>
       </div>
 
-      {showUpgradeButton && (
-        <Link
-          href="/upgrade"
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-            hasCredits
-              ? 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              : 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 shadow-sm'
-          }`}
-        >
-          {hasCredits ? (
-            "Upgrade"
-          ) : (
-            <div className="flex items-center space-x-1">
-              <Crown className="w-3 h-3" />
-              <span>Upgrade Now</span>
-            </div>
-          )}
-        </Link>
-      )}
     </div>
   );
 }
@@ -105,7 +75,7 @@ export function CreditDisplay({
  * Simple inline credit counter for headers/nav
  */
 export function CreditCounter({ className = "" }: { className?: string }) {
-  return <CreditDisplay variant="compact" showUpgradeButton={false} className={className} />;
+  return <CreditDisplay variant="compact" className={className} />;
 }
 
 /**
