@@ -1,5 +1,6 @@
 import { prismaClient } from './db'
 import type { Users } from '@prisma/client'
+import { setupNewUserSubscription } from './subscriptionFunctions'
 
 interface UserMetadata {
   full_name?: string
@@ -68,7 +69,7 @@ export async function findOrCreateUser(supabaseUser: {
   })
 
   if (!existingUser) {
-    // Create new user
+    // Create new user with subscription setup
     const newUser = await prismaClient.users.create({
       data: {
         id: supabaseUser.id,
@@ -78,6 +79,15 @@ export async function findOrCreateUser(supabaseUser: {
         emailVerified: supabaseUser.email_confirmed_at ? new Date(supabaseUser.email_confirmed_at) : null,
       }
     })
+
+    // Setup subscription for new user
+    try {
+      await setupNewUserSubscription(newUser.id)
+    } catch (subscriptionError) {
+      console.error('Error setting up subscription for new user:', subscriptionError)
+      // Continue with user creation even if subscription setup fails
+    }
+
     return { user: newUser, isNewUser: true }
   } else {
     // Update existing user profile info
