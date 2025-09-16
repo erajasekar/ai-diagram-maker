@@ -16,6 +16,7 @@ import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
+import { CreditSyncService } from '@/lib/client/credit-sync';
 
 interface DiagramChatPageProps {
   user: User;
@@ -82,6 +83,11 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
     viewMode,
     onViewModeChange: setViewMode
   });
+
+  // Refresh credit cache when diagram page loads
+  useEffect(() => {
+    CreditSyncService.invalidateCreditCache();
+  }, []);
 
   // Update URL when new diagram is saved
   useEffect(() => {

@@ -19,10 +19,10 @@ export class CreditSyncService {
    */
   static async invalidateCreditCache(): Promise<void> {
     try {
-      // Invalidate all credit-related SWR cache keys
+      // Invalidate all credit-related SWR cache keys and force revalidation
       await Promise.all([
-        mutate('/api/credits/check'),
-        mutate('/api/credits/details')
+        mutate('/api/credits/check', undefined, { revalidate: true }),
+        mutate('/api/credits/details', undefined, { revalidate: true })
       ]);
     } catch (error) {
       console.error('Error invalidating credit cache:', error);
@@ -84,10 +84,10 @@ export class CreditSyncService {
     try {
       console.log(`💳 Syncing UI after ${creditsConsumed} credits consumed...`);
       
-      // Single targeted invalidation - force fresh fetch
+      // Force fresh fetch from server - this ensures we get the latest credit balance
       await Promise.all([
-        mutate('/api/credits/check'),
-        mutate('/api/credits/details')
+        mutate('/api/credits/check', undefined, { revalidate: true }),
+        mutate('/api/credits/details', undefined, { revalidate: true })
       ]);
       
       console.log('✅ Credit cache synced successfully');
@@ -111,5 +111,20 @@ export class CreditSyncService {
     }
     this.lastSyncTime = now;
     return true;
+  }
+
+  /**
+   * Force sync credit data from server
+   * Use this when you know credits have been updated externally
+   * (e.g., from admin functions, credit purchases, etc.)
+   */
+  static async forceSyncCredits(): Promise<void> {
+    try {
+      console.log('💳 Force syncing credit data...');
+      await this.refreshCreditData();
+      console.log('✅ Credit data force synced successfully');
+    } catch (error) {
+      console.error('❌ Error force syncing credits:', error);
+    }
   }
 }

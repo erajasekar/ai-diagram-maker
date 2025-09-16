@@ -207,7 +207,7 @@ export const useD2CodeProcessor = ({
           if (result.data.conversation.creditsConsumed && result.data.conversation.creditsConsumed > 0) {
             // Use debounced, optimized sync method
             if (CreditSyncService.shouldSync()) {
-              CreditSyncService.syncAfterCreditConsumption(result.data.conversation.creditsConsumed);
+              await CreditSyncService.syncAfterCreditConsumption(result.data.conversation.creditsConsumed);
             }
           }
         } else {

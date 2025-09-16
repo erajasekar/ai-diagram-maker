@@ -1,12 +1,19 @@
 'use client'
 
+import { useEffect } from 'react'
 import { CreditCard, TrendingUp, Calendar, RefreshCw } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
+import { CreditSyncService } from '@/lib/client/credit-sync'
 import Link from 'next/link'
 
 export default function UsagePage() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
   const { refreshCredits } = useCanPerformAction()
+
+  // Refresh credit cache when usage page loads
+  useEffect(() => {
+    CreditSyncService.invalidateCreditCache()
+  }, [])
 
   if (error) {
     return (
@@ -124,47 +131,6 @@ export default function UsagePage() {
                 </p>
               </div>
             </div>
-
-            {/* Usage Guidelines */}
-            <div className="bg-white rounded-lg border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">How Credits Work</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-gray-600">
-                <div>
-                  <h4 className="font-medium text-gray-900 mb-2">Credit Consumption</h4>
-                  <ul className="space-y-1">
-                    <li>• 1 credit per AI diagram generation</li>
-                    <li>• 1 credit per diagram modification request</li>
-                    <li>• No credits for viewing or downloading existing diagrams</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="font-medium text-gray-900 mb-2">Usage Tips</h4>
-                  <ul className="space-y-1">
-                    <li>• Be specific in your diagram requests</li>
-                    <li>• Use detailed descriptions to avoid iterations</li>
-                    <li>• Save frequently used diagram templates</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            {/* No Credits State */}
-            {!hasCredits && (
-              <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-6">
-                <div className="text-center">
-                  <div className="text-purple-600 mb-4">
-                    <CreditCard className="w-12 h-12 mx-auto" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Out of Credits</h3>
-                  <p className="text-gray-600 mb-4">
-                    You&apos;ve used all your available credits. Contact support to add more credits to your account.
-                  </p>
-                  <div className="text-sm text-gray-500">
-                    For credit top-ups and billing questions, please contact our support team.
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>
