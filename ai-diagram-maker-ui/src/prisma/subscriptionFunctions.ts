@@ -220,7 +220,7 @@ export async function updateUserCreditBalance(
     const now = new Date()
     
     // Get current credit balance
-    let currentBalance = await tx.userCreditBalance.findUnique({
+    const currentBalance = await tx.userCreditBalance.findUnique({
       where: { userId }
     })
     

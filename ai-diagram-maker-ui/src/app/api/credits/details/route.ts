@@ -5,11 +5,10 @@
  * Used by SWR for dashboard and credit display components.
  */
 
-import { NextRequest } from "next/server";
 import { getUserId } from "@/lib/server/session-utils";
 import { SimpleCreditValidationService } from "@/lib/server/credit-validation-simple";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Get authenticated user
     const userId = await getUserId();
