@@ -1,7 +1,7 @@
 /**
  * Credit Sync Service
  * 
- * Manages SWR cache updates when credits are consumed.
+ * Optimized for minimal API calls - only updates after confirmed credit consumption.
  * Ensures UI stays in sync with server-side credit changes.
  */
 
@@ -72,5 +72,44 @@ export class CreditSyncService {
     } catch (error) {
       console.error('Error refreshing credit data:', error);
     }
+  }
+
+  /**
+   * Optimized method: Only sync after confirmed credit consumption
+   * This is the preferred method for post-AI response updates
+   */
+  static async syncAfterCreditConsumption(creditsConsumed: number): Promise<void> {
+    if (creditsConsumed <= 0) return; // No sync needed if no credits consumed
+
+    try {
+      console.log(`💳 Syncing UI after ${creditsConsumed} credits consumed...`);
+      
+      // Single targeted invalidation - force fresh fetch
+      await Promise.all([
+        mutate('/api/credits/check'),
+        mutate('/api/credits/details')
+      ]);
+      
+      console.log('✅ Credit cache synced successfully');
+    } catch (error) {
+      console.error('❌ Error syncing credits after consumption:', error);
+    }
+  }
+
+  /**
+   * Check if we should perform a sync (debouncing logic)
+   * Prevents multiple rapid syncs
+   */
+  private static lastSyncTime = 0;
+  private static readonly SYNC_DEBOUNCE_MS = 2000; // 2 seconds
+
+  static shouldSync(): boolean {
+    const now = Date.now();
+    if (now - this.lastSyncTime < this.SYNC_DEBOUNCE_MS) {
+      console.log('🔄 Credit sync skipped - too recent');
+      return false;
+    }
+    this.lastSyncTime = now;
+    return true;
   }
 }

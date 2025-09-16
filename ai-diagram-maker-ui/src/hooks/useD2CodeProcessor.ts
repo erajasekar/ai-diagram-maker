@@ -203,10 +203,12 @@ export const useD2CodeProcessor = ({
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
 
-          // Sync credit cache if credits were consumed
+          // Sync credit cache if credits were consumed (optimized)
           if (result.data.conversation.creditsConsumed && result.data.conversation.creditsConsumed > 0) {
-            console.log(`💳 Credits consumed: ${result.data.conversation.creditsConsumed}, syncing cache...`);
-            CreditSyncService.invalidateCreditCache();
+            // Use debounced, optimized sync method
+            if (CreditSyncService.shouldSync()) {
+              CreditSyncService.syncAfterCreditConsumption(result.data.conversation.creditsConsumed);
+            }
           }
         } else {
           console.error('❌ Failed to save diagram:', result.error);

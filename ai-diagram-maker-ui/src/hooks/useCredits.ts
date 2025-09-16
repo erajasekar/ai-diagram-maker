@@ -1,7 +1,7 @@
 /**
  * Client-side Credit Hooks using SWR
  * 
- * For UI display and user experience only.
+ * Optimized for minimal API calls - only refreshes manually after credit consumption.
  * Server-side validation is still required for security.
  */
 
@@ -27,13 +27,15 @@ const fetcher = async (url: string) => {
 
 /**
  * Hook to check if user has credits (for UI state)
- * Updates automatically with SWR
+ * Optimized: No automatic refresh, only manual updates
  */
 export function useHasCredits(): { hasCredits: boolean; isLoading: boolean; error?: Error } {
   const { data, error, isLoading } = useSWR('/api/credits/check', fetcher, {
-    refreshInterval: 30000, // Refresh every 30 seconds
-    revalidateOnFocus: true,
-    revalidateOnReconnect: true,
+    // Removed automatic refresh intervals
+    refreshInterval: 0, // No automatic refresh
+    revalidateOnFocus: false, // Don't refresh on page focus
+    revalidateOnReconnect: false, // Don't refresh on network reconnect
+    revalidateIfStale: false, // Don't refresh if data is stale
     fallbackData: { hasCredits: true } // Optimistic default
   });
 
@@ -46,12 +48,15 @@ export function useHasCredits(): { hasCredits: boolean; isLoading: boolean; erro
 
 /**
  * Hook to get detailed credit information (for display)
+ * Optimized: No automatic refresh, only manual updates
  */
 export function useCreditDetails(): CreditStatus {
   const { data, error, isLoading } = useSWR('/api/credits/details', fetcher, {
-    refreshInterval: 60000, // Refresh every minute
-    revalidateOnFocus: true,
-    revalidateOnReconnect: true,
+    // Removed automatic refresh intervals
+    refreshInterval: 0, // No automatic refresh
+    revalidateOnFocus: false, // Don't refresh on page focus
+    revalidateOnReconnect: false, // Don't refresh on network reconnect
+    revalidateIfStale: false, // Don't refresh if data is stale
     fallbackData: { 
       hasCredits: true,
       remainingCredits: 0
@@ -68,6 +73,7 @@ export function useCreditDetails(): CreditStatus {
 
 /**
  * Hook for UI components that need to disable features based on credits
+ * Optimized: No automatic refresh, only manual updates
  */
 export function useCanPerformAction(): { 
   canPerform: boolean; 
@@ -75,8 +81,11 @@ export function useCanPerformAction(): {
   refreshCredits: () => void;
 } {
   const { data, error, isLoading, mutate } = useSWR('/api/credits/check', fetcher, {
-    refreshInterval: 30000,
-    revalidateOnFocus: true,
+    // Removed automatic refresh intervals
+    refreshInterval: 0, // No automatic refresh
+    revalidateOnFocus: false, // Don't refresh on page focus
+    revalidateOnReconnect: false, // Don't refresh on network reconnect
+    revalidateIfStale: false, // Don't refresh if data is stale
     fallbackData: { hasCredits: true }
   });
 
