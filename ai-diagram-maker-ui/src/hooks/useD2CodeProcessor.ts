@@ -20,7 +20,7 @@ interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
   initialDiagramId?: string;
   initialDiagram?: DiagramWithLatestRevision;
-  workspaceId?: string;
+  currentWorkspaceIdRef?: React.RefObject<string>;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -36,6 +36,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
     message: CustomUIMessage, 
     userPrompt: string,
     source: D2CodeSource,
+    workspaceId?: string,
     revisionOnly?: boolean
   ) => Promise<void>;
   // Diagram management
@@ -61,7 +62,7 @@ export const useD2CodeProcessor = ({
   onAppendMessage,
   initialDiagramId,
   initialDiagram,
-  workspaceId
+  currentWorkspaceIdRef
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -121,10 +122,21 @@ export const useD2CodeProcessor = ({
     message: CustomUIMessage, 
     userPrompt: string,
     source: D2CodeSource,
+    passedWorkspaceId?: string,
     revisionOnly: boolean = false
   ) => {
     try {
-      console.log(`💾 Saving diagram to database with diagramId: ${diagramIdRef.current} and source: ${source}...`);
+      // Use passed workspaceId if provided, otherwise fall back to ref
+      const currentWorkspaceId = passedWorkspaceId || currentWorkspaceIdRef?.current;
+      console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Starting save with:`, {
+        diagramId: diagramIdRef.current,
+        source,
+        workspaceId: currentWorkspaceId,
+        passedWorkspaceId,
+        refCurrent: currentWorkspaceIdRef?.current,
+        revisionOnly,
+        userPrompt: userPrompt.substring(0, 50) + '...'
+      });
       
       // Extract metadata from the message if available
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
@@ -139,17 +151,24 @@ export const useD2CodeProcessor = ({
       const title = generateDiagramTitle(userPrompt);
       const changeComment = generateChangeComment(userPrompt, source);
 
-      console.log(`💾 Saving diagram to database (${shouldUpdateExisting ? 'update' : 'create'})${revisionOnly ? ' - revision only' : ''}...`);
+      console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Prepared data:`, {
+        shouldUpdateExisting,
+        title,
+        changeComment,
+        workspaceId: currentWorkspaceId
+      });
       
       if (revisionOnly) {
         // Save only diagram revision without conversation tracking
-        const result = await saveDiagramRevisionOnlyAction({
+        const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
           d2Code,
           changeComment: changeComment,
-          workspaceId: workspaceId, // Use provided workspace or default
-        });
+          workspaceId: currentWorkspaceId, // Use provided workspace or default
+        };
+        console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Calling saveDiagramRevisionOnlyAction with:`, actionData);
+        const result = await saveDiagramRevisionOnlyAction(actionData);
         
         if (result.success && result.data) {
           const { diagram } = result.data;
@@ -171,12 +190,12 @@ export const useD2CodeProcessor = ({
         }
       } else {
         // Save diagram revision with conversation tracking
-        const result = await saveDiagramAndRevisionAndConversationAction({
+        const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
           d2Code,
           changeComment: changeComment,
-          workspaceId: workspaceId,
+          workspaceId: currentWorkspaceId,
           
           // Conversation data - creditsUsed will be auto-calculated from totalTokens
           prompt: userPrompt,
@@ -187,7 +206,9 @@ export const useD2CodeProcessor = ({
           modelUsed: metadata?.model,
           processingTime: metadata?.executionTime,
           errorMessage: undefined
-        });
+        };
+        console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Calling saveDiagramAndRevisionAndConversationAction with:`, actionData);
+        const result = await saveDiagramAndRevisionAndConversationAction(actionData);
         
         if (result.success && result.data) {
           const { diagram } = result.data;
@@ -219,7 +240,7 @@ export const useD2CodeProcessor = ({
     } catch (error) {
       console.error('❌ Error saving diagram to database:', error);
     }
-  }, [workspaceId]);
+  }, [currentWorkspaceIdRef]);
 
   // Function to render D2 code using client-side terrastruct/d2
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
@@ -391,7 +412,8 @@ export const useD2CodeProcessor = ({
             mockMessage, 
             lastUserPromptRef.current + ' (user edited)', 
             D2CodeSource.USER_EDIT, 
-            true
+            currentWorkspaceIdRef?.current, // workspaceId
+            true // revisionOnly
           ).catch(error => console.error('Background database save failed:', error));
         }
       } else {

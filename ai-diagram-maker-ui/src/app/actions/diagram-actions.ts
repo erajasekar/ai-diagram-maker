@@ -397,8 +397,16 @@ export async function saveDiagramRevisionOnlyAction(input: {
   diagram: DiagramWithRevisions
 }>> {
   try {
+    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - input:', {
+      diagramId: input.diagramId,
+      title: input.title,
+      workspaceId: input.workspaceId,
+      changeComment: input.changeComment
+    });
     const userId = await getUserId()
+    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - userId:', userId);
     const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
+    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - resolvedWorkspaceId:', resolvedWorkspaceId);
 
     let diagram: DiagramWithRevisions
 
@@ -466,9 +474,18 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   conversation: ConversationSummaryWithCredits
 }>> {
   try {
+    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - input:', {
+      diagramId: input.diagramId,
+      title: input.title,
+      workspaceId: input.workspaceId,
+      changeComment: input.changeComment,
+      prompt: input.prompt?.substring(0, 50) + '...'
+    });
     const userId = await getUserId()
+    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - userId:', userId);
     //TODO: GET RID OF RESOLVE WORKSPACE ID
     const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
+    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - resolvedWorkspaceId:', resolvedWorkspaceId);
 
     let diagram: DiagramWithRevisions
 

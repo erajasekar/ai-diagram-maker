@@ -9,6 +9,13 @@ export async function POST(req: Request) {
     workspaceId?: string;
   } = await req.json();
 
+  console.log('🔥 RAJA /api/chat POST - received request:', {
+    messagesCount: messages?.length,
+    diagramId,
+    workspaceId,
+    d2CodeLength: d2Code?.length
+  });
+
   // Process the chat request using the new service architecture
   return processChatRequest({
     messages,

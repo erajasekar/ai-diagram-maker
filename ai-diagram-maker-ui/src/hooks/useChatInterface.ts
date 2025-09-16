@@ -17,7 +17,7 @@ interface UseChatInterfaceProps {
   onD2CodeProcessed: (d2Code: string, source: D2CodeSource) => void;
   onStreamingD2Code: (d2Code: string) => void;
   onRenderD2: (d2Code: string) => Promise<void>;
-  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource) => Promise<void>;
+  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string) => Promise<void>;
   onSetStreamingState: (state: {
     streamingD2Code?: string;
     isStreamingD2?: boolean;
@@ -70,11 +70,15 @@ export const useChatInterface = ({
   const { messages, sendMessage, status } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: () => ({
-        diagramId: currentDiagramIdRef?.current,
-        d2Code: currentD2CodeRef.current,
-        workspaceId: currentWorkspaceIdRef?.current, // Use selected workspace
-      }),
+      body: () => {
+        const bodyData = {
+          diagramId: currentDiagramIdRef?.current,
+          d2Code: currentD2CodeRef.current,
+          workspaceId: currentWorkspaceIdRef?.current, // Use selected workspace
+        };
+        console.log('🔥 RAJA useChatInterface - sending to /api/chat with body:', bodyData);
+        return bodyData;
+      },
     }),
     onFinish: ({ message }) => {
       console.log("Message finished:", message);
@@ -100,7 +104,9 @@ export const useChatInterface = ({
         
         // Save to database asynchronously
         if (lastUserPromptRef.current) {
-          onSaveDiagram(d2Code, message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK)
+          const currentWorkspaceId = currentWorkspaceIdRef?.current;
+          console.log('🔥 RAJA useChatInterface.onFinish - calling onSaveDiagram with workspaceId:', currentWorkspaceId);
+          onSaveDiagram(d2Code, message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK, currentWorkspaceId)
             .catch(error => console.error('Background database save failed:', error));
         }
       }

@@ -58,7 +58,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
     }, []),
     initialDiagramId: isNewDiagram ? undefined : diagramId,
     initialDiagram: initialDiagram,
-    workspaceId: workspaceSelector.currentWorkspace?.id
+    currentWorkspaceIdRef: currentWorkspaceIdRef
   });
 
   const zoomControls = useZoomControls({
@@ -120,7 +120,16 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   }, [d2Processor.currentDiagramId]);
 
   useEffect(() => {
-    currentWorkspaceIdRef.current = workspaceSelector.currentWorkspace?.id || "";
+    const newWorkspaceId = workspaceSelector.currentWorkspace?.id || "";
+    console.log('🔥 RAJA DiagramChatPage - currentWorkspaceIdRef update:', {
+      oldValue: currentWorkspaceIdRef.current,
+      newValue: newWorkspaceId,
+      workspaceName: workspaceSelector.currentWorkspace?.name,
+      currentWorkspaceIdRef: currentWorkspaceIdRef,
+      refObject: currentWorkspaceIdRef
+    });
+    currentWorkspaceIdRef.current = newWorkspaceId;
+    console.log('🔥 RAJA DiagramChatPage - after update, ref.current:', currentWorkspaceIdRef.current);
   }, [workspaceSelector.currentWorkspace]);
 
   useEffect(() => {

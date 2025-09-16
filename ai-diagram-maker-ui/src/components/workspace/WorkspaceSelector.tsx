@@ -35,10 +35,12 @@ export function WorkspaceSelector({
   const [isPending, startTransition] = useTransition()
 
   const handleWorkspaceChange = (value: string) => {
+    console.log('🔥 RAJA WorkspaceSelector.handleWorkspaceChange - value:', value)
     if (value === 'create-new') {
       setIsCreateDialogOpen(true)
     } else {
       startTransition(() => {
+        console.log('🔥 RAJA WorkspaceSelector.handleWorkspaceChange - calling onWorkspaceChange with:', value)
         onWorkspaceChange(value)
       })
     }
