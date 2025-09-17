@@ -32,18 +32,29 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
   const workspaceParam = searchParams.get('workspace')
   const isNewDiagram = diagramId === "new" || !diagramId
 
-  // Load workspaces and determine current workspace
-  const loadWorkspaces = useCallback(async () => {
+  // Load workspace list only
+  const loadWorkspaceList = useCallback(async () => {
+    try {
+      const allWorkspaces = await getWorkspacesForDropdownAction()
+      setWorkspaces(allWorkspaces)
+      return allWorkspaces
+    } catch (err) {
+      console.error('Failed to load workspaces:', err)
+      setError(err instanceof Error ? err.message : 'Failed to load workspaces')
+      return []
+    }
+  }, [])
+
+  // Initialize workspace selection (separate from list loading)
+  const initializeWorkspaceSelection = useCallback(async () => {
     try {
       setIsLoading(true)
       setError(null)
       
       const [allWorkspaces, defaultCurrentWorkspace] = await Promise.all([
-        getWorkspacesForDropdownAction(),
+        loadWorkspaceList(),
         getCurrentWorkspaceAction()
       ])
-      
-      setWorkspaces(allWorkspaces)
       
       // Determine current workspace based on context
       let selectedWorkspace: Workspace | null = null
@@ -62,7 +73,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
           lastActivity: diagramWorkspace.lastActivity || diagramWorkspace.createdAt
         }
       } else if (workspaceParam) {
-        // For new diagrams with workspace parameter
+        // For new diagrams with workspace parameter (prioritize this!)
         selectedWorkspace = allWorkspaces.find(w => w.id === workspaceParam) || null
       } else if (isNewDiagram) {
         // For new diagrams without workspace parameter, use current workspace
@@ -74,12 +85,12 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       
       setCurrentWorkspace(selectedWorkspace)
     } catch (err) {
-      console.error('Failed to load workspaces:', err)
+      console.error('Failed to initialize workspace selection:', err)
       setError(err instanceof Error ? err.message : 'Failed to load workspaces')
     } finally {
       setIsLoading(false)
     }
-  }, [initialDiagram, workspaceParam, isNewDiagram])
+  }, [initialDiagram, workspaceParam, isNewDiagram, loadWorkspaceList])
 
   // Handle workspace change
   const handleWorkspaceChange = useCallback((workspaceId: string) => {
@@ -96,27 +107,39 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     }
   }, [workspaces, isNewDiagram])
 
-  // Handle workspace creation
+  // Handle workspace creation - clean and simple
   const handleWorkspaceCreated = useCallback(async (newWorkspace?: Workspace) => {
-    await loadWorkspaces()
-    
-    // Auto-select the newly created workspace
     if (newWorkspace?.id) {
+      // 1. Add the new workspace to the list immediately (no API call needed)
+      setWorkspaces(prevWorkspaces => [...prevWorkspaces, newWorkspace])
+      
+      // 2. Set as current workspace
       setCurrentWorkspace(newWorkspace)
       
-      // For new diagrams, update URL with workspace parameter
+      // 3. Update URL for new diagrams (this won't trigger useEffect because we're not changing dependencies)
       if (isNewDiagram) {
         const url = new URL(window.location.href)
         url.searchParams.set('workspace', newWorkspace.id)
         window.history.replaceState(null, '', url.toString())
       }
     }
-  }, [loadWorkspaces, isNewDiagram])
+  }, [isNewDiagram])
 
-  // Load workspaces on mount
+  // Initialize on mount and when essential parameters change (but not URL to avoid cycles)
+  const initializationKey = `${diagramId}-${initialDiagram?.workspace?.id || 'none'}`
   useEffect(() => {
-    loadWorkspaces()
-  }, [loadWorkspaces])
+    initializeWorkspaceSelection()
+  }, [initializationKey, initializeWorkspaceSelection]) // Only re-run when diagram or initial diagram workspace changes
+  
+  // Handle URL parameter changes separately (only if not already selected)
+  useEffect(() => {
+    if (workspaceParam && workspaces.length > 0) {
+      const workspaceFromParam = workspaces.find(w => w.id === workspaceParam)
+      if (workspaceFromParam && currentWorkspace?.id !== workspaceFromParam.id) {
+        setCurrentWorkspace(workspaceFromParam)
+      }
+    }
+  }, [workspaceParam, workspaces, currentWorkspace])
 
   return {
     workspaces,
@@ -125,6 +148,6 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     error,
     handleWorkspaceChange,
     handleWorkspaceCreated,
-    refreshWorkspaces: loadWorkspaces
+    refreshWorkspaces: loadWorkspaceList
   }
 }
