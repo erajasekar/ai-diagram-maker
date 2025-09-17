@@ -8,6 +8,7 @@ import {
   updateWorkspace,
   deleteWorkspace,
   findUserWorkspaces,
+  findUserWorkspacesWithStats,
   findWorkspaceById,
   getCurrentWorkspace
 } from '@/prisma/workspaceFunctions'
@@ -17,8 +18,7 @@ import {
   updateDiagramTitle,
   getRecentDiagrams,
   getAllUserDiagrams,
-  searchUserDiagrams,
-  getWorkspaceStats
+  searchUserDiagrams
 } from '@/prisma/diagramFunctions'
 
 
@@ -40,15 +40,8 @@ export async function createWorkspaceAction(formData: FormData) {
       description: description?.trim() || null
     })
     
-    // Create workspace object with computed fields for consistency with dashboard data
-    const workspaceWithStats = {
-      ...newWorkspace,
-      diagramCount: 0,
-      lastActivity: newWorkspace.createdAt
-    }
-    
     revalidatePath('/dashboard')
-    return { success: true, workspace: workspaceWithStats }
+    return { success: true, workspace: newWorkspace }
   } catch (error) {
     console.error('Failed to create workspace:', error)
     throw new Error('Failed to create workspace')
@@ -171,23 +164,22 @@ export async function getDashboardDataAction() {
   const userId = await getUserId()
   
   try {
-    const [workspaces, recentDiagrams, allDiagrams] = await Promise.all([
-      findUserWorkspaces(userId),
+    const [workspacesRaw, recentDiagrams, allDiagrams] = await Promise.all([
+      findUserWorkspacesWithStats(userId),
       getRecentDiagrams(userId, 10),
       getAllUserDiagrams(userId)
     ])
     
-    // Get stats for each workspace
-    const workspacesWithStats = await Promise.all(
-      workspaces.map(async (workspace) => {
-        const stats = await getWorkspaceStats(workspace.id, userId)
-        return {
-          ...workspace,
-          diagramCount: stats?.diagramCount || 0,
-          lastActivity: stats?.lastActivity || workspace.createdAt
-        }
-      })
-    )
+    // Transform the optimized query result to match dashboard Workspace type
+    const workspacesWithStats = workspacesRaw.map(workspace => ({
+      id: workspace.id,
+      name: workspace.name,
+      description: workspace.description,
+      createdAt: workspace.createdAt,
+      updatedAt: workspace.updatedAt,
+      diagramCount: workspace._count.diagrams,
+      lastActivity: workspace.diagrams[0]?.updatedAt || workspace.createdAt
+    }))
     
     return {
       workspaces: workspacesWithStats,
@@ -233,47 +225,24 @@ export async function createNewDiagramAction(workspaceId?: string) {
   redirect(`/diagram/new?workspace=${workspaceId}`)
 }
 
-// Get current workspace for diagram chat page
+// Get current workspace for diagram chat page (basic info only, no stats needed)
 export async function getCurrentWorkspaceAction() {
   const userId = await getUserId()
   
   try {
-    const workspace = await getCurrentWorkspace(userId)
-    if (!workspace) return null
-    
-    // Add computed fields to match dashboard Workspace type
-    const stats = await getWorkspaceStats(workspace.id, userId)
-    return {
-      ...workspace,
-      diagramCount: stats?.diagramCount || 0,
-      lastActivity: stats?.lastActivity || workspace.createdAt
-    }
+    return await getCurrentWorkspace(userId)
   } catch (error) {
     console.error('Failed to get current workspace:', error)
     throw new Error('Failed to get current workspace')
   }
 }
 
-// Get all workspaces for dropdown
+// Get all workspaces for dropdown (basic info only, optimized for performance)
 export async function getWorkspacesForDropdownAction() {
   const userId = await getUserId()
   
   try {
-    const workspaces = await findUserWorkspaces(userId)
-    
-    // Get stats for each workspace to match dashboard Workspace type
-    const workspacesWithStats = await Promise.all(
-      workspaces.map(async (workspace) => {
-        const stats = await getWorkspaceStats(workspace.id, userId)
-        return {
-          ...workspace,
-          diagramCount: stats?.diagramCount || 0,
-          lastActivity: stats?.lastActivity || workspace.createdAt
-        }
-      })
-    )
-    
-    return workspacesWithStats
+    return await findUserWorkspaces(userId)
   } catch (error) {
     console.error('Failed to get workspaces:', error)
     throw new Error('Failed to get workspaces')

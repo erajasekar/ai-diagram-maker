@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { getCurrentWorkspaceAction, getWorkspacesForDropdownAction } from '@/app/actions/dashboard-actions'
-import type { Workspace } from '@/types/dashboard'
+import type { BasicWorkspace } from '@/types/dashboard'
 
 // Helper type to handle workspace from both Prisma and dashboard types
 type FlexibleWorkspace = {
@@ -23,8 +23,8 @@ interface UseWorkspaceSelectorProps {
 }
 
 export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspaceSelectorProps) {
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([])
-  const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null)
+  const [workspaces, setWorkspaces] = useState<BasicWorkspace[]>([])
+  const [currentWorkspace, setCurrentWorkspace] = useState<BasicWorkspace | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   
@@ -57,7 +57,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       ])
       
       // Determine current workspace based on context
-      let selectedWorkspace: Workspace | null = null
+      let selectedWorkspace: BasicWorkspace | null = null
       
       if (initialDiagram?.workspace) {
         // For existing diagrams, use the diagram's workspace
@@ -68,9 +68,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
           name: diagramWorkspace.name,
           description: diagramWorkspace.description || null,
           createdAt: diagramWorkspace.createdAt,
-          updatedAt: diagramWorkspace.updatedAt,
-          diagramCount: diagramWorkspace.diagramCount || 0,
-          lastActivity: diagramWorkspace.lastActivity || diagramWorkspace.createdAt
+          updatedAt: diagramWorkspace.updatedAt
         }
       } else if (workspaceParam) {
         // For new diagrams with workspace parameter (prioritize this!)
@@ -108,7 +106,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
   }, [workspaces, isNewDiagram])
 
   // Handle workspace creation - clean and simple
-  const handleWorkspaceCreated = useCallback(async (newWorkspace?: Workspace) => {
+  const handleWorkspaceCreated = useCallback(async (newWorkspace?: BasicWorkspace) => {
     if (newWorkspace?.id) {
       // 1. Add the new workspace to the list immediately (no API call needed)
       setWorkspaces(prevWorkspaces => [...prevWorkspaces, newWorkspace])
@@ -125,21 +123,10 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     }
   }, [isNewDiagram])
 
-  // Initialize on mount and when essential parameters change (but not URL to avoid cycles)
-  const initializationKey = `${diagramId}-${initialDiagram?.workspace?.id || 'none'}`
+  // Initialize on mount only
   useEffect(() => {
     initializeWorkspaceSelection()
-  }, [initializationKey, initializeWorkspaceSelection]) // Only re-run when diagram or initial diagram workspace changes
-  
-  // Handle URL parameter changes separately (only if not already selected)
-  useEffect(() => {
-    if (workspaceParam && workspaces.length > 0) {
-      const workspaceFromParam = workspaces.find(w => w.id === workspaceParam)
-      if (workspaceFromParam && currentWorkspace?.id !== workspaceFromParam.id) {
-        setCurrentWorkspace(workspaceFromParam)
-      }
-    }
-  }, [workspaceParam, workspaces, currentWorkspace])
+  }, [initializeWorkspaceSelection])
 
   return {
     workspaces,

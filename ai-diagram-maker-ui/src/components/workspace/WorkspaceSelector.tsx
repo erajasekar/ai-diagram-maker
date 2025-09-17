@@ -11,13 +11,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { WorkspaceDialog } from '@/components/dashboard/WorkspaceDialog'
-import type { Workspace } from '@/types/dashboard'
+import type { BasicWorkspace } from '@/types/dashboard'
 
 interface WorkspaceSelectorProps {
-  workspaces: Workspace[]
-  currentWorkspace: Workspace | null
+  workspaces: BasicWorkspace[]
+  currentWorkspace: BasicWorkspace | null
   onWorkspaceChange: (workspaceId: string) => void
-  onWorkspaceCreated?: (workspace?: Workspace) => void
+  onWorkspaceCreated?: (workspace?: BasicWorkspace) => void
   className?: string
   size?: 'sm' | 'default'
   disabled?: boolean
@@ -45,7 +45,7 @@ export function WorkspaceSelector({
     }
   }
 
-  const handleWorkspaceCreated = (workspace?: Workspace) => {
+  const handleWorkspaceCreated = (workspace?: BasicWorkspace) => {
     onWorkspaceCreated?.(workspace)
     setIsCreateDialogOpen(false)
   }

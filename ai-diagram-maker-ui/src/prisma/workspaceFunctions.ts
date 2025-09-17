@@ -32,11 +32,39 @@ export async function createDefaultWorkspace(userId: string) {
 }
 
 /**
- * Find all workspaces for a user
+ * Find all workspaces for a user (basic info only, no stats)
+ * Optimized for dropdown/selection use cases
  */
 export async function findUserWorkspaces(userId: string) {
   return await prismaClient.workspace.findMany({
     where: { userId },
+    orderBy: { createdAt: 'asc' }
+  })
+}
+
+/**
+ * Find all workspaces for a user with computed statistics
+ * Optimized single query that includes diagram counts and last activity
+ */
+export async function findUserWorkspacesWithStats(userId: string) {
+  return await prismaClient.workspace.findMany({
+    where: { userId },
+    include: {
+      _count: {
+        select: {
+          diagrams: true
+        }
+      },
+      diagrams: {
+        select: {
+          updatedAt: true
+        },
+        orderBy: {
+          updatedAt: 'desc'
+        },
+        take: 1
+      }
+    },
     orderBy: { createdAt: 'asc' }
   })
 }

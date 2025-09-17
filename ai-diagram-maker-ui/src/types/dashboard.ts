@@ -10,17 +10,24 @@
 // ============================================================================
 
 /**
- * Workspace entity type
- * Represents a collection of diagrams with metadata
+ * Basic workspace type (matches Prisma schema)
+ * Used for simple operations like dropdown lists
  */
-export interface Workspace {
+export interface BasicWorkspace {
   id: string
   name: string
   description: string | null
-  diagramCount: number
-  lastActivity: Date
   createdAt: Date
   updatedAt: Date
+}
+
+/**
+ * Workspace entity type with computed stats
+ * Used for dashboard views that need diagram counts and activity data
+ */
+export interface Workspace extends BasicWorkspace {
+  diagramCount: number
+  lastActivity: Date
 }
 
 /**
@@ -123,8 +130,8 @@ export interface WorkspaceDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   mode: 'create' | 'edit'
-  workspace?: Workspace
-  onSuccess?: (workspace?: Workspace) => void
+  workspace?: BasicWorkspace
+  onSuccess?: (workspace?: BasicWorkspace) => void
 }
 
 /**
