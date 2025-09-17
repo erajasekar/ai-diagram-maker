@@ -3,11 +3,23 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { getCurrentWorkspaceAction, getWorkspacesForDropdownAction } from '@/app/actions/dashboard-actions'
-import type { Workspace } from '@prisma/client'
+import type { Workspace } from '@/types/dashboard'
+
+// Helper type to handle workspace from both Prisma and dashboard types
+type FlexibleWorkspace = {
+  id: string
+  name: string
+  description?: string | null
+  createdAt: Date
+  updatedAt: Date
+  userId?: string
+  diagramCount?: number
+  lastActivity?: Date
+}
 
 interface UseWorkspaceSelectorProps {
   diagramId?: string
-  initialDiagram?: { workspace: Workspace } | null
+  initialDiagram?: { workspace: FlexibleWorkspace } | null
 }
 
 export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspaceSelectorProps) {
@@ -38,7 +50,17 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       
       if (initialDiagram?.workspace) {
         // For existing diagrams, use the diagram's workspace
-        selectedWorkspace = initialDiagram.workspace
+        // Convert flexible workspace to dashboard workspace format
+        const diagramWorkspace = initialDiagram.workspace
+        selectedWorkspace = {
+          id: diagramWorkspace.id,
+          name: diagramWorkspace.name,
+          description: diagramWorkspace.description || null,
+          createdAt: diagramWorkspace.createdAt,
+          updatedAt: diagramWorkspace.updatedAt,
+          diagramCount: diagramWorkspace.diagramCount || 0,
+          lastActivity: diagramWorkspace.lastActivity || diagramWorkspace.createdAt
+        }
       } else if (workspaceParam) {
         // For new diagrams with workspace parameter
         selectedWorkspace = allWorkspaces.find(w => w.id === workspaceParam) || null
@@ -57,7 +79,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     } finally {
       setIsLoading(false)
     }
-  }, [diagramId, initialDiagram, workspaceParam, isNewDiagram])
+  }, [initialDiagram, workspaceParam, isNewDiagram])
 
   // Handle workspace change
   const handleWorkspaceChange = useCallback((workspaceId: string) => {
@@ -75,9 +97,21 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
   }, [workspaces, isNewDiagram])
 
   // Handle workspace creation
-  const handleWorkspaceCreated = useCallback(async () => {
+  const handleWorkspaceCreated = useCallback(async (newWorkspace?: Workspace) => {
     await loadWorkspaces()
-  }, [loadWorkspaces])
+    
+    // Auto-select the newly created workspace
+    if (newWorkspace?.id) {
+      setCurrentWorkspace(newWorkspace)
+      
+      // For new diagrams, update URL with workspace parameter
+      if (isNewDiagram) {
+        const url = new URL(window.location.href)
+        url.searchParams.set('workspace', newWorkspace.id)
+        window.history.replaceState(null, '', url.toString())
+      }
+    }
+  }, [loadWorkspaces, isNewDiagram])
 
   // Load workspaces on mount
   useEffect(() => {

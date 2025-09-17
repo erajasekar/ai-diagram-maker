@@ -10,17 +10,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Label } from '@/components/ui/label'
 import { WorkspaceDialog } from '@/components/dashboard/WorkspaceDialog'
-import type { Workspace } from '@prisma/client'
+import type { Workspace } from '@/types/dashboard'
 
 interface WorkspaceSelectorProps {
   workspaces: Workspace[]
   currentWorkspace: Workspace | null
   onWorkspaceChange: (workspaceId: string) => void
-  onWorkspaceCreated?: () => void
+  onWorkspaceCreated?: (workspace?: Workspace) => void
   className?: string
   size?: 'sm' | 'default'
+  disabled?: boolean
 }
 
 export function WorkspaceSelector({
@@ -29,7 +29,8 @@ export function WorkspaceSelector({
   onWorkspaceChange,
   onWorkspaceCreated,
   className,
-  size = 'default'
+  size = 'default',
+  disabled = false
 }: WorkspaceSelectorProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -44,8 +45,8 @@ export function WorkspaceSelector({
     }
   }
 
-  const handleWorkspaceCreated = () => {
-    onWorkspaceCreated?.()
+  const handleWorkspaceCreated = (workspace?: Workspace) => {
+    onWorkspaceCreated?.(workspace)
     setIsCreateDialogOpen(false)
   }
 
@@ -55,7 +56,7 @@ export function WorkspaceSelector({
         <Select
           value={currentWorkspace?.id || ''}
           onValueChange={handleWorkspaceChange}
-          disabled={isPending}
+          disabled={isPending || disabled}
         >
           <SelectTrigger id="workspace-select" size={size} className="min-w-[160px]">
             <div className="flex items-center gap-2">
@@ -77,13 +78,17 @@ export function WorkspaceSelector({
                 </div>
               </SelectItem>
             ))}
-            <SelectSeparator />
-            <SelectItem value="create-new">
-              <div className="flex items-center gap-2">
-                <Plus className="w-4 h-4 text-muted-foreground" />
-                <span>New Workspace</span>
-              </div>
-            </SelectItem>
+            {!disabled && (
+              <>
+                <SelectSeparator />
+                <SelectItem value="create-new">
+                  <div className="flex items-center gap-2">
+                    <Plus className="w-4 h-4 text-muted-foreground" />
+                    <span>New Workspace</span>
+                  </div>
+                </SelectItem>
+              </>
+            )}
           </SelectContent>
         </Select>
       </div>

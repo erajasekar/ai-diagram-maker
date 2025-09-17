@@ -231,6 +231,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
                   onWorkspaceCreated={workspaceSelector.handleWorkspaceCreated}
                   size="sm"
                   className="max-w-xs"
+                  disabled={!isNewDiagram}
                 />
               )}
             </div>

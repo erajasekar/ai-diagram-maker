@@ -46,12 +46,13 @@ export function WorkspaceDialog({
         form.append('description', formData.description.trim())
 
         if (mode === 'create') {
-          await createWorkspaceAction(form)
+          const result = await createWorkspaceAction(form)
+          onSuccess?.(result.workspace)
         } else if (workspace) {
           await updateWorkspaceAction(workspace.id, form)
+          onSuccess?.()
         }
 
-        onSuccess?.()
         onOpenChange(false)
         setFormData({ name: '', description: '' })
       } catch (error) {

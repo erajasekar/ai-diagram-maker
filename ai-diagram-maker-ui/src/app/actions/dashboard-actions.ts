@@ -34,14 +34,21 @@ export async function createWorkspaceAction(formData: FormData) {
   }
   
   try {
-    await createWorkspace({
+    const newWorkspace = await createWorkspace({
       userId,
       name: name.trim(),
       description: description?.trim() || null
     })
     
+    // Create workspace object with computed fields for consistency with dashboard data
+    const workspaceWithStats = {
+      ...newWorkspace,
+      diagramCount: 0,
+      lastActivity: newWorkspace.createdAt
+    }
+    
     revalidatePath('/dashboard')
-    return { success: true }
+    return { success: true, workspace: workspaceWithStats }
   } catch (error) {
     console.error('Failed to create workspace:', error)
     throw new Error('Failed to create workspace')
@@ -231,7 +238,16 @@ export async function getCurrentWorkspaceAction() {
   const userId = await getUserId()
   
   try {
-    return await getCurrentWorkspace(userId)
+    const workspace = await getCurrentWorkspace(userId)
+    if (!workspace) return null
+    
+    // Add computed fields to match dashboard Workspace type
+    const stats = await getWorkspaceStats(workspace.id, userId)
+    return {
+      ...workspace,
+      diagramCount: stats?.diagramCount || 0,
+      lastActivity: stats?.lastActivity || workspace.createdAt
+    }
   } catch (error) {
     console.error('Failed to get current workspace:', error)
     throw new Error('Failed to get current workspace')
@@ -243,7 +259,21 @@ export async function getWorkspacesForDropdownAction() {
   const userId = await getUserId()
   
   try {
-    return await findUserWorkspaces(userId)
+    const workspaces = await findUserWorkspaces(userId)
+    
+    // Get stats for each workspace to match dashboard Workspace type
+    const workspacesWithStats = await Promise.all(
+      workspaces.map(async (workspace) => {
+        const stats = await getWorkspaceStats(workspace.id, userId)
+        return {
+          ...workspace,
+          diagramCount: stats?.diagramCount || 0,
+          lastActivity: stats?.lastActivity || workspace.createdAt
+        }
+      })
+    )
+    
+    return workspacesWithStats
   } catch (error) {
     console.error('Failed to get workspaces:', error)
     throw new Error('Failed to get workspaces')

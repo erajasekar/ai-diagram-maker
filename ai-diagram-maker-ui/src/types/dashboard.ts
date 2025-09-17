@@ -124,7 +124,7 @@ export interface WorkspaceDialogProps {
   onOpenChange: (open: boolean) => void
   mode: 'create' | 'edit'
   workspace?: Workspace
-  onSuccess?: () => void
+  onSuccess?: (workspace?: Workspace) => void
 }
 
 /**
