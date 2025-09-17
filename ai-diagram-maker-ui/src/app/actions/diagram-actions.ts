@@ -466,9 +466,8 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   conversation: ConversationSummaryWithCredits
 }>> {
   try {
-    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - workspaceId:', input.workspaceId);
     const userId = await getUserId()
-    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - using workspaceId:', input.workspaceId);
+    console.log('saveDiagramAndRevisionAndConversationAction - using workspaceId:', input.workspaceId);
 
     let diagram: DiagramWithRevisions
 
