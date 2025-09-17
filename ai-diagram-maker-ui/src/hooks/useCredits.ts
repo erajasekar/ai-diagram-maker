@@ -92,9 +92,25 @@ export function useCanPerformAction(): {
     fallbackData: { hasCredits: true }
   });
 
+  // Also get the details SWR instance to refresh both endpoints
+  const { mutate: mutateDetails } = useSWR('/api/credits/details', fetcher, {
+    refreshInterval: 0,
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    fallbackData: { 
+      hasCredits: true,
+      remainingCredits: 0
+    }
+  });
+
   return {
     canPerform: data?.hasCredits && !error,
     isLoading,
-    refreshCredits: () => mutate() // Manual refresh function
+    refreshCredits: () => {
+      // Refresh both credit endpoints to ensure UI consistency
+      mutate();
+      mutateDetails();
+    }
   };
 }
