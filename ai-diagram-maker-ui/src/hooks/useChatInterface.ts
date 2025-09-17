@@ -70,15 +70,11 @@ export const useChatInterface = ({
   const { messages, sendMessage, status } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: () => {
-        const bodyData = {
-          diagramId: currentDiagramIdRef?.current,
-          d2Code: currentD2CodeRef.current,
-          workspaceId: currentWorkspaceIdRef?.current, // Use selected workspace
-        };
-        console.log('🔥 RAJA useChatInterface - sending to /api/chat with body:', bodyData);
-        return bodyData;
-      },
+      body: () => ({
+        diagramId: currentDiagramIdRef?.current,
+        d2Code: currentD2CodeRef.current,
+        workspaceId: currentWorkspaceIdRef?.current, // Use selected workspace
+      }),
     }),
     onFinish: ({ message }) => {
       console.log("Message finished:", message);
@@ -105,7 +101,6 @@ export const useChatInterface = ({
         // Save to database asynchronously
         if (lastUserPromptRef.current) {
           const currentWorkspaceId = currentWorkspaceIdRef?.current;
-          console.log('🔥 RAJA useChatInterface.onFinish - calling onSaveDiagram with workspaceId:', currentWorkspaceId);
           onSaveDiagram(d2Code, message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK, currentWorkspaceId)
             .catch(error => console.error('Background database save failed:', error));
         }

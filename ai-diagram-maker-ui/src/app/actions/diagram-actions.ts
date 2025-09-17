@@ -474,18 +474,9 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   conversation: ConversationSummaryWithCredits
 }>> {
   try {
-    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - input:', {
-      diagramId: input.diagramId,
-      title: input.title,
-      workspaceId: input.workspaceId,
-      changeComment: input.changeComment,
-      prompt: input.prompt?.substring(0, 50) + '...'
-    });
+    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - workspaceId:', input.workspaceId);
     const userId = await getUserId()
-    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - userId:', userId);
-    //TODO: GET RID OF RESOLVE WORKSPACE ID
     const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
-    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - resolvedWorkspaceId:', resolvedWorkspaceId);
 
     let diagram: DiagramWithRevisions
 

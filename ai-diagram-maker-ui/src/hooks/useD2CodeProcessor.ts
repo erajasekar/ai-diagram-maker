@@ -128,15 +128,6 @@ export const useD2CodeProcessor = ({
     try {
       // Use passed workspaceId if provided, otherwise fall back to ref
       const currentWorkspaceId = passedWorkspaceId || currentWorkspaceIdRef?.current;
-      console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Starting save with:`, {
-        diagramId: diagramIdRef.current,
-        source,
-        workspaceId: currentWorkspaceId,
-        passedWorkspaceId,
-        refCurrent: currentWorkspaceIdRef?.current,
-        revisionOnly,
-        userPrompt: userPrompt.substring(0, 50) + '...'
-      });
       
       // Extract metadata from the message if available
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
@@ -151,12 +142,6 @@ export const useD2CodeProcessor = ({
       const title = generateDiagramTitle(userPrompt);
       const changeComment = generateChangeComment(userPrompt, source);
 
-      console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Prepared data:`, {
-        shouldUpdateExisting,
-        title,
-        changeComment,
-        workspaceId: currentWorkspaceId
-      });
       
       if (revisionOnly) {
         // Save only diagram revision without conversation tracking
@@ -167,7 +152,6 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: currentWorkspaceId, // Use provided workspace or default
         };
-        console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Calling saveDiagramRevisionOnlyAction with:`, actionData);
         const result = await saveDiagramRevisionOnlyAction(actionData);
         
         if (result.success && result.data) {
@@ -207,7 +191,6 @@ export const useD2CodeProcessor = ({
           processingTime: metadata?.executionTime,
           errorMessage: undefined
         };
-        console.log(`🔥 RAJA useD2CodeProcessor.saveDiagramToDatabase - Calling saveDiagramAndRevisionAndConversationAction with:`, actionData);
         const result = await saveDiagramAndRevisionAndConversationAction(actionData);
         
         if (result.success && result.data) {

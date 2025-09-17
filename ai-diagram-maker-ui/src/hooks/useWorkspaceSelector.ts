@@ -61,19 +61,15 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
 
   // Handle workspace change
   const handleWorkspaceChange = useCallback((workspaceId: string) => {
-    console.log('🔥 RAJA useWorkspaceSelector.handleWorkspaceChange - workspaceId:', workspaceId)
     const selectedWorkspace = workspaces.find(w => w.id === workspaceId)
-    console.log('🔥 RAJA useWorkspaceSelector.handleWorkspaceChange - selectedWorkspace:', selectedWorkspace)
     if (selectedWorkspace) {
       setCurrentWorkspace(selectedWorkspace)
-      console.log('🔥 RAJA useWorkspaceSelector.handleWorkspaceChange - setCurrentWorkspace called with:', selectedWorkspace.name, selectedWorkspace.id)
       
       // For new diagrams, update URL with workspace parameter
       if (isNewDiagram) {
         const url = new URL(window.location.href)
         url.searchParams.set('workspace', workspaceId)
         window.history.replaceState(null, '', url.toString())
-        console.log('🔥 RAJA useWorkspaceSelector.handleWorkspaceChange - URL updated with workspace:', workspaceId)
       }
     }
   }, [workspaces, isNewDiagram])
