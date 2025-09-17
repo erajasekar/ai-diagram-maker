@@ -60,8 +60,6 @@ export async function createDiagramAction(input: {
   changeComment?: string
 }): Promise<DiagramActionResult<DiagramWithRevisions>> {
   try {
-    const userId = await getUserId()
-
     const diagram = await createDiagram({
       title: input.title,
       workspaceId: input.workspaceId,

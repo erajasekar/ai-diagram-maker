@@ -416,7 +416,7 @@ export const useD2CodeProcessor = ({
     } finally {
       setIsSaving(false);
     }
-  }, [hasUnsavedChanges, editableD2Code, saveDiagramToDatabase]);
+  }, [hasUnsavedChanges, editableD2Code, saveDiagramToDatabase, currentWorkspaceIdRef]);
 
   const copyD2Code = useCallback(async (viewMode: "chat" | "code") => {
     const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
