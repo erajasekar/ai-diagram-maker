@@ -6,7 +6,6 @@
  */
 
 import { getUserId } from "./session-utils";
-import { resolveWorkspaceId } from "./workspace-resolver";
 import { AIModelService } from "./ai-model-service";
 import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor";
 import { ChatResponseService } from "./chat-response-service";
@@ -50,9 +49,6 @@ export class ChatService {
       }
       
       console.log(`Credit check passed. User ${userId} has credits available.`);
-      
-      // Handle workspace resolution
-      await resolveWorkspaceId(request.workspaceId, userId);
       
       // Log the incoming request
       this.logRequest(request);

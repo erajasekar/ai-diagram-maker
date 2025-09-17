@@ -52,9 +52,6 @@ export function WorkspaceSelector({
   return (
     <>
       <div className={`flex items-center gap-2 ${className}`}>
-        <Label htmlFor="workspace-select" className="text-sm font-medium text-gray-700">
-          Workspace:
-        </Label>
         <Select
           value={currentWorkspace?.id || ''}
           onValueChange={handleWorkspaceChange}

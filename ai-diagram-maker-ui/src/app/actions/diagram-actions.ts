@@ -1,7 +1,6 @@
 'use server'
 
 import { getUserId } from '@/lib/server/session-utils'
-import { resolveWorkspaceId } from '@/lib/server/workspace-resolver'
 import {
   createDiagram,
   findDiagramById,
@@ -56,17 +55,16 @@ export interface DiagramActionResult<T = unknown> {
  */
 export async function createDiagramAction(input: {
   title: string
-  workspaceId?: string
+  workspaceId: string
   initialD2Code?: string
   changeComment?: string
 }): Promise<DiagramActionResult<DiagramWithRevisions>> {
   try {
     const userId = await getUserId()
-    const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
 
     const diagram = await createDiagram({
       title: input.title,
-      workspaceId: resolvedWorkspaceId,
+      workspaceId: input.workspaceId,
       initialD2Code: input.initialD2Code,
       changeComment: input.changeComment
     })
@@ -106,12 +104,11 @@ export async function getDiagramAction(diagramId: string): Promise<DiagramAction
 /**
  * Get all diagrams in a workspace
  */
-export async function getWorkspaceDiagramsAction(workspaceId?: string): Promise<DiagramActionResult<DiagramWithLatestRevision[]>> {
+export async function getWorkspaceDiagramsAction(workspaceId: string): Promise<DiagramActionResult<DiagramWithLatestRevision[]>> {
   try {
     const userId = await getUserId()
-    const resolvedWorkspaceId = await resolveWorkspaceId(workspaceId, userId)
     
-    const diagrams = await findDiagramsByWorkspace(resolvedWorkspaceId, userId)
+    const diagrams = await findDiagramsByWorkspace(workspaceId, userId)
     return { success: true, data: diagrams }
   } catch (error) {
     console.error('Error getting workspace diagrams:', error)
@@ -298,9 +295,7 @@ export async function createConversationAction(input: {
 }): Promise<DiagramActionResult<ConversationSummary>> {
   try {
     const userId = await getUserId()
-    const resolvedWorkspaceId = input.workspaceId ? 
-      await resolveWorkspaceId(input.workspaceId, userId) : 
-      undefined
+    const resolvedWorkspaceId = input.workspaceId
 
     const conversation = await createDiagramConversation({
       userId,
@@ -392,7 +387,7 @@ export async function saveDiagramRevisionOnlyAction(input: {
   title?: string
   d2Code: string
   changeComment?: string
-  workspaceId?: string
+  workspaceId: string
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
 }>> {
@@ -405,8 +400,7 @@ export async function saveDiagramRevisionOnlyAction(input: {
     });
     const userId = await getUserId()
     console.log('🔥 RAJA saveDiagramRevisionOnlyAction - userId:', userId);
-    const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
-    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - resolvedWorkspaceId:', resolvedWorkspaceId);
+    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - workspaceId:', input.workspaceId);
 
     let diagram: DiagramWithRevisions
 
@@ -428,7 +422,7 @@ export async function saveDiagramRevisionOnlyAction(input: {
       // Create new diagram
       diagram = await createDiagram({
         title: input.title || 'Untitled Diagram',
-        workspaceId: resolvedWorkspaceId,
+        workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
         changeComment: input.changeComment || 'Initial creation from user edit'
       })
@@ -458,7 +452,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   title?: string
   d2Code: string
   changeComment?: string
-  workspaceId?: string
+  workspaceId: string
   
   // Conversation data
   prompt: string
@@ -476,7 +470,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   try {
     console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - workspaceId:', input.workspaceId);
     const userId = await getUserId()
-    const resolvedWorkspaceId = await resolveWorkspaceId(input.workspaceId, userId)
+    console.log('🔥 RAJA saveDiagramAndRevisionAndConversationAction - using workspaceId:', input.workspaceId);
 
     let diagram: DiagramWithRevisions
 
@@ -498,7 +492,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       // Create new diagram
       diagram = await createDiagram({
         title: input.title || 'Untitled Diagram',
-        workspaceId: resolvedWorkspaceId,
+        workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
         changeComment: input.changeComment || 'Initial creation from AI chat'
       })
@@ -508,7 +502,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
     const conversation = await createDiagramConversation({
       userId,
       diagramId: diagram.id,
-      workspaceId: resolvedWorkspaceId,
+      workspaceId: input.workspaceId,
       prompt: input.prompt,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,

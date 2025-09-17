@@ -129,6 +129,12 @@ export const useD2CodeProcessor = ({
       // Use passed workspaceId if provided, otherwise fall back to ref
       const currentWorkspaceId = passedWorkspaceId || currentWorkspaceIdRef?.current;
       
+      // Ensure workspaceId is provided - this should never happen with proper UI flow
+      if (!currentWorkspaceId) {
+        console.error('❌ No workspaceId provided for diagram save operation');
+        return;
+      }
+      
       // Extract metadata from the message if available
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
       
@@ -150,7 +156,7 @@ export const useD2CodeProcessor = ({
           title: shouldUpdateExisting ? undefined : title,
           d2Code,
           changeComment: changeComment,
-          workspaceId: currentWorkspaceId, // Use provided workspace or default
+          workspaceId: currentWorkspaceId,
         };
         const result = await saveDiagramRevisionOnlyAction(actionData);
         
