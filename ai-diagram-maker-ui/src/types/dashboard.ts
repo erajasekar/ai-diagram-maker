@@ -31,13 +31,10 @@ export interface Workspace extends BasicWorkspace {
 }
 
 /**
- * Nested workspace reference type
- * Used in diagram entities for workspace relationships
+ * Minimal workspace reference for diagram entities
+ * Only includes essential fields to reduce payload size
  */
-export interface WorkspaceReference {
-  id: string
-  name: string
-}
+export type WorkspaceReference = Pick<BasicWorkspace, 'id' | 'name'>
 
 /**
  * Diagram revision type
