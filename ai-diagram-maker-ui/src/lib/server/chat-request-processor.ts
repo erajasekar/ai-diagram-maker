@@ -86,7 +86,6 @@ export class ChatRequestProcessor {
 
     // Add diagram modification instructions if working with existing diagram
     if (diagramId) {
-      console.log("=== DIAGRAM MODIFICATION MODE ACTIVATED ===");
       console.log("Diagram ID:", diagramId);
       console.log("D2 Code length:", d2Code?.length || 0);
       console.log("Adding modification instructions to system messages");
@@ -99,12 +98,7 @@ export class ChatRequestProcessor {
         // No caching for modification instructions
       });
       
-      console.log("System messages count after adding modification instructions:", systemMessages.length);
-    } else {
-      console.log("=== NEW DIAGRAM MODE ===");
-      console.log("No diagram ID provided, using standard system prompt only");
-    }
-
+    } 
     return systemMessages;
   }
 
