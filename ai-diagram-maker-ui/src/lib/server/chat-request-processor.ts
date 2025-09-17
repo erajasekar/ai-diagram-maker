@@ -86,6 +86,11 @@ export class ChatRequestProcessor {
 
     // Add diagram modification instructions if working with existing diagram
     if (diagramId) {
+      console.log("=== DIAGRAM MODIFICATION MODE ACTIVATED ===");
+      console.log("Diagram ID:", diagramId);
+      console.log("D2 Code length:", d2Code?.length || 0);
+      console.log("Adding modification instructions to system messages");
+      
       const diagramModificationInstructions = this.generateDiagramModificationInstructions(d2Code);
       
       systemMessages.push({
@@ -93,6 +98,11 @@ export class ChatRequestProcessor {
         content: diagramModificationInstructions,
         // No caching for modification instructions
       });
+      
+      console.log("System messages count after adding modification instructions:", systemMessages.length);
+    } else {
+      console.log("=== NEW DIAGRAM MODE ===");
+      console.log("No diagram ID provided, using standard system prompt only");
     }
 
     return systemMessages;
@@ -112,29 +122,51 @@ export class ChatRequestProcessor {
 ${d2Code || 'No current D2 code available'}
 \`\`\`
 
+### RESPONSE FORMAT REQUIREMENTS:
+**CRITICAL**: Always provide both explanation AND code, even when modifying existing diagrams:
+
+1. **EXPLAIN** what changes you're making and why
+2. **DESCRIBE** how the modifications enhance or update the diagram
+3. **PROVIDE** the complete updated D2 code wrapped in \`\`\`d2 blocks
+4. **CLARIFY** what elements were preserved vs what was changed
+
 ### When User Asks for Changes to Existing Diagram:
 - **ANALYZE** the current D2 code carefully to understand the existing structure
+- **EXPLAIN** your analysis and planned changes before providing the code
 - **ONLY MODIFY** the specific elements, relationships, or styling that the user requested
 - **PRESERVE** all other existing elements, connections, and styling unchanged
 - **MAINTAIN** the overall layout and structure unless specifically asked to change it
 - **ADD** new elements only where requested, without removing or changing existing ones
 - **UPDATE** styling or labels only for the specific elements mentioned by the user
+- **DESCRIBE** the changes you made after providing the updated code
 
 ### When User Asks for Completely New Diagram:
 - **DO** generate complete new D2 code wrapped in \`\`\`d2 blocks
 - **DO** follow all the standard D2 generation guidelines
 - **DO** apply proper styling and colors
+- **EXPLAIN** the overall approach and design decisions
 
 ### Key Principles for Modifications:
-1. **Minimal Changes**: Only modify what the user specifically requested
-2. **Preserve Context**: Keep all existing relationships and structure intact
-3. **Selective Updates**: Target specific nodes, edges, or styling as requested
-4. **Incremental Changes**: Build upon existing structure rather than recreating it
+1. **Always Explain**: Provide clear explanations before and after code changes
+2. **Minimal Changes**: Only modify what the user specifically requested
+3. **Preserve Context**: Keep all existing relationships and structure intact
+4. **Selective Updates**: Target specific nodes, edges, or styling as requested
+5. **Incremental Changes**: Build upon existing structure rather than recreating it
+6. **Clear Communication**: Describe what changed and what stayed the same
 
-### Example: If user says "Add a database connection to the API server"
-- Keep all existing nodes, connections, and styling
-- Only add the new database node and its connection to the API server
-- Don't change colors, positions, or labels of existing elements`;
+### Example Response Format:
+"I'll add a database connection to your existing API server. Looking at your current diagram, I can see [analysis of current structure]. I'll add a new database node and connect it to the API server while preserving all your existing components and styling.
+
+\`\`\`d2
+[updated D2 code here]
+\`\`\`
+
+The changes I made:
+- Added a new database node with appropriate cylinder shape and styling
+- Connected it to the existing API server with a labeled connection
+- Preserved all existing nodes, connections, and styling unchanged"
+
+**NEVER provide D2 code without explanatory text, even for small modifications.**`;
   }
 
   /**
