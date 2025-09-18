@@ -44,6 +44,7 @@ interface UseChatInterfaceReturn {
   removeFile: (index: number) => void;
   triggerFileInput: () => void;
   append: (message: { role: "user"; content: string }) => Promise<void>;
+  clearMessages: () => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   sendMessage: any;
   status: string;
@@ -67,7 +68,7 @@ export const useChatInterface = ({
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null!);
 
-  const { messages, sendMessage, status } = useChat<CustomUIMessage>({
+  const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => ({
@@ -217,6 +218,16 @@ export const useChatInterface = ({
     fileInputRef.current?.click();
   }, []);
 
+  const clearMessages = useCallback(() => {
+    setMessages([]);
+    setInput("");
+    setFiles(undefined);
+    setStreamingMessageText("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [setMessages]);
+
   return {
     messages: messages.filter((message) => {
       // Filter out auto error fix messages from display
@@ -241,6 +252,7 @@ export const useChatInterface = ({
     removeFile,
     triggerFileInput,
     append,
+    clearMessages,
     sendMessage,
     status
   };

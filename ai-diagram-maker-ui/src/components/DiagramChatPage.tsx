@@ -95,20 +95,48 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
     onViewModeChange: setViewMode
   });
 
+  // Reset function for starting a new diagram
+  const handleNewDiagram = useCallback(() => {
+    // Clear all chat messages
+    chat.clearMessages();
+    
+    // Reset D2 processor state
+    d2Processor.setCurrentDiagramId("");
+    d2Processor.setCurrentDiagramRevisionId("");
+    d2Processor.setCurrentDiagramTitle("New Diagram");
+    d2Processor.setLastUserPrompt("");
+    d2Processor.setCurrentD2Code("");
+    d2Processor.setEditableD2Code("");
+    d2Processor.setStreamingD2Code("");
+    d2Processor.setStreamingD2Html("");
+    d2Processor.setStreamingMessageText("");
+    d2Processor.setIsStreamingD2(false);
+    d2Processor.setIsAutoFixingError(false);
+    d2Processor.setIsSaving(false);
+    d2Processor.setRetryCount(0);
+    d2Processor.setHasUnsavedChanges(false);
+    
+    // Reset diagram title
+    diagramTitle.setTitle("New Diagram");
+    
+    // Reset view mode to chat
+    setViewMode("chat");
+    
+    // Reset zoom controls
+    zoomControls.resetZoom();
+    
+    // Navigate to new diagram URL
+    router.push('/diagram/new');
+  }, [chat, d2Processor, diagramTitle, zoomControls, router]);
+
   // Refresh credit cache when diagram page loads
   useEffect(() => {
     CreditSyncService.invalidateCreditCache();
   }, []);
 
-  // Update URL when new diagram is saved
-  useEffect(() => {
-    if (isNewDiagram && d2Processor.currentDiagramId) {
-      // Update URL to the actual diagram ID without causing a page reload
-      // Use window.history.replaceState to avoid any potential reload issues with router.replace
-      const newUrl = `/diagram/${d2Processor.currentDiagramId}`;
-      window.history.replaceState(null, '', newUrl);
-    }
-  }, [d2Processor.currentDiagramId, isNewDiagram]);
+  // Note: We intentionally don't update the URL when a new diagram is created
+  // to avoid causing a page reload and disrupting the chat flow. The diagram
+  // is saved to the database but the URL stays at /diagram/new for seamless UX.
 
   // Update refs when values change
   useEffect(() => {
@@ -238,7 +266,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
             <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
             <div className="flex-1 flex justify-end">
               <button
-                onClick={() => router.push('/diagram/new')}
+                onClick={handleNewDiagram}
                 className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium text-gray-700"
                 title="Create new diagram"
               >

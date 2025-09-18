@@ -54,6 +54,12 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   setStreamingMessageText: (text: string) => void;
   setStreamingD2Html: (html: string) => void;
   setIsAutoFixingError: (isFixing: boolean) => void;
+  // Additional state setters
+  setCurrentD2Code: (code: string) => void;
+  setEditableD2Code: (code: string) => void;
+  setIsSaving: (saving: boolean) => void;
+  setRetryCount: (count: number) => void;
+  setHasUnsavedChanges: (hasChanges: boolean) => void;
   // Append message function
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
 }
@@ -491,6 +497,13 @@ export const useD2CodeProcessor = ({
     setStreamingMessageText,
     setStreamingD2Html,
     setIsAutoFixingError,
+    
+    // Additional state setters
+    setCurrentD2Code,
+    setEditableD2Code,
+    setIsSaving,
+    setRetryCount,
+    setHasUnsavedChanges,
     
     // Append message function
     onAppendMessage
