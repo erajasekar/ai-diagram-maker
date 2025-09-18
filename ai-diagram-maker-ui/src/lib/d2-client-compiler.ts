@@ -54,6 +54,8 @@ class ClientD2Compiler {
   }
 
   async compile(d2Code: string): Promise<D2CompilationResult> {
+    const startTime = performance.now();
+    
     if (!d2Code?.trim()) {
       return { error: "D2 code is required" };
     }
@@ -68,7 +70,8 @@ class ClientD2Compiler {
 
       //TODO : Single D2 instance is not working for editing diagram, so we are creating a new instance for each compilation.
       const d2 = new D2();
-      console.log('🔧 Compiling D2 code on client side...');
+      const initTime = performance.now() - startTime;
+      console.log('🔧 Compiling D2 code on client side... Initialization time:', initTime.toFixed(2), 'ms');
       
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await d2.compile(d2Code, getCompileOptions() as any);
@@ -76,7 +79,8 @@ class ClientD2Compiler {
       // Render to SVG
       const svg = await d2.render(result.diagram, getRenderOptions());
 
-      console.log('✅ Client-side D2 compilation successful, SVG length:', svg.length);
+      const duration = performance.now() - startTime;
+      console.log(`✅ Client-side D2 compilation successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
       
       return { svg };
     } catch (compilationError: unknown) {
