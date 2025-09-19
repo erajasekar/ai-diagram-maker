@@ -18,24 +18,14 @@ export function getSystemPrompt(): string {
 
   try {
     // Read the system prompt from the markdown file
-    const promptPath = join(process.cwd(), 'prompts', 'system-prompt.md');
+    const promptPath = join(process.cwd(), 'src', 'config', 'system-prompt.md');
     cachedSystemPrompt = readFileSync(promptPath, 'utf-8');
     
     console.log('System prompt loaded from markdown file and cached');
     return cachedSystemPrompt;
   } catch (error) {
     console.error('Failed to load system prompt from markdown file:', error);
-    
-    // Fallback: try to load from the old TypeScript file if it still exists
-    try {
-      const { SYSTEM_PROMPT } = require('../app/api/chat/system-prompt');
-      console.warn('Falling back to TypeScript system prompt file');
-      cachedSystemPrompt = SYSTEM_PROMPT;
-      return SYSTEM_PROMPT;
-    } catch (fallbackError) {
-      console.error('Failed to load system prompt from fallback:', fallbackError);
-      throw new Error('Could not load system prompt from either markdown or TypeScript file');
-    }
+    throw new Error('Could not load system prompt from markdown file');
   }
 }
 

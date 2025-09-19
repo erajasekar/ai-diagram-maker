@@ -129,7 +129,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
     
     // Navigate to new diagram URL
     router.push('/diagram/new');
-  }, [chat, d2Processor, diagramTitle, zoomControls, router]);
+  }, [chat, d2Processor, diagramTitle, router]);
 
   // Refresh credit cache when diagram page loads
   useEffect(() => {
