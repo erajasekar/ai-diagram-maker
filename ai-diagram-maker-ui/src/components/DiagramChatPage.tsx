@@ -116,6 +116,10 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
     d2Processor.setRetryCount(0);
     d2Processor.setHasUnsavedChanges(false);
     
+    // Clear canvas SVG states to remove old diagram from display
+    d2Processor.setCompiledSvg("");
+    d2Processor.setCompilationError("");
+    
     // Reset diagram title
     diagramTitle.setTitle("New Diagram");
     

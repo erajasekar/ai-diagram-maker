@@ -60,6 +60,8 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   setIsSaving: (saving: boolean) => void;
   setRetryCount: (count: number) => void;
   setHasUnsavedChanges: (hasChanges: boolean) => void;
+  setCompiledSvg: (svg: string) => void;
+  setCompilationError: (error: string) => void;
   // Append message function
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
 }
@@ -516,6 +518,8 @@ export const useD2CodeProcessor = ({
     setIsSaving,
     setRetryCount,
     setHasUnsavedChanges,
+    setCompiledSvg,
+    setCompilationError,
     
     // Append message function
     onAppendMessage
