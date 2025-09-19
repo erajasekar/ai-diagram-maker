@@ -1,37 +1,51 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-// Cache for the system prompt to avoid reading the file multiple times
-let cachedSystemPrompt: string | null = null;
+// Cache for prompts to avoid reading files multiple times
+// Maps promptName -> promptContent
+const promptCache = new Map<string, string>();
 
 /**
- * Loads the system prompt from the markdown file.
- * Uses caching to ensure the file is only read once during the application lifecycle.
+ * Loads prompt content from a markdown file.
+ * Uses caching to ensure files are only read once during the application lifecycle.
  * 
- * @returns The system prompt content as a string
+ * @param promptName - The name of the prompt (without .md extension)
+ * @returns The prompt content as a string
  */
-export function getSystemPrompt(): string {
+export function getPromptContent(promptName: string): string {
   // Return cached version if already loaded
-  if (cachedSystemPrompt !== null) {
-    return cachedSystemPrompt;
+  if (promptCache.has(promptName)) {
+    return promptCache.get(promptName)!;
   }
 
   try {
-    // Read the system prompt from the markdown file
-    const promptPath = join(process.cwd(), 'src', 'config', 'system-prompt.md');
-    cachedSystemPrompt = readFileSync(promptPath, 'utf-8');
+    // Read the prompt from the markdown file
+    const promptPath = join(process.cwd(), 'src', 'config', `${promptName}.md`);
+    const promptContent = readFileSync(promptPath, 'utf-8');
     
-    console.log('System prompt loaded from markdown file and cached');
-    return cachedSystemPrompt;
+    // Cache the content
+    promptCache.set(promptName, promptContent);
+    
+    console.log(`Prompt '${promptName}' loaded from markdown file and cached`);
+    return promptContent;
   } catch (error) {
-    console.error('Failed to load system prompt from markdown file:', error);
-    throw new Error('Could not load system prompt from markdown file');
+    console.error(`Failed to load prompt '${promptName}' from markdown file:`, error);
+    throw new Error(`Could not load prompt '${promptName}' from markdown file`);
   }
 }
 
 /**
- * Clears the cached system prompt (useful for testing or hot reloading)
+ * Clears the cached prompts (useful for testing or hot reloading)
+ * @param promptName - Optional specific prompt to clear. If not provided, clears all.
  */
-export function clearSystemPromptCache(): void {
-  cachedSystemPrompt = null;
+export function clearPromptCache(promptName?: string): void {
+  if (promptName) {
+    promptCache.delete(promptName);
+    console.log(`Cleared cache for prompt '${promptName}'`);
+  } else {
+    promptCache.clear();
+    console.log('Cleared all prompt caches');
+  }
 }
+
+

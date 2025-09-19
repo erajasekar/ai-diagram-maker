@@ -8,7 +8,7 @@
 import { convertToModelMessages, type ModelMessage } from "ai";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { type CustomUIMessage } from "@/types/message-metadata";
-import { getSystemPrompt } from "@/lib/system-prompt-loader";
+import { getPromptContent } from "@/lib/system-prompt-loader";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -79,7 +79,7 @@ export class ChatRequestProcessor {
     const systemMessages: SystemMessage[] = [
       {
         role: 'system' as const,
-        content: getSystemPrompt(),
+        content: getPromptContent('d2-language-instructions'),
         providerOptions: this.ANTHROPIC_CACHE_CONTROL,
       }
     ];
