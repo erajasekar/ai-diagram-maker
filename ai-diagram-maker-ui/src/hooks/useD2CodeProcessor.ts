@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { compileD2ClientSide, D2CompilationResult } from '@/lib/d2-client-compiler';
+import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { 
   D2CodeSource, 
   MAX_LLM_D2_CODE_RETRY,
@@ -237,19 +237,21 @@ export const useD2CodeProcessor = ({
     }
   }, [currentWorkspaceIdRef]);
 
-  // Function to render D2 code using client-side terrastruct/d2
+  // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
     try {
-      console.log('🎨 Starting client-side D2 compilation...');
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code);
+      console.log('🎨 Starting debounced client-side D2 compilation for streaming...');
+      // Use debounced compilation for streaming to avoid excessive concurrent requests
+      const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300);
     
       if (result.svg) {
-        console.log('🎨 Client-side compilation - Success, SVG Length:', result.svg.length);
+        console.log('🎨 Debounced client-side compilation - Success, SVG Length:', result.svg.length);
         
         const svgToSet = typeof result.svg === 'string' ? result.svg : '';
         setStreamingD2Html(svgToSet);
         setCompiledSvg(result.svg);
-      } else {
+      } else if (result.error !== "Compilation cancelled") {
+        // Only log actual errors, not cancellations
         console.log('❌ CLIENT-SIDE COMPILATION FAILED - Error:', result.error);
         // Don't update streamingD2Html to preserve any successful render
       }
@@ -265,13 +267,18 @@ export const useD2CodeProcessor = ({
     
     try {
       console.log('🔧 Starting client-side D2 compilation...');
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code);
+      // Use regular compilation (not debounced) for explicit compile requests
+      const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM);
 
       if (result.svg) {
         setCompiledSvg(result.svg);
         setRetryCount(0);
         setIsAutoFixingError(false);
         console.log('Client-side D2 compilation successful');
+      } else if (result.error === "Compilation cancelled") {
+        // Don't process cancelled compilations
+        console.log('Compilation was cancelled, ignoring result');
+        return;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
         console.error("D2 compilation error:", errorMessage);
@@ -380,7 +387,8 @@ export const useD2CodeProcessor = ({
     setIsSaving(true);
     try {
       console.log('🔧 Compiling user-edited code before saving...');
-      const result: D2CompilationResult = await compileD2ClientSide(editableD2Code);
+      // Use regular compilation for user edits (not streaming)
+      const result: D2CompilationResult = await compileD2ClientSide(editableD2Code, false);
       
       if (result.svg) {
         console.log('✅ User-edited code compiled successfully, saving to database...');
@@ -411,6 +419,10 @@ export const useD2CodeProcessor = ({
             true // revisionOnly
           ).catch(error => console.error('Background database save failed:', error));
         }
+      } else if (result.error === "Compilation cancelled") {
+        // Don't process cancelled compilations
+        console.log('User edit compilation was cancelled, ignoring result');
+        return;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
         console.error('❌ User-edited code compilation failed:', errorMessage);
