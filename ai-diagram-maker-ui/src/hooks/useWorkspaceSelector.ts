@@ -35,14 +35,21 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
 
   // Initialize workspace selection (separate from list loading)
   const initializeWorkspaceSelection = useCallback(async () => {
+    console.log('RAJA: useWorkspaceSelector - Starting workspace selection initialization')
+    const initStartTime = performance.now()
+    
     try {
       setIsLoading(true)
       setError(null)
       
+      console.log('RAJA: useWorkspaceSelector - Loading workspaces and current workspace in parallel')
+      const parallelStartTime = performance.now()
       const [allWorkspaces, defaultCurrentWorkspace] = await Promise.all([
         loadWorkspaceList(),
         getCurrentWorkspaceAction()
       ])
+      const parallelTime = performance.now() - parallelStartTime
+      console.log('RAJA: useWorkspaceSelector - Parallel loading completed in', parallelTime, 'ms, workspaces:', allWorkspaces.length, 'current:', !!defaultCurrentWorkspace)
       
       // Determine current workspace based on context
       let selectedWorkspace: BasicWorkspace | null = null
@@ -62,8 +69,12 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       }
       
       setCurrentWorkspace(selectedWorkspace)
+      
+      const totalInitTime = performance.now() - initStartTime
+      console.log('RAJA: useWorkspaceSelector - Workspace selection completed in', totalInitTime, 'ms, selected:', selectedWorkspace?.name)
     } catch (err) {
-      console.error('Failed to initialize workspace selection:', err)
+      const totalInitTime = performance.now() - initStartTime
+      console.error('RAJA: useWorkspaceSelector - Failed to initialize workspace selection after', totalInitTime, 'ms:', err)
       setError(err instanceof Error ? err.message : 'Failed to load workspaces')
     } finally {
       setIsLoading(false)
