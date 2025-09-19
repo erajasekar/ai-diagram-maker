@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { getCurrentWorkspaceAction, getWorkspacesForDropdownAction } from '@/app/actions/dashboard-actions'
+import { useWorkspaces, useCurrentWorkspace } from '@/lib/workspace-cache'
 import type { BasicWorkspace } from '@/types/dashboard'
 
 interface UseWorkspaceSelectorProps {
@@ -11,75 +11,60 @@ interface UseWorkspaceSelectorProps {
 }
 
 export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspaceSelectorProps) {
-  const [workspaces, setWorkspaces] = useState<BasicWorkspace[]>([])
   const [currentWorkspace, setCurrentWorkspace] = useState<BasicWorkspace | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   
   const searchParams = useSearchParams()
   const workspaceParam = searchParams.get('workspace')
   const isNewDiagram = diagramId === "new" || !diagramId
 
-  // Load workspace list only
-  const loadWorkspaceList = useCallback(async () => {
-    try {
-      const allWorkspaces = await getWorkspacesForDropdownAction()
-      setWorkspaces(allWorkspaces)
-      return allWorkspaces
-    } catch (err) {
-      console.error('Failed to load workspaces:', err)
-      setError(err instanceof Error ? err.message : 'Failed to load workspaces')
-      return []
-    }
-  }, [])
+  // Use SWR for workspace data (cached and optimized)
+  const { workspaces, isLoading: workspacesLoading, error: workspacesError, mutate: mutateWorkspaces } = useWorkspaces()
+  const { currentWorkspace: defaultCurrentWorkspace, isLoading: currentLoading, error: currentError, mutate: mutateCurrent } = useCurrentWorkspace()
 
-  // Initialize workspace selection (separate from list loading)
-  const initializeWorkspaceSelection = useCallback(async () => {
-    console.log('RAJA: useWorkspaceSelector - Starting workspace selection initialization')
+  // Combined loading state
+  const isLoading = workspacesLoading || currentLoading
+  const combinedError = workspacesError || currentError
+
+  // Initialize workspace selection (optimized for existing diagrams)
+  const initializeWorkspaceSelection = useCallback(() => {
+    console.log('RAJA: useWorkspaceSelector - Starting optimized workspace selection')
     const initStartTime = performance.now()
     
     try {
-      setIsLoading(true)
       setError(null)
-      
-      console.log('RAJA: useWorkspaceSelector - Loading workspaces and current workspace in parallel')
-      const parallelStartTime = performance.now()
-      const [allWorkspaces, defaultCurrentWorkspace] = await Promise.all([
-        loadWorkspaceList(),
-        getCurrentWorkspaceAction()
-      ])
-      const parallelTime = performance.now() - parallelStartTime
-      console.log('RAJA: useWorkspaceSelector - Parallel loading completed in', parallelTime, 'ms, workspaces:', allWorkspaces.length, 'current:', !!defaultCurrentWorkspace)
       
       // Determine current workspace based on context
       let selectedWorkspace: BasicWorkspace | null = null
       
       if (initialDiagram?.workspace) {
-        // For existing diagrams, use the diagram's workspace (already BasicWorkspace type)
+        // For existing diagrams, use the diagram's workspace (fastest path!)
         selectedWorkspace = initialDiagram.workspace
-      } else if (workspaceParam) {
-        // For new diagrams with workspace parameter (prioritize this!)
-        selectedWorkspace = allWorkspaces.find(w => w.id === workspaceParam) || null
-      } else if (isNewDiagram) {
+        console.log('RAJA: useWorkspaceSelector - Using diagram workspace (fast path):', selectedWorkspace.name)
+      } else if (workspaceParam && workspaces.length > 0) {
+        // For new diagrams with workspace parameter, find in cached workspaces
+        selectedWorkspace = workspaces.find(w => w.id === workspaceParam) || null
+        console.log('RAJA: useWorkspaceSelector - Using workspace param from cache:', selectedWorkspace?.name)
+      } else if (isNewDiagram && defaultCurrentWorkspace) {
         // For new diagrams without workspace parameter, use current workspace
         selectedWorkspace = defaultCurrentWorkspace
-      } else {
+        console.log('RAJA: useWorkspaceSelector - Using default current workspace:', selectedWorkspace.name)
+      } else if (defaultCurrentWorkspace) {
         // Fallback to default current workspace
         selectedWorkspace = defaultCurrentWorkspace
+        console.log('RAJA: useWorkspaceSelector - Using fallback current workspace:', selectedWorkspace.name)
       }
       
       setCurrentWorkspace(selectedWorkspace)
       
       const totalInitTime = performance.now() - initStartTime
-      console.log('RAJA: useWorkspaceSelector - Workspace selection completed in', totalInitTime, 'ms, selected:', selectedWorkspace?.name)
+      console.log('RAJA: useWorkspaceSelector - Optimized workspace selection completed in', totalInitTime, 'ms, selected:', selectedWorkspace?.name)
     } catch (err) {
       const totalInitTime = performance.now() - initStartTime
       console.error('RAJA: useWorkspaceSelector - Failed to initialize workspace selection after', totalInitTime, 'ms:', err)
       setError(err instanceof Error ? err.message : 'Failed to load workspaces')
-    } finally {
-      setIsLoading(false)
     }
-  }, [initialDiagram, workspaceParam, isNewDiagram, loadWorkspaceList])
+  }, [initialDiagram, workspaceParam, isNewDiagram, workspaces, defaultCurrentWorkspace])
 
   // Handle workspace change
   const handleWorkspaceChange = useCallback((workspaceId: string) => {
@@ -96,28 +81,40 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     }
   }, [workspaces, isNewDiagram])
 
-  // Handle workspace creation - clean and simple
+  // Handle workspace creation - optimized with SWR
   const handleWorkspaceCreated = useCallback(async (newWorkspace?: BasicWorkspace) => {
     if (newWorkspace?.id) {
-      // 1. Add the new workspace to the list immediately (no API call needed)
-      setWorkspaces(prevWorkspaces => [...prevWorkspaces, newWorkspace])
+      // 1. Optimistically update the workspaces cache
+      mutateWorkspaces((prevWorkspaces) => {
+        if (!prevWorkspaces) return [newWorkspace]
+        return [...prevWorkspaces, newWorkspace]
+      }, false) // false = don't revalidate
       
       // 2. Set as current workspace
       setCurrentWorkspace(newWorkspace)
       
-      // 3. Update URL for new diagrams (this won't trigger useEffect because we're not changing dependencies)
+      // 3. Update URL for new diagrams
       if (isNewDiagram) {
         const url = new URL(window.location.href)
         url.searchParams.set('workspace', newWorkspace.id)
         window.history.replaceState(null, '', url.toString())
       }
     }
-  }, [isNewDiagram])
+  }, [isNewDiagram, mutateWorkspaces])
 
-  // Initialize on mount only
+  // Initialize workspace selection when data is available
   useEffect(() => {
-    initializeWorkspaceSelection()
-  }, [initializeWorkspaceSelection])
+    if (!isLoading && (workspaces.length > 0 || defaultCurrentWorkspace)) {
+      initializeWorkspaceSelection()
+    }
+  }, [initializeWorkspaceSelection, isLoading, workspaces.length, defaultCurrentWorkspace])
+
+  // Handle errors
+  useEffect(() => {
+    if (combinedError) {
+      setError(combinedError instanceof Error ? combinedError.message : 'Failed to load workspaces')
+    }
+  }, [combinedError])
 
   return {
     workspaces,
@@ -126,6 +123,6 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     error,
     handleWorkspaceChange,
     handleWorkspaceCreated,
-    refreshWorkspaces: loadWorkspaceList
+    refreshWorkspaces: () => mutateWorkspaces() // Revalidate workspaces
   }
 }

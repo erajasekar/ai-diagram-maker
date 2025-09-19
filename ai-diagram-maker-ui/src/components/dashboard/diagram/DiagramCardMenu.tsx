@@ -34,7 +34,7 @@ export function DiagramCardMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
-            <Link href={`/diagram/${diagram.id}`}>
+            <Link href={`/diagram/${diagram.id}${diagram.workspace?.id ? `?workspace=${diagram.workspace.id}` : ''}`}>
               <FileText className="w-4 h-4 mr-2" />
               Open
             </Link>

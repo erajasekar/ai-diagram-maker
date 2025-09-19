@@ -22,7 +22,7 @@ export function DiagramCard({
   return (
     <Card className="group hover:shadow-md transition-all duration-200 hover:scale-105 cursor-pointer">
       <Link 
-        href={`/diagram/${diagram.id}`} 
+        href={`/diagram/${diagram.id}${diagram.workspace?.id ? `?workspace=${diagram.workspace.id}` : ''}`} 
         className="block focus:outline-none focus-visible:outline-none"
         aria-label={`Open diagram: ${diagram.title}`}
       >
