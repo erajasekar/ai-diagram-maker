@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { CreditCard, TrendingUp, Calendar, RefreshCw } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
-import Link from 'next/link'
+import ClientAuthenticatedLayout from '@/components/layout/ClientAuthenticatedLayout'
 
 export default function UsagePage() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
@@ -17,8 +17,12 @@ export default function UsagePage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
-        <div className="max-w-4xl mx-auto">
+      <ClientAuthenticatedLayout 
+        title="Usage & Credits"
+        showBackButton={true}
+        backHref="/dashboard"
+      >
+        <div className="max-w-4xl mx-auto p-6">
           <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
             <div className="text-red-600 mb-2">
               <CreditCard className="w-8 h-8 mx-auto" />
@@ -34,31 +38,16 @@ export default function UsagePage() {
             </button>
           </div>
         </div>
-      </div>
+      </ClientAuthenticatedLayout>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b">
-        <div className="max-w-4xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Usage & Credits</h1>
-              <p className="text-gray-600 mt-1">Monitor your AI diagram generation usage</p>
-            </div>
-            <Link
-              href="/dashboard"
-              className="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              ← Back to Dashboard
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
+    <ClientAuthenticatedLayout 
+      title="Usage & Credits"
+      showBackButton={true}
+      backHref="/dashboard"
+    >
       <div className="max-w-4xl mx-auto p-6">
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -134,6 +123,6 @@ export default function UsagePage() {
           </div>
         )}
       </div>
-    </div>
+    </ClientAuthenticatedLayout>
   )
 }

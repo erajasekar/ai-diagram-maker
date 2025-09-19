@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
 import { getDiagramAction } from '@/app/actions/diagram-actions'
 import DiagramChatPage from '@/components/DiagramChatPage'
+import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
 
 interface DiagramPageProps {
   params: Promise<{ id: string }>
@@ -17,7 +18,15 @@ export default async function DiagramPage(props: DiagramPageProps) {
 
   // Handle "new" diagram case
   if (params.id === 'new') {
-    return <DiagramChatPage user={user} diagramId="new" />
+    return (
+      <AuthenticatedLayout 
+        title="AI Diagram Maker"
+        showBackButton={true}
+        backHref="/dashboard"
+      >
+        <DiagramChatPage user={user} diagramId="new" />
+      </AuthenticatedLayout>
+    )
   }
 
   // Load existing diagram
@@ -29,10 +38,16 @@ export default async function DiagramPage(props: DiagramPageProps) {
   }
 
   return (
-    <DiagramChatPage 
-      user={user} 
-      diagramId={params.id}
-      initialDiagram={result.data}
-    />
+    <AuthenticatedLayout 
+      title="AI Diagram Maker"
+      showBackButton={true}
+      backHref="/dashboard"
+    >
+      <DiagramChatPage 
+        user={user} 
+        diagramId={params.id}
+        initialDiagram={result.data}
+      />
+    </AuthenticatedLayout>
   )
 }

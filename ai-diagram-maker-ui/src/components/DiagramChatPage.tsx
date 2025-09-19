@@ -4,7 +4,6 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { FilePlus } from "lucide-react";
 import { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
-import Header from './Header';
 import { ChatInterface, ChatInput } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
@@ -238,15 +237,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
   }, [viewMode, d2Processor.hasUnsavedChanges, d2Processor.saveD2Code, d2Processor]);
 
   return (
-    <div className="flex h-screen bg-gray-50 flex-col">
-      {/* Header */}
-      <Header 
-        user={user} 
-        title="AI Diagram Maker" 
-        showBackButton={true} 
-        backHref="/dashboard" 
-      />
-      
+    <div className="flex bg-gray-50 flex-col" style={{ height: 'calc(100vh - 64px)' }}>
       <div className="flex flex-1">
         {/* Left Panel - Chat Interface */}
         <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-white border-r border-gray-200 flex flex-col`}>
