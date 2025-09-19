@@ -88,11 +88,6 @@ export const useZoomControls = ({
     }
   }, [resetZoom, diagramContainerRef, svgWrapperRef]);
 
-  const handleWheel = useCallback((e: WheelEvent) => {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -ZOOM_CONFIG.ZOOM_STEP : ZOOM_CONFIG.ZOOM_STEP;
-    setZoom(zoomScale + delta);
-  }, [zoomScale, setZoom]);
 
   const startDrag = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     setIsDragging(true);
@@ -166,7 +161,7 @@ export const useZoomControls = ({
     updateZoomTransform();
   }, [updateZoomTransform]);
 
-  // Add event listeners for drag and wheel
+  // Add event listeners for drag
   useEffect(() => {
     const container = diagramContainerRef.current;
     if (!container) return;
@@ -175,22 +170,19 @@ export const useZoomControls = ({
     const handleMouseUp = () => endDrag();
     const handleTouchMove = (e: TouchEvent) => handleDrag(e);
     const handleTouchEnd = () => endDrag();
-    const handleWheelEvent = (e: WheelEvent) => handleWheel(e);
 
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mouseup', handleMouseUp);
     document.addEventListener('touchmove', handleTouchMove);
     document.addEventListener('touchend', handleTouchEnd);
-    container.addEventListener('wheel', handleWheelEvent);
 
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('touchmove', handleTouchMove);
       document.removeEventListener('touchend', handleTouchEnd);
-      container.removeEventListener('wheel', handleWheelEvent);
     };
-  }, [handleDrag, endDrag, handleWheel, diagramContainerRef]);
+  }, [handleDrag, endDrag, diagramContainerRef]);
 
   return {
     zoomScale,
