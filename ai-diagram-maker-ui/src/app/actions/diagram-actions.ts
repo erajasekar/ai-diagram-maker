@@ -390,15 +390,8 @@ export async function saveDiagramRevisionOnlyAction(input: {
   diagram: DiagramWithRevisions
 }>> {
   try {
-    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - input:', {
-      diagramId: input.diagramId,
-      title: input.title,
-      workspaceId: input.workspaceId,
-      changeComment: input.changeComment
-    });
     const userId = await getUserId()
-    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - userId:', userId);
-    console.log('🔥 RAJA saveDiagramRevisionOnlyAction - workspaceId:', input.workspaceId);
+    console.log('🔥 saveDiagramRevisionOnlyAction - workspaceId:', input.workspaceId);
 
     let diagram: DiagramWithRevisions
 

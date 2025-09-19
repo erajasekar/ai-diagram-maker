@@ -55,13 +55,6 @@ export function WorkspaceSelector({
     }
   }
 
-  // Debug logging for Select component
-  React.useEffect(() => {
-    console.log('RAJA: WorkspaceSelector - Current workspace changed:', currentWorkspace?.name)
-    console.log('RAJA: WorkspaceSelector - Available workspaces:', workspaces.map(w => w.name))
-    console.log('RAJA: WorkspaceSelector - Select value will be:', currentWorkspace?.id || 'empty')
-  }, [currentWorkspace, workspaces])
-
   return (
     <>
       <div className={`flex items-center gap-2 ${className}`}>
