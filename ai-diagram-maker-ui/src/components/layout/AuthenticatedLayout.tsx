@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
 import Header from '@/components/Header'
 
@@ -15,10 +14,12 @@ export default async function AuthenticatedLayout({
   showBackButton,
   backHref 
 }: AuthenticatedLayoutProps) {
+  // Middleware already handles auth redirect, so we can safely get user here
   const user = await getUser()
   
+  // This should never happen due to middleware, but just in case
   if (!user) {
-    redirect('/login')
+    throw new Error('User not found - middleware should have redirected')
   }
 
   return (
