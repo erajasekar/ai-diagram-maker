@@ -112,7 +112,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
         window.history.replaceState(null, '', url.toString())
       }
     }
-  }, [isNewDiagram, mutateWorkspaces, workspaces])
+  }, [isNewDiagram, mutateWorkspaces])
 
   // Initialize workspace selection when workspace list is available
   useEffect(() => {
