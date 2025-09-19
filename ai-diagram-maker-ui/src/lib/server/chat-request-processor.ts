@@ -9,6 +9,7 @@ import { convertToModelMessages, type ModelMessage } from "ai";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { D2_LANGUAGE_INSTRUCTIONS } from "@/config/d2-language-instructions";
+import { DIAGRAM_SYSTEM_PROMPT } from "@/config/diagram-system-prompt";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -77,6 +78,11 @@ export class ChatRequestProcessor {
     d2Code?: string
   ): SystemMessage[] {
     const systemMessages: SystemMessage[] = [
+      {
+        role: 'system' as const,
+        content: DIAGRAM_SYSTEM_PROMPT,
+        providerOptions: this.ANTHROPIC_CACHE_CONTROL,
+      },
       {
         role: 'system' as const,
         content: D2_LANGUAGE_INSTRUCTIONS,
