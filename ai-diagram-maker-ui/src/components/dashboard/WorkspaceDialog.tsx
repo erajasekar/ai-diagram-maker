@@ -49,9 +49,8 @@ export function WorkspaceDialog({
         if (mode === 'create') {
           const result = await createWorkspaceAction(form)
           
-          // Invalidate workspace cache
-          workspaceCacheUtils.addWorkspaceOptimistically(result.workspace)
-          
+          // Let the parent component handle cache updates via onSuccess callback
+          // This prevents double cache updates and race conditions
           onSuccess?.(result.workspace)
         } else if (workspace) {
           await updateWorkspaceAction(workspace.id, form)

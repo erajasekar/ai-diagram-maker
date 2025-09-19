@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { flushSync } from 'react-dom'
 import { useSearchParams } from 'next/navigation'
 import { useWorkspaces } from '@/lib/workspace-cache'
 import { getCurrentWorkspaceAction } from '@/app/actions/dashboard-actions'
@@ -98,29 +99,48 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     }
   }, [workspaces, isNewDiagram])
 
-  // Handle workspace creation - optimized with SWR
-  const handleWorkspaceCreated = useCallback(async (newWorkspace?: BasicWorkspace) => {
+  // Handle workspace creation - force synchronous updates
+  const handleWorkspaceCreated = useCallback((newWorkspace?: BasicWorkspace) => {
     if (newWorkspace?.id) {
-      // 1. Optimistically update the workspaces cache (prevent duplicates)
-      mutateWorkspaces((prevWorkspaces) => {
-        if (!prevWorkspaces) return [newWorkspace]
-        // Check if workspace already exists to prevent duplicates
-        const exists = prevWorkspaces.some(w => w.id === newWorkspace.id)
-        if (exists) return prevWorkspaces
-        return [...prevWorkspaces, newWorkspace]
-      }, false) // false = don't revalidate
+      console.log('RAJA: useWorkspaceSelector - Handling workspace creation:', newWorkspace.name)
+      console.log('RAJA: useWorkspaceSelector - Current workspaces before update:', workspaces.map(w => w.name))
       
-      // 2. Set as current workspace
-      setCurrentWorkspace(newWorkspace)
+      // Force synchronous updates using flushSync
+      flushSync(() => {
+        // 1. Update the workspaces cache first 
+        mutateWorkspaces((prevWorkspaces) => {
+          const updatedWorkspaces = (() => {
+            if (!prevWorkspaces) return [newWorkspace]
+            // Check if workspace already exists to prevent duplicates
+            const exists = prevWorkspaces.some(w => w.id === newWorkspace.id)
+            if (exists) {
+              console.log('RAJA: useWorkspaceSelector - Workspace already exists in cache, skipping add')
+              return prevWorkspaces
+            }
+            console.log('RAJA: useWorkspaceSelector - Adding new workspace to cache')
+            return [...prevWorkspaces, newWorkspace]
+          })()
+          
+          console.log('RAJA: useWorkspaceSelector - Updated workspaces:', updatedWorkspaces.map(w => w.name))
+          return updatedWorkspaces
+        }, { revalidate: false }) // Don't revalidate, we have the fresh data
+        
+        // 2. Set as current workspace after cache is updated
+        console.log('RAJA: useWorkspaceSelector - Setting as current workspace:', newWorkspace.name)
+        setCurrentWorkspace(newWorkspace)
+      })
       
       // 3. Update URL for new diagrams
       if (isNewDiagram) {
         const url = new URL(window.location.href)
         url.searchParams.set('workspace', newWorkspace.id)
         window.history.replaceState(null, '', url.toString())
+        console.log('RAJA: useWorkspaceSelector - Updated URL with new workspace ID')
       }
+      
+      console.log('RAJA: useWorkspaceSelector - Workspace creation handling complete')
     }
-  }, [isNewDiagram, mutateWorkspaces])
+  }, [isNewDiagram, mutateWorkspaces, workspaces])
 
   // Initialize workspace selection when workspace list is available
   useEffect(() => {
@@ -128,6 +148,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       initializeWorkspaceSelection()
     }
   }, [initializeWorkspaceSelection, workspacesLoading, workspaces.length])
+
 
   // Handle errors
   useEffect(() => {

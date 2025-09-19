@@ -46,14 +46,21 @@ export function WorkspaceSelector({
   }
 
   const handleWorkspaceCreated = (workspace?: BasicWorkspace) => {
-    onWorkspaceCreated?.(workspace)
     setIsCreateDialogOpen(false)
     
-    // Automatically select the newly created workspace
     if (workspace?.id) {
-      onWorkspaceChange(workspace.id)
+      // Only notify parent component - let it handle both cache update AND selection
+      // This ensures proper sequencing without race conditions
+      onWorkspaceCreated?.(workspace)
     }
   }
+
+  // Debug logging for Select component
+  React.useEffect(() => {
+    console.log('RAJA: WorkspaceSelector - Current workspace changed:', currentWorkspace?.name)
+    console.log('RAJA: WorkspaceSelector - Available workspaces:', workspaces.map(w => w.name))
+    console.log('RAJA: WorkspaceSelector - Select value will be:', currentWorkspace?.id || 'empty')
+  }, [currentWorkspace, workspaces])
 
   return (
     <>
