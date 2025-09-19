@@ -8,7 +8,7 @@
 import { convertToModelMessages, type ModelMessage } from "ai";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { type CustomUIMessage } from "@/types/message-metadata";
-import { SYSTEM_PROMPT } from "@/app/api/chat/system-prompt";
+import { getSystemPrompt } from "@/lib/system-prompt-loader";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -79,7 +79,7 @@ export class ChatRequestProcessor {
     const systemMessages: SystemMessage[] = [
       {
         role: 'system' as const,
-        content: SYSTEM_PROMPT,
+        content: getSystemPrompt(),
         providerOptions: this.ANTHROPIC_CACHE_CONTROL,
       }
     ];

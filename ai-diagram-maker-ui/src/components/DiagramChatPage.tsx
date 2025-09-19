@@ -125,9 +125,7 @@ export default function DiagramChatPage({ user, diagramId, initialDiagram }: Dia
     
     // Reset view mode to chat
     setViewMode("chat");
-    
-    // Reset zoom controls
-    zoomControls.resetZoom();
+  
     
     // Navigate to new diagram URL
     router.push('/diagram/new');
