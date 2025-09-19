@@ -13,6 +13,7 @@ import {
 import { InputField, TextareaField } from './forms/FormField'
 import { ErrorMessage } from './forms/ErrorMessage'
 import { createWorkspaceAction, updateWorkspaceAction } from '@/app/actions/dashboard-actions'
+import { workspaceCacheUtils } from '@/lib/workspace-cache-utils'
 import type { WorkspaceDialogProps, WorkspaceFormData, FormErrors } from '@/types/dashboard'
 
 
@@ -47,9 +48,17 @@ export function WorkspaceDialog({
 
         if (mode === 'create') {
           const result = await createWorkspaceAction(form)
+          
+          // Invalidate workspace cache
+          workspaceCacheUtils.addWorkspaceOptimistically(result.workspace)
+          
           onSuccess?.(result.workspace)
         } else if (workspace) {
           await updateWorkspaceAction(workspace.id, form)
+          
+          // Invalidate workspace cache
+          workspaceCacheUtils.invalidateWorkspaceList()
+          
           onSuccess?.()
         }
 

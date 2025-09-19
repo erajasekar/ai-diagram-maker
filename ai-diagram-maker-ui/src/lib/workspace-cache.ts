@@ -1,25 +1,20 @@
 'use client'
 
 import useSWR from 'swr'
-import { getWorkspacesForDropdownAction, getCurrentWorkspaceAction } from '@/app/actions/dashboard-actions'
+import { getWorkspacesForDropdownAction } from '@/app/actions/dashboard-actions'
 import type { BasicWorkspace } from '@/types/dashboard'
 
 // Cache key constants
 export const WORKSPACE_KEYS = {
-  list: 'workspaces-list',
-  current: 'workspace-current'
+  list: 'workspaces-list'
 } as const
 
-// Fetcher functions
+// Fetcher function
 const fetchWorkspaces = async (): Promise<BasicWorkspace[]> => {
   return await getWorkspacesForDropdownAction()
 }
 
-const fetchCurrentWorkspace = async (): Promise<BasicWorkspace | null> => {
-  return await getCurrentWorkspaceAction()
-}
-
-// SWR hooks for workspace data
+// SWR hook for workspace list only
 export function useWorkspaces() {
   const { data, error, mutate, isLoading } = useSWR(
     WORKSPACE_KEYS.list,
@@ -35,27 +30,6 @@ export function useWorkspaces() {
 
   return {
     workspaces: data || [],
-    isLoading,
-    error,
-    mutate
-  }
-}
-
-export function useCurrentWorkspace() {
-  const { data, error, mutate, isLoading } = useSWR(
-    WORKSPACE_KEYS.current,
-    fetchCurrentWorkspace,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      dedupingInterval: 30000, // 30 seconds
-      errorRetryCount: 2,
-      errorRetryInterval: 1000
-    }
-  )
-
-  return {
-    currentWorkspace: data || null,
     isLoading,
     error,
     mutate

@@ -15,14 +15,16 @@ Optimized workspace loading performance by implementing two key improvements:
 - **Change**: Added workspace ID to diagram URLs as query parameter
 - **Benefit**: For existing diagrams, workspace is known immediately, eliminating API calls
 
-### 2. SWR Caching Implementation
+### 2. SWR Caching Implementation (Workspace List Only)
 - **New Files**:
-  - `src/lib/workspace-cache.ts` - SWR hooks for workspace data
+  - `src/lib/workspace-cache.ts` - SWR hooks for workspace list only
   - `src/lib/workspace-cache-utils.ts` - Cache invalidation utilities
   - `src/components/providers/SWRProvider.tsx` - SWR configuration
 - **Modified Files**:
-  - `src/hooks/useWorkspaceSelector.ts` - Optimized to use cached data
+  - `src/hooks/useWorkspaceSelector.ts` - Optimized to use cached workspace list
   - `src/app/layout.tsx` - Added SWR provider
+  - `src/hooks/useDashboardActions.ts` - Added cache invalidation
+  - `src/components/dashboard/WorkspaceDialog.tsx` - Added cache invalidation
 
 ### 3. Performance Improvements
 
@@ -33,11 +35,12 @@ Optimized workspace loading performance by implementing two key improvements:
 
 #### After Optimization:
 - **Existing Diagrams**: Workspace ID passed via query param → instant workspace selection (0ms)
-- **New Diagrams**: SWR cached data → faster subsequent loads
+- **New Diagrams**: SWR cached workspace list → faster subsequent loads
 - **Cache Benefits**:
-  - 30-second deduplication interval
+  - 30-second deduplication interval for workspace list
   - No revalidation on focus/reconnect
   - Optimistic updates for workspace creation/deletion
+  - Current workspace fetched only when needed (not cached)
 
 ## Key Features
 
@@ -53,14 +56,16 @@ Optimized workspace loading performance by implementing two key improvements:
 ```
 
 ### Cache Invalidation
-- `workspaceCacheUtils.invalidateWorkspaceList()` - When workspace created/deleted
-- `workspaceCacheUtils.invalidateCurrentWorkspace()` - When workspace switched
-- `workspaceCacheUtils.invalidateAll()` - Full refresh
+- `workspaceCacheUtils.invalidateWorkspaceList()` - When workspace updated
+- `workspaceCacheUtils.addWorkspaceOptimistically()` - When workspace created
+- `workspaceCacheUtils.removeWorkspaceOptimistically()` - When workspace deleted
+- `workspaceCacheUtils.updateWorkspaceOptimistically()` - When workspace updated
 
 ### Optimistic Updates
 - New workspaces added to cache immediately
 - Deleted workspaces removed from cache immediately
 - No API calls needed for UI updates
+- Current workspace fetched on-demand (not cached)
 
 ## Usage
 
@@ -86,8 +91,11 @@ workspaceCacheUtils.addWorkspaceOptimistically(newWorkspace)
 // When deleting a workspace
 workspaceCacheUtils.removeWorkspaceOptimistically(workspaceId)
 
+// When updating a workspace
+workspaceCacheUtils.updateWorkspaceOptimistically(updatedWorkspace)
+
 // When needing full refresh
-workspaceCacheUtils.invalidateAll()
+workspaceCacheUtils.invalidateWorkspaceList()
 ```
 
 ## Expected Performance Gains

@@ -48,6 +48,11 @@ export function WorkspaceSelector({
   const handleWorkspaceCreated = (workspace?: BasicWorkspace) => {
     onWorkspaceCreated?.(workspace)
     setIsCreateDialogOpen(false)
+    
+    // Automatically select the newly created workspace
+    if (workspace?.id) {
+      onWorkspaceChange(workspace.id)
+    }
   }
 
   return (

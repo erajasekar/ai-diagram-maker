@@ -8,6 +8,7 @@ import {
   renameDiagramAction,
   deleteWorkspaceAction 
 } from '@/app/actions/dashboard-actions'
+import { workspaceCacheUtils } from '@/lib/workspace-cache-utils'
 import type { Workspace, Diagram, WorkspaceSelection } from '@/types/dashboard'
 
 /**
@@ -36,6 +37,10 @@ export function useDashboardActions(
     startTransition(async () => {
       try {
         await deleteWorkspaceAction(workspace.id)
+        
+        // Invalidate workspace cache
+        workspaceCacheUtils.removeWorkspaceOptimistically(workspace.id)
+        
         if (selectedWorkspace === workspace.id) {
           setSelectedWorkspace('recent')
         }
