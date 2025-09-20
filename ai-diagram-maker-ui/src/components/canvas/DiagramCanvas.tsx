@@ -1,7 +1,13 @@
 "use client";
 
-import { Eye, Copy, Download } from "lucide-react";
+import { Eye, Copy, Download, ChevronDown, FileImage, FileText } from "lucide-react";
 import { ZoomControls } from './ZoomControls';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface DiagramCanvasProps {
   compiledSvg: string;
@@ -15,7 +21,6 @@ interface DiagramCanvasProps {
   zoomScale: number;
   isDragging: boolean;
   onCopy: () => void;
-  onExport: () => void;
   onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
   onFitToPage: () => void;
   onZoomIn: () => void;
@@ -218,7 +223,8 @@ interface DiagramCanvasHeaderProps {
   compiledSvg: string;
   copySuccess: boolean;
   onCopy: () => void;
-  onExport: () => void;
+  onExportSvg: () => void;
+  onExportPng: () => Promise<void>;
 }
 
 export const DiagramCanvasHeader = ({
@@ -226,7 +232,8 @@ export const DiagramCanvasHeader = ({
   compiledSvg,
   copySuccess,
   onCopy,
-  onExport
+  onExportSvg,
+  onExportPng
 }: DiagramCanvasHeaderProps) => {
   return (
     <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
@@ -247,13 +254,40 @@ export const DiagramCanvasHeader = ({
               <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : 'text-gray-600'}`} />
             </button>
             {compiledSvg && (
-              <button
-                onClick={onExport}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Export as SVG"
-              >
-                <Download className="w-4 h-4 text-gray-600" />
-              </button>
+              <div className="relative">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-1 border border-gray-200"
+                      title="Export diagram"
+                      onClick={() => console.log('Export button clicked')}
+                    >
+                      <Download className="w-4 h-4 text-gray-600" />
+                      <ChevronDown className="w-3 h-3 text-gray-500" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48 bg-white border border-gray-200 rounded-md shadow-lg p-1 z-50">
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        onExportSvg();
+                      }} 
+                      className="cursor-pointer flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-gray-100 rounded"
+                    >
+                      <FileText className="w-4 h-4" />
+                      Export as SVG
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        onExportPng();
+                      }} 
+                      className="cursor-pointer flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-gray-100 rounded"
+                    >
+                      <FileImage className="w-4 h-4" />
+                      Export as PNG
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             )}
           </>
         )}

@@ -325,7 +325,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             compiledSvg={d2Processor.compiledSvg}
             copySuccess={d2Processor.copySuccess}
             onCopy={() => d2Processor.copyD2Code(viewMode)}
-            onExport={d2Processor.exportSvg}
+            onExportSvg={d2Processor.exportSvg}
+            onExportPng={d2Processor.exportPng}
           />
 
           <DiagramCanvas
@@ -340,7 +341,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             zoomScale={zoomControls.zoomScale}
             isDragging={zoomControls.isDragging}
             onCopy={() => d2Processor.copyD2Code(viewMode)}
-            onExport={d2Processor.exportSvg}
             onStartDrag={zoomControls.startDrag}
             onFitToPage={zoomControls.fitToPage}
             onZoomIn={zoomControls.zoomIn}

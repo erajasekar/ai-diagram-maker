@@ -30,6 +30,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   saveD2Code: () => Promise<void>;
   copyD2Code: (viewMode: "chat" | "code") => Promise<void>;
   exportSvg: () => void;
+  exportPng: () => Promise<void>;
   renderD2WithTerrastruct: (d2Code: string) => Promise<void>;
   saveDiagramToDatabase: (
     d2Code: string, 
@@ -467,6 +468,80 @@ export const useD2CodeProcessor = ({
     URL.revokeObjectURL(url);
   }, [compiledSvg]);
 
+  const exportPng = useCallback(async () => {
+    if (!compiledSvg) return;
+
+    try {
+      // Find the SVG element in the DOM
+      const svgEl = document.querySelector(".svg-wrapper svg");
+      if (!svgEl) {
+        console.error("No SVG element found to export");
+        return;
+      }
+
+      // Get viewBox dimensions
+      const viewBox = svgEl.getAttribute("viewBox");
+      if (!viewBox) {
+        console.error("SVG element has no viewBox attribute");
+        return;
+      }
+
+      const viewBoxValues = viewBox.split(" ");
+      const width = parseFloat(viewBoxValues[2]) * window.devicePixelRatio;
+      const height = parseFloat(viewBoxValues[3]) * window.devicePixelRatio;
+
+      // Create blob from SVG
+      const blob = new Blob([new XMLSerializer().serializeToString(svgEl)], {
+        type: "image/svg+xml",
+      });
+      const encoded = URL.createObjectURL(blob);
+
+      // Create image element to load SVG
+      const tempImg = new Image();
+      const loadImage = () => {
+        return new Promise<HTMLImageElement>((resolve, reject) => {
+          tempImg.onload = () => resolve(tempImg);
+          tempImg.onerror = () => reject(new Error("Failed to load SVG as image"));
+          tempImg.src = encoded;
+        });
+      };
+
+      const img = await loadImage();
+
+      // Create canvas and draw image
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      
+      if (!ctx) {
+        throw new Error("Failed to get canvas context");
+      }
+
+      // Set white background
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw the image
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      
+      // Convert to PNG and download
+      const pngData = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = pngData;
+      link.download = `diagram-${Date.now()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Clean up
+      URL.revokeObjectURL(encoded);
+    } catch (error) {
+      console.error("Failed to export PNG:", error);
+      // You could show a toast notification here if you have one
+    }
+  }, [compiledSvg]);
+
   return {
     // Diagram state
     currentD2Code,
@@ -502,6 +577,7 @@ export const useD2CodeProcessor = ({
     saveD2Code,
     copyD2Code,
     exportSvg,
+    exportPng,
     renderD2WithTerrastruct,
     saveDiagramToDatabase,
     
