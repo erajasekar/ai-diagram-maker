@@ -254,40 +254,27 @@ export const DiagramCanvasHeader = ({
               <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : 'text-gray-600'}`} />
             </button>
             {compiledSvg && (
-              <div className="relative">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-1 border border-gray-200"
-                      title="Export diagram"
-                      onClick={() => console.log('Export button clicked')}
-                    >
-                      <Download className="w-4 h-4 text-gray-600" />
-                      <ChevronDown className="w-3 h-3 text-gray-500" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48 bg-white border border-gray-200 rounded-md shadow-lg p-1 z-50">
-                    <DropdownMenuItem 
-                      onClick={() => {
-                        onExportSvg();
-                      }} 
-                      className="cursor-pointer flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-gray-100 rounded"
-                    >
-                      <FileText className="w-4 h-4" />
-                      Export as SVG
-                    </DropdownMenuItem>
-                    <DropdownMenuItem 
-                      onClick={() => {
-                        onExportPng();
-                      }} 
-                      className="cursor-pointer flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-gray-100 rounded"
-                    >
-                      <FileImage className="w-4 h-4" />
-                      Export as PNG
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-1"
+                    title="Export diagram"
+                  >
+                    <Download className="w-4 h-4 text-gray-600" />
+                    <ChevronDown className="w-3 h-3 text-gray-500" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
+                    <FileText className="w-4 h-4 mr-2" />
+                    Export as SVG
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={onExportPng} className="cursor-pointer">
+                    <FileImage className="w-4 h-4 mr-2" />
+                    Export as PNG
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </>
         )}
