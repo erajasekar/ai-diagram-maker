@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { FilePlus } from "lucide-react";
-import { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { ChatInterface, ChatInput } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
@@ -20,12 +19,11 @@ import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 
 interface DiagramChatPageProps {
-  user: User;
   diagramId?: string; // "new" for new diagram, actual ID for existing
   initialDiagram?: DiagramWithLatestRevision; // Pre-loaded diagram data
 }
 
-export default function DiagramChatPage({ user, diagramId, initialDiagram }: DiagramChatPageProps) {
+export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   const router = useRouter();
   

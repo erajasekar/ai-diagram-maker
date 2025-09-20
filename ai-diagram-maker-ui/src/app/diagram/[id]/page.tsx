@@ -24,7 +24,7 @@ export default async function DiagramPage(props: DiagramPageProps) {
         showBackButton={true}
         backHref="/dashboard"
       >
-        <DiagramChatPage user={user} diagramId="new" />
+        <DiagramChatPage diagramId="new" />
       </AuthenticatedLayout>
     )
   }
@@ -44,7 +44,6 @@ export default async function DiagramPage(props: DiagramPageProps) {
       backHref="/dashboard"
     >
       <DiagramChatPage 
-        user={user} 
         diagramId={params.id}
         initialDiagram={result.data}
       />
