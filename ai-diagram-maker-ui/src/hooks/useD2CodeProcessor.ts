@@ -471,31 +471,61 @@ export const useD2CodeProcessor = ({
   const exportPng = useCallback(async () => {
     if (!compiledSvg) return;
 
+    const filename = `diagram-${Date.now()}.png`;
+
+    // Quick heuristic: if SVG is small and simple, try client-side first
+    const shouldTryClientFirst = compiledSvg.length < 50000 && !compiledSvg.includes('foreignObject');
+
     try {
-      // Find the SVG element in the DOM
-      const svgEl = document.querySelector(".svg-wrapper svg");
-      if (!svgEl) {
-        console.error("No SVG element found to export");
-        return;
+      if (shouldTryClientFirst) {
+        // First, try client-side canvas approach for simple diagrams
+        await exportPngClientSide(filename);
+      } else {
+        // For complex diagrams, go directly to server-side
+        await exportPngServerSide(compiledSvg, filename);
       }
-
-      // Get viewBox dimensions
-      const viewBox = svgEl.getAttribute("viewBox");
-      if (!viewBox) {
-        console.error("SVG element has no viewBox attribute");
-        return;
+    } catch (error) {
+      console.warn("Initial PNG export failed, trying fallback:", error);
+      
+      try {
+        // Fallback to the other method
+        if (shouldTryClientFirst) {
+          await exportPngServerSide(compiledSvg, filename);
+        } else {
+          await exportPngClientSide(filename);
+        }
+      } catch (fallbackError) {
+        console.error("Both PNG export methods failed:", fallbackError);
+        // You could show a toast notification here if you have one
       }
+    }
+  }, [compiledSvg]);
 
-      const viewBoxValues = viewBox.split(" ");
-      const width = parseFloat(viewBoxValues[2]) * window.devicePixelRatio;
-      const height = parseFloat(viewBoxValues[3]) * window.devicePixelRatio;
+  // Client-side PNG export using canvas
+  const exportPngClientSide = async (filename: string) => {
+    // Find the SVG element in the DOM
+    const svgEl = document.querySelector(".svg-wrapper svg");
+    if (!svgEl) {
+      throw new Error("No SVG element found to export");
+    }
 
-      // Create blob from SVG
-      const blob = new Blob([new XMLSerializer().serializeToString(svgEl)], {
-        type: "image/svg+xml",
-      });
-      const encoded = URL.createObjectURL(blob);
+    // Get viewBox dimensions
+    const viewBox = svgEl.getAttribute("viewBox");
+    if (!viewBox) {
+      throw new Error("SVG element has no viewBox attribute");
+    }
 
+    const viewBoxValues = viewBox.split(" ");
+    const width = parseFloat(viewBoxValues[2]) * window.devicePixelRatio;
+    const height = parseFloat(viewBoxValues[3]) * window.devicePixelRatio;
+
+    // Create blob from SVG
+    const blob = new Blob([new XMLSerializer().serializeToString(svgEl)], {
+      type: "image/svg+xml",
+    });
+    const encoded = URL.createObjectURL(blob);
+
+    try {
       // Create image element to load SVG
       const tempImg = new Image();
       const loadImage = () => {
@@ -525,22 +555,48 @@ export const useD2CodeProcessor = ({
       // Draw the image
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       
-      // Convert to PNG and download
+      // Convert to PNG and download - this may throw SecurityError for tainted canvas
       const pngData = canvas.toDataURL("image/png");
       const link = document.createElement("a");
       link.href = pngData;
-      link.download = `diagram-${Date.now()}.png`;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
+    } finally {
       // Clean up
       URL.revokeObjectURL(encoded);
-    } catch (error) {
-      console.error("Failed to export PNG:", error);
-      // You could show a toast notification here if you have one
     }
-  }, [compiledSvg]);
+  };
+
+  // Server-side PNG export fallback
+  const exportPngServerSide = async (svgContent: string, filename: string) => {
+    const response = await fetch('/api/export-png', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        svgContent,
+        filename,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server-side export failed: ${response.statusText}`);
+    }
+
+    // Create download link from the response blob
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   return {
     // Diagram state
