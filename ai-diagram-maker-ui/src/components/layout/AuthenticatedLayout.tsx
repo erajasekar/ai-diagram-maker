@@ -1,5 +1,6 @@
 import { getUser } from '@/lib/auth'
 import Header from '@/components/Header'
+import { redirect } from 'next/navigation'
 
 interface AuthenticatedLayoutProps {
   children: React.ReactNode
@@ -19,7 +20,7 @@ export default async function AuthenticatedLayout({
   
   // This should never happen due to middleware, but just in case
   if (!user) {
-    throw new Error('User not found - middleware should have redirected')
+    redirect('/login')
   }
 
   return (

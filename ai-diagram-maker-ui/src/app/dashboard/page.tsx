@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import { redirect } from 'next/navigation'
+import { getUser } from '@/lib/auth'
 import { getDashboardDataAction } from '@/app/actions/dashboard-actions'
 import { DashboardContent } from '@/components/dashboard/DashboardContent'
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton'
@@ -7,6 +9,12 @@ import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton'
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
+  // Check authentication first, redirect if not authenticated
+  const user = await getUser()
+  if (!user) {
+    redirect('/login')
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Suspense fallback={<DashboardSkeleton />}>
@@ -22,6 +30,10 @@ async function DashboardWrapper() {
     return <DashboardContent initialData={data} />
   } catch (error) {
     console.error('Failed to load dashboard:', error)
+    // If it's an auth error, redirect to login
+    if (error instanceof Error && error.message === 'Unauthorized') {
+      redirect('/login')
+    }
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
