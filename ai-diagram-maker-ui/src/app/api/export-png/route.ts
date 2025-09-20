@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
       .toBuffer();
 
     // Return the PNG as a downloadable response
-    return new NextResponse(pngBuffer, {
+    return new Response(new Uint8Array(pngBuffer), {
       status: 200,
       headers: {
         'Content-Type': 'image/png',
