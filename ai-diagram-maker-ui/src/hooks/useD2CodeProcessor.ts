@@ -15,6 +15,7 @@ import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAct
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
+import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename } from '@/lib/diagram-export';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -455,148 +456,23 @@ export const useD2CodeProcessor = ({
   const exportSvg = useCallback(() => {
     if (!compiledSvg) return;
 
-    const blob = new Blob([compiledSvg], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(blob);
-    
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `diagram-${Date.now()}.svg`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    URL.revokeObjectURL(url);
-  }, [compiledSvg]);
+    const filename = generateExportFilename(currentDiagramTitle, 'svg');
+    exportSvgUtil(compiledSvg, filename);
+  }, [compiledSvg, currentDiagramTitle]);
 
   const exportPng = useCallback(async () => {
     if (!compiledSvg) return;
 
-    const filename = `diagram-${Date.now()}.png`;
-
-    // Quick heuristic: if SVG is small and simple, try client-side first
-    const shouldTryClientFirst = compiledSvg.length < 50000 && !compiledSvg.includes('foreignObject');
-
+    const filename = generateExportFilename(currentDiagramTitle, 'png');
+    
     try {
-      if (shouldTryClientFirst) {
-        // First, try client-side canvas approach for simple diagrams
-        await exportPngClientSide(filename);
-      } else {
-        // For complex diagrams, go directly to server-side
-        await exportPngServerSide(compiledSvg, filename);
-      }
+      await exportPngUtil(compiledSvg, filename);
     } catch (error) {
-      console.warn("Initial PNG export failed, trying fallback:", error);
-      
-      try {
-        // Fallback to the other method
-        if (shouldTryClientFirst) {
-          await exportPngServerSide(compiledSvg, filename);
-        } else {
-          await exportPngClientSide(filename);
-        }
-      } catch (fallbackError) {
-        console.error("Both PNG export methods failed:", fallbackError);
-        // You could show a toast notification here if you have one
-      }
+      console.error("PNG export failed:", error);
+      // You could show a toast notification here if you have one
     }
-  }, [compiledSvg]);
+  }, [compiledSvg, currentDiagramTitle]);
 
-  // Client-side PNG export using canvas
-  const exportPngClientSide = async (filename: string) => {
-    // Find the SVG element in the DOM
-    const svgEl = document.querySelector(".svg-wrapper svg");
-    if (!svgEl) {
-      throw new Error("No SVG element found to export");
-    }
-
-    // Get viewBox dimensions
-    const viewBox = svgEl.getAttribute("viewBox");
-    if (!viewBox) {
-      throw new Error("SVG element has no viewBox attribute");
-    }
-
-    const viewBoxValues = viewBox.split(" ");
-    const width = parseFloat(viewBoxValues[2]) * window.devicePixelRatio;
-    const height = parseFloat(viewBoxValues[3]) * window.devicePixelRatio;
-
-    // Create blob from SVG
-    const blob = new Blob([new XMLSerializer().serializeToString(svgEl)], {
-      type: "image/svg+xml",
-    });
-    const encoded = URL.createObjectURL(blob);
-
-    try {
-      // Create image element to load SVG
-      const tempImg = new Image();
-      const loadImage = () => {
-        return new Promise<HTMLImageElement>((resolve, reject) => {
-          tempImg.onload = () => resolve(tempImg);
-          tempImg.onerror = () => reject(new Error("Failed to load SVG as image"));
-          tempImg.src = encoded;
-        });
-      };
-
-      const img = await loadImage();
-
-      // Create canvas and draw image
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      
-      if (!ctx) {
-        throw new Error("Failed to get canvas context");
-      }
-
-      // Set white background
-      ctx.fillStyle = "white";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      // Draw the image
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      
-      // Convert to PNG and download - this may throw SecurityError for tainted canvas
-      const pngData = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      link.href = pngData;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } finally {
-      // Clean up
-      URL.revokeObjectURL(encoded);
-    }
-  };
-
-  // Server-side PNG export fallback
-  const exportPngServerSide = async (svgContent: string, filename: string) => {
-    const response = await fetch('/api/export-png', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        svgContent,
-        filename,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Server-side export failed: ${response.statusText}`);
-    }
-
-    // Create download link from the response blob
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
 
   return {
     // Diagram state
