@@ -389,29 +389,13 @@ export async function saveDiagramRevisionOnlyAction(input: {
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
 }>> {
-  console.log('RAJA: saveDiagramRevisionOnlyAction called', {
-    diagramId: input.diagramId,
-    title: input.title,
-    d2CodeLength: input.d2Code.length,
-    changeComment: input.changeComment,
-    workspaceId: input.workspaceId,
-    timestamp: new Date().toISOString()
-  });
-
   try {
     const userId = await getUserId()
-    console.log('RAJA: User ID retrieved', { userId });
     console.log('🔥 saveDiagramRevisionOnlyAction - workspaceId:', input.workspaceId);
 
     let diagram: DiagramWithRevisions
 
     if (input.diagramId) {
-      console.log('RAJA: Updating existing diagram with new revision', {
-        diagramId: input.diagramId,
-        userId,
-        d2CodeLength: input.d2Code.length,
-        changeComment: input.changeComment
-      });
       // Update existing diagram with new revision
       const updatedDiagram = await addDiagramRevision(
         input.diagramId, 
@@ -420,28 +404,12 @@ export async function saveDiagramRevisionOnlyAction(input: {
         input.changeComment
       )
       
-      console.log('RAJA: addDiagramRevision result', {
-        success: !!updatedDiagram,
-        diagramId: updatedDiagram?.id,
-        revisionCount: updatedDiagram?.revisions?.length
-      });
-      
       if (!updatedDiagram) {
-        console.error('RAJA: Diagram not found or access denied', {
-          diagramId: input.diagramId,
-          userId
-        });
         return { success: false, error: 'Diagram not found or access denied' }
       }
       
       diagram = updatedDiagram
     } else {
-      console.log('RAJA: Creating new diagram', {
-        title: input.title || 'Untitled Diagram',
-        workspaceId: input.workspaceId,
-        d2CodeLength: input.d2Code.length,
-        changeComment: input.changeComment || 'Initial creation from user edit'
-      });
       // Create new diagram
       diagram = await createDiagram({
         title: input.title || 'Untitled Diagram',
@@ -449,20 +417,7 @@ export async function saveDiagramRevisionOnlyAction(input: {
         initialD2Code: input.d2Code,
         changeComment: input.changeComment || 'Initial creation from user edit'
       })
-      
-      console.log('RAJA: createDiagram result', {
-        diagramId: diagram.id,
-        title: diagram.title,
-        revisionCount: diagram.revisions?.length
-      });
     }
-
-    console.log('RAJA: saveDiagramRevisionOnlyAction completed successfully', {
-      diagramId: diagram.id,
-      title: diagram.title,
-      revisionCount: diagram.revisions.length,
-      isUpdate: !!input.diagramId
-    });
 
     // Return only the diagram data (no conversation)
     return { 
@@ -470,17 +425,6 @@ export async function saveDiagramRevisionOnlyAction(input: {
       data: { diagram } 
     }
   } catch (error) {
-    console.error('RAJA: Error in saveDiagramRevisionOnlyAction:', {
-      error: error,
-      message: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
-      input: {
-        diagramId: input.diagramId,
-        title: input.title,
-        d2CodeLength: input.d2Code.length,
-        workspaceId: input.workspaceId
-      }
-    });
     console.error('Error saving diagram revision:', error)
     return { 
       success: false, 

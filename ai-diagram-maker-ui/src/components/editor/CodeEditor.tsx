@@ -142,15 +142,7 @@ export const CodeEditor = ({
         ) : (
           <textarea
             value={editableD2Code}
-            onChange={(e) => {
-              console.log('RAJA: User manually changed D2 code in CodeEditor', {
-                newCode: e.target.value,
-                previousCode: editableD2Code,
-                hasChanges: e.target.value !== currentD2Code,
-                timestamp: new Date().toISOString()
-              });
-              onCodeChange(e.target.value);
-            }}
+            onChange={(e) => onCodeChange(e.target.value)}
             className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4"
             style={{
               minHeight: '100%',

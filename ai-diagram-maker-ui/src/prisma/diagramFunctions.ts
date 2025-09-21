@@ -55,18 +55,7 @@ export type DiagramWithLatestRevision = Prisma.DiagramGetPayload<{
  * Create a new diagram with an initial revision
  */
 export async function createDiagram(data: CreateDiagramData): Promise<DiagramWithRevisions> {
-  console.log('RAJA: createDiagram called', {
-    title: data.title,
-    workspaceId: data.workspaceId,
-    hasInitialD2Code: !!data.initialD2Code,
-    initialD2CodeLength: data.initialD2Code?.length || 0,
-    changeComment: data.changeComment,
-    timestamp: new Date().toISOString()
-  });
-
   return await prismaClient.$transaction(async (tx) => {
-    console.log('RAJA: Starting database transaction for createDiagram');
-    
     // Create the diagram
     const diagram = await tx.diagram.create({
       data: {
@@ -81,21 +70,9 @@ export async function createDiagram(data: CreateDiagramData): Promise<DiagramWit
       }
     })
 
-    console.log('RAJA: Diagram created', {
-      diagramId: diagram.id,
-      title: diagram.title,
-      workspaceId: diagram.workspaceId
-    });
-
     // Create initial revision if D2 code is provided
     if (data.initialD2Code) {
-      console.log('RAJA: Creating initial revision with D2 code', {
-        diagramId: diagram.id,
-        d2CodeLength: data.initialD2Code.length,
-        changeComment: data.changeComment || 'Initial diagram creation'
-      });
-      
-      const initialRevision = await tx.diagramRevision.create({
+      await tx.diagramRevision.create({
         data: {
           diagramId: diagram.id,
           version: 1,
@@ -103,15 +80,9 @@ export async function createDiagram(data: CreateDiagramData): Promise<DiagramWit
           changeComment: data.changeComment || 'Initial diagram creation'
         }
       })
-      
-      console.log('RAJA: Initial revision created', {
-        revisionId: initialRevision.id,
-        version: initialRevision.version,
-        diagramId: initialRevision.diagramId
-      });
 
       // Fetch the diagram with revisions to return
-      const result = await tx.diagram.findUniqueOrThrow({
+      return await tx.diagram.findUniqueOrThrow({
         where: { id: diagram.id },
         include: {
           workspace: true,
@@ -120,23 +91,7 @@ export async function createDiagram(data: CreateDiagramData): Promise<DiagramWit
           }
         }
       })
-      
-      console.log('RAJA: createDiagram transaction completed successfully with initial revision', {
-        diagramId: result.id,
-        title: result.title,
-        revisionCount: result.revisions.length,
-        workspaceId: result.workspaceId
-      });
-      
-      return result
     }
-
-    console.log('RAJA: createDiagram transaction completed successfully without initial revision', {
-      diagramId: diagram.id,
-      title: diagram.title,
-      revisionCount: 0,
-      workspaceId: diagram.workspaceId
-    });
 
     return diagram
   })
@@ -249,30 +204,13 @@ export async function addDiagramRevision(
   d2Code: string,
   changeComment?: string
 ): Promise<DiagramWithRevisions | null> {
-  console.log('RAJA: addDiagramRevision called', {
-    diagramId,
-    userId,
-    d2CodeLength: d2Code.length,
-    changeComment,
-    timestamp: new Date().toISOString()
-  });
-
   // First verify user has access to this diagram
   const existingDiagram = await findDiagramById(diagramId, userId)
-  console.log('RAJA: User access verification result', {
-    hasAccess: !!existingDiagram,
-    diagramId,
-    userId
-  });
-  
   if (!existingDiagram) {
-    console.log('RAJA: User does not have access to diagram, returning null');
     return null
   }
 
   return await prismaClient.$transaction(async (tx) => {
-    console.log('RAJA: Starting database transaction for addDiagramRevision');
-    
     // Get the latest version number
     const latestRevision = await tx.diagramRevision.findFirst({
       where: { diagramId },
@@ -281,14 +219,9 @@ export async function addDiagramRevision(
     })
 
     const nextVersion = (latestRevision?.version || 0) + 1
-    console.log('RAJA: Version calculation', {
-      latestVersion: latestRevision?.version,
-      nextVersion,
-      isFirstRevision: !latestRevision
-    });
 
     // Create new revision
-    const newRevision = await tx.diagramRevision.create({
+    await tx.diagramRevision.create({
       data: {
         diagramId,
         version: nextVersion,
@@ -296,23 +229,15 @@ export async function addDiagramRevision(
         changeComment: changeComment || `Revision ${nextVersion}`
       }
     })
-    
-    console.log('RAJA: New revision created', {
-      revisionId: newRevision.id,
-      version: newRevision.version,
-      diagramId: newRevision.diagramId
-    });
 
     // Update diagram's updatedAt timestamp
     await tx.diagram.update({
       where: { id: diagramId },
       data: { updatedAt: new Date() }
     })
-    
-    console.log('RAJA: Diagram updatedAt timestamp updated');
 
     // Return updated diagram with all revisions
-    const result = await tx.diagram.findUniqueOrThrow({
+    return await tx.diagram.findUniqueOrThrow({
       where: { id: diagramId },
       include: {
         workspace: true,
@@ -321,15 +246,6 @@ export async function addDiagramRevision(
         }
       }
     })
-    
-    console.log('RAJA: addDiagramRevision transaction completed successfully', {
-      diagramId: result.id,
-      title: result.title,
-      revisionCount: result.revisions.length,
-      latestVersion: result.revisions[0]?.version
-    });
-    
-    return result
   })
 }
 
