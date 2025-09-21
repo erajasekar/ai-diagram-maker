@@ -461,17 +461,18 @@ export const useD2CodeProcessor = ({
   }, [compiledSvg, currentDiagramTitle]);
 
   const exportPng = useCallback(async () => {
-    if (!compiledSvg) return;
+    if (!currentD2Code) return;
 
     const filename = generateExportFilename(currentDiagramTitle, 'png');
     
     try {
-      await exportPngUtil(compiledSvg, filename);
+      // Pass both SVG content (for client-side) and D2 code (for server-side fallback)
+      await exportPngUtil(compiledSvg, currentD2Code, filename);
     } catch (error) {
       console.error("PNG export failed:", error);
       // You could show a toast notification here if you have one
     }
-  }, [compiledSvg, currentDiagramTitle]);
+  }, [currentD2Code, compiledSvg, currentDiagramTitle]);
 
 
   return {

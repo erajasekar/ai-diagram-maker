@@ -39,6 +39,7 @@ interface EnvironmentConfig {
   NEXT_PUBLIC_D2_THEME: number;
   D2_LAYOUT: 'dagre' | 'elk';
   D2_THEME: number;
+  D2_API_MCP_SERVER_URL: string;
   
   // Application Configuration
   NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: number;
@@ -114,6 +115,7 @@ function loadConfig(): EnvironmentConfig {
       NEXT_PUBLIC_D2_THEME: 0,
       D2_LAYOUT: 'dagre',
       D2_THEME: 0,
+      D2_API_MCP_SERVER_URL: 'https://d2mcp-production.up.railway.app/mcp',
       NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: 3,
     };
   }
@@ -161,6 +163,7 @@ function loadConfig(): EnvironmentConfig {
     NEXT_PUBLIC_D2_THEME: parseInt(process.env.NEXT_PUBLIC_D2_THEME || '0'),
     D2_LAYOUT: validateEnum('D2_LAYOUT', process.env.D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
     D2_THEME: parseInt(process.env.D2_THEME || '0'),
+    D2_API_MCP_SERVER_URL: process.env.D2_API_MCP_SERVER_URL || 'https://d2mcp-production.up.railway.app/mcp',
     
     // Application Configuration
     NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || '3'),
@@ -341,6 +344,7 @@ class ConfigProxy {
         layout: cfg.D2_LAYOUT,
         theme: cfg.D2_THEME,
       },
+      mcpServerUrl: cfg.D2_API_MCP_SERVER_URL,
     };
   }
 

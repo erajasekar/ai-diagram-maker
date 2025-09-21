@@ -1,24 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
-import sharp from 'sharp';
+import { exportD2ToPng, extractBase64FromMCPResponse } from '@/lib/d2-mcp-client';
 
 export async function POST(request: NextRequest) {
   try {
-    const { svgContent, filename } = await request.json();
+    const { d2Code, filename } = await request.json();
 
-    if (!svgContent) {
+    if (!d2Code) {
       return NextResponse.json(
-        { error: 'SVG content is required' },
+        { error: 'D2 code is required' },
         { status: 400 }
       );
     }
 
-    // Convert SVG to PNG using Sharp
-    const pngBuffer = await sharp(Buffer.from(svgContent))
-      .png({
-        quality: 100,
-        compressionLevel: 6,
-      })
-      .toBuffer();
+    // Export D2 code to PNG using MCP server
+    const base64Data = await exportD2ToPng(d2Code);
+    
+    // Convert base64 to buffer
+    const pngBuffer = extractBase64FromMCPResponse(base64Data);
 
     // Return the PNG as a downloadable response
     return new Response(new Uint8Array(pngBuffer), {
@@ -31,8 +29,21 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('PNG export error:', error);
+    
+    // Provide more specific error messages
+    let errorMessage = 'Failed to export D2 diagram to PNG';
+    if (error instanceof Error) {
+      if (error.message.includes('Connection timeout')) {
+        errorMessage = 'D2 MCP server connection timeout. Please try again.';
+      } else if (error.message.includes('Failed to connect')) {
+        errorMessage = 'Unable to connect to D2 MCP server. Please check server availability.';
+      } else {
+        errorMessage = error.message;
+      }
+    }
+    
     return NextResponse.json(
-      { error: 'Failed to convert SVG to PNG' },
+      { error: errorMessage },
       { status: 500 }
     );
   }

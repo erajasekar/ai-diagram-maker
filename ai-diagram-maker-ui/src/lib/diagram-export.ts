@@ -127,23 +127,24 @@ export const exportPngClientSide = async (svgContent: string, filename: string):
 };
 
 /**
- * Server-side PNG export fallback
- * More reliable for complex diagrams but requires server processing
+ * Server-side PNG export using D2 MCP server
+ * More reliable and optimized for D2 diagrams
  */
-export const exportPngServerSide = async (svgContent: string, filename: string): Promise<void> => {
+export const exportPngServerSide = async (d2Code: string, filename: string): Promise<void> => {
   const response = await fetch('/api/export-png', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      svgContent,
+      d2Code,
       filename,
     }),
   });
 
   if (!response.ok) {
-    throw new Error(`Server-side export failed: ${response.statusText}`);
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || `Server-side export failed: ${response.statusText}`);
   }
 
   // Create download link from the response blob
@@ -159,36 +160,48 @@ export const exportPngServerSide = async (svgContent: string, filename: string):
 };
 
 /**
- * Smart PNG export that tries client-side first for simple diagrams,
- * then falls back to server-side for complex ones
+ * Smart PNG export that tries client-side first, then falls back to MCP server
+ * Provides optimal performance with reliable fallback
  */
-export const exportPng = async (svgContent: string, filename?: string): Promise<void> => {
-  if (!svgContent) {
-    throw new Error('No SVG content provided for export');
+export const exportPng = async (svgContent: string, d2Code: string, filename?: string): Promise<void> => {
+  if (!svgContent && !d2Code) {
+    throw new Error('Either SVG content or D2 code must be provided for export');
   }
 
   const finalFilename = filename || `diagram-${Date.now()}.png`;
 
   // Quick heuristic: if SVG is small and simple, try client-side first
-  const shouldTryClientFirst = svgContent.length < 50000 && !svgContent.includes('foreignObject');
+  const shouldTryClientFirst = svgContent && svgContent.length < 50000 && !svgContent.includes('foreignObject');
 
   try {
-    if (shouldTryClientFirst) {
+    if (shouldTryClientFirst && svgContent) {
+      console.log('🖼️ Attempting client-side PNG export...');
       // First, try client-side canvas approach for simple diagrams
       await exportPngClientSide(svgContent, finalFilename);
+      console.log('✅ Client-side PNG export successful');
+    } else if (d2Code) {
+      console.log('🖼️ Using MCP server for PNG export (complex diagram or no SVG)...');
+      // For complex diagrams or when no SVG is available, use MCP server
+      await exportPngServerSide(d2Code, finalFilename);
+      console.log('✅ MCP server PNG export successful');
     } else {
-      // For complex diagrams, go directly to server-side
-      await exportPngServerSide(svgContent, finalFilename);
+      throw new Error('No suitable export method available');
     }
   } catch (error) {
     console.warn("Initial PNG export failed, trying fallback:", error);
     
     try {
       // Fallback to the other method
-      if (shouldTryClientFirst) {
-        await exportPngServerSide(svgContent, finalFilename);
-      } else {
+      if (shouldTryClientFirst && svgContent && d2Code) {
+        console.log('🔄 Falling back to MCP server export...');
+        await exportPngServerSide(d2Code, finalFilename);
+        console.log('✅ Fallback MCP server export successful');
+      } else if (!shouldTryClientFirst && svgContent) {
+        console.log('🔄 Falling back to client-side export...');
         await exportPngClientSide(svgContent, finalFilename);
+        console.log('✅ Fallback client-side export successful');
+      } else {
+        throw error; // Re-throw if no fallback is possible
       }
     } catch (fallbackError) {
       console.error("Both PNG export methods failed:", fallbackError);
@@ -208,16 +221,28 @@ export interface ExportOptions {
 
 /**
  * Main export function that handles both SVG and PNG exports
+ * For SVG: requires svgContent
+ * For PNG: requires both svgContent and d2Code for optimal fallback strategy
  */
-export const exportDiagram = async (svgContent: string, options: ExportOptions): Promise<void> => {
+export const exportDiagram = async (
+  svgContent: string,
+  options: ExportOptions,
+  d2Code?: string
+): Promise<void> => {
   const { title = '', format, customFilename } = options;
   
   const filename = customFilename || generateExportFilename(title, format);
   
   if (format === 'svg') {
+    if (!svgContent) {
+      throw new Error('SVG export requires SVG content');
+    }
     exportSvg(svgContent, filename);
   } else if (format === 'png') {
-    await exportPng(svgContent, filename);
+    if (!svgContent && !d2Code) {
+      throw new Error('PNG export requires either SVG content or D2 code');
+    }
+    await exportPng(svgContent, d2Code || '', filename);
   } else {
     throw new Error(`Unsupported export format: ${format}`);
   }
