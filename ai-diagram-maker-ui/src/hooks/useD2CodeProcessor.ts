@@ -135,18 +135,41 @@ export const useD2CodeProcessor = ({
     passedWorkspaceId?: string,
     revisionOnly: boolean = false
   ) => {
+    console.log('RAJA: saveDiagramToDatabase called', {
+      d2CodeLength: d2Code.length,
+      userPrompt,
+      source,
+      passedWorkspaceId,
+      revisionOnly,
+      currentDiagramId: diagramIdRef.current,
+      currentWorkspaceId: currentWorkspaceIdRef?.current,
+      timestamp: new Date().toISOString()
+    });
+
     try {
       // Use passed workspaceId if provided, otherwise fall back to ref
       const currentWorkspaceId = passedWorkspaceId || currentWorkspaceIdRef?.current;
       
+      console.log('RAJA: Workspace ID resolved', {
+        passedWorkspaceId,
+        currentWorkspaceIdRef: currentWorkspaceIdRef?.current,
+        finalWorkspaceId: currentWorkspaceId
+      });
+      
       // Ensure workspaceId is provided - this should never happen with proper UI flow
       if (!currentWorkspaceId) {
+        console.error('RAJA: No workspaceId provided for diagram save operation');
         console.error('❌ No workspaceId provided for diagram save operation');
         return;
       }
       
       // Extract metadata from the message if available
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
+      
+      console.log('RAJA: Message metadata extracted', {
+        hasMetadata: !!metadata,
+        metadata: metadata
+      });
       
       // Determine if we should update existing diagram or create new one
       const shouldUpdateExisting = diagramIdRef.current && (
@@ -155,11 +178,27 @@ export const useD2CodeProcessor = ({
         source === D2CodeSource.TOOL_RESULT
       );
       
+      console.log('RAJA: Diagram update strategy determined', {
+        shouldUpdateExisting,
+        currentDiagramId: diagramIdRef.current,
+        source,
+        isUserEdit: source === D2CodeSource.USER_EDIT,
+        isTextMarkdown: source === D2CodeSource.TEXT_MARKDOWN_BLOCK,
+        isToolResult: source === D2CodeSource.TOOL_RESULT
+      });
+      
       const title = generateDiagramTitle(userPrompt);
       const changeComment = generateChangeComment(userPrompt, source);
 
+      console.log('RAJA: Generated title and change comment', {
+        title,
+        changeComment,
+        userPrompt
+      });
+
       
       if (revisionOnly) {
+        console.log('RAJA: Using revisionOnly path for saving diagram');
         // Save only diagram revision without conversation tracking
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
@@ -168,12 +207,31 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
         };
+        
+        console.log('RAJA: Calling saveDiagramRevisionOnlyAction with data', {
+          actionData,
+          isUpdate: shouldUpdateExisting,
+          diagramId: actionData.diagramId
+        });
+        
         const result = await saveDiagramRevisionOnlyAction(actionData);
+        
+        console.log('RAJA: saveDiagramRevisionOnlyAction result', {
+          success: result.success,
+          error: result.error,
+          hasData: !!result.data
+        });
         
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
           
+          console.log('RAJA: Diagram revision saved successfully, updating state', {
+            diagramId: diagram.id,
+            latestRevisionId: latestRevision.id,
+            isNewDiagram: !shouldUpdateExisting,
+            revisionCount: diagram.revisions.length
+          });
           console.log(`✅ Diagram revision saved successfully:`, {
             diagramId: diagram.id,
             latestRevisionId: latestRevision.id,
@@ -186,6 +244,11 @@ export const useD2CodeProcessor = ({
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
         } else {
+          console.error('RAJA: Failed to save diagram revision:', {
+            error: result.error,
+            success: result.success,
+            hasData: !!result.data
+          });
           console.error('❌ Failed to save diagram revision:', result.error);
         }
       } else {
@@ -237,6 +300,15 @@ export const useD2CodeProcessor = ({
         }
       }
     } catch (error) {
+      console.error('RAJA: Exception in saveDiagramToDatabase:', {
+        error: error,
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        d2CodeLength: d2Code.length,
+        userPrompt,
+        source,
+        revisionOnly
+      });
       console.error('❌ Error saving diagram to database:', error);
     }
   }, [currentWorkspaceIdRef]);
@@ -381,20 +453,62 @@ export const useD2CodeProcessor = ({
   }, [compileD2Code]);
 
   const handleCodeChange = useCallback((newCode: string) => {
+    console.log('RAJA: handleCodeChange called', {
+      newCodeLength: newCode.length,
+      currentD2CodeLength: currentD2Code.length,
+      hasChanges: newCode !== currentD2Code,
+      newCodePreview: newCode.substring(0, 100) + '...',
+      currentCodePreview: currentD2Code.substring(0, 100) + '...',
+      timestamp: new Date().toISOString()
+    });
+    
     setEditableD2Code(newCode);
     setHasUnsavedChanges(newCode !== currentD2Code);
+    
+    console.log('RAJA: handleCodeChange state updated', {
+      hasUnsavedChanges: newCode !== currentD2Code,
+      editableD2CodeLength: newCode.length
+    });
   }, [currentD2Code]);
 
   const saveD2Code = useCallback(async () => {
-    if (!hasUnsavedChanges) return;
+    console.log('RAJA: saveD2Code called', {
+      hasUnsavedChanges,
+      editableD2CodeLength: editableD2Code.length,
+      currentD2CodeLength: currentD2Code.length,
+      workspaceId: currentWorkspaceIdRef?.current,
+      diagramId: diagramIdRef.current,
+      timestamp: new Date().toISOString()
+    });
+
+    if (!hasUnsavedChanges) {
+      console.log('RAJA: No unsaved changes, returning early');
+      return;
+    }
     
     setIsSaving(true);
     try {
+      console.log('RAJA: Starting compilation of user-edited code', {
+        codeLength: editableD2Code.length,
+        codePreview: editableD2Code.substring(0, 100) + '...'
+      });
       console.log('🔧 Compiling user-edited code before saving...');
       // Use regular compilation for user edits (not streaming)
       const result: D2CompilationResult = await compileD2ClientSide(editableD2Code, false);
       
+      console.log('RAJA: Compilation result received', {
+        hasSvg: !!result.svg,
+        hasError: !!result.error,
+        error: result.error,
+        svgLength: result.svg?.length || 0
+      });
+
       if (result.svg) {
+        console.log('RAJA: Compilation successful, updating state and saving to database', {
+          svgLength: result.svg.length,
+          lastUserPrompt: lastUserPromptRef.current,
+          workspaceId: currentWorkspaceIdRef?.current
+        });
         console.log('✅ User-edited code compiled successfully, saving to database...');
         
         setCurrentD2Code(editableD2Code);
@@ -403,39 +517,78 @@ export const useD2CodeProcessor = ({
         setCompilationError("");
         
         // Save user-edited code to database
-        if (lastUserPromptRef.current) {
-          const mockMessage: CustomUIMessage = {
-            id: `user-edit-${Date.now()}`,
-            role: 'assistant',
-            parts: [],
-            metadata: {
-              sequenceId: Date.now(),
-              hasD2Code: true
-            }
-          };
-          
-          saveDiagramToDatabase(
-            editableD2Code, 
-            mockMessage, 
-            lastUserPromptRef.current + ' (user edited)', 
-            D2CodeSource.USER_EDIT, 
-            currentWorkspaceIdRef?.current, // workspaceId
-            true // revisionOnly
-          ).catch(error => console.error('Background database save failed:', error));
-        }
+        const mockMessage: CustomUIMessage = {
+          id: `user-edit-${Date.now()}`,
+          role: 'assistant',
+          parts: [],
+          metadata: {
+            sequenceId: Date.now(),
+            hasD2Code: true
+          }
+        };
+        
+        const userPrompt = lastUserPromptRef.current 
+          ? lastUserPromptRef.current + ' (user edited)'
+          : ' (user edited)';
+        
+        console.log('RAJA: Calling saveDiagramToDatabase with user edit', {
+          d2Code: editableD2Code,
+          userPrompt: userPrompt,
+          source: D2CodeSource.USER_EDIT,
+          workspaceId: currentWorkspaceIdRef?.current,
+          revisionOnly: true,
+          hasLastUserPrompt: !!lastUserPromptRef.current
+        });
+        
+        saveDiagramToDatabase(
+          editableD2Code, 
+          mockMessage, 
+          userPrompt, 
+          D2CodeSource.USER_EDIT, 
+          currentWorkspaceIdRef?.current, // workspaceId
+          true // revisionOnly
+        ).then((result) => {
+          console.log('RAJA: saveDiagramToDatabase completed successfully', {
+            result: result,
+            timestamp: new Date().toISOString()
+          });
+        }).catch(error => {
+          console.error('RAJA: Background database save failed with detailed error:', {
+            error: error,
+            message: error instanceof Error ? error.message : 'Unknown error',
+            stack: error instanceof Error ? error.stack : undefined,
+            editableD2CodeLength: editableD2Code.length,
+            workspaceId: currentWorkspaceIdRef?.current,
+            diagramId: diagramIdRef.current,
+            timestamp: new Date().toISOString()
+          });
+          console.error('Background database save failed:', error);
+        });
       } else if (result.error === "Compilation cancelled") {
         // Don't process cancelled compilations
+        console.log('RAJA: User edit compilation was cancelled, ignoring result');
         console.log('User edit compilation was cancelled, ignoring result');
         return;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
+        console.error('RAJA: User-edited code compilation failed:', {
+          error: errorMessage,
+          codeLength: editableD2Code.length
+        });
         console.error('❌ User-edited code compilation failed:', errorMessage);
         setCompilationError(errorMessage);
       }
     } catch (error) {
+      console.error('RAJA: Exception during saveD2Code:', {
+        error: error,
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        editableD2CodeLength: editableD2Code.length
+      });
       console.error("Failed to compile user-edited D2 code:", error);
       setCompilationError("Failed to compile D2 code");
     } finally {
+      console.log('RAJA: saveD2Code finally block - setting isSaving to false');
       setIsSaving(false);
     }
   }, [hasUnsavedChanges, editableD2Code, saveDiagramToDatabase, currentWorkspaceIdRef]);
