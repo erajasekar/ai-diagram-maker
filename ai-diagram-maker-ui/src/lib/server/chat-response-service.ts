@@ -8,6 +8,7 @@ import { streamText, stepCountIs } from "ai";
 import { type ModelInstance } from "./ai-model-service";
 import { type ProcessedChatRequest } from "./chat-request-processor";
 import { createMessageMetadataHandler, createMetadataHandlerConfig } from "./message-metadata-handler";
+import { getToolsForContext } from "./ai-tools";
 
 export interface TokenUsage {
   cachedInputTokens?: number;
@@ -39,7 +40,8 @@ export class ChatResponseService {
   public async generateStreamingResponse(
     processedRequest: ProcessedChatRequest,
     d2Code?: string,
-    options: StreamingOptions = {}
+    options: StreamingOptions = {},
+    diagramId?: string
   ) {
     console.log("=== LLM Response Started ===");
     console.log("Model:", this.modelInstance.config.provider);
@@ -59,12 +61,19 @@ export class ChatResponseService {
 
     const streamingOptions = { ...defaultOptions, ...options };
 
+    // Get appropriate tools based on context (new diagram vs editing)
+    const tools = getToolsForContext(diagramId, d2Code);
+    
+    console.log("Tools enabled:", Object.keys(tools).length > 0 ? Object.keys(tools) : "None");
+    
     // Generate streaming response
     const result = await streamText({
       model: this.modelInstance.model,
       temperature: this.modelInstance.config.temperature,
       stopWhen: streamingOptions.stopWhen,
       messages: [...processedRequest.systemMessages, ...processedRequest.modelMessages],
+      tools,
+      toolChoice: Object.keys(tools).length > 0 ? 'auto' : undefined,
       onFinish: streamingOptions.onFinish,
     });
 

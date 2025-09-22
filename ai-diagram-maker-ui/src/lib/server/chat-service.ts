@@ -63,7 +63,9 @@ export class ChatService {
       const responseService = new ChatResponseService(modelInstance);
       const response = await responseService.generateStreamingResponse(
         processedRequest,
-        request.d2Code
+        request.d2Code,
+        {}, // default streaming options
+        request.diagramId
       );
 
       // Credits will be consumed automatically when diagram is saved
