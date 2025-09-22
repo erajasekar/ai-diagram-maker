@@ -34,6 +34,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   
   // Refs for stable references in hooks
   const currentD2CodeRef = useRef<string>("");
@@ -210,14 +211,72 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     chat.handleSubmit(e);
   }, [chat, handleUserPromptTracking]);
 
+  // Focus management refs
+  const isUserInteractingWithCanvas = useRef(false);
+  const focusTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   // Auto-scroll to bottom of chat
   const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Only scroll to bottom if user is not actively interacting with canvas
+    if (!isUserInteractingWithCanvas.current) {
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   };
+
+  // Focus canvas when D2 content is rendered
+  const focusCanvas = useCallback(() => {
+    if (canvasRef.current && !isUserInteractingWithCanvas.current) {
+      // Clear any existing timeout
+      if (focusTimeoutRef.current) {
+        clearTimeout(focusTimeoutRef.current);
+      }
+      
+      // Add a small delay to ensure the canvas is fully rendered
+      focusTimeoutRef.current = setTimeout(() => {
+        canvasRef.current?.focus({ preventScroll: true });
+        canvasRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+    }
+  }, []);
+
+  // Track canvas interactions to prevent focus stealing
+  const handleCanvasInteractionStart = useCallback(() => {
+    isUserInteractingWithCanvas.current = true;
+    // Clear the flag after a short delay to allow focus management to resume
+    if (focusTimeoutRef.current) {
+      clearTimeout(focusTimeoutRef.current);
+    }
+    focusTimeoutRef.current = setTimeout(() => {
+      isUserInteractingWithCanvas.current = false;
+    }, 2000); // 2 seconds of no interaction before allowing auto-scroll again
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
   }, [chat.messages]);
+
+  // Focus canvas when streaming D2 HTML is updated (diagram is rendered)
+  useEffect(() => {
+    if (d2Processor.streamingD2Html) {
+      focusCanvas();
+    }
+  }, [d2Processor.streamingD2Html, focusCanvas]);
+
+  // Focus canvas when compiled SVG is updated (diagram is compiled)
+  useEffect(() => {
+    if (d2Processor.compiledSvg) {
+      focusCanvas();
+    }
+  }, [d2Processor.compiledSvg, focusCanvas]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (focusTimeoutRef.current) {
+        clearTimeout(focusTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Add keyboard shortcut for saving
   useEffect(() => {
@@ -324,9 +383,26 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             currentD2Code={d2Processor.currentD2Code}
             compiledSvg={d2Processor.compiledSvg}
             copySuccess={d2Processor.copySuccess}
+            zoomScale={zoomControls.zoomScale}
             onCopy={() => d2Processor.copyD2Code(viewMode)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={d2Processor.exportPng}
+            onZoomIn={() => {
+              handleCanvasInteractionStart();
+              zoomControls.zoomIn();
+            }}
+            onZoomOut={() => {
+              handleCanvasInteractionStart();
+              zoomControls.zoomOut();
+            }}
+            onFitToPage={() => {
+              handleCanvasInteractionStart();
+              zoomControls.fitToPage();
+            }}
+            onResetZoom={() => {
+              handleCanvasInteractionStart();
+              zoomControls.resetZoom();
+            }}
           />
 
           <DiagramCanvas
@@ -338,14 +414,30 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             copySuccess={d2Processor.copySuccess}
             diagramContainerRef={diagramContainerRef}
             svgWrapperRef={svgWrapperRef}
+            canvasRef={canvasRef}
             zoomScale={zoomControls.zoomScale}
             isDragging={zoomControls.isDragging}
             onCopy={() => d2Processor.copyD2Code(viewMode)}
-            onStartDrag={zoomControls.startDrag}
-            onFitToPage={zoomControls.fitToPage}
-            onZoomIn={zoomControls.zoomIn}
-            onZoomOut={zoomControls.zoomOut}
-            onResetZoom={zoomControls.resetZoom}
+            onStartDrag={(e) => {
+              handleCanvasInteractionStart();
+              zoomControls.startDrag(e);
+            }}
+            onFitToPage={() => {
+              handleCanvasInteractionStart();
+              zoomControls.fitToPage();
+            }}
+            onZoomIn={() => {
+              handleCanvasInteractionStart();
+              zoomControls.zoomIn();
+            }}
+            onZoomOut={() => {
+              handleCanvasInteractionStart();
+              zoomControls.zoomOut();
+            }}
+            onResetZoom={() => {
+              handleCanvasInteractionStart();
+              zoomControls.resetZoom();
+            }}
           />
         </div>
       </div>

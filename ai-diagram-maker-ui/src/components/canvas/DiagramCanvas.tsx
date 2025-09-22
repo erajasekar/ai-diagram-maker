@@ -1,7 +1,7 @@
 "use client";
 
-import { Eye, Copy, Download, ChevronDown, FileImage, FileText } from "lucide-react";
-import { ZoomControls } from './ZoomControls';
+import { Eye, Copy, Download, ChevronDown, FileImage, FileText, ZoomIn, ZoomOut, Maximize, RotateCw } from "lucide-react";
+import { ZOOM_CONFIG } from '@/lib/diagram-types';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +18,7 @@ interface DiagramCanvasProps {
   copySuccess: boolean;
   diagramContainerRef: React.RefObject<HTMLDivElement | null>;
   svgWrapperRef: React.RefObject<HTMLDivElement | null>;
+  canvasRef: React.RefObject<HTMLDivElement | null>;
   zoomScale: number;
   isDragging: boolean;
   onCopy: () => void;
@@ -36,6 +37,7 @@ export const DiagramCanvas = ({
   compilationError,
   diagramContainerRef,
   svgWrapperRef,
+  canvasRef,
   zoomScale,
   isDragging,
   onStartDrag,
@@ -110,7 +112,7 @@ export const DiagramCanvas = ({
               display: 'flex',
               alignItems: 'flex-start',
               justifyContent: 'flex-start',
-              height: 'calc(100% - 60px)',
+              height: '100%',
               minHeight: '400px',
               padding: '20px'
             }}
@@ -163,15 +165,6 @@ export const DiagramCanvas = ({
                 }}
               />
             </div>
-            
-            {/* Zoom Controls */}
-            <ZoomControls
-              zoomScale={zoomScale}
-              onZoomIn={onZoomIn}
-              onZoomOut={onZoomOut}
-              onFitToPage={onFitToPage}
-              onResetZoom={onResetZoom}
-            />
           </div>
         </div>
       );
@@ -210,7 +203,14 @@ export const DiagramCanvas = ({
   };
 
   return (
-    <div className="flex-1 bg-gray-50" style={{ height: 'calc(100vh - 73px)' }}>
+    <div 
+      ref={canvasRef}
+      className="flex-1 bg-gray-50" 
+      style={{ height: 'calc(100vh - 73px)' }}
+      tabIndex={0}
+      onMouseDown={onStartDrag}
+      onTouchStart={onStartDrag}
+    >
       <div className="w-full h-full p-4">
         {renderCanvasContent()}
       </div>
@@ -222,18 +222,28 @@ interface DiagramCanvasHeaderProps {
   currentD2Code: string;
   compiledSvg: string;
   copySuccess: boolean;
+  zoomScale?: number;
   onCopy: () => void;
   onExportSvg: () => void;
   onExportPng: () => Promise<void>;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
+  onFitToPage?: () => void;
+  onResetZoom?: () => void;
 }
 
 export const DiagramCanvasHeader = ({
   currentD2Code,
   compiledSvg,
   copySuccess,
+  zoomScale,
   onCopy,
   onExportSvg,
-  onExportPng
+  onExportPng,
+  onZoomIn,
+  onZoomOut,
+  onFitToPage,
+  onResetZoom
 }: DiagramCanvasHeaderProps) => {
   return (
     <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
@@ -241,6 +251,41 @@ export const DiagramCanvasHeader = ({
         <h2 className="text-lg font-semibold text-gray-900">
           Diagram Canvas
         </h2>
+        {/* Zoom Controls */}
+        {zoomScale !== undefined && onZoomIn && onZoomOut && onFitToPage && onResetZoom && (
+          <div className="flex items-center gap-1 bg-gray-50 rounded-lg p-1 border border-gray-200">
+            <button
+              onClick={onZoomOut}
+              disabled={zoomScale <= ZOOM_CONFIG.MIN_SCALE}
+              className="w-8 h-8 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed border border-gray-200 rounded-md flex items-center justify-center transition-all"
+              title="Zoom Out"
+            >
+              <ZoomOut className="w-3 h-3 text-gray-700" />
+            </button>
+            <button
+              onClick={onZoomIn}
+              disabled={zoomScale >= ZOOM_CONFIG.MAX_SCALE}
+              className="w-8 h-8 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed border border-gray-200 rounded-md flex items-center justify-center transition-all"
+              title="Zoom In"
+            >
+              <ZoomIn className="w-3 h-3 text-gray-700" />
+            </button>
+            <button
+              onClick={onFitToPage}
+              className="w-8 h-8 bg-white hover:bg-gray-50 border border-gray-200 rounded-md flex items-center justify-center transition-all"
+              title="Fit to Page"
+            >
+              <Maximize className="w-3 h-3 text-gray-700" />
+            </button>
+            <button
+              onClick={onResetZoom}
+              className="w-8 h-8 bg-white hover:bg-gray-50 border border-gray-200 rounded-md flex items-center justify-center transition-all"
+              title="Reset Zoom"
+            >
+              <RotateCw className="w-3 h-3 text-gray-700" />
+            </button>
+          </div>
+        )}
       </div>
       <div className="flex items-center space-x-2">
         {/* Action Buttons */}
