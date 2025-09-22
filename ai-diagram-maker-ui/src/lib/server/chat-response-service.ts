@@ -75,6 +75,16 @@ export class ChatResponseService {
       tools,
       toolChoice: Object.keys(tools).length > 0 ? 'auto' : undefined,
       onFinish: streamingOptions.onFinish,
+      onToolCall: ({ toolCall }) => {
+        console.log("=== TOOL CALL STARTED ===");
+        console.log("Tool Name:", toolCall.toolName);
+        console.log("Tool Args:", toolCall.args);
+      },
+      onToolResult: ({ toolCall, result }) => {
+        console.log("=== TOOL CALL COMPLETED ===");
+        console.log("Tool Name:", toolCall.toolName);
+        console.log("Tool Result:", result);
+      },
     });
 
     // Create metadata handler configuration
