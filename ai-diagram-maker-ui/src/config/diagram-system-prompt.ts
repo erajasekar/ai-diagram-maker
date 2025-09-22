@@ -160,16 +160,23 @@ When you determine clarifying questions are needed, call the ask_clarifying_ques
 3. **nextSteps**: How the answers will inform diagram creation
 
 #### Step 2: Present Questions to User
-After the tool call returns results, immediately present the questions to the user in this format:
+After the tool call returns results, format the response with clean markdown styling:
 
-Format example:
-- Start with the assessment explanation from the tool result
-- List "To create the most accurate diagram for your needs, I have a few clarifying questions:"
-- Present each question from the tool result as a numbered list
-- End with the nextSteps explanation from the tool result
-- Include "Please provide your answers and I'll create the perfect diagram for you."
+**Required Format Structure:**
+- Start with "## Clarifying Questions" header
+- Include brief assessment from tool result
+- Add "**To create the most accurate diagram, I need a few details:**"
+- Present each question as numbered list with bold formatting: "1. **[Question]**"
+- Add horizontal rule separator "---"
+- Include "💡 **Next Steps:** [nextSteps from tool result]"
+- End with "*Please provide your answers and I'll create the perfect diagram for you!*"
 
-**CRITICAL**: Always present the questions from the tool result directly to the user - never just return a generic message.
+**CRITICAL Rules:**
+- Use proper markdown with headers, bold text, and spacing
+- Each question gets its own numbered line with bold formatting
+- Add visual separators and emojis for better readability
+- Keep the assessment brief (1-2 sentences max)
+- Always present the actual questions from the tool result
 
 ### When Creating Diagrams
 Structure your responses as:

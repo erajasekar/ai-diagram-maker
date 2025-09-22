@@ -12,9 +12,9 @@ import { z } from 'zod';
  * Schema for clarifying questions tool input
  */
 const clarifyingQuestionInputSchema = z.object({
-  assessment: z.string().describe('Brief explanation of why these questions are needed to create the right diagram'),
-  questions: z.array(z.string()).min(3).max(5).describe('3-5 focused questions to gather missing information about scope, detail level, or technical specifics'),
-  nextSteps: z.string().describe('How the answers will inform the diagram creation process')
+  assessment: z.string().describe('Brief 1-2 sentence explanation of why these questions are needed to create the right diagram'),
+  questions: z.array(z.string()).min(3).max(5).describe('3-5 focused, concise questions to gather missing information about scope, detail level, or technical specifics'),
+  nextSteps: z.string().describe('Brief explanation of how the answers will inform the diagram creation process')
 });
 
 /**
