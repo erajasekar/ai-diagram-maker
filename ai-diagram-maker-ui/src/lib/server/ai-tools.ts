@@ -25,10 +25,6 @@ export const askClarifyingQuestionTool = tool({
   inputSchema: clarifyingQuestionInputSchema,
   execute: async ({ assessment, questions, nextSteps }) => {
     console.log("=== CLARIFYING QUESTION TOOL EXECUTED ===");
-    console.log("Assessment:", assessment);
-    console.log("Questions:", questions);
-    console.log("Next Steps:", nextSteps);
-    console.log("Tool input validation passed");
     
     // For clarifying questions, we return the questions to be presented to the user
     // The AI SDK will handle the actual presentation and user interaction
