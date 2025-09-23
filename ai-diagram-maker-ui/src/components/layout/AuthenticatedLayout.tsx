@@ -4,14 +4,12 @@ import { redirect } from 'next/navigation'
 
 interface AuthenticatedLayoutProps {
   children: React.ReactNode
-  title?: string
   showBackButton?: boolean
   backHref?: string
 }
 
 export default async function AuthenticatedLayout({ 
   children, 
-  title,
   showBackButton,
   backHref 
 }: AuthenticatedLayoutProps) {
@@ -27,7 +25,6 @@ export default async function AuthenticatedLayout({
     <div className="min-h-screen bg-gray-50">
       <Header 
         user={user} 
-        title={title}
         showBackButton={showBackButton}
         backHref={backHref}
       />

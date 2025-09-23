@@ -5,7 +5,6 @@ import UsageContent from './UsageContent'
 export default function UsagePage() {
   return (
     <AuthenticatedLayout 
-      title="Usage & Credits"
       showBackButton={true}
       backHref="/dashboard"
     >

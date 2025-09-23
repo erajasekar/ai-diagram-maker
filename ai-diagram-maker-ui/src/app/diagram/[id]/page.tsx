@@ -20,7 +20,6 @@ export default async function DiagramPage(props: DiagramPageProps) {
   if (params.id === 'new') {
     return (
       <AuthenticatedLayout 
-        title="AI Diagram Maker"
         showBackButton={true}
         backHref="/dashboard"
       >
@@ -39,7 +38,6 @@ export default async function DiagramPage(props: DiagramPageProps) {
 
   return (
     <AuthenticatedLayout 
-      title="AI Diagram Maker"
       showBackButton={true}
       backHref="/dashboard"
     >

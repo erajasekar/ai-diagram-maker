@@ -38,13 +38,9 @@ export const DiagramCanvas = ({
   diagramContainerRef,
   svgWrapperRef,
   canvasRef,
-  zoomScale,
   isDragging,
   onStartDrag,
-  onFitToPage,
-  onZoomIn,
-  onZoomOut,
-  onResetZoom
+  onFitToPage
 }: DiagramCanvasProps) => {
   const renderCanvasContent = () => {
     if (isAutoFixingError) {

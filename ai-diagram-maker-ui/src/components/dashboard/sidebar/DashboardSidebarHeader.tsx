@@ -3,13 +3,7 @@
 import Image from 'next/image'
 import { SidebarHeader } from '@/components/ui/sidebar'
 
-interface DashboardSidebarHeaderProps {
-  title?: string
-}
-
-export function DashboardSidebarHeader({ 
-  title = "AI Diagram Maker" 
-}: DashboardSidebarHeaderProps) {
+export function DashboardSidebarHeader() {
   return (
     <SidebarHeader className="border-b p-4">
       <div className="flex items-center gap-3">
