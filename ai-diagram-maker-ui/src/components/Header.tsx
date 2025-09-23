@@ -20,7 +20,7 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
           <div className="flex items-center space-x-6">
             <div className="flex items-center">
               <Image
-                src="/horizontal-logo-no-tag-var1.png"
+                src="/horizontal-logo-white-transparent.png"
                 alt="AI Diagram Maker"
                 width={1600}
                 height={200}

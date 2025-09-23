@@ -14,11 +14,11 @@ export function DashboardSidebarHeader({
     <SidebarHeader className="border-b p-4">
       <div className="flex items-center gap-3">
         <Image
-          src="/sidebar-logo-1.png"
+          src="/sidebar-logo-3.png"
           alt="AI Diagram Maker"
           width={1600}
           height={200}
-          className="h-12 md:h-14 lg:h-16 w-auto"
+          className="h-12 md:h-12 lg:h-14 w-auto"
         />
       </div>
     </SidebarHeader>
