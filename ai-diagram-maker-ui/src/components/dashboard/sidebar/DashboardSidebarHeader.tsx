@@ -1,6 +1,6 @@
 'use client'
 
-import { Brain } from 'lucide-react'
+import Image from 'next/image'
 import { SidebarHeader } from '@/components/ui/sidebar'
 
 interface DashboardSidebarHeaderProps {
@@ -12,11 +12,14 @@ export function DashboardSidebarHeader({
 }: DashboardSidebarHeaderProps) {
   return (
     <SidebarHeader className="border-b p-4">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-          <Brain className="w-5 h-5 text-white" />
-        </div>
-        <span className="font-semibold">{title}</span>
+      <div className="flex items-center gap-3">
+        <Image
+          src="/sidebar-logo-1.png"
+          alt="AI Diagram Maker"
+          width={1600}
+          height={200}
+          className="h-12 md:h-14 lg:h-16 w-auto"
+        />
       </div>
     </SidebarHeader>
   )
