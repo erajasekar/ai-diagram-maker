@@ -3,15 +3,15 @@
 import { User } from '@supabase/supabase-js'
 import UserProfile from './UserProfile'
 import Link from 'next/link'
+import Image from 'next/image'
 
 interface HeaderProps {
   user: User
-  title?: string
   showBackButton?: boolean
   backHref?: string
 }
 
-export default function Header({ user, title = "AI Diagram Maker", showBackButton = false, backHref = "/dashboard" }: HeaderProps) {
+export default function Header({ user, showBackButton = false, backHref = "/dashboard" }: HeaderProps) {
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -30,13 +30,15 @@ export default function Header({ user, title = "AI Diagram Maker", showBackButto
                 <span className="text-sm font-medium">Dashboard</span>
               </Link>
             )}
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-                </svg>
-              </div>
-              <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+            <div className="flex items-center">
+              <Image
+                src="/horizontal-logo-no-tag.png"
+                alt="AI Diagram Maker"
+                width={1600}
+                height={200}
+                className="h-24 md:h-28 lg:h-32 w-auto"
+                priority
+              />
             </div>
           </div>
 
