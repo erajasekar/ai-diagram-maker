@@ -383,26 +383,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             currentD2Code={d2Processor.currentD2Code}
             compiledSvg={d2Processor.compiledSvg}
             copySuccess={d2Processor.copySuccess}
-            zoomScale={zoomControls.zoomScale}
             onCopy={() => d2Processor.copyD2Code(viewMode)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={d2Processor.exportPng}
-            onZoomIn={() => {
-              handleCanvasInteractionStart();
-              zoomControls.zoomIn();
-            }}
-            onZoomOut={() => {
-              handleCanvasInteractionStart();
-              zoomControls.zoomOut();
-            }}
-            onFitToPage={() => {
-              handleCanvasInteractionStart();
-              zoomControls.fitToPage();
-            }}
-            onResetZoom={() => {
-              handleCanvasInteractionStart();
-              zoomControls.resetZoom();
-            }}
           />
 
           <DiagramCanvas
