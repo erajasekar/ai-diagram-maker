@@ -39,7 +39,7 @@ export default function UserProfile({ user }: UserProfileProps) {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+        className="flex items-center space-x-2 p-2 rounded-lg hover:bg-white/10 transition-colors"
       >
         {avatarUrl && !imageError ? (
           <Image
@@ -47,7 +47,7 @@ export default function UserProfile({ user }: UserProfileProps) {
             alt={displayName}
             width={32}
             height={32}
-            className="w-8 h-8 rounded-full object-cover border border-gray-200 bg-gray-100"
+            className="w-8 h-8 rounded-full object-cover border-2 border-white/20 bg-white/10"
             onError={() => {
               console.error('Failed to load avatar image:', avatarUrl)
               setImageError(true)
@@ -60,11 +60,11 @@ export default function UserProfile({ user }: UserProfileProps) {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center border border-gray-200">
+          <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/20">
             <UserIcon className="w-4 h-4 text-white" />
           </div>
         )}
-        <ChevronDown className="w-4 h-4 text-gray-500" />
+        <ChevronDown className="w-4 h-4 text-white/80" />
       </button>
 
       {isOpen && (
