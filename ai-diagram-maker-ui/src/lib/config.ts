@@ -43,6 +43,10 @@ interface EnvironmentConfig {
   
   // Application Configuration
   NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: number;
+  
+  // LemonSqueezy Configuration
+  LEMONSQUEEZY_API_KEY?: string;
+  LEMONSQUEEZY_WEBHOOK_SECRET?: string;
 }
 
 // Configuration validation errors
@@ -117,6 +121,10 @@ function loadConfig(): EnvironmentConfig {
       D2_THEME: 0,
       D2_API_MCP_SERVER_URL: 'https://d2mcp-production.up.railway.app/mcp',
       NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: 3,
+      
+      // LemonSqueezy (build-time placeholders)
+      LEMONSQUEEZY_API_KEY: undefined,
+      LEMONSQUEEZY_WEBHOOK_SECRET: undefined,
     };
   }
 
@@ -167,6 +175,10 @@ function loadConfig(): EnvironmentConfig {
     
     // Application Configuration
     NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || '3'),
+    
+    // LemonSqueezy Configuration
+    LEMONSQUEEZY_API_KEY: process.env.LEMONSQUEEZY_API_KEY,
+    LEMONSQUEEZY_WEBHOOK_SECRET: process.env.LEMONSQUEEZY_WEBHOOK_SECRET,
   };
 }
 
@@ -353,6 +365,15 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       maxLlmD2CodeRetry: cfg.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY,
+    };
+  }
+
+  // LemonSqueezy Configuration
+  get lemonSqueezy() {
+    const cfg = getConfig();
+    return {
+      apiKey: cfg.LEMONSQUEEZY_API_KEY,
+      webhookSecret: cfg.LEMONSQUEEZY_WEBHOOK_SECRET,
     };
   }
 }
