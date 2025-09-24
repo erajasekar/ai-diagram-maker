@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
-import { getUserPlanName } from '@/prisma/subscriptionFunctions'
 import { createClient } from '@/lib/supabase/client'
 
 export default function AccountContent() {
