@@ -4,43 +4,38 @@ import { useEffect, useState } from 'react'
 import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
-import { createClient } from '@/lib/supabase/client'
 
 export default function AccountContent() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
   const { refreshCredits } = useCanPerformAction()
   const [planName, setPlanName] = useState<string>('Loading...')
   const [userEmail, setUserEmail] = useState<string>('')
-  const supabase = createClient()
 
   // Refresh credit cache when account page loads
   useEffect(() => {
     CreditSyncService.invalidateCreditCache()
     
-    // Get user info and plan name
+    // Get user info and plan name from single endpoint
     const fetchUserData = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (user) {
-          setUserEmail(user.email || '')
-          
-          // Fetch plan name from server
-          const response = await fetch('/api/user/plan-name')
-          if (response.ok) {
-            const data = await response.json()
-            setPlanName(data.planName)
-          } else {
-            setPlanName('Basic Plan')
-          }
+        const response = await fetch('/api/user/plan')
+        if (response.ok) {
+          const data = await response.json()
+          setPlanName(data.planName)
+          setUserEmail(data.email || '')
+        } else {
+          setPlanName('Basic Plan')
+          setUserEmail('')
         }
       } catch (error) {
         console.error('Error fetching user data:', error)
         setPlanName('Basic Plan')
+        setUserEmail('')
       }
     }
     
     fetchUserData()
-  }, [supabase.auth])
+  }, [])
 
   if (error) {
     return (
