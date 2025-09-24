@@ -13,7 +13,8 @@ import {
 } from './constants'
 import { 
   updateCreditBalanceForActivePlan,
-  updateCreditBalanceForBasicPlan 
+  updateCreditBalanceForBasicPlan,
+  invalidateCreditCacheAfterUpdate 
 } from './creditFunctions'
 import { ServerCreditSyncService } from '@/lib/client/credit-sync'
 
@@ -143,6 +144,9 @@ export async function updateUserPlanForActiveSubscription(
     // Update UserCreditBalance with new plan limits (outside transaction for cleaner error handling)
     await updateCreditBalanceForActivePlan(userId, subscriptionPlan.id)
 
+    // Invalidate SWR credit cache after update
+    await invalidateCreditCacheAfterUpdate()
+
     // Log credit update for cache invalidation awareness
     ServerCreditSyncService.logCreditUpdate(userId, `Subscription upgraded to ${subscriptionPlan.name}`)
 
@@ -221,6 +225,9 @@ export async function updateUserPlanForExpiredSubscription(
 
     // Update UserCreditBalance back to Basic plan limits (outside transaction for cleaner error handling)
     await updateCreditBalanceForBasicPlan(userId, basicPlan.id)
+
+    // Invalidate SWR credit cache after update
+    await invalidateCreditCacheAfterUpdate()
 
     // Log credit update for cache invalidation awareness
     ServerCreditSyncService.logCreditUpdate(userId, 'Subscription expired - reverted to Basic plan')
