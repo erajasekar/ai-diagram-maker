@@ -1,21 +1,21 @@
 import { Suspense } from 'react'
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
-import UsageContent from './UsageContent'
+import AccountContent from './AccountContent'
 
-export default function UsagePage() {
+export default function AccountPage() {
   return (
     <AuthenticatedLayout 
       showBackButton={true}
       backHref="/dashboard"
     >
-      <Suspense fallback={<UsagePageSkeleton />}>
-        <UsageContent />
+      <Suspense fallback={<AccountPageSkeleton />}>
+        <AccountContent />
       </Suspense>
     </AuthenticatedLayout>
   )
 }
 
-function UsagePageSkeleton() {
+function AccountPageSkeleton() {
   return (
     <div className="max-w-4xl mx-auto p-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

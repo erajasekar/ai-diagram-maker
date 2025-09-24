@@ -213,6 +213,20 @@ export async function getUserPlan(userId: string) {
 }
 
 /**
+ * Get user's subscription plan name
+ */
+export async function getUserPlanName(userId: string): Promise<string> {
+  const userPlan = await prismaClient.userPlan.findUnique({
+    where: { userId },
+    include: {
+      plan: true
+    }
+  })
+  
+  return userPlan?.plan?.name || 'Basic Plan'
+}
+
+/**
  * Update user credit balance when credits are consumed
  * Handles billing cycle reset if needed
  */

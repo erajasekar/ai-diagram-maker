@@ -80,11 +80,11 @@ export default function UserProfile({ user }: UserProfileProps) {
             </div>
             <div className="p-1">
               <a
-                href="/usage"
+                href="/account"
                 className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
               >
                 <Activity className="w-4 h-4" />
-                <span>Usage & Credits</span>
+                <span>Account</span>
               </a>
               <button
                 onClick={handleSignOut}
