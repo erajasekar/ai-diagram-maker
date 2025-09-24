@@ -14,9 +14,7 @@ import {
 import { 
   updateCreditBalanceForActivePlan,
   updateCreditBalanceForBasicPlan,
-  invalidateCreditCacheAfterUpdate 
 } from './creditFunctions'
-import { ServerCreditSyncService } from '@/lib/client/credit-sync'
 
 /**
  * Convert LemonSqueezy attributes to structured update data
@@ -144,12 +142,6 @@ export async function updateUserPlanForActiveSubscription(
     // Update UserCreditBalance with new plan limits (outside transaction for cleaner error handling)
     await updateCreditBalanceForActivePlan(userId, subscriptionPlan.id)
 
-    // Invalidate SWR credit cache after update
-    await invalidateCreditCacheAfterUpdate()
-
-    // Log credit update for cache invalidation awareness
-    ServerCreditSyncService.logCreditUpdate(userId, `Subscription upgraded to ${subscriptionPlan.name}`)
-
     console.log(`✅ Updated UserPlan and UserCreditBalance for active subscription for user ${userId}:`, {
       planName: subscriptionPlan.name,
       lemonSubscriptionId: updateData.lemonSubscriptionId
@@ -225,12 +217,6 @@ export async function updateUserPlanForExpiredSubscription(
 
     // Update UserCreditBalance back to Basic plan limits (outside transaction for cleaner error handling)
     await updateCreditBalanceForBasicPlan(userId, basicPlan.id)
-
-    // Invalidate SWR credit cache after update
-    await invalidateCreditCacheAfterUpdate()
-
-    // Log credit update for cache invalidation awareness
-    ServerCreditSyncService.logCreditUpdate(userId, 'Subscription expired - reverted to Basic plan')
 
     console.log(`✅ Updated UserPlan and UserCreditBalance back to Basic plan for expired subscription for user ${userId}`)
 

@@ -1,6 +1,5 @@
 import { prismaClient } from './db'
 import { getPlanCreditLimit } from './subscriptionFunctions'
-import { CreditSyncService } from '@/lib/client/credit-sync'
 
 /**
  * Credit-related database operations
@@ -165,20 +164,6 @@ async function updateUserCreditBalanceInternal(
     totalCreditsLimit,
     topupCreditsAvailable: newTopupCredits
   })
-}
-
-/**
- * Invalidate credit cache after UserCreditBalance update
- * This should be called after any credit balance modification
- */
-export async function invalidateCreditCacheAfterUpdate(): Promise<void> {
-  try {
-    // Use the existing credit sync service to invalidate cache
-    await CreditSyncService.invalidateCreditCache()
-  } catch (error) {
-    // Don't throw - cache invalidation failure shouldn't break business logic
-    console.error('❌ Error invalidating credit cache after update:', error)
-  }
 }
 
 /**
