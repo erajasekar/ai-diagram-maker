@@ -89,13 +89,7 @@ export async function POST(request: Request) {
 
     // Log the received payload for debugging
     console.log('✅ LemonSqueezy webhook received:', {
-      event_name: eventName,
-      webhook_id: webhookPayload.meta?.webhook_id,
-      custom_data: webhookPayload.meta?.custom_data,
-      data_type: webhookPayload.data?.type,
-      data_id: webhookPayload.data?.id,
-      attributes: attributes,
-      timestamp: new Date().toISOString()
+      event_name: eventName
     });
 
     // Process subscription-related events
