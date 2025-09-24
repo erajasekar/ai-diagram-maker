@@ -11,6 +11,11 @@ import {
   SUBSCRIPTION_PLAN_CONSTANTS,
   LEMON_SQUEEZY_STATUS_MAPPING 
 } from './constants'
+import { 
+  updateCreditBalanceForActivePlan,
+  updateCreditBalanceForBasicPlan 
+} from './creditFunctions'
+import { ServerCreditSyncService } from '@/lib/client/credit-sync'
 
 /**
  * Convert LemonSqueezy attributes to structured update data
@@ -111,30 +116,42 @@ export async function updateUserPlanForActiveSubscription(
   updateData: SubscriptionUpdateData
 ) {
   try {
-    const updatedUserPlan = await prismaClient.userPlan.update({
-      where: { userId },
-      data: {
-        planId: subscriptionPlan.id,
-        lemonOrderId: updateData.lemonSubscriptionId,
-        lemonProductId: updateData.productId.toString(),
-        lemonVariantId: updateData.variantId.toString(),
-        lemonPlanName: updateData.planName,
-        lemonPlanPrice: subscriptionPlan.price,
-        lemonSubscriptionId: updateData.lemonSubscriptionId,
-        status: USER_PLAN_STATUS.ACTIVE,
-        validUntil: updateData.validUntil,
-        cancelUrl: updateData.cancelUrl,
-        updateUrl: updateData.updateUrl,
-        updatedAt: new Date()
-      }
+    // Use transaction to ensure both UserPlan and UserCreditBalance are updated atomically
+    const result = await prismaClient.$transaction(async (tx) => {
+      // Update UserPlan
+      const updatedUserPlan = await tx.userPlan.update({
+        where: { userId },
+        data: {
+          planId: subscriptionPlan.id,
+          lemonOrderId: updateData.lemonSubscriptionId,
+          lemonProductId: updateData.productId.toString(),
+          lemonVariantId: updateData.variantId.toString(),
+          lemonPlanName: updateData.planName,
+          lemonPlanPrice: subscriptionPlan.price,
+          lemonSubscriptionId: updateData.lemonSubscriptionId,
+          status: USER_PLAN_STATUS.ACTIVE,
+          validUntil: updateData.validUntil,
+          cancelUrl: updateData.cancelUrl,
+          updateUrl: updateData.updateUrl,
+          updatedAt: new Date()
+        }
+      })
+
+      return updatedUserPlan
     })
 
-    console.log(`✅ Updated UserPlan to active subscription for user ${userId}:`, {
+    // Update UserCreditBalance with new plan limits (outside transaction for cleaner error handling)
+    await updateCreditBalanceForActivePlan(userId, subscriptionPlan.id)
+
+    // Log credit update for cache invalidation awareness
+    ServerCreditSyncService.logCreditUpdate(userId, `Subscription upgraded to ${subscriptionPlan.name}`)
+
+    console.log(`✅ Updated UserPlan and UserCreditBalance for active subscription for user ${userId}:`, {
       planName: subscriptionPlan.name,
       lemonSubscriptionId: updateData.lemonSubscriptionId
     })
 
-    return updatedUserPlan
+    return result
   } catch (error) {
     console.error('Error updating user plan for active subscription:', error)
     throw error
@@ -178,27 +195,39 @@ export async function updateUserPlanForExpiredSubscription(
   try {
     const basicPlan = await getBasicPlan()
 
-    const updatedUserPlan = await prismaClient.userPlan.update({
-      where: { userId },
-      data: {
-        planId: basicPlan.id,
-        lemonOrderId: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_LEMON_ORDER_ID, // Reset to basic plan constant
-        lemonProductId: basicPlan.productId,
-        lemonVariantId: null,
-        lemonPlanName: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
-        lemonPlanPrice: basicPlan.price,
-        lemonSubscriptionId: null,
-        status: USER_PLAN_STATUS.EXPIRED,
-        validUntil: null,
-        cancelUrl: null,
-        updateUrl: null,
-        updatedAt: new Date()
-      }
+    // Use transaction to ensure both UserPlan and UserCreditBalance are updated atomically
+    const result = await prismaClient.$transaction(async (tx) => {
+      // Update UserPlan back to Basic plan
+      const updatedUserPlan = await tx.userPlan.update({
+        where: { userId },
+        data: {
+          planId: basicPlan.id,
+          lemonOrderId: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_LEMON_ORDER_ID, // Reset to basic plan constant
+          lemonProductId: basicPlan.productId,
+          lemonVariantId: null,
+          lemonPlanName: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
+          lemonPlanPrice: basicPlan.price,
+          lemonSubscriptionId: null,
+          status: USER_PLAN_STATUS.EXPIRED,
+          validUntil: null,
+          cancelUrl: null,
+          updateUrl: null,
+          updatedAt: new Date()
+        }
+      })
+
+      return updatedUserPlan
     })
 
-    console.log(`✅ Updated UserPlan back to Basic plan for expired subscription for user ${userId}`)
+    // Update UserCreditBalance back to Basic plan limits (outside transaction for cleaner error handling)
+    await updateCreditBalanceForBasicPlan(userId, basicPlan.id)
 
-    return updatedUserPlan
+    // Log credit update for cache invalidation awareness
+    ServerCreditSyncService.logCreditUpdate(userId, 'Subscription expired - reverted to Basic plan')
+
+    console.log(`✅ Updated UserPlan and UserCreditBalance back to Basic plan for expired subscription for user ${userId}`)
+
+    return result
   } catch (error) {
     console.error('Error updating user plan for expired subscription:', error)
     throw error

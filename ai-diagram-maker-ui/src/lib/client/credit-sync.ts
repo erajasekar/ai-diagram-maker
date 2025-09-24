@@ -8,6 +8,29 @@
 import { mutate } from 'swr';
 
 /**
+ * Server-side credit invalidation logging
+ * For use in server-side code (API routes, webhooks, etc.)
+ * 
+ * Note: Actual cache invalidation happens on the client side.
+ * This just logs that a credit update occurred for debugging.
+ */
+export class ServerCreditSyncService {
+  
+  /**
+   * Log credit changes from server-side
+   * This helps with debugging and indicates that client-side caches may be stale
+   */
+  static logCreditUpdate(userId: string, reason: string): void {
+    try {
+      console.log(`💳 Credit balance updated for user ${userId}: ${reason}`);
+      console.log('ℹ️ Clients should revalidate credit caches on next interaction');
+    } catch (error) {
+      console.error('❌ Error logging credit update:', error);
+    }
+  }
+}
+
+/**
  * Credit Sync Service
  * Handles cache invalidation when credits are consumed
  */

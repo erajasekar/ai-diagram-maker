@@ -1,4 +1,5 @@
 import { prismaClient } from './db'
+import { getPlanCreditLimit } from './subscriptionFunctions'
 
 /**
  * Credit-related database operations
@@ -108,5 +109,119 @@ export async function getRemainingCreditsCount(userId: string): Promise<number> 
   } catch (error) {
     console.error("Error getting remaining credits:", error)
     return 0
+  }
+}
+
+/**
+ * Update UserCreditBalance with new plan credit limits
+ * Used when user upgrades to a paid subscription
+ */
+export async function updateCreditBalanceForActivePlan(
+  userId: string, 
+  planId: string,
+  topupCreditsAvailable: number = 0
+): Promise<void> {
+  try {
+    // Get the credit limit for the new plan
+    const planCreditLimit = await getPlanCreditLimit(planId)
+    
+    // Get current credit balance
+    const currentBalance = await prismaClient.userCreditBalance.findUnique({
+      where: { userId },
+      select: {
+        topupCreditsAvailable: true,
+        topupCreditsUsed: true,
+        planCreditsUsed: true,
+        planCostUsd: true,
+        topupCostUsd: true
+      }
+    })
+    
+    if (!currentBalance) {
+      throw new Error(`UserCreditBalance not found for user ${userId}`)
+    }
+    
+    // Calculate new total credit limit
+    const existingTopupCredits = Number(currentBalance.topupCreditsAvailable)
+    const totalCreditsLimit = planCreditLimit + existingTopupCredits + topupCreditsAvailable
+    
+    // Update the credit balance
+    const updatedBalance = await prismaClient.userCreditBalance.update({
+      where: { userId },
+      data: {
+        planCreditsLimit: planCreditLimit,
+        topupCreditsAvailable: existingTopupCredits + topupCreditsAvailable,
+        totalCreditsLimit: totalCreditsLimit,
+        totalCreditsUsed: Number(currentBalance.planCreditsUsed) + Number(currentBalance.topupCreditsUsed),
+        totalCostUsd: Number(currentBalance.planCostUsd) + Number(currentBalance.topupCostUsd),
+        updatedAt: new Date()
+      }
+    })
+    
+    console.log(`✅ Updated UserCreditBalance for active plan upgrade for user ${userId}:`, {
+      planCreditLimit,
+      totalCreditsLimit,
+      topupCreditsAvailable: existingTopupCredits + topupCreditsAvailable
+    })
+    
+  } catch (error) {
+    console.error('Error updating credit balance for active plan:', error)
+    throw error
+  }
+}
+
+/**
+ * Update UserCreditBalance back to Basic plan limits
+ * Used when user's subscription expires
+ */
+export async function updateCreditBalanceForBasicPlan(
+  userId: string, 
+  basicPlanId: string
+): Promise<void> {
+  try {
+    // Get the credit limit for the Basic plan
+    const basicPlanCreditLimit = await getPlanCreditLimit(basicPlanId)
+    
+    // Get current credit balance
+    const currentBalance = await prismaClient.userCreditBalance.findUnique({
+      where: { userId },
+      select: {
+        topupCreditsAvailable: true,
+        topupCreditsUsed: true,
+        planCreditsUsed: true,
+        planCostUsd: true,
+        topupCostUsd: true
+      }
+    })
+    
+    if (!currentBalance) {
+      throw new Error(`UserCreditBalance not found for user ${userId}`)
+    }
+    
+    // Calculate new total credit limit (Basic plan + existing topups)
+    const existingTopupCredits = Number(currentBalance.topupCreditsAvailable)
+    const totalCreditsLimit = basicPlanCreditLimit + existingTopupCredits
+    
+    // Update the credit balance back to Basic plan
+    const updatedBalance = await prismaClient.userCreditBalance.update({
+      where: { userId },
+      data: {
+        planCreditsLimit: basicPlanCreditLimit,
+        totalCreditsLimit: totalCreditsLimit,
+        totalCreditsUsed: Number(currentBalance.planCreditsUsed) + Number(currentBalance.topupCreditsUsed),
+        totalCostUsd: Number(currentBalance.planCostUsd) + Number(currentBalance.topupCostUsd),
+        updatedAt: new Date()
+      }
+    })
+    
+    console.log(`✅ Updated UserCreditBalance back to Basic plan for user ${userId}:`, {
+      basicPlanCreditLimit,
+      totalCreditsLimit,
+      topupCreditsAvailable: existingTopupCredits
+    })
+    
+  } catch (error) {
+    console.error('Error updating credit balance for Basic plan:', error)
+    throw error
   }
 }
