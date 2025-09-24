@@ -1,13 +1,10 @@
 import { prismaClient } from './db'
 import { 
-  LemonSqueezySubscriptionStatus, 
   LemonSqueezySubscriptionAttributes,
   SubscriptionUpdateData 
 } from '@/types/lemonsqueezy'
 import { 
-  getBasicSubscriptionPlan,
-  BASIC_PLAN_NAME,
-  BASIC_PLAN_LEMON_ORDER_ID 
+  getBasicSubscriptionPlan
 } from './subscriptionFunctions'
 import { 
   USER_PLAN_STATUS,
@@ -176,8 +173,7 @@ export async function updateUserPlanForCancelledSubscription(
  * Update UserPlan back to Basic plan for expired subscription
  */
 export async function updateUserPlanForExpiredSubscription(
-  userId: string, 
-  updateData: SubscriptionUpdateData
+  userId: string
 ) {
   try {
     const basicPlan = await getBasicPlan()
@@ -254,7 +250,7 @@ export async function handleLemonSqueezySubscriptionEvent(
       case LEMON_SQUEEZY_STATUS_MAPPING.EXPIRED_STATUSES[1]:
       case LEMON_SQUEEZY_STATUS_MAPPING.EXPIRED_STATUSES[2]: {
         // Revert back to Basic plan
-        await updateUserPlanForExpiredSubscription(user.id, updateData)
+        await updateUserPlanForExpiredSubscription(user.id)
         break
       }
 

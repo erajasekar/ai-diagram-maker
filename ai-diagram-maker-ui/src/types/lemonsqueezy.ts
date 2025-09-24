@@ -61,7 +61,7 @@ export interface LemonSqueezySubscriptionAttributes {
   card_brand: string;
   card_last_four: string;
   payment_processor: string;
-  pause: any; // Can be null or object
+  pause: Record<string, unknown> | null; // Can be null or object
   cancelled: boolean;
   trial_ends_at: string | null;
   billing_anchor: number;
@@ -78,7 +78,7 @@ export interface LemonSqueezySubscriptionAttributes {
 export interface LemonSqueezyWebhookMeta {
   event_name: LemonSqueezyEventName;
   webhook_id: string;
-  custom_data?: any;
+  custom_data?: Record<string, unknown>;
 }
 
 // Webhook data structure
@@ -98,7 +98,7 @@ export interface LemonSqueezyWebhookPayload {
 export interface LemonSqueezyLogPayload {
   event_name: LemonSqueezyEventName;
   webhook_id: string;
-  custom_data?: any;
+  custom_data?: Record<string, unknown>;
   data_type: string;
   data_id: string;
   attributes: LemonSqueezySubscriptionAttributes;
