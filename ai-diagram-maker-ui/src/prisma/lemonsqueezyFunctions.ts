@@ -1,0 +1,314 @@
+import { prismaClient } from './db'
+import { 
+  LemonSqueezySubscriptionStatus, 
+  LemonSqueezySubscriptionAttributes,
+  SubscriptionUpdateData 
+} from '@/types/lemonsqueezy'
+import { BASIC_PLAN_NAME } from './subscriptionFunctions'
+
+/**
+ * Convert LemonSqueezy attributes to structured update data
+ */
+function extractSubscriptionUpdateData(attributes: LemonSqueezySubscriptionAttributes): SubscriptionUpdateData {
+  return {
+    userEmail: attributes.user_email,
+    productId: attributes.product_id,
+    status: attributes.status,
+    lemonSubscriptionId: attributes.order_id.toString(),
+    variantId: attributes.variant_id,
+    planName: attributes.product_name,
+    planPrice: '0', // We'll get this from our SubscriptionPlan table
+    cancelUrl: attributes.urls.customer_portal,
+    updateUrl: attributes.urls.customer_portal_update_subscription,
+    validUntil: attributes.ends_at ? new Date(attributes.ends_at) : undefined
+  }
+}
+
+/**
+ * Find user by email address
+ */
+export async function findUserByEmail(email: string) {
+  try {
+    const user = await prismaClient.users.findUnique({
+      where: { email },
+      include: {
+        userPlan: {
+          include: {
+            plan: true
+          }
+        }
+      }
+    })
+
+    if (!user) {
+      throw new Error(`User not found with email: ${email}`)
+    }
+
+    return user
+  } catch (error) {
+    console.error('Error finding user by email:', error)
+    throw error
+  }
+}
+
+/**
+ * Find subscription plan by LemonSqueezy product ID
+ */
+export async function findSubscriptionPlanByProductId(productId: number) {
+  try {
+    const plan = await prismaClient.subscriptionPlan.findFirst({
+      where: { 
+        productId: productId.toString() 
+      },
+      include: {
+        properties: true
+      }
+    })
+
+    if (!plan) {
+      throw new Error(`Subscription plan not found for product ID: ${productId}`)
+    }
+
+    return plan
+  } catch (error) {
+    console.error('Error finding subscription plan by product ID:', error)
+    throw error
+  }
+}
+
+/**
+ * Get the Basic subscription plan (fallback plan)
+ */
+export async function getBasicPlan() {
+  try {
+    const basicPlan = await prismaClient.subscriptionPlan.findFirst({
+      where: { name: BASIC_PLAN_NAME },
+      include: {
+        properties: true
+      }
+    })
+
+    if (!basicPlan) {
+      throw new Error(`Basic plan not found with name: ${BASIC_PLAN_NAME}`)
+    }
+
+    return basicPlan
+  } catch (error) {
+    console.error('Error getting basic plan:', error)
+    throw error
+  }
+}
+
+/**
+ * Update UserPlan for active subscription
+ */
+export async function updateUserPlanForActiveSubscription(
+  userId: string, 
+  subscriptionPlan: Awaited<ReturnType<typeof findSubscriptionPlanByProductId>>,
+  updateData: SubscriptionUpdateData
+) {
+  try {
+    const updatedUserPlan = await prismaClient.userPlan.update({
+      where: { userId },
+      data: {
+        planId: subscriptionPlan.id,
+        lemonOrderId: updateData.lemonSubscriptionId,
+        lemonProductId: updateData.productId.toString(),
+        lemonVariantId: updateData.variantId.toString(),
+        lemonPlanName: updateData.planName,
+        lemonPlanPrice: subscriptionPlan.price,
+        lemonSubscriptionId: updateData.lemonSubscriptionId,
+        status: 'active',
+        validUntil: updateData.validUntil,
+        cancelUrl: updateData.cancelUrl,
+        updateUrl: updateData.updateUrl,
+        updatedAt: new Date()
+      }
+    })
+
+    console.log(`✅ Updated UserPlan to active subscription for user ${userId}:`, {
+      planName: subscriptionPlan.name,
+      lemonSubscriptionId: updateData.lemonSubscriptionId
+    })
+
+    return updatedUserPlan
+  } catch (error) {
+    console.error('Error updating user plan for active subscription:', error)
+    throw error
+  }
+}
+
+/**
+ * Update UserPlan for cancelled subscription
+ */
+export async function updateUserPlanForCancelledSubscription(
+  userId: string, 
+  updateData: SubscriptionUpdateData
+) {
+  try {
+    const updatedUserPlan = await prismaClient.userPlan.update({
+      where: { userId },
+      data: {
+        status: 'cancelled',
+        validUntil: updateData.validUntil,
+        cancelUrl: updateData.cancelUrl,
+        updateUrl: updateData.updateUrl,
+        updatedAt: new Date()
+      }
+    })
+
+    console.log(`✅ Updated UserPlan to cancelled status for user ${userId}`)
+
+    return updatedUserPlan
+  } catch (error) {
+    console.error('Error updating user plan for cancelled subscription:', error)
+    throw error
+  }
+}
+
+/**
+ * Update UserPlan back to Basic plan for expired subscription
+ */
+export async function updateUserPlanForExpiredSubscription(
+  userId: string, 
+  updateData: SubscriptionUpdateData
+) {
+  try {
+    const basicPlan = await getBasicPlan()
+
+    const updatedUserPlan = await prismaClient.userPlan.update({
+      where: { userId },
+      data: {
+        planId: basicPlan.id,
+        lemonOrderId: 'basic-plan-free', // Reset to basic plan constant
+        lemonProductId: basicPlan.productId,
+        lemonVariantId: null,
+        lemonPlanName: BASIC_PLAN_NAME,
+        lemonPlanPrice: basicPlan.price,
+        lemonSubscriptionId: null,
+        status: 'expired',
+        validUntil: null,
+        cancelUrl: null,
+        updateUrl: null,
+        updatedAt: new Date()
+      }
+    })
+
+    console.log(`✅ Updated UserPlan back to Basic plan for expired subscription for user ${userId}`)
+
+    return updatedUserPlan
+  } catch (error) {
+    console.error('Error updating user plan for expired subscription:', error)
+    throw error
+  }
+}
+
+/**
+ * Main function to handle LemonSqueezy subscription webhook events
+ * Processes the webhook payload and updates UserPlan accordingly
+ */
+export async function handleLemonSqueezySubscriptionEvent(
+  attributes: LemonSqueezySubscriptionAttributes
+): Promise<void> {
+  try {
+    console.log(`🔄 Processing LemonSqueezy subscription event:`, {
+      userEmail: attributes.user_email,
+      productId: attributes.product_id,
+      status: attributes.status,
+      eventTime: new Date().toISOString()
+    })
+
+    // Extract structured data from attributes
+    const updateData = extractSubscriptionUpdateData(attributes)
+
+    // Find the user by email
+    const user = await findUserByEmail(updateData.userEmail)
+    
+    // Handle different subscription statuses
+    switch (updateData.status) {
+      case 'active':
+      case 'on_trial': {
+        // Find the subscription plan by product ID
+        const subscriptionPlan = await findSubscriptionPlanByProductId(updateData.productId)
+        
+        // Update user plan to the purchased subscription
+        await updateUserPlanForActiveSubscription(user.id, subscriptionPlan, updateData)
+        break
+      }
+
+      case 'cancelled':
+      case 'paused': {
+        // Update status to cancelled but keep the plan until expiry
+        await updateUserPlanForCancelledSubscription(user.id, updateData)
+        break
+      }
+
+      case 'expired':
+      case 'unpaid':
+      case 'past_due': {
+        // Revert back to Basic plan
+        await updateUserPlanForExpiredSubscription(user.id, updateData)
+        break
+      }
+
+      default: {
+        console.warn(`⚠️ Unhandled subscription status: ${updateData.status} for user ${user.id}`)
+        // For unknown statuses, log but don't throw - webhook should still return 200
+        break
+      }
+    }
+
+    console.log(`✅ Successfully processed LemonSqueezy subscription event for ${updateData.userEmail}`)
+
+  } catch (error) {
+    console.error('❌ Error handling LemonSqueezy subscription event:', error)
+    throw error
+  }
+}
+
+/**
+ * Validate that required data exists for subscription processing
+ */
+export function validateSubscriptionWebhookData(attributes: LemonSqueezySubscriptionAttributes): boolean {
+  const requiredFields = [
+    'user_email',
+    'product_id', 
+    'status',
+    'order_id'
+  ]
+
+  for (const field of requiredFields) {
+    if (!attributes[field as keyof LemonSqueezySubscriptionAttributes]) {
+      console.error(`❌ Missing required field in webhook payload: ${field}`)
+      return false
+    }
+  }
+
+  return true
+}
+
+/**
+ * Get subscription plan mapping for debugging/logging
+ */
+export async function getSubscriptionPlanMapping() {
+  try {
+    const plans = await prismaClient.subscriptionPlan.findMany({
+      select: {
+        id: true,
+        name: true,
+        productId: true,
+        price: true
+      }
+    })
+
+    console.log('📋 Available subscription plans:')
+    plans.forEach(plan => {
+      console.log(`  - ${plan.name} (Product ID: ${plan.productId}, Price: ${plan.price})`)
+    })
+
+    return plans
+  } catch (error) {
+    console.error('Error getting subscription plan mapping:', error)
+    throw error
+  }
+}
