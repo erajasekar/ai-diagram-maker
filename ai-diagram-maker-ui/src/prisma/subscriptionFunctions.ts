@@ -1,16 +1,21 @@
 import { prismaClient } from './db'
 import { Prisma } from '@prisma/client'
+import { 
+  SUBSCRIPTION_PLAN_CONSTANTS, 
+  USER_PLAN_STATUS,
+  PLAN_PROPERTY_NAMES 
+} from './constants'
 
-// Constants for Basic subscription plan
-export const BASIC_PLAN_NAME = 'Basic'
-export const BASIC_PLAN_LEMON_ORDER_ID = 'basic-plan-free'
+// Re-export constants for backward compatibility
+export const BASIC_PLAN_NAME = SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME
+export const BASIC_PLAN_LEMON_ORDER_ID = SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_LEMON_ORDER_ID
 
 /**
  * Get the Basic subscription plan with its properties
  */
 export async function getBasicSubscriptionPlan() {
   return await prismaClient.subscriptionPlan.findFirst({
-    where: { name: BASIC_PLAN_NAME },
+    where: { name: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME },
     include: {
       properties: true
     }
@@ -24,7 +29,7 @@ export async function getPlanCreditLimit(planId: string): Promise<number> {
   const property = await prismaClient.planProperty.findFirst({
     where: {
       planId,
-      propertyName: 'AI_CREDIT_LIMIT'
+      propertyName: PLAN_PROPERTY_NAMES.AI_CREDIT_LIMIT
     }
   })
   
@@ -163,11 +168,11 @@ export async function setupNewUserSubscription(userId: string) {
       data: {
         userId,
         planId: basicPlan.id,
-        lemonOrderId: BASIC_PLAN_LEMON_ORDER_ID,
+        lemonOrderId: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_LEMON_ORDER_ID,
         lemonProductId: basicPlan.productId,
-        lemonPlanName: BASIC_PLAN_NAME,
+        lemonPlanName: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
         lemonPlanPrice: basicPlan.price,
-        status: 'active'
+        status: USER_PLAN_STATUS.ACTIVE
       }
     })
 

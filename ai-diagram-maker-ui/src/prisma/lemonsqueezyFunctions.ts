@@ -4,7 +4,16 @@ import {
   LemonSqueezySubscriptionAttributes,
   SubscriptionUpdateData 
 } from '@/types/lemonsqueezy'
-import { BASIC_PLAN_NAME } from './subscriptionFunctions'
+import { 
+  getBasicSubscriptionPlan,
+  BASIC_PLAN_NAME,
+  BASIC_PLAN_LEMON_ORDER_ID 
+} from './subscriptionFunctions'
+import { 
+  USER_PLAN_STATUS,
+  SUBSCRIPTION_PLAN_CONSTANTS,
+  LEMON_SQUEEZY_STATUS_MAPPING 
+} from './constants'
 
 /**
  * Convert LemonSqueezy attributes to structured update data
@@ -26,6 +35,7 @@ function extractSubscriptionUpdateData(attributes: LemonSqueezySubscriptionAttri
 
 /**
  * Find user by email address
+ * Reuses existing database query pattern from userFunctions.ts
  */
 export async function findUserByEmail(email: string) {
   try {
@@ -78,18 +88,14 @@ export async function findSubscriptionPlanByProductId(productId: number) {
 
 /**
  * Get the Basic subscription plan (fallback plan)
+ * Reuses existing function from subscriptionFunctions.ts
  */
 export async function getBasicPlan() {
   try {
-    const basicPlan = await prismaClient.subscriptionPlan.findFirst({
-      where: { name: BASIC_PLAN_NAME },
-      include: {
-        properties: true
-      }
-    })
+    const basicPlan = await getBasicSubscriptionPlan()
 
     if (!basicPlan) {
-      throw new Error(`Basic plan not found with name: ${BASIC_PLAN_NAME}`)
+      throw new Error(`Basic plan not found with name: ${SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME}`)
     }
 
     return basicPlan
@@ -118,7 +124,7 @@ export async function updateUserPlanForActiveSubscription(
         lemonPlanName: updateData.planName,
         lemonPlanPrice: subscriptionPlan.price,
         lemonSubscriptionId: updateData.lemonSubscriptionId,
-        status: 'active',
+        status: USER_PLAN_STATUS.ACTIVE,
         validUntil: updateData.validUntil,
         cancelUrl: updateData.cancelUrl,
         updateUrl: updateData.updateUrl,
@@ -149,7 +155,7 @@ export async function updateUserPlanForCancelledSubscription(
     const updatedUserPlan = await prismaClient.userPlan.update({
       where: { userId },
       data: {
-        status: 'cancelled',
+        status: USER_PLAN_STATUS.CANCELLED,
         validUntil: updateData.validUntil,
         cancelUrl: updateData.cancelUrl,
         updateUrl: updateData.updateUrl,
@@ -180,13 +186,13 @@ export async function updateUserPlanForExpiredSubscription(
       where: { userId },
       data: {
         planId: basicPlan.id,
-        lemonOrderId: 'basic-plan-free', // Reset to basic plan constant
+        lemonOrderId: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_LEMON_ORDER_ID, // Reset to basic plan constant
         lemonProductId: basicPlan.productId,
         lemonVariantId: null,
-        lemonPlanName: BASIC_PLAN_NAME,
+        lemonPlanName: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
         lemonPlanPrice: basicPlan.price,
         lemonSubscriptionId: null,
-        status: 'expired',
+        status: USER_PLAN_STATUS.EXPIRED,
         validUntil: null,
         cancelUrl: null,
         updateUrl: null,
@@ -225,9 +231,10 @@ export async function handleLemonSqueezySubscriptionEvent(
     const user = await findUserByEmail(updateData.userEmail)
     
     // Handle different subscription statuses
+    // Handle different subscription statuses using constants
     switch (updateData.status) {
-      case 'active':
-      case 'on_trial': {
+      case LEMON_SQUEEZY_STATUS_MAPPING.ACTIVE_STATUSES[0]:
+      case LEMON_SQUEEZY_STATUS_MAPPING.ACTIVE_STATUSES[1]: {
         // Find the subscription plan by product ID
         const subscriptionPlan = await findSubscriptionPlanByProductId(updateData.productId)
         
@@ -236,16 +243,16 @@ export async function handleLemonSqueezySubscriptionEvent(
         break
       }
 
-      case 'cancelled':
-      case 'paused': {
+      case LEMON_SQUEEZY_STATUS_MAPPING.CANCELLED_STATUSES[0]:
+      case LEMON_SQUEEZY_STATUS_MAPPING.CANCELLED_STATUSES[1]: {
         // Update status to cancelled but keep the plan until expiry
         await updateUserPlanForCancelledSubscription(user.id, updateData)
         break
       }
 
-      case 'expired':
-      case 'unpaid':
-      case 'past_due': {
+      case LEMON_SQUEEZY_STATUS_MAPPING.EXPIRED_STATUSES[0]:
+      case LEMON_SQUEEZY_STATUS_MAPPING.EXPIRED_STATUSES[1]:
+      case LEMON_SQUEEZY_STATUS_MAPPING.EXPIRED_STATUSES[2]: {
         // Revert back to Basic plan
         await updateUserPlanForExpiredSubscription(user.id, updateData)
         break
