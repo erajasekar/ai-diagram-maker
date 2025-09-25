@@ -8,6 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface DiagramCanvasProps {
   compiledSvg: string;
@@ -51,13 +53,15 @@ export const DiagramCanvas = ({
       return (
         <div className="flex items-center justify-center h-full">
           <div className="text-center max-w-md">
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+            <Alert className="bg-amber-50 border-amber-200">
               <div className="flex items-center justify-center mb-3">
-                <div className="animate-spin rounded-full h-6 w-6 border-2 border-yellow-200 border-t-yellow-600"></div>
+                <div className="animate-spin rounded-full h-6 w-6 border-2 border-amber-200 border-t-amber-600"></div>
               </div>
-              <h3 className="text-yellow-800 font-medium mb-2">Automatically fixing errors</h3>
-              <p className="text-yellow-600 text-sm">I found a small problem and I&apos;m working on fixing it for you...</p>
-            </div>
+              <AlertDescription>
+                <h3 className="text-amber-800 font-medium mb-2">Automatically fixing errors</h3>
+                <p className="text-amber-600 text-sm">I found a small problem and I&apos;m working on fixing it for you...</p>
+              </AlertDescription>
+            </Alert>
           </div>
         </div>
       );
@@ -67,10 +71,12 @@ export const DiagramCanvas = ({
       return (
         <div className="flex items-center justify-center h-full">
           <div className="text-center max-w-md">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <h3 className="text-red-800 font-medium mb-2">Diagram compilation failed</h3>
-              <p className="text-red-600 text-sm">{compilationError}</p>
-            </div>
+            <Alert variant="destructive">
+              <AlertDescription>
+                <h3 className="font-medium mb-2">Diagram compilation failed</h3>
+                <p className="text-sm">{compilationError}</p>
+              </AlertDescription>
+            </Alert>
           </div>
         </div>
       );
@@ -183,21 +189,21 @@ export const DiagramCanvas = ({
       <div className="flex items-center justify-center h-full">
         <div className="text-center max-w-md space-y-6">
           <div>
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Eye className="w-8 h-8 text-blue-500" />
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Eye className="w-8 h-8 text-primary" />
             </div>
-            <h3 className="text-gray-900 font-medium mb-2">Ready to create your diagram!</h3>
-            <p className="text-blue-600 text-xs font-medium">
+            <h3 className="text-foreground font-medium mb-2">Ready to create your diagram!</h3>
+            <p className="text-primary text-xs font-medium">
               💬 Use the chat panel to get started →
             </p>
           </div>
           
           {/* Usage Example Card */}
-          <div className="bg-blue-50 rounded-lg p-6 max-w-md mx-auto">
-            <p className="text-blue-700 text-sm mb-4">
+          <div className="bg-primary/5 border border-primary/20 rounded-lg p-6 max-w-md mx-auto">
+            <p className="text-foreground text-sm mb-4">
               Describe your software architecture, and I&apos;ll create a professional diagram for you.
             </p>
-            <div className="text-left text-xs text-blue-600 space-y-1">
+            <div className="text-left text-xs text-muted-foreground space-y-1">
               <p>Try examples like:</p>
               <ul className="list-disc list-inside space-y-1 ml-2">
                 <li>&quot;Create a diagram for user calling API which executes database query&quot;</li>
@@ -214,7 +220,7 @@ export const DiagramCanvas = ({
   return (
     <div 
       ref={canvasRef}
-      className="flex-1 bg-gray-50" 
+      className="flex-1 bg-muted/30" 
       style={{ height: 'calc(100vh - 73px)' }}
       tabIndex={0}
       onMouseDown={onStartDrag}
@@ -245,9 +251,9 @@ export const DiagramCanvasHeader = ({
   onExportPng
 }: DiagramCanvasHeaderProps) => {
   return (
-    <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+    <div className="bg-background border-b border-border p-4 flex items-center justify-between">
       <div className="flex items-center space-x-3">
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-lg font-semibold text-foreground">
           Diagram Canvas
         </h2>
       </div>
@@ -255,23 +261,25 @@ export const DiagramCanvasHeader = ({
         {/* Action Buttons */}
         {currentD2Code && (
           <>
-            <button
+            <Button
               onClick={onCopy}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              variant="ghost"
+              size="icon"
               title="Copy D2 Code"
             >
-              <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : 'text-gray-600'}`} />
-            </button>
+              <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
+            </Button>
             {compiledSvg && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button
-                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-1"
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     title="Export diagram"
                   >
-                    <Download className="w-4 h-4 text-gray-600" />
-                    <ChevronDown className="w-3 h-3 text-gray-500" />
-                  </button>
+                    <Download className="w-4 h-4 mr-1" />
+                    <ChevronDown className="w-3 h-3" />
+                  </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">

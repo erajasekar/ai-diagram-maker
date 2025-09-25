@@ -8,6 +8,8 @@ import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
 import { InlineEditableTitle } from '@/components/ui/inline-editable-title';
 import { useHasCredits } from '@/hooks/useCredits';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -36,7 +38,7 @@ export const ChatInterface = ({
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-4">
       {/* Diagram Title */}
-      <div className="border-b border-gray-200 pb-3 mb-4">
+      <div className="border-b border-border pb-3 mb-4">
         <InlineEditableTitle
           value={diagramTitle}
           onSave={onTitleUpdate}
@@ -57,8 +59,8 @@ export const ChatInterface = ({
           <div
             className={`max-w-[80%] rounded-lg px-4 py-2 ${
               message.role === "user"
-                ? "bg-blue-600 text-white"
-                : "bg-gray-100 text-gray-900"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground"
             }`}
           >
             {/* Display file attachments */}
@@ -80,7 +82,7 @@ export const ChatInterface = ({
                         />
                         {filePart.filename && (
                           <div className={`text-xs mt-1 ${
-                            message.role === "user" ? "text-blue-100" : "text-gray-600"
+                            message.role === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
                           }`}>
                             {filePart.filename}
                           </div>
@@ -88,13 +90,13 @@ export const ChatInterface = ({
                       </div>
                     ) : (
                       <div className={`flex items-center space-x-2 p-2 rounded border ${
-                        message.role === "user" ? "bg-blue-500 border-blue-400" : "bg-white border-gray-200"
+                        message.role === "user" ? "bg-primary/90 border-primary/60" : "bg-card border-border"
                       }`}>
                         <FileText className={`w-4 h-4 ${
-                          message.role === "user" ? "text-blue-100" : "text-gray-500"
+                          message.role === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
                         }`} />
                         <span className={`text-sm ${
-                          message.role === "user" ? "text-blue-100" : "text-gray-700"
+                          message.role === "user" ? "text-primary-foreground/90" : "text-card-foreground"
                         }`}>
                           {filePart.filename || 'Uploaded file'}
                         </span>
@@ -124,10 +126,10 @@ export const ChatInterface = ({
 
       {isLoading && (
         <div className="flex justify-start">
-          <div className="bg-gray-100 rounded-lg px-4 py-2 max-w-[80%]">
+          <div className="bg-muted rounded-lg px-4 py-2 max-w-[80%]">
             <div className="flex items-center space-x-2">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-              <span className="text-sm text-gray-600">Generating diagram...</span>
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+              <span className="text-sm text-muted-foreground">Generating diagram...</span>
             </div>
           </div>
         </div>
@@ -164,35 +166,37 @@ export const ChatInput = ({
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
   return (
-    <div className="border-t border-gray-200 p-4">
+    <div className="border-t border-border p-4">
       {/* File Attachments Preview */}
       {files && files.length > 0 && (
-        <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-          <div className="text-xs text-gray-600 mb-2 font-medium">Attachments ({files.length}):</div>
+        <div className="mb-3 p-3 bg-muted/50 rounded-lg border border-border">
+          <div className="text-xs text-muted-foreground mb-2 font-medium">Attachments ({files.length}):</div>
           <div className="space-y-2">
             {Array.from(files).map((file, index) => (
-              <div key={index} className="flex items-center justify-between bg-white p-2 rounded border">
+              <div key={index} className="flex items-center justify-between bg-card p-2 rounded border border-border">
                 <div className="flex items-center space-x-2 flex-1 min-w-0">
                   {file.type.startsWith('image/') ? (
-                    <FileImage className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                    <FileImage className="w-4 h-4 text-primary flex-shrink-0" />
                   ) : (
-                    <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                   )}
-                  <span className="text-sm text-gray-700 truncate" title={file.name}>
+                  <span className="text-sm text-foreground truncate" title={file.name}>
                     {file.name}
                   </span>
-                  <span className="text-xs text-gray-500 flex-shrink-0">
+                  <span className="text-xs text-muted-foreground flex-shrink-0">
                     ({(file.size / 1024).toFixed(1)} KB)
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => onRemoveFile(index)}
-                  className="ml-2 p-1 hover:bg-gray-100 rounded transition-colors flex-shrink-0"
+                  className="ml-2 h-6 w-6 p-0 hover:bg-muted"
                   title="Remove file"
                 >
-                  <X className="w-3 h-3 text-gray-400" />
-                </button>
+                  <X className="w-3 h-3" />
+                </Button>
               </div>
             ))}
           </div>
@@ -210,16 +214,17 @@ export const ChatInput = ({
       />
       
       <form onSubmit={onSubmit} className="flex space-x-2">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={onTriggerFileInput}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
           title="Attach files (images, PDFs, documents)"
           disabled={!hasCredits}
         >
-          <Paperclip className="w-5 h-5 text-gray-600" />
-        </button>
-        <textarea
+          <Paperclip className="w-5 h-5" />
+        </Button>
+        <Textarea
           value={input}
           onChange={onInputChange}
           placeholder={
@@ -230,19 +235,19 @@ export const ChatInput = ({
                 : "No credits available..."
           }
           rows={3}
-          className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none disabled:bg-gray-50 disabled:text-gray-500"
+          className="flex-1 resize-none"
           disabled={isLoading || !hasCredits}
         />
         
         {/* Send Button */}
-        <button
+        <Button
           type="submit"
+          size="icon"
           disabled={!canSubmit}
-          className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           title={hasCredits ? "Send message" : "No credits available"}
         >
           <Send className="w-5 h-5" />
-        </button>
+        </Button>
       </form>
     </div>
   );

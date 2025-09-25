@@ -9,6 +9,8 @@
 
 import { CreditCard, RefreshCw } from "lucide-react";
 import { useCreditDetails, useCanPerformAction } from "@/hooks/useCredits";
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 interface CreditDisplayProps {
   className?: string;
@@ -25,8 +27,8 @@ export function CreditDisplay({
   if (isLoading) {
     return (
       <div className={`flex items-center space-x-2 ${className}`}>
-        <CreditCard className="w-4 h-4 text-gray-400 animate-pulse" />
-        <span className="text-sm text-gray-500">Loading...</span>
+        <CreditCard className="w-4 h-4 text-muted-foreground animate-pulse" />
+        <span className="text-sm text-muted-foreground">Loading...</span>
       </div>
     );
   }
@@ -34,8 +36,8 @@ export function CreditDisplay({
   if (variant === "compact") {
     return (
       <div className={`flex items-center space-x-2 ${className}`}>
-        <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-green-500' : 'text-red-500'}`} />
-        <span className={`text-sm font-medium ${hasCredits ? 'text-green-600' : 'text-red-600'}`}>
+        <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-green-500' : 'text-destructive'}`} />
+        <span className={`text-sm font-medium ${hasCredits ? 'text-green-600' : 'text-destructive'}`}>
           {remainingCredits}
         </span>
       </div>
@@ -43,25 +45,27 @@ export function CreditDisplay({
   }
 
   return (
-    <div className={`flex items-center justify-between p-3 bg-gray-50 rounded-lg border ${className}`}>
+    <div className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border border-border ${className}`}>
       <div className="flex items-center space-x-3">
-        <div className={`p-2 rounded-full ${hasCredits ? 'bg-green-100' : 'bg-red-100'}`}>
-          <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-green-600' : 'text-red-600'}`} />
+        <div className={`p-2 rounded-full ${hasCredits ? 'bg-green-100' : 'bg-destructive/10'}`}>
+          <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-green-600' : 'text-destructive'}`} />
         </div>
         <div>
           <div className="flex items-center space-x-2">
-            <span className="text-sm font-medium text-gray-900">
+            <span className="text-sm font-medium text-foreground">
               {remainingCredits} credits remaining
             </span>
-            <button
+            <Button
               onClick={refreshCredits}
-              className="p-1 hover:bg-gray-200 rounded transition-colors"
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
               title="Refresh credit balance"
             >
-              <RefreshCw className="w-3 h-3 text-gray-500" />
-            </button>
+              <RefreshCw className="w-3 h-3" />
+            </Button>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             {hasCredits ? "Ready to create diagrams" : "No credits remaining"}
           </p>
         </div>
@@ -86,23 +90,22 @@ export function CreditBadge({ className = "" }: { className?: string }) {
 
   if (isLoading) {
     return (
-      <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${className}`}>
-        <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse mr-1"></div>
+      <Badge variant="secondary" className={className}>
+        <div className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse mr-1"></div>
         Loading
-      </div>
+      </Badge>
     );
   }
 
   return (
-    <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-      hasCredits 
-        ? 'bg-green-100 text-green-800' 
-        : 'bg-red-100 text-red-800'
-    } ${className}`}>
+    <Badge 
+      variant={hasCredits ? "default" : "destructive"} 
+      className={className}
+    >
       <div className={`w-2 h-2 rounded-full mr-1 ${
-        hasCredits ? 'bg-green-500' : 'bg-red-500'
+        hasCredits ? 'bg-primary-foreground' : 'bg-destructive-foreground'
       }`}></div>
       {remainingCredits} credits
-    </div>
+    </Badge>
   );
 }

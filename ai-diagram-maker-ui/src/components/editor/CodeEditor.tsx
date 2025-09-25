@@ -3,6 +3,8 @@
 import { useRef, useEffect } from 'react';
 import { Code, Save, Copy } from "lucide-react";
 import { Streamdown } from "streamdown";
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface CodeEditorProps {
   currentD2Code: string;
@@ -46,25 +48,25 @@ export const CodeEditor = ({
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
-          <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Code className="w-8 h-8 text-gray-400" />
+          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+            <Code className="w-8 h-8 text-muted-foreground" />
           </div>
-          <p className="text-gray-500">Start chatting to generate your diagram code</p>
+          <p className="text-muted-foreground">Start chatting to generate your diagram code</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-gray-900 rounded-lg h-full overflow-hidden relative flex flex-col">
+    <div className="bg-slate-900 rounded-lg h-full overflow-hidden relative flex flex-col">
       {/* Header with D2 language reference and save button */}
-      <div className="bg-gray-800 px-3 py-2 flex items-center justify-between border-b border-gray-700">
+      <div className="bg-slate-800 px-3 py-2 flex items-center justify-between border-b border-border/20">
         <div className="flex items-center space-x-3">
           <a
             href="https://d2lang.com/tour/hello-world/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-blue-400 hover:text-blue-300 hover:underline transition-colors"
+            className="text-sm text-primary hover:text-primary/80 hover:underline transition-colors"
             title="D2 Language Specification"
           >
             D2 Language Reference
@@ -72,48 +74,52 @@ export const CodeEditor = ({
         </div>
         <div className="flex items-center space-x-2">
           {/* Save Button */}
-          <button
+          <Button
             onClick={onSave}
             disabled={!hasUnsavedChanges || isSaving}
-            className={`px-3 py-1 rounded text-xs font-medium transition-colors flex items-center space-x-1 ${
-              hasUnsavedChanges && !isSaving
-                ? "bg-green-600 text-white hover:bg-green-700"
-                : "bg-gray-600 text-gray-400 cursor-not-allowed"
-            }`}
+            variant={hasUnsavedChanges && !isSaving ? "default" : "secondary"}
+            size="sm"
+            className="text-xs h-7"
             title={hasUnsavedChanges ? "Save changes and compile" : "No changes to save"}
           >
             {isSaving ? (
-              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current mr-1"></div>
             ) : (
-              <Save className="w-3 h-3" />
+              <Save className="w-3 h-3 mr-1" />
             )}
             <span>{isSaving ? "Compiling..." : "Save"}</span>
-          </button>
+          </Button>
           
           {/* Copy button */}
-          <button
+          <Button
             onClick={onCopy}
-            className="p-1 hover:bg-gray-700 rounded transition-colors"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
             title="Copy D2 Code"
           >
-            <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-gray-400'}`} />
-          </button>
+            <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : ''}`} />
+          </Button>
         </div>
       </div>
       
       {/* Streaming indicator */}
       {isStreamingD2 && (
-        <div className="bg-blue-600 text-blue-100 px-3 py-1 text-xs font-medium flex items-center space-x-2">
-          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-100"></div>
-          <span>Streaming D2 code...</span>
-        </div>
+        <Alert className="rounded-none border-0 bg-primary text-primary-foreground">
+          <AlertDescription className="flex items-center space-x-2">
+            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current"></div>
+            <span className="text-xs font-medium">Streaming D2 code...</span>
+          </AlertDescription>
+        </Alert>
       )}
       
       {/* Unsaved changes indicator */}
       {hasUnsavedChanges && !isStreamingD2 && (
-        <div className="bg-yellow-600 text-yellow-100 px-3 py-1 text-xs font-medium">
-          Unsaved changes - Click Save to compile and save
-        </div>
+        <Alert className="rounded-none border-0 bg-amber-600 text-amber-100">
+          <AlertDescription className="text-xs font-medium">
+            Unsaved changes - Click Save to compile and save
+          </AlertDescription>
+        </Alert>
       )}
       
       {/* Code Editor */}
@@ -140,13 +146,13 @@ export const CodeEditor = ({
             </Streamdown>
           </div>
         ) : (
-          <textarea
+            <textarea
             value={editableD2Code}
             onChange={(e) => onCodeChange(e.target.value)}
-            className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4"
+            className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50"
             style={{
               minHeight: '100%',
-              fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
+              fontFamily: 'var(--font-mono)',
               lineHeight: '1.5',
               tabSize: 2
             }}

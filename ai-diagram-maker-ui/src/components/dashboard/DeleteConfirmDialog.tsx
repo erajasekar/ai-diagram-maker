@@ -36,8 +36,8 @@ export function DeleteConfirmDialog({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
             </div>
             <div>
               <DialogTitle className="text-left">
@@ -51,32 +51,32 @@ export function DeleteConfirmDialog({
         </DialogHeader>
         
         <div className="py-4">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             {warningMessage}
           </p>
           
           {isWorkspaceItem && workspace?.diagramCount && workspace.diagramCount > 0 && (
-            <div className="bg-red-50 border border-red-200 rounded-md p-3">
-              <p className="text-sm text-red-800 font-medium">
+            <div className="bg-destructive/5 border border-destructive/20 rounded-md p-3">
+              <p className="text-sm text-destructive font-medium">
                 ⚠️ Warning: This workspace contains {workspace.diagramCount} diagram{workspace.diagramCount !== 1 ? 's' : ''}
               </p>
-              <p className="text-sm text-red-700 mt-1">
+              <p className="text-sm text-destructive/80 mt-1">
                 All diagrams will be permanently deleted along with the workspace.
               </p>
             </div>
           )}
           
-          <div className="mt-4 p-3 bg-gray-50 rounded-md">
-            <p className="text-sm font-medium text-gray-900">
+          <div className="mt-4 p-3 bg-muted/50 rounded-md">
+            <p className="text-sm font-medium text-foreground">
               {isWorkspaceItem ? 'Workspace:' : 'Diagram:'} {itemName}
             </p>
             {isWorkspaceItem && workspace?.description && (
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 {workspace.description}
               </p>
             )}
             {diagram && (
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 from <strong>{diagram.workspace?.name || 'Unknown'}</strong>
               </p>
             )}
