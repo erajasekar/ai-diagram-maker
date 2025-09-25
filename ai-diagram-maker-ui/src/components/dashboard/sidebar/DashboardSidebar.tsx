@@ -26,7 +26,7 @@ export function DashboardSidebar({
 }: DashboardSidebarProps) {
   return (
     <Sidebar>
-      <SidebarContent className="pt-4">
+      <SidebarContent className="pt-6">
         <QuickAccessSection
           recentCount={recentCount}
           selectedWorkspace={selectedWorkspace}
