@@ -227,6 +227,23 @@ export async function getUserPlanName(userId: string): Promise<string> {
 }
 
 /**
+ * Get user's subscription plan details including cancelUrl
+ */
+export async function getUserPlanDetails(userId: string): Promise<{ planName: string; cancelUrl: string | null }> {
+  const userPlan = await prismaClient.userPlan.findUnique({
+    where: { userId },
+    include: {
+      plan: true
+    }
+  })
+  
+  return {
+    planName: userPlan?.plan?.name || SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
+    cancelUrl: userPlan?.cancelUrl || null
+  }
+}
+
+/**
  * Update user credit balance when credits are consumed
  * Handles billing cycle reset if needed
  */

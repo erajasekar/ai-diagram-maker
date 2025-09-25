@@ -1,15 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield } from 'lucide-react'
+import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
+import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
+import { config } from '@/lib/config'
 
 export default function AccountContent() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
   const { refreshCredits } = useCanPerformAction()
   const [planName, setPlanName] = useState<string>('Loading...')
   const [userEmail, setUserEmail] = useState<string>('')
+  const [cancelUrl, setCancelUrl] = useState<string | null>(null)
 
   // Refresh credit cache when account page loads
   useEffect(() => {
@@ -23,14 +26,17 @@ export default function AccountContent() {
           const data = await response.json()
           setPlanName(data.planName)
           setUserEmail(data.email || '')
+          setCancelUrl(data.cancelUrl || null)
         } else {
           setPlanName('Basic Plan')
           setUserEmail('')
+          setCancelUrl(null)
         }
       } catch (error) {
         console.error('Error fetching user data:', error)
         setPlanName('Basic Plan')
         setUserEmail('')
+        setCancelUrl(null)
       }
     }
     
@@ -89,14 +95,33 @@ export default function AccountContent() {
 
             {/* Subscription Plan */}
             <div className="bg-white rounded-lg border p-6">
-              <div className="flex items-center mb-4">
+              <div className="flex items-center justify-between mb-4">
                 <div className="p-2 rounded-full bg-green-100">
                   <Shield className="w-6 h-6 text-green-600" />
                 </div>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-1">Current Plan</h3>
-              <p className="text-lg font-medium text-green-600">{planName}</p>
-              <p className="text-sm text-gray-500 mt-1">Your active subscription plan</p>
+              <p className="text-lg font-medium text-green-600 mb-3">{planName}</p>
+              <p className="text-sm text-gray-500 mb-4">Your active subscription plan</p>
+              
+              {/* Plan Management Button */}
+              {planName === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME ? (
+                <a
+                  href={config.pricing.pricingPageUrl}
+                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                >
+                  Upgrade Plan
+                  <ExternalLink className="w-4 h-4 ml-2" />
+                </a>
+              ) : cancelUrl ? (
+                <a
+                  href={cancelUrl}
+                  className="inline-flex items-center px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium"
+                >
+                  Manage Subscription
+                  <ExternalLink className="w-4 h-4 ml-2" />
+                </a>
+              ) : null}
             </div>
           </div>
         </div>

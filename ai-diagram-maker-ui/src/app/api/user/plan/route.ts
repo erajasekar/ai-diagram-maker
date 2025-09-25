@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server'
-import { getUserPlanName } from '@/prisma/subscriptionFunctions'
+import { getUserPlanDetails } from '@/prisma/subscriptionFunctions'
 import { getUser } from '@/lib/server/session-utils'
 
 export async function GET() {
   try {
     const { id: userId, email } = await getUser()
-    const planName = await getUserPlanName(userId)
+    const { planName, cancelUrl } = await getUserPlanDetails(userId)
 
     return NextResponse.json({ 
       planName,
+      cancelUrl,
       email 
     })
   } catch (error) {

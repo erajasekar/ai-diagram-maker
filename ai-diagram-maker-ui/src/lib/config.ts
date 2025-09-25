@@ -47,6 +47,9 @@ interface EnvironmentConfig {
   // LemonSqueezy Configuration
   LEMONSQUEEZY_API_KEY?: string;
   LEMONSQUEEZY_WEBHOOK_SECRET?: string;
+  
+  // Pricing and Subscription Management
+  NEXT_PUBLIC_PRICING_PAGE_URL: string;
 }
 
 // Configuration validation errors
@@ -125,6 +128,9 @@ function loadConfig(): EnvironmentConfig {
       // LemonSqueezy (build-time placeholders)
       LEMONSQUEEZY_API_KEY: undefined,
       LEMONSQUEEZY_WEBHOOK_SECRET: undefined,
+      
+      // Pricing and Subscription Management (build-time placeholders)
+      NEXT_PUBLIC_PRICING_PAGE_URL: 'https://placeholder-pricing.com',
     };
   }
 
@@ -179,6 +185,9 @@ function loadConfig(): EnvironmentConfig {
     // LemonSqueezy Configuration
     LEMONSQUEEZY_API_KEY: process.env.LEMONSQUEEZY_API_KEY,
     LEMONSQUEEZY_WEBHOOK_SECRET: process.env.LEMONSQUEEZY_WEBHOOK_SECRET,
+    
+    // Pricing and Subscription Management
+    NEXT_PUBLIC_PRICING_PAGE_URL: process.env.NEXT_PUBLIC_PRICING_PAGE_URL || '/pricing',
   };
 }
 
@@ -374,6 +383,14 @@ class ConfigProxy {
     return {
       apiKey: cfg.LEMONSQUEEZY_API_KEY,
       webhookSecret: cfg.LEMONSQUEEZY_WEBHOOK_SECRET,
+    };
+  }
+
+  // Pricing and Subscription Management
+  get pricing() {
+    const cfg = getConfig();
+    return {
+      pricingPageUrl: cfg.NEXT_PUBLIC_PRICING_PAGE_URL,
     };
   }
 }
