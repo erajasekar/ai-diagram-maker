@@ -9,9 +9,10 @@ interface HeaderProps {
   user: User
   showBackButton?: boolean
   backHref?: string
+  hideNewDiagramButton?: boolean
 }
 
-export default function Header({ user, showBackButton = false, backHref = "/dashboard" }: HeaderProps) {
+export default function Header({ user, showBackButton = false, backHref = "/dashboard", hideNewDiagramButton = false }: HeaderProps) {
   return (
     <header className="bg-gradient-to-r from-[#1798A3] to-[#355CA8] shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,6 +45,18 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
 
           {/* Right side - Navigation and User Profile */}
           <div className="flex items-center space-x-4">
+            {!hideNewDiagramButton && (
+              <Link 
+                href="/diagram/new"
+                className="text-white/90 hover:text-white transition-colors flex items-center space-x-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg backdrop-blur-sm font-medium"
+                title="Create New Diagram"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                <span className="text-sm">New Diagram</span>
+              </Link>
+            )}
             <UserProfile user={user} />
           </div>
         </div>

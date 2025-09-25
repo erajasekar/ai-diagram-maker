@@ -2,7 +2,6 @@
 
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { SearchBar } from './SearchBar'
-import { CreateDiagramButton } from './CreateDiagramButton'
 
 interface DashboardHeaderProps {
   searchTerm: string
@@ -20,8 +19,6 @@ export function DashboardHeader({ searchTerm, onSearch }: DashboardHeaderProps) 
           onChange={onSearch}
           className="flex-1 max-w-md"
         />
-        
-        <CreateDiagramButton />
       </div>
     </header>
   )

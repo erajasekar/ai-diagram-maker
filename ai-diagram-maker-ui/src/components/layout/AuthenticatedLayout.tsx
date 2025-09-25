@@ -6,12 +6,14 @@ interface AuthenticatedLayoutProps {
   children: React.ReactNode
   showBackButton?: boolean
   backHref?: string
+  hideNewDiagramButton?: boolean
 }
 
 export default async function AuthenticatedLayout({ 
   children, 
   showBackButton,
-  backHref 
+  backHref,
+  hideNewDiagramButton = true
 }: AuthenticatedLayoutProps) {
   // Middleware already handles auth redirect, so we can safely get user here
   const user = await getUser()
@@ -27,6 +29,7 @@ export default async function AuthenticatedLayout({
         user={user} 
         showBackButton={showBackButton}
         backHref={backHref}
+        hideNewDiagramButton={hideNewDiagramButton}
       />
       <main>
         {children}

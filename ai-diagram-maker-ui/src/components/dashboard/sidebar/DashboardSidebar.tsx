@@ -1,7 +1,6 @@
 'use client'
 
 import { Sidebar, SidebarContent } from '@/components/ui/sidebar'
-import { DashboardSidebarHeader } from './DashboardSidebarHeader'
 import { QuickAccessSection } from './QuickAccessSection'
 import { WorkspacesSection } from './WorkspacesSection'
 import type { Workspace, WorkspaceSelection } from '@/types/dashboard'
@@ -27,9 +26,7 @@ export function DashboardSidebar({
 }: DashboardSidebarProps) {
   return (
     <Sidebar>
-      <DashboardSidebarHeader />
-      
-      <SidebarContent>
+      <SidebarContent className="pt-4">
         <QuickAccessSection
           recentCount={recentCount}
           selectedWorkspace={selectedWorkspace}

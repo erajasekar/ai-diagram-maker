@@ -4,6 +4,7 @@ import { getUser } from '@/lib/auth'
 import { getDashboardDataAction } from '@/app/actions/dashboard-actions'
 import { DashboardContent } from '@/components/dashboard/DashboardContent'
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton'
+import Header from '@/components/Header'
 
 // Force dynamic rendering since we use cookies for authentication
 export const dynamic = 'force-dynamic'
@@ -17,6 +18,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Header user={user} showBackButton={false} hideNewDiagramButton={true} />
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardWrapper />
       </Suspense>

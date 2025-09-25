@@ -7,6 +7,7 @@ export default function AccountPage() {
     <AuthenticatedLayout 
       showBackButton={true}
       backHref="/dashboard"
+      hideNewDiagramButton={false}
     >
       <Suspense fallback={<AccountPageSkeleton />}>
         <AccountContent />
