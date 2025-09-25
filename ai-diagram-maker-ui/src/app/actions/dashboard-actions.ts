@@ -254,11 +254,13 @@ export async function getWorkspacesForDropdownAction() {
 export async function getUserPlanAction() {
   try {
     const { id: userId, email } = await getUser()
-    const { planName, cancelUrl } = await getUserPlanDetails(userId)
+    const { planName, cancelUrl, status, validUntil } = await getUserPlanDetails(userId)
 
     return { 
       planName,
       cancelUrl,
+      status,
+      validUntil,
       email 
     }
   } catch (error) {

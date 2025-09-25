@@ -227,9 +227,14 @@ export async function getUserPlanName(userId: string): Promise<string> {
 }
 
 /**
- * Get user's subscription plan details including cancelUrl
+ * Get user's subscription plan details including cancelUrl, status, and validUntil
  */
-export async function getUserPlanDetails(userId: string): Promise<{ planName: string; cancelUrl: string | null }> {
+export async function getUserPlanDetails(userId: string): Promise<{ 
+  planName: string; 
+  cancelUrl: string | null;
+  status: string | null;
+  validUntil: Date | null;
+}> {
   const userPlan = await prismaClient.userPlan.findUnique({
     where: { userId },
     include: {
@@ -239,7 +244,9 @@ export async function getUserPlanDetails(userId: string): Promise<{ planName: st
   
   return {
     planName: userPlan?.plan?.name || SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
-    cancelUrl: userPlan?.cancelUrl || null
+    cancelUrl: userPlan?.cancelUrl || null,
+    status: userPlan?.status || null,
+    validUntil: userPlan?.validUntil || null
   }
 }
 

@@ -4,9 +4,75 @@ import { useEffect, useState } from 'react'
 import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
-import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
+import { SUBSCRIPTION_PLAN_CONSTANTS, USER_PLAN_STATUS } from '@/prisma/constants'
 import { config } from '@/lib/config'
 import { getUserPlanAction } from '@/app/actions/dashboard-actions'
+
+// Helper function to format subscription status message
+function getSubscriptionStatusMessage(status: string | null, validUntil: Date | null, planName: string): string {
+  if (planName === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME) {
+    return 'Free plan - no expiration'
+  }
+
+  if (!status || !validUntil) {
+    return 'Subscription details unavailable'
+  }
+
+  const now = new Date()
+  const isValid = validUntil > now
+
+  switch (status) {
+    case USER_PLAN_STATUS.ACTIVE:
+      return isValid 
+        ? `Renews on ${validUntil.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+          })}`
+        : 'Subscription expired'
+    
+    case USER_PLAN_STATUS.CANCELLED:
+      return `Cancels on ${validUntil.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      })}`
+    
+    case USER_PLAN_STATUS.EXPIRED:
+      return `Expired on ${validUntil.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      })}`
+    
+    case USER_PLAN_STATUS.PAUSED:
+      return `Paused until ${validUntil.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      })}`
+    
+    case USER_PLAN_STATUS.ON_TRIAL:
+      return `Trial ends on ${validUntil.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      })}`
+    
+    case USER_PLAN_STATUS.PAST_DUE:
+      return `Payment overdue - expires on ${validUntil.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      })}`
+    
+    case USER_PLAN_STATUS.UNPAID:
+      return 'Payment required'
+    
+    default:
+      return 'Subscription status unknown'
+  }
+}
 
 export default function AccountContent() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
@@ -14,6 +80,8 @@ export default function AccountContent() {
   const [planName, setPlanName] = useState<string>('Loading...')
   const [userEmail, setUserEmail] = useState<string>('')
   const [cancelUrl, setCancelUrl] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>(null)
+  const [validUntil, setValidUntil] = useState<Date | null>(null)
 
   // Refresh credit cache when account page loads
   useEffect(() => {
@@ -26,11 +94,15 @@ export default function AccountContent() {
         setPlanName(data.planName)
         setUserEmail(data.email || '')
         setCancelUrl(data.cancelUrl || null)
+        setStatus(data.status)
+        setValidUntil(data.validUntil ? new Date(data.validUntil) : null)
       } catch (error) {
         console.error('Error fetching user data:', error)
         setPlanName('Basic Plan')
         setUserEmail('')
         setCancelUrl(null)
+        setStatus(null)
+        setValidUntil(null)
       }
     }
     
@@ -96,7 +168,9 @@ export default function AccountContent() {
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-1">Current Plan</h3>
               <p className="text-lg font-medium text-green-600 mb-3">{planName}</p>
-              <p className="text-sm text-gray-500 mb-4">Your active subscription plan</p>
+              <p className="text-sm text-gray-500 mb-4">
+                {getSubscriptionStatusMessage(status, validUntil, planName)}
+              </p>
               
               {/* Plan Management Button */}
               {planName === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME ? (
