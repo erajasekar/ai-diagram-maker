@@ -114,7 +114,7 @@ export default function AccountContent() {
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2 mb-3">
-                  <Badge variant="secondary" className="text-lg font-medium">
+                  <Badge variant="default" className="text-lg font-medium">
                     {planName}
                   </Badge>
                 </div>
@@ -124,7 +124,7 @@ export default function AccountContent() {
                 
                 {/* Plan Management Button */}
                 {planName === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME ? (
-                  <Button asChild>
+                  <Button asChild variant="secondary">
                     <a href={config.pricing.pricingPageUrl}>
                       Upgrade Plan
                       <ExternalLink className="w-4 h-4 ml-2" />
