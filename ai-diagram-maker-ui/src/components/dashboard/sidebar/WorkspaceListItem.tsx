@@ -1,6 +1,7 @@
 'use client'
 
 import { FolderOpen, MoreHorizontal, Edit2, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import {
   SidebarMenuItem,
   SidebarMenuButton,
@@ -48,9 +49,13 @@ export function WorkspaceListItem({
       <SidebarMenuAction showOnHover>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <div className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-6 w-6 p-0 cursor-pointer">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0"
+            >
               <MoreHorizontal className="w-4 h-4" />
-            </div>
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onEdit(workspace)}>

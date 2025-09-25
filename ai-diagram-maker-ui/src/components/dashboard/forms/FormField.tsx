@@ -39,7 +39,7 @@ export function InputField({
     <div className="grid gap-2">
       <Label htmlFor={id}>
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="text-destructive ml-1">*</span>}
       </Label>
       <Input
         id={id}
@@ -49,10 +49,10 @@ export function InputField({
         placeholder={placeholder}
         disabled={disabled}
         required={required}
-        className={error ? 'border-red-500' : ''}
+        className={error ? 'border-destructive' : ''}
       />
       {error && (
-        <p className="text-sm text-red-500">{error}</p>
+        <p className="text-sm text-destructive">{error}</p>
       )}
     </div>
   )
@@ -73,7 +73,7 @@ export function TextareaField({
     <div className="grid gap-2">
       <Label htmlFor={id}>
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="text-destructive ml-1">*</span>}
       </Label>
       <Textarea
         id={id}
@@ -83,10 +83,10 @@ export function TextareaField({
         disabled={disabled}
         required={required}
         rows={rows}
-        className={error ? 'border-red-500' : ''}
+        className={error ? 'border-destructive' : ''}
       />
       {error && (
-        <p className="text-sm text-red-500">{error}</p>
+        <p className="text-sm text-destructive">{error}</p>
       )}
     </div>
   )

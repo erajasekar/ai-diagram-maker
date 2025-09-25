@@ -13,9 +13,9 @@ export function ErrorMessage({
 }: ErrorMessageProps) {
   if (!message) return null
 
-  const baseClasses = "text-sm text-red-600"
+  const baseClasses = "text-sm text-destructive"
   const variantClasses = variant === 'block' 
-    ? "bg-red-50 p-2 rounded border border-red-200" 
+    ? "bg-destructive/10 p-2 rounded border border-destructive/20" 
     : ""
 
   return (
