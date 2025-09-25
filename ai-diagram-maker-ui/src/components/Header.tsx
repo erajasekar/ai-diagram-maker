@@ -4,6 +4,7 @@ import { User } from '@supabase/supabase-js'
 import UserProfile from './UserProfile'
 import Link from 'next/link'
 import Image from 'next/image'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 interface HeaderProps {
   user: User
@@ -14,7 +15,7 @@ interface HeaderProps {
 
 export default function Header({ user, showBackButton = false, backHref = "/dashboard", hideNewDiagramButton = false }: HeaderProps) {
   return (
-    <header className="bg-gradient-to-r from-[#1798A3] to-[#355CA8] shadow-lg sticky top-0 z-50">
+    <header className="bg-gradient-to-r from-[#1798A3] to-[#355CA8] dark:from-[#0d7377] dark:to-[#1e3a8a] shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Left side - Logo and optional back button */}
@@ -57,6 +58,7 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
                 <span className="text-sm">New Diagram</span>
               </Link>
             )}
+            <ThemeToggle />
             <UserProfile user={user} />
           </div>
         </div>
