@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { getUserId } from '@/lib/server/session-utils'
+import { getUserId, getUser } from '@/lib/server/session-utils'
 import {
   createWorkspace,
   updateWorkspace,
@@ -20,6 +20,7 @@ import {
   getAllUserDiagrams,
   searchUserDiagrams
 } from '@/prisma/diagramFunctions'
+import { getUserPlanDetails } from '@/prisma/subscriptionFunctions'
 
 
 // Workspace Actions
@@ -246,5 +247,22 @@ export async function getWorkspacesForDropdownAction() {
   } catch (error) {
     console.error('Failed to get workspaces:', error)
     throw new Error('Failed to get workspaces')
+  }
+}
+
+// User Plan Actions
+export async function getUserPlanAction() {
+  try {
+    const { id: userId, email } = await getUser()
+    const { planName, cancelUrl } = await getUserPlanDetails(userId)
+
+    return { 
+      planName,
+      cancelUrl,
+      email 
+    }
+  } catch (error) {
+    console.error('Error fetching user plan and email:', error)
+    throw new Error('Failed to fetch user plan details')
   }
 }

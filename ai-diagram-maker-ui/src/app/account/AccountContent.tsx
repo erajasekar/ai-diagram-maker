@@ -6,6 +6,7 @@ import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
 import { config } from '@/lib/config'
+import { getUserPlanAction } from '@/app/actions/dashboard-actions'
 
 export default function AccountContent() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
@@ -18,20 +19,13 @@ export default function AccountContent() {
   useEffect(() => {
     CreditSyncService.invalidateCreditCache()
     
-    // Get user info and plan name from single endpoint
+    // Get user info and plan name from server action
     const fetchUserData = async () => {
       try {
-        const response = await fetch('/api/user/plan')
-        if (response.ok) {
-          const data = await response.json()
-          setPlanName(data.planName)
-          setUserEmail(data.email || '')
-          setCancelUrl(data.cancelUrl || null)
-        } else {
-          setPlanName('Basic Plan')
-          setUserEmail('')
-          setCancelUrl(null)
-        }
+        const data = await getUserPlanAction()
+        setPlanName(data.planName)
+        setUserEmail(data.email || '')
+        setCancelUrl(data.cancelUrl || null)
       } catch (error) {
         console.error('Error fetching user data:', error)
         setPlanName('Basic Plan')
