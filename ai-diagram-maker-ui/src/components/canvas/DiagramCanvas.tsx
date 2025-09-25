@@ -84,7 +84,7 @@ export const DiagramCanvas = ({
 
     if (isStreamingD2) {
       return (
-        <div className="bg-white overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
+        <div className="bg-background overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
           <div className="w-full h-full overflow-auto p-4">
             {streamingD2Html && (
               <div 
@@ -105,16 +105,15 @@ export const DiagramCanvas = ({
 
     if (compiledSvg) {
       return (
-        <div className="bg-white overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
+        <div className="bg-background overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
           {/* SVG Container */}
           <div 
             ref={diagramContainerRef}
-            className="svg-container"
+            className="svg-container bg-background"
             style={{
               flex: 1,
               overflow: 'visible',
               position: 'relative',
-              background: 'white',
               display: 'flex',
               alignItems: 'flex-start',
               justifyContent: 'flex-start',
