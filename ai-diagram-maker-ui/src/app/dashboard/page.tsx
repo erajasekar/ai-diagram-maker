@@ -18,7 +18,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={user} showBackButton={false} hideNewDiagramButton={true} />
+      <Header user={user} showBackButton={false} hideNewDiagramButton={false} />
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardWrapper />
       </Suspense>

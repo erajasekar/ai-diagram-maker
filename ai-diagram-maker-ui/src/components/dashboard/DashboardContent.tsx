@@ -63,7 +63,7 @@ export function DashboardContent({ initialData }: DashboardContentProps) {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
+      <div className="flex min-h-[calc(100vh-4rem)] w-full">
         <DashboardSidebar
           workspaces={initialData.workspaces}
           recentCount={initialData.recentDiagrams.length}
