@@ -36,8 +36,8 @@ export function CreditDisplay({
   if (variant === "compact") {
     return (
       <div className={`flex items-center space-x-2 ${className}`}>
-        <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-green-500' : 'text-destructive'}`} />
-        <span className={`text-sm font-medium ${hasCredits ? 'text-green-600' : 'text-destructive'}`}>
+        <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-primary' : 'text-destructive'}`} />
+        <span className={`text-sm font-medium ${hasCredits ? 'text-primary' : 'text-destructive'}`}>
           {remainingCredits}
         </span>
       </div>
@@ -47,8 +47,8 @@ export function CreditDisplay({
   return (
     <div className={`flex items-center justify-between p-3 bg-muted/50 rounded-lg border border-border ${className}`}>
       <div className="flex items-center space-x-3">
-        <div className={`p-2 rounded-full ${hasCredits ? 'bg-green-100' : 'bg-destructive/10'}`}>
-          <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-green-600' : 'text-destructive'}`} />
+        <div className={`p-2 rounded-full ${hasCredits ? 'bg-primary/10' : 'bg-destructive/10'}`}>
+          <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-primary' : 'text-destructive'}`} />
         </div>
         <div>
           <div className="flex items-center space-x-2">

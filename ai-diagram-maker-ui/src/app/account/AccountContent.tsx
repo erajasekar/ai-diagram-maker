@@ -106,8 +106,8 @@ export default function AccountContent() {
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-2 rounded-full bg-green-100">
-                    <Shield className="w-6 h-6 text-green-600" />
+                  <div className="p-2 rounded-full bg-primary/10">
+                    <Shield className="w-6 h-6 text-primary" />
                   </div>
                 </div>
                 <CardTitle className="text-lg">Current Plan</CardTitle>
@@ -170,8 +170,8 @@ export default function AccountContent() {
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`p-2 rounded-full ${hasCredits ? 'bg-green-100' : 'bg-destructive/10'}`}>
-                      <CreditCard className={`w-6 h-6 ${hasCredits ? 'text-green-600' : 'text-destructive'}`} />
+                    <div className={`p-2 rounded-full ${hasCredits ? 'bg-primary/10' : 'bg-destructive/10'}`}>
+                      <CreditCard className={`w-6 h-6 ${hasCredits ? 'text-primary' : 'text-destructive'}`} />
                     </div>
                     <Button
                       onClick={refreshCredits}
@@ -186,7 +186,7 @@ export default function AccountContent() {
                   <CardTitle className="text-lg">Available Credits</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className={`text-3xl font-bold ${hasCredits ? 'text-green-600' : 'text-destructive'}`}>
+                  <p className={`text-3xl font-bold ${hasCredits ? 'text-primary' : 'text-destructive'}`}>
                     {remainingCredits}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">

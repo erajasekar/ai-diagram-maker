@@ -89,13 +89,13 @@ export const ChatInterface = ({
                       </div>
                     ) : (
                       <div className={`flex items-center space-x-2 p-2 rounded border ${
-                        message.role === "user" ? "bg-primary/90 border-primary/60" : "bg-card border-border"
+                        message.role === "user" ? "bg-primary/90 border-primary/60" : "bg-muted/50 border-border"
                       }`}>
                         <FileText className={`w-4 h-4 ${
                           message.role === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
                         }`} />
                         <span className={`text-sm ${
-                          message.role === "user" ? "text-primary-foreground/90" : "text-card-foreground"
+                          message.role === "user" ? "text-primary-foreground/90" : "text-foreground"
                         }`}>
                           {filePart.filename || 'Uploaded file'}
                         </span>
