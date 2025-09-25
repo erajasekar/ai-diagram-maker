@@ -141,6 +141,7 @@ async function updateUserCreditBalanceInternal(
     throw new Error(`UserCreditBalance not found for user ${userId}`)
   }
   
+  const newPlanCreditsUsed = Number(0)
   // Calculate new total credit limit
   const existingTopupCredits = Number(currentBalance.topupCreditsAvailable)
   const newTopupCredits = existingTopupCredits + additionalTopupCredits
@@ -153,7 +154,8 @@ async function updateUserCreditBalanceInternal(
       planCreditsLimit: planCreditLimit,
       topupCreditsAvailable: newTopupCredits,
       totalCreditsLimit: totalCreditsLimit,
-      totalCreditsUsed: Number(currentBalance.planCreditsUsed) + Number(currentBalance.topupCreditsUsed),
+      planCreditsUsed: newPlanCreditsUsed,
+      totalCreditsUsed: newPlanCreditsUsed + Number(currentBalance.topupCreditsUsed),
       totalCostUsd: Number(currentBalance.planCostUsd) + Number(currentBalance.topupCostUsd),
       updatedAt: new Date()
     }
