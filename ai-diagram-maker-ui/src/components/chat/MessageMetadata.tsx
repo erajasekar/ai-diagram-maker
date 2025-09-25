@@ -25,8 +25,8 @@ export const MessageMetadata = ({ message }: MessageMetadataProps) => {
   if (!hasRelevantMetadata) return null;
 
   return (
-    <div className="mt-2 pt-2 border-t border-gray-200">
-      <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+    <div className="mt-2 pt-2 border-t border-border">
+      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
         {metadata.totalTokens && (
           <div className="flex items-center space-x-1" title="Token Usage">
             <span className="w-3 h-3 text-center text-xs font-bold">T</span>

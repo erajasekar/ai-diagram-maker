@@ -77,8 +77,7 @@ export const ChatInterface = ({
                           alt={filePart.filename || 'Uploaded image'}
                           width={400}
                           height={200}
-                          className="max-w-full h-auto rounded border"
-                          style={{ maxHeight: '200px' }}
+                          className="max-w-full h-auto rounded border max-h-[200px]"
                         />
                         {filePart.filename && (
                           <div className={`text-xs mt-1 ${
