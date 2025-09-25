@@ -33,16 +33,23 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(defaultTheme)
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
+  const [mounted, setMounted] = useState(false)
 
+  // Handle mounting and initial theme setup
   useEffect(() => {
+    setMounted(true)
+    
     // Get initial theme from localStorage or use default
     const storedTheme = localStorage.getItem(storageKey) as Theme | null
-    if (storedTheme) {
-      setThemeState(storedTheme)
-    }
-  }, [storageKey])
+    const initialTheme = storedTheme || defaultTheme
+    
+    setThemeState(initialTheme)
+    
+    // Apply initial theme immediately
+    applyTheme(initialTheme)
+  }, [storageKey, defaultTheme])
 
-  useEffect(() => {
+  const applyTheme = (themeToApply: Theme) => {
     const root = window.document.documentElement
     
     // Remove existing theme classes
@@ -50,18 +57,25 @@ export function ThemeProvider({
     
     let effectiveTheme: 'light' | 'dark'
     
-    if (theme === 'system') {
+    if (themeToApply === 'system') {
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       effectiveTheme = systemTheme
     } else {
-      effectiveTheme = theme
+      effectiveTheme = themeToApply
     }
     
     root.classList.add(effectiveTheme)
     setResolvedTheme(effectiveTheme)
-  }, [theme])
+  }
 
   useEffect(() => {
+    if (!mounted) return
+    applyTheme(theme)
+  }, [theme, mounted])
+
+  useEffect(() => {
+    if (!mounted) return
+    
     // Listen for system theme changes when in system mode
     if (theme === 'system') {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -77,9 +91,10 @@ export function ThemeProvider({
       mediaQuery.addEventListener('change', handleChange)
       return () => mediaQuery.removeEventListener('change', handleChange)
     }
-  }, [theme])
+  }, [theme, mounted])
 
   const setTheme = (newTheme: Theme) => {
+    if (!mounted) return
     localStorage.setItem(storageKey, newTheme)
     setThemeState(newTheme)
   }
@@ -88,6 +103,11 @@ export function ThemeProvider({
     theme,
     setTheme,
     resolvedTheme,
+  }
+
+  // Prevent hydration mismatch by not rendering until mounted
+  if (!mounted) {
+    return <div className="theme-loading">{children}</div>
   }
 
   return (

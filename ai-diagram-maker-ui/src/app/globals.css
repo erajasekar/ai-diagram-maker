@@ -333,11 +333,34 @@ pre {
 }
 
 
+/* Theme loading state */
+.theme-loading {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.theme-loading.theme-loaded {
+  opacity: 1;
+}
+
+/* Prevent flash during theme initialization */
+html:not(.light):not(.dark) {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-300;
   }
 }

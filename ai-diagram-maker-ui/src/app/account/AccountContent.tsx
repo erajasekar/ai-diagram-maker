@@ -73,14 +73,14 @@ export default function AccountContent() {
     <div className="max-w-4xl mx-auto p-6">
       <div className="space-y-8">
         {/* Page Header */}
-        <div className="border-b border-border pb-6">
-          <h1 className="text-3xl font-bold text-foreground">Account</h1>
+        <div className="border-b pb-6">
+          <h1 className="text-3xl font-bold">Account</h1>
           <p className="text-muted-foreground mt-2">Manage your account settings and view usage information</p>
         </div>
 
         {/* Account Information Section */}
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-foreground flex items-center">
+          <h2 className="text-xl font-semibold flex items-center">
             <User className="w-5 h-5 mr-2" />
             Account Information
           </h2>
@@ -97,7 +97,7 @@ export default function AccountContent() {
                 <CardTitle className="text-lg">Email Address</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-lg font-medium text-foreground">{userEmail}</p>
+                <p className="text-lg font-medium">{userEmail}</p>
                 <p className="text-sm text-muted-foreground mt-1">Your primary email address</p>
               </CardContent>
             </Card>
@@ -145,7 +145,7 @@ export default function AccountContent() {
 
         {/* Usage Section */}
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-foreground flex items-center">
+          <h2 className="text-xl font-semibold flex items-center">
             <TrendingUp className="w-5 h-5 mr-2" />
             Usage & Credits
           </h2>
@@ -226,7 +226,7 @@ export default function AccountContent() {
                   <CardTitle className="text-lg">Last Updated</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-lg font-medium text-foreground">
+                  <p className="text-lg font-medium">
                     {new Date().toLocaleDateString()}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">
