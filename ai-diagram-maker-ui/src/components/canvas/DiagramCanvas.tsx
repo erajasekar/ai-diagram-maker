@@ -109,7 +109,7 @@ export const DiagramCanvas = ({
           {/* SVG Container */}
           <div 
             ref={diagramContainerRef}
-            className="svg-container bg-background"
+            className="svg-container bg-muted/30"
             style={{
               flex: 1,
               overflow: 'visible',
@@ -125,7 +125,7 @@ export const DiagramCanvas = ({
           >
             <div 
               ref={svgWrapperRef}
-              className="svg-wrapper"
+              className="svg-wrapper bg-background"
               style={{
                 transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 cursor: isDragging ? 'grabbing' : 'grab',
