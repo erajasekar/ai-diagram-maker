@@ -225,7 +225,7 @@ export const ChatInput = ({
             creditsLoading 
               ? "Loading..." 
               : hasCredits 
-                ? "Describe your diagram..." 
+                ? "Describe your diagram... Eg. 'Create a diagram for user calling API which executes database query'" 
                 : "No credits available..."
           }
           rows={3}
