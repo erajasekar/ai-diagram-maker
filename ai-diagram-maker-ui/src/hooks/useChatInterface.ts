@@ -113,7 +113,7 @@ export const useChatInterface = ({
       
       if (d2Code) {
         console.log("🔧 RAJA CHAT Processing extracted D2 code and switching to chat view");
-        onD2CodeProcessed(d2Code, D2CodeSource.TEXT_MARKDOWN_BLOCK);
+        onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         onViewModeChange("chat");
         
         // Save to database asynchronously

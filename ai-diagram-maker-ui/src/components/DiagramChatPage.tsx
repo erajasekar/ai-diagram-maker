@@ -39,6 +39,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const currentDiagramIdRef = useRef<string>("");
   const currentWorkspaceIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
+  const appendMessageRef = useRef<((message: { role: "user"; content: string }) => Promise<void>) | null>(null);
 
   // Initialize workspace selector hook
   const workspaceSelector = useWorkspaceSelector({
@@ -46,11 +47,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     initialDiagram
   });
 
-  // Initialize D2 processor hook
+  // Initialize D2 processor hook with a stable ref-based onAppendMessage
   const d2Processor = useD2CodeProcessor({
-    onAppendMessage: useCallback(async () => {
-      // This will be set up after chat hook is initialized
-      return Promise.resolve();
+    onAppendMessage: useCallback(async (message) => {
+      if (appendMessageRef.current) {
+        console.log('🔧 RAJA Calling appendMessage via ref:', { 
+          role: message.role, 
+          contentLength: message.content.length,
+          contentPreview: message.content.substring(0, 100) + (message.content.length > 100 ? '...' : '')
+        });
+        return appendMessageRef.current(message);
+      } else {
+        console.warn('🔧 RAJA appendMessageRef not yet initialized, message will be dropped:', message);
+        return Promise.resolve();
+      }
     }, []),
     initialDiagramId: isNewDiagram ? undefined : diagramId,
     initialDiagram: initialDiagram,
@@ -90,6 +100,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     viewMode,
     onViewModeChange: setViewMode
   });
+
+  // Connect the chat's append function to the D2 processor's onAppendMessage
+  useEffect(() => {
+    appendMessageRef.current = chat.append;
+    console.log('🔧 RAJA appendMessageRef connected to chat.append');
+  }, [chat.append]);
 
   // Reset function for starting a new diagram
   const handleNewDiagram = useCallback(() => {
