@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Toggle } from "@/components/ui/toggle";
 
-type FontOption = "inter" | "geist" | "roboto" | "noto" | "source" | "plex";
+type FontOption = "inter" | "geist" | "noto";
 
 export const FontComparison = () => {
   const [currentFont, setCurrentFont] = useState<FontOption>("geist");
@@ -17,17 +17,8 @@ export const FontComparison = () => {
     geist: {
       fontFamily: "var(--font-geist-sans), Inter, system-ui, -apple-system, sans-serif",
     },
-    roboto: {
-      fontFamily: "var(--font-roboto), system-ui, -apple-system, sans-serif",
-    },
     noto: {
       fontFamily: "var(--font-noto-sans), system-ui, -apple-system, sans-serif",
-    },
-    source: {
-      fontFamily: "var(--font-source-sans), system-ui, -apple-system, sans-serif",
-    },
-    plex: {
-      fontFamily: "var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif",
     },
   };
 
@@ -115,10 +106,7 @@ const result = numbers.reduce((a, b) => a + b, 0);`}
           <CardTitle className="flex items-center justify-between">
             <span>Current Font: {currentFont === "inter" ? "Inter" : 
                                  currentFont === "geist" ? "Geist Sans" :
-                                 currentFont === "roboto" ? "Roboto" :
-                                 currentFont === "noto" ? "Noto Sans" :
-                                 currentFont === "source" ? "Source Sans Pro" :
-                                 "IBM Plex Sans"}</span>
+                                 "Noto Sans"}</span>
             <div className="flex gap-2 flex-wrap">
               <Toggle
                 pressed={currentFont === "inter"}
@@ -135,32 +123,11 @@ const result = numbers.reduce((a, b) => a + b, 0);`}
                 Geist
               </Toggle>
               <Toggle
-                pressed={currentFont === "roboto"}
-                onPressedChange={() => setCurrentFont("roboto")}
-                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-              >
-                Roboto
-              </Toggle>
-              <Toggle
                 pressed={currentFont === "noto"}
                 onPressedChange={() => setCurrentFont("noto")}
                 className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
               >
                 Noto
-              </Toggle>
-              <Toggle
-                pressed={currentFont === "source"}
-                onPressedChange={() => setCurrentFont("source")}
-                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-              >
-                Source
-              </Toggle>
-              <Toggle
-                pressed={currentFont === "plex"}
-                onPressedChange={() => setCurrentFont("plex")}
-                className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-              >
-                Plex
               </Toggle>
             </div>
           </CardTitle>
@@ -201,31 +168,10 @@ const result = numbers.reduce((a, b) => a + b, 0);`}
               </p>
             </div>
             <div>
-              <h4 className="font-semibold mb-2">Roboto</h4>
-              <p className="text-sm text-muted-foreground">
-                Google&apos;s signature font family. A friendly, open typeface designed for 
-                optimal readability across devices and interfaces.
-              </p>
-            </div>
-            <div>
               <h4 className="font-semibold mb-2">Noto Sans</h4>
               <p className="text-sm text-muted-foreground">
                 Part of Google&apos;s Noto font family, designed to support all languages with 
                 a consistent, harmonious look across different scripts.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-2">Source Sans Pro</h4>
-              <p className="text-sm text-muted-foreground">
-                Adobe&apos;s first open source font family. Designed for user interfaces, 
-                it&apos;s clean, readable, and works well in both print and digital media.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-2">IBM Plex Sans</h4>
-              <p className="text-sm text-muted-foreground">
-                IBM&apos;s corporate typeface. A humanist sans-serif with excellent legibility 
-                and a professional, approachable character.
               </p>
             </div>
           </div>
