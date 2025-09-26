@@ -6,6 +6,7 @@ import { Streamdown } from "streamdown";
 import { getTextWithoutD2Code } from '@/lib/diagram-utils';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
+import { ChatBubble } from './ChatBubble';
 import { InlineEditableTitle } from '@/components/ui/inline-editable-title';
 import { useHasCredits } from '@/hooks/useCredits';
 import { Button } from '@/components/ui/button';
@@ -56,13 +57,7 @@ export const ChatInterface = ({
             message.role === "user" ? "justify-end" : "justify-start"
           }`}
         >
-          <div
-            className={`max-w-[80%] rounded-lg px-4 py-2 ${
-              message.role === "user"
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-foreground"
-            }`}
-          >
+          <ChatBubble role={message.role}>
             {/* Display file attachments */}
             {message.parts
               .filter(part => part.type === 'file')
@@ -119,18 +114,18 @@ export const ChatInterface = ({
             
             {/* Display metadata for assistant messages */}
             {message.role === 'assistant' && <MessageMetadata message={message} />}
-          </div>
+          </ChatBubble>
         </div>
       ))}
 
       {isLoading && (
         <div className="flex justify-start">
-          <div className="bg-muted rounded-lg px-4 py-2 max-w-[80%]">
+          <ChatBubble role="assistant">
             <div className="flex items-center space-x-2">
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
               <span className="text-sm text-muted-foreground">Generating diagram...</span>
             </div>
-          </div>
+          </ChatBubble>
         </div>
       )}
     </div>
