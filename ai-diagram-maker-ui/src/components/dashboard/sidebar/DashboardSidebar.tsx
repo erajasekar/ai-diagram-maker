@@ -3,7 +3,6 @@
 import { Sidebar, SidebarContent } from '@/components/ui/sidebar'
 import { QuickAccessSection } from './QuickAccessSection'
 import { WorkspacesSection } from './WorkspacesSection'
-import { UtilitiesSection } from './UtilitiesSection'
 import type { Workspace, WorkspaceSelection } from '@/types/dashboard'
 
 interface DashboardSidebarProps {
