@@ -43,7 +43,6 @@ export function DashboardSidebar({
           onDeleteWorkspace={onDeleteWorkspace}
         />
 
-        <UtilitiesSection />
       </SidebarContent>
     </Sidebar>
   )
