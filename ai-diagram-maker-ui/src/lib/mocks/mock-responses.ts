@@ -187,6 +187,81 @@ This creates a simple flow diagram showing the interaction between users, API, a
 D2 is particularly popular among developers and technical teams who prefer infrastructure-as-code approaches to documentation and diagramming.`,
     delayMs: 200
   },
+  // Auto-fix testing scenario
+  {
+    id: "test-invalid-d2",
+    prompt: "test invalid d2",
+    response: `I'll create a diagram for you, but this will have intentional syntax errors for testing.
+
+\`\`\`d2
+# Invalid D2 Code - Missing closing brace and invalid syntax
+Start {
+  shape: oval
+  style.fill: "#e1f5fe"
+
+Process: {
+  shape: rectangle
+  style.fill: "#f3e5f5"
+  # Missing closing brace above
+
+Decision {  # Missing colon here
+  shape: diamond
+  style.fill: "#fff3e0"
+}
+
+End: {
+  shape: oval
+  style.fill: "#e8f5e8"
+}
+
+Start -> Process: "Begin"
+Process -> Decision: "Evaluate"
+Decision -> End: "Yes"
+Decision -> Process: "No"
+\`\`\`
+
+This diagram has intentional syntax errors for testing auto-fix functionality.`,
+    delayMs: 100
+  },
+  {
+    id: "autofix-d2", 
+    prompt: "[AUTO_ERROR_FIX]",
+    response: `I'll fix the syntax errors in the D2 code.
+
+\`\`\`d2
+# Fixed D2 Code - All syntax errors corrected
+Start: {
+  shape: oval
+  style.fill: "#e1f5fe"
+}
+
+Process: {
+  shape: rectangle
+  style.fill: "#f3e5f5"
+}
+
+Decision: {
+  shape: diamond
+  style.fill: "#fff3e0"
+}
+
+End: {
+  shape: oval
+  style.fill: "#e8f5e8"
+}
+
+Start -> Process: "Begin"
+Process -> Decision: "Evaluate" 
+Decision -> End: "Yes"
+Decision -> Process: "No"
+\`\`\`
+
+I've fixed the syntax errors:
+- Added missing closing brace for the Start element
+- Added missing colon after Decision
+- Ensured proper D2 syntax throughout`,
+    delayMs: 100
+  },
   {
     id: "default",
     prompt: "",
@@ -203,38 +278,167 @@ What kind of diagram would you like to create or modify?`,
 ];
 
 /**
+ * Context for tracking the mock conversation state
+ */
+interface MockConversationContext {
+  lastMockId?: string;
+  lastUserPrompt?: string;
+  isAutoFixRequest?: boolean;
+}
+
+// In-memory context storage (resets on service restart)
+let mockContext: MockConversationContext = {};
+
+/**
+ * Auto-fix mapping: maps original invalid mock IDs to their fix mock IDs
+ */
+const AUTO_FIX_MAPPINGS: Record<string, string> = {
+  "test-invalid-d2": "autofix-d2"
+};
+
+/**
  * Find the best matching mock response for a given prompt
  */
-export function findMockResponse(prompt: string): MockResponse {
+export function findMockResponse(prompt: string, messages?: CustomUIMessage[]): MockResponse {
   const normalizedPrompt = prompt.toLowerCase().trim();
   
   console.log("=== Mock Response Matching ===");
   console.log("Input prompt:", prompt);
   console.log("Normalized prompt:", normalizedPrompt);
+  console.log("Current context:", mockContext);
   
-  // Try to find matches using keywords
+  // Check if this is an auto-fix request
+  const isAutoFixRequest = prompt.startsWith('[AUTO_ERROR_FIX]');
+  
+  if (isAutoFixRequest) {
+    console.log("🔧 Auto-fix request detected");
+    
+    // Find the corresponding fix mock based on the last invalid mock used
+    if (mockContext.lastMockId && AUTO_FIX_MAPPINGS[mockContext.lastMockId]) {
+      const fixMockId = AUTO_FIX_MAPPINGS[mockContext.lastMockId];
+      const fixMock = MOCK_RESPONSES.find(r => r.id === fixMockId);
+      
+      if (fixMock) {
+        console.log(`✓ Auto-fix mapping found: ${mockContext.lastMockId} -> ${fixMockId}`);
+        
+        // Update context
+        mockContext = {
+          lastMockId: fixMockId,
+          lastUserPrompt: prompt,
+          isAutoFixRequest: true
+        };
+        
+        return fixMock;
+      }
+    }
+    
+    console.log("⚠️ No auto-fix mapping found, using generic auto-fix response");
+    // Return a generic auto-fix response if no mapping found
+    const genericFix = MOCK_RESPONSES.find(r => r.id === "autofix-d2");
+    if (genericFix) {
+      mockContext = {
+        lastMockId: genericFix.id,
+        lastUserPrompt: prompt,
+        isAutoFixRequest: true
+      };
+      return genericFix;
+    }
+  }
+  
+  // Regular prompt matching - try exact match first, then keyword matching
+  let bestMatch: MockResponse | null = null;
+  let bestScore = 0;
+  
   for (const mockResponse of MOCK_RESPONSES) {
     const mockPrompt = mockResponse.prompt.toLowerCase();
     console.log(`Checking against: "${mockResponse.prompt}" (${mockResponse.id})`);
     
-    // Skip empty prompts (like default)
-    if (mockPrompt === "") {
+    // Skip empty prompts (like default) and auto-fix prompts when not in auto-fix mode
+    if (mockPrompt === "" || mockPrompt.startsWith('[auto_error_fix]')) {
       continue;
     }
     
-    // Split mock prompt into keywords and check if any match
-    const keywords = mockPrompt.split(' ').filter(word => word.length > 2);
-    const hasMatch = keywords.some(keyword => normalizedPrompt.includes(keyword));
+    // Check for exact match first (highest priority)
+    if (mockPrompt === normalizedPrompt) {
+      console.log(`✓ Exact match found: ${mockResponse.id}`);
+      bestMatch = mockResponse;
+      bestScore = 100;
+      break; // Exact match wins, stop searching
+    }
     
-    if (hasMatch) {
-      console.log(`✓ Match found: ${mockResponse.id} (matched keywords: ${keywords.filter(k => normalizedPrompt.includes(k)).join(', ')})`);
-      return mockResponse;
+    // Check for high-confidence substring match
+    if (normalizedPrompt.includes(mockPrompt) || mockPrompt.includes(normalizedPrompt)) {
+      console.log(`✓ Substring match found: ${mockResponse.id}`);
+      if (bestScore < 90) {
+        bestMatch = mockResponse;
+        bestScore = 90;
+      }
+      continue;
+    }
+    
+    // Keyword matching with scoring
+    const keywords = mockPrompt.split(' ').filter(word => word.length > 2);
+    const matchedKeywords = keywords.filter(keyword => normalizedPrompt.includes(keyword));
+    
+    if (matchedKeywords.length > 0) {
+      // Score based on percentage of keywords matched and keyword specificity
+      const keywordScore = (matchedKeywords.length / keywords.length) * 50;
+      
+      // Bonus for longer, more specific keywords
+      const specificityBonus = matchedKeywords.reduce((sum, keyword) => {
+        return sum + Math.min(keyword.length * 2, 20);
+      }, 0) / matchedKeywords.length;
+      
+      const totalScore = keywordScore + specificityBonus;
+      
+      console.log(`Keyword match: ${mockResponse.id} (score: ${totalScore.toFixed(1)}, keywords: ${matchedKeywords.join(', ')})`);
+      
+      if (totalScore > bestScore) {
+        bestMatch = mockResponse;
+        bestScore = totalScore;
+      }
     }
   }
   
+  if (bestMatch) {
+    console.log(`✓ Best match selected: ${bestMatch.id} (score: ${bestScore.toFixed(1)})`);
+    
+    // Update context for potential auto-fix scenarios
+    mockContext = {
+      lastMockId: bestMatch.id,
+      lastUserPrompt: prompt,
+      isAutoFixRequest: false
+    };
+    
+    return bestMatch;
+  }
+  
   console.log("No match found, using default response");
-  // Return default response if no match found
-  return MOCK_RESPONSES.find(r => r.id === "default") || MOCK_RESPONSES[0];
+  
+  // Update context even for default response
+  const defaultResponse = MOCK_RESPONSES.find(r => r.id === "default") || MOCK_RESPONSES[0];
+  mockContext = {
+    lastMockId: defaultResponse.id,
+    lastUserPrompt: prompt,
+    isAutoFixRequest: false
+  };
+  
+  return defaultResponse;
+}
+
+/**
+ * Get current mock conversation context (for debugging)
+ */
+export function getMockContext(): MockConversationContext {
+  return { ...mockContext };
+}
+
+/**
+ * Reset mock conversation context
+ */
+export function resetMockContext(): void {
+  mockContext = {};
+  console.log("Mock context reset");
 }
 
 /**
