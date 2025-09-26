@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { FilePlus } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { ChatInterface, ChatInput } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';

@@ -10,7 +10,6 @@ interface ChatBubbleProps {
 
 export const ChatBubble = ({ role, children, className }: ChatBubbleProps) => {
   const isUser = role === "user";
-  const isSystem = role === "system";
   
   // Custom rounded corners for user messages (logo-inspired shape)
   // Bottom-left and top-right corners are more rounded

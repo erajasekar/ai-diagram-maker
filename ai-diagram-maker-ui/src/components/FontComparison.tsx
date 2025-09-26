@@ -203,28 +203,28 @@ const result = numbers.reduce((a, b) => a + b, 0);`}
             <div>
               <h4 className="font-semibold mb-2">Roboto</h4>
               <p className="text-sm text-muted-foreground">
-                Google's signature font family. A friendly, open typeface designed for 
+                Google&apos;s signature font family. A friendly, open typeface designed for 
                 optimal readability across devices and interfaces.
               </p>
             </div>
             <div>
               <h4 className="font-semibold mb-2">Noto Sans</h4>
               <p className="text-sm text-muted-foreground">
-                Part of Google's Noto font family, designed to support all languages with 
+                Part of Google&apos;s Noto font family, designed to support all languages with 
                 a consistent, harmonious look across different scripts.
               </p>
             </div>
             <div>
               <h4 className="font-semibold mb-2">Source Sans Pro</h4>
               <p className="text-sm text-muted-foreground">
-                Adobe's first open source font family. Designed for user interfaces, 
-                it's clean, readable, and works well in both print and digital media.
+                Adobe&apos;s first open source font family. Designed for user interfaces, 
+                it&apos;s clean, readable, and works well in both print and digital media.
               </p>
             </div>
             <div>
               <h4 className="font-semibold mb-2">IBM Plex Sans</h4>
               <p className="text-sm text-muted-foreground">
-                IBM's corporate typeface. A humanist sans-serif with excellent legibility 
+                IBM&apos;s corporate typeface. A humanist sans-serif with excellent legibility 
                 and a professional, approachable character.
               </p>
             </div>
