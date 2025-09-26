@@ -294,12 +294,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   }, [viewMode, d2Processor.hasUnsavedChanges, d2Processor.saveD2Code, d2Processor]);
 
   return (
-    <div className="flex bg-gray-50 flex-col" style={{ height: 'calc(100vh - 64px)' }}>
+    <div className="flex bg-background flex-col" style={{ height: 'calc(100vh - 64px)' }}>
       <div className="flex flex-1">
         {/* Left Panel - Chat Interface */}
-        <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-white border-r border-gray-200 flex flex-col`}>
+        <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-card border-r border-border flex flex-col`}>
           {/* Chat subheader */}
-          <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center justify-between">
+          <div className="bg-muted/50 border-b border-border p-3 flex items-center justify-between">
             <div className="flex-1">
               {!workspaceSelector.isLoading && (
                 <WorkspaceSelector
@@ -317,7 +317,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             <div className="flex-1 flex justify-end">
               <button
                 onClick={handleNewDiagram}
-                className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium text-gray-700"
+                className="flex items-center gap-2 px-3 py-1.5 hover:bg-muted rounded-lg transition-colors text-sm font-medium text-foreground"
                 title="Create new diagram"
               >
                 <FilePlus className="w-4 h-4" />

@@ -32,15 +32,9 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var theme = localStorage.getItem('ai-diagram-maker-theme') || 'system';
-                  var effectiveTheme = theme;
-                  
-                  if (theme === 'system') {
-                    effectiveTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                  }
-                  
+                  var theme = localStorage.getItem('ai-diagram-maker-theme') || 'light';
                   document.documentElement.classList.remove('light', 'dark');
-                  document.documentElement.classList.add(effectiveTheme);
+                  document.documentElement.classList.add(theme);
                 } catch (e) {}
               })();
             `,
@@ -52,7 +46,7 @@ export default function RootLayout({
         suppressHydrationWarning={true}
       >
         <ThemeProvider
-          defaultTheme="system"
+          defaultTheme="light"
           storageKey="ai-diagram-maker-theme"
         >
           <SWRProvider>

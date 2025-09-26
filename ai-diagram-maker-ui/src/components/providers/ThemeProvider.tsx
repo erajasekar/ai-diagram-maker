@@ -2,12 +2,11 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 
-type Theme = 'light' | 'dark' | 'system'
+type Theme = 'light' | 'dark'
 
 interface ThemeProviderContext {
   theme: Theme
-  setTheme: (theme: Theme) => void
-  resolvedTheme: 'light' | 'dark'
+  toggleTheme: () => void
 }
 
 const ThemeProviderContext = createContext<ThemeProviderContext | undefined>(undefined)
@@ -28,11 +27,10 @@ interface ThemeProviderProps {
 
 export function ThemeProvider({
   children,
-  defaultTheme = 'system',
+  defaultTheme = 'light',
   storageKey = 'theme',
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(defaultTheme)
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
   const [mounted, setMounted] = useState(false)
 
   // Handle mounting and initial theme setup
@@ -44,8 +42,6 @@ export function ThemeProvider({
     const initialTheme = storedTheme || defaultTheme
     
     setThemeState(initialTheme)
-    
-    // Apply initial theme immediately
     applyTheme(initialTheme)
   }, [storageKey, defaultTheme])
 
@@ -54,18 +50,7 @@ export function ThemeProvider({
     
     // Remove existing theme classes
     root.classList.remove('light', 'dark')
-    
-    let effectiveTheme: 'light' | 'dark'
-    
-    if (themeToApply === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-      effectiveTheme = systemTheme
-    } else {
-      effectiveTheme = themeToApply
-    }
-    
-    root.classList.add(effectiveTheme)
-    setResolvedTheme(effectiveTheme)
+    root.classList.add(themeToApply)
   }
 
   useEffect(() => {
@@ -73,36 +58,16 @@ export function ThemeProvider({
     applyTheme(theme)
   }, [theme, mounted])
 
-  useEffect(() => {
+  const toggleTheme = () => {
     if (!mounted) return
-    
-    // Listen for system theme changes when in system mode
-    if (theme === 'system') {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-      
-      const handleChange = (e: MediaQueryListEvent) => {
-        const root = window.document.documentElement
-        root.classList.remove('light', 'dark')
-        const newTheme = e.matches ? 'dark' : 'light'
-        root.classList.add(newTheme)
-        setResolvedTheme(newTheme)
-      }
-      
-      mediaQuery.addEventListener('change', handleChange)
-      return () => mediaQuery.removeEventListener('change', handleChange)
-    }
-  }, [theme, mounted])
-
-  const setTheme = (newTheme: Theme) => {
-    if (!mounted) return
+    const newTheme = theme === 'light' ? 'dark' : 'light'
     localStorage.setItem(storageKey, newTheme)
     setThemeState(newTheme)
   }
 
   const value = {
     theme,
-    setTheme,
-    resolvedTheme,
+    toggleTheme,
   }
 
   // Prevent hydration mismatch by not rendering until mounted
