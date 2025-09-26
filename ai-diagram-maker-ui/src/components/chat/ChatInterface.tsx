@@ -160,14 +160,14 @@ export const ChatInput = ({
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
   return (
-    <div className="border-t border-border p-4">
+    <div className="border-t border-border p-4 bg-card/50 backdrop-blur-sm">
       {/* File Attachments Preview */}
       {files && files.length > 0 && (
-        <div className="mb-3 p-3 bg-muted/50 rounded-lg border border-border">
+        <div className="mb-4 p-4 bg-muted/30 rounded-lg border border-border/60 shadow-sm">
           <div className="text-xs text-muted-foreground mb-2 font-medium">Attachments ({files.length}):</div>
           <div className="space-y-2">
             {Array.from(files).map((file, index) => (
-              <div key={index} className="flex items-center justify-between bg-card p-2 rounded border border-border">
+              <div key={index} className="flex items-center justify-between bg-card/80 p-3 rounded-md border border-border/60 shadow-xs hover:shadow-sm transition-shadow duration-200">
                 <div className="flex items-center space-x-2 flex-1 min-w-0">
                   {file.type.startsWith('image/') ? (
                     <FileImage className="w-4 h-4 text-primary flex-shrink-0" />
@@ -207,7 +207,7 @@ export const ChatInput = ({
         className="hidden"
       />
       
-      <form onSubmit={onSubmit} className="flex space-x-2">
+      <form onSubmit={onSubmit} className="flex space-x-3 items-end">
         <Button
           type="button"
           variant="ghost"
@@ -215,6 +215,7 @@ export const ChatInput = ({
           onClick={onTriggerFileInput}
           title="Attach files (images, PDFs, documents)"
           disabled={!hasCredits}
+          className="h-10 w-10 hover:bg-muted/80 transition-colors duration-200"
         >
           <Paperclip className="w-5 h-5" />
         </Button>
@@ -229,7 +230,7 @@ export const ChatInput = ({
                 : "No credits available..."
           }
           rows={3}
-          className="flex-1 resize-none"
+          className="flex-1 resize-none focus-visible:border-primary focus-visible:ring-primary/20 focus-visible:ring-2 transition-all duration-200 ease-in-out"
           disabled={isLoading || !hasCredits}
         />
         
@@ -239,6 +240,7 @@ export const ChatInput = ({
           size="icon"
           disabled={!canSubmit}
           title={hasCredits ? "Send message" : "No credits available"}
+          className="h-10 w-10 bg-primary hover:bg-primary/90 disabled:opacity-50 transition-all duration-200"
         >
           <Send className="w-5 h-5" />
         </Button>
