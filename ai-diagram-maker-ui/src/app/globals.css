@@ -36,7 +36,7 @@
   --sidebar-accent-foreground: oklch(0.1408 0.0044 285.8229);
   --sidebar-border: oklch(0.9197 0.0040 286.3202);
   --sidebar-ring: oklch(0.4906 0.1206 259.8140);
-  --font-sans: var(--font-geist-sans), Inter, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-serif: serif;
   --font-mono: var(--font-geist-mono), monospace;
   --radius: 0.5rem;
@@ -85,7 +85,7 @@
   --sidebar-accent-foreground: oklch(1.0000 0 0);
   --sidebar-border: oklch(0.3300 0.0149 252.3099);
   --sidebar-ring: oklch(0.7672 0.1086 217.7597);
-  --font-sans: var(--font-geist-sans), Inter, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-serif: serif;
   --font-mono: var(--font-geist-mono), monospace;
   --radius: 0.5rem;
@@ -183,7 +183,7 @@
 
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-noto-sans), var(--font-geist-sans), var(--font-inter), system-ui, -apple-system, sans-serif;
 }
 
 /* Custom scrollbar styles */

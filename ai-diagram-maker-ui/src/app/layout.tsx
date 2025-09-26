@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Roboto, Noto_Sans, Source_Sans_3, IBM_Plex_Sans } from "next/font/google";
+import { Inter, Geist, Geist_Mono, Roboto, Noto_Sans, Source_Sans_3, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { SWRProvider } from "@/components/providers/SWRProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -66,7 +71,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${roboto.variable} ${notoSans.variable} ${sourceSans.variable} ${ibmPlexSans.variable} antialiased`}
+        className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} ${roboto.variable} ${notoSans.variable} ${sourceSans.variable} ${ibmPlexSans.variable} antialiased`}
         suppressHydrationWarning={true}
       >
         <ThemeProvider
