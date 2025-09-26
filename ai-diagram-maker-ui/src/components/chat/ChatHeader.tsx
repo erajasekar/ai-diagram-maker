@@ -1,9 +1,9 @@
 "use client";
 
-import { FilePlus, MessageSquare, Code, Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 import { type ViewMode } from '@/lib/diagram-types';
 import { Button } from '@/components/ui/button';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ViewModeToggle } from '@/components/ui/ViewModeToggle';
 import { WorkspaceSelector } from '@/components/workspace/WorkspaceSelector';
 import type { BasicWorkspace } from '@/types/dashboard';
 
@@ -12,7 +12,7 @@ interface ChatHeaderProps {
   workspaces: BasicWorkspace[];
   currentWorkspace: BasicWorkspace | null;
   onWorkspaceChange: (workspaceId: string) => void;
-  onWorkspaceCreated: (workspace: BasicWorkspace) => void;
+  onWorkspaceCreated: (workspace?: BasicWorkspace) => void;
   isWorkspaceLoading: boolean;
   isNewDiagram: boolean;
   
@@ -53,31 +53,10 @@ export const ChatHeader = ({
       </div>
 
       {/* Center: View Mode Toggle */}
-      <ToggleGroup 
-        type="single" 
-        value={viewMode} 
-        onValueChange={(value) => value && onViewModeChange(value as ViewMode)}
-        variant="outline"
-        size="sm"
-        className="bg-card/50 border-border"
-      >
-        <ToggleGroupItem 
-          value="chat" 
-          aria-label="Chat view"
-          className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          <MessageSquare className="h-4 w-4" />
-          <span className="ml-1.5 text-xs font-medium">Chat</span>
-        </ToggleGroupItem>
-        <ToggleGroupItem 
-          value="code" 
-          aria-label="Code view"
-          className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          <Code className="h-4 w-4" />
-          <span className="ml-1.5 text-xs font-medium">Code</span>
-        </ToggleGroupItem>
-      </ToggleGroup>
+      <ViewModeToggle 
+        viewMode={viewMode}
+        onViewModeChange={onViewModeChange}
+      />
 
       {/* Right: New Diagram Button */}
       <div className="flex-1 flex justify-end">
@@ -88,7 +67,7 @@ export const ChatHeader = ({
           className="bg-gradient-to-r from-primary to-primary-600 hover:from-primary-600 hover:to-primary-700 text-primary-foreground border-0 shadow-sm transition-all duration-200 hover:shadow-md hover:scale-105"
           title="Create new diagram"
         >
-          <Sparkles className="w-4 h-4 mr-1.5" />
+          <Plus className="w-4 h-4 mr-1.5" />
           <span className="font-medium">New</span>
         </Button>
       </div>

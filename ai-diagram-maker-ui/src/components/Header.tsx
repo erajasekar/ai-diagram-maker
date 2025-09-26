@@ -4,9 +4,9 @@ import { User } from '@supabase/supabase-js'
 import UserProfile from './UserProfile'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ImprovedThemeToggle } from '@/components/ui/ImprovedThemeToggle'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { Button } from '@/components/ui/button'
-import { Sparkles } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
 interface HeaderProps {
   user: User
@@ -54,12 +54,12 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
                   href="/diagram/new"
                   title="Create New Diagram"
                 >
-                  <Sparkles className="w-4 h-4 mr-2" />
+                  <Plus className="w-4 h-4 mr-2" />
                   <span className="font-medium">Create Diagram</span>
                 </Link>
               </Button>
             )}
-            <ImprovedThemeToggle variant="header" />
+            <ThemeToggle variant="header" />
             <UserProfile user={user} />
           </div>
         </div>
