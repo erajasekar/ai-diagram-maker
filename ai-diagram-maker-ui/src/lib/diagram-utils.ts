@@ -61,16 +61,34 @@ export const generateChangeComment = (userPrompt: string, source: string): strin
  * Check if a message is an auto-fix message
  */
 export const isAutoFixMessage = (content: string): boolean => {
-  return content.startsWith('[AUTO_ERROR_FIX]');
+  const isAutoFix = content.startsWith('[AUTO_ERROR_FIX]');
+  console.log('🔧 RAJA UTILS isAutoFixMessage:', { 
+    contentLength: content.length,
+    contentPreview: content.substring(0, 100) + (content.length > 100 ? '...' : ''),
+    isAutoFix
+  });
+  return isAutoFix;
 };
 
 /**
  * Create an auto-fix error message for the LLM
  */
 export const createAutoFixMessage = (errorMessage: string): string => {
-  return `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
+  console.log('🔧 RAJA UTILS createAutoFixMessage called:', { 
+    errorMessageLength: errorMessage.length,
+    errorMessagePreview: errorMessage.substring(0, 200) + (errorMessage.length > 200 ? '...' : '')
+  });
+  
+  const autoFixMessage = `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
 
 Error: ${errorMessage}
 
 Please analyze the error and provide a corrected version of the D2 code.`;
+  
+  console.log('🔧 RAJA UTILS Created auto-fix message:', { 
+    messageLength: autoFixMessage.length,
+    messagePreview: autoFixMessage.substring(0, 200) + (autoFixMessage.length > 200 ? '...' : '')
+  });
+  
+  return autoFixMessage;
 };
