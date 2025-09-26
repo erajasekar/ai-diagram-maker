@@ -29,7 +29,7 @@ export const ChatBubble = ({ role, children, className }: ChatBubbleProps) => {
         "max-w-[80%] px-4 py-2 shadow-sm",
         isUser
           ? "bg-primary text-primary-foreground"
-          : "bg-muted text-foreground",
+          : "bg-card text-card-foreground border border-border/50",
         className
       )}
       style={isUser ? userBubbleStyle : assistantBubbleStyle}
