@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ChatInterface, ChatInput } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
-import { ViewModeToggle } from './ui/ViewModeToggle';
-import { WorkspaceSelector } from './workspace/WorkspaceSelector';
+import { ChatHeader } from './chat/ChatHeader';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -298,33 +297,18 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       <div className="flex flex-1">
         {/* Left Panel - Chat Interface */}
         <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-card border-r border-border flex flex-col`}>
-          {/* Chat subheader */}
-          <div className="bg-muted/50 border-b border-border p-3 flex items-center justify-between">
-            <div className="flex-1">
-              {!workspaceSelector.isLoading && (
-                <WorkspaceSelector
-                  workspaces={workspaceSelector.workspaces}
-                  currentWorkspace={workspaceSelector.currentWorkspace}
-                  onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-                  onWorkspaceCreated={workspaceSelector.handleWorkspaceCreated}
-                  size="sm"
-                  className="max-w-xs"
-                  disabled={!isNewDiagram}
-                />
-              )}
-            </div>
-            <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
-            <div className="flex-1 flex justify-end">
-              <button
-                onClick={handleNewDiagram}
-                className="flex items-center gap-2 px-3 py-1.5 hover:bg-muted rounded-lg transition-colors text-sm font-medium text-foreground"
-                title="Create new diagram"
-              >
-                <FilePlus className="w-4 h-4" />
-                <span>New</span>
-              </button>
-            </div>
-          </div>
+          {/* Chat Header */}
+          <ChatHeader
+            workspaces={workspaceSelector.workspaces}
+            currentWorkspace={workspaceSelector.currentWorkspace}
+            onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+            onWorkspaceCreated={workspaceSelector.handleWorkspaceCreated}
+            isWorkspaceLoading={workspaceSelector.isLoading}
+            isNewDiagram={isNewDiagram}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            onNewDiagram={handleNewDiagram}
+          />
 
           {/* Chat Messages or Code View */}
           {viewMode === "chat" ? (

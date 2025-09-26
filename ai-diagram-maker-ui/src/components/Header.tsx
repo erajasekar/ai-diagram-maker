@@ -4,7 +4,9 @@ import { User } from '@supabase/supabase-js'
 import UserProfile from './UserProfile'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { ImprovedThemeToggle } from '@/components/ui/ImprovedThemeToggle'
+import { Button } from '@/components/ui/button'
+import { Sparkles } from 'lucide-react'
 
 interface HeaderProps {
   user: User
@@ -47,18 +49,17 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
           {/* Right side - Navigation and User Profile */}
           <div className="flex items-center space-x-4">
             {!hideNewDiagramButton && (
-              <Link 
-                href="/diagram/new"
-                className="text-white/90 hover:text-white transition-colors flex items-center space-x-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg backdrop-blur-sm font-medium"
-                title="Create New Diagram"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                <span className="text-sm">Create Diagram</span>
-              </Link>
+              <Button asChild className="bg-white/15 hover:bg-white/25 text-white border-white/20 hover:border-white/30 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
+                <Link 
+                  href="/diagram/new"
+                  title="Create New Diagram"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  <span className="font-medium">Create Diagram</span>
+                </Link>
+              </Button>
             )}
-            <ThemeToggle />
+            <ImprovedThemeToggle variant="header" />
             <UserProfile user={user} />
           </div>
         </div>
