@@ -78,14 +78,9 @@ export const useChatInterface = ({
       }),
     }),
     onFinish: ({ message }) => {
-      console.log("🔧 RAJA CHAT onFinish called:", { 
-        messageId: message.id, 
-        role: message.role,
-        partsCount: message.parts?.length || 0
-      });
+      console.log("Message finished:", message);
       
       // Reset streaming state
-      console.log("🔧 RAJA CHAT Resetting streaming state");
       onSetStreamingState({
         isStreamingD2: false,
         streamingMessageText: "",
@@ -99,34 +94,17 @@ export const useChatInterface = ({
         typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
       ).join('');
       
-      console.log("🔧 RAJA CHAT Extracted full text from message:", { 
-        textLength: fullText.length,
-        textPreview: fullText.substring(0, 200) + (fullText.length > 200 ? '...' : '')
-      });
-      
       const d2Code = extractD2CodeFromMarkdown(fullText);
-      console.log("🔧 RAJA CHAT D2 code extraction result:", { 
-        hasD2Code: !!d2Code,
-        d2CodeLength: d2Code?.length || 0,
-        d2CodePreview: d2Code ? d2Code.substring(0, 100) + (d2Code.length > 100 ? '...' : '') : 'null'
-      });
-      
       if (d2Code) {
-        console.log("🔧 RAJA CHAT Processing extracted D2 code and switching to chat view");
         onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         onViewModeChange("chat");
         
         // Save to database asynchronously
         if (lastUserPromptRef.current) {
-          console.log("🔧 RAJA CHAT Saving diagram to database asynchronously");
           const currentWorkspaceId = currentWorkspaceIdRef?.current;
           onSaveDiagram(d2Code, message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK, currentWorkspaceId)
-            .catch(error => console.error('🔧 RAJA CHAT Background database save failed:', error));
-        } else {
-          console.log("🔧 RAJA CHAT No last user prompt, skipping database save");
+            .catch(error => console.error('Background database save failed:', error));
         }
-      } else {
-        console.log("🔧 RAJA CHAT No D2 code found in message, skipping processing");
       }
     },
   });
@@ -135,21 +113,10 @@ export const useChatInterface = ({
 
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {
-    console.log("🔧 RAJA CHAT Streaming effect triggered:", { 
-      messagesLength: messages.length,
-      lastMessageRole: messages.length > 0 ? messages[messages.length - 1].role : 'none'
-    });
-    
-    if (messages.length === 0) {
-      console.log("🔧 RAJA CHAT No messages, returning early");
-      return;
-    }
+    if (messages.length === 0) return;
     
     const lastMessage = messages[messages.length - 1];
-    if (lastMessage.role !== 'assistant') {
-      console.log("🔧 RAJA CHAT Last message is not from assistant, returning early");
-      return;
-    }
+    if (lastMessage.role !== 'assistant') return;
     
     // Get the current streaming text from the last assistant message
     const textParts = lastMessage.parts.filter((part: Record<string, unknown>) => part.type === 'text');
@@ -157,48 +124,29 @@ export const useChatInterface = ({
       typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
     ).join('');
     
-    console.log("🔧 RAJA CHAT Current streaming text:", { 
-      textLength: currentText.length,
-      textPreview: currentText.substring(0, 200) + (currentText.length > 200 ? '...' : ''),
-      isDifferentFromLast: currentText !== streamingMessageText
-    });
-    
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
-      console.log("🔧 RAJA CHAT Text changed, updating streaming message text");
       setStreamingMessageText(currentText);
       
       if (currentText) {
-        console.log("🔧 RAJA CHAT Extracting streaming D2 code from current text");
         const extractedD2Code = extractStreamingD2Code(currentText);
-        console.log("🔧 RAJA CHAT Extracted streaming D2 code:", { 
-          hasD2Code: !!extractedD2Code.trim(),
-          d2CodeLength: extractedD2Code.length,
-          d2CodePreview: extractedD2Code.substring(0, 100) + (extractedD2Code.length > 100 ? '...' : '')
-        });
 
         if (extractedD2Code.trim()) {
-          console.log("🔧 RAJA CHAT Found D2 code, calling onStreamingD2Code and setting streaming state");
           onStreamingD2Code(extractedD2Code);
           onSetStreamingState({ isStreamingD2: true });
           
           if (extractedD2Code.endsWith('\n')) {
-            console.log("🔧 RAJA CHAT D2 code ends with newline, checking if complete");
             const isComplete = isD2CodeComplete(extractedD2Code);
-            console.log("🔧 RAJA CHAT D2 code completeness check:", { isComplete });
             if (isComplete) {
-              console.log("🔧 RAJA CHAT D2 code is complete, calling onRenderD2");
               onRenderD2(extractedD2Code);
             }
           }
           
           // Auto-switch to chat view when D2 streaming starts
           if (viewMode !== "chat") {
-            console.log("🔧 RAJA CHAT Switching to chat view for D2 streaming");
             onViewModeChange("chat");
           }
         } else {
-          console.log("🔧 RAJA CHAT No D2 code found, resetting streaming state");
           // No D2 code found, reset streaming state if we were streaming
           onSetStreamingState({
             isStreamingD2: false,
@@ -207,10 +155,7 @@ export const useChatInterface = ({
         }
       }
       
-      console.log("🔧 RAJA CHAT Setting streaming message text in state");
       onSetStreamingState({ streamingMessageText: currentText });
-    } else {
-      console.log("🔧 RAJA CHAT Text unchanged, skipping processing");
     }
   }, [messages, streamingMessageText, viewMode, onStreamingD2Code, onSetStreamingState, onRenderD2, onViewModeChange]);
 
@@ -243,19 +188,10 @@ export const useChatInterface = ({
   }, [input, files, sendMessage]);
 
   const append = useCallback(async (message: { role: "user"; content: string }) => {
-    console.log("🔧 RAJA CHAT append called:", { 
-      role: message.role,
-      contentLength: message.content.length,
-      contentPreview: message.content.substring(0, 200) + (message.content.length > 200 ? '...' : ''),
-      isAutoFixMessage: message.content.startsWith('[AUTO_ERROR_FIX]')
-    });
-    
-    console.log("🔧 RAJA CHAT About to call sendMessage with append message");
     sendMessage({ 
       role: "user", 
       parts: [{ type: "text", text: message.content }]
     });
-    console.log("🔧 RAJA CHAT sendMessage completed for append");
   }, [sendMessage]);
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {

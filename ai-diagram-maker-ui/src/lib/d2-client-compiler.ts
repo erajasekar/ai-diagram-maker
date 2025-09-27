@@ -65,21 +65,12 @@ class ClientD2Compiler {
     const compilationId = ++this.lastCompilationId;
     const startTime = performance.now();
     
-    console.log(`🔧 RAJA D2_COMPILER compile called:`, { 
-      compilationId, 
-      isStreaming, 
-      d2CodeLength: d2Code?.length || 0,
-      d2CodePreview: d2Code?.substring(0, 100) + (d2Code?.length > 100 ? '...' : '')
-    });
-    
     if (!d2Code?.trim()) {
-      console.log(`🔧 RAJA D2_COMPILER compile: Empty D2 code, returning error`);
       return { error: "D2 code is required" };
     }
 
     // If this is a streaming compilation, cancel any previous streaming compilation
     if (isStreaming) {
-      console.log(`🔧 RAJA D2_COMPILER compile: Cancelling previous streaming compilation`);
       this.cancelCurrentCompilation();
       this.isStreamingCompilation = true;
     }
@@ -87,65 +78,50 @@ class ClientD2Compiler {
     // Create abort controller for this compilation
     const controller = new AbortController();
     this.currentCompilationController = controller;
-    console.log(`🔧 RAJA D2_COMPILER compile: Created abort controller for compilation ${compilationId}`);
 
     try {
       // Check  if compilation was cancelled
       if (controller.signal.aborted) {
-        console.log(`🔧 RAJA D2_COMPILER Compilation ${compilationId} cancelled after initialization`);
+        console.log(`🚫 Compilation ${compilationId} cancelled after initialization`);
         return { error: "Compilation cancelled" };
       }
 
       //TODO : Single D2 instance is not working for editing diagram, so we are creating a new instance for each compilation.
-      console.log(`🔧 RAJA D2_COMPILER Creating new D2 instance for compilation ${compilationId}`);
       const d2 = new D2();
       const initTime = performance.now() - startTime;
       
       const compilationType = isStreaming ? 'streaming' : 'regular';
       console.log(`🔧 D2_COMPILER Starting ${compilationType} D2 compilation ${compilationId}... Initialization time: ${initTime.toFixed(2)}ms`);
-      console.log(`🔧 RAJA D2_COMPILER Starting ${compilationType} D2 compilation ${compilationId}... Initialization time: ${initTime.toFixed(2)}ms`);
       
       // Check if compilation was cancelled before compiling
       if (controller.signal.aborted) {
-        console.log(`🔧 RAJA D2_COMPILER Compilation ${compilationId} cancelled before D2 compile`);
+        console.log(`🚫 D2_COMPILER Compilation ${compilationId} cancelled before D2 compile`);
         return { error: "Compilation cancelled" };
       }
 
-      console.log(`🔧 RAJA D2_COMPILER About to call d2.compile for compilation ${compilationId}`);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await d2.compile(d2Code, getCompileOptions() as any);
-      console.log(`🔧 RAJA D2_COMPILER d2.compile completed for compilation ${compilationId}:`, { 
-        hasDiagram: !!result.diagram,
-        diagramType: typeof result.diagram
-      });
 
       // Check if compilation was cancelled before rendering
       if (controller.signal.aborted) {
-        console.log(`🔧 RAJA D2_COMPILER Compilation ${compilationId} cancelled before rendering`);
+        console.log(`🚫 D2_COMPILER Compilation ${compilationId} cancelled before rendering`);
         return { error: "Compilation cancelled" };
       }
 
-      console.log(`🔧 RAJA D2_COMPILER About to render SVG for compilation ${compilationId}`);
       // Render to SVG
       const svg = await d2.render(result.diagram, getRenderOptions());
-      console.log(`🔧 RAJA D2_COMPILER SVG rendering completed for compilation ${compilationId}:`, { 
-        svgLength: svg?.length || 0,
-        svgPreview: svg?.substring(0, 100) + (svg?.length > 100 ? '...' : '')
-      });
 
       // Final check if compilation was cancelled
       if (controller.signal.aborted) {
-        console.log(`🔧 RAJA D2_COMPILER Compilation ${compilationId} cancelled after rendering`);
+        console.log(`🚫 Compilation ${compilationId} cancelled after rendering`);
         return { error: "Compilation cancelled" };
       }
 
       const duration = performance.now() - startTime;
       console.log(`✅ D2_COMPILER ${compilationType} D2 compilation ${compilationId} successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
-      console.log(`🔧 RAJA D2_COMPILER ${compilationType} D2 compilation ${compilationId} successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
       
       // Clear the controller if this compilation completed successfully
       if (this.currentCompilationController === controller) {
-        console.log(`🔧 RAJA D2_COMPILER Clearing controller for successful compilation ${compilationId}`);
         this.currentCompilationController = null;
         if (isStreaming) {
           this.isStreamingCompilation = false;
@@ -154,20 +130,16 @@ class ClientD2Compiler {
       
       return { svg };
     } catch (compilationError: unknown) {
-      console.log(`🔧 RAJA D2_COMPILER Compilation ${compilationId} caught error:`, compilationError);
-      
       // Don't log errors for cancelled compilations
       if (controller.signal.aborted) {
-        console.log(`🔧 RAJA D2_COMPILER Compilation ${compilationId} was cancelled`);
+        console.log(`🚫 D2_COMPILER Compilation ${compilationId} was cancelled`);
         return { error: "Compilation cancelled" };
       }
 
       console.error(`❌ Client-side D2 compilation ${compilationId} error:`, compilationError);
-      console.error(`🔧 RAJA D2_COMPILER Client-side D2 compilation ${compilationId} error:`, compilationError);
       
       // Clear the controller on error
       if (this.currentCompilationController === controller) {
-        console.log(`🔧 RAJA D2_COMPILER Clearing controller for failed compilation ${compilationId}`);
         this.currentCompilationController = null;
         if (isStreaming) {
           this.isStreamingCompilation = false;
@@ -178,15 +150,10 @@ class ClientD2Compiler {
       let errorMessage = "Failed to compile D2 code";
       if (compilationError && typeof compilationError === 'object' && 'message' in compilationError) {
         errorMessage = String(compilationError.message);
-        console.log(`🔧 RAJA D2_COMPILER Extracted error message from object:`, errorMessage);
       } else if (typeof compilationError === "string") {
         errorMessage = compilationError;
-        console.log(`🔧 RAJA D2_COMPILER Using string error message:`, errorMessage);
-      } else {
-        console.log(`🔧 RAJA D2_COMPILER Using default error message:`, errorMessage);
       }
 
-      console.log(`🔧 RAJA D2_COMPILER Returning error result:`, { errorMessage, details: String(compilationError) });
       return {
         error: errorMessage,
         details: String(compilationError)

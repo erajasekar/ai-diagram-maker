@@ -265,99 +265,63 @@ export const useD2CodeProcessor = ({
   }, []);
 
   const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
-    console.log('🔧 RAJA compileD2Code called:', { 
-      d2CodeLength: d2Code?.length || 0, 
-      isFromLLM, 
-      currentRetryCount: retryCountRef.current,
-      maxRetries: MAX_LLM_D2_CODE_RETRY
-    });
-    
-    if (!d2Code.trim()) {
-      console.log('🔧 RAJA compileD2Code: Empty D2 code, returning early');
-      return;
-    }
+    if (!d2Code.trim()) return;
     
     setCompilationError("");
     
     try {
-      console.log('🔧 RAJA Starting client-side D2 compilation...', { 
-        isFromLLM, 
-        retryCount: retryCountRef.current,
-        d2CodePreview: d2Code.substring(0, 100) + (d2Code.length > 100 ? '...' : '')
-      });
-      
+      console.log('🔧 Starting client-side D2 compilation...');
       // Use regular compilation (not debounced) for explicit compile requests
       const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM);
-      
-      console.log('🔧 RAJA D2 compilation result received:', { 
-        hasSvg: !!result.svg, 
-        hasError: !!result.error, 
-        errorMessage: result.error,
-        svgLength: result.svg?.length || 0
-      });
 
       if (result.svg) {
-        console.log('🔧 RAJA D2 compilation successful - setting SVG and resetting retry count');
         setCompiledSvg(result.svg);
         setRetryCount(0);
         setIsAutoFixingError(false);
-        console.log('🔧 RAJA Client-side D2 compilation successful');
+        console.log('Client-side D2 compilation successful');
       } else if (result.error === "Compilation cancelled") {
         // Don't process cancelled compilations
-        console.log('🔧 RAJA Compilation was cancelled, ignoring result');
+        console.log('Compilation was cancelled, ignoring result');
         return;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
-        console.error("🔧 RAJA D2 compilation error:", errorMessage);
+        console.error("D2 compilation error:", errorMessage);
         
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
         if (isFromLLM && retryCountRef.current < MAX_LLM_D2_CODE_RETRY) {
-          console.log(`🔧 RAJA D2 compilation failed (attempt ${retryCountRef.current + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
-          console.log('🔧 RAJA Setting auto-fixing state to true and incrementing retry count');
+          console.log(`D2 compilation failed (attempt ${retryCountRef.current + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
           
           setIsAutoFixingError(true);
           setCompilationError("");
           
           // Increment retry count
-          const newRetryCount = retryCountRef.current + 1;
-          setRetryCount(newRetryCount);
-          console.log('🔧 RAJA New retry count set:', newRetryCount);
+          setRetryCount(prev => prev + 1);
           
           // Send error back to LLM for correction
           const llmErrorMessage = createAutoFixMessage(errorMessage);
-          console.log('🔧 RAJA Created auto-fix message:', { 
-            messageLength: llmErrorMessage.length,
-            messagePreview: llmErrorMessage.substring(0, 200) + (llmErrorMessage.length > 200 ? '...' : '')
-          });
-          
-          console.log('🔧 RAJA About to call onAppendMessage with auto-fix message');
           await onAppendMessage({
             role: "user",
             content: llmErrorMessage
           });
-          console.log('🔧 RAJA onAppendMessage completed successfully');
         } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
           // Max retries reached
-          console.log(`🔧 RAJA Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
           setIsAutoFixingError(false);
           setCompilationError(`Unable to automatically fix the diagram code. You can:
 • Rephrase your request to make a simpler diagram
 • Switch to Code view to manually edit the D2 code`);
-          console.error(`🔧 RAJA Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
+          console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
         } else {
           // This is user-edited code or not from LLM
-          console.log('🔧 RAJA D2 compilation error (user-edited code or not from LLM):', errorMessage);
           setIsAutoFixingError(false);
           setCompilationError(errorMessage);
-          console.error("🔧 RAJA D2 compilation error (user-edited code):", errorMessage);
+          console.error("D2 compilation error (user-edited code):", errorMessage);
         }
       }
     } catch (error) {
       const errorMessage = "Failed to compile D2 code on client side";
-      console.error("🔧 RAJA Client-side compilation error:", error);
       setCompilationError(errorMessage);
       setIsAutoFixingError(false);
-      console.error("🔧 RAJA Client-side compilation error:", error);
+      console.error("Client-side compilation error:", error);
     }
   }, [onAppendMessage]);
 
@@ -400,29 +364,20 @@ export const useD2CodeProcessor = ({
 
   // Helper function to process extracted D2 code
   const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {
-    console.log(`🔧 RAJA processD2Code called:`, { 
-      source, 
-      d2CodeLength: d2Code?.length || 0,
-      d2CodePreview: d2Code.substring(0, 100) + (d2Code.length > 100 ? '...' : ''),
-      currentDiagramId: diagramIdRef.current,
-      currentRetryCount: retryCountRef.current
-    });
+    console.log(`Extracted D2 code from ${source}:`);
     
     // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
     if (source === D2CodeSource.STREAMED_D2_CODE) {
-      console.log('🔧 RAJA Clearing diagram ID for streamed D2 code - LLM generated new diagram');
       setCurrentDiagramId("");
       setCurrentDiagramTitle("");
       diagramIdRef.current = "";
-      console.log('🔧 RAJA Cleared diagram ID for streamed D2 code - LLM generated new diagram');
+      console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
     }
     
-    console.log('🔧 RAJA Setting D2 code state and calling compileD2Code with isFromLLM=true');
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);
     setHasUnsavedChanges(false);
     compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
-    console.log('🔧 RAJA processD2Code completed - compileD2Code called');
   }, [compileD2Code]);
 
   const handleCodeChange = useCallback((newCode: string) => {
