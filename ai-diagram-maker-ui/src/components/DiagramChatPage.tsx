@@ -51,14 +51,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const d2Processor = useD2CodeProcessor({
     onAppendMessage: useCallback(async (message) => {
       if (appendMessageRef.current) {
-        console.log('🔧 RAJA Calling appendMessage via ref:', { 
-          role: message.role, 
-          contentLength: message.content.length,
-          contentPreview: message.content.substring(0, 100) + (message.content.length > 100 ? '...' : '')
-        });
         return appendMessageRef.current(message);
       } else {
-        console.warn('🔧 RAJA appendMessageRef not yet initialized, message will be dropped:', message);
         return Promise.resolve();
       }
     }, []),
@@ -104,7 +98,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // Connect the chat's append function to the D2 processor's onAppendMessage
   useEffect(() => {
     appendMessageRef.current = chat.append;
-    console.log('🔧 RAJA appendMessageRef connected to chat.append');
   }, [chat.append]);
 
   // Reset function for starting a new diagram

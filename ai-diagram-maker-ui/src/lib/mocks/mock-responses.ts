@@ -231,7 +231,7 @@ This diagram has intentional syntax errors for testing auto-fix functionality.`,
 \`\`\`d2
 # Fixed D2 Code - All syntax errors corrected
 Start: {
-  shape: oval
+  shape: oval2
   style.fill: "#e1f5fe"
 }
 

@@ -244,7 +244,6 @@ export const useD2CodeProcessor = ({
   // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
     try {
-      console.log('🎨 Starting debounced client-side D2 compilation for streaming...');
       // Use debounced compilation for streaming to avoid excessive concurrent requests
       const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300);
     
@@ -256,7 +255,6 @@ export const useD2CodeProcessor = ({
         setCompiledSvg(result.svg);
       } else if (result.error !== "Compilation cancelled") {
         // Only log actual errors, not cancellations
-        console.log('❌ CLIENT-SIDE COMPILATION FAILED - Error:', result.error);
         // Don't update streamingD2Html to preserve any successful render
       }
     } catch (error) {
@@ -270,7 +268,6 @@ export const useD2CodeProcessor = ({
     setCompilationError("");
     
     try {
-      console.log('🔧 Starting client-side D2 compilation...');
       // Use regular compilation (not debounced) for explicit compile requests
       const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM);
 
@@ -352,26 +349,18 @@ export const useD2CodeProcessor = ({
         compileD2Code(d2Code, false);
        // renderD2WithTerrastruct(d2Code);
         
-        console.log('✅ Initial diagram loaded successfully:', {
-          diagramId: initialDiagram.id,
-          title: initialDiagram.title,
-          revisionId: latestRevision.id,
-          d2CodeLength: d2Code.length
-        });
       }
     }
   }, [initialDiagram, initialDiagramId, compileD2Code]);
 
   // Helper function to process extracted D2 code
   const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {
-    console.log(`Extracted D2 code from ${source}:`);
     
     // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
     if (source === D2CodeSource.STREAMED_D2_CODE) {
       setCurrentDiagramId("");
       setCurrentDiagramTitle("");
       diagramIdRef.current = "";
-      console.log('Cleared diagram ID for streamed D2 code - LLM generated new diagram');
     }
     
     setCurrentD2Code(d2Code);
@@ -395,7 +384,6 @@ export const useD2CodeProcessor = ({
       const result: D2CompilationResult = await compileD2ClientSide(editableD2Code, false);
       
       if (result.svg) {
-        console.log('✅ User-edited code compiled successfully, saving to database...');
         
         setCurrentD2Code(editableD2Code);
         setHasUnsavedChanges(false);
@@ -427,7 +415,6 @@ export const useD2CodeProcessor = ({
         ).catch(error => console.error('Background database save failed:', error));
       } else if (result.error === "Compilation cancelled") {
         // Don't process cancelled compilations
-        console.log('User edit compilation was cancelled, ignoring result');
         return;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';

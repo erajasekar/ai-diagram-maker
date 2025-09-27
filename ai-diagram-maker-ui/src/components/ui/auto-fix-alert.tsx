@@ -87,14 +87,6 @@ function ErrorDetailsSection({ errorDetails }: { errorDetails: CompilationErrorD
               </p>
             </div>
             
-            {errorDetails.details && errorDetails.details !== errorDetails.message && (
-              <div>
-                <span className="text-xs font-medium text-red-800 dark:text-red-300">Raw error details:</span>
-                <pre className="text-xs text-red-700 dark:text-red-400 mt-1 font-mono bg-white dark:bg-red-950/50 p-3 rounded border overflow-x-auto whitespace-pre-wrap">
-                  {errorDetails.details}
-                </pre>
-              </div>
-            )}
           </div>
         </div>
       )}
