@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 
 interface DiagramCanvasProps {
   compiledSvg: string;
@@ -50,31 +51,23 @@ export const DiagramCanvas = ({
 }: DiagramCanvasProps) => {
   const renderCanvasContent = () => {
     if (isAutoFixingError) {
-      return (
-        <div className="flex items-center justify-center h-full">
-          <div className="text-center max-w-md">
-            <Alert className="bg-amber-50 border-amber-200">
-              <div className="flex items-center justify-center mb-3">
-                <div className="animate-spin rounded-full h-6 w-6 border-2 border-amber-200 border-t-amber-600"></div>
-              </div>
-              <AlertDescription>
-                <h3 className="text-amber-800 font-medium mb-2">Automatically fixing errors</h3>
-                <p className="text-amber-600 text-sm">I found a small problem and I&apos;m working on fixing it for you...</p>
-              </AlertDescription>
-            </Alert>
-          </div>
-        </div>
-      );
+      return <AutoFixAlert state="fixing" />;
     }
 
     if (compilationError) {
+      // Check if this is a max retries error (auto-fix failed)
+      if (compilationError.includes("Unable to automatically fix")) {
+        return <AutoFixAlert state="failed" errorMessage={compilationError} />;
+      }
+      
+      // Regular compilation error
       return (
         <div className="flex items-center justify-center h-full">
           <div className="text-center max-w-md">
-            <Alert variant="destructive">
+            <Alert variant="destructive" className="shadow-sm">
               <AlertDescription>
                 <h3 className="font-medium mb-2">Diagram compilation failed</h3>
-                <p className="text-sm">{compilationError}</p>
+                <p className="text-sm leading-relaxed">{compilationError}</p>
               </AlertDescription>
             </Alert>
           </div>
