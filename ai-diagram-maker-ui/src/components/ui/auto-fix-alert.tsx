@@ -88,20 +88,13 @@ export function AutoFixAlert({
           )}
           {...props}
         >
-          <div className="flex items-center justify-center mb-3">
-            <div className={cn(
-              "flex items-center justify-center w-8 h-8 rounded-full",
-              state === "fixing" && "bg-primary/10 dark:bg-primary/20",
-              state === "success" && "bg-emerald-100 dark:bg-emerald-900/30",
-              state === "failed" && "bg-destructive/10 dark:bg-destructive/20"
-            )}>
-              <Icon className={cn("w-4 h-4", config.iconClassName)} />
-            </div>
-          </div>
           <AlertDescription className="space-y-2">
-            <h3 className={cn("text-sm", config.titleClassName)}>
-              {config.title}
-            </h3>
+            <div className="flex items-center gap-2">
+              <Icon className={cn("w-4 h-4", config.iconClassName)} />
+              <h3 className={cn("text-sm", config.titleClassName)}>
+                {config.title}
+              </h3>
+            </div>
             <p className={cn("text-xs leading-relaxed", config.messageClassName)}>
               {getMessage()}
             </p>
