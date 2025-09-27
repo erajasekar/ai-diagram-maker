@@ -285,7 +285,8 @@ export const useD2CodeProcessor = ({
         return;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
-        console.error("D2 compilation error:", errorMessage);
+        const errorDetails = result.details;
+        console.error("D2 compilation error:", errorMessage, errorDetails ? `Details: ${errorDetails}` : '');
         
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
         if (isFromLLM && retryCountRef.current < MAX_LLM_D2_CODE_RETRY) {
@@ -297,21 +298,22 @@ export const useD2CodeProcessor = ({
           // Increment retry count
           setRetryCount(prev => prev + 1);
           
-          // Send error back to LLM for correction
-          const llmErrorMessage = createAutoFixMessage(errorMessage);
+          // Send error back to LLM for correction - use detailed error for better LLM understanding
+          const llmErrorMessage = createAutoFixMessage(errorDetails || errorMessage);
           await onAppendMessage({
             role: "user",
             content: llmErrorMessage
           });
         } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
-          // Max retries reached
+          // Max retries reached - include detailed error information
           setIsAutoFixingError(false);
-          setCompilationError(`Unable to automatically fix the diagram code after ${MAX_LLM_D2_CODE_RETRY} attempts. Original error: ${errorMessage}`);
+          const detailedError = errorDetails || errorMessage;
+          setCompilationError(`Unable to automatically fix the diagram code after ${MAX_LLM_D2_CODE_RETRY} attempts. Original error: ${detailedError}`);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
         } else {
-          // This is user-edited code or not from LLM
+          // This is user-edited code or not from LLM - store both error message and details
           setIsAutoFixingError(false);
-          setCompilationError(errorMessage);
+          setCompilationError(errorDetails || errorMessage);
           console.error("D2 compilation error (user-edited code):", errorMessage);
         }
       }

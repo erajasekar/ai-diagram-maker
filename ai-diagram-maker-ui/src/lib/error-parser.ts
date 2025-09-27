@@ -26,6 +26,39 @@ export function extractOriginalError(errorMessage: string): string {
 }
 
 /**
+ * Format JSON error details for display
+ */
+function formatErrorDetails(errorString: string): string {
+  try {
+    const parsed = JSON.parse(errorString);
+    return JSON.stringify(parsed, null, 2);
+  } catch {
+    return errorString;
+  }
+}
+
+/**
+ * Extract a simple error message from complex error details
+ */
+function extractSimpleMessage(errorString: string): string {
+  try {
+    const errors = JSON.parse(errorString);
+    if (Array.isArray(errors) && errors.length > 0) {
+      const firstError = errors[0];
+      if (firstError.errmsg) {
+        // Extract just the error message part after the location
+        const match = firstError.errmsg.match(/\w+:\d+:\d+:\s*(.+)/);
+        return match ? match[1].trim() : firstError.errmsg;
+      }
+    }
+  } catch {
+    // Not JSON, return as is
+  }
+  
+  return errorString;
+}
+
+/**
  * Parse a raw error message into structured error details
  */
 export function parseCompilationError(errorMessage: string, errorDetails?: string): CompilationErrorDetails {
@@ -41,27 +74,15 @@ export function parseCompilationError(errorMessage: string, errorDetails?: strin
     }
   }
   
-  // Extract line and column information if present
-  const lineMatch = actualErrorMessage.match(/line (\d+)/i)
-  const columnMatch = actualErrorMessage.match(/column (\d+)/i)
+  // Extract a simple message for display
+  const simpleMessage = extractSimpleMessage(actualErrorMessage);
   
-  // Determine error type based on common patterns
-  let errorType: CompilationErrorDetails['type'] = 'unknown'
-  
-  if (actualErrorMessage.toLowerCase().includes('syntax')) {
-    errorType = 'syntax'
-  } else if (actualErrorMessage.toLowerCase().includes('semantic') || actualErrorMessage.toLowerCase().includes('reference')) {
-    errorType = 'semantic'
-  } else if (actualErrorMessage.toLowerCase().includes('runtime')) {
-    errorType = 'runtime'
-  }
+  // Format the raw error details nicely
+  const formattedDetails = formatErrorDetails(actualErrorMessage);
 
   return {
-    message: actualErrorMessage,
-    details: actualErrorDetails && actualErrorDetails !== actualErrorMessage ? actualErrorDetails : undefined,
-    type: errorType,
-    line: lineMatch ? parseInt(lineMatch[1], 10) : undefined,
-    column: columnMatch ? parseInt(columnMatch[1], 10) : undefined,
+    message: simpleMessage,
+    details: formattedDetails !== simpleMessage ? formattedDetails : (actualErrorDetails || undefined),
   }
 }
 

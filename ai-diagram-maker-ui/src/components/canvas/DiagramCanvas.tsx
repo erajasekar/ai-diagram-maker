@@ -9,9 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
-import { CompilationErrorDetails, AutoFixContext } from '@/types/compilation-error';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
 
 interface DiagramCanvasProps {
@@ -58,8 +56,19 @@ export const DiagramCanvas = ({
 
     if (compilationError) {
       // Parse the error message into structured details
-      const errorDetails = parseCompilationError(compilationError);
+      // For auto-fix failures, the compilationError contains the full message
+      // For regular errors, it contains the detailed error from D2 compiler
       const autoFixContext = createAutoFixContext(compilationError);
+      
+      let errorDetails;
+      if (autoFixContext.isAutoFixFailure) {
+        // Extract the original error from the auto-fix message
+        const originalError = compilationError.match(/Original error: (.+)$/)?.[1] || compilationError;
+        errorDetails = parseCompilationError(originalError, compilationError);
+      } else {
+        // For regular compilation errors, the compilationError already contains the detailed info
+        errorDetails = parseCompilationError(compilationError);
+      }
       
       // Check if this is an auto-fix failure
       if (autoFixContext.isAutoFixFailure) {
