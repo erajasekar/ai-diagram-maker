@@ -306,9 +306,7 @@ export const useD2CodeProcessor = ({
         } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
           // Max retries reached
           setIsAutoFixingError(false);
-          setCompilationError(`Unable to automatically fix the diagram code. You can:
-• Rephrase your request to make a simpler diagram
-• Switch to Code view to manually edit the D2 code`);
+          setCompilationError(`Unable to automatically fix the diagram code after ${MAX_LLM_D2_CODE_RETRY} attempts. Original error: ${errorMessage}`);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
         } else {
           // This is user-edited code or not from LLM

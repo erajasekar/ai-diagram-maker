@@ -11,6 +11,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
+import { CompilationErrorDetails, AutoFixContext } from '@/types/compilation-error';
+import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
 
 interface DiagramCanvasProps {
   compiledSvg: string;
@@ -55,23 +57,27 @@ export const DiagramCanvas = ({
     }
 
     if (compilationError) {
-      // Check if this is a max retries error (auto-fix failed)
-      if (compilationError.includes("Unable to automatically fix")) {
-        return <AutoFixAlert state="failed" errorMessage={compilationError} />;
+      // Parse the error message into structured details
+      const errorDetails = parseCompilationError(compilationError);
+      const autoFixContext = createAutoFixContext(compilationError);
+      
+      // Check if this is an auto-fix failure
+      if (autoFixContext.isAutoFixFailure) {
+        return (
+          <AutoFixAlert 
+            state="failed" 
+            errorDetails={errorDetails}
+            autoFixContext={autoFixContext}
+          />
+        );
       }
       
-      // Regular compilation error
+      // Regular compilation error - use the improved AutoFixAlert for consistency
       return (
-        <div className="flex items-center justify-center h-full">
-          <div className="text-center max-w-md">
-            <Alert variant="destructive" className="shadow-sm">
-              <AlertDescription>
-                <h3 className="font-medium mb-2">Diagram compilation failed</h3>
-                <p className="text-sm leading-relaxed">{compilationError}</p>
-              </AlertDescription>
-            </Alert>
-          </div>
-        </div>
+        <AutoFixAlert 
+          state="failed" 
+          errorDetails={errorDetails}
+        />
       );
     }
 
