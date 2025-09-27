@@ -299,7 +299,7 @@ const AUTO_FIX_MAPPINGS: Record<string, string> = {
 /**
  * Find the best matching mock response for a given prompt
  */
-export function findMockResponse(prompt: string, messages?: CustomUIMessage[]): MockResponse {
+export function findMockResponse(prompt: string): MockResponse {
   const normalizedPrompt = prompt.toLowerCase().trim();
   
   console.log("=== Mock Response Matching ===");

@@ -36,7 +36,7 @@ export class MockResponseService {
     console.log("User prompt:", userPrompt);
     console.log("Current mock context:", getMockContext());
     
-    const mockResponse = findMockResponse(userPrompt, messages);
+    const mockResponse = findMockResponse(userPrompt);
     console.log("Using mock response:", mockResponse.id);
     
     const response = createMockStreamResponse(mockResponse);
