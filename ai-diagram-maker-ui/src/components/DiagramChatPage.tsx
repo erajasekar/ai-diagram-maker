@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from 'next/navigation';
-import { ChatInterface, ChatInput } from './chat/ChatInterface';
+import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { ChatHeader } from './chat/ChatHeader';
@@ -353,20 +353,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             />
           )}
 
-          {/* Chat Input */}
-          {viewMode === "chat" && (
-            <ChatInput
-              input={chat.input}
-              onInputChange={chat.handleInputChange}
-              onSubmit={handleSubmit}
-              isLoading={chat.isLoading}
-              files={chat.files}
-              fileInputRef={chat.fileInputRef}
-              onFileChange={chat.handleFileChange}
-              onRemoveFile={chat.removeFile}
-              onTriggerFileInput={chat.triggerFileInput}
-            />
-          )}
         </div>
 
         {/* Right Panel - Canvas View */}

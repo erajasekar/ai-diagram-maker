@@ -1,0 +1,193 @@
+"use client";
+
+import { Send, Paperclip, X, FileImage, FileText } from "lucide-react";
+import { useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { useHasCredits } from "@/hooks/useCredits";
+import { cn } from "@/lib/utils";
+
+interface ModernChatInputProps {
+  input: string;
+  onInputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  onSubmit: (e: React.FormEvent) => void;
+  isLoading: boolean;
+  files: FileList | undefined;
+  fileInputRef: React.RefObject<HTMLInputElement>;
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemoveFile: (index: number) => void;
+  onTriggerFileInput: () => void;
+}
+
+export const ModernChatInput = ({
+  input,
+  onInputChange,
+  onSubmit,
+  isLoading,
+  files,
+  fileInputRef,
+  onFileChange,
+  onRemoveFile,
+  onTriggerFileInput
+}: ModernChatInputProps) => {
+  const { hasCredits, isLoading: creditsLoading } = useHasCredits();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
+
+  // Auto-resize textarea
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      const scrollHeight = textarea.scrollHeight;
+      const maxHeight = 120; // ~6 lines
+      textarea.style.height = Math.min(scrollHeight, maxHeight) + 'px';
+    }
+  }, [input]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (canSubmit) {
+        onSubmit(e as React.FormEvent);
+      }
+    }
+  };
+
+  const getPlaceholderText = () => {
+    if (creditsLoading) return "Loading...";
+    if (!hasCredits) return "No credits available...";
+    return "Type your message... (Enter to send, Shift+Enter for new line)";
+  };
+
+  return (
+    <div className="relative">
+      {/* File Attachments Preview - Above input */}
+      {files && files.length > 0 && (
+        <div className="mb-3 px-4">
+          <div className="bg-card/80 backdrop-blur-sm border border-border/60 rounded-xl p-3 shadow-sm">
+            <div className="text-xs text-muted-foreground mb-2 font-medium">
+              Attachments ({files.length})
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Array.from(files).map((file, index) => (
+                <div
+                  key={index}
+                  className="group relative flex items-center bg-muted/50 hover:bg-muted/80 transition-colors duration-200 rounded-lg p-2 pr-8 border border-border/40"
+                >
+                  <div className="flex items-center space-x-2 min-w-0">
+                    {file.type.startsWith('image/') ? (
+                      <FileImage className="w-4 h-4 text-primary flex-shrink-0" />
+                    ) : (
+                      <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    )}
+                    <span className="text-sm text-foreground truncate max-w-[120px]" title={file.name}>
+                      {file.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground flex-shrink-0">
+                      {(file.size / 1024).toFixed(1)}KB
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onRemoveFile(index)}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-destructive/10 hover:text-destructive"
+                    title="Remove file"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hidden file input */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={onFileChange}
+        multiple
+        accept="image/*,.pdf,.txt,.md,.doc,.docx"
+        className="hidden"
+      />
+
+      {/* Main Input Container */}
+      <div className="relative mx-4 mb-4">
+        <div className="relative bg-card/80 backdrop-blur-sm border border-border/60 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 focus-within:border-primary/50 focus-within:shadow-xl focus-within:shadow-primary/5">
+          {/* Textarea */}
+          <textarea
+            ref={textareaRef}
+            value={input}
+            onChange={onInputChange}
+            onKeyDown={handleKeyDown}
+            placeholder={getPlaceholderText()}
+            disabled={isLoading || !hasCredits}
+            className={cn(
+              "w-full resize-none bg-transparent px-4 py-3 pr-24 text-sm placeholder:text-muted-foreground focus:outline-none",
+              "min-h-[48px] max-h-[120px] overflow-y-auto",
+              "scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent"
+            )}
+            rows={1}
+          />
+
+          {/* Bottom Controls Bar */}
+          <div className="flex items-center justify-between px-3 pb-3">
+            {/* Left side - Attach button */}
+            <div className="flex items-center">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onTriggerFileInput}
+                disabled={!hasCredits}
+                className={cn(
+                  "h-8 w-8 p-0 rounded-full transition-all duration-200",
+                  "hover:bg-muted/80 hover:scale-105",
+                  "disabled:opacity-50 disabled:cursor-not-allowed"
+                )}
+                title="Attach files (images, PDFs, documents)"
+              >
+                <Paperclip className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Right side - Send button */}
+            <div className="flex items-center">
+              <Button
+                type="button"
+                onClick={(e) => canSubmit && onSubmit(e as React.FormEvent)}
+                disabled={!canSubmit}
+                size="sm"
+                className={cn(
+                  "h-8 w-8 p-0 rounded-full transition-all duration-200",
+                  "bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground",
+                  "hover:scale-105 active:scale-95",
+                  "shadow-sm hover:shadow-md",
+                  canSubmit && "animate-pulse-subtle"
+                )}
+                title={hasCredits ? "Send message (Enter)" : "No credits available"}
+              >
+                {isLoading ? (
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Credit status indicator */}
+        {!hasCredits && !creditsLoading && (
+          <div className="absolute -bottom-6 left-0 text-xs text-destructive/80">
+            No credits available
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
