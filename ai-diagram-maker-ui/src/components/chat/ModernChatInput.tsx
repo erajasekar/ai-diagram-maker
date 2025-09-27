@@ -57,7 +57,7 @@ export const ModernChatInput = ({
   const getPlaceholderText = () => {
     if (creditsLoading) return "Loading...";
     if (!hasCredits) return "No credits available...";
-    return "Type your message... (Enter to send, Shift+Enter for new line)";
+    return "Describe your diagram... (Enter to send, Shift+Enter for new line)";
   };
 
   return (
