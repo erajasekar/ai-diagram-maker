@@ -13,6 +13,12 @@ interface UseWorkspaceSelectorProps {
 }
 
 export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspaceSelectorProps) {
+  console.log('RAJA: useWorkspaceSelector - Initialized with:', {
+    diagramId,
+    hasInitialDiagram: !!initialDiagram,
+    initialDiagramWorkspaceId: initialDiagram?.workspace?.id
+  });
+  
   const [currentWorkspace, setCurrentWorkspace] = useState<BasicWorkspace | null>(null)
   const [isLoadingCurrent, setIsLoadingCurrent] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -20,6 +26,13 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
   const searchParams = useSearchParams()
   const workspaceParam = searchParams.get('workspace')
   const isNewDiagram = diagramId === "new" || !diagramId
+  
+  console.log('RAJA: useWorkspaceSelector - State:', {
+    isNewDiagram,
+    workspaceParam,
+    hasCurrentWorkspace: !!currentWorkspace,
+    currentWorkspaceId: currentWorkspace?.id
+  });
 
   // Use SWR for workspace list only (cached and optimized)
   const { workspaces, isLoading: workspacesLoading, error: workspacesError, mutate: mutateWorkspaces } = useWorkspaces()
@@ -45,6 +58,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
   // Initialize workspace selection (optimized for existing diagrams)
   const initializeWorkspaceSelection = useCallback(async () => {
     try {
+      console.log('RAJA: useWorkspaceSelector - Starting workspace initialization');
       setError(null)
       
       // Determine current workspace based on context
@@ -52,19 +66,28 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       
       if (initialDiagram?.workspace) {
         // For existing diagrams, use the diagram's workspace (fastest path!)
+        console.log('RAJA: useWorkspaceSelector - Using initial diagram workspace:', initialDiagram.workspace.id);
         selectedWorkspace = initialDiagram.workspace
       } else if (workspaceParam && workspaces.length > 0) {
         // For new diagrams with workspace parameter, find in cached workspaces
+        console.log('RAJA: useWorkspaceSelector - Using workspace parameter:', workspaceParam);
         selectedWorkspace = workspaces.find(w => w.id === workspaceParam) || null
       } else if (isNewDiagram) {
         // For new diagrams without workspace parameter, fetch current workspace
+        console.log('RAJA: useWorkspaceSelector - Fetching current workspace for new diagram');
         const defaultCurrentWorkspace = await fetchCurrentWorkspace()
         selectedWorkspace = defaultCurrentWorkspace
       } else {
         // Fallback: fetch current workspace
+        console.log('RAJA: useWorkspaceSelector - Fetching current workspace as fallback');
         const defaultCurrentWorkspace = await fetchCurrentWorkspace()
         selectedWorkspace = defaultCurrentWorkspace
       }
+      
+      console.log('RAJA: useWorkspaceSelector - Selected workspace:', {
+        workspaceId: selectedWorkspace?.id,
+        workspaceName: selectedWorkspace?.name
+      });
       
       setCurrentWorkspace(selectedWorkspace)
     } catch (err) {

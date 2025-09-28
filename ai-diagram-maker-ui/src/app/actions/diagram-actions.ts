@@ -391,12 +391,21 @@ export async function saveDiagramRevisionOnlyAction(input: {
 }>> {
   try {
     const userId = await getUserId()
-    console.log('🔥 saveDiagramRevisionOnlyAction - workspaceId:', input.workspaceId);
+    console.log('RAJA: saveDiagramRevisionOnlyAction - Starting with input:', {
+      diagramId: input.diagramId,
+      hasTitle: !!input.title,
+      title: input.title,
+      d2CodeLength: input.d2Code.length,
+      changeComment: input.changeComment,
+      workspaceId: input.workspaceId,
+      userId
+    });
 
     let diagram: DiagramWithRevisions
 
     if (input.diagramId) {
       // Update existing diagram with new revision
+      console.log('RAJA: saveDiagramRevisionOnlyAction - Updating existing diagram:', input.diagramId);
       const updatedDiagram = await addDiagramRevision(
         input.diagramId, 
         userId, 
@@ -405,18 +414,30 @@ export async function saveDiagramRevisionOnlyAction(input: {
       )
       
       if (!updatedDiagram) {
+        console.log('RAJA: saveDiagramRevisionOnlyAction - Failed to update diagram, not found or access denied');
         return { success: false, error: 'Diagram not found or access denied' }
       }
+      
+      console.log('RAJA: saveDiagramRevisionOnlyAction - Successfully updated existing diagram:', {
+        diagramId: updatedDiagram.id,
+        revisionCount: updatedDiagram.revisions.length
+      });
       
       diagram = updatedDiagram
     } else {
       // Create new diagram
+      console.log('RAJA: saveDiagramRevisionOnlyAction - Creating new diagram');
       diagram = await createDiagram({
         title: input.title || 'Untitled Diagram',
         workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
         changeComment: input.changeComment || 'Initial creation from user edit'
       })
+      
+      console.log('RAJA: saveDiagramRevisionOnlyAction - Successfully created new diagram:', {
+        diagramId: diagram.id,
+        title: diagram.title
+      });
     }
 
     // Return only the diagram data (no conversation)
@@ -460,12 +481,22 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
 }>> {
   try {
     const userId = await getUserId()
-    console.log('saveDiagramAndRevisionAndConversationAction - using workspaceId:', input.workspaceId);
+    console.log('RAJA: saveDiagramAndRevisionAndConversationAction - Starting with input:', {
+      diagramId: input.diagramId,
+      hasTitle: !!input.title,
+      title: input.title,
+      d2CodeLength: input.d2Code.length,
+      changeComment: input.changeComment,
+      workspaceId: input.workspaceId,
+      prompt: input.prompt,
+      userId
+    });
 
     let diagram: DiagramWithRevisions
 
     if (input.diagramId) {
       // Update existing diagram with new revision
+      console.log('RAJA: saveDiagramAndRevisionAndConversationAction - Updating existing diagram:', input.diagramId);
       const updatedDiagram = await addDiagramRevision(
         input.diagramId, 
         userId, 
@@ -474,18 +505,30 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       )
       
       if (!updatedDiagram) {
+        console.log('RAJA: saveDiagramAndRevisionAndConversationAction - Failed to update diagram, not found or access denied');
         return { success: false, error: 'Diagram not found or access denied' }
       }
+      
+      console.log('RAJA: saveDiagramAndRevisionAndConversationAction - Successfully updated existing diagram:', {
+        diagramId: updatedDiagram.id,
+        revisionCount: updatedDiagram.revisions.length
+      });
       
       diagram = updatedDiagram
     } else {
       // Create new diagram
+      console.log('RAJA: saveDiagramAndRevisionAndConversationAction - Creating new diagram');
       diagram = await createDiagram({
         title: input.title || 'Untitled Diagram',
         workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
         changeComment: input.changeComment || 'Initial creation from AI chat'
       })
+      
+      console.log('RAJA: saveDiagramAndRevisionAndConversationAction - Successfully created new diagram:', {
+        diagramId: diagram.id,
+        title: diagram.title
+      });
     }
 
     // Create conversation record

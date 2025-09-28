@@ -78,7 +78,7 @@ export const useChatInterface = ({
       }),
     }),
     onFinish: ({ message }) => {
-      console.log("Message finished:", message);
+      console.log("RAJA: useChatInterface - Message finished:", message);
       
       // Reset streaming state
       onSetStreamingState({
@@ -94,7 +94,21 @@ export const useChatInterface = ({
         typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
       ).join('');
       
+      console.log('RAJA: useChatInterface - Extracted text from message:', {
+        fullTextLength: fullText.length,
+        hasTextParts: textParts.length > 0
+      });
+      
       const d2Code = extractD2CodeFromMarkdown(fullText);
+      
+      console.log('RAJA: useChatInterface - D2 code extraction result:', {
+        hasD2Code: !!d2Code,
+        d2CodeLength: d2Code?.length || 0,
+        currentDiagramId: currentDiagramIdRef?.current,
+        currentWorkspaceId: currentWorkspaceIdRef?.current,
+        lastUserPrompt: lastUserPromptRef.current
+      });
+      
       if (d2Code) {
         onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         onViewModeChange("chat");
@@ -102,9 +116,20 @@ export const useChatInterface = ({
         // Save to database asynchronously
         if (lastUserPromptRef.current) {
           const currentWorkspaceId = currentWorkspaceIdRef?.current;
+          console.log('RAJA: useChatInterface - Calling onSaveDiagram with:', {
+            d2CodeLength: d2Code.length,
+            source: D2CodeSource.TEXT_MARKDOWN_BLOCK,
+            currentWorkspaceId,
+            currentDiagramId: currentDiagramIdRef?.current
+          });
+          
           onSaveDiagram(d2Code, message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK, currentWorkspaceId)
-            .catch(error => console.error('Background database save failed:', error));
+            .catch(error => console.error('RAJA: useChatInterface - Background database save failed:', error));
+        } else {
+          console.log('RAJA: useChatInterface - No lastUserPrompt, skipping save');
         }
+      } else {
+        console.log('RAJA: useChatInterface - No D2 code found in message, skipping save');
       }
     },
   });

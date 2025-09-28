@@ -155,6 +155,17 @@ export const useD2CodeProcessor = ({
         source === D2CodeSource.TOOL_RESULT
       );
       
+      console.log('RAJA: saveDiagramToDatabase - Save decision logic:', {
+        currentDiagramId: diagramIdRef.current,
+        source,
+        shouldUpdateExisting,
+        sourceMatches: {
+          USER_EDIT: source === D2CodeSource.USER_EDIT,
+          TEXT_MARKDOWN_BLOCK: source === D2CodeSource.TEXT_MARKDOWN_BLOCK,
+          TOOL_RESULT: source === D2CodeSource.TOOL_RESULT
+        }
+      });
+      
       const title = generateDiagramTitle(userPrompt);
       const changeComment = generateChangeComment(userPrompt, source);
 
@@ -168,13 +179,15 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
         };
+        
+        console.log('RAJA: saveDiagramToDatabase - Calling saveDiagramRevisionOnlyAction with:', actionData);
         const result = await saveDiagramRevisionOnlyAction(actionData);
         
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
           
-          console.log(`✅ Diagram revision saved successfully:`, {
+          console.log('RAJA: saveDiagramToDatabase - Diagram revision saved successfully:', {
             diagramId: diagram.id,
             latestRevisionId: latestRevision.id,
             isNewDiagram: !shouldUpdateExisting
@@ -207,13 +220,15 @@ export const useD2CodeProcessor = ({
           processingTime: metadata?.executionTime,
           errorMessage: undefined
         };
+        
+        console.log('RAJA: saveDiagramToDatabase - Calling saveDiagramAndRevisionAndConversationAction with:', actionData);
         const result = await saveDiagramAndRevisionAndConversationAction(actionData);
         
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0];
           
-          console.log(`✅ Diagram saved successfully:`, {
+          console.log('RAJA: saveDiagramToDatabase - Diagram saved successfully:', {
             diagramId: diagram.id,
             latestRevisionId: latestRevision.id,
             isNewDiagram: !shouldUpdateExisting
