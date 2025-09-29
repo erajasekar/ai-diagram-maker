@@ -104,8 +104,9 @@ export async function POST(request: Request) {
           );
         }
 
-        // Process the subscription event
-        await handleLemonSqueezySubscriptionEvent(attributes);
+        // Process the subscription event - pass both subscription ID and attributes
+        const subscriptionId = webhookPayload.data?.id;
+        await handleLemonSqueezySubscriptionEvent(attributes, subscriptionId);
         
         console.log(`✅ Successfully processed ${eventName} event`);
         

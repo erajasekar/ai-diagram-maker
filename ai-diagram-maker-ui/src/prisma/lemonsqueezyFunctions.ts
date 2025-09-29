@@ -19,12 +19,15 @@ import {
 /**
  * Convert LemonSqueezy attributes to structured update data
  */
-function extractSubscriptionUpdateData(attributes: LemonSqueezySubscriptionAttributes): SubscriptionUpdateData {
+function extractSubscriptionUpdateData(
+  attributes: LemonSqueezySubscriptionAttributes, 
+  subscriptionId?: string
+): SubscriptionUpdateData {
   return {
     userEmail: attributes.user_email,
     productId: attributes.product_id,
     status: attributes.status,
-    lemonSubscriptionId: attributes.order_id.toString(),
+    lemonSubscriptionId: subscriptionId || attributes.order_id.toString(), // Use subscription ID from webhook data.id
     variantId: attributes.variant_id,
     planName: attributes.product_name,
     planPrice: '0', // We'll get this from our SubscriptionPlan table
@@ -232,18 +235,20 @@ export async function updateUserPlanForExpiredSubscription(
  * Processes the webhook payload and updates UserPlan accordingly
  */
 export async function handleLemonSqueezySubscriptionEvent(
-  attributes: LemonSqueezySubscriptionAttributes
+  attributes: LemonSqueezySubscriptionAttributes,
+  subscriptionId?: string
 ): Promise<void> {
   try {
     console.log(`🔄 Processing LemonSqueezy subscription event:`, {
       userEmail: attributes.user_email,
       productId: attributes.product_id,
       status: attributes.status,
+      subscriptionId,
       eventTime: new Date().toISOString()
     })
 
     // Extract structured data from attributes
-    const updateData = extractSubscriptionUpdateData(attributes)
+    const updateData = extractSubscriptionUpdateData(attributes, subscriptionId)
 
     // Find the user by email
     const user = await findUserByEmail(updateData.userEmail)

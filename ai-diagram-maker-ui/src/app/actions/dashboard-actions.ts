@@ -282,11 +282,19 @@ export async function getCustomerPortalUrlAction(subscriptionId: string): Promis
     // Setup LemonSqueezy with API key
     lemonSqueezySetup({ apiKey })
 
-    console.log('GetCustomerPortalUrlAction - Subscription ID:', subscriptionId)
+    console.log('GetCustomerPortalUrlAction - Fetching subscription:', subscriptionId)
+    
     // Get subscription details
     const response = await getSubscription(subscriptionId)
 
+    console.log('GetCustomerPortalUrlAction - Response:', {
+      hasError: !!response.error,
+      hasData: !!response.data,
+      subscriptionId
+    })
+
     if (response.error) {
+      console.error('GetCustomerPortalUrlAction - LemonSqueezy API Error:', response.error)
       throw response.error
     }
 
@@ -295,6 +303,7 @@ export async function getCustomerPortalUrlAction(subscriptionId: string): Promis
       throw new Error('Customer portal URL not available')
     }
 
+    console.log('GetCustomerPortalUrlAction - Success! Portal URL obtained')
     return customerPortalUrl
   } catch (error) {
     console.error('Error fetching customer portal URL:', error)
