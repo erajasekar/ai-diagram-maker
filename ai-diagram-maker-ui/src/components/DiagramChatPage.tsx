@@ -25,17 +25,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   const router = useRouter();
   
-  console.log('RAJA: DiagramChatPage - Component initialized with:', {
-    diagramId,
-    hasInitialDiagram: !!initialDiagram,
-    initialDiagramId: initialDiagram?.id,
-    initialDiagramTitle: initialDiagram?.title
-  });
-  
   // Determine if this is a new diagram
   const isNewDiagram = diagramId === "new" || !diagramId;
-  
-  console.log('RAJA: DiagramChatPage - isNewDiagram:', isNewDiagram);
   
   // Refs for components
   const chatEndRef = useRef<HTMLDivElement>(null);
