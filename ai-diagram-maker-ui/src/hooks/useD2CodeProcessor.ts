@@ -371,12 +371,9 @@ export const useD2CodeProcessor = ({
   // Helper function to process extracted D2 code
   const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {
     
-    // Only clear current diagram ID for streamed D2 code from LLM (not for user edits)
-    if (source === D2CodeSource.STREAMED_D2_CODE) {
-      setCurrentDiagramId("");
-      setCurrentDiagramTitle("");
-      diagramIdRef.current = "";
-    }
+    // Don't clear diagram ID - we want to update existing diagrams, not create new ones
+    // The diagram ID should only be cleared when explicitly creating a new diagram
+    // (e.g., when user clicks "New Diagram" button or navigates to /diagram/new)
     
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);
