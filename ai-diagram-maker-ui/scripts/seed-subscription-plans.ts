@@ -23,6 +23,10 @@ const seedPlans: SeedPlan[] = [
       {
         propertyName: "AI_CREDIT_LIMIT",
         value: "10"
+      },
+      {
+        propertyName: "DIAGRAM_REVISION_HISTORY",
+        value: "0" // Free plan: keep only latest revision
       }
     ]
   },
@@ -34,6 +38,10 @@ const seedPlans: SeedPlan[] = [
       {
         propertyName: "AI_CREDIT_LIMIT",
         value: "100"
+      },
+      {
+        propertyName: "DIAGRAM_REVISION_HISTORY",
+        value: "30" // Paid plan: keep 30 days of revision history
       }
     ]
   }

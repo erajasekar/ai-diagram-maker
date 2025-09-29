@@ -30,7 +30,8 @@ export const LEMON_SQUEEZY_STATUS_MAPPING = {
 
 // Plan Property Names
 export const PLAN_PROPERTY_NAMES = {
-  AI_CREDIT_LIMIT: 'AI_CREDIT_LIMIT'
+  AI_CREDIT_LIMIT: 'AI_CREDIT_LIMIT',
+  DIAGRAM_REVISION_HISTORY: 'DIAGRAM_REVISION_HISTORY'
 } as const
 
 // Type exports for TypeScript

@@ -1,6 +1,7 @@
 import { prismaClient } from './db'
 import { Prisma } from '@prisma/client'
 import { updateUserCreditBalance } from './subscriptionFunctions'
+import { PLAN_PROPERTY_NAMES } from './constants'
 
 // Types for better type safety
 export interface CreateDiagramData {
@@ -29,6 +30,77 @@ export interface CreateDiagramConversationData {
   modelUsed?: string
   processingTime?: number
   errorMessage?: string
+}
+
+/**
+ * Get the diagram revision history limit (in days) for a user's plan
+ * Returns 0 for free plan (keep only latest), or number of days for paid plans
+ */
+export async function getRevisionHistoryDaysLimit(userId: string): Promise<number> {
+  const userPlan = await prismaClient.userPlan.findUnique({
+    where: { userId },
+    include: {
+      plan: {
+        include: {
+          properties: true
+        }
+      }
+    }
+  })
+
+  if (!userPlan) {
+    // Default to 0 if no plan found (keep only latest)
+    return 0
+  }
+
+  const revisionProperty = userPlan.plan.properties.find(
+    prop => prop.propertyName === PLAN_PROPERTY_NAMES.DIAGRAM_REVISION_HISTORY
+  )
+
+  return revisionProperty ? parseInt(revisionProperty.value, 10) : 0
+}
+
+/**
+ * Clean up old diagram revisions based on user's plan limits
+ * - If daysToKeep = 0: Keep only the latest revision
+ * - If daysToKeep > 0: Keep revisions from the last N days
+ */
+export async function cleanupOldRevisions(
+  tx: Parameters<Parameters<typeof prismaClient.$transaction>[0]>[0],
+  diagramId: string,
+  userId: string
+): Promise<void> {
+  const daysToKeep = await getRevisionHistoryDaysLimit(userId)
+
+  if (daysToKeep === 0) {
+    // Free plan: Keep only the latest revision, delete all others
+    const latestRevision = await tx.diagramRevision.findFirst({
+      where: { diagramId },
+      orderBy: { version: 'desc' },
+      select: { id: true, version: true }
+    })
+
+    if (latestRevision) {
+      // Delete all revisions except the latest
+      await tx.diagramRevision.deleteMany({
+        where: {
+          diagramId,
+          version: { lt: latestRevision.version }
+        }
+      })
+    }
+  } else {
+    // Paid plan: Keep revisions from the last N days
+    const cutoffDate = new Date()
+    cutoffDate.setDate(cutoffDate.getDate() - daysToKeep)
+
+    await tx.diagramRevision.deleteMany({
+      where: {
+        diagramId,
+        createdAt: { lt: cutoffDate }
+      }
+    })
+  }
 }
 
 // Include types for relations
@@ -80,6 +152,9 @@ export async function createDiagram(data: CreateDiagramData): Promise<DiagramWit
           changeComment: data.changeComment || 'Initial diagram creation'
         }
       })
+
+      // Note: No cleanup needed here - this is the first revision ever created
+      // Cleanup only runs in addDiagramRevision() where old revisions may exist
 
       // Fetch the diagram with revisions to return
       return await tx.diagram.findUniqueOrThrow({
@@ -229,6 +304,9 @@ export async function addDiagramRevision(
         changeComment: changeComment || `Revision ${nextVersion}`
       }
     })
+
+    // Clean up old revisions based on user's plan
+    await cleanupOldRevisions(tx, diagramId, userId)
 
     // Update diagram's updatedAt timestamp
     await tx.diagram.update({
