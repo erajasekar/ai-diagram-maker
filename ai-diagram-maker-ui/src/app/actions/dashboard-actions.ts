@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { lemonSqueezySetup, getSubscription } from '@lemonsqueezy/lemonsqueezy.js'
+import { config } from '@/lib/config'
 import { getUserId, getUser } from '@/lib/server/session-utils'
 import {
   createWorkspace,
@@ -254,11 +256,11 @@ export async function getWorkspacesForDropdownAction() {
 export async function getUserPlanAction() {
   try {
     const { id: userId, email } = await getUser()
-    const { planName, cancelUrl, status, validUntil } = await getUserPlanDetails(userId)
+    const { planName, subscriptionId, status, validUntil } = await getUserPlanDetails(userId)
 
     return { 
       planName,
-      cancelUrl,
+      subscriptionId,
       status,
       validUntil,
       email 
@@ -266,5 +268,35 @@ export async function getUserPlanAction() {
   } catch (error) {
     console.error('Error fetching user plan and email:', error)
     throw new Error('Failed to fetch user plan details')
+  }
+}
+
+// Get customer portal URL from LemonSqueezy
+export async function getCustomerPortalUrlAction(subscriptionId: string): Promise<string> {
+  try {
+    const apiKey = config.lemonSqueezy.apiKey
+    if (!apiKey) {
+      throw new Error('LemonSqueezy API key not configured')
+    }
+
+    // Setup LemonSqueezy with API key
+    lemonSqueezySetup({ apiKey })
+
+    // Get subscription details
+    const response = await getSubscription(subscriptionId)
+
+    if (response.error) {
+      throw response.error
+    }
+
+    const customerPortalUrl = response.data?.data.attributes.urls.customer_portal
+    if (!customerPortalUrl) {
+      throw new Error('Customer portal URL not available')
+    }
+
+    return customerPortalUrl
+  } catch (error) {
+    console.error('Error fetching customer portal URL:', error)
+    throw new Error('Failed to fetch customer portal URL')
   }
 }

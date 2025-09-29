@@ -227,11 +227,11 @@ export async function getUserPlanName(userId: string): Promise<string> {
 }
 
 /**
- * Get user's subscription plan details including cancelUrl, status, and validUntil
+ * Get user's subscription plan details including subscriptionId, status, and validUntil
  */
 export async function getUserPlanDetails(userId: string): Promise<{ 
   planName: string; 
-  cancelUrl: string | null;
+  subscriptionId: string | null;
   status: string | null;
   validUntil: Date | null;
 }> {
@@ -244,7 +244,7 @@ export async function getUserPlanDetails(userId: string): Promise<{
   
   return {
     planName: userPlan?.plan?.name || SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
-    cancelUrl: userPlan?.cancelUrl || null,
+    subscriptionId: userPlan?.lemonSubscriptionId || null,
     status: userPlan?.status || null,
     validUntil: userPlan?.validUntil || null
   }

@@ -6,7 +6,7 @@ import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
 import { config } from '@/lib/config'
-import { getUserPlanAction } from '@/app/actions/dashboard-actions'
+import { getUserPlanAction, getCustomerPortalUrlAction } from '@/app/actions/dashboard-actions'
 import { getSubscriptionStatusMessage } from '@/lib/subscription-utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -18,9 +18,10 @@ export default function AccountContent() {
   const { refreshCredits } = useCanPerformAction()
   const [planName, setPlanName] = useState<string>('Loading...')
   const [userEmail, setUserEmail] = useState<string>('')
-  const [cancelUrl, setCancelUrl] = useState<string | null>(null)
+  const [subscriptionId, setSubscriptionId] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
   const [validUntil, setValidUntil] = useState<Date | null>(null)
+  const [isLoadingPortal, setIsLoadingPortal] = useState(false)
 
   // Refresh credit cache when account page loads
   useEffect(() => {
@@ -32,14 +33,14 @@ export default function AccountContent() {
         const data = await getUserPlanAction()
         setPlanName(data.planName)
         setUserEmail(data.email || '')
-        setCancelUrl(data.cancelUrl || null)
+        setSubscriptionId(data.subscriptionId || null)
         setStatus(data.status)
         setValidUntil(data.validUntil ? new Date(data.validUntil) : null)
       } catch (error) {
         console.error('Error fetching user data:', error)
         setPlanName('Basic Plan')
         setUserEmail('')
-        setCancelUrl(null)
+        setSubscriptionId(null)
         setStatus(null)
         setValidUntil(null)
       }
@@ -47,6 +48,22 @@ export default function AccountContent() {
     
     fetchUserData()
   }, [])
+
+  // Handler to fetch and open customer portal URL
+  const handleManageSubscription = async () => {
+    if (!subscriptionId) return
+
+    setIsLoadingPortal(true)
+    try {
+      const portalUrl = await getCustomerPortalUrlAction(subscriptionId)
+      window.open(portalUrl, '_blank', 'noopener,noreferrer')
+    } catch (error) {
+      console.error('Error opening customer portal:', error)
+      // Optionally show a toast or error message to the user
+    } finally {
+      setIsLoadingPortal(false)
+    }
+  }
 
   if (error) {
     return (
@@ -130,12 +147,14 @@ export default function AccountContent() {
                       <ExternalLink className="w-4 h-4 ml-2" />
                     </a>
                   </Button>
-                ) : cancelUrl ? (
-                  <Button asChild variant="secondary">
-                    <a href={cancelUrl}>
-                      Manage Subscription
-                      <ExternalLink className="w-4 h-4 ml-2" />
-                    </a>
+                ) : subscriptionId ? (
+                  <Button 
+                    variant="secondary" 
+                    onClick={handleManageSubscription}
+                    disabled={isLoadingPortal}
+                  >
+                    {isLoadingPortal ? 'Loading...' : 'Manage Subscription'}
+                    <ExternalLink className="w-4 h-4 ml-2" />
                   </Button>
                 ) : null}
               </CardContent>
