@@ -282,6 +282,7 @@ export async function getCustomerPortalUrlAction(subscriptionId: string): Promis
     // Setup LemonSqueezy with API key
     lemonSqueezySetup({ apiKey })
 
+    console.log('GetCustomerPortalUrlAction - Subscription ID:', subscriptionId)
     // Get subscription details
     const response = await getSubscription(subscriptionId)
 
