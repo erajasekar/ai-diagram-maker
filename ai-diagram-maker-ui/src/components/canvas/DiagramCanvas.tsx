@@ -31,16 +31,6 @@ interface DiagramCanvasProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
-  // Revision viewer props
-  showRevisionNavigator?: boolean;
-  currentRevisionVersion?: number;
-  latestRevisionVersion?: number;
-  totalRevisions?: number;
-  isViewingLatest?: boolean;
-  onPreviousRevision?: () => void;
-  onNextRevision?: () => void;
-  onRevertRevision?: () => void;
-  isReverting?: boolean;
 }
 
 export const DiagramCanvas = ({
@@ -58,16 +48,7 @@ export const DiagramCanvas = ({
   onFitToPage,
   onZoomIn,
   onZoomOut,
-  onResetZoom,
-  showRevisionNavigator = false,
-  currentRevisionVersion = 1,
-  latestRevisionVersion = 1,
-  totalRevisions = 0,
-  isViewingLatest = true,
-  onPreviousRevision,
-  onNextRevision,
-  onRevertRevision,
-  isReverting = false
+  onResetZoom
 }: DiagramCanvasProps) => {
   const renderCanvasContent = () => {
     if (isAutoFixingError) {
@@ -222,28 +203,12 @@ export const DiagramCanvas = ({
   return (
     <div 
       ref={canvasRef}
-      className="flex-1 bg-muted/30 flex flex-col" 
+      className="flex-1 bg-muted/30" 
       style={{ height: 'calc(100vh - 73px)' }}
       tabIndex={0}
       onMouseDown={onStartDrag}
       onTouchStart={onStartDrag}
     >
-      {/* Revision Navigator */}
-      {showRevisionNavigator && totalRevisions > 1 && (
-        <div className="px-4 pt-4">
-          <RevisionNavigator
-            currentVersion={currentRevisionVersion}
-            latestVersion={latestRevisionVersion}
-            totalRevisions={totalRevisions}
-            isViewingLatest={isViewingLatest}
-            onPrevious={() => onPreviousRevision?.()}
-            onNext={() => onNextRevision?.()}
-            onRevert={() => onRevertRevision?.()}
-            isReverting={isReverting}
-          />
-        </div>
-      )}
-      
       <div className="w-full h-full p-4">
         {renderCanvasContent()}
       </div>
@@ -258,6 +223,16 @@ interface DiagramCanvasHeaderProps {
   onCopy: () => void;
   onExportSvg: () => void;
   onExportPng: () => Promise<void>;
+  // Revision viewer props
+  showRevisionNavigator?: boolean;
+  currentRevisionVersion?: number;
+  latestRevisionVersion?: number;
+  totalRevisions?: number;
+  isViewingLatest?: boolean;
+  onPreviousRevision?: () => void;
+  onNextRevision?: () => void;
+  onRevertRevision?: () => void;
+  isReverting?: boolean;
 }
 
 export const DiagramCanvasHeader = ({
@@ -266,7 +241,16 @@ export const DiagramCanvasHeader = ({
   copySuccess,
   onCopy,
   onExportSvg,
-  onExportPng
+  onExportPng,
+  showRevisionNavigator = false,
+  currentRevisionVersion = 1,
+  latestRevisionVersion = 1,
+  totalRevisions = 0,
+  isViewingLatest = true,
+  onPreviousRevision,
+  onNextRevision,
+  onRevertRevision,
+  isReverting = false
 }: DiagramCanvasHeaderProps) => {
   return (
     <div className="bg-background border-b border-border p-4 flex items-center justify-between">
@@ -276,6 +260,20 @@ export const DiagramCanvasHeader = ({
         </h2>
       </div>
       <div className="flex items-center space-x-2">
+        {/* Revision Navigator */}
+        {showRevisionNavigator && totalRevisions > 1 && (
+          <RevisionNavigator
+            currentVersion={currentRevisionVersion}
+            latestVersion={latestRevisionVersion}
+            totalRevisions={totalRevisions}
+            isViewingLatest={isViewingLatest}
+            onPrevious={() => onPreviousRevision?.()}
+            onNext={() => onNextRevision?.()}
+            onRevert={() => onRevertRevision?.()}
+            isReverting={isReverting}
+          />
+        )}
+        
         {/* Action Buttons */}
         {currentD2Code && (
           <>

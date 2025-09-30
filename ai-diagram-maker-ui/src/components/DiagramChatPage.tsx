@@ -195,12 +195,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [d2Processor.currentDiagramId, d2Processor.currentDiagramTitle, diagramTitle]);
 
-  // Refresh revisions when a new diagram is saved
+  // Track previous D2 code to detect when new revisions are saved
+  const previousD2CodeRef = useRef<string>('');
+  
+  // Refresh revisions when D2 code changes (indicates a new revision was saved)
   useEffect(() => {
-    if (d2Processor.currentDiagramId && !isNewDiagram) {
-      revisionViewer.refreshRevisions();
+    if (d2Processor.currentDiagramId && !isNewDiagram && d2Processor.currentD2Code) {
+      // Only refresh if the code actually changed (new revision saved)
+      if (previousD2CodeRef.current !== d2Processor.currentD2Code) {
+        console.log('D2 code changed, refreshing revisions...');
+        revisionViewer.refreshRevisions();
+        previousD2CodeRef.current = d2Processor.currentD2Code;
+      }
     }
-  }, [d2Processor.currentDiagramId, isNewDiagram, revisionViewer.refreshRevisions]);
+  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, isNewDiagram, revisionViewer.refreshRevisions]);
 
   // Custom title update function that syncs both hooks
   const handleTitleUpdate = useCallback(async (newTitle: string) => {
@@ -397,6 +405,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             onCopy={() => d2Processor.copyD2Code(viewMode)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={d2Processor.exportPng}
+            showRevisionNavigator={!isNewDiagram && d2Processor.currentDiagramId !== ''}
+            currentRevisionVersion={revisionViewer.currentViewingVersion}
+            latestRevisionVersion={revisionViewer.latestVersion}
+            totalRevisions={revisionViewer.revisions.length}
+            isViewingLatest={revisionViewer.isViewingLatest}
+            onPreviousRevision={revisionViewer.goToPreviousRevision}
+            onNextRevision={revisionViewer.goToNextRevision}
+            onRevertRevision={revisionViewer.revertToRevision}
+            isReverting={revisionViewer.isReverting}
           />
 
           <DiagramCanvas
@@ -432,15 +449,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               handleCanvasInteractionStart();
               zoomControls.resetZoom();
             }}
-            showRevisionNavigator={!isNewDiagram && d2Processor.currentDiagramId !== ''}
-            currentRevisionVersion={revisionViewer.currentViewingVersion}
-            latestRevisionVersion={revisionViewer.latestVersion}
-            totalRevisions={revisionViewer.revisions.length}
-            isViewingLatest={revisionViewer.isViewingLatest}
-            onPreviousRevision={revisionViewer.goToPreviousRevision}
-            onNextRevision={revisionViewer.goToNextRevision}
-            onRevertRevision={revisionViewer.revertToRevision}
-            isReverting={revisionViewer.isReverting}
           />
         </div>
       </div>

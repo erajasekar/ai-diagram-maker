@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, RotateCcw, Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -9,6 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Separator } from "@/components/ui/separator";
 
 interface RevisionNavigatorProps {
   currentVersion: number;
@@ -41,29 +42,34 @@ export const RevisionNavigator = ({
   }
 
   return (
-    <div className={cn(
-      "flex items-center gap-2 px-3 py-2 bg-muted/50 border border-border rounded-lg",
-      className
-    )}>
-      <TooltipProvider>
-        {/* Revision Info */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="h-4 w-4" />
-          <span className="font-medium">
-            Version {currentVersion} of {latestVersion}
+    <TooltipProvider>
+      <div className={cn("flex items-center gap-2", className)}>
+        <Separator orientation="vertical" className="h-6" />
+        
+        {/* Version Info with History Icon */}
+        <div className="flex items-center gap-1.5">
+          <History className={cn(
+            "h-4 w-4",
+            isViewingLatest ? "text-muted-foreground" : "text-amber-600 dark:text-amber-500"
+          )} />
+          <span className={cn(
+            "text-sm font-medium",
+            isViewingLatest ? "text-muted-foreground" : "text-amber-600 dark:text-amber-500"
+          )}>
+            v{currentVersion}/{latestVersion}
           </span>
         </div>
 
-        {/* Navigation Buttons */}
-        <div className="flex items-center gap-1 ml-2">
+        {/* Navigation Arrows */}
+        <div className="flex items-center gap-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="sm"
+                size="icon"
                 onClick={onPrevious}
                 disabled={!hasPrevious}
-                className="h-8 w-8 p-0"
+                className="h-8 w-8"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -77,10 +83,10 @@ export const RevisionNavigator = ({
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="sm"
+                size="icon"
                 onClick={onNext}
                 disabled={!hasNext}
-                className="h-8 w-8 p-0"
+                className="h-8 w-8"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -91,7 +97,7 @@ export const RevisionNavigator = ({
           </Tooltip>
         </div>
 
-        {/* Revert Button - Only show when not viewing latest */}
+        {/* Revert Button - Compact version when not on latest */}
         {!isViewingLatest && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -100,13 +106,13 @@ export const RevisionNavigator = ({
                 size="sm"
                 onClick={onRevert}
                 disabled={isReverting}
-                className="ml-2 h-8"
+                className="h-8 gap-1.5"
               >
                 <RotateCcw className={cn(
-                  "h-4 w-4 mr-2",
+                  "h-3.5 w-3.5",
                   isReverting && "animate-spin"
                 )} />
-                {isReverting ? "Reverting..." : "Revert to this version"}
+                <span className="text-xs">{isReverting ? "Reverting..." : "Revert"}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -114,14 +120,7 @@ export const RevisionNavigator = ({
             </TooltipContent>
           </Tooltip>
         )}
-
-        {/* Viewing History Indicator */}
-        {!isViewingLatest && (
-          <div className="ml-auto text-xs font-medium text-amber-600 dark:text-amber-500 bg-amber-50 dark:bg-amber-950/30 px-2 py-1 rounded">
-            Viewing History
-          </div>
-        )}
-      </TooltipProvider>
-    </div>
+      </div>
+    </TooltipProvider>
   );
 };
