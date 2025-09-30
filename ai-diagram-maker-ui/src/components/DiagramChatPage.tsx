@@ -200,15 +200,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   
   // Refresh revisions when D2 code changes (indicates a new revision was saved)
   useEffect(() => {
-    if (d2Processor.currentDiagramId && !isNewDiagram && d2Processor.currentD2Code) {
+    if (d2Processor.currentDiagramId && d2Processor.currentD2Code) {
       // Only refresh if the code actually changed (new revision saved)
       if (previousD2CodeRef.current !== d2Processor.currentD2Code) {
-        console.log('D2 code changed, refreshing revisions...');
+        console.log('RAJA: D2 code changed, refreshing revisions...', {
+          diagramId: d2Processor.currentDiagramId,
+          previousCode: previousD2CodeRef.current.substring(0, 50) + '...',
+          newCode: d2Processor.currentD2Code.substring(0, 50) + '...',
+          currentRevisions: revisionViewer.revisions.length
+        });
         revisionViewer.refreshRevisions();
         previousD2CodeRef.current = d2Processor.currentD2Code;
       }
     }
-  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, isNewDiagram, revisionViewer.refreshRevisions]);
+  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, revisionViewer.refreshRevisions]);
 
   // Custom title update function that syncs both hooks
   const handleTitleUpdate = useCallback(async (newTitle: string) => {
@@ -405,7 +410,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             onCopy={() => d2Processor.copyD2Code(viewMode)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={d2Processor.exportPng}
-            showRevisionNavigator={!isNewDiagram && d2Processor.currentDiagramId !== ''}
+            showRevisionNavigator={d2Processor.currentDiagramId !== ''}
             currentRevisionVersion={revisionViewer.currentViewingVersion}
             latestRevisionVersion={revisionViewer.latestVersion}
             totalRevisions={revisionViewer.revisions.length}
