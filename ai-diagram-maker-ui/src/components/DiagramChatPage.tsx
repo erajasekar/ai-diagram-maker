@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
-import { ChatHeader } from './chat/ChatHeader';
+import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -348,21 +348,21 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   return (
     <div className="flex bg-background flex-col" style={{ height: 'calc(100vh - 64px)' }}>
       <div className="flex flex-1">
-        {/* Left Panel - Chat Interface */}
-        <div className={`${viewMode === "chat" ? "w-1/3" : "w-1/2"} bg-card border-r border-border flex flex-col`}>
-          {/* Chat Header */}
-          <ChatHeader
-            workspaces={workspaceSelector.workspaces}
-            currentWorkspace={workspaceSelector.currentWorkspace}
-            onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-            onWorkspaceCreated={workspaceSelector.handleWorkspaceCreated}
-            isWorkspaceLoading={workspaceSelector.isLoading}
-            isNewDiagram={isNewDiagram}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            onNewDiagram={handleNewDiagram}
-          />
+        {/* Left Sidebar - Navigation */}
+        <DiagramEditorSidebar
+          workspaces={workspaceSelector.workspaces}
+          currentWorkspace={workspaceSelector.currentWorkspace}
+          onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+          onWorkspaceCreated={workspaceSelector.handleWorkspaceCreated}
+          isWorkspaceLoading={workspaceSelector.isLoading}
+          isNewDiagram={isNewDiagram}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          onNewDiagram={handleNewDiagram}
+        />
 
+        {/* Middle Panel - Chat Interface or Code Editor */}
+        <div className="flex-1 min-w-0 bg-card border-r border-border flex flex-col">
           {/* Chat Messages or Code View */}
           {viewMode === "chat" ? (
             <>
@@ -397,11 +397,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onCopy={() => d2Processor.copyD2Code(viewMode)}
             />
           )}
-
         </div>
 
         {/* Right Panel - Canvas View */}
-        <div className={`${viewMode === "chat" ? "w-2/3" : "w-1/2"} flex flex-col`}>
+        <div className="flex-1 min-w-0 flex flex-col">
           <DiagramCanvasHeader
             currentD2Code={d2Processor.currentD2Code}
             compiledSvg={d2Processor.compiledSvg}
