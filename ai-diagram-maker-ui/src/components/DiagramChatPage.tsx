@@ -198,20 +198,21 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // Track previous D2 code to detect when new revisions are saved
   const previousD2CodeRef = useRef<string>('');
   
-  // Destructure to get stable function reference (memoized with useCallback in hook)
-  const { refreshRevisions } = revisionViewer;
-  
   // Refresh revisions when D2 code changes (indicates a new revision was saved)
   useEffect(() => {
     if (d2Processor.currentDiagramId && d2Processor.currentD2Code) {
       // Only refresh if the code actually changed (new revision saved)
       if (previousD2CodeRef.current !== d2Processor.currentD2Code) {
         console.log('D2 code changed, refreshing revisions...');
-        refreshRevisions();
+        revisionViewer.refreshRevisions();
         previousD2CodeRef.current = d2Processor.currentD2Code;
       }
     }
-  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, refreshRevisions]);
+    // We intentionally don't include revisionViewer in dependencies to avoid unnecessary effect runs.
+    // This effect should ONLY run when D2 code changes (indicating a new revision was saved),
+    // not when the revisionViewer object reference changes on each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code]);
 
   // Custom title update function that syncs both hooks
   const handleTitleUpdate = useCallback(async (newTitle: string) => {
