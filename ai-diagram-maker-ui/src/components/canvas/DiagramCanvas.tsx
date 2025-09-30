@@ -260,8 +260,8 @@ export const DiagramCanvasHeader = ({
         </h2>
       </div>
       <div className="flex items-center space-x-2">
-        {/* Revision Navigator */}
-        {showRevisionNavigator && totalRevisions > 1 && (
+        {/* Revision Navigator - Always show for saved diagrams */}
+        {showRevisionNavigator && (
           <RevisionNavigator
             currentVersion={currentRevisionVersion}
             latestVersion={latestRevisionVersion}

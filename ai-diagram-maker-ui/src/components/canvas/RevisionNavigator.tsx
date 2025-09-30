@@ -36,10 +36,7 @@ export const RevisionNavigator = ({
 }: RevisionNavigatorProps) => {
   const hasPrevious = currentVersion > 1;
   const hasNext = currentVersion < latestVersion;
-  
-  if (totalRevisions <= 1) {
-    return null; // Don't show if there's only one revision
-  }
+  const hasMultipleVersions = totalRevisions > 1;
 
   return (
     <TooltipProvider>
@@ -68,14 +65,14 @@ export const RevisionNavigator = ({
                 variant="ghost"
                 size="icon"
                 onClick={onPrevious}
-                disabled={!hasPrevious}
+                disabled={!hasPrevious || !hasMultipleVersions}
                 className="h-8 w-8"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Previous version</p>
+              <p>{hasMultipleVersions ? "Previous version" : "No previous versions"}</p>
             </TooltipContent>
           </Tooltip>
 
@@ -85,41 +82,43 @@ export const RevisionNavigator = ({
                 variant="ghost"
                 size="icon"
                 onClick={onNext}
-                disabled={!hasNext}
+                disabled={!hasNext || !hasMultipleVersions}
                 className="h-8 w-8"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Next version</p>
+              <p>{hasMultipleVersions ? "Next version" : "No newer versions"}</p>
             </TooltipContent>
           </Tooltip>
         </div>
 
-        {/* Revert Button - Compact version when not on latest */}
-        {!isViewingLatest && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={onRevert}
-                disabled={isReverting}
-                className="h-8 gap-1.5"
-              >
-                <RotateCcw className={cn(
-                  "h-3.5 w-3.5",
-                  isReverting && "animate-spin"
-                )} />
-                <span className="text-xs">{isReverting ? "Reverting..." : "Revert"}</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Restore this version as the latest revision</p>
-            </TooltipContent>
-          </Tooltip>
-        )}
+        {/* Revert Button - Always reserve space to prevent layout shift */}
+        <div className="w-[85px]">
+          {!isViewingLatest && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={onRevert}
+                  disabled={isReverting}
+                  className="h-8 gap-1.5 w-full"
+                >
+                  <RotateCcw className={cn(
+                    "h-3.5 w-3.5",
+                    isReverting && "animate-spin"
+                  )} />
+                  <span className="text-xs">{isReverting ? "Reverting..." : "Revert"}</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Restore this version as the latest revision</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
       </div>
     </TooltipProvider>
   );
