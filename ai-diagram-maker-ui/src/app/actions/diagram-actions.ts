@@ -143,6 +143,55 @@ export async function updateDiagramAction(
 }
 
 /**
+ * Get all revisions for a diagram
+ */
+export async function getDiagramRevisionsAction(
+  diagramId: string
+): Promise<DiagramActionResult<DiagramRevision[]>> {
+  try {
+    const userId = await getUserId()
+    const revisions = await getDiagramRevisions(diagramId, userId)
+    
+    if (!revisions) {
+      return { success: false, error: 'Diagram not found or access denied' }
+    }
+
+    return { success: true, data: revisions }
+  } catch (error) {
+    console.error('Error getting diagram revisions:', error)
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Failed to get revisions' 
+    }
+  }
+}
+
+/**
+ * Get a specific revision of a diagram
+ */
+export async function getDiagramRevisionAction(
+  diagramId: string,
+  version: number
+): Promise<DiagramActionResult<DiagramRevision>> {
+  try {
+    const userId = await getUserId()
+    const revision = await getDiagramRevision(diagramId, version, userId)
+    
+    if (!revision) {
+      return { success: false, error: 'Revision not found or access denied' }
+    }
+
+    return { success: true, data: revision }
+  } catch (error) {
+    console.error('Error getting diagram revision:', error)
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Failed to get revision' 
+    }
+  }
+}
+
+/**
  * Update only a diagram's title (optimized for title-only updates)
  */
 export async function updateDiagramTitleAction(
@@ -203,53 +252,6 @@ export async function updateDiagramCodeAction(
     return { 
       success: false, 
       error: error instanceof Error ? error.message : 'Failed to update diagram code' 
-    }
-  }
-}
-
-/**
- * Get all revisions for a diagram
- */
-export async function getDiagramRevisionsAction(diagramId: string): Promise<DiagramActionResult<DiagramRevision[]>> {
-  try {
-    const userId = await getUserId()
-    const revisions = await getDiagramRevisions(diagramId, userId)
-    
-    if (!revisions) {
-      return { success: false, error: 'Diagram not found or access denied' }
-    }
-
-    return { success: true, data: revisions }
-  } catch (error) {
-    console.error('Error getting diagram revisions:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get diagram revisions' 
-    }
-  }
-}
-
-/**
- * Get a specific revision of a diagram
- */
-export async function getDiagramRevisionAction(
-  diagramId: string, 
-  version: number
-): Promise<DiagramActionResult<DiagramRevision>> {
-  try {
-    const userId = await getUserId()
-    const revision = await getDiagramRevision(diagramId, version, userId)
-    
-    if (!revision) {
-      return { success: false, error: 'Revision not found or access denied' }
-    }
-
-    return { success: true, data: revision }
-  } catch (error) {
-    console.error('Error getting diagram revision:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get diagram revision' 
     }
   }
 }

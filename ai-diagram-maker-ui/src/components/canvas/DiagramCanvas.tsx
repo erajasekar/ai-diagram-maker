@@ -2,6 +2,7 @@
 
 import { Copy, Download, ChevronDown, FileImage, FileText } from "lucide-react";
 import { ZoomControls } from './ZoomControls';
+import { RevisionNavigator } from './RevisionNavigator';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +31,16 @@ interface DiagramCanvasProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
+  // Revision viewer props
+  showRevisionNavigator?: boolean;
+  currentRevisionVersion?: number;
+  latestRevisionVersion?: number;
+  totalRevisions?: number;
+  isViewingLatest?: boolean;
+  onPreviousRevision?: () => void;
+  onNextRevision?: () => void;
+  onRevertRevision?: () => void;
+  isReverting?: boolean;
 }
 
 export const DiagramCanvas = ({
@@ -47,7 +58,16 @@ export const DiagramCanvas = ({
   onFitToPage,
   onZoomIn,
   onZoomOut,
-  onResetZoom
+  onResetZoom,
+  showRevisionNavigator = false,
+  currentRevisionVersion = 1,
+  latestRevisionVersion = 1,
+  totalRevisions = 0,
+  isViewingLatest = true,
+  onPreviousRevision,
+  onNextRevision,
+  onRevertRevision,
+  isReverting = false
 }: DiagramCanvasProps) => {
   const renderCanvasContent = () => {
     if (isAutoFixingError) {
@@ -202,12 +222,28 @@ export const DiagramCanvas = ({
   return (
     <div 
       ref={canvasRef}
-      className="flex-1 bg-muted/30" 
+      className="flex-1 bg-muted/30 flex flex-col" 
       style={{ height: 'calc(100vh - 73px)' }}
       tabIndex={0}
       onMouseDown={onStartDrag}
       onTouchStart={onStartDrag}
     >
+      {/* Revision Navigator */}
+      {showRevisionNavigator && totalRevisions > 1 && (
+        <div className="px-4 pt-4">
+          <RevisionNavigator
+            currentVersion={currentRevisionVersion}
+            latestVersion={latestRevisionVersion}
+            totalRevisions={totalRevisions}
+            isViewingLatest={isViewingLatest}
+            onPrevious={() => onPreviousRevision?.()}
+            onNext={() => onNextRevision?.()}
+            onRevert={() => onRevertRevision?.()}
+            isReverting={isReverting}
+          />
+        </div>
+      )}
+      
       <div className="w-full h-full p-4">
         {renderCanvasContent()}
       </div>

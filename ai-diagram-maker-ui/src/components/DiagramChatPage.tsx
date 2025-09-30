@@ -11,6 +11,7 @@ import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
+import { useRevisionViewer } from '@/hooks/useRevisionViewer';
 import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
@@ -70,6 +71,25 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const diagramTitle = useDiagramTitle({
     diagramId: d2Processor.currentDiagramId || null,
     initialTitle: "New Diagram"
+  });
+
+  // Initialize revision viewer hook
+  const revisionViewer = useRevisionViewer({
+    diagramId: d2Processor.currentDiagramId || null,
+    currentWorkspaceId: workspaceSelector.currentWorkspace?.id || '',
+    onRevisionCompiled: (svg, d2Code) => {
+      // When a revision is compiled, show it in the canvas
+      // but don't update the current D2 code (which is used for chat)
+      console.log('Revision compiled, code length:', d2Code.length);
+    },
+    onRevertComplete: (d2Code) => {
+      // When revert completes, update the current D2 code and recompile
+      d2Processor.setCurrentD2Code(d2Code);
+      d2Processor.setEditableD2Code(d2Code);
+      d2Processor.compileD2Code(d2Code, false);
+      // Refresh revisions to show the new one
+      revisionViewer.refreshRevisions();
+    }
   });
 
   // Initialize chat interface hook
@@ -175,6 +195,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [d2Processor.currentDiagramId, d2Processor.currentDiagramTitle, diagramTitle]);
 
+  // Refresh revisions when a new diagram is saved
+  useEffect(() => {
+    if (d2Processor.currentDiagramId && !isNewDiagram) {
+      revisionViewer.refreshRevisions();
+    }
+  }, [d2Processor.currentDiagramId, isNewDiagram, revisionViewer.refreshRevisions]);
+
   // Custom title update function that syncs both hooks
   const handleTitleUpdate = useCallback(async (newTitle: string) => {
     try {
@@ -212,11 +239,17 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     e.preventDefault();
     if (!chat.input.trim() && !chat.files?.length) return;
     
+    // If user is viewing an old revision, automatically switch back to latest
+    // so the chat continues on the current version
+    if (!revisionViewer.isViewingLatest) {
+      revisionViewer.resetToLatest();
+    }
+    
     // Track the user prompt for database saving
     handleUserPromptTracking(chat.input.trim());
     
     chat.handleSubmit(e);
-  }, [chat, handleUserPromptTracking]);
+  }, [chat, handleUserPromptTracking, revisionViewer]);
 
   // Focus management refs
   const isUserInteractingWithCanvas = useRef(false);
@@ -367,7 +400,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           />
 
           <DiagramCanvas
-            compiledSvg={d2Processor.compiledSvg}
+            compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
             streamingD2Html={d2Processor.streamingD2Html}
             isStreamingD2={d2Processor.isStreamingD2}
             isAutoFixingError={d2Processor.isAutoFixingError}
@@ -399,6 +432,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               handleCanvasInteractionStart();
               zoomControls.resetZoom();
             }}
+            showRevisionNavigator={!isNewDiagram && d2Processor.currentDiagramId !== ''}
+            currentRevisionVersion={revisionViewer.currentViewingVersion}
+            latestRevisionVersion={revisionViewer.latestVersion}
+            totalRevisions={revisionViewer.revisions.length}
+            isViewingLatest={revisionViewer.isViewingLatest}
+            onPreviousRevision={revisionViewer.goToPreviousRevision}
+            onNextRevision={revisionViewer.goToNextRevision}
+            onRevertRevision={revisionViewer.revertToRevision}
+            isReverting={revisionViewer.isReverting}
           />
         </div>
       </div>
