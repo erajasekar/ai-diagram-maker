@@ -42,22 +42,14 @@ export const useRevisionViewer = ({
     const loadRevisions = async () => {
       setIsLoadingRevisions(true);
       try {
-        console.log('RAJA: Loading initial revisions for diagram:', diagramId);
         const result = await getDiagramRevisionsAction(diagramId);
         if (result.success && result.data) {
-          console.log('RAJA: Initial revisions loaded:', {
-            diagramId,
-            revisionCount: result.data.length,
-            revisions: result.data.map(r => ({ version: r.version, id: r.id }))
-          });
           setRevisions(result.data);
           // Reset to latest version when revisions load
           setCurrentViewingVersion(null);
-        } else {
-          console.log('RAJA: Failed to load initial revisions:', result.error);
         }
       } catch (error) {
-        console.error('RAJA: Error loading initial revisions:', error);
+        console.error('Error loading revisions:', error);
       } finally {
         setIsLoadingRevisions(false);
       }
@@ -202,20 +194,12 @@ export const useRevisionViewer = ({
     if (!diagramId || diagramId === 'new') return;
 
     try {
-      console.log('RAJA: Refreshing revisions for diagram:', diagramId);
       const result = await getDiagramRevisionsAction(diagramId);
       if (result.success && result.data) {
-        console.log('RAJA: Revisions refreshed successfully:', {
-          diagramId,
-          revisionCount: result.data.length,
-          revisions: result.data.map(r => ({ version: r.version, id: r.id }))
-        });
         setRevisions(result.data);
-      } else {
-        console.log('RAJA: Failed to refresh revisions:', result.error);
       }
     } catch (error) {
-      console.error('RAJA: Error refreshing revisions:', error);
+      console.error('Error refreshing revisions:', error);
     }
   }, [diagramId]);
 

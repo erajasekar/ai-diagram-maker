@@ -203,12 +203,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     if (d2Processor.currentDiagramId && d2Processor.currentD2Code) {
       // Only refresh if the code actually changed (new revision saved)
       if (previousD2CodeRef.current !== d2Processor.currentD2Code) {
-        console.log('RAJA: D2 code changed, refreshing revisions...', {
-          diagramId: d2Processor.currentDiagramId,
-          previousCode: previousD2CodeRef.current.substring(0, 50) + '...',
-          newCode: d2Processor.currentD2Code.substring(0, 50) + '...',
-          currentRevisions: revisionViewer.revisions.length
-        });
+        console.log('D2 code changed, refreshing revisions...');
         revisionViewer.refreshRevisions();
         previousD2CodeRef.current = d2Processor.currentD2Code;
       }
