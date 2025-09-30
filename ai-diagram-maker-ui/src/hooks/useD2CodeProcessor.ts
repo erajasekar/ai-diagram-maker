@@ -356,7 +356,10 @@ export const useD2CodeProcessor = ({
   }, [initialDiagram, initialDiagramId, compileD2Code]);
 
   // Helper function to process extracted D2 code
-  const processD2Code = useCallback((d2Code: string, source: D2CodeSource) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const processD2Code = useCallback((d2Code: string, _source: D2CodeSource) => {
+    // Note: source parameter is required by interface but not currently used in implementation
+    // It's kept for API consistency and potential future use for source-specific processing
     
     // Don't clear diagram ID - we want to update existing diagrams, not create new ones
     // The diagram ID should only be cleared when explicitly creating a new diagram
