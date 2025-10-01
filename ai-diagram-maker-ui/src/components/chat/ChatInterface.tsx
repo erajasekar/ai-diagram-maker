@@ -50,7 +50,7 @@ export const ChatInterface = ({
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* Diagram Title with Workspace */}
         <div className="border-b border-border pb-3 mb-4">
-          <div className="flex items-center justify-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             {workspaceName && (
               <>
                 <span className="text-sm text-muted-foreground">{workspaceName}</span>
@@ -62,7 +62,6 @@ export const ChatInterface = ({
               onSave={onTitleUpdate}
               placeholder="New Diagram"
               disabled={!canEditTitle}
-              className="justify-center"
             />
           </div>
         </div>
