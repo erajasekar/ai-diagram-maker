@@ -1,6 +1,6 @@
 "use client";
 
-import { Code, MessageSquare, Plus, MoreVertical, Folder } from "lucide-react";
+import { Code, MessageSquare, Plus, Folder, Lock } from "lucide-react";
 import { type ViewMode } from '@/lib/diagram-types';
 import type { BasicWorkspace } from '@/types/dashboard';
 import { Button } from '@/components/ui/button';
@@ -10,14 +10,14 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface DiagramEditorSidebarProps {
   // Workspace props
@@ -51,41 +51,43 @@ export function DiagramEditorSidebar({
   
   return (
     <div className="w-16 border-r border-border bg-sidebar flex flex-col items-center shrink-0 py-4 gap-3">
-      {/* Workspace Selector - Context Menu */}
+      {/* Workspace Selector - Dropdown */}
       {!isWorkspaceLoading && (
-        <ContextMenu>
-          <ContextMenuTrigger asChild>
-            <div>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-10 w-10"
-                    disabled={!isNewDiagram}
-                  >
-                    <MoreVertical className="h-5 w-5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                  <p className="font-medium">
-                    {isNewDiagram 
-                      ? currentWorkspace?.name || 'Select Workspace' 
-                      : 'Workspace locked for existing diagram'}
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
-          </ContextMenuTrigger>
-          <ContextMenuContent className="w-64">
-            <ContextMenuLabel>Workspaces</ContextMenuLabel>
-            <ContextMenuSeparator />
-            <ContextMenuRadioGroup
+        <DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10"
+                  disabled={!isNewDiagram}
+                >
+                  {isNewDiagram ? (
+                    <Folder className="h-5 w-5" />
+                  ) : (
+                    <Lock className="h-5 w-5 text-muted-foreground" />
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p className="font-medium">
+                {isNewDiagram 
+                  ? currentWorkspace?.name || 'Select Workspace' 
+                  : 'Workspace locked for existing diagram'}
+              </p>
+            </TooltipContent>
+          </Tooltip>
+          <DropdownMenuContent align="start" side="right" className="w-64">
+            <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuRadioGroup
               value={currentWorkspace?.id || ''}
               onValueChange={onWorkspaceChange}
             >
               {workspaces.map((workspace) => (
-                <ContextMenuRadioItem 
+                <DropdownMenuRadioItem 
                   key={workspace.id} 
                   value={workspace.id}
                   className="cursor-pointer"
@@ -94,11 +96,11 @@ export function DiagramEditorSidebar({
                     <Folder className="w-4 h-4 shrink-0 text-muted-foreground" />
                     <span className="flex-1">{workspace.name}</span>
                   </div>
-                </ContextMenuRadioItem>
+                </DropdownMenuRadioItem>
               ))}
-            </ContextMenuRadioGroup>
-          </ContextMenuContent>
-        </ContextMenu>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
 
       {/* New Diagram Button */}

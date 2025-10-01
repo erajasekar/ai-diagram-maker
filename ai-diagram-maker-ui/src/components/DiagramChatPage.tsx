@@ -408,6 +408,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             onCopy={() => d2Processor.copyD2Code(viewMode)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={d2Processor.exportPng}
+            workspaceName={workspaceSelector.currentWorkspace?.name}
             showRevisionNavigator={d2Processor.currentDiagramId !== ''}
             currentRevisionVersion={revisionViewer.currentViewingVersion}
             latestRevisionVersion={revisionViewer.latestVersion}
