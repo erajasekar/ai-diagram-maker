@@ -1,0 +1,152 @@
+/**
+ * API Route: /api/diagrams/generate
+ * 
+ * Non-streaming diagram generation endpoint for API key authentication.
+ * Generates D2 code and SVG from user prompt without streaming.
+ */
+
+import { getUserIdFromRequest } from "@/lib/server/unified-auth";
+import { generateDiagramFromPrompt } from "@/lib/server/diagram-generation-service";
+import { NextResponse } from "next/server";
+
+export interface GenerateDiagramRequest {
+  userPrompt: string;
+  diagramType?: string;
+  browserFingerprint?: string;
+}
+
+export async function POST(req: Request) {
+  try {
+    // Authenticate using unified auth (supports both session and API key)
+    const auth = await getUserIdFromRequest();
+    
+    if (!auth) {
+      return NextResponse.json(
+        { 
+          success: false, 
+          error: "Unauthorized",
+          details: "Valid authentication required. Provide an API key in the Authorization header or a valid session."
+        },
+        { status: 401 }
+      );
+    }
+
+    console.log("=== Diagram Generation API Request ===");
+    console.log("Auth source:", auth.source);
+    console.log("User ID:", auth.userId);
+
+    // Parse request body
+    const body: GenerateDiagramRequest = await req.json();
+    
+    // Validate request
+    if (!body.userPrompt || typeof body.userPrompt !== 'string' || body.userPrompt.trim().length === 0) {
+      return NextResponse.json(
+        { 
+          success: false, 
+          error: "Invalid request",
+          details: "userPrompt is required and must be a non-empty string"
+        },
+        { status: 400 }
+      );
+    }
+
+    // Optional validation for diagramType
+    if (body.diagramType && typeof body.diagramType !== 'string') {
+      return NextResponse.json(
+        { 
+          success: false, 
+          error: "Invalid request",
+          details: "diagramType must be a string"
+        },
+        { status: 400 }
+      );
+    }
+
+    console.log("User prompt length:", body.userPrompt.length);
+    console.log("Diagram type:", body.diagramType || "unspecified");
+    console.log("Browser fingerprint:", body.browserFingerprint ? "present" : "not provided");
+
+    // TODO: Future rate limiting based on browserFingerprint and userId
+    // For now, browserFingerprint is accepted but not used
+
+    // Generate diagram
+    const result = await generateDiagramFromPrompt({
+      userPrompt: body.userPrompt,
+      diagramType: body.diagramType,
+      userId: auth.userId,
+      browserFingerprint: body.browserFingerprint
+    });
+
+    // Handle the response
+    if (!result.success) {
+      // Determine appropriate status code
+      let statusCode = 500;
+      
+      if (result.error === "Insufficient credits") {
+        statusCode = 402; // Payment Required
+      } else if (result.rateLimitError) {
+        statusCode = 429; // Too Many Requests
+      } else if (result.error === "Failed to compile D2 code") {
+        statusCode = 422; // Unprocessable Entity (LLM generated invalid D2)
+      }
+
+      return NextResponse.json(result, { status: statusCode });
+    }
+
+    // Success response
+    console.log("=== Diagram Generation Successful ===");
+    console.log("SVG generated, length:", result.svg?.length || 0);
+    console.log("D2 code length:", result.d2Code?.length || 0);
+
+    return NextResponse.json(result, { status: 200 });
+
+  } catch (error) {
+    console.error("Diagram generation API error:", error);
+    
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : "An unexpected error occurred"
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// Optionally support GET for API documentation/info
+export async function GET() {
+  return NextResponse.json({
+    endpoint: "/api/diagrams/generate",
+    method: "POST",
+    description: "Generate diagrams from text prompts using D2 language",
+    authentication: "API key (Authorization header) or session",
+    requestBody: {
+      userPrompt: "string (required) - Description of the diagram to generate",
+      diagramType: "string (optional) - Type of diagram (flowchart, architecture, erd, sequence, network, workflow, uml, mindmap)",
+      browserFingerprint: "string (optional) - Browser fingerprint for future rate limiting"
+    },
+    response: {
+      success: "boolean - Whether the generation was successful",
+      svg: "string (on success) - Generated SVG diagram",
+      d2Code: "string (on success) - Generated D2 code",
+      error: "string (on failure) - Error message",
+      details: "string (on failure) - Detailed error information",
+      rateLimitError: "object (on rate limit) - Rate limiting information with retryAfter"
+    },
+    statusCodes: {
+      200: "Success - Diagram generated",
+      400: "Bad Request - Invalid input",
+      401: "Unauthorized - Missing or invalid authentication",
+      402: "Payment Required - Insufficient credits",
+      422: "Unprocessable Entity - Failed to compile D2 code",
+      429: "Too Many Requests - Rate limit exceeded",
+      500: "Internal Server Error - Unexpected error"
+    },
+    exampleRequest: {
+      userPrompt: "Create a simple web application architecture with frontend, backend, and database",
+      diagramType: "architecture"
+    }
+  });
+}
+
