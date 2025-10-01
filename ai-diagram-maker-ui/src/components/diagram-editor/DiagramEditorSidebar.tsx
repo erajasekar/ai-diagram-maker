@@ -1,10 +1,23 @@
 "use client";
 
+import { Code, MessageSquare, Plus, MoreVertical, Folder } from "lucide-react";
 import { type ViewMode } from '@/lib/diagram-types';
 import type { BasicWorkspace } from '@/types/dashboard';
-import { WorkspaceSelector } from './WorkspaceSelector';
-import { ViewModeToggle } from './ViewModeToggle';
-import { NewDiagramButton } from './NewDiagramButton';
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
 
 interface DiagramEditorSidebarProps {
   // Workspace props
@@ -34,34 +47,98 @@ export function DiagramEditorSidebar({
   onViewModeChange,
   onNewDiagram
 }: DiagramEditorSidebarProps) {
+  const isChat = viewMode === "chat";
+  
   return (
-    <div className="w-[280px] border-r border-border bg-sidebar flex flex-col shrink-0">
-      <div className="p-4 space-y-6">
-        {/* Workspace Section */}
-        {!isWorkspaceLoading && (
-          <div className="space-y-2">
-            <label className="text-xs uppercase tracking-wide text-muted-foreground font-medium">
-              Workspace
-            </label>
-            <WorkspaceSelector
-              workspaces={workspaces}
-              currentWorkspace={currentWorkspace}
-              onWorkspaceChange={onWorkspaceChange}
-              onWorkspaceCreated={onWorkspaceCreated}
-              disabled={!isNewDiagram}
-            />
-          </div>
-        )}
+    <div className="w-16 border-r border-border bg-sidebar flex flex-col items-center shrink-0 py-4 gap-3">
+      {/* Workspace Selector - Context Menu */}
+      {!isWorkspaceLoading && (
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-10 w-10"
+                    disabled={!isNewDiagram}
+                  >
+                    <MoreVertical className="h-5 w-5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <p className="font-medium">
+                    {isNewDiagram 
+                      ? currentWorkspace?.name || 'Select Workspace' 
+                      : 'Workspace locked for existing diagram'}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </ContextMenuTrigger>
+          <ContextMenuContent className="w-64">
+            <ContextMenuLabel>Workspaces</ContextMenuLabel>
+            <ContextMenuSeparator />
+            <ContextMenuRadioGroup
+              value={currentWorkspace?.id || ''}
+              onValueChange={onWorkspaceChange}
+            >
+              {workspaces.map((workspace) => (
+                <ContextMenuRadioItem 
+                  key={workspace.id} 
+                  value={workspace.id}
+                  className="cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 w-full">
+                    <Folder className="w-4 h-4 shrink-0 text-muted-foreground" />
+                    <span className="flex-1">{workspace.name}</span>
+                  </div>
+                </ContextMenuRadioItem>
+              ))}
+            </ContextMenuRadioGroup>
+          </ContextMenuContent>
+        </ContextMenu>
+      )}
 
-        {/* New Diagram Button */}
-        <NewDiagramButton onClick={onNewDiagram} />
+      {/* New Diagram Button */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            onClick={onNewDiagram}
+            size="icon"
+            className="h-10 w-10 bg-gradient-to-r from-primary to-primary-600 hover:from-primary-600 hover:to-primary-700 text-primary-foreground shadow-sm transition-all duration-200 hover:shadow-md"
+          >
+            <Plus className="h-5 w-5" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <p className="font-medium">New Diagram</p>
+        </TooltipContent>
+      </Tooltip>
 
-        {/* View Mode Toggle - Single button showing opposite mode */}
-        <ViewModeToggle 
-          viewMode={viewMode} 
-          onViewModeChange={onViewModeChange} 
-        />
-      </div>
+      {/* View Mode Toggle - Shows opposite mode */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-10 w-10"
+            onClick={() => onViewModeChange(isChat ? "code" : "chat")}
+          >
+            {isChat ? (
+              <Code className="h-5 w-5" />
+            ) : (
+              <MessageSquare className="h-5 w-5" />
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <p className="font-medium">
+            Switch to {isChat ? "Code" : "Chat"} Mode
+          </p>
+        </TooltipContent>
+      </Tooltip>
     </div>
   );
 }
