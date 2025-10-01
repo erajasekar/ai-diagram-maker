@@ -5,7 +5,7 @@
  * Used by SWR for dashboard and credit display components.
  */
 
-import { getUserId } from "@/lib/server/session-utils";
+import { getUserId } from "@/lib/server/unified-auth";
 import { SimpleCreditValidationService } from "@/lib/server/credit-validation-simple";
 
 export async function GET() {

@@ -28,6 +28,9 @@ model Users {
   creditBalance        UserCreditBalance?    // Current billing cycle
   creditHistory        UserCreditHistory[]   // Historical data
   creditTopups         CreditTopup[]         // Top-up purchases
+  
+  // API key relationships
+  apiKeys              ApiKey[]              // API keys for external integrations
 
   @@index([email])
 }
@@ -236,5 +239,24 @@ model UserCreditBalance {
   
   @@index([userId])
   @@index([billingCycleEndDate]) // For finding cycles that need reset
+}
+
+// API Key model for external app authentication
+model ApiKey {
+  id          String    @id @default(cuid())
+  userId      String
+  name        String    // User-friendly name for the key (e.g., "Production App", "Mobile App")
+  keyHash     String    @unique // SHA-256 hash of the actual API key
+  lastUsedAt  DateTime? @db.Timestamptz(6)
+  expiresAt   DateTime? @db.Timestamptz(6) // Optional expiration
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+  
+  user        Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([keyHash]) // Fast lookup by key hash
+  @@index([userId, isActive]) // For listing user's active keys
+  @@index([userId, createdAt]) // For chronological listing
 }
 

@@ -5,7 +5,7 @@
  * to provide a clean, high-level interface for the API route.
  */
 
-import { getUserId } from "./session-utils";
+import { getUserId } from "./unified-auth";
 import { AIModelService } from "./ai-model-service";
 import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor";
 import { ChatResponseService } from "./chat-response-service";

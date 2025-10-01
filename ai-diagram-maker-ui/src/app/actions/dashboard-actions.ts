@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { lemonSqueezySetup, getSubscription } from '@lemonsqueezy/lemonsqueezy.js'
 import { config } from '@/lib/config'
-import { getUserId, getUser } from '@/lib/server/session-utils'
+import { getUserId, getUser } from '@/lib/server/unified-auth'
 import {
   createWorkspace,
   updateWorkspace,

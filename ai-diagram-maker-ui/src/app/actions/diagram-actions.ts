@@ -1,6 +1,6 @@
 'use server'
 
-import { getUserId } from '@/lib/server/session-utils'
+import { getUserId } from '@/lib/server/unified-auth'
 import {
   createDiagram,
   findDiagramById,
