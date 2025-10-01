@@ -1,20 +1,13 @@
-import { prisma } from './db'
+import { prismaClient } from './db'
 import crypto from 'crypto'
 
 /**
- * Generates a secure random API key with the format: ak_live_[random-string]
+ * Generates a secure random API key with the format: adm_[random-string]
  */
 function generateApiKey(): string {
   const randomBytes = crypto.randomBytes(32)
   const randomString = randomBytes.toString('base64url')
-  return `ak_live_${randomString}`
-}
-
-/**
- * Creates a SHA-256 hash of an API key for secure storage
- */
-function hashApiKey(apiKey: string): string {
-  return crypto.createHash('sha256').update(apiKey).digest('hex')
+  return `adm_${randomString}`
 }
 
 /**
@@ -27,13 +20,12 @@ export async function createApiKey(
   expiresAt?: Date
 ) {
   const apiKey = generateApiKey()
-  const keyHash = hashApiKey(apiKey)
 
-  const dbRecord = await prisma.apiKey.create({
+  const dbRecord = await prismaClient.apiKey.create({
     data: {
       userId,
       name,
-      keyHash,
+      keyHash: apiKey, // Store raw API key in keyHash field
       expiresAt,
       isActive: true,
     },
@@ -58,10 +50,8 @@ export async function createApiKey(
  * Also updates the lastUsedAt timestamp
  */
 export async function validateApiKey(apiKey: string): Promise<string | null> {
-  const keyHash = hashApiKey(apiKey)
-
-  const apiKeyRecord = await prisma.apiKey.findUnique({
-    where: { keyHash },
+  const apiKeyRecord = await prismaClient.apiKey.findUnique({
+    where: { keyHash: apiKey }, // Direct comparison with raw API key
     include: {
       user: {
         select: {
@@ -86,12 +76,12 @@ export async function validateApiKey(apiKey: string): Promise<string | null> {
   }
 
   // Update last used timestamp (fire and forget to avoid blocking)
-  prisma.apiKey
+  prismaClient.apiKey
     .update({
       where: { id: apiKeyRecord.id },
       data: { lastUsedAt: new Date() },
     })
-    .catch((err) => console.error('Failed to update API key lastUsedAt:', err))
+    .catch((err: any) => console.error('Failed to update API key lastUsedAt:', err))
 
   return apiKeyRecord.user.id
 }
@@ -100,7 +90,7 @@ export async function validateApiKey(apiKey: string): Promise<string | null> {
  * Revokes (deactivates) an API key
  */
 export async function revokeApiKey(apiKeyId: string, userId: string) {
-  return await prisma.apiKey.updateMany({
+  return await prismaClient.apiKey.updateMany({
     where: {
       id: apiKeyId,
       userId, // Ensure user owns the key
@@ -115,7 +105,7 @@ export async function revokeApiKey(apiKeyId: string, userId: string) {
  * Lists all API keys for a user
  */
 export async function listApiKeys(userId: string) {
-  return await prisma.apiKey.findMany({
+  return await prismaClient.apiKey.findMany({
     where: { userId },
     orderBy: { createdAt: 'desc' },
     select: {
@@ -135,7 +125,7 @@ export async function listApiKeys(userId: string) {
  * Deletes an API key permanently
  */
 export async function deleteApiKey(apiKeyId: string, userId: string) {
-  return await prisma.apiKey.deleteMany({
+  return await prismaClient.apiKey.deleteMany({
     where: {
       id: apiKeyId,
       userId, // Ensure user owns the key
@@ -147,7 +137,7 @@ export async function deleteApiKey(apiKeyId: string, userId: string) {
  * Gets a single API key by ID (without the hash)
  */
 export async function getApiKeyById(apiKeyId: string, userId: string) {
-  return await prisma.apiKey.findFirst({
+  return await prismaClient.apiKey.findFirst({
     where: {
       id: apiKeyId,
       userId, // Ensure user owns the key
@@ -162,5 +152,34 @@ export async function getApiKeyById(apiKeyId: string, userId: string) {
       updatedAt: true,
     },
   })
+}
+
+/**
+ * Creates an API key for a user by email address
+ * Sets expiration to 5 years from now
+ * @param email - User's email address
+ * @param name - User-friendly name for the API key
+ * @returns The plain text API key and the database record
+ */
+export async function createApiKeyByEmail(
+  email: string,
+  name: string
+) {
+  // Find user by email
+  const user = await prismaClient.users.findUnique({
+    where: { email },
+    select: { id: true, email: true },
+  })
+
+  if (!user) {
+    throw new Error(`User with email ${email} not found`)
+  }
+
+  // Set expiration to 5 years from now
+  const expiresAt = new Date()
+  expiresAt.setFullYear(expiresAt.getFullYear() + 5)
+
+  // Create the API key
+  return await createApiKey(user.id, name, expiresAt)
 }
 
