@@ -102,7 +102,7 @@ export class DiagramGenerationService {
       });
 
       console.log("=== LLM Response Received ===");
-      console.log("Response length:", result.text.length);
+      console.log("Response length:", result.text);
       console.log("Token usage:", {
         inputTokens: result.usage?.inputTokens,
         outputTokens: result.usage?.outputTokens,
