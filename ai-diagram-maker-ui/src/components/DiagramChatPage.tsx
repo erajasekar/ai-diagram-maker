@@ -362,7 +362,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         />
 
         {/* Middle Panel - Chat Interface or Code Editor */}
-        <div className="flex-1 min-w-0 bg-card border-r border-border flex flex-col">
+        <div className="w-1/3 min-w-[400px] bg-card border-r border-border flex flex-col">
           {/* Chat Messages or Code View */}
           {viewMode === "chat" ? (
             <>
@@ -377,6 +377,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onFileChange={chat.handleFileChange}
                 onRemoveFile={chat.removeFile}
                 onTriggerFileInput={chat.triggerFileInput}
+                workspaceName={workspaceSelector.currentWorkspace?.name}
                 diagramTitle={diagramTitle.title}
                 onTitleUpdate={handleTitleUpdate}
                 canEditTitle={!!d2Processor.currentDiagramId}
@@ -408,7 +409,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             onCopy={() => d2Processor.copyD2Code(viewMode)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={d2Processor.exportPng}
-            workspaceName={workspaceSelector.currentWorkspace?.name}
             showRevisionNavigator={d2Processor.currentDiagramId !== ''}
             currentRevisionVersion={revisionViewer.currentViewingVersion}
             latestRevisionVersion={revisionViewer.latestVersion}

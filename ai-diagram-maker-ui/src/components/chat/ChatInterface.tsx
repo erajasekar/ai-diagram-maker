@@ -22,6 +22,7 @@ interface ChatInterfaceProps {
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
   // Title management props
+  workspaceName?: string;
   diagramTitle: string;
   onTitleUpdate: (newTitle: string) => Promise<void>;
   canEditTitle: boolean;
@@ -38,6 +39,7 @@ export const ChatInterface = ({
   onFileChange,
   onRemoveFile,
   onTriggerFileInput,
+  workspaceName,
   diagramTitle,
   onTitleUpdate,
   canEditTitle
@@ -46,15 +48,23 @@ export const ChatInterface = ({
     <div className="flex flex-col h-full">
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Diagram Title */}
+        {/* Diagram Title with Workspace */}
         <div className="border-b border-border pb-3 mb-4">
-          <InlineEditableTitle
-            value={diagramTitle}
-            onSave={onTitleUpdate}
-            placeholder="New Diagram"
-            disabled={!canEditTitle}
-            className="justify-center"
-          />
+          <div className="flex items-center justify-center gap-2 flex-wrap">
+            {workspaceName && (
+              <>
+                <span className="text-sm text-muted-foreground">{workspaceName}</span>
+                <span className="text-sm text-muted-foreground">›</span>
+              </>
+            )}
+            <InlineEditableTitle
+              value={diagramTitle}
+              onSave={onTitleUpdate}
+              placeholder="New Diagram"
+              disabled={!canEditTitle}
+              className="justify-center"
+            />
+          </div>
         </div>
 
         {messages.map((message) => (

@@ -223,8 +223,6 @@ interface DiagramCanvasHeaderProps {
   onCopy: () => void;
   onExportSvg: () => void;
   onExportPng: () => Promise<void>;
-  // Workspace info
-  workspaceName?: string;
   // Revision viewer props
   showRevisionNavigator?: boolean;
   currentRevisionVersion?: number;
@@ -244,7 +242,6 @@ export const DiagramCanvasHeader = ({
   onCopy,
   onExportSvg,
   onExportPng,
-  workspaceName,
   showRevisionNavigator = false,
   currentRevisionVersion = 1,
   latestRevisionVersion = 1,
@@ -258,14 +255,8 @@ export const DiagramCanvasHeader = ({
   return (
     <div className="bg-background border-b border-border p-4 flex items-center justify-between">
       <div className="flex items-center space-x-3">
-        <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          {workspaceName && (
-            <>
-              <span className="text-muted-foreground font-normal">{workspaceName}</span>
-              <span className="text-muted-foreground">›</span>
-            </>
-          )}
-          <span>Diagram Canvas</span>
+        <h2 className="text-lg font-semibold text-foreground">
+          Diagram Canvas
         </h2>
       </div>
       <div className="flex items-center space-x-2">
