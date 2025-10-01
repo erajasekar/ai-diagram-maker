@@ -353,7 +353,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           workspaces={workspaceSelector.workspaces}
           currentWorkspace={workspaceSelector.currentWorkspace}
           onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-          onWorkspaceCreated={workspaceSelector.handleWorkspaceCreated}
           isWorkspaceLoading={workspaceSelector.isLoading}
           isNewDiagram={isNewDiagram}
           viewMode={viewMode}

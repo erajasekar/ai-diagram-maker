@@ -24,7 +24,6 @@ interface DiagramEditorSidebarProps {
   workspaces: BasicWorkspace[];
   currentWorkspace: BasicWorkspace | null;
   onWorkspaceChange: (workspaceId: string) => void;
-  onWorkspaceCreated: (workspace?: BasicWorkspace) => void;
   isWorkspaceLoading: boolean;
   isNewDiagram: boolean;
   
@@ -40,7 +39,6 @@ export function DiagramEditorSidebar({
   workspaces,
   currentWorkspace,
   onWorkspaceChange,
-  onWorkspaceCreated,
   isWorkspaceLoading,
   isNewDiagram,
   viewMode,
