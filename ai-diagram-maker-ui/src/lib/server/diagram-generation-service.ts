@@ -9,6 +9,7 @@ import { generateText } from "ai";
 import { AIModelService } from "./ai-model-service";
 import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor";
 import { SimpleCreditValidationService } from "./credit-validation-simple";
+import { MockResponseService } from "./mock-response-service";
 import { compileD2ClientSide, type D2CompilationResult } from "@/lib/d2-client-compiler";
 import { type CustomUIMessage } from "@/types/message-metadata";
 
@@ -48,7 +49,19 @@ export class DiagramGenerationService {
     request: DiagramGenerationRequest
   ): Promise<DiagramGenerationResponse> {
     try {
-      // Check credits first
+      // Enhance prompt with diagram type if provided (needed for both mock and real)
+      const enhancedPrompt = this.enhancePromptWithDiagramType(
+        request.userPrompt, 
+        request.diagramType
+      );
+
+      // Check if mock mode is enabled
+      if (MockResponseService.isMockModeEnabled()) {
+        console.log("=== MOCK MODE: Generating mock diagram ===");
+        return this.generateMockDiagram(enhancedPrompt);
+      }
+
+      // Check credits for real API calls
       const hasCredits = await SimpleCreditValidationService.hasCreditsRemaining(request.userId);
       
       if (!hasCredits) {
@@ -61,12 +74,6 @@ export class DiagramGenerationService {
       }
 
       console.log(`Credit check passed. User ${request.userId} has credits available.`);
-
-      // Enhance prompt with diagram type if provided
-      const enhancedPrompt = this.enhancePromptWithDiagramType(
-        request.userPrompt, 
-        request.diagramType
-      );
 
       // Create messages array for chat processing
       const messages: CustomUIMessage[] = [
@@ -223,6 +230,70 @@ export class DiagramGenerationService {
 
     // If no code blocks found, return null
     return null;
+  }
+
+  /**
+   * Generate mock diagram response (for development/testing)
+   */
+  private async generateMockDiagram(
+    enhancedPrompt: string
+  ): Promise<DiagramGenerationResponse> {
+    try {
+      console.log("=== Mock Diagram Generation Started ===");
+      console.log("Enhanced prompt:", enhancedPrompt);
+
+      // Get mock response
+      const mockResult = MockResponseService.generateNonStreamingMockResponse(enhancedPrompt);
+      
+      console.log("=== Mock Response Received ===");
+      console.log("Mock ID:", mockResult.mockId);
+      console.log("Response length:", mockResult.text.length);
+      console.log("D2 code extracted:", mockResult.d2Code ? "Yes" : "No");
+
+      if (!mockResult.d2Code) {
+        console.warn("Mock response did not contain D2 code");
+        return {
+          success: false,
+          error: "Failed to extract D2 code from mock response",
+          details: "The mock response did not contain valid D2 code blocks."
+        };
+      }
+
+      // Compile D2 code to SVG (same as real flow)
+      console.log("=== Compiling Mock D2 to SVG ===");
+      const compilationResult: D2CompilationResult = await compileD2ClientSide(
+        mockResult.d2Code, 
+        false
+      );
+
+      if (compilationResult.error) {
+        console.error("D2 compilation error (mock):", compilationResult.error);
+        return {
+          success: false,
+          error: "Failed to compile D2 code",
+          details: compilationResult.details || compilationResult.error,
+          d2Code: mockResult.d2Code
+        };
+      }
+
+      console.log("=== Mock Diagram Generation Successful ===");
+      console.log("SVG length:", compilationResult.svg?.length || 0);
+      console.log("Mock ID used:", mockResult.mockId);
+
+      return {
+        success: true,
+        svg: compilationResult.svg,
+        d2Code: mockResult.d2Code
+      };
+
+    } catch (error) {
+      console.error("Mock diagram generation error:", error);
+      return {
+        success: false,
+        error: "Mock diagram generation failed",
+        details: error instanceof Error ? error.message : String(error)
+      };
+    }
   }
 
   /**

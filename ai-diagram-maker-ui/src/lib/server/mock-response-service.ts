@@ -15,6 +15,12 @@ export interface MockResponseResult {
   mockId: string;
 }
 
+export interface NonStreamingMockResult {
+  text: string;
+  d2Code: string | null;
+  mockId: string;
+}
+
 /**
  * Mock Response Service class for handling mock responses
  */
@@ -27,10 +33,10 @@ export class MockResponseService {
   }
 
   /**
-   * Generate mock response for given messages
+   * Generate mock response for given messages (streaming)
    */
   public static async generateMockResponse(messages: CustomUIMessage[]): Promise<MockResponseResult> {
-    console.log("=== MOCK MODE ENABLED ===");
+    console.log("=== MOCK MODE ENABLED (Streaming) ===");
     
     const userPrompt = extractUserPrompt(messages);
     console.log("User prompt:", userPrompt);
@@ -45,6 +51,52 @@ export class MockResponseService {
       response,
       mockId: mockResponse.id
     };
+  }
+
+  /**
+   * Generate non-streaming mock response (for API endpoints)
+   */
+  public static generateNonStreamingMockResponse(userPrompt: string): NonStreamingMockResult {
+    console.log("=== MOCK MODE ENABLED (Non-Streaming) ===");
+    console.log("User prompt:", userPrompt);
+    console.log("Current mock context:", getMockContext());
+    
+    const mockResponse = findMockResponse(userPrompt);
+    console.log("Using mock response:", mockResponse.id);
+    
+    // Extract D2 code from mock response
+    const d2Code = this.extractD2CodeFromMock(mockResponse.response);
+    
+    return {
+      text: mockResponse.response,
+      d2Code,
+      mockId: mockResponse.id
+    };
+  }
+
+  /**
+   * Extract D2 code from mock response text
+   */
+  private static extractD2CodeFromMock(response: string): string | null {
+    // Try to extract from ```d2 code blocks
+    const d2CodeBlockRegex = /```d2\n([\s\S]*?)```/g;
+    const matches = [...response.matchAll(d2CodeBlockRegex)];
+    
+    if (matches.length > 0) {
+      const lastMatch = matches[matches.length - 1];
+      return lastMatch[1].trim();
+    }
+
+    // Fallback: try generic code blocks
+    const genericCodeBlockRegex = /```\n([\s\S]*?)```/g;
+    const genericMatches = [...response.matchAll(genericCodeBlockRegex)];
+    
+    if (genericMatches.length > 0) {
+      const lastMatch = genericMatches[genericMatches.length - 1];
+      return lastMatch[1].trim();
+    }
+
+    return null;
   }
 
   /**
