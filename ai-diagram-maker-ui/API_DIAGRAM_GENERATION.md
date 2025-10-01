@@ -2,12 +2,19 @@
 
 ## Overview
 
-The `/api/diagrams/generate` endpoint allows you to generate diagrams programmatically using API key authentication. This is a non-streaming endpoint that generates D2 code and compiles it to SVG in a single request.
+The `/api/v1/diagrams/generate` endpoint allows you to generate diagrams programmatically using API key authentication. This is a non-streaming endpoint that generates D2 code and compiles it to SVG in a single request.
+
+## API Versioning
+
+All external API endpoints are versioned under `/api/v1/`. This ensures:
+- Stable, predictable endpoints for integrations
+- Ability to introduce breaking changes in future versions (v2, v3, etc.)
+- Clear separation from internal UI endpoints
 
 ## Endpoint
 
 ```
-POST /api/diagrams/generate
+POST /api/v1/diagrams/generate
 ```
 
 ## Authentication
@@ -122,7 +129,7 @@ If no `diagramType` is specified, the AI will infer the appropriate type from th
 ### Example 1: Basic Architecture Diagram
 
 ```bash
-curl -X POST https://your-domain.com/api/diagrams/generate \
+curl -X POST https://your-domain.com/api/v1/diagrams/generate \
   -H "Authorization: Bearer sk_your_api_key_here" \
   -H "Content-Type: application/json" \
   -d '{
@@ -134,7 +141,7 @@ curl -X POST https://your-domain.com/api/diagrams/generate \
 ### Example 2: Flowchart Diagram
 
 ```bash
-curl -X POST https://your-domain.com/api/diagrams/generate \
+curl -X POST https://your-domain.com/api/v1/diagrams/generate \
   -H "Authorization: Bearer sk_your_api_key_here" \
   -H "Content-Type: application/json" \
   -d '{
@@ -147,7 +154,7 @@ curl -X POST https://your-domain.com/api/diagrams/generate \
 
 ```typescript
 async function generateDiagram(apiKey: string, prompt: string, type?: string) {
-  const response = await fetch('https://your-domain.com/api/diagrams/generate', {
+  const response = await fetch('https://your-domain.com/api/v1/diagrams/generate', {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${apiKey}`,
@@ -190,7 +197,7 @@ import requests
 import json
 
 def generate_diagram(api_key: str, prompt: str, diagram_type: str = None):
-    url = "https://your-domain.com/api/diagrams/generate"
+    url = "https://your-domain.com/api/v1/diagrams/generate"
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json"
@@ -269,7 +276,7 @@ The endpoint accepts `browserFingerprint` in the request body for future rate li
 You can GET the endpoint for API information:
 
 ```bash
-curl https://your-domain.com/api/diagrams/generate
+curl https://your-domain.com/api/v1/diagrams/generate
 ```
 
 This returns comprehensive API documentation in JSON format.

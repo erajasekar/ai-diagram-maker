@@ -1,8 +1,10 @@
 /**
- * API Route: /api/diagrams/generate
+ * API Route: /api/v1/diagrams/generate
  * 
  * Non-streaming diagram generation endpoint for API key authentication.
  * Generates D2 code and SVG from user prompt without streaming.
+ * 
+ * Version: v1
  */
 
 import { getUserIdFromRequest } from "@/lib/server/unified-auth";
@@ -117,7 +119,8 @@ export async function POST(req: Request) {
 // Optionally support GET for API documentation/info
 export async function GET() {
   return NextResponse.json({
-    endpoint: "/api/diagrams/generate",
+    endpoint: "/api/v1/diagrams/generate",
+    version: "v1",
     method: "POST",
     description: "Generate diagrams from text prompts using D2 language",
     authentication: "API key (Authorization header) or session",

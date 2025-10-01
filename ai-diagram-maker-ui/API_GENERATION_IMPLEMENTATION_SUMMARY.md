@@ -24,9 +24,9 @@ Implemented a server-side API endpoint for programmatic diagram generation using
 - Proper credit consumption tracking
 
 ### 2. API Endpoint
-**File:** `src/app/api/diagrams/generate/route.ts`
+**File:** `src/app/api/v1/diagrams/generate/route.ts`
 
-**Endpoint:** `POST /api/diagrams/generate`
+**Endpoint:** `POST /api/v1/diagrams/generate` (versioned for external API stability)
 
 **Authentication:**
 - Uses `unified-auth.ts` for dual authentication support
@@ -110,17 +110,20 @@ The service automatically enhances user prompts with diagram type-specific instr
 
 ## Integration Points
 
-### Existing Chat Flow (`/api/chat`)
+### Internal UI Flow (`/api/chat`)
 - **Streaming** responses for interactive UI
 - **Tools enabled** for clarifying questions
 - **Editing support** for existing diagrams
 - **Real-time feedback** during generation
+- **Session-based** authentication
 
-### New API Flow (`/api/diagrams/generate`)
+### External API Flow (`/api/v1/diagrams/generate`)
 - **Single request-response** for programmatic access
 - **No tools** for direct generation
 - **Batch processing** friendly
 - **External system integration**
+- **API key** authentication
+- **Versioned** for stability (v1)
 
 Both flows share:
 - Same AI models and configuration
@@ -132,7 +135,7 @@ Both flows share:
 
 ### Using cURL:
 ```bash
-curl -X POST http://localhost:3000/api/diagrams/generate \
+curl -X POST http://localhost:3000/api/v1/diagrams/generate \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -174,10 +177,22 @@ API_KEY=your_key_here npm run example
 
 ### Added Files:
 1. `src/lib/server/diagram-generation-service.ts` - Core generation service
-2. `src/app/api/diagrams/generate/route.ts` - API endpoint
+2. `src/app/api/v1/diagrams/generate/route.ts` - Versioned API endpoint
 3. `API_DIAGRAM_GENERATION.md` - API documentation
-4. `examples/api-diagram-generation-example.ts` - Usage examples
-5. `API_GENERATION_IMPLEMENTATION_SUMMARY.md` - This summary
+4. `API_STRUCTURE_GUIDE.md` - API organization and versioning guide
+5. `examples/api-diagram-generation-example.ts` - Usage examples
+6. `API_GENERATION_IMPLEMENTATION_SUMMARY.md` - This summary
+
+### API Versioning Structure:
+```
+src/app/api/
+├── v1/                          # External API (versioned)
+│   └── diagrams/
+│       └── generate/route.ts   # /api/v1/diagrams/generate
+├── chat/                        # Internal UI endpoint
+├── compile-d2/                  # Internal UI endpoint
+└── [other internal endpoints]
+```
 
 ### Modified Files:
 None - Implementation is fully additive with no changes to existing code

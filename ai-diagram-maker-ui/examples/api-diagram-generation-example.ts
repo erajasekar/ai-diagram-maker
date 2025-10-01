@@ -31,7 +31,7 @@ async function generateDiagram(
   apiKey: string,
   request: GenerateDiagramRequest
 ): Promise<GenerateDiagramResponse> {
-  const response = await fetch('http://localhost:3000/api/diagrams/generate', {
+  const response = await fetch('http://localhost:3000/api/v1/diagrams/generate', {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${apiKey}`,
