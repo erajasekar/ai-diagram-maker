@@ -12,6 +12,26 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Don't bundle @terrastruct/d2 on the server
+  // This preserves the original file structure needed for WASM loading
+  serverExternalPackages: ['@terrastruct/d2'],
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      // Add rule for WASM files to be treated as assets
+      config.module.rules.push({
+        test: /\.wasm$/,
+        type: 'asset/resource',
+      });
+
+      // Ensure worker files are preserved as assets
+      config.module.rules.push({
+        test: /worker\.js$/,
+        type: 'asset/resource',
+      });
+    }
+
+    return config;
+  },
 };
 
 export default nextConfig;

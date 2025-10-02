@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/**/*.ts": {
+      "includeFiles": "node_modules/@terrastruct/d2/dist/node-esm/**"
+    },
+    ".next/server/**/*.js": {
+      "includeFiles": "node_modules/@terrastruct/d2/dist/node-esm/**"
+    }
+  }
+}
+
