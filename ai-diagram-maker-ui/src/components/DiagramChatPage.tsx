@@ -6,6 +6,7 @@ import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
+import { ConfirmationDialog } from './ui/confirmation-dialog';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -24,6 +25,7 @@ interface DiagramChatPageProps {
 
 export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
+  const [showRevertConfirmation, setShowRevertConfirmation] = useState(false);
   const router = useRouter();
   
   // Determine if this is a new diagram
@@ -87,8 +89,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       d2Processor.setCurrentD2Code(d2Code);
       d2Processor.setEditableD2Code(d2Code);
       d2Processor.compileD2Code(d2Code, false);
+      // Clear chat history to avoid LLM confusion
+      chat.clearMessages();
       // Refresh revisions to show the new one
       revisionViewer.refreshRevisions();
+      // Close the confirmation dialog
+      setShowRevertConfirmation(false);
     }
   });
 
@@ -330,6 +336,19 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     };
   }, []);
 
+  // Handle revert revision with confirmation
+  const handleRevertRevision = useCallback(() => {
+    // Show confirmation dialog instead of reverting immediately
+    setShowRevertConfirmation(true);
+  }, []);
+
+  // Confirm revert and clear chat history
+  const handleConfirmRevert = useCallback(async () => {
+    // Proceed with the revert
+    // The chat history will be cleared in the onRevertComplete callback
+    await revisionViewer.revertToRevision();
+  }, [revisionViewer]);
+
   // Add keyboard shortcut for saving
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -346,20 +365,35 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   }, [viewMode, d2Processor.hasUnsavedChanges, d2Processor.saveD2Code, d2Processor]);
 
   return (
-    <div className="flex bg-background flex-col" style={{ height: 'calc(100vh - 64px)' }}>
-      <div className="flex flex-1">
-        {/* Left Sidebar - Navigation */}
-        <DiagramEditorSidebar
-          workspaces={workspaceSelector.workspaces}
-          currentWorkspace={workspaceSelector.currentWorkspace}
-          onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-          isWorkspaceLoading={workspaceSelector.isLoading}
-          isNewDiagram={isNewDiagram}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          onNewDiagram={handleNewDiagram}
-          onClearChatHistory={chat.clearMessages}
-        />
+    <>
+      {/* Revert Confirmation Dialog */}
+      <ConfirmationDialog
+        open={showRevertConfirmation}
+        onOpenChange={setShowRevertConfirmation}
+        title="Revert to Previous Version?"
+        description="Reverting to a previous version will clear your chat history. This is necessary to prevent confusion for the AI assistant, as it will be working with an earlier state of your diagram. Are you sure you want to continue?"
+        confirmText="Clear History & Revert"
+        cancelText="Cancel"
+        onConfirm={handleConfirmRevert}
+        onCancel={() => setShowRevertConfirmation(false)}
+        variant="destructive"
+        isLoading={revisionViewer.isReverting}
+      />
+
+      <div className="flex bg-background flex-col" style={{ height: 'calc(100vh - 64px)' }}>
+        <div className="flex flex-1">
+          {/* Left Sidebar - Navigation */}
+          <DiagramEditorSidebar
+            workspaces={workspaceSelector.workspaces}
+            currentWorkspace={workspaceSelector.currentWorkspace}
+            onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+            isWorkspaceLoading={workspaceSelector.isLoading}
+            isNewDiagram={isNewDiagram}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            onNewDiagram={handleNewDiagram}
+            onClearChatHistory={chat.clearMessages}
+          />
 
         {/* Middle Panel - Chat Interface or Code Editor */}
         <div className="w-1/3 min-w-[400px] bg-card border-r border-border flex flex-col">
@@ -416,7 +450,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             isViewingLatest={revisionViewer.isViewingLatest}
             onPreviousRevision={revisionViewer.goToPreviousRevision}
             onNextRevision={revisionViewer.goToNextRevision}
-            onRevertRevision={revisionViewer.revertToRevision}
+            onRevertRevision={handleRevertRevision}
             isReverting={revisionViewer.isReverting}
           />
 
@@ -457,5 +491,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         </div>
       </div>
     </div>
+    </>
   );
 }
