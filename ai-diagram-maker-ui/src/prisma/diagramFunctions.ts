@@ -9,6 +9,7 @@ export interface CreateDiagramData {
   workspaceId: string
   initialD2Code?: string
   changeComment?: string
+  compilationError?: string
 }
 
 export interface UpdateDiagramData {
@@ -22,6 +23,7 @@ export interface CreateDiagramConversationData {
   diagramId?: string
   workspaceId?: string
   prompt: string
+  llmResponse?: string // Text content of LLM response without D2 code
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
@@ -149,7 +151,8 @@ export async function createDiagram(data: CreateDiagramData): Promise<DiagramWit
           diagramId: diagram.id,
           version: 1,
           diagramCode: data.initialD2Code,
-          changeComment: data.changeComment || 'Initial diagram creation'
+          changeComment: data.changeComment || 'Initial diagram creation',
+          compilationError: data.compilationError || null
         }
       })
 
@@ -277,7 +280,8 @@ export async function addDiagramRevision(
   diagramId: string,
   userId: string,
   d2Code: string,
-  changeComment?: string
+  changeComment?: string,
+  compilationError?: string
 ): Promise<DiagramWithRevisions | null> {
   // First verify user has access to this diagram
   const existingDiagram = await findDiagramById(diagramId, userId)
@@ -301,7 +305,8 @@ export async function addDiagramRevision(
         diagramId,
         version: nextVersion,
         diagramCode: d2Code,
-        changeComment: changeComment || `Revision ${nextVersion}`
+        changeComment: changeComment || `Revision ${nextVersion}`,
+        compilationError: compilationError || null
       }
     })
 
@@ -402,6 +407,7 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
         diagramId: data.diagramId,
         workspaceId: data.workspaceId,
         prompt: data.prompt,
+        llmResponse: data.llmResponse || null,
         inputTokens: data.inputTokens || 0,
         outputTokens: data.outputTokens || 0,
         totalTokens,

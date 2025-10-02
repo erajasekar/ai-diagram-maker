@@ -9,7 +9,8 @@ import {
 import { 
   createAutoFixMessage,
   generateDiagramTitle,
-  generateChangeComment
+  generateChangeComment,
+  getTextWithoutD2Code
 } from '@/lib/diagram-utils';
 import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/app/actions/diagram-actions';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
@@ -148,6 +149,16 @@ export const useD2CodeProcessor = ({
       // Extract metadata from the message if available
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
       
+      // Extract LLM response text (without D2 code) from message
+      let llmResponseText: string | undefined;
+      if (message.role === 'assistant' && message.parts) {
+        const textParts = message.parts.filter((part: Record<string, unknown>) => part.type === 'text');
+        const fullText = textParts.map((part: Record<string, unknown>) => 
+          typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
+        ).join('');
+        llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
+      }
+      
       // Determine if we should update existing diagram or create new one
       const shouldUpdateExisting = diagramIdRef.current && (
         source === D2CodeSource.USER_EDIT || 
@@ -157,6 +168,9 @@ export const useD2CodeProcessor = ({
       
       const title = generateDiagramTitle(userPrompt);
       const changeComment = generateChangeComment(userPrompt, source);
+      
+      // Get current compilation error if any
+      const currentCompilationError = compilationError || undefined;
 
       
       if (revisionOnly) {
@@ -167,6 +181,7 @@ export const useD2CodeProcessor = ({
           d2Code,
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
+          compilationError: currentCompilationError,
         };
         
         const result = await saveDiagramRevisionOnlyAction(actionData);
@@ -197,9 +212,11 @@ export const useD2CodeProcessor = ({
           d2Code,
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
+          compilationError: currentCompilationError,
           
           // Conversation data - creditsUsed will be auto-calculated from totalTokens
           prompt: userPrompt,
+          llmResponse: llmResponseText,
           inputTokens: metadata?.inputTokens,
           outputTokens: metadata?.outputTokens,
           totalTokens: metadata?.totalTokens,
@@ -241,7 +258,7 @@ export const useD2CodeProcessor = ({
     } catch (error) {
       console.error('❌ Error saving diagram to database:', error);
     }
-  }, [currentWorkspaceIdRef]);
+  }, [currentWorkspaceIdRef, compilationError]);
 
   // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {

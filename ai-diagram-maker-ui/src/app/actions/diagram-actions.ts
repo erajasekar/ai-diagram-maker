@@ -285,6 +285,7 @@ export async function createConversationAction(input: {
   diagramId?: string
   workspaceId?: string
   prompt: string
+  llmResponse?: string
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
@@ -302,6 +303,7 @@ export async function createConversationAction(input: {
       diagramId: input.diagramId,
       workspaceId: resolvedWorkspaceId,
       prompt: input.prompt,
+      llmResponse: input.llmResponse,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       totalTokens: input.totalTokens,
@@ -388,6 +390,7 @@ export async function saveDiagramRevisionOnlyAction(input: {
   d2Code: string
   changeComment?: string
   workspaceId: string
+  compilationError?: string
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
 }>> {
@@ -402,7 +405,8 @@ export async function saveDiagramRevisionOnlyAction(input: {
         input.diagramId, 
         userId, 
         input.d2Code, 
-        input.changeComment
+        input.changeComment,
+        input.compilationError
       )
       
       if (!updatedDiagram) {
@@ -416,7 +420,8 @@ export async function saveDiagramRevisionOnlyAction(input: {
         title: input.title || 'Untitled Diagram',
         workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
-        changeComment: input.changeComment || 'Initial creation from user edit'
+        changeComment: input.changeComment || 'Initial creation from user edit',
+        compilationError: input.compilationError
       })
     }
 
@@ -445,9 +450,11 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   d2Code: string
   changeComment?: string
   workspaceId: string
+  compilationError?: string
   
   // Conversation data
   prompt: string
+  llmResponse?: string // Text content without D2 code
   inputTokens?: number
   outputTokens?: number
   totalTokens?: number
@@ -470,7 +477,8 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
         input.diagramId, 
         userId, 
         input.d2Code, 
-        input.changeComment
+        input.changeComment,
+        input.compilationError
       )
       
       if (!updatedDiagram) {
@@ -484,7 +492,8 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
         title: input.title || 'Untitled Diagram',
         workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
-        changeComment: input.changeComment || 'Initial creation from AI chat'
+        changeComment: input.changeComment || 'Initial creation from AI chat',
+        compilationError: input.compilationError
       })
     }
 
@@ -494,6 +503,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       diagramId: diagram.id,
       workspaceId: input.workspaceId,
       prompt: input.prompt,
+      llmResponse: input.llmResponse,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       totalTokens: input.totalTokens,
