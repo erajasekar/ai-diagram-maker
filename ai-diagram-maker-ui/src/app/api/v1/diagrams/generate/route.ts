@@ -18,7 +18,45 @@ export interface GenerateDiagramRequest {
   useMock?: boolean;
 }
 
+/**
+ * Allowed origins for CORS
+ */
+const ALLOWED_ORIGINS = [
+  'https://aidiagrammaker.com',
+  'http://localhost:4321',
+  'http://localhost:3000', // For local development of the app itself
+];
+
+/**
+ * Add CORS headers to response
+ */
+function getCorsHeaders(origin: string | null) {
+  // Check if the origin is allowed
+  const isAllowedOrigin = origin && ALLOWED_ORIGINS.includes(origin);
+  
+  return {
+    'Access-Control-Allow-Origin': isAllowedOrigin ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '86400', // 24 hours
+  };
+}
+
+/**
+ * Handle preflight OPTIONS request
+ */
+export async function OPTIONS(req: Request) {
+  const origin = req.headers.get('origin');
+  return NextResponse.json({}, { 
+    status: 200,
+    headers: getCorsHeaders(origin)
+  });
+}
+
 export async function POST(req: Request) {
+  const origin = req.headers.get('origin');
+  const corsHeaders = getCorsHeaders(origin);
+
   try {
     // Authenticate using unified auth (supports both session and API key)
     const auth = await getUserIdFromRequest();
@@ -30,7 +68,10 @@ export async function POST(req: Request) {
           error: "Unauthorized",
           details: "Valid authentication required. Provide an API key in the Authorization header or a valid session."
         },
-        { status: 401 }
+        { 
+          status: 401,
+          headers: corsHeaders
+        }
       );
     }
 
@@ -49,7 +90,10 @@ export async function POST(req: Request) {
           error: "Invalid request",
           details: "userPrompt is required and must be a non-empty string"
         },
-        { status: 400 }
+        { 
+          status: 400,
+          headers: corsHeaders
+        }
       );
     }
 
@@ -61,7 +105,10 @@ export async function POST(req: Request) {
           error: "Invalid request",
           details: "diagramType must be a string"
         },
-        { status: 400 }
+        { 
+          status: 400,
+          headers: corsHeaders
+        }
       );
     }
 
@@ -73,7 +120,10 @@ export async function POST(req: Request) {
           error: "Invalid request",
           details: "useMock must be a boolean"
         },
-        { status: 400 }
+        { 
+          status: 400,
+          headers: corsHeaders
+        }
       );
     }
 
@@ -107,7 +157,10 @@ export async function POST(req: Request) {
         statusCode = 422; // Unprocessable Entity (LLM generated invalid D2)
       }
 
-      return NextResponse.json(result, { status: statusCode });
+      return NextResponse.json(result, { 
+        status: statusCode,
+        headers: corsHeaders
+      });
     }
 
     // Success response
@@ -115,7 +168,10 @@ export async function POST(req: Request) {
     console.log("SVG generated, length:", result.svg?.length || 0);
     console.log("D2 code length:", result.d2Code?.length || 0);
 
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json(result, { 
+      status: 200,
+      headers: corsHeaders
+    });
 
   } catch (error) {
     console.error("Diagram generation API error:", error);
@@ -126,13 +182,19 @@ export async function POST(req: Request) {
         error: "Internal server error",
         details: error instanceof Error ? error.message : "An unexpected error occurred"
       },
-      { status: 500 }
+      { 
+        status: 500,
+        headers: corsHeaders
+      }
     );
   }
 }
 
 // Optionally support GET for API documentation/info
-export async function GET() {
+export async function GET(req: Request) {
+  const origin = req.headers.get('origin');
+  const corsHeaders = getCorsHeaders(origin);
+
   return NextResponse.json({
     endpoint: "/api/v1/diagrams/generate",
     version: "v1",
@@ -167,6 +229,8 @@ export async function GET() {
       userPrompt: "Create a simple web application architecture with frontend, backend, and database",
       diagramType: "architecture"
     }
+  }, {
+    headers: corsHeaders
   });
 }
 
