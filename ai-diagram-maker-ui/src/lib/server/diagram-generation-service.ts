@@ -18,12 +18,14 @@ export interface DiagramGenerationRequest {
   diagramType?: string;
   userId: string;
   browserFingerprint?: string;
+  useMock?: boolean;
 }
 
 export interface DiagramGenerationResponse {
   success: boolean;
   svg?: string;
   d2Code?: string;
+  text?: string;
   error?: string;
   details?: string;
   rateLimitError?: {
@@ -55,8 +57,8 @@ export class DiagramGenerationService {
         request.diagramType
       );
 
-      // Check if mock mode is enabled
-      if (MockResponseService.isMockModeEnabled()) {
+      // Check if mock mode is enabled via request
+      if (request.useMock) {
         console.log("=== MOCK MODE: Generating mock diagram ===");
         return this.generateMockDiagram(enhancedPrompt);
       }
@@ -116,15 +118,30 @@ export class DiagramGenerationService {
         totalTokens: result.usage?.totalTokens
       });
 
-      // Extract D2 code from response
-      const d2Code = this.extractD2Code(result.text);
+      // Extract D2 code and text content from response in a single pass
+      const { d2Code, textContent } = this.extractD2CodeAndText(result.text);
 
+      console.log("=== Content Extracted ===");
+      console.log("D2 code found:", d2Code ? "Yes" : "No");
+      console.log("Text content length:", textContent.length);
+
+      // If no D2 code found but we have text content, return success with text only
+      if (!d2Code && textContent) {
+        console.log("=== No D2 code found, returning text content ===");
+        return {
+          success: true,
+          text: textContent
+        };
+      }
+
+      // If no D2 code and no text content, return error
       if (!d2Code) {
         console.error("Failed to extract D2 code from LLM response");
         return {
           success: false,
           error: "Failed to extract D2 code from response",
-          details: "The AI response did not contain valid D2 code blocks."
+          details: "The AI response did not contain valid D2 code blocks.",
+          text: textContent || undefined
         };
       }
 
@@ -141,7 +158,8 @@ export class DiagramGenerationService {
           success: false,
           error: "Failed to compile D2 code",
           details: compilationResult.details || compilationResult.error,
-          d2Code // Return d2Code even if compilation fails for debugging
+          d2Code, // Return d2Code even if compilation fails for debugging
+          text: textContent || undefined
         };
       }
 
@@ -151,7 +169,8 @@ export class DiagramGenerationService {
       return {
         success: true,
         svg: compilationResult.svg,
-        d2Code
+        d2Code,
+        text: textContent || undefined
       };
 
     } catch (error) {
@@ -206,30 +225,44 @@ export class DiagramGenerationService {
   }
 
   /**
-   * Extract D2 code from LLM response (handles ```d2 code blocks)
+   * Extract both D2 code and text content from LLM response in a single pass
+   * This is more efficient than calling separate methods
    */
-  private extractD2Code(response: string): string | null {
-    // Try to extract from ```d2 code blocks
-    const d2CodeBlockRegex = /```d2\n([\s\S]*?)```/g;
-    const matches = [...response.matchAll(d2CodeBlockRegex)];
+  private extractD2CodeAndText(response: string): { d2Code: string | null; textContent: string } {
+    // Combined regex to match both D2 code blocks and generic code blocks
+    // Priority: ```d2 blocks first, then generic ``` blocks
+    const codeBlockRegex = /```(?:d2)?\n([\s\S]*?)```/g;
     
-    if (matches.length > 0) {
-      // Get the last D2 code block (most recent/final version)
-      const lastMatch = matches[matches.length - 1];
-      return lastMatch[1].trim();
-    }
-
-    // Fallback: try generic code blocks
-    const genericCodeBlockRegex = /```\n([\s\S]*?)```/g;
-    const genericMatches = [...response.matchAll(genericCodeBlockRegex)];
+    let d2Code: string | null = null;
+    let textContent = response;
+    let lastMatch: RegExpExecArray | null = null;
     
-    if (genericMatches.length > 0) {
-      const lastMatch = genericMatches[genericMatches.length - 1];
-      return lastMatch[1].trim();
+    // Find all code blocks and track the last one
+    let match: RegExpExecArray | null;
+    while ((match = codeBlockRegex.exec(response)) !== null) {
+      lastMatch = match;
+      
+      // Check if this is a D2 code block (has 'd2' after ```)
+      const isD2Block = match[0].startsWith('```d2');
+      
+      // If it's a D2 block, store it as the D2 code
+      if (isD2Block) {
+        d2Code = match[1].trim();
+      }
+      
+      // Remove this code block from text content
+      textContent = textContent.replace(match[0], '');
     }
-
-    // If no code blocks found, return null
-    return null;
+    
+    // If no D2 code found but we have a generic code block, use that
+    if (!d2Code && lastMatch && !lastMatch[0].startsWith('```d2')) {
+      d2Code = lastMatch[1].trim();
+    }
+    
+    // Clean up extra whitespace and newlines from text content
+    textContent = textContent.trim();
+    
+    return { d2Code, textContent };
   }
 
   /**
@@ -250,19 +283,32 @@ export class DiagramGenerationService {
       console.log("Response length:", mockResult.text.length);
       console.log("D2 code extracted:", mockResult.d2Code ? "Yes" : "No");
 
-      if (!mockResult.d2Code) {
+      // Extract D2 code and text content from mock response in a single pass
+      const { d2Code, textContent } = this.extractD2CodeAndText(mockResult.text);
+
+      // If no D2 code found but we have text content, return success with text only
+      if (!d2Code && textContent) {
+        console.log("=== Mock: No D2 code found, returning text content ===");
+        return {
+          success: true,
+          text: textContent
+        };
+      }
+
+      if (!d2Code) {
         console.warn("Mock response did not contain D2 code");
         return {
           success: false,
           error: "Failed to extract D2 code from mock response",
-          details: "The mock response did not contain valid D2 code blocks."
+          details: "The mock response did not contain valid D2 code blocks.",
+          text: textContent || undefined
         };
       }
 
       // Compile D2 code to SVG (same as real flow)
       console.log("=== Compiling Mock D2 to SVG ===");
       const compilationResult: D2CompilationResult = await compileD2ClientSide(
-        mockResult.d2Code, 
+        d2Code, 
         false
       );
 
@@ -272,7 +318,8 @@ export class DiagramGenerationService {
           success: false,
           error: "Failed to compile D2 code",
           details: compilationResult.details || compilationResult.error,
-          d2Code: mockResult.d2Code
+          d2Code: d2Code,
+          text: textContent || undefined
         };
       }
 
@@ -283,7 +330,8 @@ export class DiagramGenerationService {
       return {
         success: true,
         svg: compilationResult.svg,
-        d2Code: mockResult.d2Code
+        d2Code: d2Code,
+        text: textContent || undefined
       };
 
     } catch (error) {

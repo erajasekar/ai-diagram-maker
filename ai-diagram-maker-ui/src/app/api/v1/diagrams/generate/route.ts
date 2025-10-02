@@ -15,6 +15,7 @@ export interface GenerateDiagramRequest {
   userPrompt: string;
   diagramType?: string;
   browserFingerprint?: string;
+  useMock?: boolean;
 }
 
 export async function POST(req: Request) {
@@ -64,9 +65,22 @@ export async function POST(req: Request) {
       );
     }
 
+    // Optional validation for useMock
+    if (body.useMock !== undefined && typeof body.useMock !== 'boolean') {
+      return NextResponse.json(
+        { 
+          success: false, 
+          error: "Invalid request",
+          details: "useMock must be a boolean"
+        },
+        { status: 400 }
+      );
+    }
+
     console.log("User prompt length:", body.userPrompt.length);
     console.log("Diagram type:", body.diagramType || "unspecified");
     console.log("Browser fingerprint:", body.browserFingerprint ? "present" : "not provided");
+    console.log("Use mock:", body.useMock || false);
 
     // TODO: Future rate limiting based on browserFingerprint and userId
     // For now, browserFingerprint is accepted but not used
@@ -76,7 +90,8 @@ export async function POST(req: Request) {
       userPrompt: body.userPrompt,
       diagramType: body.diagramType,
       userId: auth.userId,
-      browserFingerprint: body.browserFingerprint
+      browserFingerprint: body.browserFingerprint,
+      useMock: body.useMock
     });
 
     // Handle the response
@@ -127,12 +142,14 @@ export async function GET() {
     requestBody: {
       userPrompt: "string (required) - Description of the diagram to generate",
       diagramType: "string (optional) - Type of diagram (flowchart, architecture, erd, sequence, network, workflow, uml, mindmap)",
-      browserFingerprint: "string (optional) - Browser fingerprint for future rate limiting"
+      browserFingerprint: "string (optional) - Browser fingerprint for future rate limiting",
+      useMock: "boolean (optional) - Use mock response instead of real AI generation"
     },
     response: {
       success: "boolean - Whether the generation was successful",
       svg: "string (on success) - Generated SVG diagram",
       d2Code: "string (on success) - Generated D2 code",
+      text: "string (on success) - LLM response text with D2 code blocks removed",
       error: "string (on failure) - Error message",
       details: "string (on failure) - Detailed error information",
       rateLimitError: "object (on rate limit) - Rate limiting information with retryAfter"
