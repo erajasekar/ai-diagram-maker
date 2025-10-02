@@ -8,6 +8,7 @@ import {
   updateDiagram,
   updateDiagramTitle,
   addDiagramRevision,
+  updateRevisionCompilationError,
   getDiagramRevisions,
   getDiagramRevision,
   deleteDiagram,
@@ -532,6 +533,39 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
     return { 
       success: false, 
       error: error instanceof Error ? error.message : 'Failed to save chart result' 
+    }
+  }
+}
+
+/**
+ * Update compilation error on a diagram revision
+ * Used when compilation happens after the revision is saved
+ */
+export async function updateRevisionCompilationErrorAction(
+  revisionId: string,
+  diagramId: string,
+  compilationError: string | null
+): Promise<DiagramActionResult<{ updated: boolean }>> {
+  try {
+    const userId = await getUserId()
+    
+    const success = await updateRevisionCompilationError(
+      revisionId,
+      diagramId,
+      userId,
+      compilationError
+    )
+    
+    return {
+      success,
+      data: { updated: success },
+      error: success ? undefined : 'Failed to update compilation error'
+    }
+  } catch (error) {
+    console.error('Error updating revision compilation error:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update compilation error'
     }
   }
 }

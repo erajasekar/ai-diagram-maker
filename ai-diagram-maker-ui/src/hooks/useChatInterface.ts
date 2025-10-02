@@ -94,11 +94,13 @@ export const useChatInterface = ({
       
       const d2Code = extractD2CodeFromMarkdown(fullText);
       if (d2Code) {
+        console.log('🔍 RAJA: useChatInterface onFinish - D2 code found, calling onD2CodeProcessed');
         onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         onViewModeChange("chat");
         
         // Save to database asynchronously
         if (lastUserPromptRef.current) {
+          console.log('🔍 RAJA: useChatInterface onFinish - NOW calling onSaveDiagram (saveDiagramToDatabase)');
           const currentWorkspaceId = currentWorkspaceIdRef?.current;
           onSaveDiagram(d2Code, message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK, currentWorkspaceId)
             .catch(error => console.error('Background database save failed:', error));

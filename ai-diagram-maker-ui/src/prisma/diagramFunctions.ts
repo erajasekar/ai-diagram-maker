@@ -283,9 +283,19 @@ export async function addDiagramRevision(
   changeComment?: string,
   compilationError?: string
 ): Promise<DiagramWithRevisions | null> {
+  console.log('🔍 RAJA: addDiagramRevision called with:', { 
+    diagramId, 
+    userId, 
+    d2CodeLength: d2Code.length, 
+    changeComment,
+    compilationErrorValue: compilationError,
+    compilationError: compilationError ? 'ERROR_PRESENT' : 'NO_ERROR' 
+  });
+  
   // First verify user has access to this diagram
   const existingDiagram = await findDiagramById(diagramId, userId)
   if (!existingDiagram) {
+    console.log('RAJA: Diagram not found or access denied');
     return null
   }
 
@@ -298,17 +308,24 @@ export async function addDiagramRevision(
     })
 
     const nextVersion = (latestRevision?.version || 0) + 1
+    const errorToSave = compilationError || null;
+    console.log('🔍 RAJA: Creating revision with version:', nextVersion);
+    console.log('🔍 RAJA: - compilationError param:', compilationError);
+    console.log('🔍 RAJA: - errorToSave (after || null):', errorToSave);
+    console.log('🔍 RAJA: - compilationError status:', compilationError ? 'ERROR_PRESENT' : 'NO_ERROR');
 
     // Create new revision
-    await tx.diagramRevision.create({
+    const createdRevision = await tx.diagramRevision.create({
       data: {
         diagramId,
         version: nextVersion,
         diagramCode: d2Code,
         changeComment: changeComment || `Revision ${nextVersion}`,
-        compilationError: compilationError || null
+        compilationError: errorToSave
       }
     })
+    
+    console.log('🔍 RAJA: Revision created in DB with compilationError:', createdRevision.compilationError);
 
     // Clean up old revisions based on user's plan
     await cleanupOldRevisions(tx, diagramId, userId)
@@ -330,6 +347,44 @@ export async function addDiagramRevision(
       }
     })
   })
+}
+
+/**
+ * Update compilation error for a specific revision
+ * Used when compilation happens after the revision is created
+ */
+export async function updateRevisionCompilationError(
+  revisionId: string,
+  diagramId: string,
+  userId: string,
+  compilationError: string | null
+): Promise<boolean> {
+  console.log('🔍 RAJA: updateRevisionCompilationError called:', {
+    revisionId,
+    diagramId,
+    compilationErrorValue: compilationError,
+    hasError: !!compilationError
+  });
+
+  // Verify user has access to this diagram
+  const diagram = await findDiagramById(diagramId, userId)
+  if (!diagram) {
+    console.log('🔍 RAJA: updateRevisionCompilationError - access denied');
+    return false
+  }
+
+  try {
+    const updated = await prismaClient.diagramRevision.update({
+      where: { id: revisionId },
+      data: { compilationError }
+    })
+    
+    console.log('🔍 RAJA: updateRevisionCompilationError - updated successfully, new value:', updated.compilationError);
+    return true
+  } catch (error) {
+    console.error('Failed to update revision compilation error:', error)
+    return false
+  }
 }
 
 /**
