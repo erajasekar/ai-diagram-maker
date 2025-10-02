@@ -74,3 +74,14 @@ Error: ${errorMessage}
 
 Please analyze the error and provide a corrected version of the D2 code.`;
 };
+
+/**
+ * Extract text content from message parts
+ * Filters for 'text' type parts and joins them into a single string
+ */
+export const extractTextFromMessageParts = (parts: Array<Record<string, unknown>>): string => {
+  const textParts = parts.filter((part: Record<string, unknown>) => part.type === 'text');
+  return textParts.map((part: Record<string, unknown>) => 
+    typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
+  ).join('');
+};

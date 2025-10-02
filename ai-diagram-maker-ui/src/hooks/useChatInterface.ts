@@ -5,7 +5,8 @@ import { type CustomUIMessage } from '@/types/message-metadata';
 import { 
   extractStreamingD2Code, 
   extractD2CodeFromMarkdown, 
-  isAutoFixMessage 
+  isAutoFixMessage,
+  extractTextFromMessageParts
 } from '@/lib/diagram-utils';
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { D2CodeSource } from '@/lib/diagram-types';
@@ -89,10 +90,7 @@ export const useChatInterface = ({
       });
       
       // Check if we have streaming D2 code to process
-      const textParts = message.parts.filter((part: Record<string, unknown>) => part.type === 'text');
-      const fullText = textParts.map((part: Record<string, unknown>) => 
-        typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
-      ).join('');
+      const fullText = extractTextFromMessageParts(message.parts);
       
       const d2Code = extractD2CodeFromMarkdown(fullText);
       if (d2Code) {
@@ -119,10 +117,7 @@ export const useChatInterface = ({
     if (lastMessage.role !== 'assistant') return;
     
     // Get the current streaming text from the last assistant message
-    const textParts = lastMessage.parts.filter((part: Record<string, unknown>) => part.type === 'text');
-    const currentText = textParts.map((part: Record<string, unknown>) => 
-      typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
-    ).join('');
+    const currentText = extractTextFromMessageParts(lastMessage.parts);
     
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
@@ -232,10 +227,7 @@ export const useChatInterface = ({
     messages: messages.filter((message) => {
       // Filter out auto error fix messages from display
       if (message.role === "user") {
-        const textContent = message.parts
-          .filter(part => part.type === 'text')
-          .map(part => typeof part.text === 'string' ? part.text : JSON.stringify(part.text))
-          .join('');
+        const textContent = extractTextFromMessageParts(message.parts);
         return !isAutoFixMessage(textContent);
       }
       return true;

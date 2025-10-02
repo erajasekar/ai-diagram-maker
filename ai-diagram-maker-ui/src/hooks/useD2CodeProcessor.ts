@@ -10,7 +10,8 @@ import {
   createAutoFixMessage,
   generateDiagramTitle,
   generateChangeComment,
-  getTextWithoutD2Code
+  getTextWithoutD2Code,
+  extractTextFromMessageParts
 } from '@/lib/diagram-utils';
 import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/app/actions/diagram-actions';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
@@ -152,10 +153,7 @@ export const useD2CodeProcessor = ({
       // Extract LLM response text (without D2 code) from message
       let llmResponseText: string | undefined;
       if (message.role === 'assistant' && message.parts) {
-        const textParts = message.parts.filter((part: Record<string, unknown>) => part.type === 'text');
-        const fullText = textParts.map((part: Record<string, unknown>) => 
-          typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
-        ).join('');
+        const fullText = extractTextFromMessageParts(message.parts);
         llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
       }
       
