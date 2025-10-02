@@ -263,6 +263,46 @@ I've fixed the syntax errors:
     delayMs: 100
   },
   {
+    id: "create-sequence-diagram",
+    prompt: "create sequence diagram",
+    response: `I'll create a sequence diagram for you using D2.
+
+\`\`\`d2
+# User Authentication Sequence
+shape: sequence_diagram
+
+Alice -> Bob: "Hello Bob, how are you?"
+Bob --> Alice: "Great!"
+Alice -> Bob: "Can you help me with this?"
+Bob -> Charlie: "Can you help Alice?"
+Charlie --> Bob: "Sure!"
+Bob --> Alice: "Charlie will help you"
+\`\`\`
+
+This sequence diagram shows the interaction flow between Alice, Bob, and Charlie during a help request scenario.`,
+    delayMs: 100
+  },
+  {
+    id: "ask-clarifying-questions",
+    prompt: "test ask questions",
+    response: `I'd be happy to create a flowchart diagram for you! However, I need some specific details to create an accurate and useful flowchart.
+
+Could you please provide more information about:
+
+1. **What process or workflow** should the flowchart represent? (e.g., user registration, order processing, troubleshooting steps, decision-making process)
+
+2. **What are the main steps or stages** in this process?
+
+3. **Are there any decision points** where the process branches based on certain conditions?
+
+4. **What should be the starting and ending points** of the flowchart?
+
+5. **Any specific styling preferences** or requirements for the diagram?
+
+Once you provide these details, I'll create a comprehensive flowchart that accurately represents your process!`,
+    delayMs: 200
+  },
+  {
     id: "default",
     prompt: "",
     response: `I'm here to help you create and modify diagrams using D2! I can:
