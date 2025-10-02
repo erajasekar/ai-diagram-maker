@@ -1,8 +1,6 @@
 {
-  "functions": {
-    "api/**": {
-      "includeFiles": "node_modules/@terrastruct/d2/dist/node-esm/**"
-    }
-  }
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next"
 }
 

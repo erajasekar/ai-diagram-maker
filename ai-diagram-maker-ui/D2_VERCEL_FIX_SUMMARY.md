@@ -10,16 +10,13 @@ Successfully configured the application to run D2 compiler in Vercel's serverles
 ```json
 {
   "functions": {
-    "api/**/*.ts": {
-      "includeFiles": "node_modules/@terrastruct/d2/dist/node-esm/**"
-    },
-    ".next/server/**/*.js": {
+    "api/**": {
       "includeFiles": "node_modules/@terrastruct/d2/dist/node-esm/**"
     }
   }
 }
 ```
-**Purpose**: Explicitly includes D2's WASM, worker, and support files in Vercel deployment.
+**Purpose**: Explicitly includes D2's WASM, worker, and support files in Vercel deployment for all API routes.
 
 ### 2. ✅ `next.config.ts` (UPDATED)
 Added:

@@ -19,15 +19,13 @@ Error: Cannot find module '/vercel/path0/ai-diagram-maker-ui/node_modules/@terra
 ```json
 {
   "functions": {
-    "api/**/*.ts": {
-      "includeFiles": "node_modules/@terrastruct/d2/dist/node-esm/**"
-    },
-    ".next/server/**/*.js": {
+    "api/**": {
       "includeFiles": "node_modules/@terrastruct/d2/dist/node-esm/**"
     }
   }
 }
 ```
+**Note**: Use `api/**` (not `api/**/*.ts`) to match Vercel's function route patterns.
 
 ### Approach 2: Next.js Webpack Configuration
 
@@ -35,9 +33,7 @@ Error: Cannot find module '/vercel/path0/ai-diagram-maker-ui/node_modules/@terra
 
 **File**: `next.config.ts`
 ```typescript
-experimental: {
-  serverComponentsExternalPackages: ['@terrastruct/d2'],
-},
+serverExternalPackages: ['@terrastruct/d2'],
 webpack: (config, { isServer }) => {
   if (isServer) {
     config.module.rules.push({

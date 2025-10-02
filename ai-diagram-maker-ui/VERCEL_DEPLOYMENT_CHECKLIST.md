@@ -107,7 +107,7 @@ curl -X POST https://your-app.vercel.app/api/v1/diagrams/generate \
 ```json
 {
   "functions": {
-    "api/**/*.ts": {
+    "api/**": {
       "includeFiles": [
         "node_modules/@terrastruct/d2/dist/node-esm/wasm_exec.js",
         "node_modules/@terrastruct/d2/dist/node-esm/d2.wasm",
@@ -119,6 +119,7 @@ curl -X POST https://your-app.vercel.app/api/v1/diagrams/generate \
   }
 }
 ```
+**Note**: Use `api/**` to match all API routes (not `api/**/*.ts`).
 
 **Solution 2**: Check Node.js version
 ```json
