@@ -10,7 +10,7 @@ import { AIModelService } from "./ai-model-service";
 import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor";
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
-import { compileD2ClientSide, type D2CompilationResult } from "@/lib/d2-client-compiler";
+import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
 import { type CustomUIMessage } from "@/types/message-metadata";
 
 export interface DiagramGenerationRequest {
@@ -162,10 +162,10 @@ export class DiagramGenerationService {
   }
 
   /**
-   * Compile D2 code to SVG
+   * Compile D2 code to SVG using server-side compiler
    */
   private async compileD2ToSvg(d2Code: string): Promise<DiagramGenerationResponse> {
-    const compilationResult: D2CompilationResult = await compileD2ClientSide(d2Code, false);
+    const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code);
 
     if (compilationResult.error) {
       return {
@@ -290,7 +290,7 @@ export class DiagramGenerationService {
         };
       }
 
-      const compilationResult: D2CompilationResult = await compileD2ClientSide(d2Code, false);
+      const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code);
 
       if (compilationResult.error) {
         console.error("Mock D2 compilation error:", compilationResult.error);
