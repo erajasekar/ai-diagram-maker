@@ -50,6 +50,9 @@ interface EnvironmentConfig {
   
   // Pricing and Subscription Management
   NEXT_PUBLIC_PRICING_PAGE_URL: string;
+  
+  // Analytics Configuration
+  NEXT_PUBLIC_GTM_ID?: string;
 }
 
 // Configuration validation errors
@@ -131,6 +134,9 @@ function loadConfig(): EnvironmentConfig {
       
       // Pricing and Subscription Management (build-time placeholders)
       NEXT_PUBLIC_PRICING_PAGE_URL: 'https://placeholder-pricing.com',
+      
+      // Analytics (build-time placeholders)
+      NEXT_PUBLIC_GTM_ID: undefined,
     };
   }
 
@@ -188,6 +194,9 @@ function loadConfig(): EnvironmentConfig {
     
     // Pricing and Subscription Management
     NEXT_PUBLIC_PRICING_PAGE_URL: process.env.NEXT_PUBLIC_PRICING_PAGE_URL || '/pricing',
+    
+    // Analytics Configuration
+    NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
   };
 }
 
@@ -391,6 +400,14 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       pricingPageUrl: cfg.NEXT_PUBLIC_PRICING_PAGE_URL,
+    };
+  }
+
+  // Analytics Configuration
+  get analytics() {
+    const cfg = getConfig();
+    return {
+      gtmId: cfg.NEXT_PUBLIC_GTM_ID,
     };
   }
 }

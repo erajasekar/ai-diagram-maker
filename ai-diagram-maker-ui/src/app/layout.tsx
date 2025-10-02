@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter, Geist, Geist_Mono, Noto_Sans } from "next/font/google";
+import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import { SWRProvider } from "@/components/providers/SWRProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { config } from "@/lib/config";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -35,6 +37,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gtmId = config.analytics.gtmId;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -52,6 +56,7 @@ export default function RootLayout({
           }}
         />
       </head>
+      {gtmId && <GoogleTagManager gtmId={gtmId} />}
       <body
         className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} ${notoSans.variable} antialiased`}
         suppressHydrationWarning={true}
