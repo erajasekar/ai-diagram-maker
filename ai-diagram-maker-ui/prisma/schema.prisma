@@ -121,13 +121,14 @@ model Diagram {
 }
 
 model DiagramRevision {
-  id            String   @id @default(cuid())
-  diagramId     String
-  version       Int      // Auto-incrementing version number
-  diagramCode   String   @db.Text // Store the actual diagram code (D2, etc.)
-  changeComment String?  // Optional comment about what changed
-  createdAt     DateTime @default(now()) @db.Timestamptz(6)
-  diagram       Diagram  @relation(fields: [diagramId], references: [id], onDelete: Cascade)
+  id                String   @id @default(cuid())
+  diagramId         String
+  version           Int      // Auto-incrementing version number
+  diagramCode       String   @db.Text // Store the actual diagram code (D2, etc.)
+  changeComment     String?  // Optional comment about what changed
+  compilationError  String?  @db.Text // D2 compilation error if compilation failed
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  diagram           Diagram  @relation(fields: [diagramId], references: [id], onDelete: Cascade)
 
   @@unique([diagramId, version])
   @@index([diagramId, version])
@@ -183,26 +184,27 @@ model CreditTopup {
 }
 
 model DiagramConversation {
-  id             String   @id @default(cuid())
-  userId         String
-  diagramId      String?
-  workspaceId    String? // Denormalized for easier querying
-  prompt         String   @db.Text
-  inputTokens    Int      @default(0)
-  outputTokens   Int      @default(0)
-  totalTokens    Int      @default(0)
+  id              String   @id @default(cuid())
+  userId          String
+  diagramId       String?
+  workspaceId     String? // Denormalized for easier querying
+  prompt          String   @db.Text
+  llmResponse     String?  @db.Text // Full LLM text response
+  inputTokens     Int      @default(0)
+  outputTokens    Int      @default(0)
+  totalTokens     Int      @default(0)
   
   // Simplified credit tracking - just the amount used
-  creditsUsed    Decimal  @db.Decimal(10, 4)
-  costUsd        Decimal? @db.Decimal(10, 6)
-  modelUsed      String   // 'gpt-4', 'claude-3', etc.
+  creditsUsed     Decimal  @db.Decimal(10, 4)
+  costUsd         Decimal? @db.Decimal(10, 6)
+  modelUsed       String   // 'gpt-4', 'claude-3', etc.
   
-  processingTime Int?     // Processing time in milliseconds
-  errorMessage   String?
-  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  processingTime  Int?     // Processing time in milliseconds
+  errorMessage    String?  // Tracks LLM/API errors (e.g., rate limits, API failures, timeout)
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
   
-  user           Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  diagram        Diagram? @relation(fields: [diagramId], references: [id], onDelete: SetNull)
+  user            Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagram         Diagram? @relation(fields: [diagramId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
   @@index([diagramId])
