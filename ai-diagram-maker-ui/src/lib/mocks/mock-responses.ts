@@ -263,8 +263,8 @@ I've fixed the syntax errors:
     delayMs: 100
   },
   {
-    id: "create-sequence-diagram",
-    prompt: "create sequence diagram",
+    id: "test-sequence-diagram",
+    prompt: "test sequence diagram",
     response: `I'll create a sequence diagram for you using D2.
 
 \`\`\`d2
