@@ -65,7 +65,7 @@ export class DiagramGenerationService {
         return creditCheck;
       }
 
-      const llmResult = await this.generateD2Code(enhancedPrompt, request.diagramType);
+      const llmResult = await this.generateD2Code(enhancedPrompt);
       if (!llmResult.success) {
         return llmResult;
       }
@@ -113,8 +113,7 @@ export class DiagramGenerationService {
    * Generate D2 code using LLM
    */
   private async generateD2Code(
-    enhancedPrompt: string, 
-    diagramType?: string
+    enhancedPrompt: string
   ): Promise<DiagramGenerationResponse> {
     const messages: CustomUIMessage[] = [
       {

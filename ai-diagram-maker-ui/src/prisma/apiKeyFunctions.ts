@@ -81,7 +81,7 @@ export async function validateApiKey(apiKey: string): Promise<string | null> {
       where: { id: apiKeyRecord.id },
       data: { lastUsedAt: new Date() },
     })
-    .catch((err: any) => console.error('Failed to update API key lastUsedAt:', err))
+    .catch((err: unknown) => console.error('Failed to update API key lastUsedAt:', err))
 
   return apiKeyRecord.user.id
 }
