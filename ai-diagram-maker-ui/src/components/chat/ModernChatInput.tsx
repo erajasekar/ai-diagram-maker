@@ -65,7 +65,7 @@ export const ModernChatInput = ({
       {/* File Attachments Preview - Above input */}
       {files && files.length > 0 && (
         <div className="mb-3 px-4">
-          <div className="bg-card/80 backdrop-blur-sm border border-border/60 rounded-xl p-3 shadow-sm">
+          <div className="bg-card border border-border/60 rounded-xl p-3 shadow-sm">
             <div className="text-xs text-muted-foreground mb-2 font-medium">
               Attachments ({files.length})
             </div>
@@ -117,7 +117,7 @@ export const ModernChatInput = ({
 
       {/* Main Input Container */}
       <div className="relative mx-4 mb-4">
-        <div className="relative bg-card/80 backdrop-blur-sm border border-border/60 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 focus-within:border-primary/50 focus-within:shadow-xl focus-within:shadow-primary/5">
+        <div className="relative bg-card border border-border/60 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 focus-within:border-primary/50 focus-within:shadow-xl focus-within:shadow-primary/5">
           {/* Textarea */}
           <textarea
             ref={textareaRef}

@@ -147,7 +147,7 @@ export const ChatInterface = ({
       </div>
 
       {/* Modern Chat Input - Fixed at bottom */}
-      <div className="bg-background/80 backdrop-blur-sm">
+      <div>
         <ModernChatInput
           input={input}
           onInputChange={onInputChange}
