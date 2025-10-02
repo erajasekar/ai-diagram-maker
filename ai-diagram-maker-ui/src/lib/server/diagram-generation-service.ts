@@ -51,126 +51,35 @@ export class DiagramGenerationService {
     request: DiagramGenerationRequest
   ): Promise<DiagramGenerationResponse> {
     try {
-      // Enhance prompt with diagram type if provided (needed for both mock and real)
       const enhancedPrompt = this.enhancePromptWithDiagramType(
         request.userPrompt, 
         request.diagramType
       );
 
-      // Check if mock mode is enabled via request
       if (request.useMock) {
-        console.log("=== MOCK MODE: Generating mock diagram ===");
         return this.generateMockDiagram(enhancedPrompt);
       }
 
-      // Check credits for real API calls
-      const hasCredits = await SimpleCreditValidationService.hasCreditsRemaining(request.userId);
-      
-      if (!hasCredits) {
-        console.log(`User ${request.userId} has no credits remaining`);
-        return {
-          success: false,
-          error: "Insufficient credits",
-          details: "You have no credits remaining. Please upgrade your plan to continue using the service."
-        };
+      const creditCheck = await this.validateCredits(request.userId);
+      if (!creditCheck.success) {
+        return creditCheck;
       }
 
-      console.log(`Credit check passed. User ${request.userId} has credits available.`);
-
-      // Create messages array for chat processing
-      const messages: CustomUIMessage[] = [
-        {
-          id: `msg-${Date.now()}`,
-          role: "user",
-          parts: [{ type: "text", text: enhancedPrompt }]
-        }
-      ];
-
-      // Process the request using existing chat processor
-      const chatRequest: ChatRequest = {
-        messages,
-        // No diagramId or d2Code since this is a new diagram generation
-      };
-
-      const processedRequest = ChatRequestProcessor.processRequest(chatRequest);
-
-      // Create model instance
-      const modelInstance = this.modelService.createModelInstance();
-
-      console.log("=== Non-streaming Diagram Generation Started ===");
-      console.log("Model:", modelInstance.config.provider);
-      console.log("Enhanced prompt length:", enhancedPrompt.length);
-      console.log("Diagram type:", request.diagramType || "unspecified");
-
-      // Generate D2 code using non-streaming generateText
-      const result = await generateText({
-        model: modelInstance.model,
-        temperature: modelInstance.config.temperature,
-        messages: [...processedRequest.systemMessages, ...processedRequest.modelMessages],
-        // No tools for API-based generation - we want direct D2 code
-      });
-
-      console.log("=== LLM Response Received ===");
-      console.log("Response length:", result.text);
-      console.log("Token usage:", {
-        inputTokens: result.usage?.inputTokens,
-        outputTokens: result.usage?.outputTokens,
-        totalTokens: result.usage?.totalTokens
-      });
-
-      // Extract D2 code and text content from response in a single pass
-      const { d2Code, textContent } = this.extractD2CodeAndText(result.text);
-
-      console.log("=== Content Extracted ===");
-      console.log("D2 code found:", d2Code ? "Yes" : "No");
-      console.log("Text content length:", textContent.length);
-
-      // If no D2 code found but we have text content, return success with text only
-      if (!d2Code && textContent) {
-        console.log("=== No D2 code found, returning text content ===");
-        return {
-          success: true,
-          text: textContent
-        };
+      const llmResult = await this.generateD2Code(enhancedPrompt, request.diagramType);
+      if (!llmResult.success) {
+        return llmResult;
       }
 
-      // If no D2 code and no text content, return error
-      if (!d2Code) {
-        console.error("Failed to extract D2 code from LLM response");
-        return {
-          success: false,
-          error: "Failed to extract D2 code from response",
-          details: "The AI response did not contain valid D2 code blocks.",
-          text: textContent || undefined
-        };
+      const compilationResult = await this.compileD2ToSvg(llmResult.d2Code!);
+      if (!compilationResult.success) {
+        return compilationResult;
       }
-
-      console.log("=== D2 Code Extracted ===");
-      console.log("D2 code length:", d2Code.length);
-
-      // Compile D2 code to SVG
-      console.log("=== Compiling D2 to SVG ===");
-      const compilationResult: D2CompilationResult = await compileD2ClientSide(d2Code, false);
-
-      if (compilationResult.error) {
-        console.error("D2 compilation error:", compilationResult.error);
-        return {
-          success: false,
-          error: "Failed to compile D2 code",
-          details: compilationResult.details || compilationResult.error,
-          d2Code, // Return d2Code even if compilation fails for debugging
-          text: textContent || undefined
-        };
-      }
-
-      console.log("=== Diagram Generation Successful ===");
-      console.log("SVG length:", compilationResult.svg?.length || 0);
 
       return {
         success: true,
         svg: compilationResult.svg,
-        d2Code,
-        text: textContent || undefined
+        d2Code: llmResult.d2Code,
+        text: llmResult.text
       };
 
     } catch (error) {
@@ -181,6 +90,97 @@ export class DiagramGenerationService {
         details: error instanceof Error ? error.message : String(error)
       };
     }
+  }
+
+  /**
+   * Validate user credits
+   */
+  private async validateCredits(userId: string): Promise<DiagramGenerationResponse> {
+    const hasCredits = await SimpleCreditValidationService.hasCreditsRemaining(userId);
+    
+    if (!hasCredits) {
+      return {
+        success: false,
+        error: "Insufficient credits",
+        details: "You have no credits remaining. Please upgrade your plan to continue using the service."
+      };
+    }
+
+    return { success: true } as DiagramGenerationResponse;
+  }
+
+  /**
+   * Generate D2 code using LLM
+   */
+  private async generateD2Code(
+    enhancedPrompt: string, 
+    diagramType?: string
+  ): Promise<DiagramGenerationResponse> {
+    const messages: CustomUIMessage[] = [
+      {
+        id: `msg-${Date.now()}`,
+        role: "user",
+        parts: [{ type: "text", text: enhancedPrompt }]
+      }
+    ];
+
+    const chatRequest: ChatRequest = {
+      messages,
+    };
+
+    const processedRequest = ChatRequestProcessor.processRequest(chatRequest);
+    const modelInstance = this.modelService.createModelInstance();
+
+    const result = await generateText({
+      model: modelInstance.model,
+      temperature: modelInstance.config.temperature,
+      messages: [...processedRequest.systemMessages, ...processedRequest.modelMessages],
+    });
+
+    const { d2Code, textContent } = this.extractD2CodeAndText(result.text);
+
+    if (!d2Code && textContent) {
+      return {
+        success: true,
+        text: textContent
+      };
+    }
+
+    if (!d2Code) {
+      return {
+        success: false,
+        error: "Failed to extract D2 code from response",
+        details: "The AI response did not contain valid D2 code blocks.",
+        text: textContent || undefined
+      };
+    }
+
+    return {
+      success: true,
+      d2Code,
+      text: textContent || undefined
+    };
+  }
+
+  /**
+   * Compile D2 code to SVG
+   */
+  private async compileD2ToSvg(d2Code: string): Promise<DiagramGenerationResponse> {
+    const compilationResult: D2CompilationResult = await compileD2ClientSide(d2Code, false);
+
+    if (compilationResult.error) {
+      return {
+        success: false,
+        error: "Failed to compile D2 code",
+        details: compilationResult.details || compilationResult.error,
+        d2Code
+      };
+    }
+
+    return {
+      success: true,
+      svg: compilationResult.svg
+    };
   }
 
   /**
@@ -272,23 +272,10 @@ export class DiagramGenerationService {
     enhancedPrompt: string
   ): Promise<DiagramGenerationResponse> {
     try {
-      console.log("=== Mock Diagram Generation Started ===");
-      console.log("Enhanced prompt:", enhancedPrompt);
-
-      // Get mock response
       const mockResult = MockResponseService.generateNonStreamingMockResponse(enhancedPrompt);
-      
-      console.log("=== Mock Response Received ===");
-      console.log("Mock ID:", mockResult.mockId);
-      console.log("Response length:", mockResult.text.length);
-      console.log("D2 code extracted:", mockResult.d2Code ? "Yes" : "No");
-
-      // Extract D2 code and text content from mock response in a single pass
       const { d2Code, textContent } = this.extractD2CodeAndText(mockResult.text);
 
-      // If no D2 code found but we have text content, return success with text only
       if (!d2Code && textContent) {
-        console.log("=== Mock: No D2 code found, returning text content ===");
         return {
           success: true,
           text: textContent
@@ -296,7 +283,6 @@ export class DiagramGenerationService {
       }
 
       if (!d2Code) {
-        console.warn("Mock response did not contain D2 code");
         return {
           success: false,
           error: "Failed to extract D2 code from mock response",
@@ -305,32 +291,23 @@ export class DiagramGenerationService {
         };
       }
 
-      // Compile D2 code to SVG (same as real flow)
-      console.log("=== Compiling Mock D2 to SVG ===");
-      const compilationResult: D2CompilationResult = await compileD2ClientSide(
-        d2Code, 
-        false
-      );
+      const compilationResult: D2CompilationResult = await compileD2ClientSide(d2Code, false);
 
       if (compilationResult.error) {
-        console.error("D2 compilation error (mock):", compilationResult.error);
+        console.error("Mock D2 compilation error:", compilationResult.error);
         return {
           success: false,
           error: "Failed to compile D2 code",
           details: compilationResult.details || compilationResult.error,
-          d2Code: d2Code,
+          d2Code,
           text: textContent || undefined
         };
       }
 
-      console.log("=== Mock Diagram Generation Successful ===");
-      console.log("SVG length:", compilationResult.svg?.length || 0);
-      console.log("Mock ID used:", mockResult.mockId);
-
       return {
         success: true,
         svg: compilationResult.svg,
-        d2Code: d2Code,
+        d2Code,
         text: textContent || undefined
       };
 
