@@ -1,6 +1,6 @@
 "use client";
 
-import { Code, MessageSquare, Plus, Folder, Lock } from "lucide-react";
+import { Code, MessageSquare, Plus, Folder, Lock, RotateCcw } from "lucide-react";
 import { type ViewMode } from '@/lib/diagram-types';
 import type { BasicWorkspace } from '@/types/dashboard';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,9 @@ interface DiagramEditorSidebarProps {
   
   // New diagram action
   onNewDiagram: () => void;
+  
+  // Chat actions
+  onClearChatHistory?: () => void;
 }
 
 export function DiagramEditorSidebar({
@@ -43,7 +46,8 @@ export function DiagramEditorSidebar({
   isNewDiagram,
   viewMode,
   onViewModeChange,
-  onNewDiagram
+  onNewDiagram,
+  onClearChatHistory
 }: DiagramEditorSidebarProps) {
   const isChat = viewMode === "chat";
   
@@ -139,6 +143,31 @@ export function DiagramEditorSidebar({
           </p>
         </TooltipContent>
       </Tooltip>
+
+      {/* Clear Chat History - Only visible in chat mode */}
+      {isChat && onClearChatHistory && (
+        <>
+          <div className="w-8 h-px bg-border my-1" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                onClick={onClearChatHistory}
+              >
+                <RotateCcw className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p className="font-medium">Clear Chat History</p>
+              <p className="text-xs text-foreground/80 mt-1">
+                Reduces token usage
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </>
+      )}
     </div>
   );
 }

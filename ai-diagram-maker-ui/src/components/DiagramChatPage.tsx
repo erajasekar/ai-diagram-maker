@@ -358,6 +358,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           onNewDiagram={handleNewDiagram}
+          onClearChatHistory={chat.clearMessages}
         />
 
         {/* Middle Panel - Chat Interface or Code Editor */}
