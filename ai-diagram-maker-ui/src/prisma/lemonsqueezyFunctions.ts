@@ -247,15 +247,10 @@ export async function updateUserPlanForExpiredSubscription(
 function determineSubscriptionEventType(
   previousPlan: string,
   newPlan: string,
-  status: string
+  status: string,
+  userHasPreviousPaidSubscription?: boolean
 ): 'purchased' | 'upgraded' | 'downgraded' | 'resumed' {
-  // If resuming from a cancelled/expired state
-  if (status === 'active' && (previousPlan === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME)) {
-    return 'resumed';
-  }
-  
-  // Simple price-based comparison for upgrade/downgrade
-  // You may want to make this more sophisticated based on your plan hierarchy
+  // Define plan hierarchy (Basic = 0, paid plans = 1+)
   const planHierarchy: Record<string, number> = {
     [SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME]: 0,
     // Add your other plan names and their hierarchy levels here
@@ -265,15 +260,28 @@ function determineSubscriptionEventType(
   const previousPlanLevel = planHierarchy[previousPlan] ?? 0;
   const newPlanLevel = planHierarchy[newPlan] ?? 1;
   
+  // Determine event type based on plan transitions
   if (previousPlanLevel === 0 && newPlanLevel > 0) {
-    return 'purchased';
-  } else if (newPlanLevel > previousPlanLevel) {
+    // Going from Basic to paid plan
+    // Check if user had a paid subscription before (resume vs new purchase)
+    if (userHasPreviousPaidSubscription) {
+      return 'resumed';
+    } else {
+      return 'purchased';
+    }
+  } else if (newPlanLevel > previousPlanLevel && previousPlanLevel > 0) {
+    // Upgrading from one paid plan to another
     return 'upgraded';
-  } else if (newPlanLevel < previousPlanLevel) {
+  } else if (newPlanLevel < previousPlanLevel && previousPlanLevel > 0) {
+    // Downgrading from one paid plan to another
     return 'downgraded';
+  } else if (previousPlanLevel > 0 && newPlanLevel > 0 && previousPlan === newPlan) {
+    // Same plan, but status changed (likely a resume after cancellation)
+    return 'resumed';
   }
   
-  return 'purchased'; // Default fallback
+  // Default fallback - treat as new purchase if unclear
+  return 'purchased';
 }
 
 /**
@@ -313,11 +321,17 @@ export async function handleLemonSqueezySubscriptionEvent(
         // Update user plan to the purchased subscription
         await updateUserPlanForActiveSubscription(user.id, subscriptionPlan, updateData)
         
+        // Check if user had a previous paid subscription
+        // This helps distinguish between new purchases and resumes
+        const userHasPreviousPaidSubscription = user.userPlan?.lemonSubscriptionId !== null && 
+                                               user.userPlan?.lemonSubscriptionId !== SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_LEMON_ORDER_ID;
+        
         // Send Loops event for subscription purchase/upgrade/downgrade
         const eventType = determineSubscriptionEventType(
           previousPlanName,
           subscriptionPlan.name,
-          updateData.status
+          updateData.status,
+          userHasPreviousPaidSubscription
         );
         
         await sendSubscriptionEvent({
