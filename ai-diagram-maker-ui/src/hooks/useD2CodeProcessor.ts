@@ -102,6 +102,7 @@ export const useD2CodeProcessor = ({
   // Refs for stable references
   const diagramIdRef = useRef<string>("");
   const diagramRevisionIdRef = useRef<string>("");
+  const latestSavedRevisionIdRef = useRef<string>(""); // Track the latest revision ID from save operations
   const currentD2CodeRef = useRef<string>("");
   const retryCountRef = useRef<number>(0);
   const lastUserPromptRef = useRef<string>("");
@@ -195,6 +196,7 @@ export const useD2CodeProcessor = ({
           setCurrentDiagramTitle(diagram.title);
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
+          latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
         } else {
           console.error('❌ Failed to save diagram revision:', result.error);
         }
@@ -237,6 +239,7 @@ export const useD2CodeProcessor = ({
           setCurrentDiagramTitle(diagram.title);
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
+          latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
 
           // Sync credit cache if credits were consumed (optimized)
           if (result.data.conversation.creditsConsumed && result.data.conversation.creditsConsumed > 0) {
@@ -322,11 +325,12 @@ export const useD2CodeProcessor = ({
           setCompilationError(finalError);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
           
-          // Update database with compilation error
-          if (diagramRevisionIdRef.current && diagramIdRef.current) {
-            console.log(`⚠️ Saving compilation error to DiagramRevision: ${diagramRevisionIdRef.current}`);
+          // Update database with compilation error - use latest saved revision ID
+          if (latestSavedRevisionIdRef.current && diagramIdRef.current) {
+            console.log(`⚠️ Saving final compilation error to DiagramRevision: ${latestSavedRevisionIdRef.current}`);
+            console.log(`Diagram RAJA Final error: ${finalError}`);
             updateRevisionCompilationErrorAction(
-              diagramRevisionIdRef.current,
+              latestSavedRevisionIdRef.current,
               diagramIdRef.current,
               finalError
             ).catch(error => console.error('Failed to save compilation error to DB:', error));
@@ -338,11 +342,12 @@ export const useD2CodeProcessor = ({
           setCompilationError(errorToSet);
           console.error("D2 compilation error (user-edited code):", errorMessage);
           
-          // Update database with compilation error
-          if (diagramRevisionIdRef.current && diagramIdRef.current) {
-            console.log(`⚠️ Saving compilation error to DiagramRevision: ${diagramRevisionIdRef.current}`);
+          // Update database with compilation error - use latest saved revision ID
+          if (latestSavedRevisionIdRef.current && diagramIdRef.current) {
+            console.log(`⚠️ Saving retry compilation error to DiagramRevision: ${latestSavedRevisionIdRef.current}`);
+            console.log(`Diagram RAJA retry error: ${errorToSet}`);
             updateRevisionCompilationErrorAction(
-              diagramRevisionIdRef.current,
+              latestSavedRevisionIdRef.current,
               diagramIdRef.current,
               errorToSet
             ).catch(error => console.error('Failed to save compilation error to DB:', error));
@@ -355,11 +360,11 @@ export const useD2CodeProcessor = ({
       setIsAutoFixingError(false);
       console.error("Client-side compilation error:", error);
       
-      // Update database with compilation error
-      if (diagramRevisionIdRef.current && diagramIdRef.current) {
-        console.log(`⚠️ Saving compilation error to DiagramRevision: ${diagramRevisionIdRef.current}`);
+      // Update database with compilation error - use latest saved revision ID
+      if (latestSavedRevisionIdRef.current && diagramIdRef.current) {
+        console.log(`⚠️ Saving compilation error to DiagramRevision: ${latestSavedRevisionIdRef.current}`);
         updateRevisionCompilationErrorAction(
-          diagramRevisionIdRef.current,
+          latestSavedRevisionIdRef.current,
           diagramIdRef.current,
           errorMessage
         ).catch(error => console.error('Failed to save compilation error to DB:', error));
@@ -382,6 +387,7 @@ export const useD2CodeProcessor = ({
       if (latestRevision) {
         setCurrentDiagramRevisionId(latestRevision.id);
         diagramRevisionIdRef.current = latestRevision.id;
+        latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
         
         // Load D2 code and compile it
         const d2Code = latestRevision.diagramCode;
