@@ -27,6 +27,8 @@ export class MemoryCache implements ICache {
   async set(key: string, value: string, _ttlSeconds?: number): Promise<void> {
     // TTL is ignored for memory cache - we rely on server restarts
     this.cache.set(key, value);
+    // Suppress unused parameter warning
+    void _ttlSeconds;
   }
 
   async increment(key: string): Promise<number> {
@@ -43,6 +45,9 @@ export class MemoryCache implements ICache {
   async expire(_key: string, _ttlSeconds: number): Promise<void> {
     // No-op for memory cache - TTL not needed since server restart clears everything
     // The date in the cache key handles the daily reset
+    // Suppress unused parameter warnings
+    void _key;
+    void _ttlSeconds;
   }
 
   async exists(key: string): Promise<boolean> {
