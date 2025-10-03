@@ -9,6 +9,7 @@
 
 import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt } from "@/lib/server/diagram-generation-service";
+import { getRateLimiter } from "@/lib/server/rate-limiter";
 import { NextResponse } from "next/server";
 
 export interface GenerateDiagramRequest {
@@ -132,8 +133,45 @@ export async function POST(req: Request) {
     console.log("Browser fingerprint:", body.browserFingerprint ? "present" : "not provided");
     console.log("Use mock:", body.useMock || false);
 
-    // TODO: Future rate limiting based on browserFingerprint and userId
-    // For now, browserFingerprint is accepted but not used
+    // Rate limiting based on browserFingerprint
+    if (body.browserFingerprint) {
+      const rateLimiter = getRateLimiter();
+      const rateLimitResult = await rateLimiter.checkRateLimit(body.browserFingerprint);
+
+      if (!rateLimitResult.allowed) {
+        console.warn("Rate limit exceeded for fingerprint:", body.browserFingerprint.substring(0, 8) + "...");
+        
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Rate limit exceeded",
+            details: `Maximum ${rateLimitResult.total} requests per day exceeded. Please try again after ${rateLimitResult.resetAt.toISOString()}`,
+            rateLimitError: {
+              limit: rateLimitResult.total,
+              remaining: rateLimitResult.remaining,
+              resetAt: rateLimitResult.resetAt.toISOString(),
+              retryAfter: Math.ceil((rateLimitResult.resetAt.getTime() - Date.now()) / 1000)
+            }
+          },
+          {
+            status: 429,
+            headers: {
+              ...corsHeaders,
+              'X-RateLimit-Limit': rateLimitResult.total.toString(),
+              'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+              'X-RateLimit-Reset': rateLimitResult.resetAt.toISOString(),
+              'Retry-After': Math.ceil((rateLimitResult.resetAt.getTime() - Date.now()) / 1000).toString(),
+            }
+          }
+        );
+      }
+
+      console.log(
+        "Rate limit check passed:",
+        rateLimitResult.remaining,
+        "requests remaining"
+      );
+    }
 
     // Generate diagram
     const result = await generateDiagramFromPrompt({
@@ -168,9 +206,23 @@ export async function POST(req: Request) {
     console.log("SVG generated, length:", result.svg?.length || 0);
     console.log("D2 code length:", result.d2Code?.length || 0);
 
+    // Add rate limit headers to success response if fingerprint was provided
+    let rateLimitHeaders: Record<string, string> = {};
+    if (body.browserFingerprint) {
+      const rateLimiter = getRateLimiter();
+      const status = await rateLimiter.getRateLimitStatus(body.browserFingerprint);
+      rateLimitHeaders = {
+        'X-RateLimit-Limit': status.total.toString(),
+        'X-RateLimit-Remaining': status.remaining.toString(),
+        'X-RateLimit-Reset': status.resetAt.toISOString(),
+      };
+    }
+    
+    const headers = { ...corsHeaders, ...rateLimitHeaders };
+
     return NextResponse.json(result, { 
       status: 200,
-      headers: corsHeaders
+      headers
     });
 
   } catch (error) {

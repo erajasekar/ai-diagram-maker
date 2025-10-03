@@ -56,6 +56,14 @@ interface EnvironmentConfig {
   
   // Loops Configuration
   LOOPS_API_KEY?: string;
+  
+  // Rate Limiting Configuration
+  MAX_REQUESTS_PER_DAY_PER_FINGERPRINT: number;
+  CACHE_PROVIDER: 'redis' | 'memory';
+  
+  // Redis Configuration (for production rate limiting)
+  REDIS_URL?: string;
+  REDIS_TOKEN?: string;
 }
 
 // Configuration validation errors
@@ -143,6 +151,14 @@ function loadConfig(): EnvironmentConfig {
       
       // Loops (build-time placeholders)
       LOOPS_API_KEY: undefined,
+      
+      // Rate Limiting (build-time placeholders)
+      MAX_REQUESTS_PER_DAY_PER_FINGERPRINT: 10,
+      CACHE_PROVIDER: 'memory',
+      
+      // Redis (build-time placeholders)
+      REDIS_URL: undefined,
+      REDIS_TOKEN: undefined,
     };
   }
 
@@ -206,6 +222,14 @@ function loadConfig(): EnvironmentConfig {
     
     // Loops Configuration
     LOOPS_API_KEY: process.env.LOOPS_API_KEY,
+    
+    // Rate Limiting Configuration
+    MAX_REQUESTS_PER_DAY_PER_FINGERPRINT: parseInt(process.env.MAX_REQUESTS_PER_DAY_PER_FINGERPRINT || '10'),
+    CACHE_PROVIDER: validateEnum('CACHE_PROVIDER', process.env.CACHE_PROVIDER, ['redis', 'memory'] as const, 'memory'),
+    
+    // Redis Configuration
+    REDIS_URL: process.env.REDIS_URL,
+    REDIS_TOKEN: process.env.REDIS_TOKEN,
   };
 }
 
@@ -425,6 +449,24 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       apiKey: cfg.LOOPS_API_KEY,
+    };
+  }
+
+  // Rate Limiting Configuration
+  get rateLimit() {
+    const cfg = getConfig();
+    return {
+      maxRequestsPerDay: cfg.MAX_REQUESTS_PER_DAY_PER_FINGERPRINT,
+      cacheProvider: cfg.CACHE_PROVIDER,
+    };
+  }
+
+  // Redis Configuration
+  get redis() {
+    const cfg = getConfig();
+    return {
+      url: cfg.REDIS_URL,
+      token: cfg.REDIS_TOKEN,
     };
   }
 }
