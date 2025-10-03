@@ -88,11 +88,24 @@ await compileD2Code(...)
 - `src/hooks/useD2CodeProcessor.ts` - Updated compilation flow to call update action
 - `src/hooks/useChatInterface.ts` - Added debug logs
 
-### Debugging Logs
+### Key Logs to Track Flow
 
-Added comprehensive `🔍 RAJA:` prefixed logs to trace:
-- When compilation starts/ends
-- When errors are set/cleared
-- When DB updates are called
-- Full flow from chat → compile → save → update
+The implementation includes focused logs to verify the correct revision is being updated:
+
+**When revision is saved:**
+```
+✅ DiagramRevision saved: <revisionId> (diagram: <diagramId>)
+```
+
+**When compilation fails and error is saved:**
+```
+⚠️ Saving compilation error to DiagramRevision: <revisionId>
+```
+
+**When database update completes:**
+```
+✅ DiagramRevision <revisionId> updated with compilationError: ERROR | null
+```
+
+This allows you to verify that the revision ID saved matches the revision ID being updated with the compilation error.
 

@@ -170,8 +170,6 @@ export const useD2CodeProcessor = ({
       // NOTE: We no longer pass compilationError during save because compilation 
       // happens asynchronously AFTER the save. Instead, we update the compilationError 
       // field after compilation completes in compileD2Code()
-      console.log('🔍 RAJA: saveDiagramToDatabase CALLED - will save WITHOUT compilationError (updated after compilation)');
-
       
       if (revisionOnly) {
         // Save only diagram revision without conversation tracking
@@ -184,25 +182,13 @@ export const useD2CodeProcessor = ({
           compilationError: undefined, // Don't pass - will be updated after compilation
         };
         
-        console.log('🔍 RAJA: Calling saveDiagramRevisionOnlyAction (compilationError will be updated later):', {
-          diagramId: actionData.diagramId,
-          d2CodeLength: actionData.d2Code.length
-        });
-        
         const result = await saveDiagramRevisionOnlyAction(actionData);
         
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
           
-          console.log(`✅ Diagram revision saved successfully:`, {
-            diagramId: diagram.id,
-            latestRevisionId: latestRevision.id,
-            isNewDiagram: !shouldUpdateExisting
-          });
-          
-          console.log('🔍 RAJA: Latest revision from DB - compilationError:', latestRevision.compilationError);
-          console.log('🔍 RAJA: Latest revision compilationError status:', latestRevision.compilationError ? 'ERROR_PRESENT' : 'NO_ERROR');
+          console.log(`✅ DiagramRevision saved: ${latestRevision.id} (diagram: ${diagram.id})`);
           
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
@@ -292,34 +278,28 @@ export const useD2CodeProcessor = ({
   const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
     if (!d2Code.trim()) return;
     
-    console.log('🔍 RAJA: compileD2Code START - isFromLLM:', isFromLLM, 'retryCount:', retryCountRef.current, 'current compilationError:', compilationError);
     setCompilationError("");
-    console.log('🔍 RAJA: compilationError cleared, starting compilation');
     
     try {
       // Use regular compilation (not debounced) for explicit compile requests
       const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM);
 
       if (result.svg) {
-        console.log('🔍 RAJA: Compilation SUCCESS - clearing error state, setting SVG');
         setCompiledSvg(result.svg);
         setRetryCount(0);
         setIsAutoFixingError(false);
-        console.log('Client-side D2 compilation successful');
+        console.log('✅ D2 compilation successful');
         // Note: No need to clear compilationError in DB - it's already null from initial save
       } else if (result.error === "Compilation cancelled") {
         // Don't process cancelled compilations
-        console.log('Compilation was cancelled, ignoring result');
         return;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
         const errorDetails = result.details;
-        console.log('🔍 RAJA: Compilation FAILED - errorMessage:', errorMessage, 'errorDetails:', errorDetails);
         console.error("D2 compilation error:", errorMessage, errorDetails ? `Details: ${errorDetails}` : '');
         
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
         if (isFromLLM && retryCountRef.current < MAX_LLM_D2_CODE_RETRY) {
-          console.log('🔍 RAJA: Will retry - NOT setting compilationError, requesting LLM fix');
           console.log(`D2 compilation failed (attempt ${retryCountRef.current + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
           
           setIsAutoFixingError(true);
@@ -338,67 +318,53 @@ export const useD2CodeProcessor = ({
           // Max retries reached - include detailed error information
           const detailedError = errorDetails || errorMessage;
           const finalError = `Unable to automatically fix the diagram code after ${MAX_LLM_D2_CODE_RETRY} attempts. Original error: ${detailedError}`;
-          console.log('🔍 RAJA: Max retries reached - SETTING compilationError:', finalError);
           setIsAutoFixingError(false);
           setCompilationError(finalError);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
-          console.log('🔍 RAJA: LLM compilation failed after max retries, NOW updating DB with error');
           
           // Update database with compilation error
           if (diagramRevisionIdRef.current && diagramIdRef.current) {
-            console.log('🔍 RAJA: Updating revision', diagramRevisionIdRef.current, 'with compilationError');
+            console.log(`⚠️ Saving compilation error to DiagramRevision: ${diagramRevisionIdRef.current}`);
             updateRevisionCompilationErrorAction(
               diagramRevisionIdRef.current,
               diagramIdRef.current,
               finalError
             ).catch(error => console.error('Failed to save compilation error to DB:', error));
-          } else {
-            console.log('🔍 RAJA: Cannot update DB - no revisionId yet');
           }
         } else {
           // This is user-edited code or not from LLM - store both error message and details
           const errorToSet = errorDetails || errorMessage;
-          console.log('🔍 RAJA: User-edited or non-LLM code failed - SETTING compilationError:', errorToSet);
           setIsAutoFixingError(false);
           setCompilationError(errorToSet);
           console.error("D2 compilation error (user-edited code):", errorMessage);
-          console.log('🔍 RAJA: User-edited code compilation failed, NOW updating DB with error');
           
           // Update database with compilation error
           if (diagramRevisionIdRef.current && diagramIdRef.current) {
-            console.log('🔍 RAJA: Updating revision', diagramRevisionIdRef.current, 'with compilationError');
+            console.log(`⚠️ Saving compilation error to DiagramRevision: ${diagramRevisionIdRef.current}`);
             updateRevisionCompilationErrorAction(
               diagramRevisionIdRef.current,
               diagramIdRef.current,
               errorToSet
             ).catch(error => console.error('Failed to save compilation error to DB:', error));
-          } else {
-            console.log('🔍 RAJA: Cannot update DB - no revisionId yet');
           }
         }
       }
     } catch (error) {
       const errorMessage = "Failed to compile D2 code on client side";
-      console.log('🔍 RAJA: Compilation EXCEPTION - SETTING compilationError:', errorMessage);
       setCompilationError(errorMessage);
       setIsAutoFixingError(false);
       console.error("Client-side compilation error:", error);
-      console.log('🔍 RAJA: Compilation exception, NOW updating DB with error');
       
       // Update database with compilation error
       if (diagramRevisionIdRef.current && diagramIdRef.current) {
-        console.log('🔍 RAJA: Updating revision', diagramRevisionIdRef.current, 'with compilationError');
+        console.log(`⚠️ Saving compilation error to DiagramRevision: ${diagramRevisionIdRef.current}`);
         updateRevisionCompilationErrorAction(
           diagramRevisionIdRef.current,
           diagramIdRef.current,
           errorMessage
         ).catch(error => console.error('Failed to save compilation error to DB:', error));
-      } else {
-        console.log('🔍 RAJA: Cannot update DB - no revisionId yet');
       }
     }
-    
-    console.log('🔍 RAJA: compileD2Code END');
   }, [onAppendMessage]);
 
   // Load initial diagram data if provided
@@ -438,8 +404,6 @@ export const useD2CodeProcessor = ({
     // Note: source parameter is required by interface but not currently used in implementation
     // It's kept for API consistency and potential future use for source-specific processing
     
-    console.log('🔍 RAJA: processD2Code called - will call compileD2Code with isFromLLM=true');
-    
     // Don't clear diagram ID - we want to update existing diagrams, not create new ones
     // The diagram ID should only be cleared when explicitly creating a new diagram
     // (e.g., when user clicks "New Diagram" button or navigates to /diagram/new)
@@ -460,8 +424,6 @@ export const useD2CodeProcessor = ({
     
     setIsSaving(true);
     try {
-      console.log('🔧 User clicked Save - saving code and will compile after');
-      
       // Update current code state
       setCurrentD2Code(editableD2Code);
       setHasUnsavedChanges(false);
@@ -492,7 +454,6 @@ export const useD2CodeProcessor = ({
       );
       
       // Now compile the code - this will update compilationError in DB after completion
-      console.log('🔧 Save complete, now compiling...');
       await compileD2Code(editableD2Code, false);
       
     } catch (error) {
