@@ -108,6 +108,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       d2Processor.setStreamingD2Code(d2Code);
     },
     onRenderD2: d2Processor.renderD2WithTerrastruct,
+    onCompileD2: d2Processor.compileD2Code,
     onSaveDiagram: d2Processor.saveDiagramToDatabase,
     onSetStreamingState: (state) => {
       if (state.streamingD2Code !== undefined) d2Processor.setStreamingD2Code(state.streamingD2Code);

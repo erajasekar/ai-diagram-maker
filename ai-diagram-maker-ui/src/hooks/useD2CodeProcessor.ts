@@ -13,7 +13,7 @@ import {
   getTextWithoutD2Code,
   extractTextFromMessageParts
 } from '@/lib/diagram-utils';
-import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction, updateRevisionCompilationErrorAction } from '@/app/actions/diagram-actions';
+import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAction } from '@/app/actions/diagram-actions';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
@@ -28,7 +28,7 @@ interface UseD2CodeProcessorProps {
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   processD2Code: (d2Code: string, source: D2CodeSource) => void;
-  compileD2Code: (d2Code: string, isFromLLM?: boolean) => Promise<void>;
+  compileD2Code: (d2Code: string, isFromLLM?: boolean) => Promise<string | null>; // Returns compilationError or null
   handleCodeChange: (newCode: string) => void;
   saveD2Code: () => Promise<void>;
   copyD2Code: (viewMode: "chat" | "code") => Promise<void>;
@@ -41,7 +41,8 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
     userPrompt: string,
     source: D2CodeSource,
     workspaceId?: string,
-    revisionOnly?: boolean
+    revisionOnly?: boolean,
+    compilationError?: string | null
   ) => Promise<void>;
   // Diagram management
   currentDiagramId: string;
@@ -136,7 +137,8 @@ export const useD2CodeProcessor = ({
     userPrompt: string,
     source: D2CodeSource,
     passedWorkspaceId?: string,
-    revisionOnly: boolean = false
+    revisionOnly: boolean = false,
+    compilationError?: string | null
   ) => {
     try {
       // Use passed workspaceId if provided, otherwise fall back to ref
@@ -168,10 +170,6 @@ export const useD2CodeProcessor = ({
       const title = generateDiagramTitle(userPrompt);
       const changeComment = generateChangeComment(userPrompt, source);
       
-      // NOTE: We no longer pass compilationError during save because compilation 
-      // happens asynchronously AFTER the save. Instead, we update the compilationError 
-      // field after compilation completes in compileD2Code()
-      
       if (revisionOnly) {
         // Save only diagram revision without conversation tracking
         const actionData = {
@@ -180,7 +178,7 @@ export const useD2CodeProcessor = ({
           d2Code,
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
-          compilationError: undefined, // Don't pass - will be updated after compilation
+          compilationError: compilationError || undefined,
         };
         
         const result = await saveDiagramRevisionOnlyAction(actionData);
@@ -208,7 +206,7 @@ export const useD2CodeProcessor = ({
           d2Code,
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
-          compilationError: undefined, // Don't pass - will be updated after compilation
+          compilationError: compilationError || undefined,
           
           // Conversation data - creditsUsed will be auto-calculated from totalTokens
           prompt: userPrompt,
@@ -278,8 +276,8 @@ export const useD2CodeProcessor = ({
     }
   }, []);
 
-  const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false) => {
-    if (!d2Code.trim()) return;
+  const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false): Promise<string | null> => {
+    if (!d2Code.trim()) return null;
     
     setCompilationError("");
     
@@ -292,10 +290,10 @@ export const useD2CodeProcessor = ({
         setRetryCount(0);
         setIsAutoFixingError(false);
         console.log('✅ D2 compilation successful');
-        // Note: No need to clear compilationError in DB - it's already null from initial save
+        return null; // No error
       } else if (result.error === "Compilation cancelled") {
         // Don't process cancelled compilations
-        return;
+        return null;
       } else {
         const errorMessage = result.error || 'Unknown compilation error';
         const errorDetails = result.details;
@@ -317,6 +315,9 @@ export const useD2CodeProcessor = ({
             role: "user",
             content: llmErrorMessage
           });
+          
+          // Return the error so it can be saved with the current revision
+          return errorDetails || errorMessage;
         } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
           // Max retries reached - include detailed error information
           const detailedError = errorDetails || errorMessage;
@@ -325,16 +326,8 @@ export const useD2CodeProcessor = ({
           setCompilationError(finalError);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
           
-          // Update database with compilation error - use latest saved revision ID
-          if (latestSavedRevisionIdRef.current && diagramIdRef.current) {
-            console.log(`⚠️ Saving final compilation error to DiagramRevision: ${latestSavedRevisionIdRef.current}`);
-            console.log(`Diagram RAJA Final error: ${finalError}`);
-            updateRevisionCompilationErrorAction(
-              latestSavedRevisionIdRef.current,
-              diagramIdRef.current,
-              finalError
-            ).catch(error => console.error('Failed to save compilation error to DB:', error));
-          }
+          // Return the final error so it can be saved with the revision
+          return finalError;
         } else {
           // This is user-edited code or not from LLM - store both error message and details
           const errorToSet = errorDetails || errorMessage;
@@ -342,16 +335,8 @@ export const useD2CodeProcessor = ({
           setCompilationError(errorToSet);
           console.error("D2 compilation error (user-edited code):", errorMessage);
           
-          // Update database with compilation error - use latest saved revision ID
-          if (latestSavedRevisionIdRef.current && diagramIdRef.current) {
-            console.log(`⚠️ Saving retry compilation error to DiagramRevision: ${latestSavedRevisionIdRef.current}`);
-            console.log(`Diagram RAJA retry error: ${errorToSet}`);
-            updateRevisionCompilationErrorAction(
-              latestSavedRevisionIdRef.current,
-              diagramIdRef.current,
-              errorToSet
-            ).catch(error => console.error('Failed to save compilation error to DB:', error));
-          }
+          // Return the error so it can be saved with the revision
+          return errorToSet;
         }
       }
     } catch (error) {
@@ -360,15 +345,8 @@ export const useD2CodeProcessor = ({
       setIsAutoFixingError(false);
       console.error("Client-side compilation error:", error);
       
-      // Update database with compilation error - use latest saved revision ID
-      if (latestSavedRevisionIdRef.current && diagramIdRef.current) {
-        console.log(`⚠️ Saving compilation error to DiagramRevision: ${latestSavedRevisionIdRef.current}`);
-        updateRevisionCompilationErrorAction(
-          latestSavedRevisionIdRef.current,
-          diagramIdRef.current,
-          errorMessage
-        ).catch(error => console.error('Failed to save compilation error to DB:', error));
-      }
+      // Return the error so it can be saved with the revision
+      return errorMessage;
     }
   }, [onAppendMessage]);
 
@@ -434,7 +412,10 @@ export const useD2CodeProcessor = ({
       setCurrentD2Code(editableD2Code);
       setHasUnsavedChanges(false);
       
-      // Save user-edited code to database (without waiting for compilation)
+      // Compile the code first to get any compilation error
+      const compilationError = await compileD2Code(editableD2Code, false);
+      
+      // Save user-edited code to database with compilation result
       const mockMessage: CustomUIMessage = {
         id: `user-edit-${Date.now()}`,
         role: 'assistant',
@@ -449,18 +430,16 @@ export const useD2CodeProcessor = ({
         ? lastUserPromptRef.current + ' (user edited)'
         : ' (user edited)';
       
-      // Save first, compilation status will be updated after
+      // Save with compilation error if any
       await saveDiagramToDatabase(
         editableD2Code, 
         mockMessage, 
         userPrompt, 
         D2CodeSource.USER_EDIT, 
         currentWorkspaceIdRef?.current, // workspaceId
-        true // revisionOnly
+        true, // revisionOnly
+        compilationError
       );
-      
-      // Now compile the code - this will update compilationError in DB after completion
-      await compileD2Code(editableD2Code, false);
       
     } catch (error) {
       console.error("Failed to save user-edited D2 code:", error);

@@ -18,7 +18,8 @@ interface UseChatInterfaceProps {
   onD2CodeProcessed: (d2Code: string, source: D2CodeSource) => void;
   onStreamingD2Code: (d2Code: string) => void;
   onRenderD2: (d2Code: string) => Promise<void>;
-  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string) => Promise<void>;
+  onCompileD2: (d2Code: string, isFromLLM: boolean) => Promise<string | null>;
+  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null) => Promise<void>;
   onSetStreamingState: (state: {
     streamingD2Code?: string;
     isStreamingD2?: boolean;
@@ -58,6 +59,7 @@ export const useChatInterface = ({
   onD2CodeProcessed,
   onStreamingD2Code,
   onRenderD2,
+  onCompileD2,
   onSaveDiagram,
   onSetStreamingState,
   lastUserPromptRef,
@@ -78,7 +80,7 @@ export const useChatInterface = ({
         workspaceId: currentWorkspaceIdRef?.current, // Use selected workspace
       }),
     }),
-    onFinish: ({ message }) => {
+    onFinish: async ({ message }) => {
       console.log("Message finished:", message);
       
       // Reset streaming state
@@ -97,11 +99,23 @@ export const useChatInterface = ({
         onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         onViewModeChange("chat");
         
-        // Save to database asynchronously
+        // Compile first to get any errors, then save to database
         if (lastUserPromptRef.current) {
           const currentWorkspaceId = currentWorkspaceIdRef?.current;
-          onSaveDiagram(d2Code, message, lastUserPromptRef.current, D2CodeSource.TEXT_MARKDOWN_BLOCK, currentWorkspaceId)
-            .catch(error => console.error('Background database save failed:', error));
+          
+          // Compile the D2 code and get compilation error if any
+          const compilationError = await onCompileD2(d2Code, true);
+          
+          // Save with compilation error
+          onSaveDiagram(
+            d2Code, 
+            message, 
+            lastUserPromptRef.current, 
+            D2CodeSource.TEXT_MARKDOWN_BLOCK, 
+            currentWorkspaceId, 
+            false, // revisionOnly = false (include conversation)
+            compilationError
+          ).catch(error => console.error('Background database save failed:', error));
         }
       }
     },
