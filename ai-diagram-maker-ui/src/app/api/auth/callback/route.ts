@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { findOrCreateUser } from '@/prisma/userFunctions'
 import { config } from '@/lib/config'
 import { createDefaultWorkspace } from '@/prisma/workspaceFunctions'
+import { createLoopsContact } from '@/lib/loops'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -26,6 +27,22 @@ export async function GET(request: Request) {
           } catch (workspaceError) {
             console.error('Error creating default workspace for new user:', workspaceError)
             // Continue with redirect even if workspace creation fails
+          }
+
+          // Send new user signup event to Loops
+          try {
+            const firstName = data.user.user_metadata?.first_name || data.user.user_metadata?.full_name?.split(' ')[0] || 'User'
+            const lastName = data.user.user_metadata?.last_name || data.user.user_metadata?.full_name?.split(' ').slice(1).join(' ') || ''
+            
+            await createLoopsContact({
+              email: user.email,
+              firstName,
+              lastName,
+              userId: user.id,
+            })
+          } catch (loopsError) {
+            console.error('Error sending new user event to Loops:', loopsError)
+            // Continue with redirect even if Loops integration fails
           }
         }
       } catch (dbError) {

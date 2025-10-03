@@ -53,6 +53,9 @@ interface EnvironmentConfig {
   
   // Analytics Configuration
   NEXT_PUBLIC_GTM_ID?: string;
+  
+  // Loops Configuration
+  LOOPS_API_KEY?: string;
 }
 
 // Configuration validation errors
@@ -137,6 +140,9 @@ function loadConfig(): EnvironmentConfig {
       
       // Analytics (build-time placeholders)
       NEXT_PUBLIC_GTM_ID: undefined,
+      
+      // Loops (build-time placeholders)
+      LOOPS_API_KEY: undefined,
     };
   }
 
@@ -197,6 +203,9 @@ function loadConfig(): EnvironmentConfig {
     
     // Analytics Configuration
     NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
+    
+    // Loops Configuration
+    LOOPS_API_KEY: process.env.LOOPS_API_KEY,
   };
 }
 
@@ -408,6 +417,14 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       gtmId: cfg.NEXT_PUBLIC_GTM_ID,
+    };
+  }
+
+  // Loops Configuration
+  get loops() {
+    const cfg = getConfig();
+    return {
+      apiKey: cfg.LOOPS_API_KEY,
     };
   }
 }
