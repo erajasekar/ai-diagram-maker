@@ -228,8 +228,9 @@ function loadConfig(): EnvironmentConfig {
     CACHE_PROVIDER: validateEnum('CACHE_PROVIDER', process.env.CACHE_PROVIDER, ['redis', 'memory'] as const, 'memory'),
     
     // Redis Configuration
-    REDIS_URL: process.env.REDIS_URL,
-    REDIS_TOKEN: process.env.REDIS_TOKEN,
+    // Support both Vercel KV variables and custom Redis variables
+    REDIS_URL: process.env.KV_REST_API_URL || process.env.KV_URL || process.env.REDIS_URL,
+    REDIS_TOKEN: process.env.KV_REST_API_TOKEN || process.env.REDIS_TOKEN,
   };
 }
 
