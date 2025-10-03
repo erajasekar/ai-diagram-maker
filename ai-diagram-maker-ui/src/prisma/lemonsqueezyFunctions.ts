@@ -15,6 +15,7 @@ import {
   updateCreditBalanceForActivePlan,
   updateCreditBalanceForBasicPlan,
 } from './creditFunctions'
+import { sendSubscriptionEvent } from '@/lib/loops'
 
 /**
  * Convert LemonSqueezy attributes to structured update data
@@ -231,6 +232,41 @@ export async function updateUserPlanForExpiredSubscription(
 }
 
 /**
+ * Helper function to determine subscription event type
+ */
+function determineSubscriptionEventType(
+  previousPlan: string,
+  newPlan: string,
+  status: string
+): 'purchased' | 'upgraded' | 'downgraded' | 'resumed' {
+  // If resuming from a cancelled/expired state
+  if (status === 'active' && (previousPlan === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME)) {
+    return 'resumed';
+  }
+  
+  // Simple price-based comparison for upgrade/downgrade
+  // You may want to make this more sophisticated based on your plan hierarchy
+  const planHierarchy: Record<string, number> = {
+    [SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME]: 0,
+    // Add your other plan names and their hierarchy levels here
+    // Example: 'Pro': 1, 'Premium': 2, 'Enterprise': 3
+  };
+  
+  const previousPlanLevel = planHierarchy[previousPlan] ?? 0;
+  const newPlanLevel = planHierarchy[newPlan] ?? 1;
+  
+  if (previousPlanLevel === 0 && newPlanLevel > 0) {
+    return 'purchased';
+  } else if (newPlanLevel > previousPlanLevel) {
+    return 'upgraded';
+  } else if (newPlanLevel < previousPlanLevel) {
+    return 'downgraded';
+  }
+  
+  return 'purchased'; // Default fallback
+}
+
+/**
  * Main function to handle LemonSqueezy subscription webhook events
  * Processes the webhook payload and updates UserPlan accordingly
  */
@@ -253,6 +289,9 @@ export async function handleLemonSqueezySubscriptionEvent(
     // Find the user by email
     const user = await findUserByEmail(updateData.userEmail)
     
+    // Get previous plan name for comparison
+    const previousPlanName = user.userPlan?.plan?.name || SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME;
+    
     // Handle different subscription statuses
     // Handle different subscription statuses using constants
     switch (updateData.status) {
@@ -263,6 +302,27 @@ export async function handleLemonSqueezySubscriptionEvent(
         
         // Update user plan to the purchased subscription
         await updateUserPlanForActiveSubscription(user.id, subscriptionPlan, updateData)
+        
+        // Send Loops event for subscription purchase/upgrade/downgrade
+        const eventType = determineSubscriptionEventType(
+          previousPlanName,
+          subscriptionPlan.name,
+          updateData.status
+        );
+        
+        await sendSubscriptionEvent({
+          email: user.email,
+          userId: user.id,
+          planName: subscriptionPlan.name,
+          eventType,
+          previousPlan: previousPlanName !== subscriptionPlan.name ? previousPlanName : undefined,
+          eventProperties: {
+            productId: updateData.productId.toString(),
+            variantId: updateData.variantId.toString(),
+            subscriptionId: updateData.lemonSubscriptionId,
+          },
+        });
+        
         break
       }
 
@@ -270,6 +330,18 @@ export async function handleLemonSqueezySubscriptionEvent(
       case LEMON_SQUEEZY_STATUS_MAPPING.CANCELLED_STATUSES[1]: {
         // Update status to cancelled but keep the plan until expiry
         await updateUserPlanForCancelledSubscription(user.id, updateData)
+        
+        // Send Loops event for subscription cancellation
+        await sendSubscriptionEvent({
+          email: user.email,
+          userId: user.id,
+          planName: previousPlanName,
+          eventType: 'cancelled',
+          eventProperties: {
+            ...(updateData.validUntil && { validUntil: updateData.validUntil.toISOString() }),
+          },
+        });
+        
         break
       }
 
@@ -278,6 +350,16 @@ export async function handleLemonSqueezySubscriptionEvent(
       case LEMON_SQUEEZY_STATUS_MAPPING.EXPIRED_STATUSES[2]: {
         // Revert back to Basic plan
         await updateUserPlanForExpiredSubscription(user.id)
+        
+        // Send Loops event for subscription expiration
+        await sendSubscriptionEvent({
+          email: user.email,
+          userId: user.id,
+          planName: SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
+          eventType: 'expired',
+          previousPlan: previousPlanName,
+        });
+        
         break
       }
 

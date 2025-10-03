@@ -13,6 +13,12 @@ export const LOOPS_CONSTANTS = {
   },
   EVENT_NAMES: {
     NEW_USER_SIGNUP: 'new_user_signup',
+    SUBSCRIPTION_PURCHASED: 'subscription_purchased',
+    SUBSCRIPTION_UPGRADED: 'subscription_upgraded',
+    SUBSCRIPTION_DOWNGRADED: 'subscription_downgraded',
+    SUBSCRIPTION_CANCELLED: 'subscription_cancelled',
+    SUBSCRIPTION_EXPIRED: 'subscription_expired',
+    SUBSCRIPTION_RESUMED: 'subscription_resumed',
   },
 } as const;
 
@@ -219,6 +225,83 @@ export const sendLoopsEvent = async ({
   } catch (err) {
     console.error(`[Loops] Error sending event "${eventName}":`, err);
     throw err;
+  }
+};
+
+/**
+ * Arguments for sending a subscription event
+ */
+type SubscriptionEventArgs = {
+  email: string;
+  userId: string;
+  planName: string;
+  eventType: 'purchased' | 'upgraded' | 'downgraded' | 'cancelled' | 'expired' | 'resumed';
+  previousPlan?: string;
+  eventProperties?: Record<string, string | number | boolean>;
+};
+
+/**
+ * Send a subscription-related event to Loops
+ * This updates the user's plan in Loops and triggers appropriate email workflows
+ * 
+ * @param email - User's email address
+ * @param userId - User's database ID
+ * @param planName - New plan name
+ * @param eventType - Type of subscription event
+ * @param previousPlan - Previous plan name (for upgrades/downgrades)
+ * @param eventProperties - Additional event properties
+ */
+export const sendSubscriptionEvent = async ({
+  email,
+  userId,
+  planName,
+  eventType,
+  previousPlan,
+  eventProperties,
+}: SubscriptionEventArgs) => {
+  try {
+    // Map event type to event name
+    const eventNameMap = {
+      purchased: LOOPS_CONSTANTS.EVENT_NAMES.SUBSCRIPTION_PURCHASED,
+      upgraded: LOOPS_CONSTANTS.EVENT_NAMES.SUBSCRIPTION_UPGRADED,
+      downgraded: LOOPS_CONSTANTS.EVENT_NAMES.SUBSCRIPTION_DOWNGRADED,
+      cancelled: LOOPS_CONSTANTS.EVENT_NAMES.SUBSCRIPTION_CANCELLED,
+      expired: LOOPS_CONSTANTS.EVENT_NAMES.SUBSCRIPTION_EXPIRED,
+      resumed: LOOPS_CONSTANTS.EVENT_NAMES.SUBSCRIPTION_RESUMED,
+    };
+
+    console.log(`[Loops] Sending subscription ${eventType} event`, {
+      email,
+      userId,
+      planName,
+      previousPlan,
+    });
+
+    // Prepare event properties
+    const enrichedEventProperties = {
+      plan: planName,
+      ...(previousPlan && { previousPlan }),
+      timestamp: new Date().toISOString(),
+      ...eventProperties,
+    };
+
+    // Send event with contact property update
+    await sendLoopsEvent({
+      emailId: email,
+      eventName: eventNameMap[eventType],
+      userId,
+      eventProperties: enrichedEventProperties,
+      contactProperties: {
+        userPlan: planName,
+        // Update hasCredits based on plan (Basic users might run out)
+        hasCredits: planName !== SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME,
+      },
+    });
+
+    console.log(`[Loops] Successfully sent subscription ${eventType} event`);
+  } catch (err) {
+    console.error(`[Loops] Error sending subscription ${eventType} event:`, err);
+    // Don't throw - we don't want to fail webhook processing if Loops fails
   }
 };
 
