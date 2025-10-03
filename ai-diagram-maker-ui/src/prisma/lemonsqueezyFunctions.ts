@@ -1,6 +1,7 @@
 import { prismaClient } from './db'
 import { 
   LemonSqueezySubscriptionAttributes,
+  LemonSqueezySubscriptionStatus,
   SubscriptionUpdateData 
 } from '@/types/lemonsqueezy'
 import { 
@@ -24,6 +25,15 @@ function extractSubscriptionUpdateData(
   attributes: LemonSqueezySubscriptionAttributes, 
   subscriptionId?: string
 ): SubscriptionUpdateData {
+  // Determine validUntil date based on subscription status
+  // For active subscriptions, use renews_at (when it will renew)
+  // For cancelled/expired subscriptions, use ends_at (when access ends)
+  const isActiveStatus = (LEMON_SQUEEZY_STATUS_MAPPING.ACTIVE_STATUSES as readonly LemonSqueezySubscriptionStatus[])
+    .includes(attributes.status);
+  const validUntilDate = isActiveStatus 
+    ? (attributes.renews_at ? new Date(attributes.renews_at) : undefined)
+    : (attributes.ends_at ? new Date(attributes.ends_at) : undefined);
+
   return {
     userEmail: attributes.user_email,
     productId: attributes.product_id,
@@ -34,7 +44,7 @@ function extractSubscriptionUpdateData(
     planPrice: '0', // We'll get this from our SubscriptionPlan table
     cancelUrl: attributes.urls.customer_portal,
     updateUrl: attributes.urls.customer_portal_update_subscription,
-    validUntil: attributes.ends_at ? new Date(attributes.ends_at) : undefined
+    validUntil: validUntilDate
   }
 }
 
