@@ -300,7 +300,7 @@ export async function addDiagramRevision(
     const nextVersion = (latestRevision?.version || 0) + 1
 
     // Create new revision
-    const createdRevision = await tx.diagramRevision.create({
+    await tx.diagramRevision.create({
       data: {
         diagramId,
         version: nextVersion,

@@ -103,7 +103,10 @@ export const updateLoopsContact = async ({
     console.log('[Loops] Updating contact', { email, contactProperties });
     
     const loops = getLoopsClient();
-    const response = await loops.updateContact(email, contactProperties);
+    const response = await loops.updateContact({
+      email,
+      ...contactProperties
+    });
     
     console.log('[Loops] Successfully updated contact', { email });
     return response;
@@ -159,9 +162,9 @@ type SendEventArgs = {
   emailId: string;
   eventName: string;
   userId?: string;
-  eventProperties?: Record<string, any>;
+  eventProperties?: Record<string, string | number | boolean>;
   mailingListId?: string;
-  contactProperties?: Record<string, any>;
+  contactProperties?: Record<string, string | number | boolean>;
   subscribed?: boolean;
 };
 
