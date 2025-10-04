@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
+import { FullscreenDiagramViewer } from './canvas/FullscreenDiagramViewer';
 import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
 import { ConfirmationDialog } from './ui/confirmation-dialog';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
@@ -26,6 +27,7 @@ interface DiagramChatPageProps {
 export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   const [showRevertConfirmation, setShowRevertConfirmation] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const router = useRouter();
   
   // Determine if this is a new diagram
@@ -444,6 +446,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             onCopy={() => d2Processor.copyD2Code(viewMode)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={d2Processor.exportPng}
+            onFullscreen={() => setIsFullscreen(true)}
             showRevisionNavigator={d2Processor.currentDiagramId !== ''}
             currentRevisionVersion={revisionViewer.currentViewingVersion}
             latestRevisionVersion={revisionViewer.latestVersion}
@@ -492,6 +495,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         </div>
       </div>
     </div>
+
+    {/* Fullscreen Diagram Viewer */}
+    {isFullscreen && d2Processor.compiledSvg && (
+      <FullscreenDiagramViewer
+        compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
+        onClose={() => setIsFullscreen(false)}
+        onExportSvg={d2Processor.exportSvg}
+        onExportPng={d2Processor.exportPng}
+      />
+    )}
     </>
   );
 }

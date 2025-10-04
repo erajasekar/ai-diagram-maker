@@ -1,8 +1,9 @@
 "use client";
 
-import { Copy, Download, ChevronDown, FileImage, FileText } from "lucide-react";
+import { Copy, Download, ChevronDown, FileImage, FileText, Maximize2 } from "lucide-react";
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
+import { SvgRenderer } from './SvgRenderer';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -116,79 +117,23 @@ export const DiagramCanvas = ({
       return (
         <div className="bg-background overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
           {/* SVG Container */}
-          <div 
-            ref={diagramContainerRef}
-            className="svg-container bg-muted/30"
-            style={{
-              flex: 1,
-              overflow: 'visible',
-              position: 'relative',
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'flex-start',
-              height: '100%',
-              minHeight: '400px',
-              padding: '20px'
-            }}
+          <SvgRenderer
+            compiledSvg={compiledSvg}
+            diagramContainerRef={diagramContainerRef}
+            svgWrapperRef={svgWrapperRef}
+            isDragging={isDragging}
+            onStartDrag={onStartDrag}
             onDoubleClick={onFitToPage}
-          >
-            <div 
-              ref={svgWrapperRef}
-              className="svg-wrapper bg-background"
-              style={{
-                transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                cursor: isDragging ? 'grabbing' : 'grab',
-                transformOrigin: 'top left',
-                width: 'fit-content',
-                height: 'fit-content'
-              }}
-              onMouseDown={onStartDrag}
-              onTouchStart={onStartDrag}
-            >
-              <div 
-                style={{
-                  display: 'block'
-                }}
-                dangerouslySetInnerHTML={{ 
-                  __html: (() => {
-                    if (typeof compiledSvg !== 'string' || !compiledSvg) {
-                      return '';
-                    }
-                    
-                    let modifiedSvg = compiledSvg
-                      .replace(/preserveAspectRatio="[^"]*"/g, '');
-                    
-                    // Extract viewBox dimensions and set explicit width/height
-                    const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
-                    if (viewBoxMatch) {
-                      const viewBoxValues = viewBoxMatch[1].split(' ');
-                      const width = viewBoxValues[2];
-                      const height = viewBoxValues[3];
-                      modifiedSvg = modifiedSvg.replace(
-                        /<svg([^>]*)>/,
-                        `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none;">`
-                      );
-                    } else {
-                      modifiedSvg = modifiedSvg.replace(
-                        /<svg([^>]*)>/,
-                        '<svg$1 style="display: block; max-width: none; max-height: none;">'
-                      );
-                    }
-                    return modifiedSvg;
-                  })()
-                }}
-              />
-            </div>
-            
-            {/* Zoom Controls positioned at bottom-right of canvas */}
-            <ZoomControls
-              zoomScale={zoomScale}
-              onZoomIn={onZoomIn}
-              onZoomOut={onZoomOut}
-              onFitToPage={onFitToPage}
-              onResetZoom={onResetZoom}
-            />
-          </div>
+          />
+          
+          {/* Zoom Controls positioned at bottom-right of canvas */}
+          <ZoomControls
+            zoomScale={zoomScale}
+            onZoomIn={onZoomIn}
+            onZoomOut={onZoomOut}
+            onFitToPage={onFitToPage}
+            onResetZoom={onResetZoom}
+          />
         </div>
       );
     }
@@ -223,6 +168,7 @@ interface DiagramCanvasHeaderProps {
   onCopy: () => void;
   onExportSvg: () => void;
   onExportPng: () => Promise<void>;
+  onFullscreen?: () => void;
   // Revision viewer props
   showRevisionNavigator?: boolean;
   currentRevisionVersion?: number;
@@ -242,6 +188,7 @@ export const DiagramCanvasHeader = ({
   onCopy,
   onExportSvg,
   onExportPng,
+  onFullscreen,
   showRevisionNavigator = false,
   currentRevisionVersion = 1,
   latestRevisionVersion = 1,
@@ -286,28 +233,40 @@ export const DiagramCanvasHeader = ({
               <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
             </Button>
             {compiledSvg && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      title="Export diagram"
+                    >
+                      <Download className="w-4 h-4 mr-1" />
+                      <ChevronDown className="w-3 h-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
+                      <FileText className="w-4 h-4 mr-2" />
+                      Export as SVG
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={onExportPng} className="cursor-pointer">
+                      <FileImage className="w-4 h-4 mr-2" />
+                      Export as PNG
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                {onFullscreen && (
                   <Button
+                    onClick={onFullscreen}
                     variant="ghost"
-                    size="sm"
-                    title="Export diagram"
+                    size="icon"
+                    title="Fullscreen"
                   >
-                    <Download className="w-4 h-4 mr-1" />
-                    <ChevronDown className="w-3 h-3" />
+                    <Maximize2 className="w-4 h-4" />
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
-                    <FileText className="w-4 h-4 mr-2" />
-                    Export as SVG
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={onExportPng} className="cursor-pointer">
-                    <FileImage className="w-4 h-4 mr-2" />
-                    Export as PNG
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                )}
+              </>
             )}
           </>
         )}
