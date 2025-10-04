@@ -22,7 +22,7 @@ export type ViewMode = "chat" | "code";
 export const ZOOM_CONFIG = {
   MIN_SCALE: 0.01,
   MAX_SCALE: 10,
-  ZOOM_STEP: 0.2,
+  ZOOM_STEP: 0.05,
   MIN_VISIBLE_SIZE: 100
 } as const;
 
