@@ -61,7 +61,7 @@ export const FullscreenDiagramViewer = ({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 bg-background">
+    <div className="fixed inset-0 top-16 z-50 bg-background">
       {/* Header with controls */}
       <div className="absolute top-0 left-0 right-0 h-16 bg-background/95 backdrop-blur-sm border-b border-border flex items-center justify-between px-6 z-10">
         <h2 className="text-lg font-semibold text-foreground">
