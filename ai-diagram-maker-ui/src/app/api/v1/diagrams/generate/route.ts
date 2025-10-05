@@ -24,6 +24,7 @@ export interface GenerateDiagramRequest {
  */
 const ALLOWED_ORIGINS = [
   'https://aidiagrammaker.com',
+  'https://www.aidiagrammaker.com',
   'http://localhost:4321',
   'http://localhost:3000', // For local development of the app itself
 ];

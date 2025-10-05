@@ -51,6 +51,8 @@ class ServerD2Compiler {
 
     try {
       console.log(`🔧 D2_SERVER_COMPILER Starting server-side D2 compilation...`);
+      console.log(`🔧 RAJA D2 compile OPTIONS: ${getCompileOptions()}`);
+      console.log(`🔧 RAJA D2 render OPTIONS: ${getRenderOptions()}`);
       
       // Create D2 instance - Node.js version handles WASM loading automatically
       const d2 = new D2();
