@@ -16,12 +16,20 @@ export interface GenerateDiagramResponse {
   success: boolean;
   svg?: string;
   d2Code?: string;
+  text?: string;
   error?: string;
   details?: string;
   rateLimitError?: {
     message: string;
     retryAfter?: number;
   };
+  // Token usage tracking (available on success)
+  usage?: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+  };
+  modelUsed?: string;
 }
 
 /**
@@ -64,6 +72,17 @@ async function exampleArchitectureDiagram() {
     console.log('✅ Architecture diagram generated successfully!');
     console.log('SVG length:', result.svg?.length);
     console.log('D2 code length:', result.d2Code?.length);
+    
+    // Display token usage information
+    if (result.usage) {
+      console.log('\n📊 Token Usage:');
+      console.log('  Prompt tokens:', result.usage.promptTokens);
+      console.log('  Completion tokens:', result.usage.completionTokens);
+      console.log('  Total tokens:', result.usage.totalTokens);
+      console.log('  Credits used:', Math.ceil(result.usage.totalTokens / 1000));
+      console.log('  Model:', result.modelUsed);
+    }
+    
     console.log('\nD2 Code:\n', result.d2Code);
   } catch (error) {
     console.error('❌ Error:', error);

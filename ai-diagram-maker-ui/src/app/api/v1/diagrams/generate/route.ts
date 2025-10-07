@@ -10,6 +10,7 @@
 import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt } from "@/lib/server/diagram-generation-service";
 import { getRateLimiter } from "@/lib/server/rate-limiter";
+import { updateUserCreditBalance } from "@/prisma/subscriptionFunctions";
 import { NextResponse } from "next/server";
 
 export interface GenerateDiagramRequest {
@@ -215,6 +216,26 @@ export async function POST(req: Request) {
     console.log("=== Diagram Generation Successful ===");
     console.log("SVG generated, length:", result.svg?.length || 0);
     console.log("D2 code length:", result.d2Code?.length || 0);
+
+    // Log token usage and update credit balance
+    if (result.usage && result.usage.totalTokens > 0) {
+      const creditsUsed = Math.ceil(result.usage.totalTokens / 1000);
+      
+      console.log("=== Token Usage ===");
+      console.log("Prompt tokens:", result.usage.promptTokens);
+      console.log("Completion tokens:", result.usage.completionTokens);
+      console.log("Total tokens:", result.usage.totalTokens);
+      console.log("Credits used:", creditsUsed);
+      console.log("Model:", result.modelUsed);
+
+      try {
+        await updateUserCreditBalance(auth.userId, creditsUsed);
+        console.log("✅ Credit balance updated successfully");
+      } catch (error) {
+        console.error("❌ Failed to update credit balance:", error);
+        // Don't fail the request if credit tracking fails
+      }
+    }
 
     // Add rate limit headers to success response if fingerprint was provided
     let rateLimitHeaders: Record<string, string> = {};

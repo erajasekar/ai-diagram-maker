@@ -32,6 +32,13 @@ export interface DiagramGenerationResponse {
     message: string;
     retryAfter?: number;
   };
+  // Token usage tracking
+  usage?: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+  };
+  modelUsed?: string;
 }
 
 /**
@@ -75,11 +82,16 @@ export class DiagramGenerationService {
         return compilationResult;
       }
 
+      // Get model info for tracking
+      const modelInfo = this.getModelInfo();
+
       return {
         success: true,
         svg: compilationResult.svg,
         d2Code: llmResult.d2Code,
-        text: llmResult.text
+        text: llmResult.text,
+        usage: llmResult.usage,
+        modelUsed: `${modelInfo.provider}:${modelInfo.model}`
       };
 
     } catch (error) {
@@ -138,10 +150,18 @@ export class DiagramGenerationService {
 
     const { d2Code, textContent } = this.extractD2CodeAndText(result.text);
 
+    // Extract token usage from AI SDK response
+    const usage = result.usage ? {
+      promptTokens: result.usage.inputTokens || 0,
+      completionTokens: result.usage.outputTokens || 0,
+      totalTokens: (result.usage.inputTokens || 0) + (result.usage.outputTokens || 0)
+    } : undefined;
+
     if (!d2Code && textContent) {
       return {
         success: true,
-        text: textContent
+        text: textContent,
+        usage
       };
     }
 
@@ -150,14 +170,16 @@ export class DiagramGenerationService {
         success: false,
         error: "Failed to extract D2 code from response",
         details: "The AI response did not contain valid D2 code blocks.",
-        text: textContent || undefined
+        text: textContent || undefined,
+        usage
       };
     }
 
     return {
       success: true,
       d2Code,
-      text: textContent || undefined
+      text: textContent || undefined,
+      usage
     };
   }
 
