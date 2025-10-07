@@ -13,6 +13,9 @@ import { getRateLimiter } from "@/lib/server/rate-limiter";
 import { updateUserCreditBalance } from "@/prisma/subscriptionFunctions";
 import { NextResponse } from "next/server";
 
+// Set maximum duration for this route to 60 seconds
+export const maxDuration = 60;
+
 export interface GenerateDiagramRequest {
   userPrompt: string;
   diagramType?: string;
