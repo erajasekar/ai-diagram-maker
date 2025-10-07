@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useCallback, memo } from 'react';
+import { useRef, useEffect } from 'react';
 import { Code, Save, Copy } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { Button } from '@/components/ui/button';
@@ -32,33 +32,6 @@ export const CodeEditor = ({
   onCopy
 }: CodeEditorProps) => {
   const codeViewRef = useRef<HTMLDivElement>(null);
-
-  // RAJA: Log component renders
-  console.log('RAJA: CodeEditor RENDER', {
-    hasUnsavedChanges,
-    isSaving,
-    timestamp: new Date().toISOString()
-  });
-
-  // RAJA: Log props changes for debugging
-  useEffect(() => {
-    console.log('RAJA: CodeEditor props changed:', {
-      hasUnsavedChanges,
-      isSaving,
-      isButtonDisabled: !hasUnsavedChanges || isSaving,
-      editableD2CodeLength: editableD2Code.length,
-      currentD2CodeLength: currentD2Code.length
-    });
-  }, [hasUnsavedChanges, isSaving, editableD2Code, currentD2Code]);
-
-  // Stabilize event handlers to prevent re-renders
-  const handleSaveClick = useCallback(() => {
-    console.log('RAJA: handleSaveClick called', {
-      hasUnsavedChanges,
-      isSaving
-    });
-    onSave();
-  }, [onSave, hasUnsavedChanges, isSaving]);
 
   // Auto-scroll to bottom when D2 code is streaming
   useEffect(() => {
@@ -102,55 +75,7 @@ export const CodeEditor = ({
         <div className="flex items-center space-x-2">
           {/* Save Button */}
           <Button
-            onMouseEnter={(e) => {
-              console.log('RAJA: Mouse entered Save button', {
-                hasUnsavedChanges,
-                isSaving,
-                isDisabled: !hasUnsavedChanges || isSaving,
-                targetElement: e.target,
-                currentTargetElement: e.currentTarget,
-                targetTagName: (e.target as HTMLElement).tagName,
-                currentTargetTagName: (e.currentTarget as HTMLElement).tagName
-              });
-            }}
-            onMouseLeave={(e) => {
-              console.log('RAJA: Mouse left Save button', {
-                targetElement: e.target,
-                relatedTarget: e.relatedTarget,
-                relatedTagName: e.relatedTarget ? (e.relatedTarget as HTMLElement).tagName : 'null'
-              });
-            }}
-            onMouseDown={(e) => {
-              console.log('RAJA: Mouse DOWN on Save button', {
-                button: e.button,
-                buttons: e.buttons,
-                hasUnsavedChanges,
-                isSaving,
-                isDisabled: !hasUnsavedChanges || isSaving,
-                target: e.target,
-                currentTarget: e.currentTarget
-              });
-            }}
-            onMouseUp={(e) => {
-              console.log('RAJA: Mouse UP on Save button', {
-                button: e.button,
-                hasUnsavedChanges,
-                isSaving
-              });
-            }}
-            onClick={(e) => {
-              console.log('RAJA: Save button ONCLICK fired!', {
-                hasUnsavedChanges,
-                isSaving,
-                isDisabled: !hasUnsavedChanges || isSaving,
-                timestamp: new Date().toISOString(),
-                event: e,
-                defaultPrevented: e.defaultPrevented,
-                propagationStopped: e.isPropagationStopped()
-              });
-              handleSaveClick();
-              console.log('RAJA: handleSaveClick() called');
-            }}
+            onClick={onSave}
             disabled={!hasUnsavedChanges || isSaving}
             variant={hasUnsavedChanges && !isSaving ? "default" : "secondary"}
             size="sm"
@@ -219,14 +144,7 @@ export const CodeEditor = ({
         ) : (
             <textarea
             value={editableD2Code}
-            onChange={(e) => {
-              console.log('RAJA: Code changed in editor', {
-                newLength: e.target.value.length,
-                oldLength: editableD2Code.length,
-                hasUnsavedChanges
-              });
-              onCodeChange(e.target.value);
-            }}
+            onChange={(e) => onCodeChange(e.target.value)}
             className="w-full h-full bg-transparent text-green-400 text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50"
             style={{
               minHeight: '100%',
@@ -242,6 +160,3 @@ export const CodeEditor = ({
     </div>
   );
 };
-
-// Memoize component to prevent unnecessary re-renders from parent
-export const MemoizedCodeEditor = memo(CodeEditor);
