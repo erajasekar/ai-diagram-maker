@@ -77,13 +77,23 @@ export class DiagramGenerationService {
         return llmResult;
       }
 
-      const compilationResult = await this.compileD2ToSvg(llmResult.d2Code!);
+      // Get model info for tracking
+      const modelInfo = this.getModelInfo();
+
+      // If there's no D2 code, return text-only response (e.g., clarifying questions)
+      if (!llmResult.d2Code) {
+        return {
+          success: true,
+          text: llmResult.text,
+          usage: llmResult.usage,
+          modelUsed: `${modelInfo.provider}:${modelInfo.model}`
+        };
+      }
+
+      const compilationResult = await this.compileD2ToSvg(llmResult.d2Code);
       if (!compilationResult.success) {
         return compilationResult;
       }
-
-      // Get model info for tracking
-      const modelInfo = this.getModelInfo();
 
       return {
         success: true,
@@ -296,18 +306,10 @@ export class DiagramGenerationService {
       const mockResult = MockResponseService.generateNonStreamingMockResponse(enhancedPrompt);
       const { d2Code, textContent } = this.extractD2CodeAndText(mockResult.text);
 
-      if (!d2Code && textContent) {
-        return {
-          success: true,
-          text: textContent
-        };
-      }
-
+      // If there's no D2 code, return text-only response (e.g., clarifying questions)
       if (!d2Code) {
         return {
-          success: false,
-          error: "Failed to extract D2 code from mock response",
-          details: "The mock response did not contain valid D2 code blocks.",
+          success: true,
           text: textContent || undefined
         };
       }
