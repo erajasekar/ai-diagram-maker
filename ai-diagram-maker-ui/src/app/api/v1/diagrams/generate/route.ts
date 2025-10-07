@@ -194,6 +194,15 @@ export async function POST(req: Request) {
         statusCode = 429; // Too Many Requests
       } else if (result.error === "Failed to compile D2 code") {
         statusCode = 422; // Unprocessable Entity (LLM generated invalid D2)
+        
+        // Log actual D2 compilation error details
+        console.error("=== D2 Compilation Error ===");
+        console.error("Error:", result.error);
+        console.error("Details:", result.details);
+        if (result.d2Code) {
+          console.error("D2 Code that failed to compile:");
+          console.error(result.d2Code);
+        }
       }
 
       return NextResponse.json(result, { 
