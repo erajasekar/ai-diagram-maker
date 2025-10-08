@@ -44,3 +44,5 @@ next-env.d.ts
 .windsurf/
 *.log
 
+# diagram exports
+/diagram-exports/
