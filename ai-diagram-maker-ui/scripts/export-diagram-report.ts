@@ -255,7 +255,7 @@ function generateMarkdown(userReports: UserReport[], reportDate: Date): string {
           lines.push('');
 
           lines.push(`**Diagram Code:**`);
-          lines.push('```');
+          lines.push('```d2');
           lines.push(revision.diagramCode);
           lines.push('```');
           lines.push('');
