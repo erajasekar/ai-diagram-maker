@@ -373,6 +373,8 @@ users: {
 
 **CRITICAL**: When creating UML class diagrams, use D2's native class shape syntax. **NEVER use markdown labels with HTML-like tags** (e.g., <<interface>>, <abstract>) as they cause compilation errors.
 
+**IMPORTANT - NO COLORS FOR CLASS SHAPES**: Class shapes (shape: class) should NEVER have color styling applied. Do not use style.fill or style.stroke on class elements. This rule applies to all class diagrams, whether explicitly requested as UML diagrams or not. Class diagrams should maintain their default monochrome appearance for clarity and standard UML conventions.
+
 #### Correct UML Class Syntax:
 
 **Basic Class:**
@@ -460,13 +462,11 @@ Strategy: {
   +execute(data): Result
 }
 
-**Example with Styling:**
+**Example:**
 \`\`\`d2
 # Interface: Animal
 Animal: {
   shape: class
-  style.fill: "#F3E5F5"
-  style.stroke: "#666666"
   +name: string
   +age: int
   +speak(): void
@@ -475,8 +475,6 @@ Animal: {
 # Concrete implementation
 Dog: {
   shape: class
-  style.fill: "#E1BEE7"
-  style.stroke: "#666666"
   +name: string
   +age: int
   +breed: string
@@ -798,6 +796,7 @@ For sequence diagrams, apply contextual colors to all participants:
 ### Avoiding Overcomplication
 - Start simple, add complexity gradually
 - **Always apply basic styling (colors, shapes)** - this is mandatory, not over-styling
+- **EXCEPTION: NEVER apply colors to class shapes (shape: class)** - class diagrams must remain monochrome
 - **ONLY use valid style keywords** - refer to the official list in section 4
 - Avoid excessive visual effects (shadows, animations) unless specifically requested
 - Keep connection labels concise and meaningful
@@ -864,7 +863,8 @@ direction: right
 ## 11. Quality Checklist
 
 Before finalizing D2 code, verify:
-- [ ] **MANDATORY**: All nodes have contextual colors applied
+- [ ] **MANDATORY**: All nodes have contextual colors applied (EXCEPT class shapes - see below)
+- [ ] **MANDATORY**: Class shapes (shape: class) must NEVER have color styling (no style.fill or style.stroke)
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Related components use similar color families
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
