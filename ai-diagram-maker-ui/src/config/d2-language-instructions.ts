@@ -390,6 +390,25 @@ ClassName: {
   method2(param): Result
 }
 
+**CRITICAL - Array Types and Special Characters:**
+Array types and types containing special characters (brackets, pipes, etc.) MUST be enclosed in quotes:
+
+✅ CORRECT:
+ShoppingCart: {
+  shape: class
+  +items: "CartItem[]"
+  +tags: "string[]"
+  +status: "pending | active | completed"
+  +data: "Map<string, number>"
+}
+
+❌ WRONG - Unquoted array types cause compilation errors:
+ShoppingCart: {
+  shape: class
+  +items: CartItem[]        # ERROR: Brackets break parsing
+  +status: pending | active  # ERROR: Pipes break parsing
+}
+
 **Visibility Modifiers:**
 Use standard UML prefixes:
 - + for public
@@ -404,9 +423,12 @@ MyClass: {
   -privateField: string
   #protectedField: int
   +publicField: bool
+  +items: "Item[]"           # Array types must be quoted
+  +status: "active | idle"   # Union types must be quoted
   
   +publicMethod(): void
   -privateMethod(): Result
+  +getItems(): "Item[]"      # Return types with brackets must be quoted
 }
 
 **Interfaces and Abstract Classes:**
@@ -478,8 +500,10 @@ Dog: {
   +name: string
   +age: int
   +breed: string
+  +toys: "Toy[]"              # Array types must be quoted
   +speak(): void
   +fetch(): void
+  +getToys(): "Toy[]"         # Return array types must be quoted
 }
 
 Dog -> Animal: implements
