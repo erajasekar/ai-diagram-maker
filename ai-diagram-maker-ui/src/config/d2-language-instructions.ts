@@ -369,15 +369,122 @@ users: {
 }
 \`\`\`
 
-### Class Diagrams
+### Class Diagrams (UML)
+
+**CRITICAL**: When creating UML class diagrams, use D2's native class shape syntax. **NEVER use markdown labels with HTML-like tags** (e.g., <<interface>>, <abstract>) as they cause compilation errors.
+
+#### Correct UML Class Syntax:
+
+**Basic Class:**
+ClassName: {
+  shape: class
+  
+  # Fields (name: type)
+  field1: string
+  field2: int
+  
+  # Methods (name(): returnType)
+  method1(): void
+  method2(param): Result
+}
+
+**Visibility Modifiers:**
+Use standard UML prefixes:
+- + for public
+- - for private
+- # for protected
+- ~ for package/internal
+
+Example:
+MyClass: {
+  shape: class
+  
+  -privateField: string
+  #protectedField: int
+  +publicField: bool
+  
+  +publicMethod(): void
+  -privateMethod(): Result
+}
+
+**Interfaces and Abstract Classes:**
+Use comments or simple text fields to indicate type, NOT HTML-like tags:
+
+# For interfaces - use a comment above
+# Interface: Strategy
+Strategy: {
+  shape: class
+  
+  +execute(data): Result
+  +validate(): bool
+}
+
+# For abstract classes - use a comment above  
+# Abstract: BaseHandler
+BaseHandler: {
+  shape: class
+  
+  #data: string
+  +process(): void
+}
+
+**Class Relationships:**
+# Inheritance (implements/extends)
+ConcreteStrategy: {
+  shape: class
+  +execute(data): Result
+}
+ConcreteStrategy -> Strategy: implements
+
+# Association
+Client: {
+  shape: class
+  -strategy: Strategy
+}
+Client -> Strategy: uses
+
+**Common Mistakes to Avoid:**
+❌ WRONG - Using markdown labels with HTML-like tags:
+Strategy: {
+  shape: class
+  label: |md
+    **Strategy**
+    *<<interface>>*  # This causes compilation errors!
+  |
+}
+
+✅ CORRECT - Use comments and native D2 syntax:
+# Interface: Strategy
+Strategy: {
+  shape: class
+  +execute(data): Result
+}
+
+**Example with Styling:**
 \`\`\`d2
+# Interface: Animal
 Animal: {
   shape: class
   style.fill: "#F3E5F5"
+  style.stroke: "#666666"
   +name: string
   +age: int
   +speak(): void
 }
+
+# Concrete implementation
+Dog: {
+  shape: class
+  style.fill: "#E1BEE7"
+  style.stroke: "#666666"
+  +name: string
+  +age: int
+  +breed: string
+  +speak(): void
+  +fetch(): void
+}
+
+Dog -> Animal: implements
 \`\`\`
 
 ### Sequence Diagrams

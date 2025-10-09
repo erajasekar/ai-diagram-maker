@@ -88,5 +88,6 @@ title: {
 3. **Accuracy**: Use precise information from user input
 4. **Clarity**: Prioritize clear communication over comprehensive detail
 5. **Mandatory Title**: Every diagram must include a descriptive title
+6. **UML Classes**: Use native D2 class syntax, never markdown labels with HTML tags
 
 Remember: Create simple, accurate diagrams using only the information provided. When in doubt, ask specific clarifying questions rather than making assumptions.`;
