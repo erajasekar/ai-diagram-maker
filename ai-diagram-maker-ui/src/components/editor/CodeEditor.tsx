@@ -91,10 +91,10 @@ export const CodeEditor = ({
             onClick={onCopy}
             variant="ghost"
             size="icon"
-            className="h-7 w-7"
+            className="h-7 w-7 hover:bg-slate-700"
             title="Copy D2 Code"
           >
-            <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : ''}`} />
+            <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-slate-300 hover:text-slate-100'}`} />
           </Button>
         </div>
       </div>

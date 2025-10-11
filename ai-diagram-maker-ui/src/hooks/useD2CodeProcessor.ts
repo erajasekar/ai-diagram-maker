@@ -470,18 +470,18 @@ export const useD2CodeProcessor = ({
   }, [compiledSvg, currentDiagramTitle]);
 
   const exportPng = useCallback(async (aspectRatio: AspectRatio = 'original') => {
-    if (!currentD2Code) return;
+    if (!compiledSvg) return;
 
     const filename = generateExportFilename(currentDiagramTitle, 'png');
     
     try {
-      // Pass both SVG content (for client-side) and D2 code (for server-side fallback)
-      await exportPngUtil(compiledSvg, currentD2Code, filename, aspectRatio);
+      // Client-side PNG export
+      await exportPngUtil(compiledSvg, filename, aspectRatio);
     } catch (error) {
       console.error("PNG export failed:", error);
       // You could show a toast notification here if you have one
     }
-  }, [currentD2Code, compiledSvg, currentDiagramTitle]);
+  }, [compiledSvg, currentDiagramTitle]);
 
 
   return {

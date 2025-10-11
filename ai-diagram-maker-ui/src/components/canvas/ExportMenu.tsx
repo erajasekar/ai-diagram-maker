@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ChevronDown, FileImage, FileText } from "lucide-react";
+import { Download, ChevronDown, Image, FileCode } from "lucide-react";
 import { ASPECT_RATIOS, type AspectRatio } from '@/lib/diagram-export';
 import {
   DropdownMenu,
@@ -44,12 +44,12 @@ export const ExportMenu = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
-          <FileText className="w-4 h-4 mr-2" />
+          <FileCode className="w-4 h-4 mr-2" />
           Export as SVG
         </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="cursor-pointer">
-            <FileImage className="w-4 h-4 mr-2" />
+            <Image className="w-4 h-4 mr-2" />
             Export as PNG
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
