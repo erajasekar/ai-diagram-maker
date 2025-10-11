@@ -60,69 +60,118 @@ export const exportSvg = (svgContent: string, filename?: string): void => {
  * Works well for simple diagrams but may fail for complex ones due to security restrictions
  */
 export const exportPngClientSide = async (svgContent: string, filename: string): Promise<void> => {
-  // Find the SVG element in the DOM
-  const svgEl = document.querySelector(".svg-wrapper svg") as SVGElement;
-  if (!svgEl) {
-    throw new Error("No SVG element found to export");
-  }
-
-  // Get viewBox dimensions
-  const viewBox = svgEl.getAttribute("viewBox");
-  if (!viewBox) {
-    throw new Error("SVG element has no viewBox attribute");
-  }
-
-  const viewBoxValues = viewBox.split(" ");
-  const width = parseFloat(viewBoxValues[2]) * window.devicePixelRatio;
-  const height = parseFloat(viewBoxValues[3]) * window.devicePixelRatio;
-
-  // Create blob from SVG
-  const blob = new Blob([new XMLSerializer().serializeToString(svgEl)], {
-    type: "image/svg+xml",
-  });
-  const encoded = URL.createObjectURL(blob);
+  // Create a hidden container for SVG to avoid DOM interference
+  const tempContainer = document.createElement('div');
+  tempContainer.style.position = 'absolute';
+  tempContainer.style.left = '-9999px';
+  tempContainer.style.visibility = 'hidden';
+  document.body.appendChild(tempContainer);
 
   try {
-    // Create image element to load SVG
-    const tempImg = new Image();
-    const loadImage = (): Promise<HTMLImageElement> => {
-      return new Promise((resolve, reject) => {
-        tempImg.onload = () => resolve(tempImg);
-        tempImg.onerror = () => reject(new Error("Failed to load SVG as image"));
-        tempImg.src = encoded;
-      });
-    };
+    // Insert SVG into hidden container
+    tempContainer.innerHTML = svgContent;
+    const svgElement = tempContainer.querySelector('svg');
 
-    const img = await loadImage();
-
-    // Create canvas and draw image
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    
-    if (!ctx) {
-      throw new Error("Failed to get canvas context");
+    if (!svgElement) {
+      throw new Error('Invalid SVG content - no SVG element found');
     }
 
-    // Set white background
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Draw the image
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    
-    // Convert to PNG and download - this may throw SecurityError for tainted canvas
-    const pngData = canvas.toDataURL("image/png");
-    const link = document.createElement("a");
-    link.href = pngData;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Get device pixel ratio for high-DPI displays
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    const scaleFactor = Math.max(devicePixelRatio, 2); // Minimum 2x for crisp images
+
+    // Get original SVG dimensions with multiple fallback strategies
+    let originalSvgWidth: number, originalSvgHeight: number;
+
+    if (svgElement.width?.baseVal?.value && svgElement.height?.baseVal?.value) {
+      originalSvgWidth = svgElement.width.baseVal.value;
+      originalSvgHeight = svgElement.height.baseVal.value;
+    } else if (svgElement.viewBox?.baseVal) {
+      originalSvgWidth = svgElement.viewBox.baseVal.width;
+      originalSvgHeight = svgElement.viewBox.baseVal.height;
+    } else {
+      // Fallback: get computed dimensions
+      const rect = svgElement.getBoundingClientRect();
+      originalSvgWidth = rect.width || 800;
+      originalSvgHeight = rect.height || 600;
+    }
+
+    // Create canvas with high resolution
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+      throw new Error('Failed to get canvas context');
+    }
+
+    // Set canvas size with high resolution
+    const outputWidth = originalSvgWidth * scaleFactor;
+    const outputHeight = originalSvgHeight * scaleFactor;
+
+    canvas.width = outputWidth;
+    canvas.height = outputHeight;
+
+    // Scale the context to match the device pixel ratio
+    ctx.scale(scaleFactor, scaleFactor);
+
+    // Enable high-quality rendering
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    // Fill white background
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, originalSvgWidth, originalSvgHeight);
+
+    // Ensure SVG has proper namespace
+    let processedSvgData = new XMLSerializer().serializeToString(svgElement);
+    if (!processedSvgData.includes('xmlns="http://www.w3.org/2000/svg"')) {
+      processedSvgData = processedSvgData.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+
+    // Create data URL with Base64 encoding (more reliable than blob URL)
+    const dataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(processedSvgData)));
+
+    // Load and draw the image
+    await new Promise<void>((resolve, reject) => {
+      const img = new Image();
+      
+      img.onload = function () {
+        try {
+          // Draw image to canvas
+          ctx.drawImage(img, 0, 0, originalSvgWidth, originalSvgHeight);
+
+          // Convert to PNG with high quality using toBlob (more reliable than toDataURL)
+          canvas.toBlob(function (blob) {
+            if (!blob) {
+              reject(new Error('Failed to create PNG blob'));
+              return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            console.log(`PNG generated: ${outputWidth}x${outputHeight} pixels (${scaleFactor}x scale)`);
+            resolve();
+          }, 'image/png', 1.0); // Maximum quality
+        } catch (error) {
+          reject(error);
+        }
+      };
+
+      img.onerror = function () {
+        reject(new Error('Failed to load SVG as image'));
+      };
+
+      img.crossOrigin = 'anonymous';
+      img.src = dataUrl;
+    });
   } finally {
     // Clean up
-    URL.revokeObjectURL(encoded);
+    document.body.removeChild(tempContainer);
   }
 };
 
