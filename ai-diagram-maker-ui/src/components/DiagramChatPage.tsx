@@ -276,14 +276,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const isUserInteractingWithCanvas = useRef(false);
   const focusTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-scroll to bottom of chat
-  const scrollToBottom = () => {
-    // Only scroll to bottom if user is not actively interacting with canvas
-    if (!isUserInteractingWithCanvas.current) {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   // Focus canvas when D2 content is rendered
   const focusCanvas = useCallback(() => {
     if (canvasRef.current && !isUserInteractingWithCanvas.current) {
@@ -311,10 +303,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       isUserInteractingWithCanvas.current = false;
     }, 2000); // 2 seconds of no interaction before allowing auto-scroll again
   }, []);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [chat.messages]);
 
   // Focus canvas when streaming D2 HTML is updated (diagram is rendered)
   useEffect(() => {
