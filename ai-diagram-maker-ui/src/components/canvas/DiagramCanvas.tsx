@@ -1,19 +1,11 @@
 "use client";
 
-import { Copy, Download, ChevronDown, FileImage, FileText, Maximize2 } from "lucide-react";
-import { ASPECT_RATIOS, type AspectRatio } from '@/lib/diagram-export';
+import { Copy, Maximize2 } from "lucide-react";
+import { type AspectRatio } from '@/lib/diagram-export';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { ExportMenu } from './ExportMenu';
 import { Button } from '@/components/ui/button';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
@@ -238,41 +230,10 @@ export const DiagramCanvasHeader = ({
             </Button>
             {compiledSvg && (
               <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      title="Export diagram"
-                    >
-                      <Download className="w-4 h-4 mr-1" />
-                      <ChevronDown className="w-3 h-3" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
-                      <FileText className="w-4 h-4 mr-2" />
-                      Export as SVG
-                    </DropdownMenuItem>
-                    <DropdownMenuSub>
-                      <DropdownMenuSubTrigger className="cursor-pointer">
-                        <FileImage className="w-4 h-4 mr-2" />
-                        Export as PNG
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent>
-                        {ASPECT_RATIOS.map((ratio) => (
-                          <DropdownMenuItem
-                            key={ratio.value}
-                            onClick={() => onExportPng(ratio.value)}
-                            className="cursor-pointer"
-                          >
-                            {ratio.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuSubContent>
-                    </DropdownMenuSub>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <ExportMenu
+                  onExportSvg={onExportSvg}
+                  onExportPng={onExportPng}
+                />
                 {onFullscreen && (
                   <Button
                     onClick={onFullscreen}

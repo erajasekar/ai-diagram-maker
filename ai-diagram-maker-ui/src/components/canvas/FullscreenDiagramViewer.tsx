@@ -1,23 +1,19 @@
 "use client";
 
 import { useRef, useEffect } from 'react';
-import { X, Download, ChevronDown, FileImage, FileText } from "lucide-react";
+import { X } from "lucide-react";
+import { type AspectRatio } from '@/lib/diagram-export';
 import { Button } from '@/components/ui/button';
 import { ZoomControls } from './ZoomControls';
 import { SvgRenderer } from './SvgRenderer';
+import { ExportMenu } from './ExportMenu';
 import { useZoomControls } from '@/hooks/useZoomControls';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 interface FullscreenDiagramViewerProps {
   compiledSvg: string;
   onClose: () => void;
   onExportSvg: () => void;
-  onExportPng: () => Promise<void>;
+  onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
 }
 
 /**
@@ -69,30 +65,12 @@ export const FullscreenDiagramViewer = ({
         </h2>
         
         <div className="flex items-center gap-2 ml-auto">
-          {/* Export Dropdown */}
+          {/* Export Menu */}
           {compiledSvg && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  title="Export diagram"
-                >
-                  <Download className="w-4 h-4 mr-1" />
-                  <ChevronDown className="w-3 h-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Export as SVG
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onExportPng} className="cursor-pointer">
-                  <FileImage className="w-4 h-4 mr-2" />
-                  Export as PNG
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <ExportMenu
+              onExportSvg={onExportSvg}
+              onExportPng={onExportPng}
+            />
           )}
           
           {/* Close Button */}

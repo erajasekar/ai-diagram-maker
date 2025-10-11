@@ -8,7 +8,7 @@
 /**
  * Aspect ratio options for PNG export
  */
-export type AspectRatio = 'original' | '1:1' | '4:3' | '16:9';
+export type AspectRatio = 'original' | '1:1' | '4:3' | '16:9' | 'a4-landscape' | 'a4-portrait';
 
 /**
  * Aspect ratio configuration
@@ -21,12 +21,15 @@ export interface AspectRatioConfig {
 
 /**
  * Available aspect ratios for PNG export
+ * A4 paper size: 210mm x 297mm (aspect ratio ~1.414)
  */
 export const ASPECT_RATIOS: AspectRatioConfig[] = [
   { value: 'original', label: 'Original Size', ratio: null },
   { value: '1:1', label: '1:1 (Square)', ratio: 1 },
   { value: '4:3', label: '4:3 (Standard)', ratio: 4 / 3 },
   { value: '16:9', label: '16:9 (Widescreen)', ratio: 16 / 9 },
+  { value: 'a4-landscape', label: 'A4 Landscape', ratio: 297 / 210 }, // ~1.414
+  { value: 'a4-portrait', label: 'A4 Portrait', ratio: 210 / 297 }, // ~0.707
 ];
 
 /**
