@@ -314,10 +314,10 @@ export const exportPng = async (
   const finalFilename = filename || `diagram-${Date.now()}.png`;
 
   // Quick heuristic: if SVG is small and simple, try client-side first
-  const shouldTryClientFirst = svgContent && svgContent.length < 50000 && !svgContent.includes('foreignObject');
-
+  //const shouldTryClientFirst = svgContent && svgContent.length < 50000 && !svgContent.includes('foreignObject');
+  const shouldTryClientFirst = true;
   try {
-    if (shouldTryClientFirst && svgContent) {
+    if (svgContent) {
       console.log('🖼️ Attempting client-side PNG export...');
       // First, try client-side canvas approach for simple diagrams
       await exportPngClientSide(svgContent, finalFilename, aspectRatio);
