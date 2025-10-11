@@ -17,7 +17,7 @@ import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAct
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
-import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename } from '@/lib/diagram-export';
+import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename, type AspectRatio } from '@/lib/diagram-export';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -33,7 +33,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   saveD2Code: () => Promise<void>;
   copyD2Code: (viewMode: "chat" | "code") => Promise<void>;
   exportSvg: () => void;
-  exportPng: () => Promise<void>;
+  exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   renderD2WithTerrastruct: (d2Code: string) => Promise<void>;
   saveDiagramToDatabase: (
     d2Code: string, 
@@ -469,14 +469,14 @@ export const useD2CodeProcessor = ({
     exportSvgUtil(compiledSvg, filename);
   }, [compiledSvg, currentDiagramTitle]);
 
-  const exportPng = useCallback(async () => {
+  const exportPng = useCallback(async (aspectRatio: AspectRatio = 'original') => {
     if (!currentD2Code) return;
 
     const filename = generateExportFilename(currentDiagramTitle, 'png');
     
     try {
       // Pass both SVG content (for client-side) and D2 code (for server-side fallback)
-      await exportPngUtil(compiledSvg, currentD2Code, filename);
+      await exportPngUtil(compiledSvg, currentD2Code, filename, aspectRatio);
     } catch (error) {
       console.error("PNG export failed:", error);
       // You could show a toast notification here if you have one

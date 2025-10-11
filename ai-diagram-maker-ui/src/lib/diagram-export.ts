@@ -6,6 +6,30 @@
  */
 
 /**
+ * Aspect ratio options for PNG export
+ */
+export type AspectRatio = 'original' | '1:1' | '4:3' | '16:9';
+
+/**
+ * Aspect ratio configuration
+ */
+export interface AspectRatioConfig {
+  value: AspectRatio;
+  label: string;
+  ratio: number | null; // null for original size
+}
+
+/**
+ * Available aspect ratios for PNG export
+ */
+export const ASPECT_RATIOS: AspectRatioConfig[] = [
+  { value: 'original', label: 'Original Size', ratio: null },
+  { value: '1:1', label: '1:1 (Square)', ratio: 1 },
+  { value: '4:3', label: '4:3 (Standard)', ratio: 4 / 3 },
+  { value: '16:9', label: '16:9 (Widescreen)', ratio: 16 / 9 },
+];
+
+/**
  * Sanitizes a filename by removing invalid characters and ensuring it's safe for download
  */
 export const sanitizeFilename = (filename: string): string => {
@@ -58,8 +82,16 @@ export const exportSvg = (svgContent: string, filename?: string): void => {
 /**
  * Client-side PNG export using canvas
  * Works well for simple diagrams but may fail for complex ones due to security restrictions
+ * 
+ * @param svgContent - The SVG content to export
+ * @param filename - The filename for the exported PNG
+ * @param aspectRatio - The aspect ratio for the output (default: 'original')
  */
-export const exportPngClientSide = async (svgContent: string, filename: string): Promise<void> => {
+export const exportPngClientSide = async (
+  svgContent: string, 
+  filename: string,
+  aspectRatio: AspectRatio = 'original'
+): Promise<void> => {
   // Create a hidden container for SVG to avoid DOM interference
   const tempContainer = document.createElement('div');
   tempContainer.style.position = 'absolute';
@@ -96,6 +128,51 @@ export const exportPngClientSide = async (svgContent: string, filename: string):
       originalSvgHeight = rect.height || 600;
     }
 
+    // Calculate canvas dimensions and SVG scaling based on aspect ratio
+    let canvasWidth: number, canvasHeight: number, scaledSvgWidth: number, scaledSvgHeight: number;
+    const aspectRatioConfig = ASPECT_RATIOS.find(r => r.value === aspectRatio);
+
+    if (aspectRatioConfig?.ratio) {
+      // Use aspect ratio - ensure entire SVG fits within the target ratio
+      const targetRatio = aspectRatioConfig.ratio;
+
+      // Maintain a reasonable canvas size (minimum 400px on smaller dimension)
+      const minDimension = 400;
+      const maxDimension = Math.max(originalSvgWidth, originalSvgHeight, 800);
+
+      if (targetRatio > 1) {
+        // Landscape ratio
+        canvasWidth = maxDimension;
+        canvasHeight = maxDimension / targetRatio;
+        if (canvasHeight < minDimension) {
+          canvasHeight = minDimension;
+          canvasWidth = minDimension * targetRatio;
+        }
+      } else {
+        // Portrait ratio
+        canvasHeight = maxDimension;
+        canvasWidth = maxDimension * targetRatio;
+        if (canvasWidth < minDimension) {
+          canvasWidth = minDimension;
+          canvasHeight = minDimension / targetRatio;
+        }
+      }
+
+      // Calculate how to fit the SVG within the canvas (contain behavior)
+      const scaleX = canvasWidth / originalSvgWidth;
+      const scaleY = canvasHeight / originalSvgHeight;
+      const scale = Math.min(scaleX, scaleY); // Use smaller scale to ensure it fits
+
+      scaledSvgWidth = originalSvgWidth * scale;
+      scaledSvgHeight = originalSvgHeight * scale;
+    } else {
+      // Original size
+      canvasWidth = originalSvgWidth;
+      canvasHeight = originalSvgHeight;
+      scaledSvgWidth = originalSvgWidth;
+      scaledSvgHeight = originalSvgHeight;
+    }
+
     // Create canvas with high resolution
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -105,8 +182,8 @@ export const exportPngClientSide = async (svgContent: string, filename: string):
     }
 
     // Set canvas size with high resolution
-    const outputWidth = originalSvgWidth * scaleFactor;
-    const outputHeight = originalSvgHeight * scaleFactor;
+    const outputWidth = canvasWidth * scaleFactor;
+    const outputHeight = canvasHeight * scaleFactor;
 
     canvas.width = outputWidth;
     canvas.height = outputHeight;
@@ -120,7 +197,7 @@ export const exportPngClientSide = async (svgContent: string, filename: string):
 
     // Fill white background
     ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, originalSvgWidth, originalSvgHeight);
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     // Ensure SVG has proper namespace
     let processedSvgData = new XMLSerializer().serializeToString(svgElement);
@@ -137,8 +214,12 @@ export const exportPngClientSide = async (svgContent: string, filename: string):
       
       img.onload = function () {
         try {
-          // Draw image to canvas
-          ctx.drawImage(img, 0, 0, originalSvgWidth, originalSvgHeight);
+          // Calculate positioning to center the SVG in the canvas
+          const x = (canvasWidth - scaledSvgWidth) / 2;
+          const y = (canvasHeight - scaledSvgHeight) / 2;
+
+          // Draw image centered in the canvas
+          ctx.drawImage(img, x, y, scaledSvgWidth, scaledSvgHeight);
 
           // Convert to PNG with high quality using toBlob (more reliable than toDataURL)
           canvas.toBlob(function (blob) {
@@ -154,7 +235,7 @@ export const exportPngClientSide = async (svgContent: string, filename: string):
             link.click();
             URL.revokeObjectURL(url);
 
-            console.log(`PNG generated: ${outputWidth}x${outputHeight} pixels (${scaleFactor}x scale)`);
+            console.log(`PNG generated: ${outputWidth}x${outputHeight} pixels (${scaleFactor}x scale) - ${aspectRatioConfig?.label || 'Original Size'}`);
             resolve();
           }, 'image/png', 1.0); // Maximum quality
         } catch (error) {
@@ -211,8 +292,18 @@ export const exportPngServerSide = async (d2Code: string, filename: string): Pro
 /**
  * Smart PNG export that tries client-side first, then falls back to MCP server
  * Provides optimal performance with reliable fallback
+ * 
+ * @param svgContent - The SVG content to export
+ * @param d2Code - The D2 code for server-side fallback
+ * @param filename - Optional filename for the export
+ * @param aspectRatio - The aspect ratio for the output (default: 'original')
  */
-export const exportPng = async (svgContent: string, d2Code: string, filename?: string): Promise<void> => {
+export const exportPng = async (
+  svgContent: string, 
+  d2Code: string, 
+  filename?: string,
+  aspectRatio: AspectRatio = 'original'
+): Promise<void> => {
   if (!svgContent && !d2Code) {
     throw new Error('Either SVG content or D2 code must be provided for export');
   }
@@ -226,7 +317,7 @@ export const exportPng = async (svgContent: string, d2Code: string, filename?: s
     if (shouldTryClientFirst && svgContent) {
       console.log('🖼️ Attempting client-side PNG export...');
       // First, try client-side canvas approach for simple diagrams
-      await exportPngClientSide(svgContent, finalFilename);
+      await exportPngClientSide(svgContent, finalFilename, aspectRatio);
       console.log('✅ Client-side PNG export successful');
     } else if (d2Code) {
       console.log('🖼️ Using MCP server for PNG export (complex diagram or no SVG)...');
@@ -247,7 +338,7 @@ export const exportPng = async (svgContent: string, d2Code: string, filename?: s
         console.log('✅ Fallback MCP server export successful');
       } else if (!shouldTryClientFirst && svgContent) {
         console.log('🔄 Falling back to client-side export...');
-        await exportPngClientSide(svgContent, finalFilename);
+        await exportPngClientSide(svgContent, finalFilename, aspectRatio);
         console.log('✅ Fallback client-side export successful');
       } else {
         throw error; // Re-throw if no fallback is possible
@@ -266,6 +357,7 @@ export interface ExportOptions {
   title?: string;
   format: 'svg' | 'png';
   customFilename?: string;
+  aspectRatio?: AspectRatio;
 }
 
 /**
@@ -278,7 +370,7 @@ export const exportDiagram = async (
   options: ExportOptions,
   d2Code?: string
 ): Promise<void> => {
-  const { title = '', format, customFilename } = options;
+  const { title = '', format, customFilename, aspectRatio = 'original' } = options;
   
   const filename = customFilename || generateExportFilename(title, format);
   
@@ -291,7 +383,7 @@ export const exportDiagram = async (
     if (!svgContent && !d2Code) {
       throw new Error('PNG export requires either SVG content or D2 code');
     }
-    await exportPng(svgContent, d2Code || '', filename);
+    await exportPng(svgContent, d2Code || '', filename, aspectRatio);
   } else {
     throw new Error(`Unsupported export format: ${format}`);
   }

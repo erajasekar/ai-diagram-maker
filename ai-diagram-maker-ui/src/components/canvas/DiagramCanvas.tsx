@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Download, ChevronDown, FileImage, FileText, Maximize2 } from "lucide-react";
+import { ASPECT_RATIOS, type AspectRatio } from '@/lib/diagram-export';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
@@ -8,6 +9,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from '@/components/ui/button';
@@ -167,7 +171,7 @@ interface DiagramCanvasHeaderProps {
   copySuccess: boolean;
   onCopy: () => void;
   onExportSvg: () => void;
-  onExportPng: () => Promise<void>;
+  onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   onFullscreen?: () => void;
   // Revision viewer props
   showRevisionNavigator?: boolean;
@@ -245,15 +249,28 @@ export const DiagramCanvasHeader = ({
                       <ChevronDown className="w-3 h-3" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
                       <FileText className="w-4 h-4 mr-2" />
                       Export as SVG
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={onExportPng} className="cursor-pointer">
-                      <FileImage className="w-4 h-4 mr-2" />
-                      Export as PNG
-                    </DropdownMenuItem>
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="cursor-pointer">
+                        <FileImage className="w-4 h-4 mr-2" />
+                        Export as PNG
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent>
+                        {ASPECT_RATIOS.map((ratio) => (
+                          <DropdownMenuItem
+                            key={ratio.value}
+                            onClick={() => onExportPng(ratio.value)}
+                            className="cursor-pointer"
+                          >
+                            {ratio.label}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 {onFullscreen && (
