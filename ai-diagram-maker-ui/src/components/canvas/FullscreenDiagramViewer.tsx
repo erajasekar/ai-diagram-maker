@@ -34,6 +34,26 @@ export const FullscreenDiagramViewer = ({
     svgWrapperRef
   });
 
+  // Prevent body scroll when fullscreen is active and scroll to top
+  useEffect(() => {
+    // Save original overflow style and scroll position
+    const originalOverflow = document.body.style.overflow;
+    const originalScrollY = window.scrollY;
+    
+    // Scroll to top to ensure header is visible
+    window.scrollTo(0, 0);
+    
+    // Prevent body scroll
+    document.body.style.overflow = 'hidden';
+    
+    // Restore on cleanup
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      // Restore scroll position when exiting fullscreen
+      window.scrollTo(0, originalScrollY);
+    };
+  }, []);
+
   // Handle ESC key to close fullscreen
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -87,7 +107,7 @@ export const FullscreenDiagramViewer = ({
 
       {/* Diagram Canvas */}
       <div className="absolute inset-0 pt-16">
-        <div className="w-full h-full bg-background overflow-hidden relative">
+        <div className="w-full h-full bg-background overflow-auto relative">
           <SvgRenderer
             compiledSvg={compiledSvg}
             diagramContainerRef={diagramContainerRef}
