@@ -8,6 +8,7 @@ const prisma = new PrismaClient();
 
 interface UserCreditStatus {
   userId: string;
+  email: string;
   hasCredits: boolean;
 }
 
@@ -41,8 +42,8 @@ function formatDateForFilename(date: Date): string {
  * Convert array of objects to CSV string
  */
 function convertToCSV(data: UserCreditStatus[]): string {
-  const headers = ['userId', 'hasCredits'];
-  const rows = data.map(item => [item.userId, item.hasCredits.toString()]);
+  const headers = ['userId', 'email', 'hasCredits'];
+  const rows = data.map(item => [item.userId, item.email, item.hasCredits.toString()]);
   
   const csvLines = [
     headers.join(','),
@@ -125,6 +126,7 @@ async function main() {
 
       return {
         userId: user.id,
+        email: user.email,
         hasCredits,
       };
     });

@@ -23,15 +23,16 @@ This will export all users created on or after January 1, 2025, along with their
 The script generates a CSV file in the `diagram-exports` directory with the following format:
 
 ```csv
-userId,hasCredits
-user-id-1,true
-user-id-2,false
-user-id-3,false
+userId,email,hasCredits
+user-id-1,user1@example.com,true
+user-id-2,user2@example.com,false
+user-id-3,user3@example.com,false
 ```
 
 ### Output Fields
 
 - **userId**: The unique identifier for the user
+- **email**: The user's email address
 - **hasCredits**: Boolean value indicating whether the user has active credits
   - `true`: User has credits remaining in their current billing cycle
   - `false`: User's credits have expired or they have no credits
