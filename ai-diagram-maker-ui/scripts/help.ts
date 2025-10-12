@@ -62,8 +62,8 @@ const scripts = [
   {
     name: 'db:export-expired-credits',
     command: 'npm run db:export-expired-credits',
-    description: 'Export users with expired credits (created after specified date)',
-    usage: 'npm run db:export-expired-credits -- YYYY-MM-DD\n       Example: npm run db:export-expired-credits -- 2025-01-01\n       Output: CSV file with userId and hasCredits columns',
+    description: 'Export users with expired/no credits (created after specified date)',
+    usage: 'npm run db:export-expired-credits -- YYYY-MM-DD\n       Example: npm run db:export-expired-credits -- 2025-01-01\n       Output: CSV file with userId, email, and hasCredits (only false values)',
   },
   {
     name: 'validate-config',

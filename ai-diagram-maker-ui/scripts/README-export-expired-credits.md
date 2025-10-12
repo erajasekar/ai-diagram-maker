@@ -2,7 +2,7 @@
 
 ## Overview
 
-This script queries the database to find all users who have expired credits, filtered by users created after a specified date. The results are exported to a CSV file.
+This script queries the database to find all users who have expired or no credits, filtered by users created after a specified date. Only users with `hasCredits = false` are included in the output CSV file.
 
 ## Usage
 
@@ -24,17 +24,17 @@ The script generates a CSV file in the `diagram-exports` directory with the foll
 
 ```csv
 userId,email,hasCredits
-user-id-1,user1@example.com,true
 user-id-2,user2@example.com,false
 user-id-3,user3@example.com,false
 ```
+
+**Note**: Only users with `hasCredits = false` are included in the output.
 
 ### Output Fields
 
 - **userId**: The unique identifier for the user
 - **email**: The user's email address
-- **hasCredits**: Boolean value indicating whether the user has active credits
-  - `true`: User has credits remaining in their current billing cycle
+- **hasCredits**: Boolean value (always `false` in output)
   - `false`: User's credits have expired or they have no credits
 
 ## Credit Expiration Logic
@@ -47,8 +47,8 @@ The script determines if a user has credits based on the following criteria:
 
 3. **Active Billing Cycle**: If the billing cycle is still active:
    - Calculates remaining credits: `totalCreditsLimit - totalCreditsUsed`
-   - If remaining credits > 0, then `hasCredits = true`
-   - Otherwise, `hasCredits = false`
+   - If remaining credits > 0, then `hasCredits = true` (user is excluded from output)
+   - Otherwise, `hasCredits = false` (user is included in output)
 
 ## Output File Location
 
@@ -57,9 +57,9 @@ Files are saved to: `diagram-exports/expired-credits-users-YYYY-MM-DD.csv`
 ## Statistics
 
 The script outputs statistics including:
-- Total number of users found
-- Number of users with active credits
-- Number of users without credits (expired)
+- Total number of users checked (created after the specified date)
+- Number of users with expired/no credits (included in CSV)
+- Number of users with active credits (excluded from CSV)
 
 ## Example Output
 
@@ -76,9 +76,9 @@ Generating CSV...
 📍 Path: /path/to/project/diagram-exports/expired-credits-users-2025-01-01.csv
 
 📊 Statistics:
-   - Total Users: 150
-   - Users with Credits: 45
-   - Users without Credits (Expired): 105
+   - Total Users Checked: 150
+   - Users with Expired/No Credits: 105
+   - Users with Active Credits: 45
 ```
 
 ## Requirements

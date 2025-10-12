@@ -99,37 +99,39 @@ async function main() {
       return;
     }
 
-    // Process users to determine credit status
-    const userCreditStatuses: UserCreditStatus[] = users.map(user => {
-      let hasCredits = false;
+    // Process users to determine credit status and filter for expired credits only
+    const userCreditStatuses: UserCreditStatus[] = users
+      .map(user => {
+        let hasCredits = false;
 
-      if (user.creditBalance) {
-        // Check if billing cycle has expired
-        const billingCycleEndDate = new Date(user.creditBalance.billingCycleEndDate);
-        const hasExpired = billingCycleEndDate < now;
+        if (user.creditBalance) {
+          // Check if billing cycle has expired
+          const billingCycleEndDate = new Date(user.creditBalance.billingCycleEndDate);
+          const hasExpired = billingCycleEndDate < now;
 
-        if (!hasExpired) {
-          // Billing cycle is still active, check if they have credits remaining
-          const totalCreditsLimit = Number(user.creditBalance.totalCreditsLimit);
-          const totalCreditsUsed = Number(user.creditBalance.totalCreditsUsed);
-          const creditsRemaining = totalCreditsLimit - totalCreditsUsed;
-          
-          hasCredits = creditsRemaining > 0;
+          if (!hasExpired) {
+            // Billing cycle is still active, check if they have credits remaining
+            const totalCreditsLimit = Number(user.creditBalance.totalCreditsLimit);
+            const totalCreditsUsed = Number(user.creditBalance.totalCreditsUsed);
+            const creditsRemaining = totalCreditsLimit - totalCreditsUsed;
+            
+            hasCredits = creditsRemaining > 0;
+          } else {
+            // Billing cycle has expired, no credits available
+            hasCredits = false;
+          }
         } else {
-          // Billing cycle has expired, no credits available
+          // No credit balance record means no credits
           hasCredits = false;
         }
-      } else {
-        // No credit balance record means no credits
-        hasCredits = false;
-      }
 
-      return {
-        userId: user.id,
-        email: user.email,
-        hasCredits,
-      };
-    });
+        return {
+          userId: user.id,
+          email: user.email,
+          hasCredits,
+        };
+      })
+      .filter(user => !user.hasCredits); // Only include users with expired/no credits
 
     // Generate CSV
     console.log('Generating CSV...');
@@ -144,19 +146,15 @@ async function main() {
     const filepath = join(exportsDir, filename);
     writeFileSync(filepath, csv, 'utf-8');
 
-    // Calculate statistics
-    const usersWithCredits = userCreditStatuses.filter(u => u.hasCredits).length;
-    const usersWithoutCredits = userCreditStatuses.filter(u => !u.hasCredits).length;
-
     console.log('');
     console.log(`✅ Report generated successfully!`);
     console.log(`📄 File: ${filename}`);
     console.log(`📍 Path: ${filepath}`);
     console.log('');
     console.log(`📊 Statistics:`);
-    console.log(`   - Total Users: ${users.length}`);
-    console.log(`   - Users with Credits: ${usersWithCredits}`);
-    console.log(`   - Users without Credits (Expired): ${usersWithoutCredits}`);
+    console.log(`   - Total Users Checked: ${users.length}`);
+    console.log(`   - Users with Expired/No Credits: ${userCreditStatuses.length}`);
+    console.log(`   - Users with Active Credits: ${users.length - userCreditStatuses.length}`);
     console.log('');
 
   } catch (error) {
