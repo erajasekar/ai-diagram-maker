@@ -15,6 +15,7 @@
     "db:export-report": "tsx scripts/export-diagram-report.ts",
     "db:export-expired-credits": "tsx scripts/export-expired-credits-users.ts",
     "validate-config": "tsx scripts/validate-config.ts",
+    "help": "tsx scripts/help.ts",
     "test": "node test-simple.mjs",
     "test:vitest": "vitest",
     "test:watch": "vitest --watch",
