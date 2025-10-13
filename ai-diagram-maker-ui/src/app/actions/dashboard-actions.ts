@@ -210,6 +210,17 @@ export async function searchDiagramsAction(searchTerm: string) {
   }
 }
 
+export async function getRecentDiagramsAction(limit: number = 10) {
+  const userId = await getUserId()
+  
+  try {
+    return await getRecentDiagrams(userId, limit)
+  } catch (error) {
+    console.error('Failed to get recent diagrams:', error)
+    throw new Error('Failed to get recent diagrams')
+  }
+}
+
 // Navigation Actions
 export async function createNewDiagramAction(workspaceId?: string) {
   const userId = await getUserId()

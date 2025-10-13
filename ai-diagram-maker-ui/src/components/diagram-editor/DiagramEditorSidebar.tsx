@@ -1,6 +1,7 @@
 "use client";
 
-import { Code, MessageSquare, Plus, Folder, Lock, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { Code, MessageSquare, Plus, Folder, Lock, RotateCcw, FolderOpen } from "lucide-react";
 import { type ViewMode } from '@/lib/diagram-types';
 import type { BasicWorkspace } from '@/types/dashboard';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { OpenDiagramDialog } from './OpenDiagramDialog';
 
 interface DiagramEditorSidebarProps {
   // Workspace props
@@ -50,8 +52,10 @@ export function DiagramEditorSidebar({
   onClearChatHistory
 }: DiagramEditorSidebarProps) {
   const isChat = viewMode === "chat";
+  const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   
   return (
+    <>
     <div className="w-16 border-r border-border bg-sidebar flex flex-col items-center shrink-0 py-4 gap-3">
       {/* Workspace Selector - Dropdown */}
       {!isWorkspaceLoading && (
@@ -104,6 +108,23 @@ export function DiagramEditorSidebar({
           </DropdownMenuContent>
         </DropdownMenu>
       )}
+
+      {/* Open Diagram Button */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            onClick={() => setOpenDiagramDialogOpen(true)}
+            variant="ghost"
+            size="icon"
+            className="h-10 w-10"
+          >
+            <FolderOpen className="h-5 w-5" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <p className="font-medium">Open Diagram</p>
+        </TooltipContent>
+      </Tooltip>
 
       {/* New Diagram Button */}
       <Tooltip>
@@ -169,5 +190,12 @@ export function DiagramEditorSidebar({
         </>
       )}
     </div>
+
+    {/* Open Diagram Dialog */}
+    <OpenDiagramDialog
+      open={openDiagramDialogOpen}
+      onOpenChange={setOpenDiagramDialogOpen}
+    />
+    </>
   );
 }
