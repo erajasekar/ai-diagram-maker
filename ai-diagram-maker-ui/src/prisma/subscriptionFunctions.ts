@@ -124,25 +124,47 @@ function calculateNewCreditBalanceData(
     // Reset for new billing cycle with consumed credits
     const { billingCycleStartDate, billingCycleEndDate } = calculateBillingCycleDates()
     const topupCredits = carryOverTopupCredits || 0
+    const planCreditsLimit = Number(currentBalance.planCreditsLimit)
+    
+    // Split credits between plan and topup
+    const planCreditsToUse = Math.min(creditsUsed, planCreditsLimit)
+    const topupCreditsToUse = Math.max(0, creditsUsed - planCreditsLimit)
     
     return {
       billingCycleStartDate,
       billingCycleEndDate,
-      planCreditsUsed: creditsUsed,
-      planCostUsd: costUsd,
+      planCreditsUsed: planCreditsToUse,
+      planCostUsd: costUsd * (planCreditsToUse / creditsUsed),
       topupCreditsAvailable: topupCredits,
-      topupCreditsUsed: 0,
-      topupCostUsd: 0,
-      totalCreditsLimit: Number(currentBalance.planCreditsLimit) + topupCredits,
+      topupCreditsUsed: topupCreditsToUse,
+      topupCostUsd: costUsd * (topupCreditsToUse / creditsUsed),
+      totalCreditsLimit: planCreditsLimit + topupCredits,
       totalCreditsUsed: creditsUsed,
       totalCostUsd: costUsd,
       updatedAt: now
     }
   } else {
-    // Normal credit consumption
+    // Normal credit consumption - split between plan and topup
+    const planCreditsLimit = Number(currentBalance.planCreditsLimit)
+    const currentPlanCreditsUsed = Number(currentBalance.planCreditsUsed)
+    const currentTopupCreditsUsed = Number(currentBalance.topupCreditsUsed)
+    
+    // Calculate remaining plan credits
+    const planCreditsRemaining = Math.max(0, planCreditsLimit - currentPlanCreditsUsed)
+    
+    // Split the new credits between plan and topup
+    const planCreditsToUse = Math.min(creditsUsed, planCreditsRemaining)
+    const topupCreditsToUse = Math.max(0, creditsUsed - planCreditsRemaining)
+    
+    // Calculate cost split proportionally
+    const planCostToAdd = creditsUsed > 0 ? costUsd * (planCreditsToUse / creditsUsed) : 0
+    const topupCostToAdd = creditsUsed > 0 ? costUsd * (topupCreditsToUse / creditsUsed) : 0
+    
     return {
-      planCreditsUsed: Number(currentBalance.planCreditsUsed) + creditsUsed,
-      planCostUsd: Number(currentBalance.planCostUsd) + costUsd,
+      planCreditsUsed: currentPlanCreditsUsed + planCreditsToUse,
+      planCostUsd: Number(currentBalance.planCostUsd) + planCostToAdd,
+      topupCreditsUsed: currentTopupCreditsUsed + topupCreditsToUse,
+      topupCostUsd: Number(currentBalance.topupCostUsd) + topupCostToAdd,
       totalCreditsUsed: Number(currentBalance.totalCreditsUsed) + creditsUsed,
       totalCostUsd: Number(currentBalance.totalCostUsd) + costUsd,
       updatedAt: now
