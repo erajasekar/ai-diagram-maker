@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { formatDistanceToNow } from 'date-fns'
+import { format } from 'date-fns'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DiagramCardMenu } from './DiagramCardMenu'
 import type { Diagram } from '@/types/dashboard'
@@ -43,7 +43,7 @@ export function DiagramCard({
         <CardContent>
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">
-              {diagram.workspace?.name || 'Unknown'} • {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}
+              {diagram.workspace?.name || 'Unknown'} • {format(new Date(diagram.updatedAt), 'MMM d, yyyy')}
             </p>
           </div>
         </CardContent>

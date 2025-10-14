@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { getRecentDiagramsAction, searchDiagramsAction } from '@/app/actions/dashboard-actions';
 import type { Diagram } from '@/types/dashboard';
-import { formatDistanceToNow } from 'date-fns';
+import { format } from 'date-fns';
 
 interface OpenDiagramDialogProps {
   open: boolean;
@@ -150,7 +150,7 @@ export function OpenDiagramDialog({ open, onOpenChange }: OpenDiagramDialogProps
                         )}
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}
+                          {format(new Date(diagram.updatedAt), 'MMM d, yyyy')}
                         </span>
                       </div>
                     </div>
