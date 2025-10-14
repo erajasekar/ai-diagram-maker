@@ -11,7 +11,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { getRecentDiagramsAction, searchDiagramsAction } from '@/app/actions/dashboard-actions';
 import type { Diagram } from '@/types/dashboard';
 import { formatDistanceToNow } from 'date-fns';

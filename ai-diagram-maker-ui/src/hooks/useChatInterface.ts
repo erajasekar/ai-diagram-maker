@@ -30,6 +30,7 @@ interface UseChatInterfaceProps {
   lastUserPromptRef: React.RefObject<string>;
   viewMode: "chat" | "code";
   onViewModeChange: (mode: "chat" | "code") => void;
+  onDiagramRendered?: () => void; // Called after successful LLM diagram compilation
 }
 
 interface UseChatInterfaceReturn {
@@ -64,7 +65,8 @@ export const useChatInterface = ({
   onSetStreamingState,
   lastUserPromptRef,
   viewMode,
-  onViewModeChange
+  onViewModeChange,
+  onDiagramRendered
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -105,6 +107,14 @@ export const useChatInterface = ({
           
           // Compile the D2 code and get compilation error if any
           const compilationError = await onCompileD2(d2Code, true);
+          
+          // If compilation was successful (no error), trigger fit-to-page
+          if (!compilationError && onDiagramRendered) {
+            // Small delay to ensure DOM is updated with new SVG
+            setTimeout(() => {
+              onDiagramRendered();
+            }, 100);
+          }
           
           // Save with compilation error
           onSaveDiagram(

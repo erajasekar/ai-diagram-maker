@@ -121,7 +121,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     },
     lastUserPromptRef,
     viewMode,
-    onViewModeChange: setViewMode
+    onViewModeChange: setViewMode,
+    onDiagramRendered: () => {
+      // Automatically fit diagram to screen after LLM response completes
+      console.log('🎯 Auto-fitting diagram to screen after LLM response');
+      zoomControls.fitToPage();
+    }
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
