@@ -407,4 +407,24 @@ html.light {
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Ensure list styles are visible in chat messages */
+  ul[class*="list-disc"] {
+    list-style-type: disc;
+    padding-left: 1rem;
+  }
+  
+  ol[class*="list-decimal"] {
+    list-style-type: decimal;
+    padding-left: 1rem;
+  }
+  
+  li[class*="list-"] {
+    display: list-item;
+  }
+  
+  /* Ensure list-outside positioning works */
+  .list-outside {
+    list-style-position: outside;
+  }
 }

@@ -3,6 +3,7 @@
 import { useRef, useEffect } from 'react';
 import { Code, Save, Copy } from "lucide-react";
 import { Streamdown } from "streamdown";
+import { codeBlockComponents } from '@/lib/streamdown-components';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
@@ -125,18 +126,7 @@ export const CodeEditor = ({
             <Streamdown 
               parseIncompleteMarkdown={true}
               className="text-green-400 text-sm font-mono"
-              components={{
-                pre: ({ children, ...props }) => (
-                  <pre {...props} className="bg-transparent text-green-400 text-sm font-mono whitespace-pre-wrap">
-                    {children}
-                  </pre>
-                ),
-                code: ({ children, ...props }) => (
-                  <code {...props} className="bg-transparent text-green-400 text-sm font-mono">
-                    {children}
-                  </code>
-                )
-              }}
+              components={codeBlockComponents}
             >
               {`\`\`\`d2\n${streamingD2Code}`}
             </Streamdown>

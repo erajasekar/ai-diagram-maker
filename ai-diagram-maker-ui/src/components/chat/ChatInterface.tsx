@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { Streamdown } from "streamdown";
 import { getTextWithoutD2Code, extractTextFromMessageParts, cleanMarkdownArtifacts } from '@/lib/diagram-utils';
+import { chatMessageComponents } from '@/lib/streamdown-components';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
 import { ChatBubble } from './ChatBubble';
@@ -118,7 +119,10 @@ export const ChatInterface = ({
               
               {/* Display text content */}
               <div className="text-sm">
-                <Streamdown parseIncompleteMarkdown={true}>
+                <Streamdown 
+                  parseIncompleteMarkdown={true}
+                  components={chatMessageComponents}
+                >
                   {cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
                 </Streamdown>
               </div>
