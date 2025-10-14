@@ -16,6 +16,23 @@ export const getTextWithoutD2Code = (text: string): string => {
 };
 
 /**
+ * Clean markdown artifacts (like trailing underscores) that may appear from Streamdown's incomplete parsing
+ */
+export const cleanMarkdownArtifacts = (text: string): string => {
+  if (!text) return text;
+  
+  // Remove trailing underscores that appear at the end of lines/paragraphs
+  // This is a known issue with Streamdown's parseIncompleteMarkdown feature
+  // Pattern: underscore followed by optional whitespace at end of line or before newline
+  let cleanedText = text.replace(/_(\s*?)(\n|$)/g, '$1$2');
+  
+  // Also handle cases where underscore appears at the very end
+  cleanedText = cleanedText.replace(/_$/g, '');
+  
+  return cleanedText;
+};
+
+/**
  * Extract D2 code from streaming text up to the last complete line
  */
 export const extractStreamingD2Code = (currentText: string): string => {
