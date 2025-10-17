@@ -32,7 +32,7 @@ export const chatMessageComponents = {
     </p>
   ),
   code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => (
-    <code {...props} className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">
+    <code {...props} className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground">
       {children}
     </code>
   ),
