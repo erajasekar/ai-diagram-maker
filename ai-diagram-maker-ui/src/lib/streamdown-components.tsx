@@ -30,7 +30,17 @@ export const chatMessageComponents = {
     <p {...props} className="my-2">
       {children}
     </p>
-  )
+  ),
+  pre: ({ children, ...props }: ComponentPropsWithoutRef<'pre'>) => (
+    <pre {...props} className="bg-muted/50 text-foreground text-sm font-mono whitespace-pre-wrap rounded-md p-3 border border-border">
+      {children}
+    </pre>
+  ),
+  code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => (
+    <code {...props} className="bg-muted/50 text-foreground text-sm font-mono px-1.5 py-0.5 rounded">
+      {children}
+    </code>
+  ),
 };
 
 /**
@@ -39,12 +49,12 @@ export const chatMessageComponents = {
  */
 export const codeBlockComponents = {
   pre: ({ children, ...props }: ComponentPropsWithoutRef<'pre'>) => (
-    <pre {...props} className="bg-transparent text-green-400 text-sm font-mono whitespace-pre-wrap">
+    <pre {...props} className="bg-muted/50 text-foreground text-sm font-mono whitespace-pre-wrap rounded-md p-3 border border-border">
       {children}
     </pre>
   ),
   code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => (
-    <code {...props} className="bg-transparent text-green-400 text-sm font-mono">
+    <code {...props} className="bg-muted/50 text-foreground text-sm font-mono px-1.5 py-0.5 rounded">
       {children}
     </code>
   ),
