@@ -37,7 +37,7 @@ export const chatMessageComponents = {
     </pre>
   ),
   code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => (
-    <code {...props} className="bg-muted/50 text-foreground text-sm font-mono px-1.5 py-0.5 rounded">
+    <code {...props} className="text-foreground text-sm font-mono">
       {children}
     </code>
   ),
@@ -54,7 +54,7 @@ export const codeBlockComponents = {
     </pre>
   ),
   code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => (
-    <code {...props} className="bg-muted/50 text-foreground text-sm font-mono px-1.5 py-0.5 rounded">
+    <code {...props} className="text-foreground text-sm font-mono">
       {children}
     </code>
   ),
