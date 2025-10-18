@@ -43,20 +43,3 @@ export const chatMessageComponents = {
   ),
 };
 
-/**
- * Custom Streamdown components for code blocks
- * Used in code editor for D2 streaming content
- */
-export const codeBlockComponents = {
-  pre: ({ children, ...props }: ComponentPropsWithoutRef<'pre'>) => (
-    <pre {...props} className="bg-muted/50 text-foreground text-sm font-mono whitespace-pre-wrap rounded-md p-3 border border-border">
-      {children}
-    </pre>
-  ),
-  code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => (
-    <code {...props} className="text-foreground text-sm font-mono">
-      {children}
-    </code>
-  ),
-};
-
