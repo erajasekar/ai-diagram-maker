@@ -183,7 +183,7 @@
 
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-noto-sans);
 }
 
 /* Custom scrollbar styles */
