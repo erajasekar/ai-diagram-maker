@@ -8,6 +8,7 @@ import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { FullscreenDiagramViewer } from './canvas/FullscreenDiagramViewer';
 import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
 import { ConfirmationDialog } from './ui/confirmation-dialog';
+import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -18,6 +19,7 @@ import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { CreditSyncService } from '@/lib/client/credit-sync';
+import { generatePromptFromCode } from '@/app/actions/code2prompt-actions';
 
 interface DiagramChatPageProps {
   diagramId?: string; // "new" for new diagram, actual ID for existing
@@ -28,6 +30,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   const [showRevertConfirmation, setShowRevertConfirmation] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showCodeUploadDialog, setShowCodeUploadDialog] = useState(false);
   const router = useRouter();
   
   // Determine if this is a new diagram
@@ -169,6 +172,39 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Navigate to new diagram URL
     router.push('/diagram/new');
   }, [chat, d2Processor, diagramTitle, router]);
+
+  // Handle code upload dialog
+  const handleTriggerCodeUpload = useCallback(() => {
+    setShowCodeUploadDialog(true);
+  }, []);
+
+  const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
+    try {
+      console.log('Generating prompt from code:', data);
+      
+      const result = await generatePromptFromCode({
+        repositoryUrl: data.repositoryUrl,
+        diagramType: data.diagramType,
+        customInstructions: data.customInstructions,
+      });
+
+      if (result.success && result.prompt) {
+        // Set the generated prompt as input and submit
+        chat.setInput(result.prompt);
+        // Trigger submit after a brief delay to ensure state is updated
+        setTimeout(() => {
+          const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+          chat.handleSubmit(submitEvent as unknown as React.FormEvent);
+        }, 100);
+      } else {
+        console.error('Failed to generate prompt:', result.error, result.details);
+        // TODO: Show error toast/notification to user
+      }
+    } catch (error) {
+      console.error('Error in handleGeneratePrompt:', error);
+      // TODO: Show error toast/notification to user
+    }
+  }, [chat]);
 
   // Refresh credit cache when diagram page loads
   useEffect(() => {
@@ -407,6 +443,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onFileChange={chat.handleFileChange}
                 onRemoveFile={chat.removeFile}
                 onTriggerFileInput={chat.triggerFileInput}
+                onTriggerCodeUpload={handleTriggerCodeUpload}
                 workspaceName={workspaceSelector.currentWorkspace?.name}
                 diagramTitle={diagramTitle.title}
                 onTitleUpdate={handleTitleUpdate}
@@ -498,6 +535,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         onExportPng={d2Processor.exportPng}
       />
     )}
+
+    {/* Code Upload Dialog */}
+    <CodeUploadDialog
+      open={showCodeUploadDialog}
+      onOpenChange={setShowCodeUploadDialog}
+      onGeneratePrompt={handleGeneratePrompt}
+    />
     </>
   );
 }

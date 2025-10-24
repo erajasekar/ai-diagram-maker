@@ -1,6 +1,6 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText } from "lucide-react";
+import { Send, Paperclip, X, FileImage, FileText, Code2 } from "lucide-react";
 import { useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
@@ -16,6 +16,7 @@ interface ModernChatInputProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
+  onTriggerCodeUpload: () => void;
 }
 
 export const ModernChatInput = ({
@@ -27,7 +28,8 @@ export const ModernChatInput = ({
   fileInputRef,
   onFileChange,
   onRemoveFile,
-  onTriggerFileInput
+  onTriggerFileInput,
+  onTriggerCodeUpload
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -136,8 +138,8 @@ export const ModernChatInput = ({
 
           {/* Bottom Controls Bar */}
           <div className="flex items-center justify-between px-3 pb-3">
-            {/* Left side - Attach button */}
-            <div className="flex items-center">
+            {/* Left side - Attach and Code buttons */}
+            <div className="flex items-center gap-1">
               <Button
                 type="button"
                 variant="ghost"
@@ -152,6 +154,21 @@ export const ModernChatInput = ({
                 title="Attach files (images, PDFs, documents)"
               >
                 <Paperclip className="w-4 h-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onTriggerCodeUpload}
+                disabled={!hasCredits}
+                className={cn(
+                  "h-8 w-8 p-0 rounded-full transition-all duration-200",
+                  "hover:bg-muted/80 hover:scale-105",
+                  "disabled:opacity-50 disabled:cursor-not-allowed"
+                )}
+                title="Generate diagram from code repository"
+              >
+                <Code2 className="w-4 h-4" />
               </Button>
             </div>
 

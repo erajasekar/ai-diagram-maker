@@ -22,6 +22,7 @@ interface ChatInterfaceProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
+  onTriggerCodeUpload: () => void;
   // Title management props
   workspaceName?: string;
   diagramTitle: string;
@@ -40,6 +41,7 @@ export const ChatInterface = ({
   onFileChange,
   onRemoveFile,
   onTriggerFileInput,
+  onTriggerCodeUpload,
   workspaceName,
   diagramTitle,
   onTitleUpdate,
@@ -157,6 +159,7 @@ export const ChatInterface = ({
           onFileChange={onFileChange}
           onRemoveFile={onRemoveFile}
           onTriggerFileInput={onTriggerFileInput}
+          onTriggerCodeUpload={onTriggerCodeUpload}
         />
       </div>
     </div>

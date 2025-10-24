@@ -1,0 +1,401 @@
+"use client";
+
+import { useState } from "react";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogFooter, 
+  DialogHeader, 
+  DialogTitle 
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { 
+  GitBranch, 
+  Lock, 
+  Globe, 
+  ChevronRight, 
+  ChevronLeft, 
+  Loader2,
+  FolderTree,
+  FileCode,
+  Sparkles
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { DiagramType } from "@/code2prompt-api-client";
+import { Textarea } from "@/components/ui/textarea";
+
+interface CodeUploadDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onGeneratePrompt: (data: CodeUploadData) => Promise<void>;
+}
+
+export interface CodeUploadData {
+  repositoryUrl: string;
+  selectedPaths: string[];
+  diagramType: DiagramType;
+  customInstructions?: string;
+}
+
+type RepoType = "public" | "private";
+type Step = "repo-type" | "repo-url" | "directory-selection" | "diagram-config";
+
+const DIAGRAM_TYPES = [
+  { 
+    value: DiagramType.Flowchart, 
+    label: "Flowchart", 
+    description: "Process flows and decision trees",
+    icon: "🔄"
+  },
+  { 
+    value: DiagramType.Sequence, 
+    label: "Sequence Diagram", 
+    description: "Interactions between components",
+    icon: "↔️"
+  },
+  { 
+    value: DiagramType.Erd, 
+    label: "ERD", 
+    description: "Database schema and relationships",
+    icon: "🗄️"
+  },
+  { 
+    value: DiagramType.Uml, 
+    label: "UML Class Diagram", 
+    description: "Class structures and relationships",
+    icon: "📦"
+  },
+];
+
+export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeUploadDialogProps) {
+  const [step, setStep] = useState<Step>("repo-type");
+  const [repoType, setRepoType] = useState<RepoType | null>(null);
+  const [repositoryUrl, setRepositoryUrl] = useState("");
+  const [selectedPaths, setSelectedPaths] = useState<string[]>([]);
+  const [diagramType, setDiagramType] = useState<DiagramType | null>(null);
+  const [customInstructions, setCustomInstructions] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleClose = () => {
+    // Reset state when closing
+    setStep("repo-type");
+    setRepoType(null);
+    setRepositoryUrl("");
+    setSelectedPaths([]);
+    setDiagramType(null);
+    setCustomInstructions("");
+    setIsLoading(false);
+    onOpenChange(false);
+  };
+
+  const handleRepoTypeSelect = (type: RepoType) => {
+    setRepoType(type);
+    if (type === "public") {
+      setStep("repo-url");
+    }
+    // Private repos will be handled later
+  };
+
+  const handleNext = () => {
+    if (step === "repo-url" && repositoryUrl) {
+      setStep("directory-selection");
+    } else if (step === "directory-selection") {
+      setStep("diagram-config");
+    }
+  };
+
+  const handleBack = () => {
+    if (step === "repo-url") {
+      setStep("repo-type");
+    } else if (step === "directory-selection") {
+      setStep("repo-url");
+    } else if (step === "diagram-config") {
+      setStep("directory-selection");
+    }
+  };
+
+  const handleGenerate = async () => {
+    if (!diagramType) return;
+
+    setIsLoading(true);
+    try {
+      await onGeneratePrompt({
+        repositoryUrl,
+        selectedPaths,
+        diagramType,
+        customInstructions: customInstructions || undefined,
+      });
+      handleClose();
+    } catch (error) {
+      console.error("Error generating prompt:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const getStepTitle = () => {
+    switch (step) {
+      case "repo-type":
+        return "Select Repository Type";
+      case "repo-url":
+        return "Enter Repository URL";
+      case "directory-selection":
+        return "Select Directories";
+      case "diagram-config":
+        return "Configure Diagram";
+      default:
+        return "";
+    }
+  };
+
+  const getStepDescription = () => {
+    switch (step) {
+      case "repo-type":
+        return "Choose whether your repository is public or private";
+      case "repo-url":
+        return "Provide the URL of your GitHub repository";
+      case "directory-selection":
+        return "Choose which directories to include in the analysis";
+      case "diagram-config":
+        return "Select diagram type and add custom instructions";
+      default:
+        return "";
+    }
+  };
+
+  const canProceed = () => {
+    switch (step) {
+      case "repo-type":
+        return repoType !== null;
+      case "repo-url":
+        return repositoryUrl.trim() !== "";
+      case "directory-selection":
+        return true; // Can proceed even with no selection (will use all)
+      case "diagram-config":
+        return diagramType !== null;
+      default:
+        return false;
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FileCode className="w-5 h-5 text-primary" />
+            {getStepTitle()}
+          </DialogTitle>
+          <DialogDescription>{getStepDescription()}</DialogDescription>
+        </DialogHeader>
+
+        <div className="py-6">
+          {/* Step 1: Repository Type Selection */}
+          {step === "repo-type" && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4">
+                {/* Public Repository Option */}
+                <button
+                  onClick={() => handleRepoTypeSelect("public")}
+                  className={cn(
+                    "group relative flex items-start gap-4 rounded-lg border-2 p-6 text-left transition-all hover:border-primary/50 hover:shadow-md",
+                    repoType === "public" 
+                      ? "border-primary bg-primary/5 dark:bg-primary/10" 
+                      : "border-border bg-card hover:bg-accent/50"
+                  )}
+                >
+                  <div className={cn(
+                    "flex h-12 w-12 items-center justify-center rounded-lg transition-colors",
+                    repoType === "public"
+                      ? "bg-primary/10 text-primary"
+                      : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
+                  )}>
+                    <Globe className="h-6 w-6" />
+                  </div>
+                  <div className="flex-1 space-y-1">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold text-foreground">Public Repository</h3>
+                      <ChevronRight className={cn(
+                        "h-5 w-5 transition-colors",
+                        repoType === "public" ? "text-primary" : "text-muted-foreground"
+                      )} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Access any public GitHub repository without authentication
+                    </p>
+                  </div>
+                </button>
+
+                {/* Private Repository Option (Disabled) */}
+                <div className="relative">
+                  <button
+                    disabled
+                    className="group relative flex w-full items-start gap-4 rounded-lg border-2 border-border bg-muted/30 p-6 text-left opacity-60 cursor-not-allowed"
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                      <Lock className="h-6 w-6" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-semibold text-foreground">Private Repository</h3>
+                        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                          Coming Soon
+                        </span>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Access private repositories with authentication
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Repository URL Input */}
+          {step === "repo-url" && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="repo-url" className="flex items-center gap-2">
+                  <GitBranch className="w-4 h-4" />
+                  Repository URL
+                </Label>
+                <Input
+                  id="repo-url"
+                  placeholder="https://github.com/username/repository"
+                  value={repositoryUrl}
+                  onChange={(e) => setRepositoryUrl(e.target.value)}
+                  className="font-mono text-sm"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Enter the full GitHub repository URL (e.g., https://github.com/owner/repo)
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Directory Selection (Placeholder) */}
+          {step === "directory-selection" && (
+            <div className="space-y-4">
+              <div className="rounded-lg border border-border bg-muted/30 p-8 text-center">
+                <FolderTree className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                <h3 className="font-semibold text-foreground mb-2">Directory Selection</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Directory tree browser will be implemented in the next phase.
+                  <br />
+                  For now, all files in the repository will be analyzed.
+                </p>
+                <div className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm text-primary">
+                  <FileCode className="w-4 h-4" />
+                  All files will be included
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Diagram Configuration */}
+          {step === "diagram-config" && (
+            <div className="space-y-6">
+              {/* Diagram Type Selection */}
+              <div className="space-y-3">
+                <Label className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  Diagram Type
+                </Label>
+                <div className="grid grid-cols-1 gap-3">
+                  {DIAGRAM_TYPES.map((type) => (
+                    <button
+                      key={type.value}
+                      onClick={() => setDiagramType(type.value)}
+                      className={cn(
+                        "flex items-start gap-3 rounded-lg border-2 p-4 text-left transition-all hover:border-primary/50",
+                        diagramType === type.value
+                          ? "border-primary bg-primary/5 dark:bg-primary/10"
+                          : "border-border bg-card hover:bg-accent/50"
+                      )}
+                    >
+                      <span className="text-2xl">{type.icon}</span>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-foreground">{type.label}</h4>
+                        <p className="text-sm text-muted-foreground">{type.description}</p>
+                      </div>
+                      {diagramType === type.value && (
+                        <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
+                          <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Custom Instructions */}
+              <div className="space-y-2">
+                <Label htmlFor="custom-instructions">
+                  Custom Instructions <span className="text-muted-foreground">(Optional)</span>
+                </Label>
+                <Textarea
+                  id="custom-instructions"
+                  placeholder="Add any specific requirements or focus areas for the diagram..."
+                  value={customInstructions}
+                  onChange={(e) => setCustomInstructions(e.target.value)}
+                  rows={4}
+                  className="resize-none"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Provide additional context to help generate a more accurate diagram
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="gap-2">
+          {step !== "repo-type" && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleBack}
+              disabled={isLoading}
+            >
+              <ChevronLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          )}
+          
+          {step === "diagram-config" ? (
+            <Button
+              type="button"
+              onClick={handleGenerate}
+              disabled={!canProceed() || isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Generate Diagram
+                </>
+              )}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              onClick={step === "repo-type" && repoType === "public" ? () => setStep("repo-url") : handleNext}
+              disabled={!canProceed()}
+            >
+              Next
+              <ChevronRight className="w-4 h-4 ml-2" />
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
