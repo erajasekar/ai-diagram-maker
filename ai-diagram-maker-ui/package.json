@@ -16,6 +16,7 @@
     "db:export-expired-credits": "tsx scripts/export-expired-credits-users.ts",
     "validate-config": "tsx scripts/validate-config.ts",
     "help": "tsx scripts/help.ts",
+    "generate:code2prompt-api-client": "openapi-generator-cli generate -i http://localhost:8000/openapi.json -g typescript-fetch -o src/code2prompt-api-client",
     "test": "node test-simple.mjs",
     "test:vitest": "vitest",
     "test:watch": "vitest --watch",
@@ -64,6 +65,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@openapitools/openapi-generator-cli": "^2.25.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

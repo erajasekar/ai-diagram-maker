@@ -46,3 +46,6 @@ next-env.d.ts
 
 # diagram exports
 /diagram-exports/
+
+# generated API client
+/src/code2prompt-api-client/
