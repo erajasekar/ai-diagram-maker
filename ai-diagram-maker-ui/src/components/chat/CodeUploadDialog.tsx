@@ -27,7 +27,6 @@ import { cn } from "@/lib/utils";
 import { DiagramType } from "@/types/code2prompt";
 import { Textarea } from "@/components/ui/textarea";
 import { GitHubFileTree } from "./GitHubFileTree";
-import { ExcludePatterns } from "./ExcludePatterns";
 import { 
   parseGitHubUrl, 
   fetchGitHubRepoTree, 
@@ -53,7 +52,7 @@ export interface CodeUploadData {
 }
 
 type RepoType = "public" | "private";
-type Step = "repo-type" | "repo-url" | "file-selection" | "exclude-patterns" | "diagram-config";
+type Step = "repo-type" | "repo-url" | "file-selection" | "diagram-config";
 
 const DIAGRAM_TYPES = [
   { 
@@ -87,7 +86,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const [repoType, setRepoType] = useState<RepoType | null>(null);
   const [repositoryUrl, setRepositoryUrl] = useState("");
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
-  const [excludePatterns, setExcludePatterns] = useState<string[]>([]);
   const [diagramType, setDiagramType] = useState<DiagramType | null>(null);
   const [customInstructions, setCustomInstructions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -102,7 +100,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     setRepoType(null);
     setRepositoryUrl("");
     setSelectedPaths(new Set());
-    setExcludePatterns([]);
     setDiagramType(null);
     setCustomInstructions("");
     setIsLoading(false);
@@ -126,8 +123,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       // Fetch GitHub tree
       await fetchRepoTree();
     } else if (step === "file-selection") {
-      setStep("exclude-patterns");
-    } else if (step === "exclude-patterns") {
       setStep("diagram-config");
     }
   };
@@ -174,10 +169,8 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       setFetchError(null);
     } else if (step === "file-selection") {
       setStep("repo-url");
-    } else if (step === "exclude-patterns") {
-      setStep("file-selection");
     } else if (step === "diagram-config") {
-      setStep("exclude-patterns");
+      setStep("file-selection");
     }
   };
 
@@ -189,7 +182,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       await onGeneratePrompt({
         repositoryUrl,
         selectedPaths: Array.from(selectedPaths),
-        excludePatterns,
+        excludePatterns: [], // Empty for now, can be added later on client
         diagramType,
         customInstructions: customInstructions || undefined,
       });
@@ -209,8 +202,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         return "Enter Repository URL";
       case "file-selection":
         return "Select Files";
-      case "exclude-patterns":
-        return "Exclude Patterns";
       case "diagram-config":
         return "Configure Diagram";
       default:
@@ -226,8 +217,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         return "Provide the URL of your GitHub repository";
       case "file-selection":
         return "Choose which files to include in the diagram generation";
-      case "exclude-patterns":
-        return "Add patterns to exclude specific files or directories";
       case "diagram-config":
         return "Select diagram type and add custom instructions";
       default:
@@ -243,8 +232,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         return repositoryUrl.trim() !== "" && !fetchError;
       case "file-selection":
         return selectedPaths.size > 0;
-      case "exclude-patterns":
-        return true; // Can proceed with or without exclude patterns
       case "diagram-config":
         return diagramType !== null;
       default:
@@ -378,17 +365,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
             </div>
           )}
 
-          {/* Step 4: Exclude Patterns */}
-          {step === "exclude-patterns" && (
-            <div className="space-y-4">
-              <ExcludePatterns
-                patterns={excludePatterns}
-                onPatternsChange={setExcludePatterns}
-              />
-            </div>
-          )}
-
-          {/* Step 5: Diagram Configuration */}
+          {/* Step 4: Diagram Configuration */}
           {step === "diagram-config" && (
             <div className="space-y-6">
               {/* Diagram Type Selection */}
