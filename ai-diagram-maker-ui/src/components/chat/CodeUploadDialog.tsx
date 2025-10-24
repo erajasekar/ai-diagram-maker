@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { 
   Dialog, 
   DialogContent, 
@@ -19,13 +19,24 @@ import {
   ChevronRight, 
   ChevronLeft, 
   Loader2,
-  FolderTree,
   FileCode,
-  Sparkles
+  Sparkles,
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DiagramType } from "@/types/code2prompt";
 import { Textarea } from "@/components/ui/textarea";
+import { GitHubFileTree } from "./GitHubFileTree";
+import { ExcludePatterns } from "./ExcludePatterns";
+import { 
+  parseGitHubUrl, 
+  fetchGitHubRepoTree, 
+  buildTreeStructure,
+  calculateTotalSize,
+  formatFileSize,
+  type GitHubTreeItem,
+  type TreeNode 
+} from "@/lib/github-utils";
 
 interface CodeUploadDialogProps {
   open: boolean;
@@ -36,12 +47,13 @@ interface CodeUploadDialogProps {
 export interface CodeUploadData {
   repositoryUrl: string;
   selectedPaths: string[];
+  excludePatterns: string[];
   diagramType: DiagramType;
   customInstructions?: string;
 }
 
 type RepoType = "public" | "private";
-type Step = "repo-type" | "repo-url" | "directory-selection" | "diagram-config";
+type Step = "repo-type" | "repo-url" | "file-selection" | "exclude-patterns" | "diagram-config";
 
 const DIAGRAM_TYPES = [
   { 
@@ -74,20 +86,30 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const [step, setStep] = useState<Step>("repo-type");
   const [repoType, setRepoType] = useState<RepoType | null>(null);
   const [repositoryUrl, setRepositoryUrl] = useState("");
-  const [selectedPaths, setSelectedPaths] = useState<string[]>([]);
+  const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
+  const [excludePatterns, setExcludePatterns] = useState<string[]>([]);
   const [diagramType, setDiagramType] = useState<DiagramType | null>(null);
   const [customInstructions, setCustomInstructions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetchingTree, setIsFetchingTree] = useState(false);
+  const [treeItems, setTreeItems] = useState<GitHubTreeItem[]>([]);
+  const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const handleClose = () => {
     // Reset state when closing
     setStep("repo-type");
     setRepoType(null);
     setRepositoryUrl("");
-    setSelectedPaths([]);
+    setSelectedPaths(new Set());
+    setExcludePatterns([]);
     setDiagramType(null);
     setCustomInstructions("");
     setIsLoading(false);
+    setIsFetchingTree(false);
+    setTreeItems([]);
+    setTreeStructure([]);
+    setFetchError(null);
     onOpenChange(false);
   };
 
@@ -99,21 +121,63 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     // Private repos will be handled later
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step === "repo-url" && repositoryUrl) {
-      setStep("directory-selection");
-    } else if (step === "directory-selection") {
+      // Fetch GitHub tree
+      await fetchRepoTree();
+    } else if (step === "file-selection") {
+      setStep("exclude-patterns");
+    } else if (step === "exclude-patterns") {
       setStep("diagram-config");
     }
   };
 
+  const fetchRepoTree = useCallback(async () => {
+    setIsFetchingTree(true);
+    setFetchError(null);
+
+    try {
+      const repoInfo = parseGitHubUrl(repositoryUrl);
+      if (!repoInfo) {
+        setFetchError("Invalid GitHub repository URL");
+        return;
+      }
+
+      const items = await fetchGitHubRepoTree(repoInfo);
+      const tree = buildTreeStructure(items);
+      
+      setTreeItems(items);
+      setTreeStructure(tree);
+      
+      // Auto-select all files by default
+      const allFilePaths = items
+        .filter((item) => item.type === "blob")
+        .map((item) => item.path);
+      setSelectedPaths(new Set(allFilePaths));
+      
+      setStep("file-selection");
+    } catch (error) {
+      console.error("Error fetching repository tree:", error);
+      setFetchError(
+        error instanceof Error 
+          ? error.message 
+          : "Failed to fetch repository structure. Please check the URL and try again."
+      );
+    } finally {
+      setIsFetchingTree(false);
+    }
+  }, [repositoryUrl]);
+
   const handleBack = () => {
     if (step === "repo-url") {
       setStep("repo-type");
-    } else if (step === "directory-selection") {
+      setFetchError(null);
+    } else if (step === "file-selection") {
       setStep("repo-url");
+    } else if (step === "exclude-patterns") {
+      setStep("file-selection");
     } else if (step === "diagram-config") {
-      setStep("directory-selection");
+      setStep("exclude-patterns");
     }
   };
 
@@ -124,7 +188,8 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     try {
       await onGeneratePrompt({
         repositoryUrl,
-        selectedPaths,
+        selectedPaths: Array.from(selectedPaths),
+        excludePatterns,
         diagramType,
         customInstructions: customInstructions || undefined,
       });
@@ -142,8 +207,10 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         return "Select Repository Type";
       case "repo-url":
         return "Enter Repository URL";
-      case "directory-selection":
-        return "Select Directories";
+      case "file-selection":
+        return "Select Files";
+      case "exclude-patterns":
+        return "Exclude Patterns";
       case "diagram-config":
         return "Configure Diagram";
       default:
@@ -157,8 +224,10 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         return "Choose whether your repository is public or private";
       case "repo-url":
         return "Provide the URL of your GitHub repository";
-      case "directory-selection":
-        return "Choose which directories to include in the analysis";
+      case "file-selection":
+        return "Choose which files to include in the diagram generation";
+      case "exclude-patterns":
+        return "Add patterns to exclude specific files or directories";
       case "diagram-config":
         return "Select diagram type and add custom instructions";
       default:
@@ -171,9 +240,11 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       case "repo-type":
         return repoType !== null;
       case "repo-url":
-        return repositoryUrl.trim() !== "";
-      case "directory-selection":
-        return true; // Can proceed even with no selection (will use all)
+        return repositoryUrl.trim() !== "" && !fetchError;
+      case "file-selection":
+        return selectedPaths.size > 0;
+      case "exclude-patterns":
+        return true; // Can proceed with or without exclude patterns
       case "diagram-config":
         return diagramType !== null;
       default:
@@ -277,26 +348,47 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
             </div>
           )}
 
-          {/* Step 3: Directory Selection (Placeholder) */}
-          {step === "directory-selection" && (
+          {/* Step 3: File Selection */}
+          {step === "file-selection" && (
             <div className="space-y-4">
-              <div className="rounded-lg border border-border bg-muted/30 p-8 text-center">
-                <FolderTree className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="font-semibold text-foreground mb-2">Directory Selection</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Directory tree browser will be implemented in the next phase.
-                  <br />
-                  For now, all files in the repository will be analyzed.
-                </p>
-                <div className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm text-primary">
-                  <FileCode className="w-4 h-4" />
-                  All files will be included
+              {treeStructure.length > 0 ? (
+                <>
+                  <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border border-border">
+                    <div className="flex items-center gap-2">
+                      <FileCode className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-medium">
+                        {selectedPaths.size} files selected
+                      </span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {formatFileSize(calculateTotalSize(selectedPaths, treeItems))}
+                    </span>
+                  </div>
+                  <GitHubFileTree
+                    tree={treeStructure}
+                    selectedPaths={selectedPaths}
+                    onSelectionChange={setSelectedPaths}
+                  />
+                </>
+              ) : (
+                <div className="flex items-center justify-center p-8">
+                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
                 </div>
-              </div>
+              )}
             </div>
           )}
 
-          {/* Step 4: Diagram Configuration */}
+          {/* Step 4: Exclude Patterns */}
+          {step === "exclude-patterns" && (
+            <div className="space-y-4">
+              <ExcludePatterns
+                patterns={excludePatterns}
+                onPatternsChange={setExcludePatterns}
+              />
+            </div>
+          )}
+
+          {/* Step 5: Diagram Configuration */}
           {step === "diagram-config" && (
             <div className="space-y-6">
               {/* Diagram Type Selection */}
@@ -353,6 +445,14 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
           )}
         </div>
 
+        {/* Error Display */}
+        {fetchError && step === "repo-url" && (
+          <div className="flex items-start gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+            <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-destructive">{fetchError}</p>
+          </div>
+        )}
+
         <DialogFooter className="gap-2">
           {step !== "repo-type" && (
             <Button
@@ -388,10 +488,19 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
             <Button
               type="button"
               onClick={step === "repo-type" && repoType === "public" ? () => setStep("repo-url") : handleNext}
-              disabled={!canProceed()}
+              disabled={!canProceed() || isFetchingTree}
             >
-              Next
-              <ChevronRight className="w-4 h-4 ml-2" />
+              {isFetchingTree ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Loading...
+                </>
+              ) : (
+                <>
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </>
+              )}
             </Button>
           )}
         </DialogFooter>

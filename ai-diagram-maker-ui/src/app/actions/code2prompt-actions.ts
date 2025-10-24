@@ -87,8 +87,16 @@ export async function generatePromptFromCode(
       branch: input.branch || undefined,
     }
 
-    // Use config directly (already matches ModelConfiguration type)
-    const config = input.config
+    // Build config with include/exclude patterns
+    const config: ModelConfiguration = {
+      ...input.config,
+      includePatterns: input.selectedPaths && input.selectedPaths.length > 0 
+        ? input.selectedPaths 
+        : undefined,
+      excludePatterns: input.excludePatterns && input.excludePatterns.length > 0 
+        ? input.excludePatterns 
+        : undefined,
+    }
 
     // Compose request
     const request: GeneratePromptRequest = {

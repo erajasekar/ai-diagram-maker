@@ -23,6 +23,8 @@ import type {
 export interface GeneratePromptInput {
   repositoryUrl: string;
   diagramType: ApiDiagramType;
+  selectedPaths?: string[];
+  excludePatterns?: string[];
   accessToken?: string;
   branch?: string;
   customInstructions?: string;

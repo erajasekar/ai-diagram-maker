@@ -186,6 +186,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       const result = await generatePromptFromCode({
         repositoryUrl: data.repositoryUrl,
         diagramType: data.diagramType,
+        selectedPaths: data.selectedPaths,
+        excludePatterns: data.excludePatterns,
         customInstructions: data.customInstructions,
       });
 
