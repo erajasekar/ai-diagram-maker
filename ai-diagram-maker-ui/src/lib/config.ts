@@ -64,6 +64,10 @@ interface EnvironmentConfig {
   // Redis Configuration (for production rate limiting)
   REDIS_URL?: string;
   REDIS_TOKEN?: string;
+  
+  // Code2Prompt Configuration
+  CODE2PROMPT_SERVER_URL?: string;
+  CODE2PROMPT_SERVER_API_KEY?: string;
 }
 
 // Configuration validation errors
@@ -159,6 +163,10 @@ function loadConfig(): EnvironmentConfig {
       // Redis (build-time placeholders)
       REDIS_URL: undefined,
       REDIS_TOKEN: undefined,
+      
+      // Code2Prompt (build-time placeholders)
+      CODE2PROMPT_SERVER_URL: undefined,
+      CODE2PROMPT_SERVER_API_KEY: undefined,
     };
   }
 
@@ -231,6 +239,10 @@ function loadConfig(): EnvironmentConfig {
     // Support both Vercel KV variables and custom Redis variables
     REDIS_URL: process.env.KV_REST_API_URL || process.env.KV_URL || process.env.REDIS_URL,
     REDIS_TOKEN: process.env.KV_REST_API_TOKEN || process.env.REDIS_TOKEN,
+    
+    // Code2Prompt Configuration
+    CODE2PROMPT_SERVER_URL: process.env.CODE2PROMPT_SERVER_URL,
+    CODE2PROMPT_SERVER_API_KEY: process.env.CODE2PROMPT_SERVER_API_KEY,
   };
 }
 
@@ -468,6 +480,15 @@ class ConfigProxy {
     return {
       url: cfg.REDIS_URL,
       token: cfg.REDIS_TOKEN,
+    };
+  }
+
+  // Code2Prompt Configuration
+  get code2prompt() {
+    const cfg = getConfig();
+    return {
+      serverUrl: cfg.CODE2PROMPT_SERVER_URL,
+      apiKey: cfg.CODE2PROMPT_SERVER_API_KEY,
     };
   }
 }
