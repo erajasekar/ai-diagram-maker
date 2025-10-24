@@ -10,6 +10,7 @@ import type {
   PromptMetadata,
   GeneratePromptResponse
 } from '@/code2prompt-api-client'
+import type { GeneratePromptInput, GeneratePromptResult } from '@/types/code2prompt'
 
 // Environment configuration for Code2Prompt API
 function getCode2PromptConfig() {
@@ -36,28 +37,6 @@ function getCode2PromptClient() {
   })
 
   return { client: new DiagramApi(configuration), apiKey }
-}
-
-// Re-export types from API client for convenience
-export type { DiagramType, ModelConfiguration, RepositoryInput, PromptMetadata } from '@/code2prompt-api-client'
-
-// Server action input type (simplified interface for client use)
-export interface GeneratePromptInput {
-  repositoryUrl: string
-  diagramType: DiagramType
-  accessToken?: string
-  branch?: string
-  customInstructions?: string
-  config?: ModelConfiguration
-}
-
-// Server action result type
-export interface GeneratePromptResult {
-  success: boolean
-  prompt?: string
-  metadata?: PromptMetadata
-  error?: string
-  details?: string
 }
 
 /**

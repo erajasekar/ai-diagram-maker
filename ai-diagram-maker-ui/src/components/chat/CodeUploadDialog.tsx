@@ -24,7 +24,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DiagramType } from "@/code2prompt-api-client";
+import { DiagramType } from "@/types/code2prompt";
 import { Textarea } from "@/components/ui/textarea";
 
 interface CodeUploadDialogProps {

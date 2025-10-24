@@ -20,6 +20,7 @@ import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generatePromptFromCode } from '@/app/actions/code2prompt-actions';
+import type { GeneratePromptInput } from '@/types/code2prompt';
 
 interface DiagramChatPageProps {
   diagramId?: string; // "new" for new diagram, actual ID for existing
