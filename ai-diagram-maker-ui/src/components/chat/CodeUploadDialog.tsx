@@ -26,16 +26,19 @@ import {
 import { cn } from "@/lib/utils";
 import { DiagramType } from "@/types/code2prompt";
 import { Textarea } from "@/components/ui/textarea";
-import { GitHubFileTree } from "./GitHubFileTree";
+import { DrillDownFileTree } from "./DrillDownFileTree";
 import { 
   parseGitHubUrl, 
   fetchGitHubRepoTree, 
   buildTreeStructure,
-  calculateTotalSize,
-  formatFileSize,
   type GitHubTreeItem,
   type TreeNode 
 } from "@/lib/github-utils";
+import { 
+  generateGlobPatterns,
+  formatPatternsForDisplay,
+  getPatternSummary 
+} from "@/lib/glob-pattern-utils";
 
 interface CodeUploadDialogProps {
   open: boolean;
@@ -86,6 +89,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const [repoType, setRepoType] = useState<RepoType | null>(null);
   const [repositoryUrl, setRepositoryUrl] = useState("");
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
+  const [excludedPaths, setExcludedPaths] = useState<Set<string>>(new Set());
   const [diagramType, setDiagramType] = useState<DiagramType | null>(null);
   const [customInstructions, setCustomInstructions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -100,6 +104,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     setRepoType(null);
     setRepositoryUrl("");
     setSelectedPaths(new Set());
+    setExcludedPaths(new Set());
     setDiagramType(null);
     setCustomInstructions("");
     setIsLoading(false);
@@ -149,6 +154,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         .filter((item) => item.type === "blob")
         .map((item) => item.path);
       setSelectedPaths(new Set(allFilePaths));
+      setExcludedPaths(new Set());
       
       setStep("file-selection");
     } catch (error) {
@@ -179,10 +185,17 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
 
     setIsLoading(true);
     try {
+      // Generate smart glob patterns
+      const { includePatterns, excludePatterns } = generateGlobPatterns(
+        treeStructure,
+        selectedPaths,
+        excludedPaths
+      );
+
       await onGeneratePrompt({
         repositoryUrl,
-        selectedPaths: Array.from(selectedPaths),
-        excludePatterns: [], // Empty for now, can be added later on client
+        selectedPaths: includePatterns,
+        excludePatterns: excludePatterns,
         diagramType,
         customInstructions: customInstructions || undefined,
       });
@@ -340,22 +353,55 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
             <div className="space-y-4">
               {treeStructure.length > 0 ? (
                 <>
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border border-border">
-                    <div className="flex items-center gap-2">
-                      <FileCode className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-medium">
-                        {selectedPaths.size} files selected
-                      </span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {formatFileSize(calculateTotalSize(selectedPaths, treeItems))}
-                    </span>
-                  </div>
-                  <GitHubFileTree
+                  <DrillDownFileTree
                     tree={treeStructure}
                     selectedPaths={selectedPaths}
-                    onSelectionChange={setSelectedPaths}
+                    excludedPaths={excludedPaths}
+                    onSelectionChange={(selected, excluded) => {
+                      setSelectedPaths(selected);
+                      setExcludedPaths(excluded);
+                    }}
                   />
+                  
+                  {/* Glob Pattern Preview */}
+                  <div className="space-y-3 p-4 rounded-lg bg-muted/30 border border-border">
+                    <div className="flex items-center gap-2">
+                      <FileCode className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-semibold">Pattern Summary</span>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      {/* Include Patterns */}
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-green-500" />
+                          <span className="text-xs font-medium text-muted-foreground">Include:</span>
+                          <span className="text-xs text-foreground">
+                            {getPatternSummary(generateGlobPatterns(treeStructure, selectedPaths, excludedPaths).includePatterns)}
+                          </span>
+                        </div>
+                        <div className="text-xs text-muted-foreground pl-4 font-mono break-all">
+                          {formatPatternsForDisplay(generateGlobPatterns(treeStructure, selectedPaths, excludedPaths).includePatterns)}
+                        </div>
+                      </div>
+                      
+                      {/* Exclude Patterns */}
+                      {excludedPaths.size > 0 && (
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-red-500" />
+                            <span className="text-xs font-medium text-muted-foreground">Exclude:</span>
+                            <span className="text-xs text-foreground">
+                              {getPatternSummary(generateGlobPatterns(treeStructure, selectedPaths, excludedPaths).excludePatterns)}
+                            </span>
+                          </div>
+                          <div className="text-xs text-muted-foreground pl-4 font-mono break-all">
+                            {formatPatternsForDisplay(generateGlobPatterns(treeStructure, selectedPaths, excludedPaths).excludePatterns)}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </>
               ) : (
                 <div className="flex items-center justify-center p-8">
