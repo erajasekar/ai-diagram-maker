@@ -29,7 +29,6 @@ export interface GeneratePromptInput {
   branch?: string;
   customInstructions?: string;
   config?: ApiModelConfiguration;
-  workspaceId?: string; // Optional workspace ID for tracking diagram conversations
 }
 
 // Server action result type

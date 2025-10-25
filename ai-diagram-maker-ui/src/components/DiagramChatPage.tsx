@@ -19,7 +19,7 @@ import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { CreditSyncService } from '@/lib/client/credit-sync';
-import { generatePromptFromCode } from '@/app/actions/code2prompt-actions';
+import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import type { GeneratePromptInput } from '@/types/code2prompt';
 
 interface DiagramChatPageProps {
@@ -181,9 +181,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
-      console.log('Generating prompt from code:', data);
+      console.log('Generating diagram prompt from code:', data);
       
-      const result = await generatePromptFromCode({
+      const result = await generateDiagramPromptFromCode({
         repositoryUrl: data.repositoryUrl,
         diagramType: data.diagramType,
         selectedPaths: data.selectedPaths,
@@ -191,16 +191,19 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         customInstructions: data.customInstructions,
       });
 
-      if (result.success && result.prompt) {
-        // Set the generated prompt as input and submit
-        chat.setInput(result.prompt);
+      if (result.success && result.diagramPrompt) {
+        // Set the generated diagram prompt as input and submit
+        chat.setInput(result.diagramPrompt);
         // Trigger submit after a brief delay to ensure state is updated
         setTimeout(() => {
           const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
           chat.handleSubmit(submitEvent as unknown as React.FormEvent);
         }, 100);
+        
+        // Invalidate credit cache since credits were used
+        CreditSyncService.invalidateCreditCache();
       } else {
-        console.error('Failed to generate prompt:', result.error, result.details);
+        console.error('Failed to generate diagram prompt:', result.error, result.details);
         // TODO: Show error toast/notification to user
       }
     } catch (error) {

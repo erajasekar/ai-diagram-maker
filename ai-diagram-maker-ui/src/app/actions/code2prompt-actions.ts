@@ -198,33 +198,37 @@ export async function validateCode2PromptConfig(): Promise<{
 }
 
 /**
- * Combined action: Generate prompt from code and then generate diagram using LLM
- * 
- * This action orchestrates the complete workflow:
- * 1. Calls Code2Prompt service to generate prompt from repository
- * 2. Calls LLM with the generated prompt to create diagram
- * 3. Tracks token usage and updates user credits
- * 
- * @param input - The input containing repository URL, diagram type, and config
- * @returns Response with generated diagram, token usage, and metadata
+ * Result type for generating diagram prompt from code
  */
-export async function generateDiagramFromCode(
-  input: GeneratePromptInput
-): Promise<{
+export interface GenerateDiagramPromptFromCodeResult {
   success: boolean
-  diagram?: string
-  prompt?: string
-  metadata?: PromptMetadata
+  diagramPrompt?: string
   tokensUsed?: {
     inputTokens: number
     outputTokens: number
     totalTokens: number
   }
   creditsUsed?: number
-  modelUsed?: string
   error?: string
   details?: string
-}> {
+}
+
+/**
+ * Combined action: Generate prompt from code and then generate diagram prompt using LLM
+ * 
+ * This action orchestrates the complete workflow:
+ * 1. Calls Code2Prompt service to generate prompt from repository
+ * 2. Calls LLM with the generated prompt to create a diagram prompt
+ * 3. Tracks token usage and updates user credits
+ * 
+ * Note: This is called before a diagram is created, so no diagramId or workspaceId is needed
+ * 
+ * @param input - The input containing repository URL, diagram type, and config
+ * @returns Response with generated diagram prompt, token usage, and metadata
+ */
+export async function generateDiagramPromptFromCode(
+  input: GeneratePromptInput
+): Promise<GenerateDiagramPromptFromCodeResult> {
   try {
     // Step 1: Generate prompt from code repository
     console.log('=== Step 1: Generating prompt from code ===')
@@ -246,50 +250,44 @@ export async function generateDiagramFromCode(
       }
     }
 
-    console.log('✅ Prompt generated successfully')
-    console.log('Prompt length:', promptResult.prompt.length)
+    console.log('✅ Code prompt generated successfully')
+    console.log('Code prompt length:', promptResult.prompt.length)
     console.log('Metadata:', promptResult.metadata)
 
-    // Step 2: Generate diagram from prompt using LLM
-    console.log('=== Step 2: Generating diagram from prompt ===')
+    // Step 2: Generate diagram prompt from code prompt using LLM
+    console.log('=== Step 2: Generating diagram prompt from code prompt ===')
     
     // Import the LLM action dynamically to avoid circular dependencies
-    const { generateDiagramFromPrompt } = await import('./code2prompt-llm-actions')
+    const { generateDiagramPromptFromCodePrompt } = await import('./code2prompt-llm-actions')
     
-    const diagramResult = await generateDiagramFromPrompt({
+    const diagramPromptResult = await generateDiagramPromptFromCodePrompt({
       prompt: promptResult.prompt,
-      workspaceId: input.workspaceId,
     })
 
-    if (!diagramResult.success) {
+    if (!diagramPromptResult.success) {
       return {
         success: false,
-        prompt: promptResult.prompt,
-        metadata: promptResult.metadata,
-        error: diagramResult.error,
-        details: diagramResult.details,
+        error: diagramPromptResult.error,
+        details: diagramPromptResult.details,
       }
     }
 
-    console.log('✅ Diagram generated successfully')
+    console.log('✅ Diagram prompt generated successfully')
 
     // Return combined results
     return {
       success: true,
-      diagram: diagramResult.response,
-      prompt: promptResult.prompt,
-      metadata: promptResult.metadata,
-      tokensUsed: diagramResult.tokensUsed,
-      creditsUsed: diagramResult.creditsUsed,
-      modelUsed: diagramResult.modelUsed,
+      diagramPrompt: diagramPromptResult.diagramPrompt,
+      tokensUsed: diagramPromptResult.tokensUsed,
+      creditsUsed: diagramPromptResult.creditsUsed,
     }
   } catch (error) {
-    console.error('Error in generateDiagramFromCode:', error)
+    console.error('Error in generateDiagramPromptFromCode:', error)
 
     if (error instanceof Error) {
       return {
         success: false,
-        error: 'Failed to generate diagram from code',
+        error: 'Failed to generate diagram prompt from code',
         details: error.message,
       }
     }
@@ -297,7 +295,7 @@ export async function generateDiagramFromCode(
     return {
       success: false,
       error: 'Unknown error',
-      details: 'An unexpected error occurred while generating diagram from code',
+      details: 'An unexpected error occurred while generating diagram prompt from code',
     }
   }
 }
