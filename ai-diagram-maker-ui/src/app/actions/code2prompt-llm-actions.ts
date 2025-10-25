@@ -86,12 +86,6 @@ export async function generateDiagramPromptFromCodePrompt(
     const modelInstance = modelService.createModelInstance()
     const modelName = modelService.getCurrentModelName()
 
-    console.log('=== Generating Diagram Prompt from Code Prompt ===')
-    console.log('Model:', modelInstance.config.provider)
-    console.log('Model Name:', modelName)
-    console.log('Temperature:', modelInstance.config.temperature)
-    console.log('Code prompt length:', input.prompt.length)
-
     // Call the LLM
     const result = await generateText({
       model: modelInstance.model,
@@ -118,19 +112,10 @@ export async function generateDiagramPromptFromCodePrompt(
       tokenUsage.outputTokens
     )
 
-    console.log('=== Token Usage ===')
-    console.log('Input tokens:', tokenUsage.inputTokens)
-    console.log('Output tokens:', tokenUsage.outputTokens)
-    console.log('Total tokens:', tokenUsage.totalTokens)
-    console.log('Credits used:', creditsUsed)
-    console.log('Cost (USD):', costCalculation.totalCost.toFixed(6))
-    console.log('Model:', modelName)
     console.log('Processing time:', processingTime, 'ms')
 
     // Update user credit balance (no DiagramConversation as diagram doesn't exist yet)
     await updateUserCreditBalance(userId, creditsUsed, costCalculation.totalCost)
-
-    console.log('✅ Credits updated successfully')
 
     return {
       success: true,

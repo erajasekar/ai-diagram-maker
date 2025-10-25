@@ -251,7 +251,6 @@ export async function generateDiagramPromptFromCode(
     }
 
     console.log('✅ Code prompt generated successfully')
-    console.log('Code prompt length:', promptResult.prompt.length)
     console.log('Metadata:', promptResult.metadata)
 
     // Step 2: Generate diagram prompt from code prompt using LLM
