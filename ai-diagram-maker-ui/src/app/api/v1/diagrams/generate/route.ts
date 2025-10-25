@@ -11,6 +11,7 @@ import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt } from "@/lib/server/diagram-generation-service";
 import { getRateLimiter } from "@/lib/server/rate-limiter";
 import { updateUserCreditBalance } from "@/prisma/subscriptionFunctions";
+import { calculateLLMCost } from "@/lib/model-pricing";
 import { NextResponse } from "next/server";
 
 // Set maximum duration for this route to 60 seconds
@@ -224,15 +225,23 @@ export async function POST(req: Request) {
     if (result.usage && result.usage.totalTokens > 0) {
       const creditsUsed = Math.ceil(result.usage.totalTokens / 1000);
       
+      // Calculate cost in USD
+      const costCalculation = calculateLLMCost(
+        result.modelUsed || 'unknown',
+        result.usage.promptTokens,
+        result.usage.completionTokens
+      );
+      
       console.log("=== Token Usage ===");
       console.log("Prompt tokens:", result.usage.promptTokens);
       console.log("Completion tokens:", result.usage.completionTokens);
       console.log("Total tokens:", result.usage.totalTokens);
       console.log("Credits used:", creditsUsed);
+      console.log("Cost (USD):", costCalculation.totalCost.toFixed(6));
       console.log("Model:", result.modelUsed);
 
       try {
-        await updateUserCreditBalance(auth.userId, creditsUsed);
+        await updateUserCreditBalance(auth.userId, creditsUsed, costCalculation.totalCost);
         console.log("✅ Credit balance updated successfully");
       } catch (error) {
         console.error("❌ Failed to update credit balance:", error);

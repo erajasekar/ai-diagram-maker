@@ -4,6 +4,8 @@ import { generateText } from 'ai'
 import { getUserId } from '@/lib/server/unified-auth'
 import { getCode2PromptModelService } from '@/lib/server/code2prompt-ai-model-service'
 import { updateUserCreditBalance } from '@/prisma/subscriptionFunctions'
+import { SimpleCreditValidationService } from '@/lib/server/credit-validation-simple'
+import { calculateLLMCost } from '@/lib/model-pricing'
 
 /**
  * Input for generating diagram prompt from code prompt
@@ -57,6 +59,19 @@ export async function generateDiagramPromptFromCodePrompt(
       }
     }
 
+    // Check if user has credits remaining
+    const hasCredits = await SimpleCreditValidationService.hasCreditsRemaining(userId)
+    if (!hasCredits) {
+      console.log(`User ${userId} has no credits remaining for code2prompt generation`)
+      return {
+        success: false,
+        error: 'Insufficient credits',
+        details: 'You have no credits remaining. Please upgrade your plan or purchase additional credits.',
+      }
+    }
+
+    console.log(`Credit check passed. User ${userId} has credits available.`)
+
     // Validate input
     if (!input.prompt || input.prompt.trim().length === 0) {
       return {
@@ -96,15 +111,24 @@ export async function generateDiagramPromptFromCodePrompt(
     // Calculate credits used (1 credit per 1000 tokens)
     const creditsUsed = Math.ceil(tokenUsage.totalTokens / 1000)
 
+    // Calculate cost in USD
+    const costCalculation = calculateLLMCost(
+      modelName,
+      tokenUsage.inputTokens,
+      tokenUsage.outputTokens
+    )
+
     console.log('=== Token Usage ===')
     console.log('Input tokens:', tokenUsage.inputTokens)
     console.log('Output tokens:', tokenUsage.outputTokens)
     console.log('Total tokens:', tokenUsage.totalTokens)
     console.log('Credits used:', creditsUsed)
+    console.log('Cost (USD):', costCalculation.totalCost.toFixed(6))
+    console.log('Model:', modelName)
     console.log('Processing time:', processingTime, 'ms')
 
     // Update user credit balance (no DiagramConversation as diagram doesn't exist yet)
-    await updateUserCreditBalance(userId, creditsUsed)
+    await updateUserCreditBalance(userId, creditsUsed, costCalculation.totalCost)
 
     console.log('✅ Credits updated successfully')
 
