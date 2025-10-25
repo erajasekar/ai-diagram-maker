@@ -98,11 +98,10 @@ export async function generatePromptFromCode(
         : undefined,
     }
 
-    // Compose request
+    // Compose request (customInstructions handled separately in LLM step)
     const request: GeneratePromptRequest = {
       source,
       diagramType: input.diagramType,
-      customInstructions: input.customInstructions || undefined,
       config,
     }
 
@@ -261,6 +260,7 @@ export async function generateDiagramPromptFromCode(
     
     const diagramPromptResult = await generateDiagramPromptFromCodePrompt({
       prompt: promptResult.prompt,
+      customInstructions: input.customInstructions,
     })
 
     if (!diagramPromptResult.success) {

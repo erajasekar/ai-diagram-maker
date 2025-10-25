@@ -12,6 +12,7 @@ import { calculateLLMCost } from '@/lib/model-pricing'
  */
 export interface GenerateDiagramPromptFromCodePromptInput {
   prompt: string
+  customInstructions?: string
 }
 
 /**
@@ -86,11 +87,25 @@ export async function generateDiagramPromptFromCodePrompt(
     const modelInstance = modelService.createModelInstance()
     const modelName = modelService.getCurrentModelName()
 
-    // Call the LLM
+    // Build messages: system prompt from code prompt, user prompt from custom instructions
+    const systemPrompt = input.prompt
+    const userPrompt = input.customInstructions || 'Generate a diagram based on the code analysis provided.'
+
+    // Log the request being sent to LLM
+    console.log('=== LLM Request Details ===')
+    console.log('Model:', modelName)
+    console.log('Temperature:', modelInstance.config.temperature)
+    console.log('System Prompt Length:', systemPrompt.length, 'characters')
+    console.log('System Prompt Preview:', systemPrompt.substring(0, 200) + '...')
+    console.log('User Prompt:', userPrompt)
+    console.log('==========================')
+
+    // Call the LLM with system and user messages
     const result = await generateText({
       model: modelInstance.model,
       temperature: modelInstance.config.temperature,
-      prompt: input.prompt,
+      system: systemPrompt,
+      prompt: userPrompt,
     })
 
     const processingTime = Date.now() - startTime
@@ -112,7 +127,15 @@ export async function generateDiagramPromptFromCodePrompt(
       tokenUsage.outputTokens
     )
 
+    // Log the response details
+    console.log('=== LLM Response Details ===')
     console.log('Processing time:', processingTime, 'ms')
+    console.log('Token Usage:', tokenUsage)
+    console.log('Credits Used:', creditsUsed)
+    console.log('Cost (USD):', costCalculation.totalCost.toFixed(6))
+    console.log('Response Length:', result.text.length, 'characters')
+    console.log('Response Preview:', result.text.substring(0, 200) + '...')
+    console.log('============================')
 
     // Update user credit balance (no DiagramConversation as diagram doesn't exist yet)
     await updateUserCreditBalance(userId, creditsUsed, costCalculation.totalCost)
@@ -125,8 +148,10 @@ export async function generateDiagramPromptFromCodePrompt(
     }
   } catch (error) {
     const processingTime = Date.now() - startTime
+    console.error('=== LLM Error ===')
     console.error('Error generating diagram prompt from code prompt:', error)
     console.error('Processing time:', processingTime, 'ms')
+    console.error('=================')
 
     // Handle specific error types
     if (error instanceof Error) {
