@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { ChevronRight, File, Folder, Home, Check, X } from "lucide-react";
+import { ChevronRight, File, Folder, Home, Check, X, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TreeNode, formatFileSize } from "@/lib/github-utils";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
 interface DrillDownFileTreeProps {
@@ -155,11 +154,15 @@ export function DrillDownFileTree({
   const handleToggle = (node: TreeNode) => {
     const state = getItemState(node);
     
-    if (state === "selected" || state === "partial") {
-      // If selected or partial, exclude it
+    // Cycle through: none -> included -> excluded -> included -> ...
+    if (state === "none") {
+      handleInclude(node);
+    } else if (state === "selected") {
       handleExclude(node);
-    } else {
-      // If excluded or none, include it
+    } else if (state === "excluded") {
+      handleInclude(node);
+    } else if (state === "partial") {
+      // For partial state, include all
       handleInclude(node);
     }
   };
@@ -230,22 +233,72 @@ export function DrillDownFileTree({
                 const state = getItemState(node);
                 const isDirectory = node.type === "directory";
                 
+                // Determine state display
+                const getStateConfig = () => {
+                  switch (state) {
+                    case "selected":
+                      return {
+                        label: "Included",
+                        icon: Check,
+                        bgColor: "bg-green-50 dark:bg-green-950/20",
+                        badgeColor: "bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400",
+                        buttonText: "Exclude",
+                        buttonIcon: X,
+                        buttonColor: "hover:bg-red-100 dark:hover:bg-red-950/30 hover:text-red-700 dark:hover:text-red-400"
+                      };
+                    case "excluded":
+                      return {
+                        label: "Excluded",
+                        icon: X,
+                        bgColor: "bg-red-50 dark:bg-red-950/20",
+                        badgeColor: "bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-400",
+                        buttonText: "Include",
+                        buttonIcon: Check,
+                        buttonColor: "hover:bg-green-100 dark:hover:bg-green-950/30 hover:text-green-700 dark:hover:text-green-400"
+                      };
+                    case "partial":
+                      return {
+                        label: "Partial",
+                        icon: Minus,
+                        bgColor: "bg-yellow-50 dark:bg-yellow-950/20",
+                        badgeColor: "bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-400",
+                        buttonText: "Include All",
+                        buttonIcon: Check,
+                        buttonColor: "hover:bg-green-100 dark:hover:bg-green-950/30 hover:text-green-700 dark:hover:text-green-400"
+                      };
+                    default: // "none"
+                      return {
+                        label: "Not Set",
+                        icon: Minus,
+                        bgColor: "",
+                        badgeColor: "bg-muted text-muted-foreground",
+                        buttonText: "Include",
+                        buttonIcon: Check,
+                        buttonColor: "hover:bg-green-100 dark:hover:bg-green-950/30 hover:text-green-700 dark:hover:text-green-400"
+                      };
+                  }
+                };
+
+                const stateConfig = getStateConfig();
+                const StateIcon = stateConfig.icon;
+                const ButtonIcon = stateConfig.buttonIcon;
+                
                 return (
                   <div
                     key={node.path}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 hover:bg-accent/50 transition-colors",
-                      state === "selected" && "bg-green-50 dark:bg-green-950/20",
-                      state === "excluded" && "bg-red-50 dark:bg-red-950/20"
+                      stateConfig.bgColor
                     )}
                   >
-                    {/* Checkbox */}
-                    <Checkbox
-                      checked={state === "selected"}
-                      onCheckedChange={() => handleToggle(node)}
-                      className="flex-shrink-0"
-                      data-indeterminate={state === "partial"}
-                    />
+                    {/* State Badge */}
+                    <div className={cn(
+                      "flex items-center gap-1 px-2 py-1 rounded text-xs font-medium flex-shrink-0 min-w-[90px]",
+                      stateConfig.badgeColor
+                    )}>
+                      <StateIcon className="w-3 h-3" />
+                      <span>{stateConfig.label}</span>
+                    </div>
 
                     {/* Icon and Name */}
                     <div 
@@ -267,28 +320,15 @@ export function DrillDownFileTree({
 
                     {/* Action Buttons */}
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      {state !== "selected" && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleInclude(node)}
-                          className="h-7 px-2 text-xs hover:bg-green-100 dark:hover:bg-green-950/30 hover:text-green-700 dark:hover:text-green-400"
-                        >
-                          <Check className="w-3.5 h-3.5 mr-1" />
-                          Include
-                        </Button>
-                      )}
-                      {state !== "excluded" && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleExclude(node)}
-                          className="h-7 px-2 text-xs hover:bg-red-100 dark:hover:bg-red-950/30 hover:text-red-700 dark:hover:text-red-400"
-                        >
-                          <X className="w-3.5 h-3.5 mr-1" />
-                          Exclude
-                        </Button>
-                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleToggle(node)}
+                        className={cn("h-7 px-3 text-xs", stateConfig.buttonColor)}
+                      >
+                        <ButtonIcon className="w-3.5 h-3.5 mr-1" />
+                        {stateConfig.buttonText}
+                      </Button>
                       {isDirectory && (
                         <Button
                           size="sm"
