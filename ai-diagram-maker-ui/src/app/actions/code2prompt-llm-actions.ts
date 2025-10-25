@@ -93,10 +93,7 @@ export async function generateDiagramPromptFromCodePrompt(
 
     // Log the request being sent to LLM
     console.log('=== LLM Request Details ===')
-    console.log('Model:', modelName)
-    console.log('Temperature:', modelInstance.config.temperature)
-    console.log('System Prompt Length:', systemPrompt.length, 'characters')
-    console.log('System Prompt Preview:', systemPrompt.substring(0, 200) + '...')
+    console.log('System Prompt', systemPrompt)
     console.log('User Prompt:', userPrompt)
     console.log('==========================')
 

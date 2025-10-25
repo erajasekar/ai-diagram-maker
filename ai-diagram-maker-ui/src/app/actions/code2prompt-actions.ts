@@ -97,6 +97,7 @@ export async function generatePromptFromCode(
         ? input.excludePatterns 
         : undefined,
     }
+    console.log('Code2Prompt Config:', config)
 
     // Compose request (customInstructions handled separately in LLM step)
     const request: GeneratePromptRequest = {
