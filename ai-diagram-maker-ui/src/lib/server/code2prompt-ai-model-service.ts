@@ -30,13 +30,13 @@ export interface Code2PromptModelInstance {
 function loadCode2PromptModelConfig(): Code2PromptModelConfig {
   // Read from environment variables with defaults
   const provider = (process.env.CODE2PROMPT_AI_PROVIDER || 'anthropic') as Code2PromptAIProvider;
-  const temperature = parseFloat(process.env.CODE2PROMPT_AI_TEMPERATURE || '0.0');
+  const temperature = parseFloat(process.env.AI_TEMPERATURE || '0.0');
   
   const anthropicModel = process.env.CODE2PROMPT_ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
   const openaiModel = process.env.CODE2PROMPT_OPENAI_MODEL || 'gpt-4o-mini';
   
-  const anthropicApiKey = process.env.CODE2PROMPT_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY;
-  const openaiApiKey = process.env.CODE2PROMPT_OPENAI_API_KEY || process.env.OPENAI_API_KEY;
+  const anthropicApiKey = process.env.ANTHROPIC_API_KEY;
+  const openaiApiKey = process.env.OPENAI_API_KEY;
 
   return {
     provider,
