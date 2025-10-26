@@ -174,6 +174,14 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     router.push('/diagram/new');
   }, [chat, d2Processor, diagramTitle, router]);
 
+  // Handle user prompt tracking for chat
+  const handleUserPromptTracking = useCallback((prompt: string) => {
+    if (!isAutoFixMessage(prompt)) {
+      lastUserPromptRef.current = prompt;
+      d2Processor.setLastUserPrompt(prompt);
+    }
+  }, [d2Processor]);
+
   // Handle code upload dialog
   const handleTriggerCodeUpload = useCallback(() => {
     setShowCodeUploadDialog(true);
@@ -182,6 +190,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
       console.log('Generating diagram prompt from code:', data);
+      
+      // If user is viewing an old revision, automatically switch back to latest
+      // so the chat continues on the current version
+      if (!revisionViewer.isViewingLatest) {
+        revisionViewer.resetToLatest();
+      }
       
       const result = await generateDiagramPromptFromCode({
         repositoryUrl: data.repositoryUrl,
@@ -192,13 +206,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       });
 
       if (result.success && result.diagramPrompt) {
-        // Set the generated diagram prompt as input and submit
-        chat.setInput(result.diagramPrompt);
-        // Trigger submit after a brief delay to ensure state is updated
-        setTimeout(() => {
-          const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-          chat.handleSubmit(submitEvent as unknown as React.FormEvent);
-        }, 100);
+        // Track the user prompt for database saving
+        handleUserPromptTracking(result.diagramPrompt);
+        
+        // Automatically send the generated prompt as a user message
+        // This triggers the diagram generation immediately
+        await chat.append({
+          role: "user",
+          content: result.diagramPrompt
+        });
         
         // Invalidate credit cache since credits were used
         CreditSyncService.invalidateCreditCache();
@@ -210,7 +226,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       console.error('Error in handleGeneratePrompt:', error);
       // TODO: Show error toast/notification to user
     }
-  }, [chat]);
+  }, [chat, revisionViewer, handleUserPromptTracking]);
 
   // Refresh credit cache when diagram page loads
   useEffect(() => {
@@ -284,13 +300,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [diagramTitle, d2Processor]);
 
-  // Handle user prompt tracking for chat
-  const handleUserPromptTracking = useCallback((prompt: string) => {
-    if (!isAutoFixMessage(prompt)) {
-      lastUserPromptRef.current = prompt;
-      d2Processor.setLastUserPrompt(prompt);
-    }
-  }, [d2Processor]);
 
   // Update the D2 processor's append function
   useEffect(() => {
