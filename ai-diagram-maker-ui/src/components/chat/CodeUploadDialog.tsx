@@ -21,7 +21,11 @@ import {
   Loader2,
   FileCode,
   Sparkles,
-  AlertCircle
+  AlertCircle,
+  Workflow,
+  ArrowLeftRight,
+  Database,
+  Box
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DiagramType } from "@/types/code2prompt";
@@ -68,25 +72,25 @@ const DIAGRAM_TYPES = [
     value: DiagramType.Flowchart, 
     label: "Flowchart", 
     description: "Process flows and decision trees",
-    icon: "🔄"
+    icon: Workflow
   },
   { 
     value: DiagramType.Sequence, 
     label: "Sequence Diagram", 
     description: "Interactions between components",
-    icon: "↔️"
+    icon: ArrowLeftRight
   },
   { 
     value: DiagramType.Erd, 
     label: "ERD", 
     description: "Database schema and relationships",
-    icon: "🗄️"
+    icon: Database
   },
   { 
     value: DiagramType.Uml, 
     label: "UML Class Diagram", 
     description: "Class structures and relationships",
-    icon: "📦"
+    icon: Box
   },
 ];
 
@@ -196,18 +200,18 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     setLoadingStep("analyzing");
     setProgress(0);
     
-    // Animate progress for analyzing step (0-50% over 2 seconds)
+    // Animate progress for analyzing step (0-50% over 4 seconds)
     const analyzeInterval = setInterval(() => {
       setProgress(prev => {
         if (prev >= 50) {
           clearInterval(analyzeInterval);
           return 50;
         }
-        return prev + 5;
+        return prev + 2.5;
       });
-    }, 100);
+    }, 200);
     
-    // Switch to creating step after 2 seconds
+    // Switch to creating step after 4 seconds
     const stepTimer = setTimeout(() => {
       clearInterval(analyzeInterval);
       setLoadingStep("creating");
@@ -223,7 +227,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
           return prev + 5;
         });
       }, 100);
-    }, 2000);
+    }, 4000);
     
     try {
       // Generate smart glob patterns
@@ -516,28 +520,39 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
                   Diagram Type
                 </Label>
                 <div className="grid grid-cols-1 gap-3">
-                  {DIAGRAM_TYPES.map((type) => (
-                    <button
-                      key={type.value}
-                      onClick={() => setDiagramType(type.value)}
-                      className={cn(
-                        "flex items-start gap-3 rounded-lg border-2 p-4 text-left transition-all hover:border-primary/50",
-                        diagramType === type.value
-                          ? "border-primary bg-primary/5 dark:bg-primary/10"
-                          : "border-border bg-card hover:bg-accent/50"
-                      )}
-                    >
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-foreground">{type.label}</h4>
-                        <p className="text-sm text-muted-foreground">{type.description}</p>
-                      </div>
-                      {diagramType === type.value && (
-                        <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
-                          <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                  {DIAGRAM_TYPES.map((type) => {
+                    const IconComponent = type.icon;
+                    return (
+                      <button
+                        key={type.value}
+                        onClick={() => setDiagramType(type.value)}
+                        className={cn(
+                          "flex items-start gap-3 rounded-lg border-2 p-4 text-left transition-all hover:border-primary/50",
+                          diagramType === type.value
+                            ? "border-primary bg-primary/5 dark:bg-primary/10"
+                            : "border-border bg-card hover:bg-accent/50"
+                        )}
+                      >
+                        <div className={cn(
+                          "flex h-10 w-10 items-center justify-center rounded-lg transition-colors flex-shrink-0",
+                          diagramType === type.value
+                            ? "bg-primary/10 text-primary"
+                            : "bg-muted text-muted-foreground"
+                        )}>
+                          <IconComponent className="h-5 w-5" />
                         </div>
-                      )}
-                    </button>
-                  ))}
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-foreground">{type.label}</h4>
+                          <p className="text-sm text-muted-foreground">{type.description}</p>
+                        </div>
+                        {diagramType === type.value && (
+                          <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                            <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
