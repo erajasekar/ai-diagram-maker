@@ -3,12 +3,9 @@
 import { getUserId } from '@/lib/server/unified-auth'
 import { Configuration, DiagramApi } from '@/code2prompt-api-client'
 import type { 
-  DiagramType,
   GeneratePromptRequest,
   RepositoryInput,
-  ModelConfiguration,
-  PromptMetadata,
-  GeneratePromptResponse
+  ModelConfiguration
 } from '@/code2prompt-api-client'
 import type { GeneratePromptInput, GeneratePromptResult } from '@/types/code2prompt'
 

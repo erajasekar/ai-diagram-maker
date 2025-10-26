@@ -44,7 +44,7 @@ function TreeItem({
     return selectedChildCount > 0 && selectedChildCount < childPaths.length;
   }, [isDirectory, node, selectedPaths]);
 
-  const handleCheckboxChange = (checked: boolean) => {
+  const handleCheckboxChange = () => {
     onToggle(node.path);
   };
 

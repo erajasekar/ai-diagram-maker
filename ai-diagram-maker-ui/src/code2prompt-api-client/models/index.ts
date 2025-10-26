@@ -1,5 +1,4 @@
 /* tslint:disable */
-/* eslint-disable */
 export * from './DiagramType';
 export * from './ErrorDetail';
 export * from './ErrorResponse';

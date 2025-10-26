@@ -31,7 +31,6 @@ import {
   parseGitHubUrl, 
   fetchGitHubRepoTree, 
   buildTreeStructure,
-  type GitHubTreeItem,
   type TreeNode 
 } from "@/lib/github-utils";
 import { 
@@ -94,7 +93,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const [customInstructions, setCustomInstructions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingTree, setIsFetchingTree] = useState(false);
-  const [treeItems, setTreeItems] = useState<GitHubTreeItem[]>([]);
   const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
@@ -109,7 +107,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     setCustomInstructions("");
     setIsLoading(false);
     setIsFetchingTree(false);
-    setTreeItems([]);
     setTreeStructure([]);
     setFetchError(null);
     onOpenChange(false);
@@ -146,7 +143,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       const items = await fetchGitHubRepoTree(repoInfo);
       const tree = buildTreeStructure(items);
       
-      setTreeItems(items);
       setTreeStructure(tree);
       
       // Auto-select all files by default

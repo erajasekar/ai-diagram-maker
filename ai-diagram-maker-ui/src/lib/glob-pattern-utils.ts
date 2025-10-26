@@ -3,7 +3,7 @@ import { TreeNode } from "./github-utils";
 /**
  * Find node by path in tree
  */
-function findNodeByPath(tree: TreeNode[], path: string): TreeNode | null {
+export function findNodeByPath(tree: TreeNode[], path: string): TreeNode | null {
   for (const node of tree) {
     if (node.path === path) {
       return node;
@@ -47,7 +47,7 @@ function areAllFilesInDirSelected(
 /**
  * Get parent directory path
  */
-function getParentPath(path: string): string | null {
+export function getParentPath(path: string): string | null {
   const parts = path.split("/");
   if (parts.length <= 1) return null;
   return parts.slice(0, -1).join("/");
