@@ -21,8 +21,7 @@ import {
   Loader2,
   FileCode,
   Sparkles,
-  AlertCircle,
-  Info
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DiagramType } from "@/types/code2prompt";
@@ -359,19 +358,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
             <div className="space-y-4">
               {treeStructure.length > 0 ? (
                 <>
-                  {/* Smart Selection Info Banner */}
-                  <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900">
-                    <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm text-blue-900 dark:text-blue-100 font-medium">
-                        Smart defaults applied
-                      </p>
-                      <p className="text-xs text-blue-700 dark:text-blue-300">
-                        Hidden files, dependencies, build artifacts, and other common patterns have been automatically excluded. You can adjust the selection below.
-                      </p>
-                    </div>
-                  </div>
-                  
                   <DrillDownFileTree
                     tree={treeStructure}
                     selectedPaths={selectedPaths}
@@ -386,7 +372,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
                   <div className="space-y-3 p-4 rounded-lg bg-muted/30 border border-border">
                     <div className="flex items-center gap-2">
                       <FileCode className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-semibold">Pattern Summary</span>
+                      <span className="text-sm font-semibold">Selection Summary</span>
                     </div>
                     
                     <div className="space-y-2">
