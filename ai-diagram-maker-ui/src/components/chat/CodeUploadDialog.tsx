@@ -97,6 +97,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const [diagramType, setDiagramType] = useState<DiagramType | null>(null);
   const [customInstructions, setCustomInstructions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("");
   const [isFetchingTree, setIsFetchingTree] = useState(false);
   const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -189,6 +190,13 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     if (!diagramType) return;
 
     setIsLoading(true);
+    setLoadingMessage("Analyzing code...");
+    
+    // Switch to second message after 2 seconds
+    const messageTimer = setTimeout(() => {
+      setLoadingMessage("Creating prompt from code...");
+    }, 2000);
+    
     try {
       // Generate smart glob patterns
       const { includePatterns, excludePatterns } = generateGlobPatterns(
@@ -208,7 +216,9 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     } catch (error) {
       console.error("Error generating prompt:", error);
     } finally {
+      clearTimeout(messageTimer);
       setIsLoading(false);
+      setLoadingMessage("");
     }
   };
 
@@ -422,7 +432,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
               {/* Diagram Type Selection */}
               <div className="space-y-3">
                 <Label className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" />
                   Diagram Type
                 </Label>
                 <div className="grid grid-cols-1 gap-3">
@@ -437,7 +446,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
                           : "border-border bg-card hover:bg-accent/50"
                       )}
                     >
-                      <span className="text-2xl">{type.icon}</span>
                       <div className="flex-1">
                         <h4 className="font-semibold text-foreground">{type.label}</h4>
                         <p className="text-sm text-muted-foreground">{type.description}</p>
@@ -503,13 +511,10 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Generating...
+                  {loadingMessage}
                 </>
               ) : (
-                <>
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  Generate Diagram
-                </>
+                "Generate Diagram"
               )}
             </Button>
           ) : (
