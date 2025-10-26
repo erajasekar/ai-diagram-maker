@@ -4,7 +4,7 @@
  */
 
 import { GitHubTreeItem } from "./github-utils";
-import { shouldExcludeByDefault } from "@/config/default-exclusions";
+import { shouldExcludeByDefault, DEFAULT_EXCLUSION_PATTERNS } from "@/config/default-exclusions";
 
 export interface SmartSelectionResult {
   selectedPaths: Set<string>;
@@ -85,8 +85,7 @@ function getMatchingExclusionPattern(path: string): string | null {
     return ".*";
   }
 
-  // Import patterns dynamically to avoid circular dependencies
-  const { DEFAULT_EXCLUSION_PATTERNS } = require("@/config/default-exclusions");
+  // Use imported patterns
   
   for (const { pattern } of DEFAULT_EXCLUSION_PATTERNS) {
     const regexPattern = pattern
@@ -109,7 +108,7 @@ function getMatchingExclusionPattern(path: string): string | null {
  * Format selection statistics for display
  */
 export function formatSelectionStats(stats: SmartSelectionResult["stats"]): string {
-  const { totalFiles, selectedFiles, excludedFiles } = stats;
+  const { totalFiles, selectedFiles } = stats;
   const percentage = totalFiles > 0 
     ? Math.round((selectedFiles / totalFiles) * 100) 
     : 0;

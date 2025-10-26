@@ -20,7 +20,6 @@ import {
   ChevronLeft, 
   Loader2,
   FileCode,
-  Sparkles,
   AlertCircle,
   Workflow,
   ArrowLeftRight,
