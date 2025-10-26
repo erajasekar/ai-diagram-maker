@@ -9,6 +9,7 @@ import { MessageMetadata } from './MessageMetadata';
 import { ChatBubble } from './ChatBubble';
 import { InlineEditableTitle } from '@/components/ui/inline-editable-title';
 import { ModernChatInput } from './ModernChatInput';
+import { CollapsibleText } from '@/components/ui/collapsible-text';
 import { FileText } from "lucide-react";
 
 interface ChatInterfaceProps {
@@ -120,14 +121,25 @@ export const ChatInterface = ({
                 })}
               
               {/* Display text content */}
-              <div className="text-sm">
-                <Streamdown 
-                  parseIncompleteMarkdown={true}
-                  components={chatMessageComponents}
-                >
-                  {cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
-                </Streamdown>
-              </div>
+              {message.role === "user" ? (
+                // User messages: Use CollapsibleText for long prompts
+                <CollapsibleText
+                  text={cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
+                  maxLength={200}
+                  className="text-sm whitespace-pre-wrap"
+                  variant="user"
+                />
+              ) : (
+                // Assistant messages: Use Streamdown for markdown rendering
+                <div className="text-sm">
+                  <Streamdown 
+                    parseIncompleteMarkdown={true}
+                    components={chatMessageComponents}
+                  >
+                    {cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
+                  </Streamdown>
+                </div>
+              )}
               
               {/* Display metadata for assistant messages */}
               {message.role === 'assistant' && <MessageMetadata message={message} />}
