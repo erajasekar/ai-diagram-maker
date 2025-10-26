@@ -122,12 +122,20 @@ export const ChatInterface = ({
               
               {/* Display text content */}
               {message.role === "user" ? (
-                // User messages: Use CollapsibleText for long prompts
+                // User messages: Use CollapsibleText for long prompts with markdown rendering
                 <CollapsibleText
                   text={cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
                   maxLength={200}
-                  className="text-sm whitespace-pre-wrap"
+                  className="text-sm"
                   variant="user"
+                  renderContent={(text) => (
+                    <Streamdown 
+                      parseIncompleteMarkdown={true}
+                      components={chatMessageComponents}
+                    >
+                      {text}
+                    </Streamdown>
+                  )}
                 />
               ) : (
                 // Assistant messages: Use Streamdown for markdown rendering
