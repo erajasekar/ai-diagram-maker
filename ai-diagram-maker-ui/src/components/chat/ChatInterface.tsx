@@ -121,33 +121,20 @@ export const ChatInterface = ({
                 })}
               
               {/* Display text content */}
-              {message.role === "user" ? (
-                // User messages: Use CollapsibleText for long prompts with markdown rendering
-                <CollapsibleText
-                  text={cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
-                  maxLength={200}
-                  className="text-sm"
-                  variant="user"
-                  renderContent={(text) => (
-                    <Streamdown 
-                      parseIncompleteMarkdown={true}
-                      components={chatMessageComponents}
-                    >
-                      {text}
-                    </Streamdown>
-                  )}
-                />
-              ) : (
-                // Assistant messages: Use Streamdown for markdown rendering
-                <div className="text-sm">
+              <CollapsibleText
+                text={cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
+                maxLength={200}
+                className="text-sm"
+                variant={message.role === "user" ? "user" : "assistant"}
+                renderContent={(text) => (
                   <Streamdown 
                     parseIncompleteMarkdown={true}
                     components={chatMessageComponents}
                   >
-                    {cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
+                    {text}
                   </Streamdown>
-                </div>
-              )}
+                )}
+              />
               
               {/* Display metadata for assistant messages */}
               {message.role === 'assistant' && <MessageMetadata message={message} />}
