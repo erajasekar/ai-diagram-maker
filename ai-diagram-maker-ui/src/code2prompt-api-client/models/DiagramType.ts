@@ -23,7 +23,9 @@ export const DiagramType = {
     Flowchart: 'flowchart',
     Sequence: 'sequence',
     Erd: 'erd',
-    Uml: 'uml'
+    Uml: 'uml',
+    SystemArchitecture: 'system_architecture',
+    NetworkArchitecture: 'network_architecture'
 } as const;
 export type DiagramType = typeof DiagramType[keyof typeof DiagramType];
 

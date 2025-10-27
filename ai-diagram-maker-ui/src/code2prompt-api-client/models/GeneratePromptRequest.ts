@@ -38,7 +38,7 @@ import {
 /**
  * Complete API request for generating diagram prompts.
  * 
- * Phase 1 only supports repository input. Local files support will be added in Phase 2.
+ * Supports repository input with multiple diagram types including architecture diagrams.
  * @export
  * @interface GeneratePromptRequest
  */
@@ -55,12 +55,6 @@ export interface GeneratePromptRequest {
      * @memberof GeneratePromptRequest
      */
     diagramType: DiagramType;
-    /**
-     * 
-     * @type {string}
-     * @memberof GeneratePromptRequest
-     */
-    customInstructions?: string | null;
     /**
      * Optional configuration for code analysis
      * @type {ModelConfiguration}
@@ -92,7 +86,6 @@ export function GeneratePromptRequestFromJSONTyped(json: any, ignoreDiscriminato
         
         'source': RepositoryInputFromJSON(json['source']),
         'diagramType': DiagramTypeFromJSON(json['diagram_type']),
-        'customInstructions': json['custom_instructions'] == null ? undefined : json['custom_instructions'],
         'config': json['config'] == null ? undefined : ModelConfigurationFromJSON(json['config']),
     };
 }
@@ -110,7 +103,6 @@ export function GeneratePromptRequestToJSONTyped(value?: GeneratePromptRequest |
         
         'source': RepositoryInputToJSON(value['source']),
         'diagram_type': DiagramTypeToJSON(value['diagramType']),
-        'custom_instructions': value['customInstructions'],
         'config': ModelConfigurationToJSON(value['config']),
     };
 }
