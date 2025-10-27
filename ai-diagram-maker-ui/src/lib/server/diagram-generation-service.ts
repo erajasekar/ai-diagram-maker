@@ -236,13 +236,11 @@ export class DiagramGenerationService {
   private getDiagramTypeInstructions(diagramType: string): string {
     const typeMap: Record<string, string> = {
       flowchart: "Create this as a flowchart diagram with clear decision points (diamond shapes), process steps (rectangles), and flow arrows showing the sequence.",
-      architecture: "Create this as an architecture diagram showing system components, their relationships, and data flows. Use appropriate shapes like cylinders for databases, hexagons for external services, and rectangles for services.",
+      system_architecture: "Create this as a system architecture diagram showing system components, their relationships, and data flows. Use appropriate shapes like cylinders for databases, hexagons for external services, and rectangles for services.",
       sequence: "Create this as a sequence diagram showing the interaction between components over time with message flows.",
       erd: "Create this as an Entity Relationship Diagram (ERD) showing database entities, their attributes, and relationships.",
-      network: "Create this as a network diagram showing network components, connections, and protocols.",
-      workflow: "Create this as a workflow diagram showing the step-by-step process flow with clear start and end points.",
+      network_architecture: "Create this as a network architecture diagram showing network components, connections, and protocols.",
       uml: "Create this as a UML class diagram showing classes, their properties, methods, and relationships.",
-      mindmap: "Create this as a mind map diagram with a central concept and branching related ideas.",
     };
 
     const instruction = typeMap[diagramType.toLowerCase()];
