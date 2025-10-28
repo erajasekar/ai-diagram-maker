@@ -6,7 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+import { Plus, HelpCircle } from 'lucide-react'
 
 interface HeaderProps {
   user: User
@@ -59,6 +59,18 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
                 </Link>
               </Button>
             )}
+            
+            {/* Help Button */}
+            <Button 
+              variant="ghost" 
+              size="icon"
+              className="text-white/80 hover:text-white hover:bg-white/10 transition-all duration-200"
+              title="Help & Documentation"
+              onClick={() => window.open('https://www.aidiagrammaker.com/user-guide', '_blank')}
+            >
+              <HelpCircle className="w-5 h-5" />
+            </Button>
+            
             <ThemeToggle variant="header" />
             <UserProfile user={user} />
           </div>
