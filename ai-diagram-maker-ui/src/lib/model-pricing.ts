@@ -13,7 +13,14 @@ export interface ModelPricing {
 }
 
 export const MODEL_PRICING: Record<string, ModelPricing> = {
-
+  // Claude 3.5 Sonnet (October 2024)
+  'claude-3-5-sonnet-20241022': {
+    baseInputTokens: 3,
+    outputTokens: 15,
+    cacheWrites5m: 3.75,
+    cacheWrites1h: 6,
+    cacheHits: 0.30
+  },
   
   // Claude Sonnet 4
   'claude-sonnet-4': {
