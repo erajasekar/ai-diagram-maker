@@ -22,6 +22,15 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
     cacheHits: 0.30
   },
   
+  // Claude Sonnet 4.5 (September 2025)
+  'claude-sonnet-4.5': {
+    baseInputTokens: 3,
+    outputTokens: 15,
+    cacheWrites5m: 3.75,
+    cacheWrites1h: 6,
+    cacheHits: 0.30
+  },
+  
   // Claude Sonnet 4
   'claude-sonnet-4': {
     baseInputTokens: 3,
@@ -38,6 +47,15 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
     cacheWrites5m: 3.75,
     cacheWrites1h: 6,
     cacheHits: 0.30
+  },
+  
+  // Claude Haiku 4.5 (October 2025)
+  'claude-haiku-4.5': {
+    baseInputTokens: 1,
+    outputTokens: 5,
+    cacheWrites5m: 1.25,
+    cacheWrites1h: 2,
+    cacheHits: 0.10
   }
 };
 
