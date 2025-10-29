@@ -89,12 +89,13 @@ export async function generateDiagramPromptFromCodePrompt(
 
     // Build messages: system prompt from code prompt, user prompt from custom instructions
     const systemPrompt = input.prompt
-    const userPrompt = input.customInstructions || 'Generate a diagram based on the code analysis provided.'
+    const userPrompt = input.customInstructions || 'Create diagram prompt from the code analysis.'
 
     // Log the request being sent to LLM
     console.log('=== LLM Request Details ===')
     console.log('System Prompt', systemPrompt)
     console.log('User Prompt:', userPrompt)
+    console.log("Model Name:", modelName)
     console.log('==========================')
 
     // Call the LLM with system and user messages

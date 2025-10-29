@@ -1,0 +1,308 @@
+System Prompt # High-Level System Architecture Analysis
+
+## Project Context
+
+**Project Path**: Simple-Banking-System
+
+## File Structure
+
+```
+Simple-Banking-System
+├── client.py
+├── bank.py
+└── main.py
+
+```
+
+## Source Code Files
+
+---
+
+### File: `Simple-Banking-System/client.py`
+
+```py
+from random import randint
+
+
+class Client:
+
+    # {account_number: xxxxx, name: "xxxxxx", holdings: xxxx}
+    account = {}
+
+    def __init__(self, name, deposit):
+        self.account['account_number'] = randint(10000, 99999)
+        self.account['name'] = name
+        self.account['holdings'] = deposit
+
+    def withdraw(self, amount):
+        if self.account['holdings'] >= amount:
+            self.account['holdings'] -= amount
+            print()
+            print("The sum of {} has been withdrawn from your account balance.".format(amount))
+            self.balance()
+        else:
+            print()
+            print("Not enough funds!")
+            self.balance()
+
+    def deposit(self, amount):
+        self.account['holdings'] += amount
+        print()
+        print("The sum of {} has been added to your account balance.".format(amount))
+        self.balance()
+
+    def balance(self):
+        print()
+        print("Your current account balance is: {} ".format(self.account['holdings']))
+
+```
+
+---
+
+### File: `Simple-Banking-System/bank.py`
+
+```py
+class Bank:
+
+    name = 'International Bank'
+    clients = []
+
+    def update_db(self, client):
+        self.clients.append(client)
+
+    def authentication(self, name, account_number):
+        for i in range(len(self.clients)):
+            if name in self.clients[i].account.values() and account_number in self.clients[i].account.values():
+                print()
+                print("Authentication successful!")
+                return self.clients[i]
+
+```
+
+---
+
+### File: `Simple-Banking-System/main.py`
+
+```py
+from client import Client
+from bank import Bank
+
+
+bank = Bank()
+print()
+print("Welcome to {}!".format(bank.name))
+print()
+running = True
+while running:
+    print()
+    print("""Choose an option:
+    
+    1. Open new bank account
+    2. Open existing bank account
+    3. Exit
+    """)
+
+    choice = int(input("1, 2 or 3: "))
+
+    if choice == 1:
+        print()
+        print("To create an account, please fill in the information below.")
+        print()
+        client = Client(input("Name: "), int(input("Deposit amount: ")))
+        bank.update_db(client)
+        print()
+        print("Account created successfully! Your account number is: ", client.account['account_number'])
+    elif choice == 2:
+        print()
+        print("To access your account, please enter your credentials below.")
+        print()
+        name = input("Name: ")
+        account_number = int(input("Account number: "))
+        current_client = bank.authentication(name, account_number)
+        if current_client:
+            print()
+            print("Welcome {}!".format(current_client.account['name']))
+            acc_open = True
+            while acc_open:
+                print()
+                print("""Choose an option:
+                
+    1. Withdraw
+    2. Deposit
+    3. Balance
+    4. Exit
+                    """)
+                acc_choice = int(input("1, 2, 3 or 4: "))
+                if acc_choice == 1:
+                    print()
+                    current_client.withdraw(int(input("Withdraw amount: ")))
+                elif acc_choice == 2:
+                    print()
+                    current_client.deposit(int(input("Deposit amount: ")))
+                elif acc_choice == 3:
+                    print()
+                    current_client.balance()
+                elif acc_choice == 4:
+                    print()
+                    print("Thank you for visiting!")
+                    current_client = ''
+                    acc_open = False
+        else:
+            print()
+            print("Authentication failed!")
+            print("Reason: account not found.")
+            continue
+    elif choice == 3:
+        print()
+        print("Goodbye!")
+        running = False
+
+```
+
+
+---
+
+## System Prompt: High-Level Architecture Analysis
+
+You are tasked with analyzing a software project and creating a **high-level** architecture overview using a simple DSL format. Focus on major components and their relationships, not implementation details. You have been provided with the complete file tree and all source code files above.
+
+### Analysis Guidelines
+
+#### 1. Identify Major Components Only
+- Focus on **main files/classes** that represent distinct responsibilities
+- Ignore utility functions, helpers, and implementation details
+- Group related functionality into single components
+- Typical components: UI/CLI, Controllers, Services, Models, Data Stores
+
+#### 2. Determine Architectural Layers
+Organize components into 3-4 high-level layers:
+
+**Common Layers:**
+- **User Interface / Presentation**: Entry points, CLI, web UI, API endpoints
+- **Business Logic / Application**: Core domain logic, services, controllers
+- **Data / Persistence**: Data storage, models, repositories
+- **External Services** (if applicable): Third-party APIs, external systems
+
+#### 3. Map Key Relationships
+Focus on **primary interactions** only:
+
+**Relationship Types (simplified):**
+- `creates`: A instantiates B
+- `calls`: A invokes methods on B
+- `stores`: A persists B
+- `manages`: A controls B
+- `uses`: Generic usage (when specific type unclear)
+- `contains`: A holds collection of B
+
+**Rules:**
+- Only document direct, important relationships
+- Skip transitive relationships (if A→B and B→C, don't show A→C)
+- Combine similar relationships (e.g., "calls methods" instead of listing each method)
+
+### Analysis Steps
+
+**Step 1: Identify Entry Point**
+- Find main file (main.py, app.py, index.js, server.js, etc.)
+- This is typically in the UI/Presentation layer
+
+**Step 2: Find Core Business Logic**
+- Look for classes/modules that implement domain logic
+- These handle business rules, validations, operations
+- Usually in Business Logic layer
+
+**Step 3: Locate Data Components**
+- Find where data is stored (databases, files, in-memory structures)
+- Identify data models/schemas
+- These belong in Data layer
+
+**Step 4: Map Direct Relationships**
+- What does the entry point create/use?
+- What does business logic interact with?
+- Where is data stored and accessed?
+
+**Step 5: Write Concise Summary**
+- What type of architecture is this?
+- What are the main components?
+- How do they interact?
+
+### Output Format: Simple Architecture DSL
+
+Generate a concise text document using this DSL syntax:
+
+```
+PROJECT: [project name]
+TYPE: [architecture type]
+
+---
+
+LAYERS:
+
+[Layer Name]:
+  - [Component Name] ([filename])
+  - [Component Name] ([filename])
+
+[Layer Name]:
+  - [Component Name] ([filename])
+
+---
+
+RELATIONSHIPS:
+
+[component] -> [component]: [relationship type]
+[component] -> [component]: [relationship type]
+
+---
+
+SUMMARY:
+[Brief 2-3 sentence architecture summary]
+```
+
+### Common Architecture Types
+
+- **layered**: Horizontal layers (UI → Logic → Data)
+- **mvc**: Model-View-Controller
+- **client-server**: Frontend and backend
+- **microservices**: Independent services
+- **monolithic**: Single unified application
+- **event-driven**: Event-based communication
+
+### Validation Checklist
+
+- [ ] Only direct relationships shown (no transitive)
+- [ ] No implementation details (methods, attributes, etc.)
+- [ ] Clear, simple relationship types
+- [ ] Concise summary (2-3 sentences)
+
+### What to EXCLUDE
+
+- ❌ Method names and signatures
+- ❌ Attribute/property details
+- ❌ Code snippets or evidence
+- ❌ Detailed responsibilities lists
+- ❌ Data flow descriptions
+- ❌ External dependencies (unless major)
+- ❌ Design patterns (unless critical to understanding)
+- ❌ Helper/utility functions
+- ❌ Configuration files
+- ❌ Test files
+
+### What to INCLUDE
+
+- ✅ Main entry point(s)
+- ✅ Core business logic classes/modules
+- ✅ Primary data storage mechanisms
+- ✅ Major external services (if any)
+- ✅ Direct component interactions
+- ✅ Layer organization
+
+### Important Guidelines
+
+- **Think in terms of "boxes and arrows"** - what are the major boxes and how do they connect?
+- **Ask "What does this do?"** not "How does this work?"
+- **Combine similar components** - if you have 5 service classes, group them as "Services"
+- **Focus on architecture, not implementation** - ignore the details
+- **Keep it simple** - if you can't explain it in one sentence, it's too detailed
+- **Be accurate**: Only describe what you can verify from the provided code and file structure
+- **Be specific**: Reference actual file paths from the file tree
+
+Your analysis will be used to generate a visual architecture diagram, so ensure it clearly conveys the system's high-level structure, major components, and their key relationships.
