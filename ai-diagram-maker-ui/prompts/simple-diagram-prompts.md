@@ -1,0 +1,51 @@
+# Simple Diagram Type Prompts
+
+Collection of user prompts for different diagram types. Each assumes the system prompt is already configured for that diagram type.
+
+---
+
+## Flowchart
+
+```
+Create a SIMPLE flowchart showing ONLY the main execution paths and key decision points. No sub-steps, no implementation details, no loops. Use simple boxes for major operations and diamonds for critical decisions only. Focus on "what are the key workflows" at the highest level only.
+```
+
+---
+
+## ERD (Entity Relationship Diagram)
+
+```
+Create a SIMPLE ERD showing ONLY the main entities and their direct relationships. No attributes, no cardinality details, no weak entities. Use simple boxes for entities and simple lines for relationships. Focus on "what are the core data entities" at the highest level only.
+```
+
+---
+
+## UML Class Diagram ( no need )
+
+```
+Create a SIMPLE UML class diagram showing ONLY the main classes and their relationships. No methods, no attributes, no access modifiers. Use simple boxes for classes and simple arrows for relationships (inheritance, association). Focus on "what are the key classes and how they relate" at the highest level only.
+```
+
+---
+
+## Sequence Diagram
+
+```
+Create a SIMPLE sequence diagram showing ONLY the main actors and key message flows. No return messages, no activation boxes, no loops or conditions. Use simple lifelines for actors/components and simple arrows for critical messages only. Focus on "what are the main interactions" at the highest level only.
+```
+
+---
+
+## Network Architecture
+
+```
+Create a SIMPLE network architecture diagram showing ONLY the main network components and their connections. No IP addresses, no port numbers, no protocols. Use simple boxes for components (servers, databases, load balancers) and simple lines for connections. Focus on "what are the key infrastructure components" at the highest level only.
+```
+
+---
+
+## System Architecture
+
+```
+Create a SIMPLE system architecture diagram showing ONLY the main system components and their interactions. No layers, no nesting, no implementation details. Use simple boxes for components and simple arrows for data flow. Focus on "what talks to what" at the highest level only.
+```
