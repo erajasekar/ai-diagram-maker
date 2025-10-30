@@ -9,6 +9,7 @@ import { FullscreenDiagramViewer } from './canvas/FullscreenDiagramViewer';
 import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
 import { ConfirmationDialog } from './ui/confirmation-dialog';
 import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
+import { CodeGenerationLoadingOverlay } from './chat/CodeGenerationLoadingOverlay';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -31,6 +32,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [showRevertConfirmation, setShowRevertConfirmation] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showCodeUploadDialog, setShowCodeUploadDialog] = useState(false);
+  const [isCodeGenerationLoading, setIsCodeGenerationLoading] = useState(false);
   const router = useRouter();
   
   // Determine if this is a new diagram
@@ -224,6 +226,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     } catch (error) {
       console.error('Error in handleGeneratePrompt:', error);
       // TODO: Show error toast/notification to user
+    } finally {
+      // Hide loading overlay when done
+      setIsCodeGenerationLoading(false);
     }
   }, [chat, revisionViewer, handleUserPromptTracking]);
 
@@ -555,7 +560,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       open={showCodeUploadDialog}
       onOpenChange={setShowCodeUploadDialog}
       onGeneratePrompt={handleGeneratePrompt}
+      onLoadingStart={() => setIsCodeGenerationLoading(true)}
     />
+
+    {/* Code Generation Loading Overlay */}
+    <CodeGenerationLoadingOverlay isLoading={isCodeGenerationLoading} />
     </>
   );
 }

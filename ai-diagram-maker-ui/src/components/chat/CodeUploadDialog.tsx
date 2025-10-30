@@ -34,12 +34,12 @@ import { RepoTypeStep } from "./code-upload/RepoTypeStep";
 import { RepoUrlStep } from "./code-upload/RepoUrlStep";
 import { FileSelectionStep } from "./code-upload/FileSelectionStep";
 import { DiagramConfigStep } from "./code-upload/DiagramConfigStep";
-import { LoadingOverlay } from "./code-upload/LoadingOverlay";
 
 interface CodeUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onGeneratePrompt: (data: CodeUploadData) => Promise<void>;
+  onLoadingStart?: () => void;
 }
 
 export interface CodeUploadData {
@@ -53,7 +53,7 @@ export interface CodeUploadData {
 type RepoType = "public" | "private";
 type Step = "repo-type" | "repo-url" | "file-selection" | "diagram-config";
 
-export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeUploadDialogProps) {
+export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadingStart }: CodeUploadDialogProps) {
   const [step, setStep] = useState<Step>("repo-type");
   const [repoType, setRepoType] = useState<RepoType | null>(null);
   const [repositoryUrl, setRepositoryUrl] = useState("");
@@ -61,9 +61,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const [excludedPaths, setExcludedPaths] = useState<Set<string>>(new Set());
   const [diagramType, setDiagramType] = useState<DiagramType | null>(null);
   const [instructions, setInstructions] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadingStep, setLoadingStep] = useState<"analyzing" | "creating" | null>(null);
-  const [progress, setProgress] = useState(0);
   const [isFetchingTree, setIsFetchingTree] = useState(false);
   const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -77,7 +74,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     setExcludedPaths(new Set());
     setDiagramType(null);
     setInstructions("");
-    setIsLoading(false);
     setIsFetchingTree(false);
     setTreeStructure([]);
     setFetchError(null);
@@ -155,70 +151,32 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const handleGenerate = async () => {
     if (!diagramType || !instructions.trim()) return;
 
-    setIsLoading(true);
-    setLoadingStep("analyzing");
-    setProgress(0);
-    
-    // Animate progress for analyzing step (0-50% over 4 seconds)
-    const analyzeInterval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 50) {
-          clearInterval(analyzeInterval);
-          return 50;
-        }
-        return prev + 2.5;
-      });
-    }, 200);
-    
-    // Switch to creating step after 4 seconds
-    const stepTimer = setTimeout(() => {
-      clearInterval(analyzeInterval);
-      setLoadingStep("creating");
-      setProgress(50);
-      
-      // Animate progress for creating step (50-100%)
-      const createInterval = setInterval(() => {
-        setProgress(prev => {
-          if (prev >= 95) {
-            clearInterval(createInterval);
-            return 95;
-          }
-          return prev + 5;
-        });
-      }, 100);
-    }, 4000);
-    
-    try {
-      // Generate smart glob patterns
-      const { includePatterns, excludePatterns } = generateGlobPatterns(
-        treeStructure,
-        selectedPaths,
-        excludedPaths
-      );
+    // Generate smart glob patterns
+    const { includePatterns, excludePatterns } = generateGlobPatterns(
+      treeStructure,
+      selectedPaths,
+      excludedPaths
+    );
 
-      await onGeneratePrompt({
-        repositoryUrl,
-        selectedPaths: includePatterns,
-        excludePatterns: excludePatterns,
-        diagramType,
-        instructions,
-      });
-      
-      // Complete the progress
-      setProgress(100);
-      
-      // Small delay to show completion before closing
-      await new Promise(resolve => setTimeout(resolve, 300));
-      
-      // Close dialog and reset state
-      handleClose();
+    const data = {
+      repositoryUrl,
+      selectedPaths: includePatterns,
+      excludePatterns: excludePatterns,
+      diagramType,
+      instructions,
+    };
+
+    // Close dialog immediately
+    handleClose();
+    
+    // Notify parent that loading has started
+    onLoadingStart?.();
+    
+    // Call the generation function (parent will handle loading state)
+    try {
+      await onGeneratePrompt(data);
     } catch (error) {
       console.error("Error generating prompt:", error);
-    } finally {
-      clearTimeout(stepTimer);
-      setIsLoading(false);
-      setLoadingStep(null);
-      setProgress(0);
     }
   };
 
@@ -279,13 +237,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         </DialogHeader>
 
         <div className="py-6 relative">
-          {/* Loading Overlay */}
-          <LoadingOverlay 
-            isLoading={isLoading} 
-            loadingStep={loadingStep} 
-            progress={progress} 
-          />
-
           {/* Step 1: Repository Type Selection */}
           {step === "repo-type" && (
             <RepoTypeStep 
@@ -340,7 +291,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
               type="button"
               variant="outline"
               onClick={handleBack}
-              disabled={isLoading}
             >
               <ChevronLeft className="w-4 h-4 mr-2" />
               Back
@@ -351,7 +301,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
             <Button
               type="button"
               onClick={handleGenerate}
-              disabled={!canProceed() || isLoading}
+              disabled={!canProceed()}
             >
               Generate Diagram
             </Button>
