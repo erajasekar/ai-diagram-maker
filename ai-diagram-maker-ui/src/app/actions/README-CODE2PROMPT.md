@@ -85,7 +85,7 @@ Orchestrates the complete workflow from code repository to diagram.
   excludePatterns?: string[]   // Patterns to exclude
   accessToken?: string         // For private repos
   branch?: string              // Branch name
-  customInstructions?: string  // Additional instructions
+  instructions: string         // Required instructions for diagram generation
   config?: ModelConfiguration  // Advanced config
   workspaceId?: string        // Workspace for tracking
 }
@@ -157,7 +157,7 @@ Analyzes code repository and generates optimized prompt.
   excludePatterns?: string[]
   accessToken?: string
   branch?: string
-  customInstructions?: string
+  instructions: string
   config?: ModelConfiguration
 }
 ```

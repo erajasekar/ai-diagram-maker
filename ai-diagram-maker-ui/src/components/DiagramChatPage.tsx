@@ -201,7 +201,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         diagramType: data.diagramType,
         selectedPaths: data.selectedPaths,
         excludePatterns: data.excludePatterns,
-        customInstructions: data.customInstructions,
+        instructions: data.instructions,
       });
 
       if (result.success && result.diagramPrompt) {

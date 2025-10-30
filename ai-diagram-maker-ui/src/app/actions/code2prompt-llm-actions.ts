@@ -12,7 +12,7 @@ import { calculateLLMCost } from '@/lib/model-pricing'
  */
 export interface GenerateDiagramPromptFromCodePromptInput {
   prompt: string
-  customInstructions?: string
+  instructions: string
 }
 
 /**
@@ -87,9 +87,9 @@ export async function generateDiagramPromptFromCodePrompt(
     const modelInstance = modelService.createModelInstance()
     const modelName = modelService.getCurrentModelName()
 
-    // Build messages: system prompt from code prompt, user prompt from custom instructions
+    // Build messages: system prompt from code prompt, user prompt from instructions
     const systemPrompt = input.prompt
-    const userPrompt = input.customInstructions || 'Create diagram prompt from the code analysis.'
+    const userPrompt = input.instructions
 
     // Log the request being sent to LLM
     console.log('=== LLM Request Details ===')

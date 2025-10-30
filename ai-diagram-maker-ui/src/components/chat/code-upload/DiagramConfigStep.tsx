@@ -62,16 +62,16 @@ const DIAGRAM_TYPES: DiagramTypeOption[] = [
 
 interface DiagramConfigStepProps {
   diagramType: DiagramType | null;
-  customInstructions: string;
+  instructions: string;
   onDiagramTypeChange: (type: DiagramType) => void;
-  onCustomInstructionsChange: (instructions: string) => void;
+  onInstructionsChange: (instructions: string) => void;
 }
 
 export function DiagramConfigStep({ 
   diagramType, 
-  customInstructions, 
+  instructions, 
   onDiagramTypeChange, 
-  onCustomInstructionsChange 
+  onInstructionsChange 
 }: DiagramConfigStepProps) {
   return (
     <div className="space-y-6">
@@ -117,21 +117,22 @@ export function DiagramConfigStep({
         </div>
       </div>
 
-      {/* Custom Instructions */}
+      {/* Instructions */}
       <div className="space-y-2">
-        <Label htmlFor="custom-instructions">
-          Custom Instructions <span className="text-muted-foreground">(Optional)</span>
+        <Label htmlFor="instructions" className="flex items-center gap-1">
+          Instructions <span className="text-destructive">*</span>
         </Label>
         <Textarea
-          id="custom-instructions"
-          placeholder="Add any specific requirements or focus areas for the diagram..."
-          value={customInstructions}
-          onChange={(e) => onCustomInstructionsChange(e.target.value)}
+          id="instructions"
+          placeholder="Describe what you want to visualize in the diagram..."
+          value={instructions}
+          onChange={(e) => onInstructionsChange(e.target.value)}
           rows={4}
           className="resize-none"
+          required
         />
         <p className="text-xs text-muted-foreground">
-          Provide additional context to help generate a more accurate diagram
+          Provide specific requirements or focus areas for the diagram generation
         </p>
       </div>
     </div>

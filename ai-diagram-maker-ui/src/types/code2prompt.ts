@@ -27,7 +27,7 @@ export interface GeneratePromptInput {
   excludePatterns?: string[];
   accessToken?: string;
   branch?: string;
-  customInstructions?: string;
+  instructions: string;
   config?: ApiModelConfiguration;
 }
 

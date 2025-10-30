@@ -47,7 +47,7 @@ export interface CodeUploadData {
   selectedPaths: string[];
   excludePatterns: string[];
   diagramType: DiagramType;
-  customInstructions?: string;
+  instructions: string;
 }
 
 type RepoType = "public" | "private";
@@ -60,7 +60,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
   const [excludedPaths, setExcludedPaths] = useState<Set<string>>(new Set());
   const [diagramType, setDiagramType] = useState<DiagramType | null>(null);
-  const [customInstructions, setCustomInstructions] = useState("");
+  const [instructions, setInstructions] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState<"analyzing" | "creating" | null>(null);
   const [progress, setProgress] = useState(0);
@@ -76,7 +76,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
     setSelectedPaths(new Set());
     setExcludedPaths(new Set());
     setDiagramType(null);
-    setCustomInstructions("");
+    setInstructions("");
     setIsLoading(false);
     setIsFetchingTree(false);
     setTreeStructure([]);
@@ -153,7 +153,10 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   };
 
   const handleGenerate = async () => {
-    if (!diagramType) return;
+    if (!diagramType || !instructions.trim()) return;
+
+    // Close the dialog before showing loading
+    onOpenChange(false);
 
     setIsLoading(true);
     setLoadingStep("analyzing");
@@ -201,16 +204,25 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
         selectedPaths: includePatterns,
         excludePatterns: excludePatterns,
         diagramType,
-        customInstructions: customInstructions || undefined,
+        instructions,
       });
       
       // Complete the progress
       setProgress(100);
       
-      // Small delay to show completion before closing
+      // Small delay to show completion
       await new Promise(resolve => setTimeout(resolve, 300));
       
-      handleClose();
+      // Reset state after completion
+      setStep("repo-type");
+      setRepoType(null);
+      setRepositoryUrl("");
+      setSelectedPaths(new Set());
+      setExcludedPaths(new Set());
+      setDiagramType(null);
+      setInstructions("");
+      setTreeStructure([]);
+      setFetchError(null);
     } catch (error) {
       console.error("Error generating prompt:", error);
     } finally {
@@ -245,7 +257,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       case "file-selection":
         return "Choose which files to include in the diagram generation";
       case "diagram-config":
-        return "Select diagram type and add custom instructions";
+        return "Select diagram type and provide instructions";
       default:
         return "";
     }
@@ -260,7 +272,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       case "file-selection":
         return selectedPaths.size > 0;
       case "diagram-config":
-        return diagramType !== null;
+        return diagramType !== null && instructions.trim() !== "";
       default:
         return false;
     }
@@ -318,9 +330,9 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
           {step === "diagram-config" && (
             <DiagramConfigStep
               diagramType={diagramType}
-              customInstructions={customInstructions}
+              instructions={instructions}
               onDiagramTypeChange={setDiagramType}
-              onCustomInstructionsChange={setCustomInstructions}
+              onInstructionsChange={setInstructions}
             />
           )}
         </div>

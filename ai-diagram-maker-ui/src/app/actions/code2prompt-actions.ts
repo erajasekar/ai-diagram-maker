@@ -96,7 +96,7 @@ export async function generatePromptFromCode(
     }
     console.log('Code2Prompt Config:', config)
 
-    // Compose request (customInstructions handled separately in LLM step)
+    // Compose request (instructions handled separately in LLM step)
     const request: GeneratePromptRequest = {
       source,
       diagramType: input.diagramType,
@@ -258,7 +258,7 @@ export async function generateDiagramPromptFromCode(
     
     const diagramPromptResult = await generateDiagramPromptFromCodePrompt({
       prompt: promptResult.prompt,
-      customInstructions: input.customInstructions,
+      instructions: input.instructions,
     })
 
     if (!diagramPromptResult.success) {
