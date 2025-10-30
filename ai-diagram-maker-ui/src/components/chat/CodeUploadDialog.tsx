@@ -155,9 +155,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
   const handleGenerate = async () => {
     if (!diagramType || !instructions.trim()) return;
 
-    // Close the dialog before showing loading
-    onOpenChange(false);
-
     setIsLoading(true);
     setLoadingStep("analyzing");
     setProgress(0);
@@ -210,19 +207,11 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt }: CodeU
       // Complete the progress
       setProgress(100);
       
-      // Small delay to show completion
+      // Small delay to show completion before closing
       await new Promise(resolve => setTimeout(resolve, 300));
       
-      // Reset state after completion
-      setStep("repo-type");
-      setRepoType(null);
-      setRepositoryUrl("");
-      setSelectedPaths(new Set());
-      setExcludedPaths(new Set());
-      setDiagramType(null);
-      setInstructions("");
-      setTreeStructure([]);
-      setFetchError(null);
+      // Close dialog and reset state
+      handleClose();
     } catch (error) {
       console.error("Error generating prompt:", error);
     } finally {

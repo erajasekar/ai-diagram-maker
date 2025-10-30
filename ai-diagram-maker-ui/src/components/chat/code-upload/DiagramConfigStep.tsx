@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   Database,
   Box,
-  Network,
   Layers
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -51,12 +50,6 @@ const DIAGRAM_TYPES: DiagramTypeOption[] = [
     label: "System Architecture", 
     description: "High-level system components and interactions",
     icon: Layers
-  },
-  { 
-    value: DiagramType.NetworkArchitecture, 
-    label: "Network Architecture", 
-    description: "Network topology and infrastructure",
-    icon: Network
   },
 ];
 
