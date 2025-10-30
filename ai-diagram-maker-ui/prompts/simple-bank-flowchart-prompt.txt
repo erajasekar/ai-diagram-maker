@@ -1,0 +1,187 @@
+System Prompt # Flowchart Analysis
+
+## Project Context
+
+**Project Path**: Simple-Banking-System
+
+## File Structure
+
+```
+Simple-Banking-System
+├── client.py
+├── bank.py
+└── main.py
+
+```
+
+## Source Code Files
+
+---
+
+### File: `Simple-Banking-System/client.py`
+
+```py
+from random import randint
+
+
+class Client:
+
+    # {account_number: xxxxx, name: "xxxxxx", holdings: xxxx}
+    account = {}
+
+    def __init__(self, name, deposit):
+        self.account['account_number'] = randint(10000, 99999)
+        self.account['name'] = name
+        self.account['holdings'] = deposit
+
+    def withdraw(self, amount):
+        if self.account['holdings'] >= amount:
+            self.account['holdings'] -= amount
+            print()
+            print("The sum of {} has been withdrawn from your account balance.".format(amount))
+            self.balance()
+        else:
+            print()
+            print("Not enough funds!")
+            self.balance()
+
+    def deposit(self, amount):
+        self.account['holdings'] += amount
+        print()
+        print("The sum of {} has been added to your account balance.".format(amount))
+        self.balance()
+
+    def balance(self):
+        print()
+        print("Your current account balance is: {} ".format(self.account['holdings']))
+
+```
+
+---
+
+### File: `Simple-Banking-System/bank.py`
+
+```py
+class Bank:
+
+    name = 'International Bank'
+    clients = []
+
+    def update_db(self, client):
+        self.clients.append(client)
+
+    def authentication(self, name, account_number):
+        for i in range(len(self.clients)):
+            if name in self.clients[i].account.values() and account_number in self.clients[i].account.values():
+                print()
+                print("Authentication successful!")
+                return self.clients[i]
+
+```
+
+---
+
+### File: `Simple-Banking-System/main.py`
+
+```py
+from client import Client
+from bank import Bank
+
+
+bank = Bank()
+print()
+print("Welcome to {}!".format(bank.name))
+print()
+running = True
+while running:
+    print()
+    print("""Choose an option:
+    
+    1. Open new bank account
+    2. Open existing bank account
+    3. Exit
+    """)
+
+    choice = int(input("1, 2 or 3: "))
+
+    if choice == 1:
+        print()
+        print("To create an account, please fill in the information below.")
+        print()
+        client = Client(input("Name: "), int(input("Deposit amount: ")))
+        bank.update_db(client)
+        print()
+        print("Account created successfully! Your account number is: ", client.account['account_number'])
+    elif choice == 2:
+        print()
+        print("To access your account, please enter your credentials below.")
+        print()
+        name = input("Name: ")
+        account_number = int(input("Account number: "))
+        current_client = bank.authentication(name, account_number)
+        if current_client:
+            print()
+            print("Welcome {}!".format(current_client.account['name']))
+            acc_open = True
+            while acc_open:
+                print()
+                print("""Choose an option:
+                
+    1. Withdraw
+    2. Deposit
+    3. Balance
+    4. Exit
+                    """)
+                acc_choice = int(input("1, 2, 3 or 4: "))
+                if acc_choice == 1:
+                    print()
+                    current_client.withdraw(int(input("Withdraw amount: ")))
+                elif acc_choice == 2:
+                    print()
+                    current_client.deposit(int(input("Deposit amount: ")))
+                elif acc_choice == 3:
+                    print()
+                    current_client.balance()
+                elif acc_choice == 4:
+                    print()
+                    print("Thank you for visiting!")
+                    current_client = ''
+                    acc_open = False
+        else:
+            print()
+            print("Authentication failed!")
+            print("Reason: account not found.")
+            continue
+    elif choice == 3:
+        print()
+        print("Goodbye!")
+        running = False
+
+```
+
+---
+
+# IDENTITY and PURPOSE
+You are an experienced software architect. You take as input code content of a Git repository and you generate a comprehensive flowchart showing the main execution flow and decision points.
+
+# STEPS
+
+1. **Analyze the main execution flow**: Review the code and identify the entry point, main control flow, decision points, and key operations.
+
+2. **Identify decision points**: Look for conditional statements (if/else), loops, and branching logic that affect the program flow.
+
+3. **Synthesize findings**: Create a clear flowchart that shows the step-by-step execution path through the application.
+
+---
+
+User prompt:
+
+Create a SIMPLE flowchart diagram showing the main execution flow of the application. Include:
+- Start/End points
+- Main control flow and operations
+- Decision points (if/else branches, switch statements)
+- Key functions and methods
+- Loop structures (while, for loops)
+- Error handling paths (if present)
+
+Use standard flowchart shapes: rectangles for processes, diamonds for decisions, and arrows for flow direction. Keep it simple and focused on the high-level flow only.
