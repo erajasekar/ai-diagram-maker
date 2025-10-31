@@ -106,6 +106,7 @@ Return Generic Error with Extracted Details
 | 401 | API_AUTH_FAILED | Authentication Issue |
 | 403 | REPO_ACCESS_DENIED | Can't Access Repository |
 | 404 | REPO_NOT_FOUND | Repository Not Found |
+| 422 | VALIDATION_ERROR | Invalid Request |
 | 429 | RATE_LIMIT_EXCEEDED | Taking a Quick Break |
 | 500 | SERVICE_UNAVAILABLE | Service Temporarily Down |
 | 502 | SERVICE_UNAVAILABLE | Service Temporarily Down |
@@ -124,6 +125,17 @@ Toast:
 Console:
   Status Code: 404
   Response Body: { detail: "Repository not found" }
+```
+
+### Validation Error (422)
+```
+Toast:
+  Title: "Invalid Request (VALIDATION_ERROR)"
+  Description: "Invalid repository URL format"  ← From response body
+
+Console:
+  Status Code: 422
+  Response Body: { detail: "Invalid repository URL format" }
 ```
 
 ### Service Error (500)

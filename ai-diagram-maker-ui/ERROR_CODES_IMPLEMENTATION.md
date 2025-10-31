@@ -30,6 +30,7 @@ Error codes follow a consistent naming pattern:
 |------------|-------|-------------|
 | `REPO_ACCESS_DENIED` | Can't Access Repository | Repository is private or restricted |
 | `REPO_NOT_FOUND` | Repository Not Found | GitHub repository could not be found |
+| `VALIDATION_ERROR` | Invalid Request | Request has validation errors (422) |
 
 ### Rate Limiting & Service Errors
 | Error Code | Title | Description |

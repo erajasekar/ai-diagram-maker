@@ -82,7 +82,7 @@ export async function generatePromptFromCode(
     // Compose repository source
     const source: RepositoryInput = {
       type: 'repository',
-      url: "http://invalid",
+      url: "https://invalid",
       accessToken: input.accessToken || undefined,
       branch: input.branch || undefined,
     }
@@ -173,6 +173,38 @@ export async function generatePromptFromCode(
           error: 'Repository Not Found',
           errorCode: 'REPO_NOT_FOUND',
           details: 'We couldn\'t find that repository. Please double-check the URL and make sure the repository exists on GitHub. You can copy the URL directly from your browser\'s address bar.',
+        }
+      }
+
+      if (statusCode === 422) {
+        // Extract validation error details from response body
+        let validationDetails = 'The request has validation errors. Please check your repository URL and try again.'
+        
+        if (responseBody) {
+          // Handle Pydantic validation error format (FastAPI)
+          if (Array.isArray(responseBody.detail)) {
+            // Extract messages from Pydantic validation errors
+            const messages = responseBody.detail.map((err: any) => {
+              if (err.msg) return err.msg
+              if (err.message) return err.message
+              return JSON.stringify(err)
+            })
+            validationDetails = messages.join('. ')
+          } else if (typeof responseBody.detail === 'string') {
+            validationDetails = responseBody.detail
+          } else if (responseBody.message) {
+            validationDetails = responseBody.message
+          } else if (Array.isArray(responseBody.errors)) {
+            // Handle alternative error array format
+            validationDetails = responseBody.errors.map((e: any) => e.message || e.msg || e).join('. ')
+          }
+        }
+        
+        return {
+          success: false,
+          error: 'Invalid Request',
+          errorCode: 'VALIDATION_ERROR',
+          details: validationDetails,
         }
       }
 
