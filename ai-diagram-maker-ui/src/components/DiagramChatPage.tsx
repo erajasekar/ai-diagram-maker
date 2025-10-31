@@ -50,6 +50,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const currentWorkspaceIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
   const appendMessageRef = useRef<((message: { role: "user"; content: string }) => Promise<void>) | null>(null);
+  const code2PromptMetadataRef = useRef<{
+    tokensUsed?: { inputTokens: number; outputTokens: number; totalTokens: number };
+    creditsUsed?: number;
+    costUsd?: number;
+    processingTime?: number;
+  } | null>(null);
 
   // Initialize workspace selector hook
   const workspaceSelector = useWorkspaceSelector({
@@ -68,7 +74,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }, []),
     initialDiagramId: isNewDiagram ? undefined : diagramId,
     initialDiagram: initialDiagram,
-    currentWorkspaceIdRef: currentWorkspaceIdRef
+    currentWorkspaceIdRef: currentWorkspaceIdRef,
+    code2PromptMetadataRef: code2PromptMetadataRef
   });
 
   const zoomControls = useZoomControls({
@@ -164,6 +171,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     d2Processor.setCompiledSvg("");
     d2Processor.setCompilationError("");
     
+    // Clear code2prompt metadata
+    code2PromptMetadataRef.current = null;
+    
     // Reset diagram title
     diagramTitle.setTitle("New Diagram");
     
@@ -207,6 +217,14 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       });
 
       if (result.success && result.diagramPrompt) {
+        // Store code2prompt metadata for later use when saving diagram conversation
+        code2PromptMetadataRef.current = {
+          tokensUsed: result.tokensUsed,
+          creditsUsed: result.creditsUsed,
+          costUsd: result.costUsd,
+          processingTime: result.processingTime,
+        };
+        
         // Track the user prompt for database saving
         handleUserPromptTracking(result.diagramPrompt);
         

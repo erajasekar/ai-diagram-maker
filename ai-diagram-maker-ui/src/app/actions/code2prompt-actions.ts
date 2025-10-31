@@ -206,6 +206,8 @@ export interface GenerateDiagramPromptFromCodeResult {
     totalTokens: number
   }
   creditsUsed?: number
+  costUsd?: number
+  processingTime?: number
   error?: string
   details?: string
 }
@@ -277,6 +279,8 @@ export async function generateDiagramPromptFromCode(
       diagramPrompt: diagramPromptResult.diagramPrompt,
       tokensUsed: diagramPromptResult.tokensUsed,
       creditsUsed: diagramPromptResult.creditsUsed,
+      costUsd: diagramPromptResult.costUsd,
+      processingTime: diagramPromptResult.processingTime,
     }
   } catch (error) {
     console.error('Error in generateDiagramPromptFromCode:', error)

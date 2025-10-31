@@ -24,6 +24,12 @@ interface UseD2CodeProcessorProps {
   initialDiagramId?: string;
   initialDiagram?: DiagramWithLatestRevision;
   currentWorkspaceIdRef?: React.RefObject<string>;
+  code2PromptMetadataRef?: React.RefObject<{
+    tokensUsed?: { inputTokens: number; outputTokens: number; totalTokens: number };
+    creditsUsed?: number;
+    costUsd?: number;
+    processingTime?: number;
+  } | null>;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -75,7 +81,8 @@ export const useD2CodeProcessor = ({
   onAppendMessage,
   initialDiagramId,
   initialDiagram,
-  currentWorkspaceIdRef
+  currentWorkspaceIdRef,
+  code2PromptMetadataRef
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -200,6 +207,20 @@ export const useD2CodeProcessor = ({
         }
       } else {
         // Save diagram revision with conversation tracking
+        // Get code2prompt metadata if available
+        const code2PromptMetadata = code2PromptMetadataRef?.current;
+        
+        // Calculate combined token usage (LLM + code2prompt)
+        const combinedInputTokens = (metadata?.inputTokens || 0) + (code2PromptMetadata?.tokensUsed?.inputTokens || 0);
+        const combinedOutputTokens = (metadata?.outputTokens || 0) + (code2PromptMetadata?.tokensUsed?.outputTokens || 0);
+        const combinedTotalTokens = (metadata?.totalTokens || 0) + (code2PromptMetadata?.tokensUsed?.totalTokens || 0);
+        
+        // Calculate combined cost (LLM + code2prompt)
+        const combinedCost = (metadata?.totalCost || 0) + (code2PromptMetadata?.costUsd || 0);
+        
+        // Calculate combined processing time (LLM + code2prompt)
+        const combinedProcessingTime = (metadata?.executionTime || 0) + (code2PromptMetadata?.processingTime || 0);
+        
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
@@ -208,19 +229,24 @@ export const useD2CodeProcessor = ({
           workspaceId: currentWorkspaceId,
           compilationError: compilationError || undefined,
           
-          // Conversation data - creditsUsed will be auto-calculated from totalTokens
+          // Conversation data - includes both LLM and code2prompt costs
           prompt: userPrompt,
           llmResponse: llmResponseText,
-          inputTokens: metadata?.inputTokens,
-          outputTokens: metadata?.outputTokens,
-          totalTokens: metadata?.totalTokens,
-          costUsd: metadata?.totalCost,
+          inputTokens: combinedInputTokens,
+          outputTokens: combinedOutputTokens,
+          totalTokens: combinedTotalTokens,
+          costUsd: combinedCost,
           modelUsed: metadata?.model,
-          processingTime: metadata?.executionTime,
+          processingTime: combinedProcessingTime,
           errorMessage: undefined
         };
         
         const result = await saveDiagramAndRevisionAndConversationAction(actionData);
+        
+        // Clear code2prompt metadata after use so it doesn't apply to subsequent saves
+        if (code2PromptMetadataRef) {
+          code2PromptMetadataRef.current = null;
+        }
         
         if (result.success && result.data) {
           const { diagram } = result.data;
@@ -229,7 +255,8 @@ export const useD2CodeProcessor = ({
           console.log(`✅ Diagram saved successfully:`, {
             diagramId: diagram.id,
             latestRevisionId: latestRevision.id,
-            isNewDiagram: !shouldUpdateExisting
+            isNewDiagram: !shouldUpdateExisting,
+            includedCode2PromptCost: !!code2PromptMetadata
           });
           
           setCurrentDiagramId(diagram.id);
@@ -253,7 +280,7 @@ export const useD2CodeProcessor = ({
     } catch (error) {
       console.error('❌ Error saving diagram to database:', error);
     }
-  }, [currentWorkspaceIdRef]);
+  }, [currentWorkspaceIdRef, code2PromptMetadataRef]);
 
   // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
