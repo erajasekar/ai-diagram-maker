@@ -120,50 +120,85 @@ export async function generatePromptFromCode(
 
     // Handle specific error types
     if (error instanceof Error) {
+      const errorMessage = error.message.toLowerCase()
+
       // Check for API-specific errors
-      if (error.message.includes('401') || error.message.includes('403')) {
+      if (errorMessage.includes('401') || errorMessage.includes('unauthorized')) {
         return {
           success: false,
-          error: 'Authentication failed',
-          details: 'Invalid or expired API key for Code2Prompt service',
+          error: 'Authentication Error',
+          details: 'Unable to authenticate with the code analysis service. Please contact support if this persists.',
         }
       }
 
-      if (error.message.includes('404')) {
+      if (errorMessage.includes('403') || errorMessage.includes('forbidden')) {
         return {
           success: false,
-          error: 'Resource not found',
-          details: 'The specified code source could not be found',
+          error: 'Access Denied',
+          details: 'You don\'t have permission to access this repository. Please check if the repository is public or provide valid credentials.',
         }
       }
 
-      if (error.message.includes('429')) {
+      if (errorMessage.includes('404') || errorMessage.includes('not found')) {
         return {
           success: false,
-          error: 'Rate limit exceeded',
-          details: 'Too many requests to Code2Prompt service. Please try again later',
+          error: 'Repository Not Found',
+          details: 'The GitHub repository could not be found. Please verify the URL is correct and the repository exists.',
         }
       }
 
-      if (error.message.includes('500') || error.message.includes('502') || error.message.includes('503')) {
+      if (errorMessage.includes('429') || errorMessage.includes('rate limit')) {
         return {
           success: false,
-          error: 'Service unavailable',
-          details: 'Code2Prompt service is temporarily unavailable. Please try again later',
+          error: 'Rate Limit Exceeded',
+          details: 'Too many requests. Please wait a few minutes before trying again.',
         }
       }
 
+      if (errorMessage.includes('500') || errorMessage.includes('502') || errorMessage.includes('503') || errorMessage.includes('service unavailable')) {
+        return {
+          success: false,
+          error: 'Service Temporarily Unavailable',
+          details: 'The code analysis service is currently experiencing issues. Please try again in a few minutes.',
+        }
+      }
+
+      if (errorMessage.includes('timeout') || errorMessage.includes('timed out')) {
+        return {
+          success: false,
+          error: 'Request Timeout',
+          details: 'The repository is taking too long to process. Try selecting fewer files or a smaller repository.',
+        }
+      }
+
+      if (errorMessage.includes('network') || errorMessage.includes('econnrefused') || errorMessage.includes('enotfound')) {
+        return {
+          success: false,
+          error: 'Network Error',
+          details: 'Unable to connect to the code analysis service. Please check your internet connection and try again.',
+        }
+      }
+
+      if (errorMessage.includes('invalid url') || errorMessage.includes('malformed')) {
+        return {
+          success: false,
+          error: 'Invalid Repository URL',
+          details: 'The repository URL format is incorrect. Please enter a valid GitHub repository URL.',
+        }
+      }
+
+      // Generic error with the actual message
       return {
         success: false,
-        error: 'Failed to generate prompt',
-        details: error.message,
+        error: 'Code Analysis Failed',
+        details: error.message || 'An error occurred while analyzing your code. Please try again.',
       }
     }
 
     return {
       success: false,
-      error: 'Unknown error',
-      details: 'An unexpected error occurred while generating the prompt',
+      error: 'Unexpected Error',
+      details: 'An unexpected error occurred. Please try again or contact support if the issue persists.',
     }
   }
 }
@@ -286,17 +321,36 @@ export async function generateDiagramPromptFromCode(
     console.error('Error in generateDiagramPromptFromCode:', error)
 
     if (error instanceof Error) {
+      const errorMessage = error.message.toLowerCase()
+
+      // Provide context-specific error messages
+      if (errorMessage.includes('credit') || errorMessage.includes('insufficient')) {
+        return {
+          success: false,
+          error: 'Insufficient Credits',
+          details: 'You don\'t have enough credits to generate a diagram from code. Please purchase more credits.',
+        }
+      }
+
+      if (errorMessage.includes('timeout')) {
+        return {
+          success: false,
+          error: 'Processing Timeout',
+          details: 'The code analysis took too long. Try selecting fewer files or simplifying your request.',
+        }
+      }
+
       return {
         success: false,
-        error: 'Failed to generate diagram prompt from code',
-        details: error.message,
+        error: 'Diagram Generation Failed',
+        details: error.message || 'Unable to generate a diagram from the provided code. Please try again.',
       }
     }
 
     return {
       success: false,
-      error: 'Unknown error',
-      details: 'An unexpected error occurred while generating diagram prompt from code',
+      error: 'Unexpected Error',
+      details: 'An unexpected error occurred while generating your diagram. Please try again or contact support.',
     }
   }
 }

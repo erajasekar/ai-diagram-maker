@@ -4,6 +4,7 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import { SWRProvider } from "@/components/providers/SWRProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { Toaster } from "@/components/ui/sonner";
 import { config } from "@/lib/config";
 
 const inter = Inter({
@@ -68,6 +69,7 @@ export default function RootLayout({
           <SWRProvider>
             {children}
           </SWRProvider>
+          <Toaster richColors position="top-center" />
         </ThemeProvider>
       </body>
     </html>

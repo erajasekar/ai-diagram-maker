@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from 'next/navigation';
+import { toast } from "sonner";
 import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
@@ -239,11 +240,23 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         CreditSyncService.invalidateCreditCache();
       } else {
         console.error('Failed to generate diagram prompt:', result.error, result.details);
-        // TODO: Show error toast/notification to user
+        
+        // Show user-friendly error notification
+        toast.error(result.error || 'Failed to Generate Diagram', {
+          description: result.details || 'An error occurred while analyzing your code. Please try again.',
+          duration: 6000,
+        });
       }
     } catch (error) {
       console.error('Error in handleGeneratePrompt:', error);
-      // TODO: Show error toast/notification to user
+      
+      // Show generic error notification for unexpected errors
+      toast.error('Unexpected Error', {
+        description: error instanceof Error 
+          ? error.message 
+          : 'An unexpected error occurred. Please try again or contact support.',
+        duration: 6000,
+      });
     } finally {
       // Hide loading overlay when done
       setIsCodeGenerationLoading(false);
