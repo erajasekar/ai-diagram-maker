@@ -241,8 +241,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       } else {
         console.error('Failed to generate diagram prompt:', result.error, result.details);
         
-        // Show user-friendly error notification
-        toast.error(result.error || 'Failed to Generate Diagram', {
+        // Show user-friendly error notification with error code
+        const errorTitle = result.errorCode 
+          ? `${result.error || 'Failed to Generate Diagram'} (${result.errorCode})`
+          : result.error || 'Failed to Generate Diagram';
+        
+        toast.error(errorTitle, {
           description: result.details || 'An error occurred while analyzing your code. Please try again.',
           duration: 6000,
         });

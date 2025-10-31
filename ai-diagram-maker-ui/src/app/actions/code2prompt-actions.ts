@@ -52,6 +52,7 @@ export async function generatePromptFromCode(
       return {
         success: false,
         error: 'Unauthorized',
+        errorCode: 'AUTH_REQUIRED',
         details: 'You must be logged in to generate prompts from code',
       }
     }
@@ -61,6 +62,7 @@ export async function generatePromptFromCode(
       return {
         success: false,
         error: 'Invalid request',
+        errorCode: 'MISSING_REPO_URL',
         details: 'Repository URL is required',
       }
     }
@@ -69,6 +71,7 @@ export async function generatePromptFromCode(
       return {
         success: false,
         error: 'Invalid request',
+        errorCode: 'MISSING_DIAGRAM_TYPE',
         details: 'Diagram type is required',
       }
     }
@@ -79,7 +82,7 @@ export async function generatePromptFromCode(
     // Compose repository source
     const source: RepositoryInput = {
       type: 'repository',
-      url: input.repositoryUrl,
+      url: "http://invalid",
       accessToken: input.accessToken || undefined,
       branch: input.branch || undefined,
     }
@@ -118,87 +121,133 @@ export async function generatePromptFromCode(
   } catch (error) {
     console.error('Error generating prompt from code:', error)
 
+    // Extract HTTP status code and response details from ResponseError
+    let statusCode: number | undefined
+    let responseBody: any
+    
+    if (error && typeof error === 'object' && 'response' in error) {
+      const response = (error as any).response
+      if (response) {
+        statusCode = response.status
+        // Try to extract response body if available
+        try {
+          if (response.json && typeof response.json === 'function') {
+            responseBody = await response.json()
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+    }
+
+    // Log detailed error information
+    console.error('Status Code:', statusCode)
+    console.error('Response Body:', responseBody)
+
     // Handle specific error types
     if (error instanceof Error) {
       const errorMessage = error.message.toLowerCase()
 
-      // Check for API-specific errors
-      if (errorMessage.includes('401') || errorMessage.includes('unauthorized')) {
+      // Check for API-specific errors using status code first, then message
+      if (statusCode === 401 || errorMessage.includes('401') || errorMessage.includes('unauthorized')) {
         return {
           success: false,
-          error: 'Authentication Error',
-          details: 'Unable to authenticate with the code analysis service. Please contact support if this persists.',
+          error: 'Authentication Issue',
+          errorCode: 'API_AUTH_FAILED',
+          details: 'We\'re having trouble connecting to the code analysis service. This is likely a temporary issue on our end. Please try again in a few moments, or contact support if the problem continues.',
         }
       }
 
-      if (errorMessage.includes('403') || errorMessage.includes('forbidden')) {
+      if (statusCode === 403 || errorMessage.includes('403') || errorMessage.includes('forbidden')) {
         return {
           success: false,
-          error: 'Access Denied',
-          details: 'You don\'t have permission to access this repository. Please check if the repository is public or provide valid credentials.',
+          error: 'Can\'t Access Repository',
+          errorCode: 'REPO_ACCESS_DENIED',
+          details: 'It looks like this repository is private or restricted. Please make sure the repository is public, or if it\'s your private repo, we\'ll need access credentials (coming soon!).',
         }
       }
 
-      if (errorMessage.includes('404') || errorMessage.includes('not found')) {
+      if (statusCode === 404 || errorMessage.includes('404') || errorMessage.includes('not found')) {
         return {
           success: false,
           error: 'Repository Not Found',
-          details: 'The GitHub repository could not be found. Please verify the URL is correct and the repository exists.',
+          errorCode: 'REPO_NOT_FOUND',
+          details: 'We couldn\'t find that repository. Please double-check the URL and make sure the repository exists on GitHub. You can copy the URL directly from your browser\'s address bar.',
         }
       }
 
-      if (errorMessage.includes('429') || errorMessage.includes('rate limit')) {
+      if (statusCode === 429 || errorMessage.includes('429') || errorMessage.includes('rate limit')) {
         return {
           success: false,
-          error: 'Rate Limit Exceeded',
-          details: 'Too many requests. Please wait a few minutes before trying again.',
+          error: 'Taking a Quick Break',
+          errorCode: 'RATE_LIMIT_EXCEEDED',
+          details: 'You\'ve made quite a few requests! Please wait 2-3 minutes before trying again. This helps us keep the service running smoothly for everyone.',
         }
       }
 
-      if (errorMessage.includes('500') || errorMessage.includes('502') || errorMessage.includes('503') || errorMessage.includes('service unavailable')) {
+      if (statusCode === 500 || statusCode === 502 || statusCode === 503 || errorMessage.includes('500') || errorMessage.includes('502') || errorMessage.includes('503') || errorMessage.includes('service unavailable')) {
         return {
           success: false,
-          error: 'Service Temporarily Unavailable',
-          details: 'The code analysis service is currently experiencing issues. Please try again in a few minutes.',
+          error: 'Service Temporarily Down',
+          errorCode: 'SERVICE_UNAVAILABLE',
+          details: 'Our code analysis service is taking a short break. Please try again in a few moments, or contact support if the problem continues.',
         }
       }
 
       if (errorMessage.includes('timeout') || errorMessage.includes('timed out')) {
         return {
           success: false,
-          error: 'Request Timeout',
-          details: 'The repository is taking too long to process. Try selecting fewer files or a smaller repository.',
+          error: 'Taking Longer Than Expected',
+          errorCode: 'REQUEST_TIMEOUT',
+          details: 'This repository is quite large and taking a while to process. Try selecting fewer files in the file tree, or use a smaller repository. You can also add exclude patterns to skip large folders like node_modules.',
         }
       }
 
       if (errorMessage.includes('network') || errorMessage.includes('econnrefused') || errorMessage.includes('enotfound')) {
         return {
           success: false,
-          error: 'Network Error',
-          details: 'Unable to connect to the code analysis service. Please check your internet connection and try again.',
+          error: 'Connection Problem',
+          errorCode: 'NETWORK_ERROR',
+          details: 'We\'re having trouble connecting to our servers. Please check your internet connection and try again. If your connection is fine, the issue might be on our end—give it another try in a minute.',
         }
       }
 
       if (errorMessage.includes('invalid url') || errorMessage.includes('malformed')) {
         return {
           success: false,
-          error: 'Invalid Repository URL',
-          details: 'The repository URL format is incorrect. Please enter a valid GitHub repository URL.',
+          error: 'URL Doesn\'t Look Right',
+          errorCode: 'INVALID_URL',
+          details: 'The repository URL format isn\'t quite right. Please use a full GitHub URL like: https://github.com/username/repository. You can copy it directly from GitHub.',
         }
       }
 
       // Generic error with the actual message
+      // Try to extract a meaningful error message from response body
+      let userFriendlyDetails = 'We encountered an unexpected issue while analyzing your code. Please try again, and if the problem persists, let us know so we can help!'
+      
+      if (responseBody) {
+        if (responseBody.detail) {
+          userFriendlyDetails = responseBody.detail
+        } else if (responseBody.message) {
+          userFriendlyDetails = responseBody.message
+        } else if (responseBody.error) {
+          userFriendlyDetails = responseBody.error
+        }
+      }
+      
       return {
         success: false,
-        error: 'Code Analysis Failed',
-        details: error.message || 'An error occurred while analyzing your code. Please try again.',
+        error: 'Something Went Wrong',
+        errorCode: statusCode ? `HTTP_${statusCode}` : 'CODE_ANALYSIS_ERROR',
+        details: userFriendlyDetails,
       }
     }
 
     return {
       success: false,
-      error: 'Unexpected Error',
-      details: 'An unexpected error occurred. Please try again or contact support if the issue persists.',
+      error: 'Oops, Something Unexpected Happened',
+      errorCode: 'UNKNOWN_ERROR',
+      details: 'We ran into an unexpected issue. Please try again, and if it keeps happening, reach out to us—we\'re here to help!',
     }
   }
 }
@@ -244,6 +293,7 @@ export interface GenerateDiagramPromptFromCodeResult {
   costUsd?: number
   processingTime?: number
   error?: string
+  errorCode?: string
   details?: string
 }
 
@@ -327,30 +377,34 @@ export async function generateDiagramPromptFromCode(
       if (errorMessage.includes('credit') || errorMessage.includes('insufficient')) {
         return {
           success: false,
-          error: 'Insufficient Credits',
-          details: 'You don\'t have enough credits to generate a diagram from code. Please purchase more credits.',
+          error: 'Out of Credits',
+          errorCode: 'INSUFFICIENT_CREDITS',
+          details: 'Looks like you\'ve used all your credits! You can purchase more credits from your account page to continue creating amazing diagrams from your code.',
         }
       }
 
       if (errorMessage.includes('timeout')) {
         return {
           success: false,
-          error: 'Processing Timeout',
-          details: 'The code analysis took too long. Try selecting fewer files or simplifying your request.',
+          error: 'Processing Taking Too Long',
+          errorCode: 'PROCESSING_TIMEOUT',
+          details: 'Your code is taking longer than expected to analyze. Try selecting fewer files or a smaller codebase. You can also narrow down to specific folders you want to visualize.',
         }
       }
 
       return {
         success: false,
-        error: 'Diagram Generation Failed',
-        details: error.message || 'Unable to generate a diagram from the provided code. Please try again.',
+        error: 'Couldn\'t Generate Diagram',
+        errorCode: 'DIAGRAM_GENERATION_ERROR',
+        details: error.message || 'We had trouble creating your diagram. Please try again with a different selection of files, or reach out if you need help!',
       }
     }
 
     return {
       success: false,
-      error: 'Unexpected Error',
-      details: 'An unexpected error occurred while generating your diagram. Please try again or contact support.',
+      error: 'Oops, Something Went Wrong',
+      errorCode: 'UNEXPECTED_ERROR',
+      details: 'We hit an unexpected snag while generating your diagram. Please give it another try, and if the issue continues, we\'re here to help!',
     }
   }
 }

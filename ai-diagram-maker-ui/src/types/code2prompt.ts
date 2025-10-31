@@ -37,5 +37,6 @@ export interface GeneratePromptResult {
   prompt?: string;
   metadata?: ApiPromptMetadata;
   error?: string;
+  errorCode?: string;
   details?: string;
 }
