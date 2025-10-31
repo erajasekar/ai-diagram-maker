@@ -38,7 +38,15 @@ export const MOCK_RESPONSES: MockResponse[] = [
     response: `I'll create a simple flowchart for you using D2.
 
 \`\`\`d2
-# Simple Process Flowchart
+title: {
+  label: |md
+    # Simple Process Flowchart
+    *Basic workflow with decision point*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+}
+
 Start: {
   shape: oval
   style.fill: "#e1f5fe"
@@ -78,7 +86,15 @@ This flowchart shows a basic process with a decision point and feedback loop.`,
     response: `I'll create a system architecture diagram showing a typical web application setup.
 
 \`\`\`d2
-# Simple Process Flowchart changed
+title: {
+  label: |md
+    # System Architecture Diagram
+    *Web application infrastructure*
+  |
+  near: top-center
+  style.fill: "#E3F2FD"
+}
+
 StartNew: {
   shape: rectangle
   style.fill: "#e1f5fe"
@@ -119,7 +135,15 @@ This architecture shows the flow from frontend through API gateway to backend se
     response: `I'll add a load balancer to the existing architecture to improve scalability and reliability.
 
 \`\`\`d2
-# Simple Process Flowchart changed
+title: {
+  label: |md
+    # **Enhanced** Architecture with Load Balancer
+    *Improved scalability and reliability*
+  |
+  near: top-center
+  style.fill: "#E8F5E9"
+}
+
 StartNew: {
   shape: rectangle
   style.fill: "#e1f5fe"
@@ -194,7 +218,14 @@ D2 is particularly popular among developers and technical teams who prefer infra
     response: `I'll create a diagram for you, but this will have intentional syntax errors for testing.
 
 \`\`\`d2
-# Invalid D2 Code - Missing closing brace and invalid syntax
+title: {
+  label: |md
+    # Test Diagram with Errors
+    *Intentional syntax errors for testing*
+  |
+  near: top-center
+}
+
 Start {
   shape: oval
   style.fill: "#e1f5fe"
@@ -229,7 +260,15 @@ This diagram has intentional syntax errors for testing auto-fix functionality.`,
     response: `I'll fix the syntax errors in the D2 code.
 
 \`\`\`d2
-# Fixed D2 Code - All syntax errors corrected
+title: {
+  label: |md
+    # Fixed Diagram
+    *All syntax errors corrected*
+  |
+  near: top-center
+  style.fill: "#C8E6C9"
+}
+
 Start: {
   shape: oval2
   style.fill: "#e1f5fe"
@@ -268,7 +307,15 @@ I've fixed the syntax errors:
     response: `I'll create a sequence diagram for you using D2.
 
 \`\`\`d2
-# User Authentication Sequence
+title: {
+  label: |md
+    # User Authentication Sequence
+    *Communication flow between users*
+  |
+  near: top-center
+  style.fill: "#FFF9C4"
+}
+
 shape: sequence_diagram
 
 Alice -> Bob: "Hello Bob, how are you?"
