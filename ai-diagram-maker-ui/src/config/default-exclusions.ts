@@ -374,6 +374,75 @@ export const DEFAULT_EXCLUSION_PATTERNS: ExclusionPattern[] = [
     description: "Python Pipenv lock file",
     category: "lock-files",
   },
+  
+  // License Files
+  {
+    pattern: "LICENSE",
+    description: "License file",
+    category: "license",
+  },
+  {
+    pattern: "LICENSE.*",
+    description: "License files with extensions",
+    category: "license",
+  },
+  {
+    pattern: "LICENCE",
+    description: "License file (British spelling)",
+    category: "license",
+  },
+  {
+    pattern: "LICENCE.*",
+    description: "License files with extensions (British spelling)",
+    category: "license",
+  },
+  {
+    pattern: "COPYING",
+    description: "GNU license file",
+    category: "license",
+  },
+  {
+    pattern: "COPYING.*",
+    description: "GNU license files with extensions",
+    category: "license",
+  },
+  
+  // Docker Files
+  {
+    pattern: "Dockerfile",
+    description: "Docker container definition",
+    category: "docker",
+  },
+  {
+    pattern: "Dockerfile.*",
+    description: "Docker container definitions with suffixes",
+    category: "docker",
+  },
+  {
+    pattern: "docker-compose.yml",
+    description: "Docker Compose configuration",
+    category: "docker",
+  },
+  {
+    pattern: "docker-compose.yaml",
+    description: "Docker Compose configuration",
+    category: "docker",
+  },
+  {
+    pattern: "docker-compose.*.yml",
+    description: "Docker Compose environment-specific configs",
+    category: "docker",
+  },
+  {
+    pattern: "docker-compose.*.yaml",
+    description: "Docker Compose environment-specific configs",
+    category: "docker",
+  },
+  {
+    pattern: ".dockerignore",
+    description: "Docker ignore file",
+    category: "docker",
+  },
 ];
 
 /**
