@@ -116,3 +116,103 @@ export function parseD2Code(d2Code: string): D2ParseResult {
     totalLines: lines.length
   };
 }
+
+/**
+ * Extracts the title from D2 code
+ * Looks for title block with markdown-formatted label
+ * Example:
+ *   title: {
+ *     label: |md
+ *       # Payment Processing Architecture
+ *       *High-level system overview*
+ *     |
+ *     ...
+ *   }
+ * 
+ * @param d2Code - The D2 code string to parse
+ * @returns The extracted title or null if not found
+ */
+export function extractTitleFromD2Code(d2Code: string): string | null {
+  if (!d2Code || !d2Code.trim()) {
+    return null;
+  }
+
+  try {
+    const lines = d2Code.split('\n');
+    let inTitleBlock = false;
+    let inLabelPipeBlock = false;
+    let pipeDelimiter = '';
+    let titleLines: string[] = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmedLine = line.trim();
+
+      // Check if we're entering the title block
+      if (!inTitleBlock && trimmedLine.startsWith('title:')) {
+        inTitleBlock = true;
+        continue;
+      }
+
+      // If we're in the title block
+      if (inTitleBlock) {
+        // Check if we're starting the label pipe block
+        const labelPipeMatch = line.match(/^\s*label:\s*(\|+)(\w+)?\s*$/);
+        if (labelPipeMatch && !inLabelPipeBlock) {
+          inLabelPipeBlock = true;
+          pipeDelimiter = labelPipeMatch[1];
+          continue;
+        }
+
+        // Check if we're ending the label pipe block
+        if (inLabelPipeBlock && trimmedLine === pipeDelimiter) {
+          inLabelPipeBlock = false;
+          // We've collected the title, now extract it
+          break;
+        }
+
+        // Collect title content from inside the pipe block
+        if (inLabelPipeBlock) {
+          titleLines.push(line);
+          continue;
+        }
+
+        // If we hit a closing brace at the title block level, we're done
+        if (trimmedLine === '}') {
+          break;
+        }
+      }
+    }
+
+    // Process collected title lines
+    if (titleLines.length > 0) {
+      // Join all lines and extract meaningful text
+      const fullTitle = titleLines.join('\n');
+      
+      // Extract markdown heading (# Title) or first non-empty line
+      const headingMatch = fullTitle.match(/^[#\s]*([^#\n*]+)/m);
+      if (headingMatch) {
+        const title = headingMatch[1].trim();
+        // Remove any remaining markdown formatting
+        return title
+          .replace(/[*_~`]/g, '') // Remove markdown emphasis characters
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert links to text
+          .trim();
+      }
+
+      // Fallback: return first non-empty line
+      const firstNonEmpty = titleLines.find(line => line.trim().length > 0);
+      if (firstNonEmpty) {
+        return firstNonEmpty.trim()
+          .replace(/^[#\s*]+/, '') // Remove leading markdown
+          .replace(/[*_~`]/g, '')
+          .trim();
+      }
+    }
+
+    return null;
+  } catch (error) {
+    console.error('Error extracting title from D2 code:', error);
+    return null;
+  }
+}

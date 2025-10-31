@@ -174,7 +174,8 @@ export const useD2CodeProcessor = ({
         source === D2CodeSource.TOOL_RESULT
       );
       
-      const title = generateDiagramTitle(userPrompt);
+      // Generate title from D2 code first, fallback to user prompt
+      const title = generateDiagramTitle(userPrompt, d2Code);
       const changeComment = generateChangeComment(userPrompt, source);
       
       if (revisionOnly) {

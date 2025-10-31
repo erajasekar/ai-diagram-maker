@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isD2CodeComplete, parseD2Code } from './d2-parser';
+import { isD2CodeComplete, parseD2Code, extractTitleFromD2Code } from './d2-parser';
 
 describe('D2 Parser', () => {
   describe('isD2CodeComplete', () => {
@@ -340,6 +340,127 @@ x -> y`;
         pipeBlockDelimiter: '',
         totalLines: 3
       });
+    });
+  });
+
+  describe('extractTitleFromD2Code', () => {
+    it('should extract title from markdown-formatted label', () => {
+      const d2Code = `title: {
+  label: |md
+    # Payment Processing Architecture
+    *High-level system overview*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+}
+
+x -> y`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBe('Payment Processing Architecture');
+    });
+
+    it('should extract title with multiple markdown headings', () => {
+      const d2Code = `title: {
+  label: |md
+    # Main Title
+    ## Subtitle
+  |
+}`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBe('Main Title');
+    });
+
+    it('should handle title without markdown formatting', () => {
+      const d2Code = `title: {
+  label: |
+    Simple Title Text
+    More content
+  |
+}`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBe('Simple Title Text');
+    });
+
+    it('should remove markdown emphasis characters', () => {
+      const d2Code = `title: {
+  label: |md
+    # **Bold Title** with *emphasis*
+  |
+}`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBe('Bold Title with emphasis');
+    });
+
+    it('should handle title with double pipe delimiter', () => {
+      const d2Code = `title: {
+  label: ||md
+    # System Architecture
+  ||
+}`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBe('System Architecture');
+    });
+
+    it('should return null for D2 code without title block', () => {
+      const d2Code = `x -> y
+z -> a`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBeNull();
+    });
+
+    it('should return null for empty D2 code', () => {
+      const title = extractTitleFromD2Code('');
+      expect(title).toBeNull();
+    });
+
+    it('should return null for title block without label', () => {
+      const d2Code = `title: {
+  near: top-center
+  style.fill: "#F9FBE7"
+}`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBeNull();
+    });
+
+    it('should handle title with extra whitespace', () => {
+      const d2Code = `title: {
+  label: |md
+    
+    # Title with Whitespace   
+    
+  |
+}`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBe('Title with Whitespace');
+    });
+
+    it('should handle title with markdown links', () => {
+      const d2Code = `title: {
+  label: |md
+    # [System](http://example.com) Architecture
+  |
+}`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      expect(title).toBe('System Architecture');
+    });
+
+    it('should handle incomplete title block gracefully', () => {
+      const d2Code = `title: {
+  label: |md
+    # Incomplete Title`;
+      
+      const title = extractTitleFromD2Code(d2Code);
+      // Should still extract what's available
+      expect(title).toBe('Incomplete Title');
     });
   });
 });

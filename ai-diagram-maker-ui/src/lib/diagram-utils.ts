@@ -2,6 +2,8 @@
  * Utility functions for diagram processing
  */
 
+import { extractTitleFromD2Code } from './d2-parser';
+
 /**
  * Helper function to get text content without D2 code blocks
  */
@@ -57,9 +59,29 @@ export const extractD2CodeFromMarkdown = (text: string): string | null => {
 };
 
 /**
- * Generate a title from user prompt
+ * Generate a title from D2 code or user prompt
+ * Priority:
+ * 1. Extract title from D2 code if available
+ * 2. Fall back to user prompt (truncated if needed)
+ * 3. Default to 'AI Generated Diagram'
+ * 
+ * @param userPrompt - The user's prompt text
+ * @param d2Code - Optional D2 code to extract title from
+ * @returns The generated title
  */
-export const generateDiagramTitle = (userPrompt: string): string => {
+export const generateDiagramTitle = (userPrompt: string, d2Code?: string): string => {
+  // Try to extract title from D2 code first
+  if (d2Code) {
+    const extractedTitle = extractTitleFromD2Code(d2Code);
+    if (extractedTitle && extractedTitle.length > 0) {
+      // Limit title length to 100 characters (database constraint)
+      return extractedTitle.length > 100 
+        ? extractedTitle.substring(0, 97) + '...' 
+        : extractedTitle;
+    }
+  }
+
+  // Fall back to user prompt
   return userPrompt.length > 50 ? 
     userPrompt.substring(0, 47) + '...' : 
     userPrompt || 'AI Generated Diagram';
