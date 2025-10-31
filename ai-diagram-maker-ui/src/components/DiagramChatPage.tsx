@@ -481,6 +481,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onRemoveFile={chat.removeFile}
                 onTriggerFileInput={chat.triggerFileInput}
                 onTriggerCodeUpload={handleTriggerCodeUpload}
+                showCodeUpload={!d2Processor.currentDiagramId}
                 workspaceName={workspaceSelector.currentWorkspace?.name}
                 diagramTitle={diagramTitle.title}
                 onTitleUpdate={handleTitleUpdate}

@@ -17,6 +17,7 @@ interface ModernChatInputProps {
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
+  showCodeUpload?: boolean; // Enable code upload button only for new diagrams
 }
 
 export const ModernChatInput = ({
@@ -29,7 +30,8 @@ export const ModernChatInput = ({
   onFileChange,
   onRemoveFile,
   onTriggerFileInput,
-  onTriggerCodeUpload
+  onTriggerCodeUpload,
+  showCodeUpload = true // Default to true (enabled) for backward compatibility
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -160,13 +162,13 @@ export const ModernChatInput = ({
                 variant="ghost"
                 size="sm"
                 onClick={onTriggerCodeUpload}
-                disabled={!hasCredits}
+                disabled={!hasCredits || !showCodeUpload}
                 className={cn(
                   "h-8 w-8 p-0 rounded-full transition-all duration-200",
                   "hover:bg-muted/80 hover:scale-105",
                   "disabled:opacity-50 disabled:cursor-not-allowed"
                 )}
-                title="Generate diagram from code repository"
+                title={!showCodeUpload ? "Code upload is only available when creating a new diagram" : "Generate diagram from code repository"}
               >
                 <Code2 className="w-4 h-4" />
               </Button>

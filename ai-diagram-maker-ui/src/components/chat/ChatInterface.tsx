@@ -24,6 +24,7 @@ interface ChatInterfaceProps {
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
+  showCodeUpload?: boolean; // Enable code upload button only for new diagrams
   // Title management props
   workspaceName?: string;
   diagramTitle: string;
@@ -43,6 +44,7 @@ export const ChatInterface = ({
   onRemoveFile,
   onTriggerFileInput,
   onTriggerCodeUpload,
+  showCodeUpload = true,
   workspaceName,
   diagramTitle,
   onTitleUpdate,
@@ -167,6 +169,7 @@ export const ChatInterface = ({
           onRemoveFile={onRemoveFile}
           onTriggerFileInput={onTriggerFileInput}
           onTriggerCodeUpload={onTriggerCodeUpload}
+          showCodeUpload={showCodeUpload}
         />
       </div>
     </div>

@@ -49,3 +49,27 @@ Create a SIMPLE network architecture diagram showing ONLY the main network compo
 ```
 Create a SIMPLE system architecture diagram showing ONLY the main system components and their interactions. No layers, no nesting, no implementation details. Use simple boxes for components and simple arrows for data flow. Focus on "what talks to what" at the highest level only.
 ```
+
+---
+
+## Layered System Architecture
+
+```
+Create a SIMPLE layered architecture diagram showing ONLY the main architectural layers and their boundaries. No components within layers, no detailed interactions, no implementation specifics. Use simple horizontal boxes for major layers (presentation, business, data, etc.) and simple arrows for layer communication. Focus on "what are the core architectural layers" at the highest level only.
+```
+
+---
+
+## Dependency Architecture
+
+```
+Create a SIMPLE dependency diagram showing ONLY the main components and their dependency relationships. No version numbers, no transitive dependencies, no implementation details. Use simple boxes for components and simple arrows pointing from dependent to dependency. Focus on "what depends on what" at the highest level only.
+```
+
+---
+
+## File Directory Architecture
+
+```
+Create a SIMPLE file/directory structure diagram showing ONLY the main folders and key files. No file sizes, no timestamps, no permissions. Use simple boxes or containers for directories and simple nested elements for major files. Focus on "what is the high-level folder structure" at the highest level only.
+```
