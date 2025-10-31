@@ -82,7 +82,7 @@ export async function generatePromptFromCode(
     // Compose repository source
     const source: RepositoryInput = {
       type: 'repository',
-      url: "https://invalid",
+      url: input.repositoryUrl,
       accessToken: input.accessToken || undefined,
       branch: input.branch || undefined,
     }
