@@ -12,10 +12,12 @@ The Code2Prompt feature now includes a built-in template system that provides pr
 - **Easy to Extend**: Simply add new templates to the JSON file
 
 ### 2. **Template Selection UI**
+- **Dropdown Menu**: Compact dropdown button positioned next to the Instructions label
 - **Auto-Selection**: First template (marked with `isDefault: true`) is automatically selected when a diagram type is chosen
-- **Template Options**: Users can choose from built-in templates or select "Custom Instructions"
-- **Visual Feedback**: Selected template is highlighted with primary color and checkmark
+- **Template Options**: Users can choose from built-in templates or select "Custom Instructions" via dropdown
+- **Visual Feedback**: Selected template shown in button text with checkmark in dropdown menu
 - **Professional Design**: Elite UI with icons, smooth transitions, and proper dark/light mode support
+- **Space Efficient**: Dropdown design scales well with multiple templates without cluttering the UI
 
 ### 3. **Smart Dependency Handling**
 - **Diagram Type → Templates**: Templates are automatically filtered based on selected diagram type
@@ -61,32 +63,37 @@ Each template in the JSON file has the following structure:
 
 1. **Select Diagram Type**: User chooses the type of diagram they want to generate
 2. **Template Auto-Selected**: The default template for that diagram type is automatically selected and instructions are filled
-3. **Template Selection (Optional)**: User can browse and select different templates if available
-4. **Custom Instructions (Optional)**: User can select "Custom Instructions" to write their own
-5. **Generate**: User proceeds to generate the diagram with the selected instructions
+3. **Template Dropdown Appears**: A compact dropdown button appears next to the Instructions label showing the current template
+4. **Template Selection (Optional)**: User can click the dropdown to browse and select different templates
+5. **Custom Instructions (Optional)**: User can select "Custom Instructions" from dropdown to write their own (clears the textarea)
+6. **Generate**: User proceeds to generate the diagram with the selected instructions
 
 ## UX Features
 
 ### Visual Design
-- **Template Cards**: Each template is displayed as a card with icon, name, and description
-- **Selection Indicators**: Selected template shows primary color border and checkmark
+- **Dropdown Button**: Compact button with Sparkles icon showing current template name
+- **Dropdown Menu**: Clean menu with template name, description, and checkmark for selected item
 - **Icon System**: 
-  - `FileText` icon for built-in templates
-  - `Sparkles` icon for custom instructions option
-  - `Sparkles` icon in label for the template section
-- **Hover States**: Smooth transitions on hover with border color changes
+  - `Sparkles` icon in dropdown button
+  - `FileText` icon in dropdown menu header
+  - `Check` icon for selected template
+  - `ChevronDown` icon indicating dropdown
+- **Hover States**: Smooth transitions on hover for dropdown items
 - **Dark Mode**: Full support for light and dark themes
+- **Compact Layout**: Dropdown positioned next to Instructions label, saving vertical space
 
 ### Smart Interactions
 - **Disabled State**: Instructions textarea is disabled and visually muted when using a template
-- **Placeholder Text**: Changes based on whether custom mode is active
+- **Clear on Custom**: Selecting "Custom Instructions" clears the textarea with helpful placeholder
+- **Placeholder Text**: Dynamic placeholder provides examples when in custom mode
 - **Helper Text**: Contextual help text below textarea explains current mode
 - **Auto-Switch**: Typing in template mode automatically switches to custom mode
 
 ### Accessibility
-- **Keyboard Navigation**: All template buttons are keyboard accessible
+- **Keyboard Navigation**: Dropdown menu is fully keyboard accessible
 - **Clear Labels**: Proper labels with required field indicators
-- **Visual Hierarchy**: Clear distinction between diagram type, template, and instructions sections
+- **Visual Hierarchy**: Clean layout with dropdown next to label for easy discovery
+- **Screen Reader Friendly**: Proper ARIA labels and semantic HTML
 
 ## Adding New Templates
 
@@ -131,9 +138,10 @@ To add new templates, simply edit `/src/config/code2prompt-instructions-template
    - Functions: `getTemplatesForDiagramType()`, `getDefaultTemplate()`, `getTemplateById()`
 
 3. **`/src/components/chat/code-upload/DiagramConfigStep.tsx`**
-   - Updated to include template selection UI
+   - Updated to include dropdown-based template selection UI
    - State management for template selection
    - Smart dependency handling between diagram type and templates
+   - Helper function `getSelectedTemplateName()` for dropdown button text
 
 ### State Management
 
@@ -170,7 +178,9 @@ This ensures templates are updated whenever the diagram type changes.
 3. **Flexibility**: Users can still write custom instructions when needed
 4. **Maintainability**: All templates in one JSON file, easy to update
 5. **Extensibility**: Adding new templates is as simple as editing JSON
-6. **Professional**: Elite UI that matches the app's design system
+6. **Professional**: Elite dropdown UI that matches the app's design system
+7. **Scalable**: Dropdown design handles multiple templates without UI clutter
+8. **Clear Workflow**: Selecting "Custom Instructions" clears textarea with helpful placeholder
 
 ## Future Enhancements
 
