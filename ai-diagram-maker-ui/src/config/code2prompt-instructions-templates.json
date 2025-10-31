@@ -1,0 +1,56 @@
+{
+  "flowchart": [
+    {
+      "id": "simple-flowchart",
+      "name": "Simple Flowchart",
+      "description": "Focus on main execution paths and key decision points",
+      "instructions": "Create a SIMPLE flowchart showing ONLY the main execution paths and key decision points. No sub-steps, no implementation details, no loops. Use simple boxes for major operations and diamonds for critical decisions only. Focus on \"what are the key workflows\" at the highest level only.",
+      "isDefault": true
+    }
+  ],
+  "erd": [
+    {
+      "id": "simple-erd",
+      "name": "Simple ERD",
+      "description": "Focus on main entities and direct relationships",
+      "instructions": "Create a SIMPLE ERD showing ONLY the main entities and their direct relationships. No attributes, no cardinality details, no weak entities. Use simple boxes for entities and simple lines for relationships. Focus on \"what are the core data entities\" at the highest level only.",
+      "isDefault": true
+    }
+  ],
+  "uml": [
+    {
+      "id": "simple-uml",
+      "name": "Simple UML Class Diagram",
+      "description": "Focus on main classes and their relationships",
+      "instructions": "Create a SIMPLE UML class diagram showing ONLY the main classes and their relationships. No methods, no attributes, no access modifiers. Use simple boxes for classes and simple arrows for relationships (inheritance, association). Focus on \"what are the key classes and how they relate\" at the highest level only.",
+      "isDefault": true
+    }
+  ],
+  "sequence": [
+    {
+      "id": "simple-sequence",
+      "name": "Simple Sequence Diagram",
+      "description": "Focus on main actors and key message flows",
+      "instructions": "Create a SIMPLE sequence diagram showing ONLY the main actors and key message flows. No return messages, no activation boxes, no loops or conditions. Use simple lifelines for actors/components and simple arrows for critical messages only. Focus on \"what are the main interactions\" at the highest level only.",
+      "isDefault": true
+    }
+  ],
+  "network-architecture": [
+    {
+      "id": "simple-network",
+      "name": "Simple Network Architecture",
+      "description": "Focus on main network components and connections",
+      "instructions": "Create a SIMPLE network architecture diagram showing ONLY the main network components and their connections. No IP addresses, no port numbers, no protocols. Use simple boxes for components (servers, databases, load balancers) and simple lines for connections. Focus on \"what are the key infrastructure components\" at the highest level only.",
+      "isDefault": true
+    }
+  ],
+  "system-architecture": [
+    {
+      "id": "simple-system",
+      "name": "Simple System Architecture",
+      "description": "Focus on main system components and interactions",
+      "instructions": "Create a SIMPLE system architecture diagram showing ONLY the main system components and their interactions. No layers, no nesting, no implementation details. Use simple boxes for components and simple arrows for data flow. Focus on \"what talks to what\" at the highest level only.",
+      "isDefault": true
+    }
+  ]
+}
