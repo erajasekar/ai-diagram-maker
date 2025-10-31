@@ -142,7 +142,7 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
     let inTitleBlock = false;
     let inLabelPipeBlock = false;
     let pipeDelimiter = '';
-    let titleLines: string[] = [];
+    const titleLines: string[] = [];
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
