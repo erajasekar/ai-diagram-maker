@@ -190,12 +190,18 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
       const fullTitle = titleLines.join('\n');
       
       // Extract markdown heading (# Title) or first non-empty line
-      const headingMatch = fullTitle.match(/^[#\s]*([^#\n*]+)/m);
+      // First, remove leading # and whitespace
+      const headingMatch = fullTitle.match(/^[#\s]+(.*?)$/m);
       if (headingMatch) {
         const title = headingMatch[1].trim();
         // Remove any remaining markdown formatting
         return title
-          .replace(/[*_~`]/g, '') // Remove markdown emphasis characters
+          .replace(/\*\*([^*]+)\*\*/g, '$1') // Remove bold **text**
+          .replace(/\*([^*]+)\*/g, '$1') // Remove italic *text*
+          .replace(/__([^_]+)__/g, '$1') // Remove bold __text__
+          .replace(/_([^_]+)_/g, '$1') // Remove italic _text_
+          .replace(/~~([^~]+)~~/g, '$1') // Remove strikethrough ~~text~~
+          .replace(/`([^`]+)`/g, '$1') // Remove code `text`
           .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert links to text
           .trim();
       }
@@ -204,8 +210,13 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
       const firstNonEmpty = titleLines.find(line => line.trim().length > 0);
       if (firstNonEmpty) {
         return firstNonEmpty.trim()
-          .replace(/^[#\s*]+/, '') // Remove leading markdown
-          .replace(/[*_~`]/g, '')
+          .replace(/^[#\s]+/, '') // Remove leading markdown
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/\*([^*]+)\*/g, '$1')
+          .replace(/__([^_]+)__/g, '$1')
+          .replace(/_([^_]+)_/g, '$1')
+          .replace(/~~([^~]+)~~/g, '$1')
+          .replace(/`([^`]+)`/g, '$1')
           .trim();
       }
     }
