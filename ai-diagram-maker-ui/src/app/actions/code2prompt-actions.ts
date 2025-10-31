@@ -123,10 +123,10 @@ export async function generatePromptFromCode(
 
     // Extract HTTP status code and response details from ResponseError
     let statusCode: number | undefined
-    let responseBody: any
+    let responseBody: unknown
     
     if (error && typeof error === 'object' && 'response' in error) {
-      const response = (error as any).response
+      const response = (error as { response?: { status?: number; json?: () => Promise<unknown> } }).response
       if (response) {
         statusCode = response.status
         // Try to extract response body if available
@@ -134,7 +134,7 @@ export async function generatePromptFromCode(
           if (response.json && typeof response.json === 'function') {
             responseBody = await response.json()
           }
-        } catch (e) {
+        } catch {
           // Ignore JSON parsing errors
         }
       }
@@ -182,21 +182,23 @@ export async function generatePromptFromCode(
         
         if (responseBody) {
           // Handle Pydantic validation error format (FastAPI)
-          if (Array.isArray(responseBody.detail)) {
+          if (responseBody && typeof responseBody === 'object' && 'detail' in responseBody && Array.isArray(responseBody.detail)) {
             // Extract messages from Pydantic validation errors
-            const messages = responseBody.detail.map((err: any) => {
+            const messages = responseBody.detail.map((err: { msg?: string; message?: string }) => {
               if (err.msg) return err.msg
               if (err.message) return err.message
               return JSON.stringify(err)
             })
             validationDetails = messages.join('. ')
-          } else if (typeof responseBody.detail === 'string') {
+          } else if (responseBody && typeof responseBody === 'object' && 'detail' in responseBody && typeof responseBody.detail === 'string') {
             validationDetails = responseBody.detail
-          } else if (responseBody.message) {
+          } else if (responseBody && typeof responseBody === 'object' && 'message' in responseBody && typeof responseBody.message === 'string') {
             validationDetails = responseBody.message
-          } else if (Array.isArray(responseBody.errors)) {
+          } else if (responseBody && typeof responseBody === 'object' && 'errors' in responseBody && Array.isArray(responseBody.errors)) {
             // Handle alternative error array format
-            validationDetails = responseBody.errors.map((e: any) => e.message || e.msg || e).join('. ')
+            validationDetails = responseBody.errors.map((e: { message?: string; msg?: string } | string) => 
+              typeof e === 'string' ? e : e.message || e.msg || JSON.stringify(e)
+            ).join('. ')
           }
         }
         
@@ -257,12 +259,12 @@ export async function generatePromptFromCode(
       // Try to extract a meaningful error message from response body
       let userFriendlyDetails = 'We encountered an unexpected issue while analyzing your code. Please try again, and if the problem persists, let us know so we can help!'
       
-      if (responseBody) {
-        if (responseBody.detail) {
+      if (responseBody && typeof responseBody === 'object') {
+        if ('detail' in responseBody && typeof responseBody.detail === 'string') {
           userFriendlyDetails = responseBody.detail
-        } else if (responseBody.message) {
+        } else if ('message' in responseBody && typeof responseBody.message === 'string') {
           userFriendlyDetails = responseBody.message
-        } else if (responseBody.error) {
+        } else if ('error' in responseBody && typeof responseBody.error === 'string') {
           userFriendlyDetails = responseBody.error
         }
       }
