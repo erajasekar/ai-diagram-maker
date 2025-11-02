@@ -202,7 +202,7 @@ model DiagramConversation {
   prompt          String   @db.Text
   llmResponse     String?  @db.Text
   
-  conversationType String  @default("text") // 'text', 'image', 'code'
+  conversationType String?  @default("text") // 'text', 'image', 'code'
   
   inputTokens     Int      @default(0)
   outputTokens    Int      @default(0)
