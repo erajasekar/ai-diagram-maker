@@ -39,11 +39,12 @@ export type WorkspaceReference = Pick<BasicWorkspace, 'id' | 'name'>
 /**
  * Diagram revision type
  * Represents a version of a diagram's code
+ * Note: diagramCode can be null when stored in source control
  */
 export interface DiagramRevision {
   id: string
   version: number
-  diagramCode: string
+  diagramCode: string | null
   createdAt: Date
 }
 

@@ -107,7 +107,8 @@ export const useRevisionViewer = ({
     if (currentIndex < revisions.length - 1) {
       const previousRevision = revisions[currentIndex + 1];
       setCurrentViewingVersion(previousRevision.version);
-      compileRevisionD2Code(previousRevision.diagramCode);
+      // Handle null diagramCode (source control stored diagrams)
+      compileRevisionD2Code(previousRevision.diagramCode || '');
     }
   }, [revisions, currentViewingVersion, latestVersion, compileRevisionD2Code]);
 
@@ -121,7 +122,8 @@ export const useRevisionViewer = ({
     if (currentIndex > 0) {
       const nextRevision = revisions[currentIndex - 1];
       setCurrentViewingVersion(nextRevision.version);
-      compileRevisionD2Code(nextRevision.diagramCode);
+      // Handle null diagramCode (source control stored diagrams)
+      compileRevisionD2Code(nextRevision.diagramCode || '');
     } else if (currentIndex === 0) {
       // Go back to latest (live) version
       setCurrentViewingVersion(null);
@@ -144,10 +146,13 @@ export const useRevisionViewer = ({
 
     setIsReverting(true);
     try {
+      // Handle null diagramCode (source control stored diagrams)
+      const d2Code = revision.diagramCode || '';
+      
       // Save the old code as a new revision
       const result = await saveDiagramRevisionOnlyAction({
         diagramId,
-        d2Code: revision.diagramCode,
+        d2Code,
         changeComment: `Reverted to version ${currentViewingVersion}`,
         workspaceId: currentWorkspaceId
       });
@@ -164,7 +169,7 @@ export const useRevisionViewer = ({
         setRevisionSvg('');
 
         // Notify parent that revert is complete
-        onRevertComplete?.(revision.diagramCode);
+        onRevertComplete?.(d2Code);
       } else {
         console.error('Error reverting to revision:', result.error);
       }

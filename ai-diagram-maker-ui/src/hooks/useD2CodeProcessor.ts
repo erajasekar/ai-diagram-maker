@@ -214,7 +214,7 @@ export const useD2CodeProcessor = ({
         // Calculate combined token usage (LLM + code2prompt)
         const combinedInputTokens = (metadata?.inputTokens || 0) + (code2PromptMetadata?.tokensUsed?.inputTokens || 0);
         const combinedOutputTokens = (metadata?.outputTokens || 0) + (code2PromptMetadata?.tokensUsed?.outputTokens || 0);
-        const combinedCachedInputTokens = (metadata?.cachedInputTokens || 0) + (code2PromptMetadata?.tokensUsed?.cachedInputTokens || 0);
+        const combinedCachedInputTokens = (metadata?.cachedInputTokens || 0); // Only LLM has cached tokens, not code2prompt
         const combinedTotalTokens = (metadata?.totalTokens || 0) + (code2PromptMetadata?.tokensUsed?.totalTokens || 0);
         
         // Calculate combined cost (LLM + code2prompt)
@@ -406,7 +406,8 @@ export const useD2CodeProcessor = ({
         latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
         
         // Load D2 code and compile it
-        const d2Code = latestRevision.diagramCode;
+        // Note: diagramCode can be null if stored in source control
+        const d2Code = latestRevision.diagramCode || "";
         setCurrentD2Code(d2Code);
         setEditableD2Code(d2Code);
         setHasUnsavedChanges(false);

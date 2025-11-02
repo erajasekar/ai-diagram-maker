@@ -37,7 +37,7 @@ interface ConversationData {
 interface RevisionData {
   id: string;
   version: number;
-  diagramCode: string;
+  diagramCode: string | null;
   changeComment: string | null;
   compilationError: string | null;
   createdAt: Date;
@@ -256,7 +256,7 @@ function generateMarkdown(userReports: UserReport[], reportDate: Date): string {
 
           lines.push(`**Diagram Code:**`);
           lines.push('```d2');
-          lines.push(revision.diagramCode);
+          lines.push(revision.diagramCode || '(No diagram code available)');
           lines.push('```');
           lines.push('');
 
