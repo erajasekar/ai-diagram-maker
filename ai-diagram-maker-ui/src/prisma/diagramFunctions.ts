@@ -432,14 +432,12 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
   // This fallback to token-based calculation is for backward compatibility only
   // @deprecated - Legacy token-based fallback (should not be used in production)
   let creditsUsed: number;
-  let usingLegacyCalculation = false;
   
   if (data.creditsUsed !== undefined) {
     creditsUsed = data.creditsUsed; // Use provided cost-based credits (preferred)
   } else {
     // LEGACY FALLBACK: Auto-calculate using old token-based method
     creditsUsed = Math.ceil(totalTokens / 1000);
-    usingLegacyCalculation = true;
     console.warn(" ⚠️  WARNING: Using legacy token-based credit calculation!");
     console.warn(" ⚠️  This should not happen in production. Please update calling code.");
   }

@@ -4,7 +4,7 @@ import { generateText } from 'ai'
 import { getUserId } from '@/lib/server/unified-auth'
 import { getCode2PromptModelService } from '@/lib/server/code2prompt-ai-model-service'
 import { SimpleCreditValidationService } from '@/lib/server/credit-validation-simple'
-import { calculateLLMCost, calculateAICredits, calculateAICreditsLegacy } from '@/lib/model-pricing'
+import { calculateAICredits } from '@/lib/model-pricing'
 
 /**
  * Input for generating diagram prompt from code prompt
@@ -115,7 +115,11 @@ export async function generateDiagramPromptFromCodePrompt(
     const inputTokens = result.usage?.inputTokens || 0;
     const outputTokens = result.usage?.outputTokens || 0;
     const cachedInputTokens = result.usage?.cachedInputTokens || 0;
-    const cacheWriteInputTokens = (result as any).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
+    
+    // Extract cache write tokens from provider metadata
+    const providerMetadata = (result as unknown as { experimental_providerMetadata?: { anthropic?: { cacheCreationInputTokens?: number } } }).experimental_providerMetadata;
+    const cacheWriteInputTokens = providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
+    
     const totalTokens = inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens;
     
     const tokenUsage = {
