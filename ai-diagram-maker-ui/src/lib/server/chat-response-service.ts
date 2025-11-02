@@ -50,7 +50,7 @@ export class ChatResponseService {
     // Default streaming options
     const defaultOptions: StreamingOptions = {
       stopWhen: stepCountIs(3),
-      onFinish: (result: any) => {
+      onFinish: (result: { usage: TokenUsage; experimental_providerMetadata?: Record<string, unknown>; [key: string]: unknown }) => {
         console.log("RAJA === streamText onFinish Result ===");
         console.log("RAJA result.usage:", JSON.stringify(result.usage, null, 2));
         console.log("RAJA result.experimental_providerMetadata:", JSON.stringify(result.experimental_providerMetadata, null, 2));
