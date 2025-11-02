@@ -13,6 +13,18 @@ import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
 import { type CustomUIMessage } from "@/types/message-metadata";
 
+// Type for Anthropic experimental provider metadata
+interface AnthropicProviderMetadata {
+  anthropic?: {
+    cacheCreationInputTokens?: number;
+  };
+}
+
+// Extended result type that includes experimental provider metadata
+interface GenerateTextResultWithMetadata {
+  experimental_providerMetadata?: AnthropicProviderMetadata;
+}
+
 export interface DiagramGenerationRequest {
   userPrompt: string;
   diagramType?: string;
@@ -168,7 +180,7 @@ export class DiagramGenerationService {
     const cachedInputTokens = result.usage?.cachedInputTokens || 0; // Cache reads (hits)
     
     // Extract cache write tokens from Anthropic provider metadata
-    const cacheWriteInputTokens = (result as any).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
+    const cacheWriteInputTokens = (result as GenerateTextResultWithMetadata).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
     
     console.log("RAJA === Diagram Generation Token Usage ===");
     console.log("Input tokens (no cache):", inputTokens);

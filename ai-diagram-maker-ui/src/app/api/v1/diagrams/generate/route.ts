@@ -241,7 +241,8 @@ export async function POST(req: Request) {
       console.log("Credits used:", creditsUsed);
       console.log("Cost breakdown:");
       console.log("  - Input cost: $" + costCalculation.inputCost.toFixed(6));
-      console.log("  - Cache cost: $" + costCalculation.cacheCost.toFixed(6));
+      console.log("  - Cache read cost: $" + costCalculation.cacheReadCost.toFixed(6));
+      console.log("  - Cache write cost: $" + costCalculation.cacheWriteCost.toFixed(6));
       console.log("  - Output cost: $" + costCalculation.outputCost.toFixed(6));
       console.log("  - Total cost: $" + costCalculation.totalCost.toFixed(6));
       console.log("Model:", result.modelUsed);
