@@ -19,7 +19,7 @@ interface UseChatInterfaceProps {
   onStreamingD2Code: (d2Code: string) => void;
   onRenderD2: (d2Code: string) => Promise<void>;
   onCompileD2: (d2Code: string, isFromLLM: boolean) => Promise<string | null>;
-  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null) => Promise<void>;
+  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null, allMessages?: CustomUIMessage[]) => Promise<void>;
   onSetStreamingState: (state: {
     streamingD2Code?: string;
     isStreamingD2?: boolean;
@@ -116,7 +116,10 @@ export const useChatInterface = ({
             }, 100);
           }
           
-          // Save with compilation error and all messages for conversation type detection
+          // Find the last user message for efficient conversation type detection
+          const lastUserMessage = messages.slice().reverse().find(m => m.role === 'user');
+          
+          // Save with compilation error and last user message for efficient conversation type detection
           onSaveDiagram(
             d2Code, 
             message, 
@@ -125,7 +128,7 @@ export const useChatInterface = ({
             currentWorkspaceId, 
             false, // revisionOnly = false (include conversation)
             compilationError,
-            messages // Pass all messages for conversation type detection
+            lastUserMessage ? [lastUserMessage] : [] // Pass only last user message (more efficient)
           ).catch(error => console.error('Background database save failed:', error));
         }
       }

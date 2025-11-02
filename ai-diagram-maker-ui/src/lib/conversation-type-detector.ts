@@ -16,7 +16,7 @@ export type ConversationType = 'text' | 'image' | 'document' | 'code';
  * Detects the conversation type based on code2prompt metadata and user messages
  * 
  * @param hasCode2PromptMetadata - Whether code2prompt metadata is present (indicates code upload)
- * @param userMessages - User messages to analyze for file attachments
+ * @param userMessages - User messages to analyze for file attachments (optimized to check most recent first)
  * @returns The detected conversation type
  */
 export function detectConversationType(
@@ -30,6 +30,7 @@ export function detectConversationType(
   }
 
   // Priority 2: Check user messages for file attachments
+  // Optimized: Checks in reverse order with early returns
   const conversationType = detectConversationTypeFromMessages(userMessages);
   if (conversationType !== 'text') {
     console.log(`RAJA: Detected conversationType=${conversationType} from file attachments`);
@@ -42,14 +43,67 @@ export function detectConversationType(
 }
 
 /**
+ * Fast-path detection: Only check a single message for attachments
+ * Use this when you only have the triggering message available
+ * 
+ * @param hasCode2PromptMetadata - Whether code2prompt metadata is present
+ * @param lastUserMessage - The specific user message to check (typically the triggering message)
+ * @returns The detected conversation type
+ */
+export function detectConversationTypeFromSingleMessage(
+  hasCode2PromptMetadata: boolean,
+  lastUserMessage?: CustomUIMessage
+): ConversationType {
+  // Priority 1: Check if diagram was created from code repository
+  if (hasCode2PromptMetadata) {
+    return 'code';
+  }
+
+  // Priority 2: Check the single message for file attachments
+  if (lastUserMessage && lastUserMessage.role === 'user' && lastUserMessage.parts) {
+    for (const part of lastUserMessage.parts) {
+      if (part.type === 'file') {
+        const filePart = part as { 
+          type: 'file'; 
+          url: string; 
+          filename?: string; 
+          mediaType?: string 
+        };
+
+        // Check mediaType first
+        if (filePart.mediaType) {
+          if (filePart.mediaType.startsWith('image/')) return 'image';
+          if (filePart.mediaType === 'application/pdf') return 'document';
+          if (filePart.mediaType.startsWith('application/') || 
+              filePart.mediaType.startsWith('text/')) return 'document';
+        }
+        
+        // Fallback to filename
+        if (filePart.filename) {
+          const filename = filePart.filename.toLowerCase();
+          if (filename.match(/\.(jpg|jpeg|png|gif|bmp|svg|webp)$/)) return 'image';
+          if (filename.match(/\.(pdf|doc|docx|txt|md|rtf)$/)) return 'document';
+        }
+      }
+    }
+  }
+
+  return 'text';
+}
+
+/**
  * Analyzes user messages to detect conversation type based on file attachments
+ * Optimized to check in reverse order (most recent first) and early return
  * 
  * @param messages - Array of messages to analyze
  * @returns The detected conversation type based on file attachments
  */
 function detectConversationTypeFromMessages(messages: CustomUIMessage[]): ConversationType {
-  // Look through all user messages for file attachments
-  for (const message of messages) {
+  // Optimize: Check messages in reverse order (most recent first) with early return
+  // This is more efficient as recent attachments are more relevant
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    
     if (message.role !== 'user' || !message.parts) {
       continue;
     }
@@ -68,14 +122,14 @@ function detectConversationTypeFromMessages(messages: CustomUIMessage[]): Conver
         mediaType?: string 
       };
 
-      // Determine type based on mediaType
+      // Determine type based on mediaType (with early returns)
       if (filePart.mediaType) {
         if (filePart.mediaType.startsWith('image/')) {
-          return 'image';
+          return 'image'; // Early return
         }
         
         if (filePart.mediaType === 'application/pdf') {
-          return 'document';
+          return 'document'; // Early return
         }
         
         // Other document types (Word, text, etc.)
@@ -83,7 +137,7 @@ function detectConversationTypeFromMessages(messages: CustomUIMessage[]): Conver
           filePart.mediaType.startsWith('application/') ||
           filePart.mediaType.startsWith('text/')
         ) {
-          return 'document';
+          return 'document'; // Early return
         }
       }
       
@@ -92,11 +146,11 @@ function detectConversationTypeFromMessages(messages: CustomUIMessage[]): Conver
         const filename = filePart.filename.toLowerCase();
         
         if (filename.match(/\.(jpg|jpeg|png|gif|bmp|svg|webp)$/)) {
-          return 'image';
+          return 'image'; // Early return
         }
         
         if (filename.match(/\.(pdf|doc|docx|txt|md|rtf)$/)) {
-          return 'document';
+          return 'document'; // Early return
         }
       }
     }
