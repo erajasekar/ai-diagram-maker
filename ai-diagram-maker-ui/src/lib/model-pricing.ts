@@ -1,6 +1,8 @@
 /**
  * Model pricing configuration for LLM usage cost calculation
  * All prices are in USD per million tokens (MTok)
+ * 
+ * https://docs.claude.com/en/docs/about-claude/pricing
  */
 
 export interface ModelPricing {
