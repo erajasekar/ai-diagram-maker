@@ -204,10 +204,11 @@ model DiagramConversation {
   
   conversationType String?  @default("text") // 'text', 'image', 'code'
   
-  inputTokens         Int      @default(0)
-  outputTokens        Int      @default(0)
-  cachedInputTokens   Int      @default(0)
-  totalTokens         Int      @default(0)
+  inputTokens           Int      @default(0)
+  outputTokens          Int      @default(0)
+  cachedInputTokens     Int      @default(0)  // Cache reads (Anthropic cache hits)
+  cacheWriteInputTokens Int      @default(0)  // Cache writes (Anthropic cache creation)
+  totalTokens           Int      @default(0)
   
   creditsUsed     Decimal  @db.Decimal(10, 4)
   costUsd         Decimal? @db.Decimal(10, 6)

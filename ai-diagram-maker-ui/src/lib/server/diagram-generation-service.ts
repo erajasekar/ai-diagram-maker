@@ -38,6 +38,7 @@ export interface DiagramGenerationResponse {
     completionTokens: number;
     totalTokens: number;
     cachedInputTokens?: number;
+    cacheWriteInputTokens?: number;
   };
   modelUsed?: string;
 }
@@ -164,20 +165,25 @@ export class DiagramGenerationService {
     // Extract token usage from AI SDK response (including cached tokens)
     const inputTokens = result.usage?.inputTokens || 0;
     const outputTokens = result.usage?.outputTokens || 0;
-    const cachedInputTokens = result.usage?.cachedInputTokens || 0;
+    const cachedInputTokens = result.usage?.cachedInputTokens || 0; // Cache reads (hits)
+    
+    // Extract cache write tokens from Anthropic provider metadata
+    const cacheWriteInputTokens = (result as any).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
     
     console.log("RAJA === Diagram Generation Token Usage ===");
     console.log("Input tokens (no cache):", inputTokens);
-    console.log("Cached input tokens:", cachedInputTokens);
+    console.log("Cache read tokens (hits):", cachedInputTokens);
+    console.log("Cache write tokens (creation):", cacheWriteInputTokens);
     console.log("Output tokens:", outputTokens);
-    console.log("Total tokens:", inputTokens + cachedInputTokens + outputTokens);
+    console.log("Total tokens:", inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens);
     console.log("===========================================");
     
     const usage = result.usage ? {
       promptTokens: inputTokens,
       completionTokens: outputTokens,
-      totalTokens: inputTokens + cachedInputTokens + outputTokens,
-      cachedInputTokens: cachedInputTokens
+      totalTokens: inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens,
+      cachedInputTokens: cachedInputTokens,
+      cacheWriteInputTokens: cacheWriteInputTokens
     } : undefined;
 
     if (!d2Code && textContent) {

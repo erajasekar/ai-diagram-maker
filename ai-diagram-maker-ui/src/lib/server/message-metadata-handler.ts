@@ -17,6 +17,11 @@ interface StreamingPart {
     outputTokens?: number;
     cachedInputTokens?: number;
   };
+  providerMetadata?: {
+    anthropic?: {
+      cacheCreationInputTokens?: number | null;
+    };
+  };
   finishReason?: string;
 }
 
@@ -55,15 +60,19 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
       // Extract token counts including cached tokens
       const inputTokens = part.totalUsage?.inputTokens || 0;
       const outputTokens = part.totalUsage?.outputTokens || 0;
-      const cachedInputTokens = part.totalUsage?.cachedInputTokens || 0;
+      const cachedInputTokens = part.totalUsage?.cachedInputTokens || 0; // Cache reads (hits)
+      
+      // Extract cache write tokens from Anthropic provider metadata
+      const cacheWriteInputTokens = part.providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
       
       console.log("RAJA === Full Token Usage from AI SDK ===");
       console.log("Model:", currentModel);
       console.log("Input tokens (no cache):", inputTokens);
-      console.log("Cached input tokens:", cachedInputTokens);
+      console.log("Cache read tokens (hits):", cachedInputTokens);
+      console.log("Cache write tokens (creation):", cacheWriteInputTokens);
       console.log("Output tokens:", outputTokens);
       console.log("Total tokens (SDK reported):", part.totalUsage?.totalTokens);
-      console.log("Total tokens (calculated):", inputTokens + cachedInputTokens + outputTokens);
+      console.log("Total tokens (calculated):", inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens);
       console.log("=========================================");
       
       // Calculate cost information with cache tokens
@@ -71,10 +80,12 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         currentModel,
         inputTokens,
         outputTokens,
-        cachedInputTokens
+        cachedInputTokens,
+        cacheWriteInputTokens
       );
 
       console.log(part.totalUsage);
+      console.log(part.providerMetadata);
 
       // Create comprehensive metadata for finished response
       return createMessageMetadata({
@@ -82,15 +93,17 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         executionTime,
         
         // Token usage (including cached tokens)
-        totalTokens: inputTokens + cachedInputTokens + outputTokens, // True total
+        totalTokens: inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens, // True total
         inputTokens: inputTokens,
         outputTokens: outputTokens,
-        cachedInputTokens: cachedInputTokens, // Add cached tokens to metadata
+        cachedInputTokens: cachedInputTokens, // Cache reads (hits)
+        cacheWriteInputTokens: cacheWriteInputTokens, // Cache writes (creation)
 
         // Cost information
         totalCost: costCalculation.totalCost,
         inputCost: costCalculation.inputCost,
-        cacheCost: costCalculation.cacheCost, // Add cache cost
+        cacheReadCost: costCalculation.cacheReadCost, // Cache read cost
+        cacheWriteCost: costCalculation.cacheWriteCost, // Cache write cost
         outputCost: costCalculation.outputCost,
         pricingFound: costCalculation.pricingFound,
         

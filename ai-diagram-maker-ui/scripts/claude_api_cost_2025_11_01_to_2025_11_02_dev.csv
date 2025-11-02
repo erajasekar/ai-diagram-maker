@@ -1,0 +1,4 @@
+usage_date_utc,model,workspace,api_key,usage_type,context_window,token_type,cost_usd,cost_type
+2025-11-02,Claude Sonnet 4.5,Default,ai-diagram-maker,message,≤ 200k,input_no_cache,0.01,token
+2025-11-02,Claude Sonnet 4.5,Default,ai-diagram-maker,message,≤ 200k,input_cache_write_5m,0.12,token
+2025-11-02,Claude Sonnet 4.5,Default,ai-diagram-maker,message,≤ 200k,output,0.04,token

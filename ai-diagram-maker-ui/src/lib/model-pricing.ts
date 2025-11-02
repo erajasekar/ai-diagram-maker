@@ -88,12 +88,14 @@ export function getModelPricing(modelName: string): ModelPricing | null {
  * @param modelName - The model name used
  * @param inputTokens - Number of input tokens (non-cached)
  * @param outputTokens - Number of output tokens
- * @param cachedInputTokens - Number of cached input tokens (optional)
+ * @param cachedInputTokens - Number of cached input tokens read from cache (cache hits)
+ * @param cacheWriteInputTokens - Number of cached input tokens written to cache (cache creation)
  * @returns Cost calculation result
  */
 export interface CostCalculation {
   inputCost: number;
-  cacheCost: number;
+  cacheReadCost: number;
+  cacheWriteCost: number;
   outputCost: number;
   totalCost: number;
   currency: string;
@@ -115,14 +117,16 @@ export function calculateLLMCost(
   modelName: string,
   inputTokens: number,
   outputTokens: number,
-  cachedInputTokens: number = 0
+  cachedInputTokens: number = 0,
+  cacheWriteInputTokens: number = 0
 ): CostCalculation {
   const pricing = getModelPricing(modelName);
   
   if (!pricing) {
     return {
       inputCost: 0,
-      cacheCost: 0,
+      cacheReadCost: 0,
+      cacheWriteCost: 0,
       outputCost: 0,
       totalCost: 0,
       currency: 'USD',
@@ -133,21 +137,24 @@ export function calculateLLMCost(
   
   // Convert tokens to millions and calculate costs
   const inputCost = (inputTokens / 1_000_000) * pricing.baseInputTokens;
-  const cacheCost = (cachedInputTokens / 1_000_000) * (pricing.cacheHits || 0);
+  const cacheReadCost = (cachedInputTokens / 1_000_000) * (pricing.cacheHits || 0);
+  const cacheWriteCost = (cacheWriteInputTokens / 1_000_000) * (pricing.cacheWrites5m || 0);
   const outputCost = (outputTokens / 1_000_000) * pricing.outputTokens;
-  const totalCost = inputCost + cacheCost + outputCost;
+  const totalCost = inputCost + cacheReadCost + cacheWriteCost + outputCost;
   
   console.log("RAJA === Cost Calculation Breakdown ===");
   console.log("Model:", modelName);
   console.log("Input tokens (no cache):", inputTokens, "× $" + pricing.baseInputTokens + "/MTok = $" + inputCost.toFixed(6));
-  console.log("Cached input tokens:", cachedInputTokens, "× $" + (pricing.cacheHits || 0) + "/MTok = $" + cacheCost.toFixed(6));
+  console.log("Cache read tokens:", cachedInputTokens, "× $" + (pricing.cacheHits || 0) + "/MTok = $" + cacheReadCost.toFixed(6));
+  console.log("Cache write tokens:", cacheWriteInputTokens, "× $" + (pricing.cacheWrites5m || 0) + "/MTok = $" + cacheWriteCost.toFixed(6));
   console.log("Output tokens:", outputTokens, "× $" + pricing.outputTokens + "/MTok = $" + outputCost.toFixed(6));
   console.log("Total cost: $" + totalCost.toFixed(6));
   console.log("=======================================");
   
   return {
     inputCost,
-    cacheCost,
+    cacheReadCost,
+    cacheWriteCost,
     outputCost,
     totalCost,
     currency: 'USD',

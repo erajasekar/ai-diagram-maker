@@ -27,6 +27,7 @@ export interface CreateDiagramConversationData {
   inputTokens?: number
   outputTokens?: number
   cachedInputTokens?: number
+  cacheWriteInputTokens?: number
   totalTokens?: number
   creditsUsed?: number // Optional - will be auto-calculated from totalTokens if not provided
   costUsd?: number
@@ -443,6 +444,7 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
         inputTokens: data.inputTokens || 0,
         outputTokens: data.outputTokens || 0,
         cachedInputTokens: data.cachedInputTokens || 0,
+        cacheWriteInputTokens: data.cacheWriteInputTokens || 0,
         totalTokens,
         creditsUsed,
         costUsd: data.costUsd,

@@ -1,0 +1,112 @@
+id,userId,diagramId,workspaceId,prompt,inputTokens,outputTokens,totalTokens,processingTime,errorMessage,createdAt,costUsd,creditsUsed,modelUsed,llmResponse,conversationType,cachedInputTokens
+cmhh1zmzp00092vflw4kppaw4,bb8c9904-6ff2-4ab6-85e2-52c8d1161779,cmhh1vrzm00012vflput2x0ln,cmg79gj6s001dxifnlyw3qr5c,change to sequence diagram,1703,623,2326,10205,,2025-11-02 01:49:37.189+00,0.014454,3.0000,claude-sonnet-4-5-20250929,"I'll convert this to a sequence diagram to better show the time-ordered interactions between components.
+
+Looking at your current flow diagram, I'll transform it into a sequence diagram format that shows the chronological message exchanges between the User, Login API, and Database, with the conditional success/failure paths clearly represented.
+
+
+
+## Changes Made:
+
+**Format Conversion:**
+- Changed from flow diagram to sequence diagram format using `shape: sequence_diagram`
+- Converted all components to rectangle shapes (standard for sequence diagrams)
+- Maintained the chronological flow of interactions
+- Preserved the success (green) and failure (red) path color coding
+
+**Sequence Flow:**
+The diagram now shows the time-ordered message exchanges:
+1. User initiates with credential submission
+2. API validates with database
+3. Database responds with validation result
+4. Conditional branching: success → home or failure → login
+5. Final response back to user
+
+The sequence diagram format makes the temporal ordering and message flow between components more explicit.",text,0
+cmhh1vsnm00052vflecngonrn,bb8c9904-6ff2-4ab6-85e2-52c8d1161779,cmhh1vrzm00012vflput2x0ln,cmg79gj6s001dxifnlyw3qr5c,"user calls login api, it validates credentials with database. if success redirects to home, if failure redirects to login",347,624,971,10862,,2025-11-02 01:46:37.906+00,0.010401,1.0000,claude-sonnet-4-5-20250929,"I'll create a D2 diagram showing this login flow with the user, API, and database interactions.
+
+
+
+## Key Elements:
+
+**Components:**
+- **User** (person shape) - The end user attempting to login
+- **Login API** (hexagon) - The authentication service endpoint
+- **User Database** (cylinder) - Stores user credentials
+- **Home Page** (page) - Success destination
+- **Login Page** (page) - Failure destination
+
+**Flow:**
+1. User submits credentials to the Login API
+2. API validates credentials against the database
+3. Database returns validation result
+4. **Success path** (green): Redirects to Home Page
+5. **Failure path** (red): Redirects back to Login Page
+
+The color coding helps distinguish between the success (green) and failure (red) paths in the authentication flow.",text,0
+cmhh14ire0005ybfl15f0bagg,bb8c9904-6ff2-4ab6-85e2-52c8d1161779,cmhh14hwz0001ybfl46j26f7i,cmg79gj6s001dxifnlyw3qr5c,"# Simple Banking System - High-Level Sequence Diagram
+
+## Main Actors/Components
+1. **User** - Person interacting with the system
+2. **Main Program** (main.py) - Entry point and menu controller
+3. **Bank** - Manages clients and authentication
+4. **Client** - Individual account holder with operations
+
+## Key Message Flows
+
+### Flow 1: Create New Account
+- User → Main Program: Select option 1 (create account)
+- Main Program → User: Request name and deposit amount
+- User → Main Program: Provide credentials
+- Main Program → Client: Create new client instance
+- Client → Client: Generate random account number
+- Main Program → Bank: Update database with new client
+- Main Program → User: Display account number
+
+### Flow 2: Access Existing Account
+- User → Main Program: Select option 2 (access account)
+- Main Program → User: Request name and account number
+- User → Main Program: Provide credentials
+- Main Program → Bank: Authenticate user
+- Bank → Bank: Search clients list
+- Bank → Main Program: Return authenticated client
+- Main Program → User: Display welcome message
+
+### Flow 3: Withdraw Money
+- User → Main Program: Select withdraw option
+- Main Program → User: Request amount
+- User → Main Program: Provide amount
+- Main Program → Client: Execute withdraw
+- Client → Client: Check balance and deduct
+- Client → User: Display updated balance
+
+### Flow 4: Deposit Money
+- User → Main Program: Select deposit option
+- Main Program → User: Request amount
+- User → Main Program: Provide amount
+- Main Program → Client: Execute deposit
+- Client → Client: Add to balance
+- Client → User: Display updated balance
+
+### Flow 5: Check Balance
+- User → Main Program: Select balance option
+- Main Program → Client: Request balance
+- Client → User: Display current balance",2121,1583,3704,24483,,2025-11-02 01:25:25.371+00,0.030108,4.0000,claude-sonnet-4-5-20250929,"I'll create a high-level sequence diagram for your Simple Banking System that shows the main interaction flows between the actors and components.
+
+
+
+## Key Elements
+
+**Participants:**
+- **User** (Light Blue) - The person interacting with the banking system
+- **Main Program** (Light Green) - The main.py entry point that controls the menu and orchestrates operations
+- **Bank** (Light Orange) - Manages the client database and handles authentication
+- **Client** (Light Cyan) - Represents individual account holders and their operations
+
+**Five Main Flows:**
+1. **Create New Account** - New user registration with account number generation
+2. **Access Existing Account** - Authentication and login process
+3. **Withdraw Money** - Deduct funds with balance validation
+4. **Deposit Money** - Add funds to account
+5. **Check Balance** - Query current account balance
+
+The diagram shows the sequential message flow between components for each banking operation, making it easy to understand the system's interaction patterns and responsibilities of each component.",text,0

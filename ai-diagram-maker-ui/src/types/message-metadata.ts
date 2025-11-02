@@ -26,12 +26,14 @@ export const messageMetadataSchema = z.object({
   totalTokens: z.number().optional().describe('Total tokens consumed (including cached)'),
   inputTokens: z.number().optional().describe('Input tokens consumed (non-cached)'),
   outputTokens: z.number().optional().describe('Output tokens generated'),
-  cachedInputTokens: z.number().optional().describe('Cached input tokens (prompt caching)'),
+  cachedInputTokens: z.number().optional().describe('Cached input tokens read from cache (Anthropic cache hits)'),
+  cacheWriteInputTokens: z.number().optional().describe('Cached input tokens written to cache (Anthropic cache creation)'),
   
   // Cost information
   totalCost: z.number().optional().describe('Total cost in USD'),
   inputCost: z.number().optional().describe('Input token cost in USD'),
-  cacheCost: z.number().optional().describe('Cached input token cost in USD'),
+  cacheReadCost: z.number().optional().describe('Cache read token cost in USD'),
+  cacheWriteCost: z.number().optional().describe('Cache write token cost in USD'),
   outputCost: z.number().optional().describe('Output token cost in USD'),
   pricingFound: z.boolean().optional().describe('Whether pricing information was available'),
   

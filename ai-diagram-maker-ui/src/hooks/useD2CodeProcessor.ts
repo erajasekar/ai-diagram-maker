@@ -214,7 +214,8 @@ export const useD2CodeProcessor = ({
         // Calculate combined token usage (LLM + code2prompt)
         const combinedInputTokens = (metadata?.inputTokens || 0) + (code2PromptMetadata?.tokensUsed?.inputTokens || 0);
         const combinedOutputTokens = (metadata?.outputTokens || 0) + (code2PromptMetadata?.tokensUsed?.outputTokens || 0);
-        const combinedCachedInputTokens = (metadata?.cachedInputTokens || 0); // Only LLM has cached tokens, not code2prompt
+        const combinedCachedInputTokens = (metadata?.cachedInputTokens || 0); // Only LLM has cached tokens (reads), not code2prompt
+        const combinedCacheWriteInputTokens = (metadata?.cacheWriteInputTokens || 0); // Only LLM has cache writes, not code2prompt
         const combinedTotalTokens = (metadata?.totalTokens || 0) + (code2PromptMetadata?.tokensUsed?.totalTokens || 0);
         
         // Calculate combined cost (LLM + code2prompt)
@@ -225,7 +226,8 @@ export const useD2CodeProcessor = ({
         
         console.log("RAJA === Saving Conversation with Combined Tokens ===");
         console.log("Input tokens:", combinedInputTokens);
-        console.log("Cached input tokens:", combinedCachedInputTokens);
+        console.log("Cache read tokens (hits):", combinedCachedInputTokens);
+        console.log("Cache write tokens (creation):", combinedCacheWriteInputTokens);
         console.log("Output tokens:", combinedOutputTokens);
         console.log("Total tokens:", combinedTotalTokens);
         console.log("Total cost:", combinedCost);
@@ -245,6 +247,7 @@ export const useD2CodeProcessor = ({
           inputTokens: combinedInputTokens,
           outputTokens: combinedOutputTokens,
           cachedInputTokens: combinedCachedInputTokens,
+          cacheWriteInputTokens: combinedCacheWriteInputTokens,
           totalTokens: combinedTotalTokens,
           costUsd: combinedCost,
           modelUsed: metadata?.model,
