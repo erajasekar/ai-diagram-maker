@@ -18,6 +18,7 @@ import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename, type AspectRatio } from '@/lib/diagram-export';
+import { calculateAICredits } from '@/lib/model-pricing';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -224,6 +225,15 @@ export const useD2CodeProcessor = ({
         // Calculate combined processing time (LLM + code2prompt)
         const combinedProcessingTime = (metadata?.executionTime || 0) + (code2PromptMetadata?.processingTime || 0);
         
+        // Calculate combined credits using cost-based method
+        const creditCalculation = calculateAICredits(
+          metadata?.model || 'claude-sonnet-4.5',
+          combinedInputTokens,
+          combinedOutputTokens,
+          combinedCachedInputTokens,
+          combinedCacheWriteInputTokens
+        );
+        
         console.log("RAJA === Metadata from Message ===");
         console.log("RAJA metadata:", JSON.stringify(metadata, null, 2));
         console.log("RAJA code2PromptMetadata:", JSON.stringify(code2PromptMetadata, null, 2));
@@ -236,6 +246,7 @@ export const useD2CodeProcessor = ({
         console.log("RAJA Output tokens:", combinedOutputTokens);
         console.log("RAJA Total tokens:", combinedTotalTokens);
         console.log("RAJA Total cost:", combinedCost);
+        console.log("RAJA Credits (cost-based):", creditCalculation.credits);
         console.log("RAJA ======================================================");
         
         const actionData = {
@@ -254,6 +265,7 @@ export const useD2CodeProcessor = ({
           cachedInputTokens: combinedCachedInputTokens,
           cacheWriteInputTokens: combinedCacheWriteInputTokens,
           totalTokens: combinedTotalTokens,
+          creditsUsed: creditCalculation.credits,
           costUsd: combinedCost,
           modelUsed: metadata?.model,
           processingTime: combinedProcessingTime,

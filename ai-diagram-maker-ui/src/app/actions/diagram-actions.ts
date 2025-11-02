@@ -292,6 +292,7 @@ export async function createConversationAction(input: {
   cachedInputTokens?: number
   cacheWriteInputTokens?: number
   totalTokens?: number
+  creditsUsed?: number
   costUsd?: number
   modelUsed?: string
   processingTime?: number
@@ -312,6 +313,7 @@ export async function createConversationAction(input: {
       cachedInputTokens: input.cachedInputTokens,
       cacheWriteInputTokens: input.cacheWriteInputTokens,
       totalTokens: input.totalTokens,
+      creditsUsed: input.creditsUsed,
       costUsd: input.costUsd,
       modelUsed: input.modelUsed,
       processingTime: input.processingTime,
@@ -465,6 +467,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   cachedInputTokens?: number
   cacheWriteInputTokens?: number
   totalTokens?: number
+  creditsUsed?: number
   costUsd?: number
   modelUsed?: string
   processingTime?: number
@@ -516,6 +519,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       cachedInputTokens: input.cachedInputTokens,
       cacheWriteInputTokens: input.cacheWriteInputTokens,
       totalTokens: input.totalTokens,
+      creditsUsed: input.creditsUsed,
       costUsd: input.costUsd,
       modelUsed: input.modelUsed,
       processingTime: input.processingTime,
