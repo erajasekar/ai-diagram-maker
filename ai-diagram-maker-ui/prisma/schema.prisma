@@ -24,13 +24,16 @@ model Users {
   workspaces          Workspace[]
   diagramConversations DiagramConversation[]
   
-  // New credit tracking relationships
-  creditBalance        UserCreditBalance?    // Current billing cycle
-  creditHistory        UserCreditHistory[]   // Historical data
-  creditTopups         CreditTopup[]         // Top-up purchases
+  // Credit tracking relationships
+  creditBalance        UserCreditBalance?
+  creditHistory        UserCreditHistory[]
+  creditTopups         CreditTopup[]
   
   // API key relationships
-  apiKeys              ApiKey[]              // API keys for external integrations
+  apiKeys              ApiKey[]
+  
+  // Source control connections
+  sourceControlConnections SourceControlConnection[]
 
   @@index([email])
 }
@@ -91,7 +94,6 @@ model UserOnboarding {
   user       Users    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
-// New models for workspace and diagram management
 model Workspace {
   id          String    @id @default(cuid())
   name        String
@@ -101,6 +103,9 @@ model Workspace {
   updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
   user        Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
   diagrams    Diagram[]
+  
+  // Source control settings for this workspace
+  sourceControlSettings WorkspaceSourceControlSettings?
 
   @@index([userId])
   @@index([userId, createdAt])
@@ -123,26 +128,33 @@ model Diagram {
 model DiagramRevision {
   id                String   @id @default(cuid())
   diagramId         String
-  version           Int      // Auto-incrementing version number
-  diagramCode       String   @db.Text // Store the actual diagram code (D2, etc.)
-  changeComment     String?  // Optional comment about what changed
-  compilationError  String?  @db.Text // D2 compilation error if compilation failed
+  version           Int
+  
+  // Storage location and content
+  storageType       String   @default("database") // 'database' or 'source_control'
+  diagramCode       String?  @db.Text // Actual code if storageType='database', null if source_control
+  
+  // Source control reference (only if storageType='source_control')
+  // Commit SHA/ID is sufficient to retrieve code - branch not needed
+  sourceControlRef  String?  // Commit SHA/ID - immutable reference
+  sourceControlPath String?  // File path in repository at that commit
+  
+  changeComment     String?
+  compilationError  String?  @db.Text
   createdAt         DateTime @default(now()) @db.Timestamptz(6)
   diagram           Diagram  @relation(fields: [diagramId], references: [id], onDelete: Cascade)
 
   @@unique([diagramId, version])
   @@index([diagramId, version])
+  @@index([sourceControlRef])
 }
 
-
-// NEW: Historical tracking (optimized for reporting)
 model UserCreditHistory {
   id                    String    @id @default(cuid())
   userId                String
   billingCycleStartDate DateTime  @db.Timestamptz(6)
   billingCycleEndDate   DateTime  @db.Timestamptz(6)
   
-  // Final totals from the completed billing cycle
   planCreditsLimit      Decimal   @db.Decimal(10, 4)
   planCreditsUsed       Decimal   @db.Decimal(10, 4)
   planCostUsd           Decimal   @db.Decimal(10, 6)
@@ -150,7 +162,7 @@ model UserCreditHistory {
   topupCreditsAvailable Decimal   @db.Decimal(10, 4)
   topupCreditsUsed      Decimal   @db.Decimal(10, 4)
   topupCostUsd          Decimal   @db.Decimal(10, 6)
-  topupCreditsCarried   Decimal   @db.Decimal(10, 4) // Unused topup carried to next cycle
+  topupCreditsCarried   Decimal   @db.Decimal(10, 4)
   
   totalCreditsLimit     Decimal   @db.Decimal(10, 4)
   totalCreditsUsed      Decimal   @db.Decimal(10, 4)
@@ -161,19 +173,18 @@ model UserCreditHistory {
   user                  Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   @@index([userId, billingCycleStartDate])
-  @@index([billingCycleStartDate]) // For reporting across users
+  @@index([billingCycleStartDate])
 }
 
-// NEW: Top-up credit purchases
 model CreditTopup {
   id              String   @id @default(cuid())
   userId          String
   creditsAmount   Decimal  @db.Decimal(10, 4)
   priceUsd        Decimal  @db.Decimal(10, 6)
-  paymentProvider String   // "lemon_squeezy", "stripe", etc.
+  paymentProvider String
   externalOrderId String?
-  status          String   // "pending", "completed", "failed", "refunded"
-  expiresAt       DateTime? @db.Timestamptz(6) // Optional expiry for credits
+  status          String
+  expiresAt       DateTime? @db.Timestamptz(6)
   createdAt       DateTime @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime @updatedAt @db.Timestamptz(6)
   
@@ -187,20 +198,22 @@ model DiagramConversation {
   id              String   @id @default(cuid())
   userId          String
   diagramId       String?
-  workspaceId     String? // Denormalized for easier querying
+  workspaceId     String?
   prompt          String   @db.Text
-  llmResponse     String?  @db.Text // Full LLM text response
+  llmResponse     String?  @db.Text
+  
+  conversationType String  @default("text") // 'text', 'image', 'code'
+  
   inputTokens     Int      @default(0)
   outputTokens    Int      @default(0)
   totalTokens     Int      @default(0)
   
-  // Simplified credit tracking - just the amount used
   creditsUsed     Decimal  @db.Decimal(10, 4)
   costUsd         Decimal? @db.Decimal(10, 6)
-  modelUsed       String   // 'gpt-4', 'claude-3', etc.
+  modelUsed       String
   
-  processingTime  Int?     // Processing time in milliseconds
-  errorMessage    String?  // Tracks LLM/API errors (e.g., rate limits, API failures, timeout)
+  processingTime  Int?
+  errorMessage    String?
   createdAt       DateTime @default(now()) @db.Timestamptz(6)
   
   user            Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -209,30 +222,27 @@ model DiagramConversation {
   @@index([userId, createdAt])
   @@index([diagramId])
   @@index([workspaceId])
-  @@index([modelUsed, createdAt]) // For cost analysis by model
+  @@index([modelUsed, createdAt])
+  @@index([conversationType, createdAt])
 }
 
-// NEW: Current billing cycle tracking (optimized for frequent updates)
 model UserCreditBalance {
   id                    String    @id @default(cuid())
   userId                String    @unique
   billingCycleStartDate DateTime  @db.Timestamptz(6)
   billingCycleEndDate   DateTime  @db.Timestamptz(6)
   
-  // Plan-based credits
   planCreditsLimit      Decimal   @db.Decimal(10, 4)
   planCreditsUsed       Decimal   @db.Decimal(10, 4) @default(0)
   planCostUsd           Decimal   @db.Decimal(10, 6) @default(0)
   
-  // Top-up credits (purchased separately)
   topupCreditsAvailable Decimal   @db.Decimal(10, 4) @default(0)
   topupCreditsUsed      Decimal   @db.Decimal(10, 4) @default(0)
   topupCostUsd          Decimal   @db.Decimal(10, 6) @default(0)
   
-  // Computed fields for quick access
-  totalCreditsLimit     Decimal   @db.Decimal(10, 4) // planCreditsLimit + topupCreditsAvailable
-  totalCreditsUsed      Decimal   @db.Decimal(10, 4) // planCreditsUsed + topupCreditsUsed
-  totalCostUsd          Decimal   @db.Decimal(10, 6) // planCostUsd + topupCostUsd
+  totalCreditsLimit     Decimal   @db.Decimal(10, 4)
+  totalCreditsUsed      Decimal   @db.Decimal(10, 4)
+  totalCostUsd          Decimal   @db.Decimal(10, 6)
   
   createdAt             DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
@@ -240,25 +250,98 @@ model UserCreditBalance {
   user                  Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   @@index([userId])
-  @@index([billingCycleEndDate]) // For finding cycles that need reset
+  @@index([billingCycleEndDate])
 }
 
-// API Key model for external app authentication
 model ApiKey {
   id          String    @id @default(cuid())
   userId      String
-  name        String    // User-friendly name for the key (e.g., "Production App", "Mobile App")
-  keyHash     String    @unique // SHA-256 hash of the actual API key
+  name        String
+  keyHash     String    @unique
   lastUsedAt  DateTime? @db.Timestamptz(6)
-  expiresAt   DateTime? @db.Timestamptz(6) // Optional expiration
+  expiresAt   DateTime? @db.Timestamptz(6)
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
   
   user        Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
-  @@index([keyHash]) // Fast lookup by key hash
-  @@index([userId, isActive]) // For listing user's active keys
-  @@index([userId, createdAt]) // For chronological listing
+  @@index([keyHash])
+  @@index([userId, isActive])
+  @@index([userId, createdAt])
 }
 
+// Source Control Connection (GitHub, GitLab, Bitbucket, etc.)
+model SourceControlConnection {
+  id                String    @id @default(cuid())
+  userId            String
+  provider          String    // 'github', 'gitlab', 'bitbucket'
+  displayName       String
+  
+  // OAuth tokens (encrypt at application level)
+  accessToken       String    @db.Text
+  refreshToken      String?   @db.Text
+  tokenExpiresAt    DateTime? @db.Timestamptz(6)
+  
+  // Provider metadata as JSON
+  metadata          Json?     // username, avatar, email, account_id, etc.
+  
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(6)
+  
+  user              Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repositories      SourceControlRepository[]
+  
+  @@index([userId, provider])
+  @@index([userId, isActive])
+}
+
+// Repository linked to a source control connection
+model SourceControlRepository {
+  id                String                  @id @default(cuid())
+  connectionId      String
+  externalId        String                  // Provider's repository ID
+  fullName          String                  // "owner/repo"
+  defaultBranch     String
+  isPrivate         Boolean
+  url               String
+  
+  metadata          Json?                   // description, stars, language, etc.
+  
+  createdAt         DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @db.Timestamptz(6)
+  
+  connection        SourceControlConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  workspaceSettings WorkspaceSourceControlSettings[]
+  
+  @@unique([connectionId, externalId])
+  @@index([connectionId])
+}
+
+// Workspace-level source control settings
+model WorkspaceSourceControlSettings {
+  id                String                   @id @default(cuid())
+  workspaceId       String                   @unique
+  repositoryId      String
+  
+  // Storage preferences
+  storagePreference String                   // 'database' or 'source_control'
+  branch            String                   // Branch to commit to
+  destinationPath   String                   @default("/diagrams") // Destination folder in repo
+  
+  // Export formats to commit (array of format strings)
+  // Example: ["d2", "png", "svg"] or ["mermaid", "svg"]
+  exportFormats     String[]                 @default([]) // Native PostgreSQL array
+  
+  autoCommit        Boolean                  @default(true)
+  
+  createdAt         DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime                 @updatedAt @db.Timestamptz(6)
+  
+  workspace         Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  repository        SourceControlRepository  @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  
+  @@index([workspaceId])
+  @@index([repositoryId])
+}
