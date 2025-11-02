@@ -224,14 +224,19 @@ export const useD2CodeProcessor = ({
         // Calculate combined processing time (LLM + code2prompt)
         const combinedProcessingTime = (metadata?.executionTime || 0) + (code2PromptMetadata?.processingTime || 0);
         
+        console.log("RAJA === Metadata from Message ===");
+        console.log("RAJA metadata:", JSON.stringify(metadata, null, 2));
+        console.log("RAJA code2PromptMetadata:", JSON.stringify(code2PromptMetadata, null, 2));
+        console.log("RAJA ===================================");
+        
         console.log("RAJA === Saving Conversation with Combined Tokens ===");
-        console.log("Input tokens:", combinedInputTokens);
-        console.log("Cache read tokens (hits):", combinedCachedInputTokens);
-        console.log("Cache write tokens (creation):", combinedCacheWriteInputTokens);
-        console.log("Output tokens:", combinedOutputTokens);
-        console.log("Total tokens:", combinedTotalTokens);
-        console.log("Total cost:", combinedCost);
-        console.log("====================================================");
+        console.log("RAJA Input tokens:", combinedInputTokens);
+        console.log("RAJA Cache read tokens (hits):", combinedCachedInputTokens);
+        console.log("RAJA Cache write tokens (creation):", combinedCacheWriteInputTokens);
+        console.log("RAJA Output tokens:", combinedOutputTokens);
+        console.log("RAJA Total tokens:", combinedTotalTokens);
+        console.log("RAJA Total cost:", combinedCost);
+        console.log("RAJA ======================================================");
         
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,

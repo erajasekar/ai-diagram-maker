@@ -432,6 +432,15 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
     ? data.creditsUsed 
     : Math.ceil(totalTokens / 1000)
 
+  console.log("RAJA === Data Being Saved to Database ===");
+  console.log("RAJA inputTokens:", data.inputTokens || 0);
+  console.log("RAJA outputTokens:", data.outputTokens || 0);
+  console.log("RAJA cachedInputTokens:", data.cachedInputTokens || 0);
+  console.log("RAJA cacheWriteInputTokens:", data.cacheWriteInputTokens || 0);
+  console.log("RAJA totalTokens:", totalTokens);
+  console.log("RAJA costUsd:", data.costUsd);
+  console.log("RAJA =========================================");
+
   return await prismaClient.$transaction(async (tx) => {
     // Create the conversation record
     const conversation = await tx.diagramConversation.create({
