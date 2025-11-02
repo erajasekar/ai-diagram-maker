@@ -51,12 +51,6 @@ export class ChatResponseService {
     const defaultOptions: StreamingOptions = {
       stopWhen: stepCountIs(3),
       onFinish: (result: { usage: TokenUsage; experimental_providerMetadata?: Record<string, unknown>; [key: string]: unknown }) => {
-        console.log("RAJA === streamText onFinish Result ===");
-        console.log("RAJA result.usage:", JSON.stringify(result.usage, null, 2));
-        console.log("RAJA result.experimental_providerMetadata:", JSON.stringify(result.experimental_providerMetadata, null, 2));
-        console.log("RAJA result keys:", Object.keys(result));
-        console.log("RAJA ======================================");
-        
         console.log("=== Token Usage ===");
         console.log("Cached input tokens:", result.usage.cachedInputTokens);
         console.log("Total tokens:", result.usage.totalTokens);

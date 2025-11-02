@@ -234,21 +234,6 @@ export const useD2CodeProcessor = ({
           combinedCacheWriteInputTokens
         );
         
-        console.log("RAJA === Metadata from Message ===");
-        console.log("RAJA metadata:", JSON.stringify(metadata, null, 2));
-        console.log("RAJA code2PromptMetadata:", JSON.stringify(code2PromptMetadata, null, 2));
-        console.log("RAJA ===================================");
-        
-        console.log("RAJA === Saving Conversation with Combined Tokens ===");
-        console.log("RAJA Input tokens:", combinedInputTokens);
-        console.log("RAJA Cache read tokens (hits):", combinedCachedInputTokens);
-        console.log("RAJA Cache write tokens (creation):", combinedCacheWriteInputTokens);
-        console.log("RAJA Output tokens:", combinedOutputTokens);
-        console.log("RAJA Total tokens:", combinedTotalTokens);
-        console.log("RAJA Total cost:", combinedCost);
-        console.log("RAJA Credits (cost-based):", creditCalculation.credits);
-        console.log("RAJA ======================================================");
-        
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,

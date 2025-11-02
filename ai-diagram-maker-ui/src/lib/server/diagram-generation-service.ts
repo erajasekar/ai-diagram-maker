@@ -174,11 +174,6 @@ export class DiagramGenerationService {
 
     const { d2Code, textContent } = this.extractD2CodeAndText(result.text);
 
-    console.log("RAJA === RAW generateText Result ===");
-    console.log("RAJA result.usage:", JSON.stringify(result.usage, null, 2));
-    console.log("RAJA result.experimental_providerMetadata:", JSON.stringify((result as GenerateTextResultWithMetadata).experimental_providerMetadata, null, 2));
-    console.log("RAJA ====================================");
-
     // Extract token usage from AI SDK response (including cached tokens)
     const inputTokens = result.usage?.inputTokens || 0;
     const outputTokens = result.usage?.outputTokens || 0;
@@ -186,14 +181,6 @@ export class DiagramGenerationService {
     
     // Extract cache write tokens from Anthropic provider metadata
     const cacheWriteInputTokens = (result as GenerateTextResultWithMetadata).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
-    
-    console.log("RAJA === Diagram Generation EXTRACTED Token Values ===");
-    console.log("RAJA Input tokens (no cache):", inputTokens);
-    console.log("RAJA Cache read tokens (hits):", cachedInputTokens);
-    console.log("RAJA Cache write tokens (creation):", cacheWriteInputTokens);
-    console.log("RAJA Output tokens:", outputTokens);
-    console.log("RAJA Total tokens:", inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens);
-    console.log("RAJA =======================================================");
     
     const usage = result.usage ? {
       promptTokens: inputTokens,

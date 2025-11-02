@@ -134,37 +134,6 @@ export async function generateDiagramPromptFromCodePrompt(
       cacheWriteInputTokens
     );
 
-    // Calculate credits using OLD token-based method for comparison
-    const legacyCredits = calculateAICreditsLegacy(totalTokens);
-
-    // Log the response details with comparison
-    console.log('RAJA === Code2Prompt LLM Credit Calculation (NEW vs OLD) ===')
-    console.log('RAJA Processing time:', processingTime, 'ms')
-    console.log('RAJA ')
-    console.log('RAJA Token Usage:')
-    console.log('RAJA   - Input tokens (no cache):', inputTokens)
-    console.log('RAJA   - Cache write tokens:', cacheWriteInputTokens)
-    console.log('RAJA   - Cache read tokens:', cachedInputTokens)
-    console.log('RAJA   - Output tokens:', outputTokens)
-    console.log('RAJA   - Total tokens:', totalTokens)
-    console.log('RAJA ')
-    console.log('RAJA NEW Cost-Based Calculation:')
-    console.log('RAJA   - Total cost: $' + creditCalculation.costUsd.toFixed(6))
-    console.log('RAJA   - Base cost per credit: $' + creditCalculation.baseCostPerCredit.toFixed(6))
-    console.log('RAJA   - Credits used: ' + creditCalculation.credits)
-    console.log('RAJA ')
-    console.log('RAJA OLD Token-Based Calculation:')
-    console.log('RAJA   - Total tokens: ' + totalTokens)
-    console.log('RAJA   - Credits used: ' + legacyCredits)
-    console.log('RAJA ')
-    console.log('RAJA Difference:')
-    console.log('RAJA   - Credit difference: ' + (creditCalculation.credits - legacyCredits) + ' (' + ((creditCalculation.credits - legacyCredits) >= 0 ? '+' : '') + (((creditCalculation.credits - legacyCredits) / legacyCredits) * 100).toFixed(1) + '%)')
-    console.log('RAJA   - User pays ' + (creditCalculation.credits > legacyCredits ? 'MORE' : creditCalculation.credits < legacyCredits ? 'LESS' : 'SAME') + ' with cost-based')
-    console.log('RAJA ')
-    console.log('RAJA Response Length:', result.text.length, 'characters')
-    console.log('RAJA Response Preview:', result.text.substring(0, 200) + '...')
-    console.log('RAJA ===========================================================')
-
     // NOTE: Credit balance will be updated when diagram conversation is saved
     // The combined cost (code2prompt + diagram generation) will be charged at that time
     // This prevents double-charging for the code2prompt operation

@@ -440,19 +440,9 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
     // LEGACY FALLBACK: Auto-calculate using old token-based method
     creditsUsed = Math.ceil(totalTokens / 1000);
     usingLegacyCalculation = true;
-    console.warn("RAJA ⚠️  WARNING: Using legacy token-based credit calculation!");
-    console.warn("RAJA ⚠️  This should not happen in production. Please update calling code.");
+    console.warn(" ⚠️  WARNING: Using legacy token-based credit calculation!");
+    console.warn(" ⚠️  This should not happen in production. Please update calling code.");
   }
-
-  console.log("RAJA === Data Being Saved to Database ===");
-  console.log("RAJA inputTokens:", data.inputTokens || 0);
-  console.log("RAJA outputTokens:", data.outputTokens || 0);
-  console.log("RAJA cachedInputTokens:", data.cachedInputTokens || 0);
-  console.log("RAJA cacheWriteInputTokens:", data.cacheWriteInputTokens || 0);
-  console.log("RAJA totalTokens:", totalTokens);
-  console.log("RAJA creditsUsed:", creditsUsed, usingLegacyCalculation ? "(LEGACY - token-based)" : "(cost-based)");
-  console.log("RAJA costUsd:", data.costUsd);
-  console.log("RAJA =========================================");
 
   return await prismaClient.$transaction(async (tx) => {
     // Create the conversation record

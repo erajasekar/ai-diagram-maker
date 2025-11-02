@@ -231,42 +231,12 @@ export async function POST(req: Request) {
         result.usage.cachedInputTokens || 0,
         result.usage.cacheWriteInputTokens || 0
       );
-      
-      // Calculate credits using OLD token-based method for comparison
-      const legacyCredits = calculateAICreditsLegacy(result.usage.totalTokens);
-      
-      console.log("RAJA === API Credit Calculation (NEW vs OLD) ===");
-      console.log("RAJA Model:", result.modelUsed);
-      console.log("RAJA ");
-      console.log("RAJA Token Usage:");
-      console.log("RAJA   - Input tokens (no cache):", result.usage.promptTokens);
-      console.log("RAJA   - Cache write tokens:", result.usage.cacheWriteInputTokens || 0);
-      console.log("RAJA   - Cache read tokens:", result.usage.cachedInputTokens || 0);
-      console.log("RAJA   - Output tokens:", result.usage.completionTokens);
-      console.log("RAJA   - Total tokens:", result.usage.totalTokens);
-      console.log("RAJA ");
-      console.log("RAJA NEW Cost-Based Calculation:");
-      console.log("RAJA   - Total cost: $" + creditCalculation.costUsd.toFixed(6));
-      console.log("RAJA   - Base cost per credit: $" + creditCalculation.baseCostPerCredit.toFixed(6));
-      console.log("RAJA   - Credits used: " + creditCalculation.credits);
-      console.log("RAJA ");
-      console.log("RAJA OLD Token-Based Calculation:");
-      console.log("RAJA   - Total tokens: " + result.usage.totalTokens);
-      console.log("RAJA   - Credits used: " + legacyCredits);
-      console.log("RAJA ");
-      console.log("RAJA Difference:");
-      console.log("RAJA   - Credit difference: " + (creditCalculation.credits - legacyCredits) + " (" + ((creditCalculation.credits - legacyCredits) >= 0 ? "+" : "") + (((creditCalculation.credits - legacyCredits) / legacyCredits) * 100).toFixed(1) + "%)");
-      console.log("RAJA   - User pays " + (creditCalculation.credits > legacyCredits ? "MORE" : creditCalculation.credits < legacyCredits ? "LESS" : "SAME") + " with cost-based");
-      console.log("RAJA =================================================");
 
       try {
-        // Use NEW cost-based credits
+        // Use cost-based credits
         await updateUserCreditBalance(auth.userId, creditCalculation.credits, creditCalculation.costUsd);
-        console.log("RAJA ✅ Credit balance updated successfully");
-        console.log("RAJA    Credits deducted: " + creditCalculation.credits);
-        console.log("RAJA    Actual cost: $" + creditCalculation.costUsd.toFixed(6));
       } catch (error) {
-        console.error("RAJA ❌ Failed to update credit balance:", error);
+        console.error("Failed to update credit balance:", error);
         // Don't fail the request if credit tracking fails
       }
     }

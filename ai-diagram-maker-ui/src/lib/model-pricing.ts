@@ -144,15 +144,6 @@ export function calculateLLMCost(
   const outputCost = (outputTokens / 1_000_000) * pricing.outputTokens;
   const totalCost = inputCost + cacheReadCost + cacheWriteCost + outputCost;
   
-  console.log("RAJA === Cost Calculation Breakdown ===");
-  console.log("Model:", modelName);
-  console.log("Input tokens (no cache):", inputTokens, "× $" + pricing.baseInputTokens + "/MTok = $" + inputCost.toFixed(6));
-  console.log("Cache read tokens:", cachedInputTokens, "× $" + (pricing.cacheHits || 0) + "/MTok = $" + cacheReadCost.toFixed(6));
-  console.log("Cache write tokens:", cacheWriteInputTokens, "× $" + (pricing.cacheWrites5m || 0) + "/MTok = $" + cacheWriteCost.toFixed(6));
-  console.log("Output tokens:", outputTokens, "× $" + pricing.outputTokens + "/MTok = $" + outputCost.toFixed(6));
-  console.log("Total cost: $" + totalCost.toFixed(6));
-  console.log("=======================================");
-  
   return {
     inputCost,
     cacheReadCost,
@@ -244,24 +235,6 @@ export function calculateAICredits(
   // Calculate credits based on actual cost
   // Round up to ensure we never undercharge
   const credits = Math.ceil(costCalculation.totalCost / baseCostPerCredit);
-  
-  console.log("RAJA === Credit Calculation (Cost-Based) ===");
-  console.log("RAJA Model:", modelName);
-  console.log("RAJA Total cost:", "$" + costCalculation.totalCost.toFixed(6));
-  console.log("RAJA Base cost per credit:", "$" + baseCostPerCredit.toFixed(6));
-  console.log("RAJA Raw credits:", (costCalculation.totalCost / baseCostPerCredit).toFixed(2));
-  console.log("RAJA Credits (rounded up):", credits);
-  console.log("RAJA Token breakdown:");
-  console.log("RAJA   - Input tokens:", inputTokens);
-  console.log("RAJA   - Cache write tokens:", cacheWriteInputTokens);
-  console.log("RAJA   - Cache read tokens:", cachedInputTokens);
-  console.log("RAJA   - Output tokens:", outputTokens);
-  console.log("RAJA Cost breakdown:");
-  console.log("RAJA   - Input cost:", "$" + costCalculation.inputCost.toFixed(6));
-  console.log("RAJA   - Cache write cost:", "$" + costCalculation.cacheWriteCost.toFixed(6));
-  console.log("RAJA   - Cache read cost:", "$" + costCalculation.cacheReadCost.toFixed(6));
-  console.log("RAJA   - Output cost:", "$" + costCalculation.outputCost.toFixed(6));
-  console.log("RAJA ===========================================");
   
   return {
     credits,

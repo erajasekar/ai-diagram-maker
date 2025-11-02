@@ -57,12 +57,6 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
       // Calculate execution time
       const executionTime = Date.now() - config.llmStartTime;
       
-      console.log("RAJA === RAW AI SDK FINISH EVENT ===");
-      console.log("RAJA part.type:", part.type);
-      console.log("RAJA part.totalUsage:", JSON.stringify(part.totalUsage, null, 2));
-      console.log("RAJA part.providerMetadata:", JSON.stringify(part.providerMetadata, null, 2));
-      console.log("RAJA =====================================");
-      
       // Extract token counts including cached tokens
       const inputTokens = part.totalUsage?.inputTokens || 0;
       const outputTokens = part.totalUsage?.outputTokens || 0;
@@ -70,16 +64,6 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
       
       // Extract cache write tokens from Anthropic provider metadata
       const cacheWriteInputTokens = part.providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
-      
-      console.log("RAJA === EXTRACTED Token Values ===");
-      console.log("RAJA Model:", currentModel);
-      console.log("RAJA Input tokens (no cache):", inputTokens);
-      console.log("RAJA Cache read tokens (hits):", cachedInputTokens);
-      console.log("RAJA Cache write tokens (creation):", cacheWriteInputTokens);
-      console.log("RAJA Output tokens:", outputTokens);
-      console.log("RAJA Total tokens (SDK reported):", part.totalUsage?.totalTokens);
-      console.log("RAJA Total tokens (calculated):", inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens);
-      console.log("RAJA ===================================");
       
       // Calculate cost information with cache tokens
       const costCalculation = calculateLLMCost(
