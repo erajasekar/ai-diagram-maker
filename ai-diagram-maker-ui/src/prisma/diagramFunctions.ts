@@ -427,10 +427,22 @@ export async function deleteDiagram(diagramId: string, userId: string): Promise<
  */
 export async function createDiagramConversation(data: CreateDiagramConversationData) {
   const totalTokens = data.totalTokens || 0
-  // Auto-calculate creditsUsed as ceil(totalTokens/1000) if not explicitly provided
-  const creditsUsed = data.creditsUsed !== undefined 
-    ? data.creditsUsed 
-    : Math.ceil(totalTokens / 1000)
+  
+  // IMPORTANT: creditsUsed should be calculated using cost-based method before calling this function
+  // This fallback to token-based calculation is for backward compatibility only
+  // @deprecated - Legacy token-based fallback (should not be used in production)
+  let creditsUsed: number;
+  let usingLegacyCalculation = false;
+  
+  if (data.creditsUsed !== undefined) {
+    creditsUsed = data.creditsUsed; // Use provided cost-based credits (preferred)
+  } else {
+    // LEGACY FALLBACK: Auto-calculate using old token-based method
+    creditsUsed = Math.ceil(totalTokens / 1000);
+    usingLegacyCalculation = true;
+    console.warn("RAJA ⚠️  WARNING: Using legacy token-based credit calculation!");
+    console.warn("RAJA ⚠️  This should not happen in production. Please update calling code.");
+  }
 
   console.log("RAJA === Data Being Saved to Database ===");
   console.log("RAJA inputTokens:", data.inputTokens || 0);
@@ -438,6 +450,7 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
   console.log("RAJA cachedInputTokens:", data.cachedInputTokens || 0);
   console.log("RAJA cacheWriteInputTokens:", data.cacheWriteInputTokens || 0);
   console.log("RAJA totalTokens:", totalTokens);
+  console.log("RAJA creditsUsed:", creditsUsed, usingLegacyCalculation ? "(LEGACY - token-based)" : "(cost-based)");
   console.log("RAJA costUsd:", data.costUsd);
   console.log("RAJA =========================================");
 

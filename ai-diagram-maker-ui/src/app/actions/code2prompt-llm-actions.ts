@@ -4,7 +4,7 @@ import { generateText } from 'ai'
 import { getUserId } from '@/lib/server/unified-auth'
 import { getCode2PromptModelService } from '@/lib/server/code2prompt-ai-model-service'
 import { SimpleCreditValidationService } from '@/lib/server/credit-validation-simple'
-import { calculateLLMCost } from '@/lib/model-pricing'
+import { calculateLLMCost, calculateAICredits, calculateAICreditsLegacy } from '@/lib/model-pricing'
 
 /**
  * Input for generating diagram prompt from code prompt
@@ -111,11 +111,12 @@ export async function generateDiagramPromptFromCodePrompt(
 
     const processingTime = Date.now() - startTime
 
-    // Extract token usage (including cached tokens)
+    // Extract token usage (including all cache types)
     const inputTokens = result.usage?.inputTokens || 0;
     const outputTokens = result.usage?.outputTokens || 0;
     const cachedInputTokens = result.usage?.cachedInputTokens || 0;
-    const totalTokens = inputTokens + cachedInputTokens + outputTokens;
+    const cacheWriteInputTokens = (result as any).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
+    const totalTokens = inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens;
     
     const tokenUsage = {
       inputTokens,
@@ -124,34 +125,45 @@ export async function generateDiagramPromptFromCodePrompt(
       totalTokens,
     }
 
-    // Calculate credits used (1 credit per 1000 tokens)
-    const creditsUsed = Math.ceil(totalTokens / 1000)
-
-    // Calculate cost in USD (including cached tokens)
-    const costCalculation = calculateLLMCost(
+    // Calculate credits using NEW cost-based method
+    const creditCalculation = calculateAICredits(
       modelName,
       inputTokens,
       outputTokens,
-      cachedInputTokens
-    )
+      cachedInputTokens,
+      cacheWriteInputTokens
+    );
 
-    // Log the response details
-    console.log('RAJA === Code2Prompt LLM Response Details ===')
-    console.log('Processing time:', processingTime, 'ms')
-    console.log('Input tokens (no cache):', inputTokens)
-    console.log('Cached input tokens:', cachedInputTokens)
-    console.log('Output tokens:', outputTokens)
-    console.log('Total tokens:', totalTokens)
-    console.log('Credits Used:', creditsUsed)
-    console.log('Cost breakdown:')
-    console.log('  - Input cost: $' + costCalculation.inputCost.toFixed(6))
-    console.log('  - Cache read cost: $' + costCalculation.cacheReadCost.toFixed(6))
-    console.log('  - Cache write cost: $' + costCalculation.cacheWriteCost.toFixed(6))
-    console.log('  - Output cost: $' + costCalculation.outputCost.toFixed(6))
-    console.log('  - Total cost: $' + costCalculation.totalCost.toFixed(6))
-    console.log('Response Length:', result.text.length, 'characters')
-    console.log('Response Preview:', result.text.substring(0, 200) + '...')
-    console.log('==============================================')
+    // Calculate credits using OLD token-based method for comparison
+    const legacyCredits = calculateAICreditsLegacy(totalTokens);
+
+    // Log the response details with comparison
+    console.log('RAJA === Code2Prompt LLM Credit Calculation (NEW vs OLD) ===')
+    console.log('RAJA Processing time:', processingTime, 'ms')
+    console.log('RAJA ')
+    console.log('RAJA Token Usage:')
+    console.log('RAJA   - Input tokens (no cache):', inputTokens)
+    console.log('RAJA   - Cache write tokens:', cacheWriteInputTokens)
+    console.log('RAJA   - Cache read tokens:', cachedInputTokens)
+    console.log('RAJA   - Output tokens:', outputTokens)
+    console.log('RAJA   - Total tokens:', totalTokens)
+    console.log('RAJA ')
+    console.log('RAJA NEW Cost-Based Calculation:')
+    console.log('RAJA   - Total cost: $' + creditCalculation.costUsd.toFixed(6))
+    console.log('RAJA   - Base cost per credit: $' + creditCalculation.baseCostPerCredit.toFixed(6))
+    console.log('RAJA   - Credits used: ' + creditCalculation.credits)
+    console.log('RAJA ')
+    console.log('RAJA OLD Token-Based Calculation:')
+    console.log('RAJA   - Total tokens: ' + totalTokens)
+    console.log('RAJA   - Credits used: ' + legacyCredits)
+    console.log('RAJA ')
+    console.log('RAJA Difference:')
+    console.log('RAJA   - Credit difference: ' + (creditCalculation.credits - legacyCredits) + ' (' + ((creditCalculation.credits - legacyCredits) >= 0 ? '+' : '') + (((creditCalculation.credits - legacyCredits) / legacyCredits) * 100).toFixed(1) + '%)')
+    console.log('RAJA   - User pays ' + (creditCalculation.credits > legacyCredits ? 'MORE' : creditCalculation.credits < legacyCredits ? 'LESS' : 'SAME') + ' with cost-based')
+    console.log('RAJA ')
+    console.log('RAJA Response Length:', result.text.length, 'characters')
+    console.log('RAJA Response Preview:', result.text.substring(0, 200) + '...')
+    console.log('RAJA ===========================================================')
 
     // NOTE: Credit balance will be updated when diagram conversation is saved
     // The combined cost (code2prompt + diagram generation) will be charged at that time
@@ -161,8 +173,8 @@ export async function generateDiagramPromptFromCodePrompt(
       success: true,
       diagramPrompt: result.text,
       tokensUsed: tokenUsage,
-      creditsUsed,
-      costUsd: costCalculation.totalCost,
+      creditsUsed: creditCalculation.credits, // Use NEW cost-based credits
+      costUsd: creditCalculation.costUsd,
       processingTime,
     }
   } catch (error) {
