@@ -24,6 +24,7 @@ export interface CreateDiagramConversationData {
   workspaceId?: string
   prompt: string
   llmResponse?: string // Text content of LLM response without D2 code
+  conversationType?: string // 'text', 'image', 'document', 'code'
   inputTokens?: number
   outputTokens?: number
   cachedInputTokens?: number
@@ -451,6 +452,7 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
         workspaceId: data.workspaceId,
         prompt: data.prompt,
         llmResponse: data.llmResponse || null,
+        conversationType: data.conversationType || 'text',
         inputTokens: data.inputTokens || 0,
         outputTokens: data.outputTokens || 0,
         cachedInputTokens: data.cachedInputTokens || 0,

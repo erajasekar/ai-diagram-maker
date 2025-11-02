@@ -116,7 +116,7 @@ export const useChatInterface = ({
             }, 100);
           }
           
-          // Save with compilation error
+          // Save with compilation error and all messages for conversation type detection
           onSaveDiagram(
             d2Code, 
             message, 
@@ -124,7 +124,8 @@ export const useChatInterface = ({
             D2CodeSource.TEXT_MARKDOWN_BLOCK, 
             currentWorkspaceId, 
             false, // revisionOnly = false (include conversation)
-            compilationError
+            compilationError,
+            messages // Pass all messages for conversation type detection
           ).catch(error => console.error('Background database save failed:', error));
         }
       }

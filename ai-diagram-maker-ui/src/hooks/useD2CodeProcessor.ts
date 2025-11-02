@@ -19,6 +19,7 @@ import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metada
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename, type AspectRatio } from '@/lib/diagram-export';
 import { calculateAICredits } from '@/lib/model-pricing';
+import { detectConversationType } from '@/lib/conversation-type-detector';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -49,7 +50,8 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
     source: D2CodeSource,
     workspaceId?: string,
     revisionOnly?: boolean,
-    compilationError?: string | null
+    compilationError?: string | null,
+    allMessages?: CustomUIMessage[]
   ) => Promise<void>;
   // Diagram management
   currentDiagramId: string;
@@ -146,7 +148,8 @@ export const useD2CodeProcessor = ({
     source: D2CodeSource,
     passedWorkspaceId?: string,
     revisionOnly: boolean = false,
-    compilationError?: string | null
+    compilationError?: string | null,
+    allMessages?: CustomUIMessage[]
   ) => {
     try {
       // Use passed workspaceId if provided, otherwise fall back to ref
@@ -234,6 +237,12 @@ export const useD2CodeProcessor = ({
           combinedCacheWriteInputTokens
         );
         
+        // Detect conversation type based on code2prompt metadata and file attachments
+        const conversationType = detectConversationType(
+          !!code2PromptMetadata, // Has code2prompt metadata
+          allMessages || [] // User messages to analyze for file attachments
+        );
+        
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
@@ -245,6 +254,7 @@ export const useD2CodeProcessor = ({
           // Conversation data - includes both LLM and code2prompt costs
           prompt: userPrompt,
           llmResponse: llmResponseText,
+          conversationType,
           inputTokens: combinedInputTokens,
           outputTokens: combinedOutputTokens,
           cachedInputTokens: combinedCachedInputTokens,

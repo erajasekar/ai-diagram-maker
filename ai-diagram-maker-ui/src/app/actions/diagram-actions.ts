@@ -287,6 +287,7 @@ export async function createConversationAction(input: {
   workspaceId?: string
   prompt: string
   llmResponse?: string
+  conversationType?: string // 'text', 'image', 'document', 'code'
   inputTokens?: number
   outputTokens?: number
   cachedInputTokens?: number
@@ -308,6 +309,7 @@ export async function createConversationAction(input: {
       workspaceId: resolvedWorkspaceId,
       prompt: input.prompt,
       llmResponse: input.llmResponse,
+      conversationType: input.conversationType,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       cachedInputTokens: input.cachedInputTokens,
@@ -462,6 +464,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   // Conversation data
   prompt: string
   llmResponse?: string // Text content without D2 code
+  conversationType?: string // 'text', 'image', 'document', 'code'
   inputTokens?: number
   outputTokens?: number
   cachedInputTokens?: number
@@ -514,6 +517,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       workspaceId: input.workspaceId,
       prompt: input.prompt,
       llmResponse: input.llmResponse,
+      conversationType: input.conversationType,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       cachedInputTokens: input.cachedInputTokens,
