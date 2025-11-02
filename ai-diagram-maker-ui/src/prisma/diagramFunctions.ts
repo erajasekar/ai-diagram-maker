@@ -26,6 +26,7 @@ export interface CreateDiagramConversationData {
   llmResponse?: string // Text content of LLM response without D2 code
   inputTokens?: number
   outputTokens?: number
+  cachedInputTokens?: number
   totalTokens?: number
   creditsUsed?: number // Optional - will be auto-calculated from totalTokens if not provided
   costUsd?: number
@@ -441,6 +442,7 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
         llmResponse: data.llmResponse || null,
         inputTokens: data.inputTokens || 0,
         outputTokens: data.outputTokens || 0,
+        cachedInputTokens: data.cachedInputTokens || 0,
         totalTokens,
         creditsUsed,
         costUsd: data.costUsd,

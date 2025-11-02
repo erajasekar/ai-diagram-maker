@@ -225,20 +225,27 @@ export async function POST(req: Request) {
     if (result.usage && result.usage.totalTokens > 0) {
       const creditsUsed = Math.ceil(result.usage.totalTokens / 1000);
       
-      // Calculate cost in USD
+      // Calculate cost in USD (including cached tokens)
       const costCalculation = calculateLLMCost(
         result.modelUsed || 'unknown',
         result.usage.promptTokens,
-        result.usage.completionTokens
+        result.usage.completionTokens,
+        result.usage.cachedInputTokens || 0
       );
       
-      console.log("=== Token Usage ===");
-      console.log("Prompt tokens:", result.usage.promptTokens);
+      console.log("RAJA === API Token Usage & Cost ===");
+      console.log("Prompt tokens (no cache):", result.usage.promptTokens);
+      console.log("Cached input tokens:", result.usage.cachedInputTokens || 0);
       console.log("Completion tokens:", result.usage.completionTokens);
       console.log("Total tokens:", result.usage.totalTokens);
       console.log("Credits used:", creditsUsed);
-      console.log("Cost (USD):", costCalculation.totalCost.toFixed(6));
+      console.log("Cost breakdown:");
+      console.log("  - Input cost: $" + costCalculation.inputCost.toFixed(6));
+      console.log("  - Cache cost: $" + costCalculation.cacheCost.toFixed(6));
+      console.log("  - Output cost: $" + costCalculation.outputCost.toFixed(6));
+      console.log("  - Total cost: $" + costCalculation.totalCost.toFixed(6));
       console.log("Model:", result.modelUsed);
+      console.log("===================================");
 
       try {
         await updateUserCreditBalance(auth.userId, creditsUsed, costCalculation.totalCost);

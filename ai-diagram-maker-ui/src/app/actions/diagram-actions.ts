@@ -289,6 +289,7 @@ export async function createConversationAction(input: {
   llmResponse?: string
   inputTokens?: number
   outputTokens?: number
+  cachedInputTokens?: number
   totalTokens?: number
   costUsd?: number
   modelUsed?: string
@@ -307,6 +308,7 @@ export async function createConversationAction(input: {
       llmResponse: input.llmResponse,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
+      cachedInputTokens: input.cachedInputTokens,
       totalTokens: input.totalTokens,
       costUsd: input.costUsd,
       modelUsed: input.modelUsed,
@@ -458,6 +460,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   llmResponse?: string // Text content without D2 code
   inputTokens?: number
   outputTokens?: number
+  cachedInputTokens?: number
   totalTokens?: number
   costUsd?: number
   modelUsed?: string
@@ -507,6 +510,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       llmResponse: input.llmResponse,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
+      cachedInputTokens: input.cachedInputTokens,
       totalTokens: input.totalTokens,
       costUsd: input.costUsd,
       modelUsed: input.modelUsed,

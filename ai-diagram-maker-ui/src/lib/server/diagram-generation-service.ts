@@ -37,6 +37,7 @@ export interface DiagramGenerationResponse {
     promptTokens: number;
     completionTokens: number;
     totalTokens: number;
+    cachedInputTokens?: number;
   };
   modelUsed?: string;
 }
@@ -160,11 +161,23 @@ export class DiagramGenerationService {
 
     const { d2Code, textContent } = this.extractD2CodeAndText(result.text);
 
-    // Extract token usage from AI SDK response
+    // Extract token usage from AI SDK response (including cached tokens)
+    const inputTokens = result.usage?.inputTokens || 0;
+    const outputTokens = result.usage?.outputTokens || 0;
+    const cachedInputTokens = result.usage?.cachedInputTokens || 0;
+    
+    console.log("RAJA === Diagram Generation Token Usage ===");
+    console.log("Input tokens (no cache):", inputTokens);
+    console.log("Cached input tokens:", cachedInputTokens);
+    console.log("Output tokens:", outputTokens);
+    console.log("Total tokens:", inputTokens + cachedInputTokens + outputTokens);
+    console.log("===========================================");
+    
     const usage = result.usage ? {
-      promptTokens: result.usage.inputTokens || 0,
-      completionTokens: result.usage.outputTokens || 0,
-      totalTokens: (result.usage.inputTokens || 0) + (result.usage.outputTokens || 0)
+      promptTokens: inputTokens,
+      completionTokens: outputTokens,
+      totalTokens: inputTokens + cachedInputTokens + outputTokens,
+      cachedInputTokens: cachedInputTokens
     } : undefined;
 
     if (!d2Code && textContent) {

@@ -23,13 +23,15 @@ export const messageMetadataSchema = z.object({
   model: z.string().optional().describe('AI model identifier used for generation'),
   
   // Token usage metrics
-  totalTokens: z.number().optional().describe('Total tokens consumed'),
-  inputTokens: z.number().optional().describe('Input tokens consumed'),
+  totalTokens: z.number().optional().describe('Total tokens consumed (including cached)'),
+  inputTokens: z.number().optional().describe('Input tokens consumed (non-cached)'),
   outputTokens: z.number().optional().describe('Output tokens generated'),
+  cachedInputTokens: z.number().optional().describe('Cached input tokens (prompt caching)'),
   
   // Cost information
   totalCost: z.number().optional().describe('Total cost in USD'),
   inputCost: z.number().optional().describe('Input token cost in USD'),
+  cacheCost: z.number().optional().describe('Cached input token cost in USD'),
   outputCost: z.number().optional().describe('Output token cost in USD'),
   pricingFound: z.boolean().optional().describe('Whether pricing information was available'),
   

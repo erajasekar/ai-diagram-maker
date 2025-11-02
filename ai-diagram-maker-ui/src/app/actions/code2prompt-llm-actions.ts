@@ -111,32 +111,46 @@ export async function generateDiagramPromptFromCodePrompt(
 
     const processingTime = Date.now() - startTime
 
-    // Extract token usage
+    // Extract token usage (including cached tokens)
+    const inputTokens = result.usage?.inputTokens || 0;
+    const outputTokens = result.usage?.outputTokens || 0;
+    const cachedInputTokens = result.usage?.cachedInputTokens || 0;
+    const totalTokens = inputTokens + cachedInputTokens + outputTokens;
+    
     const tokenUsage = {
-      inputTokens: result.usage?.inputTokens || 0,
-      outputTokens: result.usage?.outputTokens || 0,
-      totalTokens: result.usage?.totalTokens || 0,
+      inputTokens,
+      outputTokens,
+      cachedInputTokens,
+      totalTokens,
     }
 
     // Calculate credits used (1 credit per 1000 tokens)
-    const creditsUsed = Math.ceil(tokenUsage.totalTokens / 1000)
+    const creditsUsed = Math.ceil(totalTokens / 1000)
 
-    // Calculate cost in USD
+    // Calculate cost in USD (including cached tokens)
     const costCalculation = calculateLLMCost(
       modelName,
-      tokenUsage.inputTokens,
-      tokenUsage.outputTokens
+      inputTokens,
+      outputTokens,
+      cachedInputTokens
     )
 
     // Log the response details
-    console.log('=== LLM Response Details ===')
+    console.log('RAJA === Code2Prompt LLM Response Details ===')
     console.log('Processing time:', processingTime, 'ms')
-    console.log('Token Usage:', tokenUsage)
+    console.log('Input tokens (no cache):', inputTokens)
+    console.log('Cached input tokens:', cachedInputTokens)
+    console.log('Output tokens:', outputTokens)
+    console.log('Total tokens:', totalTokens)
     console.log('Credits Used:', creditsUsed)
-    console.log('Cost (USD):', costCalculation.totalCost.toFixed(6))
+    console.log('Cost breakdown:')
+    console.log('  - Input cost: $' + costCalculation.inputCost.toFixed(6))
+    console.log('  - Cache cost: $' + costCalculation.cacheCost.toFixed(6))
+    console.log('  - Output cost: $' + costCalculation.outputCost.toFixed(6))
+    console.log('  - Total cost: $' + costCalculation.totalCost.toFixed(6))
     console.log('Response Length:', result.text.length, 'characters')
     console.log('Response Preview:', result.text.substring(0, 200) + '...')
-    console.log('============================')
+    console.log('==============================================')
 
     // NOTE: Credit balance will be updated when diagram conversation is saved
     // The combined cost (code2prompt + diagram generation) will be charged at that time

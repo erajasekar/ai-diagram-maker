@@ -214,6 +214,7 @@ export const useD2CodeProcessor = ({
         // Calculate combined token usage (LLM + code2prompt)
         const combinedInputTokens = (metadata?.inputTokens || 0) + (code2PromptMetadata?.tokensUsed?.inputTokens || 0);
         const combinedOutputTokens = (metadata?.outputTokens || 0) + (code2PromptMetadata?.tokensUsed?.outputTokens || 0);
+        const combinedCachedInputTokens = (metadata?.cachedInputTokens || 0) + (code2PromptMetadata?.tokensUsed?.cachedInputTokens || 0);
         const combinedTotalTokens = (metadata?.totalTokens || 0) + (code2PromptMetadata?.tokensUsed?.totalTokens || 0);
         
         // Calculate combined cost (LLM + code2prompt)
@@ -221,6 +222,14 @@ export const useD2CodeProcessor = ({
         
         // Calculate combined processing time (LLM + code2prompt)
         const combinedProcessingTime = (metadata?.executionTime || 0) + (code2PromptMetadata?.processingTime || 0);
+        
+        console.log("RAJA === Saving Conversation with Combined Tokens ===");
+        console.log("Input tokens:", combinedInputTokens);
+        console.log("Cached input tokens:", combinedCachedInputTokens);
+        console.log("Output tokens:", combinedOutputTokens);
+        console.log("Total tokens:", combinedTotalTokens);
+        console.log("Total cost:", combinedCost);
+        console.log("====================================================");
         
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
@@ -235,6 +244,7 @@ export const useD2CodeProcessor = ({
           llmResponse: llmResponseText,
           inputTokens: combinedInputTokens,
           outputTokens: combinedOutputTokens,
+          cachedInputTokens: combinedCachedInputTokens,
           totalTokens: combinedTotalTokens,
           costUsd: combinedCost,
           modelUsed: metadata?.model,

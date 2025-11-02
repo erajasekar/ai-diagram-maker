@@ -15,6 +15,7 @@ interface StreamingPart {
     totalTokens?: number;
     inputTokens?: number;
     outputTokens?: number;
+    cachedInputTokens?: number;
   };
   finishReason?: string;
 }
@@ -51,11 +52,26 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
       // Calculate execution time
       const executionTime = Date.now() - config.llmStartTime;
       
-      // Calculate cost information
+      // Extract token counts including cached tokens
+      const inputTokens = part.totalUsage?.inputTokens || 0;
+      const outputTokens = part.totalUsage?.outputTokens || 0;
+      const cachedInputTokens = part.totalUsage?.cachedInputTokens || 0;
+      
+      console.log("RAJA === Full Token Usage from AI SDK ===");
+      console.log("Model:", currentModel);
+      console.log("Input tokens (no cache):", inputTokens);
+      console.log("Cached input tokens:", cachedInputTokens);
+      console.log("Output tokens:", outputTokens);
+      console.log("Total tokens (SDK reported):", part.totalUsage?.totalTokens);
+      console.log("Total tokens (calculated):", inputTokens + cachedInputTokens + outputTokens);
+      console.log("=========================================");
+      
+      // Calculate cost information with cache tokens
       const costCalculation = calculateLLMCost(
         currentModel,
-        part.totalUsage?.inputTokens || 0,
-        part.totalUsage?.outputTokens || 0
+        inputTokens,
+        outputTokens,
+        cachedInputTokens
       );
 
       console.log(part.totalUsage);
@@ -65,14 +81,16 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         model: currentModel,
         executionTime,
         
-        // Token usage
-        totalTokens: part.totalUsage?.totalTokens,
-        inputTokens: part.totalUsage?.inputTokens,
-        outputTokens: part.totalUsage?.outputTokens,
+        // Token usage (including cached tokens)
+        totalTokens: inputTokens + cachedInputTokens + outputTokens, // True total
+        inputTokens: inputTokens,
+        outputTokens: outputTokens,
+        cachedInputTokens: cachedInputTokens, // Add cached tokens to metadata
 
         // Cost information
         totalCost: costCalculation.totalCost,
         inputCost: costCalculation.inputCost,
+        cacheCost: costCalculation.cacheCost, // Add cache cost
         outputCost: costCalculation.outputCost,
         pricingFound: costCalculation.pricingFound,
         

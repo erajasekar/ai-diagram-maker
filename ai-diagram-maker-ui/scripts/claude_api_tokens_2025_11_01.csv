@@ -1,0 +1,24 @@
+usage_date_utc,model_version,api_key,workspace,usage_type,context_window,usage_input_tokens_no_cache,usage_input_tokens_cache_write_5m,usage_input_tokens_cache_write_1h,usage_input_tokens_cache_read,usage_output_tokens,web_search_count
+2025-11-01 00:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,302,10926,0,0,587,0
+2025-11-01 00:00,claude-sonnet-4-5-20250929,ai-diagram-maker-prod,Default,standard,≤ 200k,832,0,0,0,164,0
+2025-11-01 02:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,5601,43292,0,0,6298,0
+2025-11-01 03:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,125,10514,0,0,1049,0
+2025-11-01 04:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,2164,21440,0,0,2356,0
+2025-11-01 05:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,834,21440,0,21028,6272,0
+2025-11-01 06:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,16131,21440,0,53806,11175,0
+2025-11-01 07:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,1783,21852,0,0,4247,0
+2025-11-01 08:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,2112,43704,0,10926,7668,0
+2025-11-01 10:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,12336,42880,0,109260,11687,0
+2025-11-01 11:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,7118,43292,0,10926,8098,0
+2025-11-01 12:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,9887,43292,0,98334,11148,0
+2025-11-01 13:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,21515,64732,0,163890,18508,0
+2025-11-01 14:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,46155,86172,0,195020,32764,0
+2025-11-01 15:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,16349,75658,0,108848,15513,0
+2025-11-01 16:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,37314,75246,0,142038,25990,0
+2025-11-01 17:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,58039,86172,0,96274,29862,0
+2025-11-01 18:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,112099,53394,0,141214,23589,0
+2025-11-01 19:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,6638,21440,0,21852,4014,0
+2025-11-01 20:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,21855,42880,0,86584,17980,0
+2025-11-01 21:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,15150,64320,0,21852,12424,0
+2025-11-01 22:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,22009,53394,0,43704,17909,0
+2025-11-01 23:00,claude-sonnet-4-20250514,ai-diagram-maker-prod,Default,standard,≤ 200k,54011,10926,0,0,2251,0

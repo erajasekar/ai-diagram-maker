@@ -86,12 +86,14 @@ export function getModelPricing(modelName: string): ModelPricing | null {
 /**
  * Calculate the cost of LLM usage based on token counts
  * @param modelName - The model name used
- * @param inputTokens - Number of input tokens
+ * @param inputTokens - Number of input tokens (non-cached)
  * @param outputTokens - Number of output tokens
+ * @param cachedInputTokens - Number of cached input tokens (optional)
  * @returns Cost calculation result
  */
 export interface CostCalculation {
   inputCost: number;
+  cacheCost: number;
   outputCost: number;
   totalCost: number;
   currency: string;
@@ -106,18 +108,21 @@ export interface TokenUsage {
   inputTokens: number;
   outputTokens: number;
   totalTokens: number;
+  cachedInputTokens?: number;
 }
 
 export function calculateLLMCost(
   modelName: string,
   inputTokens: number,
-  outputTokens: number
+  outputTokens: number,
+  cachedInputTokens: number = 0
 ): CostCalculation {
   const pricing = getModelPricing(modelName);
   
   if (!pricing) {
     return {
       inputCost: 0,
+      cacheCost: 0,
       outputCost: 0,
       totalCost: 0,
       currency: 'USD',
@@ -128,11 +133,21 @@ export function calculateLLMCost(
   
   // Convert tokens to millions and calculate costs
   const inputCost = (inputTokens / 1_000_000) * pricing.baseInputTokens;
+  const cacheCost = (cachedInputTokens / 1_000_000) * (pricing.cacheHits || 0);
   const outputCost = (outputTokens / 1_000_000) * pricing.outputTokens;
-  const totalCost = inputCost + outputCost;
+  const totalCost = inputCost + cacheCost + outputCost;
+  
+  console.log("RAJA === Cost Calculation Breakdown ===");
+  console.log("Model:", modelName);
+  console.log("Input tokens (no cache):", inputTokens, "× $" + pricing.baseInputTokens + "/MTok = $" + inputCost.toFixed(6));
+  console.log("Cached input tokens:", cachedInputTokens, "× $" + (pricing.cacheHits || 0) + "/MTok = $" + cacheCost.toFixed(6));
+  console.log("Output tokens:", outputTokens, "× $" + pricing.outputTokens + "/MTok = $" + outputCost.toFixed(6));
+  console.log("Total cost: $" + totalCost.toFixed(6));
+  console.log("=======================================");
   
   return {
     inputCost,
+    cacheCost,
     outputCost,
     totalCost,
     currency: 'USD',
