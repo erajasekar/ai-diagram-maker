@@ -39,7 +39,7 @@ export class MockResponseService {
     console.log("=== MOCK MODE ENABLED (Streaming) ===");
     
     const userPrompt = extractUserPrompt(messages);
-    console.log("User prompt:", userPrompt);
+   // console.log("User prompt:", userPrompt);
     console.log("Current mock context:", getMockContext());
     
     const mockResponse = findMockResponse(userPrompt);
@@ -58,7 +58,7 @@ export class MockResponseService {
    */
   public static generateNonStreamingMockResponse(userPrompt: string): NonStreamingMockResult {
     console.log("=== MOCK MODE ENABLED (Non-Streaming) ===");
-    console.log("User prompt:", userPrompt);
+   // console.log("User prompt:", userPrompt);
     console.log("Current mock context:", getMockContext());
     
     const mockResponse = findMockResponse(userPrompt);
@@ -105,7 +105,7 @@ export class MockResponseService {
   public static logMockUsage(mockId: string, userPrompt: string): void {
     console.log("=== Mock Response Used ===");
     console.log("Mock ID:", mockId);
-    console.log("User Prompt:", userPrompt);
+   // console.log("User Prompt:", userPrompt);
     console.log("Mock Context:", getMockContext());
     console.log("Timestamp:", new Date().toISOString());
   }

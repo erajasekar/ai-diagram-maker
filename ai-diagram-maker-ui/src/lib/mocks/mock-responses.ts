@@ -534,16 +534,11 @@ export function resetMockContext(): void {
 export function extractUserPrompt(messages: CustomUIMessage[]): string {
   console.log("=== Extracting User Prompt ===");
   console.log("Messages array length:", messages.length);
-  console.log("Messages structure:", JSON.stringify(messages, null, 2));
+  //console.log("Messages structure:", JSON.stringify(messages, null, 2));
   
   // Find the last user message
   for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i];
-    console.log(`Message ${i}:`, { 
-      role: message.role, 
-      parts: message.parts,
-      partsLength: message.parts?.length 
-    });
     
     if (message.role === 'user') {
       // Extract text from parts array (AI SDK UIMessage format)

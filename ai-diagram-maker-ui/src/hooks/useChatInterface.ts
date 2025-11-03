@@ -19,7 +19,7 @@ interface UseChatInterfaceProps {
   onStreamingD2Code: (d2Code: string) => void;
   onRenderD2: (d2Code: string) => Promise<void>;
   onCompileD2: (d2Code: string, isFromLLM: boolean) => Promise<string | null>;
-  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null, allMessages?: CustomUIMessage[]) => Promise<void>;
+  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null, uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null) => Promise<void>;
   onSetStreamingState: (state: {
     streamingD2Code?: string;
     isStreamingD2?: boolean;
@@ -72,6 +72,13 @@ export const useChatInterface = ({
   const [files, setFiles] = useState<FileList | undefined>(undefined);
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null!);
+  
+  // Track uploaded files for conversation type detection (similar to code2PromptMetadataRef)
+  const uploadedFilesRef = useRef<{
+    hasImages: boolean;
+    hasDocuments: boolean;
+    fileTypes: string[];
+  } | null>(null);
 
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
@@ -116,10 +123,11 @@ export const useChatInterface = ({
             }, 100);
           }
           
-          // Find the last user message for efficient conversation type detection
-          const lastUserMessage = messages.slice().reverse().find(m => m.role === 'user');
+          // Save with uploaded files metadata for conversation type detection
+          console.log('RAJA: useChatInterface - About to call onSaveDiagram with file metadata', {
+            uploadedFilesRef: uploadedFilesRef.current
+          });
           
-          // Save with compilation error and last user message for efficient conversation type detection
           onSaveDiagram(
             d2Code, 
             message, 
@@ -128,8 +136,11 @@ export const useChatInterface = ({
             currentWorkspaceId, 
             false, // revisionOnly = false (include conversation)
             compilationError,
-            lastUserMessage ? [lastUserMessage] : [] // Pass only last user message (more efficient)
+            uploadedFilesRef.current // Pass file upload metadata
           ).catch(error => console.error('Background database save failed:', error));
+          
+          // Clear uploaded files ref after save (like code2prompt metadata)
+          uploadedFilesRef.current = null;
         }
       }
     },
@@ -198,6 +209,31 @@ export const useChatInterface = ({
     e.preventDefault();
     if (!input.trim() && !files?.length) return;
     
+    // Track uploaded files for conversation type detection
+    if (files && files.length > 0) {
+      const fileTypes: string[] = [];
+      let hasImages = false;
+      let hasDocuments = false;
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        fileTypes.push(file.type);
+        
+        if (file.type.startsWith('image/')) {
+          hasImages = true;
+        } else if (
+          file.type === 'application/pdf' ||
+          file.type.startsWith('application/') ||
+          file.type.startsWith('text/')
+        ) {
+          hasDocuments = true;
+        }
+      }
+      
+      uploadedFilesRef.current = { hasImages, hasDocuments, fileTypes };
+      console.log('RAJA: Files uploaded, tracking for conversation type:', uploadedFilesRef.current);
+    }
+    
     sendMessage({ 
       text: input,
       files: files
@@ -246,6 +282,7 @@ export const useChatInterface = ({
     setInput("");
     setFiles(undefined);
     setStreamingMessageText("");
+    uploadedFilesRef.current = null; // Clear uploaded files metadata
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }

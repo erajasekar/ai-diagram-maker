@@ -19,7 +19,6 @@ import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metada
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename, type AspectRatio } from '@/lib/diagram-export';
 import { calculateAICredits } from '@/lib/model-pricing';
-import { detectConversationType } from '@/lib/conversation-type-detector';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -51,7 +50,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
     workspaceId?: string,
     revisionOnly?: boolean,
     compilationError?: string | null,
-    allMessages?: CustomUIMessage[]
+    uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
   ) => Promise<void>;
   // Diagram management
   currentDiagramId: string;
@@ -149,8 +148,15 @@ export const useD2CodeProcessor = ({
     passedWorkspaceId?: string,
     revisionOnly: boolean = false,
     compilationError?: string | null,
-    allMessages?: CustomUIMessage[]
+    uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
   ) => {
+    console.log('RAJA: saveDiagramToDatabase called', {
+      hasUploadedFiles: !!uploadedFiles,
+      uploadedFiles: uploadedFiles,
+      revisionOnly,
+      source
+    });
+    
     try {
       // Use passed workspaceId if provided, otherwise fall back to ref
       const currentWorkspaceId = passedWorkspaceId || currentWorkspaceIdRef?.current;
@@ -237,11 +243,28 @@ export const useD2CodeProcessor = ({
           combinedCacheWriteInputTokens
         );
         
-        // Detect conversation type based on code2prompt metadata and file attachments
-        const conversationType = detectConversationType(
-          !!code2PromptMetadata, // Has code2prompt metadata
-          allMessages || [] // User messages to analyze for file attachments
-        );
+        // Detect conversation type based on code2prompt metadata and uploaded files
+        console.log('RAJA: About to detect conversation type', {
+          hasCode2PromptMetadata: !!code2PromptMetadata,
+          uploadedFiles: uploadedFiles
+        });
+        
+        // Determine conversation type
+        let conversationType: string = 'text';
+        if (code2PromptMetadata) {
+          conversationType = 'code';
+          console.log('RAJA: ✅ Detected conversationType=code (from code2prompt metadata)');
+        } else if (uploadedFiles) {
+          if (uploadedFiles.hasImages) {
+            conversationType = 'image';
+            console.log('RAJA: ✅ Detected conversationType=image (from uploaded files)');
+          } else if (uploadedFiles.hasDocuments) {
+            conversationType = 'document';
+            console.log('RAJA: ✅ Detected conversationType=document (from uploaded files)');
+          }
+        }
+        
+        console.log('RAJA: Final conversationType:', conversationType);
         
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
