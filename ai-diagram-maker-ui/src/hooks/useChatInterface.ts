@@ -124,10 +124,6 @@ export const useChatInterface = ({
           }
           
           // Save with uploaded files metadata for conversation type detection
-          console.log('RAJA: useChatInterface - About to call onSaveDiagram with file metadata', {
-            uploadedFilesRef: uploadedFilesRef.current
-          });
-          
           onSaveDiagram(
             d2Code, 
             message, 
@@ -231,7 +227,6 @@ export const useChatInterface = ({
       }
       
       uploadedFilesRef.current = { hasImages, hasDocuments, fileTypes };
-      console.log('RAJA: Files uploaded, tracking for conversation type:', uploadedFilesRef.current);
     }
     
     sendMessage({ 
