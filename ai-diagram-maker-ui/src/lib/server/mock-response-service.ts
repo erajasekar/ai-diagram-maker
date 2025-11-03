@@ -102,10 +102,10 @@ export class MockResponseService {
   /**
    * Log mock response usage for debugging
    */
-  public static logMockUsage(mockId: string, userPrompt: string): void {
+  public static logMockUsage(mockId: string, _userPrompt: string): void {
     console.log("=== Mock Response Used ===");
     console.log("Mock ID:", mockId);
-   // console.log("User Prompt:", userPrompt);
+    console.log("User Prompt:", _userPrompt);
     console.log("Mock Context:", getMockContext());
     console.log("Timestamp:", new Date().toISOString());
   }
