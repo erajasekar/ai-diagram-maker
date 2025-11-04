@@ -11,6 +11,7 @@
     "db:create-migration": "prisma migrate dev --create-only",
     "db:run-migration": "prisma migrate deploy",
     "db:seed-plans": "tsx scripts/seed-subscription-plans.ts",
+    "db:import-plans": "tsx scripts/import-subscription-plans.ts",
     "db:cleanup-diagrams": "tsx scripts/cleanup-diagrams.ts",
     "db:export-report": "tsx scripts/export-diagram-report.ts",
     "db:export-expired-credits": "tsx scripts/export-expired-credits-users.ts",

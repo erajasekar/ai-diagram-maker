@@ -12,20 +12,37 @@ A Next.js application that uses AI to generate D2 diagrams based on natural lang
 
 ## Getting Started
 
+### 🚀 For New Developers
+
+**→ [START HERE: New Developer Setup Guide](./START_HERE.md)**
+
+Setting up for the first time? The START_HERE guide will help you choose the right path:
+
+- **Quick Start** (30 min): [QUICKSTART.md](./QUICKSTART.md)
+- **Detailed Guide** (1 hour): [LOCAL_DEV_SETUP.md](./LOCAL_DEV_SETUP.md)
+- **Setup Checklist**: [SETUP_CHECKLIST.md](./SETUP_CHECKLIST.md)
+
+All guides include:
+- Database setup with Supabase (free tier)
+- Google OAuth configuration
+- Environment variables configuration
+- Database migrations and seed data
+- Troubleshooting tips
+- **No Prisma Accelerate needed** for local dev!
+
 ### Prerequisites
 
 - Node.js 18+ 
 - npm or yarn
+- Supabase account (free)
+- Google Cloud account (for OAuth)
 
-### Installation
+### Quick Installation (if already configured)
 
 ```bash
 npm install
-```
-
-### Development
-
-```bash
+npx prisma generate
+npx prisma migrate deploy
 npm run dev
 ```
 
