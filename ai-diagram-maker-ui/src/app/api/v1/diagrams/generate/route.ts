@@ -10,7 +10,7 @@
 import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt } from "@/lib/server/diagram-generation-service";
 import { getRateLimiter } from "@/lib/server/rate-limiter";
-import { updateUserCreditBalance } from "@/prisma/subscriptionFunctions";
+import { createDiagramConversation } from "@/prisma/diagramFunctions";
 import { calculateAICredits } from "@/lib/model-pricing";
 import { NextResponse } from "next/server";
 
@@ -64,6 +64,8 @@ export async function POST(req: Request) {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 
+  const startTime = Date.now(); // Track processing time
+  
   try {
     // Authenticate using unified auth (supports both session and API key)
     const auth = await getUserIdFromRequest();
@@ -221,9 +223,9 @@ export async function POST(req: Request) {
     console.log("SVG generated, length:", result.svg?.length || 0);
     console.log("D2 code length:", result.d2Code?.length || 0);
 
-    // Log token usage and update credit balance
+    // Log token usage and create conversation record (which updates credit balance)
     if (result.usage && result.usage.totalTokens > 0) {
-      // Calculate credits using NEW cost-based method
+      // Calculate credits using cost-based method
       const creditCalculation = calculateAICredits(
         result.modelUsed || 'unknown',
         result.usage.promptTokens,
@@ -232,12 +234,37 @@ export async function POST(req: Request) {
         result.usage.cacheWriteInputTokens || 0
       );
 
+      const processingTime = Date.now() - startTime;
+
       try {
-        // Use cost-based credits
-        await updateUserCreditBalance(auth.userId, creditCalculation.credits, creditCalculation.costUsd);
+        // Create conversation record (this internally calls updateUserCreditBalance)
+        await createDiagramConversation({
+          userId: auth.userId,
+          diagramId: undefined, // No diagram ID for API calls
+          workspaceId: undefined, // No workspace ID for API calls
+          prompt: body.userPrompt,
+          llmResponse: result.text, // LLM response text without D2 code
+          conversationType: 'text', // API calls are text-based
+          inputTokens: result.usage.promptTokens,
+          outputTokens: result.usage.completionTokens,
+          cachedInputTokens: result.usage.cachedInputTokens || 0,
+          cacheWriteInputTokens: result.usage.cacheWriteInputTokens || 0,
+          totalTokens: result.usage.totalTokens,
+          creditsUsed: creditCalculation.credits,
+          costUsd: creditCalculation.costUsd,
+          modelUsed: result.modelUsed,
+          processingTime,
+          errorMessage: undefined
+        });
+
+        console.log("✅ RAJA Conversation record created and credits updated:", {
+          credits: creditCalculation.credits,
+          costUsd: creditCalculation.costUsd,
+          processingTime
+        });
       } catch (error) {
-        console.error("Failed to update credit balance:", error);
-        // Don't fail the request if credit tracking fails
+        console.error("❌ RAJA Failed to create conversation record:", error);
+        // Don't fail the request if conversation tracking fails
       }
     }
 
