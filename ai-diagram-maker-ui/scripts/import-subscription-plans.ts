@@ -1,9 +1,23 @@
 #!/usr/bin/env tsx
-import { PrismaClient } from "@prisma/client";
+// Use the non-edge Prisma Client for scripts (doesn't require Accelerate)
+import { PrismaClient as PrismaClientNode } from "@prisma/client";
 import * as fs from 'fs';
 import * as path from 'path';
 
-const prisma = new PrismaClient();
+// Set the database URL directly from environment
+const databaseUrl = process.env.SUPABASE_DIRECT_URL || process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("SUPABASE_DIRECT_URL or DATABASE_URL must be set");
+}
+
+const prisma = new PrismaClientNode({
+  datasources: {
+    db: {
+      url: databaseUrl
+    }
+  }
+});
 
 interface SubscriptionPlanRow {
   id: string;
@@ -26,16 +40,16 @@ interface PlanPropertyRow {
 function parseCSV<T>(filePath: string): T[] {
   const content = fs.readFileSync(filePath, 'utf-8');
   const lines = content.trim().split('\n');
-  
+
   // Parse headers
   const headers = lines[0].split(',').map(h => h.trim());
-  
+
   // Parse each line
   return lines.slice(1).map(line => {
     // Simple CSV parser that handles basic comma-separated values
     // Note: This assumes no quoted fields with commas inside them
     const values = line.split(',').map(v => v.trim());
-    
+
     const obj: any = {};
     headers.forEach((header, index) => {
       obj[header] = values[index] || '';
