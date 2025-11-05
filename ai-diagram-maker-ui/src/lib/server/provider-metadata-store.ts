@@ -169,6 +169,17 @@ function createProviderMetadataStore(): InMemoryProviderMetadataStore | RedisPro
   }
 }
 
-// Singleton instance - uses CACHE_PROVIDER to determine backend
-export const providerMetadataStore = createProviderMetadataStore();
+// Declare global type for Next.js module caching
+declare global {
+  // eslint-disable-next-line no-var
+  var providerMetadataStoreInstance: InMemoryProviderMetadataStore | RedisProviderMetadataStore | undefined;
+}
+
+/**
+ * Singleton instance that persists across Next.js hot reloads
+ * Uses global variable pattern to ensure same instance across all API routes
+ */
+export const providerMetadataStore = 
+  global.providerMetadataStoreInstance ?? 
+  (global.providerMetadataStoreInstance = createProviderMetadataStore());
 
