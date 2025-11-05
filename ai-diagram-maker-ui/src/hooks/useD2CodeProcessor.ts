@@ -18,7 +18,7 @@ import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename, type AspectRatio } from '@/lib/diagram-export';
-import { calculateAICredits } from '@/lib/model-pricing';
+import { calculateAICredits, calculateLLMCost } from '@/lib/model-pricing';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -171,11 +171,33 @@ export const useD2CodeProcessor = ({
           if (response.ok) {
             const providerData = await response.json();
             
-            // Merge cache write tokens into metadata
+            // Merge cache write tokens into metadata and recalculate totals
             if (metadata && providerData.cacheWriteInputTokens > 0) {
+              const cacheWriteTokens = providerData.cacheWriteInputTokens;
+              
+              // Recalculate totalTokens to include cache write tokens
+              const recalculatedTotalTokens = (metadata.inputTokens || 0) + 
+                                              (metadata.cachedInputTokens || 0) + 
+                                              cacheWriteTokens + 
+                                              (metadata.outputTokens || 0);
+              
+              // Recalculate totalCost to include cache write cost
+              const recalculatedCostResult = calculateLLMCost(
+                metadata.model || 'claude-sonnet-4.5',
+                metadata.inputTokens || 0,
+                metadata.outputTokens || 0,
+                metadata.cachedInputTokens || 0,
+                cacheWriteTokens
+              );
+              
+              console.log(`RAJA: Recalculated with cache write tokens (${cacheWriteTokens}): totalTokens=${recalculatedTotalTokens}, totalCost=${recalculatedCostResult.totalCost}`);
+              
               metadata = {
                 ...metadata,
-                cacheWriteInputTokens: providerData.cacheWriteInputTokens
+                cacheWriteInputTokens: cacheWriteTokens,
+                totalTokens: recalculatedTotalTokens, // Updated with cache write tokens
+                totalCost: recalculatedCostResult.totalCost, // Updated with cache write cost
+                cacheWriteCost: recalculatedCostResult.cacheWriteCost, // Updated cache write cost
               };
             }
           }

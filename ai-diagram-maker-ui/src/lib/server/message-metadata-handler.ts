@@ -67,32 +67,37 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
       // on the client side before saving to database
       const cacheWriteInputTokens = 0;
       
-      // Calculate cost information with cache tokens
+      // Calculate PARTIAL cost information WITHOUT cache write tokens
+      // Client-side will recalculate with cache write tokens after fetching provider metadata
       const costCalculation = calculateLLMCost(
         currentModel,
         inputTokens,
         outputTokens,
         cachedInputTokens,
-        cacheWriteInputTokens
+        cacheWriteInputTokens // This is 0 - will be updated client-side
       );
 
       // Create comprehensive metadata for finished response
+      // NOTE: totalTokens and totalCost are INCOMPLETE here (missing cache write tokens)
+      // Client must recalculate after fetching provider metadata
       return createMessageMetadata({
         model: currentModel,
         executionTime,
         
-        // Token usage (including cached tokens)
-        totalTokens: inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens, // True total
+        // Token usage (INCOMPLETE - missing cache write tokens)
+        // ⚠️ Client MUST recalculate totalTokens after fetching cacheWriteInputTokens
+        totalTokens: inputTokens + cachedInputTokens + outputTokens, // Excludes cache write tokens (not yet available)
         inputTokens: inputTokens,
         outputTokens: outputTokens,
         cachedInputTokens: cachedInputTokens, // Cache reads (hits)
-        cacheWriteInputTokens: cacheWriteInputTokens, // Cache writes (creation)
+        cacheWriteInputTokens: cacheWriteInputTokens, // This will be 0 initially, updated client-side
 
-        // Cost information
-        totalCost: costCalculation.totalCost,
+        // Cost information (INCOMPLETE - missing cache write cost)
+        // ⚠️ Client MUST recalculate totalCost after fetching cacheWriteInputTokens
+        totalCost: costCalculation.totalCost, // Excludes cache write cost (not yet available)
         inputCost: costCalculation.inputCost,
         cacheReadCost: costCalculation.cacheReadCost, // Cache read cost
-        cacheWriteCost: costCalculation.cacheWriteCost, // Cache write cost
+        cacheWriteCost: costCalculation.cacheWriteCost, // This will be 0 initially, updated client-side
         outputCost: costCalculation.outputCost,
         pricingFound: costCalculation.pricingFound,
         
