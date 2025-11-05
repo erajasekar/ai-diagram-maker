@@ -124,14 +124,26 @@ class RedisProviderMetadataStore {
       const redis = this.getRedis();
       const key = this.getKey(messageId);
       
-      const value = await redis.get<string>(key);
+      const value = await redis.get(key);
       
       if (!value) {
         console.log(`⚠️ Provider metadata not found in Redis: ${key}`);
         return undefined;
       }
       
-      const metadata = JSON.parse(value) as Record<string, unknown>;
+      // Upstash Redis automatically deserializes JSON
+      // If value is already an object, use it directly
+      // If it's a string, parse it (for backwards compatibility)
+      let metadata: Record<string, unknown>;
+      if (typeof value === 'string') {
+        metadata = JSON.parse(value) as Record<string, unknown>;
+      } else if (typeof value === 'object' && value !== null) {
+        metadata = value as Record<string, unknown>;
+      } else {
+        console.error(`❌ Unexpected value type from Redis: ${typeof value}`, value);
+        return undefined;
+      }
+      
       console.log(`✅ Retrieved provider metadata from Redis: ${key}`);
       
       return metadata;
