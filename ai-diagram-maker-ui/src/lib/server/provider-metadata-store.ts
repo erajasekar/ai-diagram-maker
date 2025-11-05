@@ -171,7 +171,6 @@ function createProviderMetadataStore(): InMemoryProviderMetadataStore | RedisPro
 
 // Declare global type for Next.js module caching
 declare global {
-  // eslint-disable-next-line no-var
   var providerMetadataStoreInstance: InMemoryProviderMetadataStore | RedisProviderMetadataStore | undefined;
 }
 

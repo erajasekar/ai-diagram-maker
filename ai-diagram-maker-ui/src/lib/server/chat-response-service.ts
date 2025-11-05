@@ -65,7 +65,8 @@ export class ChatResponseService {
         
         // Store provider metadata for later retrieval (async in Redis)
         // Note: We need the message ID, which we'll extract from the result
-        const messageId = (result as any).messageId || generatedMessageId;
+        const resultWithMessageId = result as { usage: TokenUsage; providerMetadata?: Record<string, unknown>; messageId?: string; [key: string]: unknown };
+        const messageId = resultWithMessageId.messageId || generatedMessageId;
         if (messageId && result.providerMetadata) {
           // Fire and forget - don't await to avoid blocking the response
           providerMetadataStore.set(messageId, result.providerMetadata);

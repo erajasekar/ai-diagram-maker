@@ -26,10 +26,19 @@ export async function GET(
     }
 
     // Extract cache write tokens
-    const anthropicMetadata = (metadata as any)?.anthropic;
+    const anthropicMetadata = metadata && typeof metadata === 'object' && 'anthropic' in metadata 
+      ? metadata.anthropic as Record<string, unknown> | undefined
+      : undefined;
+    const usage = anthropicMetadata && typeof anthropicMetadata === 'object' && 'usage' in anthropicMetadata
+      ? anthropicMetadata.usage as Record<string, unknown> | undefined
+      : undefined;
     const cacheWriteInputTokens = 
-      anthropicMetadata?.usage?.cache_creation_input_tokens || 
-      anthropicMetadata?.cacheCreationInputTokens || 
+      (usage && typeof usage === 'object' && 'cache_creation_input_tokens' in usage 
+        ? usage.cache_creation_input_tokens as number 
+        : 0) ||
+      (anthropicMetadata && typeof anthropicMetadata === 'object' && 'cacheCreationInputTokens' in anthropicMetadata
+        ? anthropicMetadata.cacheCreationInputTokens as number
+        : 0) ||
       0;
 
     return NextResponse.json({
