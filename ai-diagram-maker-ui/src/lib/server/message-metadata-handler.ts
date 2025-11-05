@@ -62,33 +62,10 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
       const outputTokens = part.totalUsage?.outputTokens || 0;
       const cachedInputTokens = part.totalUsage?.cachedInputTokens || 0; // Cache reads (hits)
       
-      // RAJA: Debug logging for the entire part object
-      console.log("RAJA === Full Streaming Part Object ===");
-      console.log("RAJA Part type:", part.type);
-      console.log("RAJA Part keys:", Object.keys(part));
-      console.log("RAJA Part totalUsage:", part.totalUsage);
-      console.log("RAJA Part providerMetadata:", part.providerMetadata);
-      console.log("RAJA Part as JSON:", JSON.stringify(part, null, 2));
-      console.log("RAJA =======================================");
-      
       // Cache write tokens will be 0 here because providerMetadata is not available in streaming parts
       // The actual cache write tokens will be retrieved from providerMetadataStore using message ID
       // on the client side before saving to database
       const cacheWriteInputTokens = 0;
-      
-      const timestamp = new Date().toISOString();
-      console.log(`RAJA === [${timestamp}] messageMetadata callback processing 'finish' ===`);
-      console.log("RAJA Note: Cache write tokens not available in streaming part");
-      console.log("RAJA They will be retrieved from providerMetadataStore on client side");
-      
-      // RAJA: Comprehensive cache token logging
-      console.log("RAJA === Token Usage from Streaming Response ===");
-      console.log("RAJA Model:", currentModel);
-      console.log("RAJA Input tokens (no cache):", inputTokens);
-      console.log("RAJA Cache READ tokens (hits):", cachedInputTokens);
-      console.log("RAJA Cache WRITE tokens (creation):", cacheWriteInputTokens);
-      console.log("RAJA Output tokens:", outputTokens);
-      console.log("RAJA Total tokens:", inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens);
       
       // Calculate cost information with cache tokens
       const costCalculation = calculateLLMCost(
@@ -98,15 +75,6 @@ export function createMessageMetadataHandler(config: MetadataHandlerConfig) {
         cachedInputTokens,
         cacheWriteInputTokens
       );
-      
-      // RAJA: Cost breakdown logging
-      console.log("RAJA === Cost Breakdown ===");
-      console.log("RAJA Input cost: $" + costCalculation.inputCost.toFixed(6));
-      console.log("RAJA Cache READ cost: $" + costCalculation.cacheReadCost.toFixed(6));
-      console.log("RAJA Cache WRITE cost: $" + costCalculation.cacheWriteCost.toFixed(6));
-      console.log("RAJA Output cost: $" + costCalculation.outputCost.toFixed(6));
-      console.log("RAJA Total cost: $" + costCalculation.totalCost.toFixed(6));
-      console.log("RAJA ==========================================");
 
       // Create comprehensive metadata for finished response
       return createMessageMetadata({

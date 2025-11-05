@@ -57,8 +57,6 @@ export class ChatResponseService {
     const defaultOptions: StreamingOptions = {
       stopWhen: stepCountIs(3),
       onFinish: (result: { usage: TokenUsage; providerMetadata?: Record<string, unknown>; [key: string]: unknown }) => {
-        const timestamp = new Date().toISOString();
-        console.log(`RAJA === [${timestamp}] onFinish callback START ===`);
         console.log("=== Token Usage ===");
         console.log("Cached input tokens:", result.usage.cachedInputTokens);
         console.log("Total tokens:", result.usage.totalTokens);
@@ -70,23 +68,8 @@ export class ChatResponseService {
         const messageId = (result as any).messageId || generatedMessageId;
         if (messageId && result.providerMetadata) {
           // Fire and forget - don't await to avoid blocking the response
-          providerMetadataStore.set(messageId, result.providerMetadata)
-            .then(() => console.log(`RAJA Stored provider metadata for message: ${messageId}`))
-            .catch((err) => console.error(`RAJA Error storing provider metadata:`, err));
+          providerMetadataStore.set(messageId, result.providerMetadata);
         }
-        
-        // RAJA: Debug logging for providerMetadata (correct property name!)
-        console.log("RAJA === onFinish providerMetadata ===");
-        console.log("RAJA providerMetadata:", JSON.stringify(result.providerMetadata, null, 2));
-        console.log("RAJA providerMetadata.anthropic:", result.providerMetadata?.anthropic);
-        
-        // RAJA: Specific logging for cache creation tokens
-        const anthropicMetadata = result.providerMetadata?.anthropic as any;
-        const cacheCreation1 = anthropicMetadata?.usage?.cache_creation_input_tokens;
-        const cacheCreation2 = anthropicMetadata?.cacheCreationInputTokens;
-        console.log("RAJA cache_creation_input_tokens (from usage):", cacheCreation1);
-        console.log("RAJA cacheCreationInputTokens (direct):", cacheCreation2);
-        console.log(`RAJA === [${timestamp}] onFinish callback END ===`);
       }
     };
 

@@ -170,8 +170,6 @@ export const useD2CodeProcessor = ({
           const response = await fetch(`/api/provider-metadata/${message.id}`);
           if (response.ok) {
             const providerData = await response.json();
-            console.log("RAJA Fetched provider metadata for message:", message.id);
-            console.log("RAJA Cache write tokens from provider:", providerData.cacheWriteInputTokens);
             
             // Merge cache write tokens into metadata
             if (metadata && providerData.cacheWriteInputTokens > 0) {
@@ -179,13 +177,10 @@ export const useD2CodeProcessor = ({
                 ...metadata,
                 cacheWriteInputTokens: providerData.cacheWriteInputTokens
               };
-              console.log("RAJA Updated metadata with cache write tokens:", metadata.cacheWriteInputTokens);
             }
-          } else {
-            console.log("RAJA Provider metadata not found (may have expired or not yet available)");
           }
         } catch (error) {
-          console.error("RAJA Error fetching provider metadata:", error);
+          console.error("Error fetching provider metadata:", error);
         }
       }
       
