@@ -49,9 +49,9 @@ export class ChatResponseService {
     console.log("Diagram Revision ID:", d2Code ? "Present" : "None");
     console.log("Temperature:", this.modelInstance.config.temperature);
     
-    // Shared ref to capture providerMetadata from onFinish callback
-    // Store the message ID so we can save provider metadata for it
-    let generatedMessageId: string | undefined;
+    // Generate message ID BEFORE streaming starts so it's available in onFinish callback
+    const generatedMessageId = `msg-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+    console.log("Generated message ID for tracking:", generatedMessageId);
     
     // Default streaming options
     const defaultOptions: StreamingOptions = {
@@ -64,12 +64,12 @@ export class ChatResponseService {
         console.log("Output Tokens", result.usage.outputTokens);
         
         // Store provider metadata for later retrieval (async in Redis)
-        // Note: We need the message ID, which we'll extract from the result
-        const resultWithMessageId = result as { usage: TokenUsage; providerMetadata?: Record<string, unknown>; messageId?: string; [key: string]: unknown };
-        const messageId = resultWithMessageId.messageId || generatedMessageId;
-        if (messageId && result.providerMetadata) {
+        if (generatedMessageId && result.providerMetadata) {
+          console.log(`Storing provider metadata for message ID: ${generatedMessageId}`);
           // Fire and forget - don't await to avoid blocking the response
-          providerMetadataStore.set(messageId, result.providerMetadata);
+          providerMetadataStore.set(generatedMessageId, result.providerMetadata);
+        } else {
+          console.warn(`⚠️ Cannot store provider metadata - messageId: ${generatedMessageId}, hasMetadata: ${!!result.providerMetadata}`);
         }
       }
     };
@@ -99,11 +99,8 @@ export class ChatResponseService {
       this.llmStartTime
     );
     
-    // Generate message ID for tracking provider metadata
-    const messageIdGenerator = () => {
-      generatedMessageId = `msg-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-      return generatedMessageId;
-    };
+    // Return the pre-generated message ID (already created before streaming)
+    const messageIdGenerator = () => generatedMessageId;
     
     return result.toUIMessageStreamResponse({
       originalMessages: processedRequest.originalMessages,
