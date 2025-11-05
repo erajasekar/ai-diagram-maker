@@ -443,6 +443,17 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
     console.warn(" ⚠️  This should not happen in production. Please update calling code.");
   }
 
+  // RAJA: Log what we're saving to the database
+  console.log("RAJA === Saving to DiagramConversation ===");
+  console.log("RAJA Input tokens:", data.inputTokens || 0);
+  console.log("RAJA Cache READ tokens:", data.cachedInputTokens || 0);
+  console.log("RAJA Cache WRITE tokens:", data.cacheWriteInputTokens || 0);
+  console.log("RAJA Output tokens:", data.outputTokens || 0);
+  console.log("RAJA Total tokens:", totalTokens);
+  console.log("RAJA Cost USD:", data.costUsd);
+  console.log("RAJA Credits used:", creditsUsed);
+  console.log("RAJA =========================================");
+
   return await prismaClient.$transaction(async (tx) => {
     // Create the conversation record
     const conversation = await tx.diagramConversation.create({

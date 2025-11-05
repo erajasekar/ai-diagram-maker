@@ -77,6 +77,14 @@ export class ChatRequestProcessor {
     diagramId?: string, 
     d2Code?: string
   ): SystemMessage[] {
+    // RAJA: Log prompt caching configuration
+    console.log("RAJA === Prompt Caching Configuration ===");
+    console.log("RAJA System prompts with cache control:");
+    console.log("RAJA   1. DIAGRAM_SYSTEM_PROMPT (~680 tokens)");
+    console.log("RAJA   2. D2_LANGUAGE_INSTRUCTIONS (~5570 tokens)");
+    console.log("RAJA Cache type: ephemeral (5-minute TTL)");
+    console.log("RAJA ========================================");
+    
     const systemMessages: SystemMessage[] = [
       {
         role: 'system' as const,

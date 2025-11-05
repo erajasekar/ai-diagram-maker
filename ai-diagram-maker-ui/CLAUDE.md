@@ -187,6 +187,7 @@ Credits are calculated based on actual API cost, not just token count:
 - Provider configured via `AI_PROVIDER` env var (anthropic/openai)
 - Always use streaming for chat: `streamText()` from Vercel AI SDK
 - Token usage automatically tracked in response metadata
+- **Enhanced cache token tracking** (Nov 2025): See `docs/CACHE_TOKEN_FIX_SUMMARY.md`
 
 ### D2 Compilation
 - Client-side: `compileD2()` from `src/lib/d2-client-compiler.ts`

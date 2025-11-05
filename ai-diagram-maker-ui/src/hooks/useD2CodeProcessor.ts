@@ -161,7 +161,33 @@ export const useD2CodeProcessor = ({
       }
       
       // Extract metadata from the message if available
-      const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
+      let metadata = hasMessageMetadata(message) ? message.metadata : undefined;
+      
+      // Fetch provider metadata from server to get cache write tokens
+      // (They're not available in streaming metadata due to timing issues)
+      if (message.id) {
+        try {
+          const response = await fetch(`/api/provider-metadata/${message.id}`);
+          if (response.ok) {
+            const providerData = await response.json();
+            console.log("RAJA Fetched provider metadata for message:", message.id);
+            console.log("RAJA Cache write tokens from provider:", providerData.cacheWriteInputTokens);
+            
+            // Merge cache write tokens into metadata
+            if (metadata && providerData.cacheWriteInputTokens > 0) {
+              metadata = {
+                ...metadata,
+                cacheWriteInputTokens: providerData.cacheWriteInputTokens
+              };
+              console.log("RAJA Updated metadata with cache write tokens:", metadata.cacheWriteInputTokens);
+            }
+          } else {
+            console.log("RAJA Provider metadata not found (may have expired or not yet available)");
+          }
+        } catch (error) {
+          console.error("RAJA Error fetching provider metadata:", error);
+        }
+      }
       
       // Extract LLM response text (without D2 code) from message
       let llmResponseText: string | undefined;

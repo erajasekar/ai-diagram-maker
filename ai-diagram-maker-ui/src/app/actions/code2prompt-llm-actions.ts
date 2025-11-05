@@ -120,6 +120,15 @@ export async function generateDiagramPromptFromCodePrompt(
     const providerMetadata = (result as unknown as { experimental_providerMetadata?: { anthropic?: { cacheCreationInputTokens?: number } } }).experimental_providerMetadata;
     const cacheWriteInputTokens = providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
     
+    // RAJA: Log token extraction from code2prompt LLM call
+    console.log("RAJA === Token Usage from Code2Prompt LLM ===");
+    console.log("RAJA Input tokens (no cache):", inputTokens);
+    console.log("RAJA Cache READ tokens (hits):", cachedInputTokens);
+    console.log("RAJA Cache WRITE tokens (creation):", cacheWriteInputTokens);
+    console.log("RAJA Output tokens:", outputTokens);
+    console.log("RAJA Total tokens:", inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens);
+    console.log("RAJA ===========================================");
+    
     const totalTokens = inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens;
     
     const tokenUsage = {

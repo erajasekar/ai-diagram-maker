@@ -182,6 +182,15 @@ export class DiagramGenerationService {
     // Extract cache write tokens from Anthropic provider metadata
     const cacheWriteInputTokens = (result as GenerateTextResultWithMetadata).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
     
+    // RAJA: Log token extraction from non-streaming generation
+    console.log("RAJA === Token Usage from Non-Streaming Generation ===");
+    console.log("RAJA Input tokens (no cache):", inputTokens);
+    console.log("RAJA Cache READ tokens (hits):", cachedInputTokens);
+    console.log("RAJA Cache WRITE tokens (creation):", cacheWriteInputTokens);
+    console.log("RAJA Output tokens:", outputTokens);
+    console.log("RAJA Total tokens:", inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens);
+    console.log("RAJA ==================================================");
+    
     const usage = result.usage ? {
       promptTokens: inputTokens,
       completionTokens: outputTokens,
