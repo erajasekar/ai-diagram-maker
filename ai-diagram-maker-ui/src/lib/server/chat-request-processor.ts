@@ -10,6 +10,7 @@ import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { D2_LANGUAGE_INSTRUCTIONS } from "@/config/d2-language-instructions";
 import { DIAGRAM_SYSTEM_PROMPT } from "@/config/diagram-system-prompt";
+import { config } from "@/lib/config";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -39,6 +40,14 @@ export class ChatRequestProcessor {
   private static readonly ANTHROPIC_CACHE_CONTROL = {
     anthropic: { cacheControl: { type: 'ephemeral' } }
   } as const;
+
+  /**
+   * Check if LLM caching is enabled via environment variable
+   * Default: false (caching disabled due to inaccurate cost calculation)
+   */
+  private static isCachingEnabled(): boolean {
+    return config.features.llmCachingEnabled;
+  }
 
   /**
    * Validate the incoming chat request
@@ -77,16 +86,19 @@ export class ChatRequestProcessor {
     diagramId?: string, 
     d2Code?: string
   ): SystemMessage[] {
+    const cachingEnabled = this.isCachingEnabled();
+    const cacheOptions = cachingEnabled ? this.ANTHROPIC_CACHE_CONTROL : undefined;
+    
     const systemMessages: SystemMessage[] = [
       {
         role: 'system' as const,
         content: DIAGRAM_SYSTEM_PROMPT,
-        providerOptions: this.ANTHROPIC_CACHE_CONTROL,
+        providerOptions: cacheOptions,
       },
       {
         role: 'system' as const,
         content: D2_LANGUAGE_INSTRUCTIONS,
-        providerOptions: this.ANTHROPIC_CACHE_CONTROL,
+        providerOptions: cacheOptions,
       }
     ];
 

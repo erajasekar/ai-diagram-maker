@@ -30,6 +30,7 @@ interface EnvironmentConfig {
   
   // Feature Flags
   ENABLE_MOCK_RESPONSES: boolean;
+  LLM_CACHING_ENABLED: boolean;
   
   // Database Configuration
   DATABASE_URL?: string;
@@ -135,6 +136,7 @@ function loadConfig(): EnvironmentConfig {
       OPENAI_MODEL: 'gpt-4o-mini',
       AI_TEMPERATURE: 0.0,
       ENABLE_MOCK_RESPONSES: false,
+      LLM_CACHING_ENABLED: false,
       DATABASE_URL: undefined,
       NEXT_PUBLIC_D2_LAYOUT: 'dagre',
       NEXT_PUBLIC_D2_THEME: 0,
@@ -204,6 +206,7 @@ function loadConfig(): EnvironmentConfig {
     
     // Feature Flags
     ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
+    LLM_CACHING_ENABLED: parseBoolean(process.env.LLM_CACHING_ENABLED, false),
     
     // Database
     DATABASE_URL: process.env.DATABASE_URL,
@@ -386,6 +389,7 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       mockResponses: cfg.ENABLE_MOCK_RESPONSES,
+      llmCachingEnabled: cfg.LLM_CACHING_ENABLED,
     };
   }
 

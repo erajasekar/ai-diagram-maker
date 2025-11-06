@@ -1,5 +1,7 @@
 # Cache Token Tracking Fix - Implementation Summary
 
+> **⚠️ IMPORTANT UPDATE (Nov 5, 2025):** While cache token tracking has been implemented, **LLM caching is now DISABLED by default** due to concerns about cost calculation accuracy. See `LLM_CACHING_DISABLED.md` for full details and rationale.
+
 ## Problem Identified
 
 Token and cost calculations were significantly underreporting actual usage because **cache write tokens were not being tracked**.
@@ -376,4 +378,20 @@ This fix ensures that **all token types are tracked accurately**, especially cac
 - Output tokens ($15.00/MTok)
 
 This brings our internal tracking in line with Claude's API console reports.
+
+---
+
+## Post-Implementation Decision
+
+After implementing cache token tracking, we discovered that **cost calculation remains challenging** due to:
+- Non-deterministic cache behavior
+- Variable cache hit rates
+- Complexity of real-time cost estimation
+- Risk of billing inaccuracies
+
+**Decision:** LLM caching has been **disabled by default** to ensure cost calculation accuracy. The tracking infrastructure remains in place for future use when cost estimation becomes more reliable.
+
+**For full details, see:** `LLM_CACHING_DISABLED.md`
+
+**To enable caching:** Set environment variable `LLM_CACHING_ENABLED=true` (not recommended without enhanced cost validation)
 
