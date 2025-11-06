@@ -15,6 +15,20 @@ export function isAutoFixFailure(errorMessage: string): boolean {
 }
 
 /**
+ * Check if an error message is from user-edited code
+ */
+export function isUserEditedError(errorMessage: string): boolean {
+  return errorMessage.startsWith("[USER_EDITED_ERROR]")
+}
+
+/**
+ * Remove the user-edited error prefix from the error message
+ */
+export function removeUserEditedPrefix(errorMessage: string): string {
+  return errorMessage.replace(/^\[USER_EDITED_ERROR\]\s*/, '')
+}
+
+/**
  * Extract original error from auto-fix failure message
  */
 export function extractOriginalError(errorMessage: string): string {
@@ -65,6 +79,11 @@ export function parseCompilationError(errorMessage: string, errorDetails?: strin
   // For auto-fix failures, extract the original error
   let actualErrorMessage = errorMessage
   let actualErrorDetails = errorDetails
+  
+  // Remove user-edited prefix if present
+  if (isUserEditedError(errorMessage)) {
+    actualErrorMessage = removeUserEditedPrefix(errorMessage)
+  }
   
   if (isAutoFixFailure(errorMessage)) {
     const originalError = extractOriginalError(errorMessage)
@@ -120,10 +139,12 @@ export function createAutoFixContext(
   maxRetries?: number
 ): AutoFixContext {
   const isFailure = isAutoFixFailure(errorMessage)
+  const isUserEdited = isUserEditedError(errorMessage)
   const extractedRetries = extractRetryCount(errorMessage)
   
   return {
     isAutoFixFailure: isFailure,
+    isUserEditedError: isUserEdited,
     retryCount: retryCount ?? extractedRetries.retryCount,
     maxRetries: maxRetries ?? extractedRetries.maxRetries,
   }

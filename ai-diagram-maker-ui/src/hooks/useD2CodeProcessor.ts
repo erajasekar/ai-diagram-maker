@@ -388,7 +388,8 @@ export const useD2CodeProcessor = ({
           return finalError;
         } else {
           // This is user-edited code or not from LLM - store both error message and details
-          const errorToSet = errorDetails || errorMessage;
+          // Add a prefix to identify user-edited errors
+          const errorToSet = `[USER_EDITED_ERROR] ${errorDetails || errorMessage}`;
           setIsAutoFixingError(false);
           setCompilationError(errorToSet);
           console.error("D2 compilation error (user-edited code):", errorMessage);

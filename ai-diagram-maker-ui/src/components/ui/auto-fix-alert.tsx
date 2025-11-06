@@ -106,6 +106,13 @@ export function AutoFixAlert({
   const config = stateConfig[state]
   const Icon = config.icon
   
+  const getTitle = () => {
+    if (state === "failed" && autoFixContext?.isUserEditedError) {
+      return "Syntax Error in Code"
+    }
+    return config.title
+  }
+
   const getMessage = () => {
     switch (state) {
       case "fixing":
@@ -119,6 +126,9 @@ export function AutoFixAlert({
             : ''
           return `Automatic error correction failed${retryInfo}. The diagram contains compilation errors that require manual review.`
         }
+        if (autoFixContext?.isUserEditedError) {
+          return `The updated code contains syntax errors. Please review and correct the D2 diagram code.`
+        }
         return config.defaultMessage
       default:
         return config.defaultMessage
@@ -130,6 +140,22 @@ export function AutoFixAlert({
       return `Attempt ${autoFixContext.retryCount} of ${autoFixContext.maxRetries}`
     }
     return null
+  }
+
+  const getNextSteps = () => {
+    if (autoFixContext?.isUserEditedError) {
+      return [
+        "Review the error details above to identify the syntax issue",
+        "Correct the D2 code syntax in the Code view",
+        "Save the corrected code to recompile the diagram"
+      ]
+    }
+    // Default steps for auto-fix failures
+    return [
+      "Try rephrasing your request with simpler language or fewer elements",
+      "Switch to Code view to manually edit the D2 diagram code",
+      "Check the error details above for specific syntax issues"
+    ]
   }
 
   return (
@@ -149,7 +175,7 @@ export function AutoFixAlert({
               <Icon className={cn("w-5 h-5 flex-shrink-0", config.iconClassName)} />
               <div className="flex-1">
                 <h3 className={cn("text-sm font-semibold", config.titleClassName)}>
-                  {config.title}
+                  {getTitle()}
                 </h3>
                 {getRetryInfo() && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -179,24 +205,14 @@ export function AutoFixAlert({
                       Next steps:
                     </p>
                     <div className="space-y-1.5">
-                      <div className="flex items-start gap-2">
-                        <span className="text-xs text-red-600 dark:text-red-400">1.</span>
-                        <span className="text-xs text-red-700 dark:text-red-400">
-                          Try rephrasing your request with simpler language or fewer elements
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="text-xs text-red-600 dark:text-red-400">2.</span>
-                        <span className="text-xs text-red-700 dark:text-red-400">
-                          Switch to Code view to manually edit the D2 diagram code
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="text-xs text-red-600 dark:text-red-400">3.</span>
-                        <span className="text-xs text-red-700 dark:text-red-400">
-                          Check the error details above for specific syntax issues
-                        </span>
-                      </div>
+                      {getNextSteps().map((step, index) => (
+                        <div key={index} className="flex items-start gap-2">
+                          <span className="text-xs text-red-600 dark:text-red-400">{index + 1}.</span>
+                          <span className="text-xs text-red-700 dark:text-red-400">
+                            {step}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>

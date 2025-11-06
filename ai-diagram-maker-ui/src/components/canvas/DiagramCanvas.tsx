@@ -68,22 +68,12 @@ export const DiagramCanvas = ({
         errorDetails = parseCompilationError(compilationError);
       }
       
-      // Check if this is an auto-fix failure
-      if (autoFixContext.isAutoFixFailure) {
-        return (
-          <AutoFixAlert 
-            state="failed" 
-            errorDetails={errorDetails}
-            autoFixContext={autoFixContext}
-          />
-        );
-      }
-      
-      // Regular compilation error - use the improved AutoFixAlert for consistency
+      // Always pass autoFixContext to handle both auto-fix failures and user-edited errors
       return (
         <AutoFixAlert 
           state="failed" 
           errorDetails={errorDetails}
+          autoFixContext={autoFixContext}
         />
       );
     }
