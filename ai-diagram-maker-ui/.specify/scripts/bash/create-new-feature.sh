@@ -111,21 +111,24 @@ check_existing_branches() {
     echo $((max_num + 1))
 }
 
-# Resolve repository root. Prefer git information when available, but fall back
-# to searching for repository markers so the workflow still functions in repositories that
-# were initialised with --no-git.
+# Resolve repository root. For monorepos, prefer the directory containing .specify
+# over the git root, so that each project can have its own specs directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if git rev-parse --show-toplevel >/dev/null 2>&1; then
+# First, try to find the .specify directory by walking up from script location
+SPECIFY_ROOT="$(find_repo_root "$SCRIPT_DIR")"
+
+if [ -n "$SPECIFY_ROOT" ] && [ -d "$SPECIFY_ROOT/.specify" ]; then
+    # Found .specify directory - use this as the project root
+    REPO_ROOT="$SPECIFY_ROOT"
+    HAS_GIT=$(git rev-parse --git-dir >/dev/null 2>&1 && echo true || echo false)
+elif git rev-parse --show-toplevel >/dev/null 2>&1; then
+    # No .specify found, fall back to git root
     REPO_ROOT=$(git rev-parse --show-toplevel)
     HAS_GIT=true
 else
-    REPO_ROOT="$(find_repo_root "$SCRIPT_DIR")"
-    if [ -z "$REPO_ROOT" ]; then
-        echo "Error: Could not determine repository root. Please run this script from within the repository." >&2
-        exit 1
-    fi
-    HAS_GIT=false
+    echo "Error: Could not determine repository root. Please run this script from within the repository." >&2
+    exit 1
 fi
 
 cd "$REPO_ROOT"
