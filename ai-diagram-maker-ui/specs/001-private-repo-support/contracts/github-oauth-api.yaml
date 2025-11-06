@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: GitHub OAuth API
+  description: API endpoints for GitHub OAuth 2.0 authentication flow
+  version: 1.0.0
+  contact:
+    name: AI Diagram Maker
+    url: https://github.com/your-org/ai-diagram-maker
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://app.aiplatform.com
+    description: Production server
+
+tags:
+  - name: OAuth
+    description: GitHub OAuth authentication endpoints
+
+paths:
+  /api/auth/github/authorize:
+    get:
+      tags:
+        - OAuth
+      summary: Initiate GitHub OAuth flow
+      description: |
+        Redirects user to GitHub's OAuth authorization page. 
+        Generates a state parameter for CSRF protection and stores it in session.
+        User will authorize the app and be redirected to the callback URL.
+      operationId: initiateGitHubOAuth
+      parameters:
+        - name: workspaceId
+          in: query
+          description: Optional workspace ID to associate with the connection after OAuth completes
+          required: false
+          schema:
+            type: string
+            example: clv123abc456
+        - name: returnUrl
+          in: query
+          description: Optional URL to redirect to after OAuth completes
+          required: false
+          schema:
+            type: string
+            format: uri
+            example: /dashboard
+      responses:
+        '302':
+          description: Redirect to GitHub OAuth authorization page
+          headers:
+            Location:
+              description: GitHub OAuth URL with client_id, scopes, state, and redirect_uri
+              schema:
+                type: string
+                example: https://github.com/login/oauth/authorize?client_id=xxx&scope=repo%20read:user&state=xxx&redirect_uri=xxx
+        '401':
+          description: User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Unauthorized
+                message: You must be logged in to connect GitHub
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Internal Server Error
+                message: Failed to initiate OAuth flow
+
+  /api/auth/github/callback:
+    get:
+      tags:
+        - OAuth
+      summary: Handle GitHub OAuth callback
+      description: |
+        Receives the OAuth code from GitHub, exchanges it for an access token,
+        fetches user information, stores the connection, and syncs repositories.
+        Validates the state parameter to prevent CSRF attacks.
+      operationId: handleGitHubCallback
+      parameters:
+        - name: code
+          in: query
+          description: OAuth authorization code from GitHub
+          required: true
+          schema:
+            type: string
+            example: abc123def456
+        - name: state
+          in: query
+          description: State parameter for CSRF protection (must match session state)
+          required: true
+          schema:
+            type: string
+            example: a1b2c3d4e5f6...
+        - name: error
+          in: query
+          description: Error code if user denied authorization
+          required: false
+          schema:
+            type: string
+            enum:
+              - access_denied
+              - unauthorized_client
+            example: access_denied
+        - name: error_description
+          in: query
+          description: Human-readable error description
+          required: false
+          schema:
+            type: string
+            example: The user has denied your application access
+      responses:
+        '302':
+          description: Redirect to success page or original returnUrl
+          headers:
+            Location:
+              description: Redirect URL with success status
+              schema:
+                type: string
+                example: /account/source-control?success=true&connectionId=clv123abc456
+        '400':
+          description: Bad request (invalid state, missing code, etc.)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidState:
+                  value:
+                    error: Invalid Request
+                    message: Invalid state parameter - possible CSRF attack
+                missingCode:
+                  value:
+                    error: Invalid Request
+                    message: Missing authorization code
+                userDenied:
+                  value:
+                    error: Authorization Denied
+                    message: You denied GitHub access. Please try again if you want to connect.
+        '401':
+          description: User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tokenExchangeFailed:
+                  value:
+                    error: OAuth Error
+                    message: Failed to exchange code for access token
+                githubApiFailed:
+                  value:
+                    error: GitHub API Error
+                    message: Failed to fetch user information from GitHub
+
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Short error identifier
+          example: Unauthorized
+        message:
+          type: string
+          description: Human-readable error message
+          example: You must be logged in to connect GitHub
+        details:
+          type: string
+          description: Additional error details (optional)
+          example: Session expired. Please log in again.
+
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Supabase session cookie (automatically sent by browser)
+
+security:
+  - sessionAuth: []
+
+externalDocs:
+  description: GitHub OAuth Documentation
+  url: https://docs.github.com/en/developers/apps/building-oauth-apps/authorizing-oauth-apps
+
