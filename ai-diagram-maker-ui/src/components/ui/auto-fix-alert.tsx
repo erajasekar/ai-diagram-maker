@@ -127,7 +127,7 @@ export function AutoFixAlert({
           return `Automatic error correction failed${retryInfo}. The diagram contains compilation errors that require manual review.`
         }
         if (autoFixContext?.isUserEditedError) {
-          return `The updated code contains syntax errors. Please review and correct the D2 diagram code.`
+          return `The updated code contains syntax errors. Please review and correct the D2 language reference code.`
         }
         return config.defaultMessage
       default:
