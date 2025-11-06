@@ -25,19 +25,20 @@ A user wants to generate a diagram from their private GitHub repository code. Th
 
 ---
 
-### User Story 2 - Automatic Repository Reuse (Priority: P1)
+### User Story 2 - Automatic Repository Reuse with Change Option (Priority: P1)
 
-A user who previously connected a GitHub repository to their workspace clicks the code icon again. The system automatically uses the previously connected repository without requiring re-authentication.
+A user who previously connected a GitHub repository to their workspace clicks the code icon again. The system automatically uses the previously connected repository without requiring re-authentication, but also provides a clear option to change to a different repository if needed.
 
-**Why this priority**: Essential for user experience - users should not need to reconnect on every use. This makes the feature practical for daily use.
+**Why this priority**: Essential for user experience - users should not need to reconnect on every use, but must have easy access to change repositories when working on different projects. This makes the feature practical for daily use while maintaining flexibility.
 
-**Independent Test**: After completing Story 1, return to chat and click code icon again. System should automatically show code selection interface for the previously connected repository without requiring OAuth flow. Delivers value by streamlining the workflow.
+**Independent Test**: After completing Story 1, return to chat and click code icon again. System should automatically show code selection interface for the previously connected repository with a visible "Change Repository" option. User can proceed with current repo or switch to different one. Delivers value by streamlining the workflow while providing flexibility.
 
 **Acceptance Scenarios**:
 
-1. **Given** workspace has associated repository, **When** user clicks code icon and selects "Private Repo", **Then** system proceeds directly to code selection interface using saved repository
-2. **Given** user is in code selection interface, **When** user specifies different files/folders from same repository, **Then** system generates new diagram using updated code selection
-3. **Given** access token has expired, **When** system attempts to use saved repository, **Then** system prompts user to re-authenticate via OAuth
+1. **Given** workspace has associated repository, **When** user clicks code icon and selects "Private Repo", **Then** system proceeds directly to code selection interface using saved repository AND displays repository name with "Change Repository" option
+2. **Given** user is in code selection interface, **When** user clicks "Change Repository", **Then** system shows repository selection interface allowing user to choose different repository or connect new account
+3. **Given** user is in code selection interface, **When** user specifies different files/folders from same repository, **Then** system generates new diagram using updated code selection
+4. **Given** access token has expired, **When** system attempts to use saved repository, **Then** system prompts user to re-authenticate via OAuth
 
 ---
 
