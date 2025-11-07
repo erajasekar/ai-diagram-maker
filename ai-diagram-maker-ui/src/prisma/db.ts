@@ -67,7 +67,7 @@ const createPrismaClient = (): PrismaClientType => {
  * In development, we use globalThis to prevent multiple instances during hot reload
  * In production, we create a single instance per process
  */
-export const prismaClient = globalThis.prisma ?? createPrismaClient();
+export const prismaClient = globalThis.prisma || createPrismaClient();
 
 // Cache client in globalThis for development to survive hot reloads
 if (!config.env.isProduction) {
