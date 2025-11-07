@@ -152,7 +152,7 @@ export const ChatInterface = ({
       </div>
 
       {/* Modern Chat Input - Fixed at bottom */}
-      <div className="shrink-0 border-t border-border bg-card">
+      <div className="shrink-0  border-border bg-card">
         <ModernChatInput
           input={input}
           onInputChange={onInputChange}
