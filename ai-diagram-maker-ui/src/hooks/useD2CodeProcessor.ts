@@ -57,6 +57,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   currentDiagramRevisionId: string;
   currentDiagramTitle: string;
   lastUserPrompt: string;
+  isErrorFromLLM: boolean; // Track if current error is from LLM-generated code
   setCurrentDiagramId: (id: string) => void;
   setCurrentDiagramRevisionId: (id: string) => void;
   setCurrentDiagramTitle: (title: string) => void;
@@ -92,6 +93,7 @@ export const useD2CodeProcessor = ({
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
   const [compiledSvg, setCompiledSvg] = useState<string>("");
   const [compilationError, setCompilationError] = useState<string>("");
+  const [isErrorFromLLM, setIsErrorFromLLM] = useState<boolean>(false);
   const [isAutoFixingError, setIsAutoFixingError] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState(false);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
@@ -347,6 +349,7 @@ export const useD2CodeProcessor = ({
         setCompiledSvg(result.svg);
         setRetryCount(0);
         setIsAutoFixingError(false);
+        setIsErrorFromLLM(false); // Clear error source on successful compilation
         console.log('✅ D2 compilation successful');
         return null; // No error
       } else if (result.error === "Compilation cancelled") {
@@ -363,6 +366,7 @@ export const useD2CodeProcessor = ({
           
           setIsAutoFixingError(true);
           setCompilationError("");
+          setIsErrorFromLLM(true); // Track that this error is from LLM code
           
           // Increment retry count
           setRetryCount(prev => prev + 1);
@@ -381,15 +385,17 @@ export const useD2CodeProcessor = ({
           const detailedError = errorDetails || errorMessage;
           const finalError = `Unable to automatically fix the diagram code after ${MAX_LLM_D2_CODE_RETRY} attempts. Original error: ${detailedError}`;
           setIsAutoFixingError(false);
+          setIsErrorFromLLM(true); // Track that this error is from LLM code
           setCompilationError(finalError);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
           
           // Return the final error so it can be saved with the revision
           return finalError;
         } else {
-          // This is user-edited code or not from LLM - store both error message and details
+          // This is user-edited code or not from LLM - store error message and details
           const errorToSet = errorDetails || errorMessage;
           setIsAutoFixingError(false);
+          setIsErrorFromLLM(false); // Track that this error is from user-edited code
           setCompilationError(errorToSet);
           console.error("D2 compilation error (user-edited code):", errorMessage);
           
@@ -401,6 +407,7 @@ export const useD2CodeProcessor = ({
       const errorMessage = "Failed to compile D2 code on client side";
       setCompilationError(errorMessage);
       setIsAutoFixingError(false);
+      setIsErrorFromLLM(false); // Generic compilation errors are not from LLM
       console.error("Client-side compilation error:", error);
       
       // Return the error so it can be saved with the revision
@@ -550,6 +557,7 @@ export const useD2CodeProcessor = ({
     hasUnsavedChanges,
     compiledSvg,
     compilationError,
+    isErrorFromLLM,
     isAutoFixingError,
     isSaving,
     copySuccess,
