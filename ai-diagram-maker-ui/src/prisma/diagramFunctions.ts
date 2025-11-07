@@ -1,5 +1,5 @@
 import { prismaClient } from './db'
-import { Prisma } from '@prisma/client'
+import { Prisma, DiagramConversation } from '@prisma/client'
 import { updateUserCreditBalance } from './subscriptionFunctions'
 import { PLAN_PROPERTY_NAMES } from './constants'
 
@@ -426,7 +426,7 @@ export async function deleteDiagram(diagramId: string, userId: string): Promise<
 /**
  * Create a diagram conversation record
  */
-export async function createDiagramConversation(data: CreateDiagramConversationData) {
+export async function createDiagramConversation(data: CreateDiagramConversationData): Promise<DiagramConversation> {
   const totalTokens = data.totalTokens || 0
   
   // IMPORTANT: creditsUsed should be calculated using cost-based method before calling this function

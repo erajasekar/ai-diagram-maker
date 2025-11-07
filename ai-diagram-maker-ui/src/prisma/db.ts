@@ -1,4 +1,5 @@
 import { config } from "@/lib/config";
+import type { PrismaClient as PrismaClientType } from "@prisma/client";
 
 // RAJA: Prisma client initialization - this module is loaded once at startup
 let initializationCount = 0;
@@ -20,30 +21,37 @@ const useAccelerate = (() => {
  * Import the appropriate PrismaClient based on Accelerate configuration
  * This import is done ONCE at module load time - no runtime overhead
  */
-let PrismaClient: any;
-let withAccelerate: any;
+type PrismaClientConstructor = new (options?: unknown) => PrismaClientType;
+type WithAccelerateFunction = () => (client: PrismaClientType) => PrismaClientType;
+
+let PrismaClient: PrismaClientConstructor;
+let withAccelerate: WithAccelerateFunction | undefined;
 
 if (useAccelerate) {
   console.log('RAJA: [Prisma Init] Loading Prisma Edge Client with Accelerate extension');
-  const edgeClient = require("@prisma/client/edge");
-  const accelerate = require("@prisma/extension-accelerate");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const edgeClient = require("@prisma/client/edge") as { PrismaClient: PrismaClientConstructor };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const accelerate = require("@prisma/extension-accelerate") as { withAccelerate: WithAccelerateFunction };
   PrismaClient = edgeClient.PrismaClient;
   withAccelerate = accelerate.withAccelerate;
 } else {
   console.log('RAJA: [Prisma Init] Loading standard Prisma Client');
-  const standardClient = require("@prisma/client");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const standardClient = require("@prisma/client") as { PrismaClient: PrismaClientConstructor };
   PrismaClient = standardClient.PrismaClient;
 }
 
 declare global {
-  var prisma: any | undefined;
+  // eslint-disable-next-line no-var
+  var prisma: PrismaClientType | undefined;
 }
 
 /**
  * Create Prisma client with appropriate configuration
  * This function is called ONCE per process lifecycle
  */
-const createPrismaClient = () => {
+const createPrismaClient = (): PrismaClientType => {
   initializationCount++;
   console.log(`RAJA: [Prisma Init] Creating Prisma client instance (count: ${initializationCount})`);
   console.log(`RAJA: [Prisma Init] Environment: ${config.env.nodeEnv}`);
@@ -52,10 +60,11 @@ const createPrismaClient = () => {
     log: config.env.isDevelopment 
       ? ['query', 'error', 'warn'] 
       : ['error'],
-  });
+  }) as PrismaClientType;
 
-  if (useAccelerate) {
+  if (useAccelerate && withAccelerate) {
     console.log('RAJA: [Prisma Init] ✅ Using Prisma Accelerate (Edge Client)');
+    // @ts-expect-error - Prisma Accelerate extension types are complex and don't align perfectly
     return client.$extends(withAccelerate());
   }
 
