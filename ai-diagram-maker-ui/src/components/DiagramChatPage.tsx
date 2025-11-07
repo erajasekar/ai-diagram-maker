@@ -549,6 +549,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             isStreamingD2={d2Processor.isStreamingD2}
             isAutoFixingError={d2Processor.isAutoFixingError}
             compilationError={d2Processor.compilationError}
+            isErrorFromLLM={d2Processor.isErrorFromLLM}
             copySuccess={d2Processor.copySuccess}
             diagramContainerRef={diagramContainerRef}
             svgWrapperRef={svgWrapperRef}

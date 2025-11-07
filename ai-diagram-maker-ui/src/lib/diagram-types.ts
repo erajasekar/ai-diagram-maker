@@ -33,6 +33,7 @@ export interface DiagramState {
   hasUnsavedChanges: boolean;
   compiledSvg: string;
   compilationError: string;
+  isErrorFromLLM: boolean; // Track if error is from LLM-generated code (true) or user-edited code (false)
   isAutoFixingError: boolean;
   isSaving: boolean;
   copySuccess: boolean;

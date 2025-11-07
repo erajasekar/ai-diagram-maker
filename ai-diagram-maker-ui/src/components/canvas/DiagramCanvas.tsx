@@ -16,6 +16,7 @@ interface DiagramCanvasProps {
   isStreamingD2: boolean;
   isAutoFixingError: boolean;
   compilationError: string;
+  isErrorFromLLM: boolean;
   copySuccess: boolean;
   diagramContainerRef: React.RefObject<HTMLDivElement | null>;
   svgWrapperRef: React.RefObject<HTMLDivElement | null>;
@@ -36,6 +37,7 @@ export const DiagramCanvas = ({
   isStreamingD2,
   isAutoFixingError,
   compilationError,
+  isErrorFromLLM,
   diagramContainerRef,
   svgWrapperRef,
   canvasRef,
@@ -56,7 +58,7 @@ export const DiagramCanvas = ({
       // Parse the error message into structured details
       // For auto-fix failures, the compilationError contains the full message
       // For regular errors, it contains the detailed error from D2 compiler
-      const autoFixContext = createAutoFixContext(compilationError);
+      const autoFixContext = createAutoFixContext(compilationError, isErrorFromLLM);
       
       let errorDetails;
       if (autoFixContext.isAutoFixFailure) {
@@ -68,22 +70,12 @@ export const DiagramCanvas = ({
         errorDetails = parseCompilationError(compilationError);
       }
       
-      // Check if this is an auto-fix failure
-      if (autoFixContext.isAutoFixFailure) {
-        return (
-          <AutoFixAlert 
-            state="failed" 
-            errorDetails={errorDetails}
-            autoFixContext={autoFixContext}
-          />
-        );
-      }
-      
-      // Regular compilation error - use the improved AutoFixAlert for consistency
+      // Always pass autoFixContext to handle both auto-fix failures and user-edited errors
       return (
         <AutoFixAlert 
           state="failed" 
           errorDetails={errorDetails}
+          autoFixContext={autoFixContext}
         />
       );
     }

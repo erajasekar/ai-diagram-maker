@@ -11,7 +11,7 @@ export function isAutoFixFailure(errorMessage: string): boolean {
   return errorMessage.includes("Unable to automatically fix") || 
          errorMessage.includes("You can:") ||
          errorMessage.includes("Rephrase your request") ||
-         errorMessage.includes("after") && errorMessage.includes("attempts")
+         (errorMessage.includes("after") && errorMessage.includes("attempts"))
 }
 
 /**
@@ -113,10 +113,15 @@ export function extractRetryCount(errorMessage: string): { retryCount?: number; 
 
 /**
  * Create auto-fix context from error message and retry information
+ * @param errorMessage - The compilation error message
+ * @param isFromLLM - Whether the error is from LLM-generated code (true) or user-edited code (false)
+ * @param retryCount - Number of retry attempts made
+ * @param maxRetries - Maximum retries allowed
  */
 export function createAutoFixContext(
-  errorMessage: string, 
-  retryCount?: number, 
+  errorMessage: string,
+  isFromLLM: boolean,
+  retryCount?: number,
   maxRetries?: number
 ): AutoFixContext {
   const isFailure = isAutoFixFailure(errorMessage)
@@ -124,6 +129,7 @@ export function createAutoFixContext(
   
   return {
     isAutoFixFailure: isFailure,
+    isFromLLM,
     retryCount: retryCount ?? extractedRetries.retryCount,
     maxRetries: maxRetries ?? extractedRetries.maxRetries,
   }
