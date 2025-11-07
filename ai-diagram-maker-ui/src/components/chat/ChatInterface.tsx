@@ -52,32 +52,31 @@ export const ChatInterface = ({
 }: ChatInterfaceProps) => {
   return (
     <div className="flex flex-col h-full">
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Diagram Title with Workspace */}
-        <div className="border-b border-border pb-3 mb-4">
-          <div className="flex items-center gap-2 flex-wrap">
-            {workspaceName && (
-              <>
-                <span className="text-sm text-muted-foreground">{workspaceName}</span>
-                <span className="text-sm text-muted-foreground">›</span>
-              </>
-            )}
-            <InlineEditableTitle
-              value={diagramTitle}
-              onSave={onTitleUpdate}
-              placeholder="New Diagram"
-              disabled={!canEditTitle}
-            />
-          </div>
+      {/* Diagram Title with Workspace - Fixed at top */}
+      <div className="shrink-0 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          {workspaceName && (
+            <>
+              <span className="text-sm text-muted-foreground">{workspaceName}</span>
+              <span className="text-sm text-muted-foreground">›</span>
+            </>
+          )}
+          <InlineEditableTitle
+            value={diagramTitle}
+            onSave={onTitleUpdate}
+            placeholder="New Diagram"
+            disabled={!canEditTitle}
+          />
         </div>
+      </div>
 
+      {/* Messages Area - Scrollable */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`flex ${
-              message.role === "user" ? "justify-end" : "justify-start"
-            }`}
+            className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
+              }`}
           >
             <ChatBubble role={message.role}>
               {/* Display file attachments */}
@@ -89,31 +88,27 @@ export const ChatInterface = ({
                     <div key={`file-${index}`} className="mb-2">
                       {filePart.mediaType?.startsWith('image/') ? (
                         <div className="mb-2">
-                          <Image 
-                            src={filePart.url} 
+                          <Image
+                            src={filePart.url}
                             alt={filePart.filename || 'Uploaded image'}
                             width={400}
                             height={200}
                             className="max-w-full h-auto rounded border max-h-[200px]"
                           />
                           {filePart.filename && (
-                            <div className={`text-xs mt-1 ${
-                              message.role === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
-                            }`}>
+                            <div className={`text-xs mt-1 ${message.role === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
+                              }`}>
                               {filePart.filename}
                             </div>
                           )}
                         </div>
                       ) : (
-                        <div className={`flex items-center space-x-2 p-2 rounded border ${
-                          message.role === "user" ? "bg-primary/90 border-primary/60" : "bg-muted/50 border-border"
-                        }`}>
-                          <FileText className={`w-4 h-4 ${
-                            message.role === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
-                          }`} />
-                          <span className={`text-sm ${
-                            message.role === "user" ? "text-primary-foreground/90" : "text-foreground"
+                        <div className={`flex items-center space-x-2 p-2 rounded border ${message.role === "user" ? "bg-primary/90 border-primary/60" : "bg-muted/50 border-border"
                           }`}>
+                          <FileText className={`w-4 h-4 ${message.role === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
+                            }`} />
+                          <span className={`text-sm ${message.role === "user" ? "text-primary-foreground/90" : "text-foreground"
+                            }`}>
                             {filePart.filename || 'Uploaded file'}
                           </span>
                         </div>
@@ -121,7 +116,7 @@ export const ChatInterface = ({
                     </div>
                   );
                 })}
-              
+
               {/* Display text content */}
               <CollapsibleText
                 text={cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
@@ -129,7 +124,7 @@ export const ChatInterface = ({
                 className="text-sm"
                 variant={message.role === "user" ? "user" : "assistant"}
                 renderContent={(text) => (
-                  <Streamdown 
+                  <Streamdown
                     parseIncompleteMarkdown={true}
                     components={chatMessageComponents}
                   >
@@ -137,7 +132,7 @@ export const ChatInterface = ({
                   </Streamdown>
                 )}
               />
-              
+
               {/* Display metadata for assistant messages */}
               {message.role === 'assistant' && <MessageMetadata message={message} />}
             </ChatBubble>
