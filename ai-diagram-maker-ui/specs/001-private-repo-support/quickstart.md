@@ -124,6 +124,15 @@ npx prisma studio
 
 ## 4. Implementation Architecture
 
+### Architecture Decision: Server Actions vs API Routes
+
+**Decision**: Hybrid approach based on research findings (see `research.md`)
+
+- **Server Actions**: All user-initiated operations (repository management, code fetching, workspace associations)
+- **API Routes**: OAuth callbacks only (required for external redirects)
+
+**Rationale**: Server Actions provide better DX for authenticated operations, while OAuth callbacks require API routes for external redirect handling.
+
 ### Directory Structure
 
 ```
@@ -131,16 +140,14 @@ src/
 ├── app/
 │   ├── actions/
 │   │   ├── code2prompt-actions.ts          # ✅ Existing - already supports accessToken
-│   │   ├── github-oauth-actions.ts         # ⏳ NEW - To be implemented
-│   │   └── source-control-actions.ts       # ⏳ NEW - To be implemented
+│   │   ├── github-oauth-actions.ts         # ⏳ NEW - OAuth initiation (Server Action)
+│   │   └── source-control-actions.ts       # ⏳ NEW - All repository operations (Server Actions)
 │   │
 │   ├── api/
 │   │   └── auth/
 │   │       └── github/
-│   │           ├── authorize/
-│   │           │   └── route.ts             # ⏳ NEW - OAuth initiation
 │   │           └── callback/
-│   │               └── route.ts             # ⏳ NEW - OAuth callback
+│   │               └── route.ts             # ⏳ NEW - OAuth callback ONLY (API Route)
 │   │
 │   └── account/
 │       └── source-control/
@@ -297,37 +304,54 @@ Code2Prompt uses token for GitHub API calls
 - `GET https://api.github.com/user/repos?per_page=100` - List repositories
 - `GET https://api.github.com/repos/{owner}/{repo}` - Get repository details
 
-### Step 5: Implement API Routes
+### Step 5: Implement API Route (OAuth Callback Only)
 
-**Files**:
-- `src/app/api/auth/github/authorize/route.ts`
-- `src/app/api/auth/github/callback/route.ts`
+**File**: `src/app/api/auth/github/callback/route.ts`
+
+**Purpose**: Handle GitHub OAuth callback (external redirect)
+
+**Why API Route**: OAuth callbacks require full URL control for external redirects. Server Actions cannot handle this.
 
 **Reference**: See `contracts/github-oauth-api.yaml` for complete API specification
 
-### Step 6: Implement Server Actions
+### Step 6: Implement Server Actions (All User Operations)
 
 **Files**:
 - `src/app/actions/github-oauth-actions.ts`
 - `src/app/actions/source-control-actions.ts`
 
-**Purpose**: Server actions called from UI components
+**Purpose**: Server actions called from UI components (preferred over API routes)
 
 **Key Actions**:
-- `initiatGitHubOAuth(workspaceId?)`
-- `getSourceControlConnections()`
-- `disconnectSourceControlConnection(connectionId)`
-- `listRepositoriesForConnection(connectionId)`
-- `associateRepositoryWithWorkspace(workspaceId, repositoryId)`
+- `initiateGitHubOAuthAction(workspaceId?)` - Generate OAuth URL
+- `getSourceControlConnectionsAction()` - List connections
+- `disconnectSourceControlConnectionAction(connectionId)` - Remove connection
+- `listRepositoriesForConnectionAction(connectionId, forceRefresh?)` - List repos
+- `listBranchesForRepositoryAction(repositoryId)` - List branches (NEW)
+- `associateRepositoryWithWorkspaceAction(workspaceId, repositoryId)` - Link repo (no branch stored)
+- `getWorkspaceSourceControlSettingsAction(workspaceId)` - Get current association
+- `fetchRepositoryCodeAction(workspaceId, paths, branch, maxFiles?)` - Fetch code with branch selection
+
+**Branch Selection**: Branch is passed per request, NOT stored in workspace settings
+
+**Reference**: See `contracts/server-actions-api.yaml` for complete specification
 
 ### Step 7: Implement UI Components
 
 **Files**:
-- `src/components/github/github-oauth-dialog.tsx`
-- `src/components/github/repository-selector.tsx`
-- `src/components/github/connection-status.tsx`
+- `src/components/github/github-oauth-dialog.tsx` - OAuth connection UI
+- `src/components/github/repository-selector.tsx` - Repository selection dropdown
+- `src/components/github/branch-selector.tsx` - Branch selection dropdown (NEW)
+- `src/components/github/connection-status.tsx` - Connection status display
+- `src/components/github/code-selection-interface.tsx` - File/folder + branch selection
 
 **UI Framework**: shadcn/ui components (Button, Dialog, Select, Alert, Card)
+
+**Branch Selector Component**: 
+- Fetches branches via `listBranchesForRepositoryAction()`
+- Preselects default branch
+- User can change before generating diagram
+- No branch is stored in workspace settings
 
 ### Step 8: Update Code2Prompt Actions
 

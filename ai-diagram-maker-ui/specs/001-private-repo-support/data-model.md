@@ -250,9 +250,16 @@ model WorkspaceSourceControlSettings {
 4. `exportFormats` array items must be: 'd2', 'png', 'svg', or 'mermaid'
 
 **For Private Repo Feature (Phase 1)**:
-- Only `repositoryId` and `branch` are used
+- Only `repositoryId` is used for workspace association
+- `branch` is selected per diagram run (not stored in settings)
 - `storagePreference` defaults to 'database' (source control storage is future phase)
 - `autoCommit`, `destinationPath`, `exportFormats` not used in Phase 1
+
+**Branch Selection Strategy** (from clarifications):
+- Users choose branch for each diagram generation
+- Default branch is preselected in UI
+- Branch selection is part of code selection interface
+- No commit SHA support (branch names only)
 
 ## Access Patterns & Queries
 
