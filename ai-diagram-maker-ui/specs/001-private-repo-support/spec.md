@@ -5,6 +5,12 @@
 **Status**: Draft  
 **Input**: User description: "I want to add private git repo support for code to diagram generation."
 
+## Clarifications
+
+### Session 2025-11-07
+
+- Q: How should branch selection work when generating diagrams from private repositories? → A: Allow users to pick any branch per diagram run
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - First-Time Private Repository Connection and Diagram Generation (Priority: P1)
@@ -141,7 +147,7 @@ A user creating or editing a workspace wants to proactively connect a GitHub rep
 - **FR-019**: System MUST use the same code-to-diagram generation flow as public repositories once code is fetched
 - **FR-020**: System MUST handle API rate limits gracefully with appropriate error messages
 - **FR-021**: System MUST validate file paths and repository structure before fetching code
-- **FR-022**: System MUST fetch code from the repository's default branch unless specified otherwise
+- **FR-022**: System MUST let users choose the branch for each diagram run (default branch preselected) and fetch code from that branch without supporting commit SHA input
 
 #### Source Control Settings Page
 
