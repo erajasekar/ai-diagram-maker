@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink,  } from 'lucide-react'
+import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink  } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
@@ -87,7 +87,7 @@ export default function AccountContent() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">d
+    <div className="max-w-4xl mx-auto p-6">
       <div className="space-y-8">
         {/* Page Header */}
         <div className="border-b pb-6">
