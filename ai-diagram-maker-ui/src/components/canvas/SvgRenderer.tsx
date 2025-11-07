@@ -29,14 +29,14 @@ export const SvgRenderer = ({
       className={`svg-container ${className}`}
       style={{
         flex: 1,
-        overflow: 'visible',
+        overflow: 'auto',
         position: 'relative',
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'flex-start',
         height: '100%',
-        minHeight: '400px',
-        padding: '20px'
+        minHeight: '300px',
+        padding: '8px'
       }}
       onDoubleClick={onDoubleClick}
     >

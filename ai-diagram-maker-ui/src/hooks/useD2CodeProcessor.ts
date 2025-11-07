@@ -1,12 +1,12 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
-import { 
-  D2CodeSource, 
+import {
+  D2CodeSource,
   MAX_LLM_D2_CODE_RETRY,
-  type DiagramState, 
-  type StreamingState 
+  type DiagramState,
+  type StreamingState
 } from '@/lib/diagram-types';
-import { 
+import {
   createAutoFixMessage,
   generateDiagramTitle,
   generateChangeComment,
@@ -31,6 +31,7 @@ interface UseD2CodeProcessorProps {
     costUsd?: number;
     processingTime?: number;
   } | null>;
+  onDiagramCompiled?: () => void; // Callback when diagram is successfully compiled
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -43,8 +44,8 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   renderD2WithTerrastruct: (d2Code: string) => Promise<void>;
   saveDiagramToDatabase: (
-    d2Code: string, 
-    message: CustomUIMessage, 
+    d2Code: string,
+    message: CustomUIMessage,
     userPrompt: string,
     source: D2CodeSource,
     workspaceId?: string,
@@ -79,12 +80,13 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
 }
 
-export const useD2CodeProcessor = ({ 
+export const useD2CodeProcessor = ({
   onAppendMessage,
   initialDiagramId,
   initialDiagram,
   currentWorkspaceIdRef,
-  code2PromptMetadataRef
+  code2PromptMetadataRef,
+  onDiagramCompiled
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -141,8 +143,8 @@ export const useD2CodeProcessor = ({
 
   // Helper function to save diagram to database asynchronously
   const saveDiagramToDatabase = useCallback(async (
-    d2Code: string, 
-    message: CustomUIMessage, 
+    d2Code: string,
+    message: CustomUIMessage,
     userPrompt: string,
     source: D2CodeSource,
     passedWorkspaceId?: string,
@@ -153,34 +155,34 @@ export const useD2CodeProcessor = ({
     try {
       // Use passed workspaceId if provided, otherwise fall back to ref
       const currentWorkspaceId = passedWorkspaceId || currentWorkspaceIdRef?.current;
-      
+
       // Ensure workspaceId is provided - this should never happen with proper UI flow
       if (!currentWorkspaceId) {
         console.error('❌ No workspaceId provided for diagram save operation');
         return;
       }
-      
+
       // Extract metadata from the message if available
       const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
-      
+
       // Extract LLM response text (without D2 code) from message
       let llmResponseText: string | undefined;
       if (message.role === 'assistant' && message.parts) {
         const fullText = extractTextFromMessageParts(message.parts);
         llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
       }
-      
+
       // Determine if we should update existing diagram or create new one
       const shouldUpdateExisting = diagramIdRef.current && (
-        source === D2CodeSource.USER_EDIT || 
-        source === D2CodeSource.TEXT_MARKDOWN_BLOCK || 
+        source === D2CodeSource.USER_EDIT ||
+        source === D2CodeSource.TEXT_MARKDOWN_BLOCK ||
         source === D2CodeSource.TOOL_RESULT
       );
-      
+
       // Generate title from D2 code first, fallback to user prompt
       const title = generateDiagramTitle(userPrompt, d2Code);
       const changeComment = generateChangeComment(userPrompt, source);
-      
+
       if (revisionOnly) {
         // Save only diagram revision without conversation tracking
         const actionData = {
@@ -191,15 +193,15 @@ export const useD2CodeProcessor = ({
           workspaceId: currentWorkspaceId,
           compilationError: compilationError || undefined,
         };
-        
+
         const result = await saveDiagramRevisionOnlyAction(actionData);
-        
+
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
-          
+
           console.log(`✅ DiagramRevision saved: ${latestRevision.id} (diagram: ${diagram.id})`);
-          
+
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
           setCurrentDiagramTitle(diagram.title);
@@ -213,20 +215,20 @@ export const useD2CodeProcessor = ({
         // Save diagram revision with conversation tracking
         // Get code2prompt metadata if available
         const code2PromptMetadata = code2PromptMetadataRef?.current;
-        
+
         // Calculate combined token usage (LLM + code2prompt)
         const combinedInputTokens = (metadata?.inputTokens || 0) + (code2PromptMetadata?.tokensUsed?.inputTokens || 0);
         const combinedOutputTokens = (metadata?.outputTokens || 0) + (code2PromptMetadata?.tokensUsed?.outputTokens || 0);
         const combinedCachedInputTokens = (metadata?.cachedInputTokens || 0); // Only LLM has cached tokens (reads), not code2prompt
         const combinedCacheWriteInputTokens = (metadata?.cacheWriteInputTokens || 0); // Only LLM has cache writes, not code2prompt
         const combinedTotalTokens = (metadata?.totalTokens || 0) + (code2PromptMetadata?.tokensUsed?.totalTokens || 0);
-        
+
         // Calculate combined cost (LLM + code2prompt)
         const combinedCost = (metadata?.totalCost || 0) + (code2PromptMetadata?.costUsd || 0);
-        
+
         // Calculate combined processing time (LLM + code2prompt)
         const combinedProcessingTime = (metadata?.executionTime || 0) + (code2PromptMetadata?.processingTime || 0);
-        
+
         // Calculate combined credits using cost-based method
         const creditCalculation = calculateAICredits(
           metadata?.model || 'claude-sonnet-4.5',
@@ -235,7 +237,7 @@ export const useD2CodeProcessor = ({
           combinedCachedInputTokens,
           combinedCacheWriteInputTokens
         );
-        
+
         // Detect conversation type based on code2prompt metadata and uploaded files
         let conversationType: string = 'text';
         if (code2PromptMetadata) {
@@ -247,7 +249,7 @@ export const useD2CodeProcessor = ({
             conversationType = 'document';
           }
         }
-        
+
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
@@ -255,7 +257,7 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
           compilationError: compilationError || undefined,
-          
+
           // Conversation data - includes both LLM and code2prompt costs
           prompt: userPrompt,
           llmResponse: llmResponseText,
@@ -271,25 +273,25 @@ export const useD2CodeProcessor = ({
           processingTime: combinedProcessingTime,
           errorMessage: undefined
         };
-        
+
         const result = await saveDiagramAndRevisionAndConversationAction(actionData);
-        
+
         // Clear code2prompt metadata after use so it doesn't apply to subsequent saves
         if (code2PromptMetadataRef) {
           code2PromptMetadataRef.current = null;
         }
-        
+
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0];
-          
+
           console.log(`✅ Diagram saved successfully:`, {
             diagramId: diagram.id,
             latestRevisionId: latestRevision.id,
             isNewDiagram: !shouldUpdateExisting,
             includedCode2PromptCost: !!code2PromptMetadata
           });
-          
+
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
           setCurrentDiagramTitle(diagram.title);
@@ -318,10 +320,10 @@ export const useD2CodeProcessor = ({
     try {
       // Use debounced compilation for streaming to avoid excessive concurrent requests
       const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300);
-    
+
       if (result.svg) {
         console.log('🎨 Debounced client-side compilation - Success, SVG Length:', result.svg.length);
-        
+
         const svgToSet = typeof result.svg === 'string' ? result.svg : '';
         setStreamingD2Html(svgToSet);
         setCompiledSvg(result.svg);
@@ -336,9 +338,9 @@ export const useD2CodeProcessor = ({
 
   const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false): Promise<string | null> => {
     if (!d2Code.trim()) return null;
-    
+
     setCompilationError("");
-    
+
     try {
       // Use regular compilation (not debounced) for explicit compile requests
       const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM);
@@ -348,6 +350,12 @@ export const useD2CodeProcessor = ({
         setRetryCount(0);
         setIsAutoFixingError(false);
         console.log('✅ D2 compilation successful');
+
+        // Call onDiagramCompiled callback if provided
+        if (onDiagramCompiled) {
+          onDiagramCompiled();
+        }
+
         return null; // No error
       } else if (result.error === "Compilation cancelled") {
         // Don't process cancelled compilations
@@ -356,24 +364,24 @@ export const useD2CodeProcessor = ({
         const errorMessage = result.error || 'Unknown compilation error';
         const errorDetails = result.details;
         console.error("D2 compilation error:", errorMessage, errorDetails ? `Details: ${errorDetails}` : '');
-        
+
         // Only retry if this is LLM-generated code and we haven't exceeded max retries
         if (isFromLLM && retryCountRef.current < MAX_LLM_D2_CODE_RETRY) {
           console.log(`D2 compilation failed (attempt ${retryCountRef.current + 1}/${MAX_LLM_D2_CODE_RETRY}). Requesting LLM to fix the error.`);
-          
+
           setIsAutoFixingError(true);
           setCompilationError("");
-          
+
           // Increment retry count
           setRetryCount(prev => prev + 1);
-          
+
           // Send error back to LLM for correction - use detailed error for better LLM understanding
           const llmErrorMessage = createAutoFixMessage(errorDetails || errorMessage);
           await onAppendMessage({
             role: "user",
             content: llmErrorMessage
           });
-          
+
           // Return the error so it can be saved with the current revision
           return errorDetails || errorMessage;
         } else if (isFromLLM && retryCountRef.current >= MAX_LLM_D2_CODE_RETRY) {
@@ -383,7 +391,7 @@ export const useD2CodeProcessor = ({
           setIsAutoFixingError(false);
           setCompilationError(finalError);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
-          
+
           // Return the final error so it can be saved with the revision
           return finalError;
         } else {
@@ -392,7 +400,7 @@ export const useD2CodeProcessor = ({
           setIsAutoFixingError(false);
           setCompilationError(errorToSet);
           console.error("D2 compilation error (user-edited code):", errorMessage);
-          
+
           // Return the error so it can be saved with the revision
           return errorToSet;
         }
@@ -402,7 +410,7 @@ export const useD2CodeProcessor = ({
       setCompilationError(errorMessage);
       setIsAutoFixingError(false);
       console.error("Client-side compilation error:", error);
-      
+
       // Return the error so it can be saved with the revision
       return errorMessage;
     }
@@ -412,31 +420,31 @@ export const useD2CodeProcessor = ({
   useEffect(() => {
     if (initialDiagram && initialDiagramId && initialDiagramId !== "new") {
       console.log('🔄 Loading initial diagram:', initialDiagram.id);
-      
+
       // Set diagram metadata
       setCurrentDiagramId(initialDiagram.id);
       setCurrentDiagramTitle(initialDiagram.title);
       diagramIdRef.current = initialDiagram.id;
-      
+
       // Get latest revision
       const latestRevision = initialDiagram.revisions[0];
       if (latestRevision) {
         setCurrentDiagramRevisionId(latestRevision.id);
         diagramRevisionIdRef.current = latestRevision.id;
         latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
-        
+
         // Load D2 code and compile it
         // Note: diagramCode can be null if stored in source control
         const d2Code = latestRevision.diagramCode || "";
         setCurrentD2Code(d2Code);
         setEditableD2Code(d2Code);
         setHasUnsavedChanges(false);
-        
+
         // Compile the D2 code to show the diagram
         // Also call renderD2WithTerrastruct to ensure streamingD2Html is set
         compileD2Code(d2Code, false);
-       // renderD2WithTerrastruct(d2Code);
-        
+        // renderD2WithTerrastruct(d2Code);
+
       }
     }
   }, [initialDiagram, initialDiagramId, compileD2Code]);
@@ -446,11 +454,11 @@ export const useD2CodeProcessor = ({
   const processD2Code = useCallback((d2Code: string, _source: D2CodeSource) => {
     // Note: source parameter is required by interface but not currently used in implementation
     // It's kept for API consistency and potential future use for source-specific processing
-    
+
     // Don't clear diagram ID - we want to update existing diagrams, not create new ones
     // The diagram ID should only be cleared when explicitly creating a new diagram
     // (e.g., when user clicks "New Diagram" button or navigates to /diagram/new)
-    
+
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);
     setHasUnsavedChanges(false);
@@ -464,16 +472,16 @@ export const useD2CodeProcessor = ({
 
   const saveD2Code = useCallback(async () => {
     if (!hasUnsavedChanges) return;
-    
+
     setIsSaving(true);
     try {
       // Update current code state
       setCurrentD2Code(editableD2Code);
       setHasUnsavedChanges(false);
-      
+
       // Compile the code first to get any compilation error
       const compilationError = await compileD2Code(editableD2Code, false);
-      
+
       // Save user-edited code to database with compilation result
       const mockMessage: CustomUIMessage = {
         id: `user-edit-${Date.now()}`,
@@ -484,22 +492,22 @@ export const useD2CodeProcessor = ({
           hasD2Code: true
         }
       };
-      
-      const userPrompt = lastUserPromptRef.current 
+
+      const userPrompt = lastUserPromptRef.current
         ? lastUserPromptRef.current + ' (user edited)'
         : ' (user edited)';
-      
+
       // Save with compilation error if any
       await saveDiagramToDatabase(
-        editableD2Code, 
-        mockMessage, 
-        userPrompt, 
-        D2CodeSource.USER_EDIT, 
+        editableD2Code,
+        mockMessage,
+        userPrompt,
+        D2CodeSource.USER_EDIT,
         currentWorkspaceIdRef?.current, // workspaceId
         true, // revisionOnly
         compilationError
       );
-      
+
     } catch (error) {
       console.error("Failed to save user-edited D2 code:", error);
       setHasUnsavedChanges(true); // Restore unsaved state on error
@@ -511,7 +519,7 @@ export const useD2CodeProcessor = ({
   const copyD2Code = useCallback(async (viewMode: "chat" | "code") => {
     const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
     if (!codeToCopy) return;
-    
+
     try {
       await navigator.clipboard.writeText(codeToCopy);
       setCopySuccess(true);
@@ -532,7 +540,7 @@ export const useD2CodeProcessor = ({
     if (!compiledSvg) return;
 
     const filename = generateExportFilename(currentDiagramTitle, 'png');
-    
+
     try {
       // Client-side PNG export
       await exportPngUtil(compiledSvg, filename, aspectRatio);
@@ -554,13 +562,13 @@ export const useD2CodeProcessor = ({
     isSaving,
     copySuccess,
     retryCount,
-    
+
     // Streaming state
     streamingD2Code,
     isStreamingD2,
     streamingMessageText,
     streamingD2Html,
-    
+
     // Diagram management
     currentDiagramId,
     currentDiagramRevisionId,
@@ -570,7 +578,7 @@ export const useD2CodeProcessor = ({
     setCurrentDiagramRevisionId,
     setCurrentDiagramTitle,
     setLastUserPrompt,
-    
+
     // Actions
     processD2Code,
     compileD2Code,
@@ -581,14 +589,14 @@ export const useD2CodeProcessor = ({
     exportPng,
     renderD2WithTerrastruct,
     saveDiagramToDatabase,
-    
+
     // Setters for streaming state (needed for external updates)
     setStreamingD2Code,
     setIsStreamingD2,
     setStreamingMessageText,
     setStreamingD2Html,
     setIsAutoFixingError,
-    
+
     // Additional state setters
     setCurrentD2Code,
     setEditableD2Code,
@@ -597,7 +605,7 @@ export const useD2CodeProcessor = ({
     setHasUnsavedChanges,
     setCompiledSvg,
     setCompilationError,
-    
+
     // Append message function
     onAppendMessage
   };

@@ -8,6 +8,7 @@ import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { FullscreenDiagramViewer } from './canvas/FullscreenDiagramViewer';
 import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
+import { OpenDiagramDialog } from './diagram-editor/OpenDiagramDialog';
 import { ConfirmationDialog } from './ui/confirmation-dialog';
 import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
 import { CodeGenerationLoadingOverlay } from './chat/CodeGenerationLoadingOverlay';
@@ -22,6 +23,16 @@ import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
+import { Button } from './ui/button';
+import { MessageSquare, Image, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { Separator } from '@/components/ui/separator';
 
 interface DiagramChatPageProps {
   diagramId?: string; // "new" for new diagram, actual ID for existing
@@ -34,17 +45,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showCodeUploadDialog, setShowCodeUploadDialog] = useState(false);
   const [isCodeGenerationLoading, setIsCodeGenerationLoading] = useState(false);
+  const [mobileView, setMobileView] = useState<'chat' | 'canvas'>('chat'); // Mobile view toggle
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
+  const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const router = useRouter();
-  
+
   // Determine if this is a new diagram
   const isNewDiagram = diagramId === "new" || !diagramId;
-  
+
   // Refs for components
   const chatEndRef = useRef<HTMLDivElement>(null);
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  
+
   // Refs for stable references in hooks
   const currentD2CodeRef = useRef<string>("");
   const currentDiagramIdRef = useRef<string>("");
@@ -76,7 +90,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     initialDiagramId: isNewDiagram ? undefined : diagramId,
     initialDiagram: initialDiagram,
     currentWorkspaceIdRef: currentWorkspaceIdRef,
-    code2PromptMetadataRef: code2PromptMetadataRef
+    code2PromptMetadataRef: code2PromptMetadataRef,
+    onDiagramCompiled: useCallback(() => {
+      // Auto-switch to canvas view on mobile when diagram is successfully created
+      if (window.innerWidth < 768) { // md breakpoint
+        setMobileView('canvas');
+      }
+    }, [])
   });
 
   const zoomControls = useZoomControls({
@@ -151,7 +171,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleNewDiagram = useCallback(() => {
     // Clear all chat messages
     chat.clearMessages();
-    
+
     // Reset D2 processor state
     d2Processor.setCurrentDiagramId("");
     d2Processor.setCurrentDiagramRevisionId("");
@@ -167,21 +187,21 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     d2Processor.setIsSaving(false);
     d2Processor.setRetryCount(0);
     d2Processor.setHasUnsavedChanges(false);
-    
+
     // Clear canvas SVG states to remove old diagram from display
     d2Processor.setCompiledSvg("");
     d2Processor.setCompilationError("");
-    
+
     // Clear code2prompt metadata
     code2PromptMetadataRef.current = null;
-    
+
     // Reset diagram title
     diagramTitle.setTitle("New Diagram");
-    
+
     // Reset view mode to chat
     setViewMode("chat");
-  
-    
+
+
     // Navigate to new diagram URL
     router.push('/diagram/new');
   }, [chat, d2Processor, diagramTitle, router]);
@@ -202,13 +222,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
       console.log('Generating diagram prompt from code:', data);
-      
+
       // If user is viewing an old revision, automatically switch back to latest
       // so the chat continues on the current version
       if (!revisionViewer.isViewingLatest) {
         revisionViewer.resetToLatest();
       }
-      
+
       const result = await generateDiagramPromptFromCode({
         repositoryUrl: data.repositoryUrl,
         diagramType: data.diagramType,
@@ -225,27 +245,27 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           costUsd: result.costUsd,
           processingTime: result.processingTime,
         };
-        
+
         // Track the user prompt for database saving
         handleUserPromptTracking(result.diagramPrompt);
-        
+
         // Automatically send the generated prompt as a user message
         // This triggers the diagram generation immediately
         await chat.append({
           role: "user",
           content: result.diagramPrompt
         });
-        
+
         // Invalidate credit cache since credits were used
         CreditSyncService.invalidateCreditCache();
       } else {
         console.error('Failed to generate diagram prompt:', result.error, result.details);
-        
+
         // Show user-friendly error notification with error code
-        const errorTitle = result.errorCode 
+        const errorTitle = result.errorCode
           ? `${result.error || 'Failed to Generate Diagram'} (${result.errorCode})`
           : result.error || 'Failed to Generate Diagram';
-        
+
         toast.error(errorTitle, {
           description: result.details || 'An error occurred while analyzing your code. Please try again.',
           duration: 6000,
@@ -253,11 +273,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       }
     } catch (error) {
       console.error('Error in handleGeneratePrompt:', error);
-      
+
       // Show generic error notification for unexpected errors
       toast.error('Unexpected Error', {
-        description: error instanceof Error 
-          ? error.message 
+        description: error instanceof Error
+          ? error.message
           : 'An unexpected error occurred. Please try again or contact support.',
         duration: 6000,
       });
@@ -308,7 +328,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   // Track previous D2 code to detect when new revisions are saved
   const previousD2CodeRef = useRef<string>('');
-  
+
   // Refresh revisions when D2 code changes (indicates a new revision was saved)
   useEffect(() => {
     if (d2Processor.currentDiagramId && d2Processor.currentD2Code) {
@@ -330,7 +350,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     try {
       // Update via the title hook (which calls the server action)
       await diagramTitle.updateTitle(newTitle);
-      
+
       // Also update the D2 processor hook to keep them in sync
       d2Processor.setCurrentDiagramTitle(newTitle);
     } catch (error) {
@@ -354,16 +374,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
     if (!chat.input.trim() && !chat.files?.length) return;
-    
+
     // If user is viewing an old revision, automatically switch back to latest
     // so the chat continues on the current version
     if (!revisionViewer.isViewingLatest) {
       revisionViewer.resetToLatest();
     }
-    
+
     // Track the user prompt for database saving
     handleUserPromptTracking(chat.input.trim());
-    
+
     chat.handleSubmit(e);
   }, [chat, handleUserPromptTracking, revisionViewer]);
 
@@ -378,7 +398,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       if (focusTimeoutRef.current) {
         clearTimeout(focusTimeoutRef.current);
       }
-      
+
       // Add a small delay to ensure the canvas is fully rendered
       focusTimeoutRef.current = setTimeout(() => {
         canvasRef.current?.focus({ preventScroll: true });
@@ -435,20 +455,29 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     await revisionViewer.revertToRevision();
   }, [revisionViewer]);
 
+  // Handler for saving code with mobile view switch
+  const handleSaveCode = useCallback(async () => {
+    await d2Processor.saveD2Code();
+    // Switch to canvas view on mobile after saving to show the result
+    if (window.innerWidth < 768) { // md breakpoint
+      setMobileView('canvas');
+    }
+  }, [d2Processor]);
+
   // Add keyboard shortcut for saving
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
         if (viewMode === "code" && d2Processor.hasUnsavedChanges) {
-          d2Processor.saveD2Code();
+          handleSaveCode();
         }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewMode, d2Processor.hasUnsavedChanges, d2Processor.saveD2Code, d2Processor]);
+  }, [viewMode, d2Processor.hasUnsavedChanges, handleSaveCode]);
 
   return (
     <>
@@ -466,141 +495,263 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         isLoading={revisionViewer.isReverting}
       />
 
-      <div className="flex bg-background flex-col" style={{ height: 'calc(100vh - 64px)' }}>
-        <div className="flex flex-1">
-          {/* Left Sidebar - Navigation */}
-          <DiagramEditorSidebar
-            workspaces={workspaceSelector.workspaces}
-            currentWorkspace={workspaceSelector.currentWorkspace}
-            onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-            isWorkspaceLoading={workspaceSelector.isLoading}
-            isNewDiagram={isNewDiagram}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            onNewDiagram={handleNewDiagram}
-            onClearChatHistory={chat.clearMessages}
-          />
+      <div className="flex bg-background flex-col h-full" style={{ height: 'calc(100vh - 64px)' }}>
+        {/* Mobile View Toggle - Only visible on mobile */}
+        <div className="md:hidden flex border-b border-border bg-card mt-3">
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-none border-r"
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72">
+              <SheetHeader>
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col gap-2 mt-6">
+                {/* Workspace Info */}
+                <div className="px-3 py-2 bg-muted rounded-lg">
+                  <div className="text-xs text-muted-foreground mb-1">Workspace</div>
+                  <div className="flex items-center gap-2">
+                    <Folder className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm font-medium">{workspaceSelector.currentWorkspace?.name || 'Default'}</span>
+                  </div>
+                </div>
 
-        {/* Middle Panel - Chat Interface or Code Editor */}
-        <div className="w-1/3 min-w-[400px] bg-card border-r border-border flex flex-col">
-          {/* Chat Messages or Code View */}
-          {viewMode === "chat" ? (
-            <>
-              <ChatInterface
-                messages={chat.messages}
-                input={chat.input}
-                onInputChange={chat.handleInputChange}
-                onSubmit={handleSubmit}
-                isLoading={chat.isLoading}
-                files={chat.files}
-                fileInputRef={chat.fileInputRef}
-                onFileChange={chat.handleFileChange}
-                onRemoveFile={chat.removeFile}
-                onTriggerFileInput={chat.triggerFileInput}
-                onTriggerCodeUpload={handleTriggerCodeUpload}
-                showCodeUpload={!d2Processor.currentDiagramId}
-                workspaceName={workspaceSelector.currentWorkspace?.name}
-                diagramTitle={diagramTitle.title}
-                onTitleUpdate={handleTitleUpdate}
-                canEditTitle={!!d2Processor.currentDiagramId}
-              />
-              <div ref={chatEndRef} />
-            </>
-          ) : (
-            <CodeEditor
-              currentD2Code={d2Processor.currentD2Code}
-              editableD2Code={d2Processor.editableD2Code}
-              streamingD2Code={d2Processor.streamingD2Code}
-              isStreamingD2={d2Processor.isStreamingD2}
-              hasUnsavedChanges={d2Processor.hasUnsavedChanges}
-              isSaving={d2Processor.isSaving}
-              copySuccess={d2Processor.copySuccess}
-              onCodeChange={d2Processor.handleCodeChange}
-              onSave={d2Processor.saveD2Code}
-              onCopy={() => d2Processor.copyD2Code(viewMode)}
-            />
-          )}
+                <Separator className="my-2" />
+
+                {/* Open Diagram */}
+                <Button
+                  variant="outline"
+                  className="justify-start"
+                  onClick={() => {
+                    setOpenDiagramDialogOpen(true);
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  <FolderOpen className="w-4 h-4 mr-2" />
+                  Open Diagram
+                </Button>
+
+                {/* New Diagram */}
+                <Button
+                  className="justify-start bg-gradient-to-r from-primary to-primary-600"
+                  onClick={() => {
+                    handleNewDiagram();
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  New Diagram
+                </Button>
+
+                {/* Switch View Mode */}
+                <Button
+                  variant="outline"
+                  className="justify-start"
+                  onClick={() => {
+                    setViewMode(viewMode === 'chat' ? 'code' : 'chat');
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  {viewMode === 'chat' ? (
+                    <>
+                      <Code className="w-4 h-4 mr-2" />
+                      Switch to Code Mode
+                    </>
+                  ) : (
+                    <>
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Switch to Chat Mode
+                    </>
+                  )}
+                </Button>
+
+                {/* Clear Chat History - Only in chat mode */}
+                {viewMode === 'chat' && (
+                  <>
+                    <Separator className="my-2" />
+                    <Button
+                      variant="outline"
+                      className="justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => {
+                        chat.clearMessages();
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      <RotateCcw className="w-4 h-4 mr-2" />
+                      Clear Chat History
+                    </Button>
+                  </>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          <Button
+            variant={mobileView === 'chat' ? 'default' : 'ghost'}
+            className="flex-1 rounded-none"
+            onClick={() => setMobileView('chat')}
+          >
+            <MessageSquare className="w-4 h-4 mr-2" />
+            Chat
+          </Button>
+          <Button
+            variant={mobileView === 'canvas' ? 'default' : 'ghost'}
+            className="flex-1 rounded-none"
+            onClick={() => setMobileView('canvas')}
+          >
+            <Image className="w-4 h-4 mr-2" />
+            Canvas
+          </Button>
         </div>
 
-        {/* Right Panel - Canvas View */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <DiagramCanvasHeader
-            currentD2Code={d2Processor.currentD2Code}
-            compiledSvg={d2Processor.compiledSvg}
-            copySuccess={d2Processor.copySuccess}
-            onCopy={() => d2Processor.copyD2Code(viewMode)}
-            onExportSvg={d2Processor.exportSvg}
-            onExportPng={d2Processor.exportPng}
-            onFullscreen={() => setIsFullscreen(true)}
-            showRevisionNavigator={d2Processor.currentDiagramId !== ''}
-            currentRevisionVersion={revisionViewer.currentViewingVersion}
-            latestRevisionVersion={revisionViewer.latestVersion}
-            totalRevisions={revisionViewer.revisions.length}
-            isViewingLatest={revisionViewer.isViewingLatest}
-            onPreviousRevision={revisionViewer.goToPreviousRevision}
-            onNextRevision={revisionViewer.goToNextRevision}
-            onRevertRevision={handleRevertRevision}
-            isReverting={revisionViewer.isReverting}
-          />
+        <div className="flex flex-1 flex-col md:flex-row overflow-hidden">
+          {/* Left Sidebar - Navigation - Hidden on mobile */}
+          <div className="hidden md:block">
+            <DiagramEditorSidebar
+              workspaces={workspaceSelector.workspaces}
+              currentWorkspace={workspaceSelector.currentWorkspace}
+              onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+              isWorkspaceLoading={workspaceSelector.isLoading}
+              isNewDiagram={isNewDiagram}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              onNewDiagram={handleNewDiagram}
+              onClearChatHistory={chat.clearMessages}
+            />
+          </div>
 
-          <DiagramCanvas
-            compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
-            streamingD2Html={d2Processor.streamingD2Html}
-            isStreamingD2={d2Processor.isStreamingD2}
-            isAutoFixingError={d2Processor.isAutoFixingError}
-            compilationError={d2Processor.compilationError}
-            copySuccess={d2Processor.copySuccess}
-            diagramContainerRef={diagramContainerRef}
-            svgWrapperRef={svgWrapperRef}
-            canvasRef={canvasRef}
-            zoomScale={zoomControls.zoomScale}
-            isDragging={zoomControls.isDragging}
-            onCopy={() => d2Processor.copyD2Code(viewMode)}
-            onStartDrag={(e) => {
-              handleCanvasInteractionStart();
-              zoomControls.startDrag(e);
-            }}
-            onFitToPage={() => {
-              handleCanvasInteractionStart();
-              zoomControls.fitToPage();
-            }}
-            onZoomIn={() => {
-              handleCanvasInteractionStart();
-              zoomControls.zoomIn();
-            }}
-            onZoomOut={() => {
-              handleCanvasInteractionStart();
-              zoomControls.zoomOut();
-            }}
-            onResetZoom={() => {
-              handleCanvasInteractionStart();
-              zoomControls.resetZoom();
-            }}
-          />
+          {/* Middle Panel - Chat Interface or Code Editor */}
+          <div className={`w-full md:w-1/3 md:min-w-[400px] bg-card border-r border-border flex flex-col h-full ${mobileView === 'canvas' ? 'hidden md:flex' : 'flex'}`}>
+            {/* Chat Messages or Code View */}
+            {viewMode === "chat" ? (
+              <>
+                <ChatInterface
+                  messages={chat.messages}
+                  input={chat.input}
+                  onInputChange={chat.handleInputChange}
+                  onSubmit={handleSubmit}
+                  isLoading={chat.isLoading}
+                  files={chat.files}
+                  fileInputRef={chat.fileInputRef}
+                  onFileChange={chat.handleFileChange}
+                  onRemoveFile={chat.removeFile}
+                  onTriggerFileInput={chat.triggerFileInput}
+                  onTriggerCodeUpload={handleTriggerCodeUpload}
+                  showCodeUpload={!d2Processor.currentDiagramId}
+                  workspaceName={workspaceSelector.currentWorkspace?.name}
+                  diagramTitle={diagramTitle.title}
+                  onTitleUpdate={handleTitleUpdate}
+                  canEditTitle={!!d2Processor.currentDiagramId}
+                />
+                <div ref={chatEndRef} />
+              </>
+            ) : (
+              <CodeEditor
+                currentD2Code={d2Processor.currentD2Code}
+                editableD2Code={d2Processor.editableD2Code}
+                streamingD2Code={d2Processor.streamingD2Code}
+                isStreamingD2={d2Processor.isStreamingD2}
+                hasUnsavedChanges={d2Processor.hasUnsavedChanges}
+                isSaving={d2Processor.isSaving}
+                copySuccess={d2Processor.copySuccess}
+                onCodeChange={d2Processor.handleCodeChange}
+                onSave={handleSaveCode}
+                onCopy={() => d2Processor.copyD2Code(viewMode)}
+              />
+            )}
+          </div>
+
+          {/* Right Panel - Canvas View */}
+          <div className={`flex-1 min-w-0 flex-col h-full w-full md:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden md:flex'}`}>
+            <DiagramCanvasHeader
+              currentD2Code={d2Processor.currentD2Code}
+              compiledSvg={d2Processor.compiledSvg}
+              copySuccess={d2Processor.copySuccess}
+              onCopy={() => d2Processor.copyD2Code(viewMode)}
+              onExportSvg={d2Processor.exportSvg}
+              onExportPng={d2Processor.exportPng}
+              onFullscreen={() => setIsFullscreen(true)}
+              showRevisionNavigator={d2Processor.currentDiagramId !== ''}
+              currentRevisionVersion={revisionViewer.currentViewingVersion}
+              latestRevisionVersion={revisionViewer.latestVersion}
+              totalRevisions={revisionViewer.revisions.length}
+              isViewingLatest={revisionViewer.isViewingLatest}
+              onPreviousRevision={revisionViewer.goToPreviousRevision}
+              onNextRevision={revisionViewer.goToNextRevision}
+              onRevertRevision={handleRevertRevision}
+              isReverting={revisionViewer.isReverting}
+            />
+
+            <DiagramCanvas
+              compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
+              streamingD2Html={d2Processor.streamingD2Html}
+              isStreamingD2={d2Processor.isStreamingD2}
+              isAutoFixingError={d2Processor.isAutoFixingError}
+              compilationError={d2Processor.compilationError}
+              copySuccess={d2Processor.copySuccess}
+              diagramContainerRef={diagramContainerRef}
+              svgWrapperRef={svgWrapperRef}
+              canvasRef={canvasRef}
+              zoomScale={zoomControls.zoomScale}
+              isDragging={zoomControls.isDragging}
+              onCopy={() => d2Processor.copyD2Code(viewMode)}
+              onStartDrag={(e) => {
+                handleCanvasInteractionStart();
+                zoomControls.startDrag(e);
+              }}
+              onFitToPage={() => {
+                handleCanvasInteractionStart();
+                zoomControls.fitToPage();
+              }}
+              onZoomIn={() => {
+                handleCanvasInteractionStart();
+                zoomControls.zoomIn();
+              }}
+              onZoomOut={() => {
+                handleCanvasInteractionStart();
+                zoomControls.zoomOut();
+              }}
+              onResetZoom={() => {
+                handleCanvasInteractionStart();
+                zoomControls.resetZoom();
+              }}
+            />
+          </div>
         </div>
       </div>
-    </div>
 
-    {/* Fullscreen Diagram Viewer */}
-    {isFullscreen && d2Processor.compiledSvg && (
-      <FullscreenDiagramViewer
-        compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
-        onClose={() => setIsFullscreen(false)}
-        onExportSvg={d2Processor.exportSvg}
-        onExportPng={d2Processor.exportPng}
+      {/* Fullscreen Diagram Viewer */}
+      {isFullscreen && d2Processor.compiledSvg && (
+        <FullscreenDiagramViewer
+          compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
+          onClose={() => setIsFullscreen(false)}
+          onExportSvg={d2Processor.exportSvg}
+          onExportPng={d2Processor.exportPng}
+        />
+      )}
+
+      {/* Code Upload Dialog */}
+      <CodeUploadDialog
+        open={showCodeUploadDialog}
+        onOpenChange={setShowCodeUploadDialog}
+        onGeneratePrompt={handleGeneratePrompt}
+        onLoadingStart={() => setIsCodeGenerationLoading(true)}
       />
-    )}
 
-    {/* Code Upload Dialog */}
-    <CodeUploadDialog
-      open={showCodeUploadDialog}
-      onOpenChange={setShowCodeUploadDialog}
-      onGeneratePrompt={handleGeneratePrompt}
-      onLoadingStart={() => setIsCodeGenerationLoading(true)}
-    />
+      {/* Code Generation Loading Overlay */}
+      <CodeGenerationLoadingOverlay isLoading={isCodeGenerationLoading} />
 
-    {/* Code Generation Loading Overlay */}
-    <CodeGenerationLoadingOverlay isLoading={isCodeGenerationLoading} />
+      {/* Open Diagram Dialog */}
+      <OpenDiagramDialog
+        open={openDiagramDialogOpen}
+        onOpenChange={setOpenDiagramDialogOpen}
+      />
     </>
   );
 }

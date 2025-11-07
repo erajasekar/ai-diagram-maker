@@ -144,13 +144,13 @@ export const DiagramCanvas = ({
   return (
     <div 
       ref={canvasRef}
-      className="flex-1 bg-muted/30" 
+      className="flex-1 bg-muted/30 overflow-auto" 
       style={{ height: 'calc(100vh - 73px)' }}
       tabIndex={0}
       onMouseDown={onStartDrag}
       onTouchStart={onStartDrag}
     >
-      <div className="w-full h-full p-4">
+      <div className="w-full h-full p-2 md:p-4">
         {renderCanvasContent()}
       </div>
     </div>
@@ -196,58 +196,117 @@ export const DiagramCanvasHeader = ({
   isReverting = false
 }: DiagramCanvasHeaderProps) => {
   return (
-    <div className="bg-background border-b border-border p-4 flex items-center justify-between">
-      <div className="flex items-center space-x-3">
-        <h2 className="text-lg font-semibold text-foreground">
+    <div className="bg-background border-b border-border p-2 md:p-4">
+      {/* Mobile: Stack title and buttons vertically */}
+      <div className="md:hidden">
+        <h2 className="text-sm font-semibold text-foreground mb-2">
           Diagram Canvas
         </h2>
+        <div className="flex items-center justify-between">
+          {/* Revision Navigator */}
+          {showRevisionNavigator && (
+            <RevisionNavigator
+              currentVersion={currentRevisionVersion}
+              latestVersion={latestRevisionVersion}
+              totalRevisions={totalRevisions}
+              isViewingLatest={isViewingLatest}
+              onPrevious={() => onPreviousRevision?.()}
+              onNext={() => onNextRevision?.()}
+              onRevert={() => onRevertRevision?.()}
+              isReverting={isReverting}
+            />
+          )}
+          
+          {/* Action Buttons */}
+          {currentD2Code && (
+            <div className="flex items-center space-x-1">
+              <Button
+                onClick={onCopy}
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                title="Copy D2 Code"
+              >
+                <Copy className={`w-3.5 h-3.5 ${copySuccess ? 'text-green-600' : ''}`} />
+              </Button>
+              {compiledSvg && (
+                <>
+                  <ExportMenu
+                    onExportSvg={onExportSvg}
+                    onExportPng={onExportPng}
+                  />
+                  {onFullscreen && (
+                    <Button
+                      onClick={onFullscreen}
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      title="Fullscreen"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="flex items-center space-x-2">
-        {/* Revision Navigator - Always show for saved diagrams */}
-        {showRevisionNavigator && (
-          <RevisionNavigator
-            currentVersion={currentRevisionVersion}
-            latestVersion={latestRevisionVersion}
-            totalRevisions={totalRevisions}
-            isViewingLatest={isViewingLatest}
-            onPrevious={() => onPreviousRevision?.()}
-            onNext={() => onNextRevision?.()}
-            onRevert={() => onRevertRevision?.()}
-            isReverting={isReverting}
-          />
-        )}
-        
-        {/* Action Buttons */}
-        {currentD2Code && (
-          <>
-            <Button
-              onClick={onCopy}
-              variant="ghost"
-              size="icon"
-              title="Copy D2 Code"
-            >
-              <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
-            </Button>
-            {compiledSvg && (
-              <>
-                <ExportMenu
-                  onExportSvg={onExportSvg}
-                  onExportPng={onExportPng}
-                />
-                {onFullscreen && (
-                  <Button
-                    onClick={onFullscreen}
-                    variant="ghost"
-                    size="icon"
-                    title="Fullscreen"
-                  >
-                    <Maximize2 className="w-4 h-4" />
-                  </Button>
-                )}
-              </>
-            )}
-          </>
-        )}
+
+      {/* Desktop: Horizontal layout */}
+      <div className="hidden md:flex items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <h2 className="text-lg font-semibold text-foreground">
+            Diagram Canvas
+          </h2>
+        </div>
+        <div className="flex items-center space-x-2">
+          {/* Revision Navigator - Always show for saved diagrams */}
+          {showRevisionNavigator && (
+            <RevisionNavigator
+              currentVersion={currentRevisionVersion}
+              latestVersion={latestRevisionVersion}
+              totalRevisions={totalRevisions}
+              isViewingLatest={isViewingLatest}
+              onPrevious={() => onPreviousRevision?.()}
+              onNext={() => onNextRevision?.()}
+              onRevert={() => onRevertRevision?.()}
+              isReverting={isReverting}
+            />
+          )}
+          
+          {/* Action Buttons */}
+          {currentD2Code && (
+            <>
+              <Button
+                onClick={onCopy}
+                variant="ghost"
+                size="icon"
+                title="Copy D2 Code"
+              >
+                <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
+              </Button>
+              {compiledSvg && (
+                <>
+                  <ExportMenu
+                    onExportSvg={onExportSvg}
+                    onExportPng={onExportPng}
+                  />
+                  {onFullscreen && (
+                    <Button
+                      onClick={onFullscreen}
+                      variant="ghost"
+                      size="icon"
+                      title="Fullscreen"
+                    >
+                      <Maximize2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

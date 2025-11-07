@@ -10,8 +10,10 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
 
 interface ExportMenuProps {
   onExportSvg: () => void;
@@ -23,6 +25,7 @@ interface ExportMenuProps {
 /**
  * Reusable export menu component for diagram export functionality
  * Provides SVG export and PNG export with multiple aspect ratio options
+ * On mobile, PNG options are shown inline instead of in a submenu for better UX
  */
 export const ExportMenu = ({
   onExportSvg,
@@ -30,6 +33,19 @@ export const ExportMenu = ({
   variant = "ghost",
   size = "sm"
 }: ExportMenuProps) => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth < 768); // md breakpoint
+    };
+
+    checkIfMobile();
+    window.addEventListener('resize', checkIfMobile);
+
+    return () => window.removeEventListener('resize', checkIfMobile);
+  }, []);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -42,28 +58,52 @@ export const ExportMenu = ({
           <ChevronDown className="w-3 h-3" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-48 md:w-56" sideOffset={5}>
         <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
           <FileCode className="w-4 h-4 mr-2" />
           Export as SVG
         </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="cursor-pointer">
-            <ImageIcon className="w-4 h-4 mr-2" />
-            Export as PNG
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
+
+        {isMobile ? (
+          // Mobile layout: Show PNG options directly in the menu
+          <>
+            <DropdownMenuSeparator />
+            <div className="px-2 py-1.5 text-sm font-medium text-muted-foreground">
+              Export as PNG
+            </div>
             {ASPECT_RATIOS.map((ratio) => (
               <DropdownMenuItem
                 key={ratio.value}
                 onClick={() => onExportPng(ratio.value)}
-                className="cursor-pointer"
+                className="cursor-pointer pl-6"
               >
+                <ImageIcon className="w-4 h-4 mr-2" />
                 {ratio.label}
               </DropdownMenuItem>
             ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+          </>
+        ) : (
+          // Desktop layout: Use submenu for PNG options
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="cursor-pointer">
+              <ImageIcon className="w-4 h-4 mr-2" />
+              Export as PNG
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent
+              className="max-h-[280px] overflow-y-auto w-56"
+            >
+              {ASPECT_RATIOS.map((ratio) => (
+                <DropdownMenuItem
+                  key={ratio.value}
+                  onClick={() => onExportPng(ratio.value)}
+                  className="cursor-pointer"
+                >
+                  {ratio.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
