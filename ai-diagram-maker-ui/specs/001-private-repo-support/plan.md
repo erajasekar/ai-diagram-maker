@@ -8,15 +8,16 @@ Enable users to generate diagrams from private GitHub repositories by implementi
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.x / Node.js (Next.js 15 App Router)  
+**Language/Version**: TypeScript 5.x / Node.js 18+ (Next.js 15 App Router)  
 **Primary Dependencies**: Next.js 15, React 19, Prisma (PostgreSQL), Supabase Auth, Vercel AI SDK  
 **Storage**: PostgreSQL via Prisma (entities: SourceControlConnection, SourceControlRepository, WorkspaceSourceControlSettings)  
 **Testing**: Vitest (unit/integration tests)  
 **Target Platform**: Web application (Next.js deployed on Vercel)  
 **Project Type**: Web (frontend + backend unified in Next.js)  
+**Architecture Pattern**: Hybrid - Server Actions for user operations, API Routes for OAuth callbacks only  
 **Performance Goals**: OAuth flow <2s, token encryption <100ms, repository list fetch <3s  
 **Constraints**: Secure token storage (encrypted at application level), session-based auth integration, API rate limit handling  
-**Scale/Scope**: Support multiple GitHub accounts per user, workspace-specific repository associations, reusable OAuth component
+**Scale/Scope**: Support multiple GitHub accounts per user, workspace-specific repository associations, reusable OAuth component, per-request branch selection
 
 ## Constitution Check
 
@@ -37,11 +38,13 @@ Enable users to generate diagrams from private GitHub repositories by implementi
 
 ### ✅ Principle III: Service-Oriented Architecture
 - **Status**: PASS
-- **Evidence**: Will follow established layers:
-  - **UI Layer**: OAuth dialog components, repository selector (shadcn/ui)
-  - **API Layer**: `/api/auth/github/callback` for OAuth, `/api/source-control/*` for connection management
+- **Evidence**: Will follow established layers with hybrid approach (Server Actions + API Routes):
+  - **UI Layer**: OAuth dialog components, repository selector, branch selector (shadcn/ui)
+  - **Server Actions Layer**: `src/app/actions/source-control-actions.ts` for all user-initiated operations (follows existing pattern)
+  - **API Layer**: `/api/auth/github/callback` ONLY for OAuth callback (external redirect requirement)
   - **Service Layer**: `src/lib/server/github-oauth-service.ts` for OAuth logic, `src/lib/server/github-api-service.ts` for GitHub API calls
   - **Data Layer**: New Prisma functions in `src/prisma/sourceControlFunctions.ts`
+- **Rationale**: Server Actions provide better DX for authenticated operations (automatic auth, type safety, revalidation). API Routes only used where external redirects require full URL control.
 
 ### ✅ Principle IV: Cost-Based Credit System Integrity
 - **Status**: PASS
@@ -96,15 +99,15 @@ src/
 ├── app/
 │   ├── actions/
 │   │   ├── code2prompt-actions.ts          # Existing - minor updates to pass token
-│   │   ├── github-oauth-actions.ts         # NEW - OAuth flow actions
-│   │   └── source-control-actions.ts       # NEW - connection management actions
+│   │   ├── github-oauth-actions.ts         # NEW - OAuth initiation (Server Action)
+│   │   └── source-control-actions.ts       # NEW - All user operations (Server Actions)
+│   │       # Actions: getConnections, listRepositories, listBranches,
+│   │       #          associateRepository, fetchCode, disconnect
 │   ├── api/
 │   │   └── auth/
 │   │       └── github/
-│   │           ├── callback/
-│   │           │   └── route.ts             # NEW - OAuth callback handler
-│   │           └── authorize/
-│   │               └── route.ts             # NEW - OAuth initiation
+│   │           └── callback/
+│   │               └── route.ts             # NEW - OAuth callback ONLY (API Route)
 │   └── account/
 │       └── source-control/
 │           └── page.tsx                     # NEW - Source Control Settings page
@@ -112,21 +115,27 @@ src/
 │   ├── github/
 │   │   ├── github-oauth-dialog.tsx         # NEW - Reusable OAuth flow dialog
 │   │   ├── repository-selector.tsx         # NEW - Repository selection component
+│   │   ├── branch-selector.tsx             # NEW - Branch selection component
 │   │   └── connection-status.tsx           # NEW - Connection status display
 │   └── workspace/
 │       └── workspace-source-control.tsx    # NEW - Workspace settings integration
 ├── lib/
 │   ├── server/
-│   │   ├── github-oauth-service.ts         # NEW - OAuth token exchange, refresh
-│   │   ├── github-api-service.ts           # NEW - GitHub API calls (list repos, etc.)
-│   │   └── token-encryption.ts             # NEW - Token encryption/decryption
+│   │   ├── github-oauth-service.ts         # NEW - OAuth token exchange, validation
+│   │   ├── github-api-service.ts           # NEW - GitHub API calls (repos, branches, code)
+│   │   └── token-encryption.ts             # NEW - Token encryption/decryption (AES-256-GCM)
 │   └── types/
 │       └── github.ts                        # NEW - GitHub API types
 └── prisma/
     └── sourceControlFunctions.ts            # NEW - Prisma functions for source control entities
 ```
 
-**Structure Decision**: Single Next.js web application (App Router). OAuth flow integrated as API routes. Reusable components for multiple entry points (chat, workspace settings, profile settings). Service layer handles GitHub API interactions and token management.
+**Structure Decision**: Single Next.js web application (App Router) with hybrid architecture:
+- **Server Actions** for all user-initiated operations (preferred pattern, follows existing codebase)
+- **API Route** only for OAuth callback (required for external redirect handling)
+- Reusable components for multiple entry points (chat, workspace settings, profile settings)
+- Service layer handles GitHub API interactions and token management
+- Branch selection per diagram run (not stored in workspace settings)
 
 ## Complexity Tracking
 
@@ -194,21 +203,30 @@ src/
    - Relationships: `SourceControlConnection` (many-to-one), `WorkspaceSourceControlSettings` (one-to-many)
 
 3. **WorkspaceSourceControlSettings**
-   - Fields: `id`, `workspaceId`, `repositoryId`, `branch`, `autoCommit`, `commitMessage`, `storeDiagramInRepo`
+   - Fields: `id`, `workspaceId`, `repositoryId`, `branch` (not used in Phase 1), `autoCommit`, `commitMessage`, `storeDiagramInRepo`
    - Relationships: `Workspace` (one-to-one), `SourceControlRepository` (many-to-one)
+   - **Note**: Branch selection is per-request, not stored in settings (see clarifications in spec.md)
 
 ### API Contracts (contracts/)
 
-**OAuth Flow Endpoints**:
-- `GET /api/auth/github/authorize` - Initiate OAuth flow
-- `GET /api/auth/github/callback` - Handle OAuth callback
+**API Route** (OAuth callback only):
+- `GET /api/auth/github/callback` - Handle OAuth callback from GitHub
 
-**Source Control Management**:
-- `GET /api/source-control/connections` - List user's connections
-- `POST /api/source-control/connections` - Create new connection (trigger OAuth)
-- `DELETE /api/source-control/connections/:id` - Disconnect account
-- `GET /api/source-control/repositories` - List repositories for connection
-- `POST /api/source-control/workspace/:workspaceId/associate` - Associate repo with workspace
+**Server Actions** (all user operations):
+- See `contracts/server-actions-api.yaml` for complete specification
+- Key actions:
+  - `initiateGitHubOAuthAction(workspaceId?)` - Generate OAuth URL
+  - `getSourceControlConnectionsAction(provider?)` - List connections
+  - `disconnectSourceControlConnectionAction(connectionId)` - Disconnect
+  - `listRepositoriesForConnectionAction(connectionId, forceRefresh?)` - List repos
+  - `listBranchesForRepositoryAction(repositoryId)` - List branches
+  - `associateRepositoryWithWorkspaceAction(workspaceId, repositoryId)` - Associate
+  - `fetchRepositoryCodeAction(workspaceId, paths, branch, maxFiles?)` - Fetch code
+
+**Legacy REST API** (for reference):
+- See `contracts/github-oauth-api.yaml` and `contracts/source-control-api.yaml`
+- These document the OAuth flow and potential REST endpoints
+- Implementation uses Server Actions instead of REST endpoints where possible
 
 ### Services Design
 
@@ -221,6 +239,8 @@ src/
 **GitHub API Service** (`github-api-service.ts`):
 - `listUserRepositories()` - Fetch user's repositories
 - `getRepositoryMetadata()` - Get repository details
+- `listBranches()` - List branches for a repository
+- `getFileContents()` - Fetch file contents from specific branch
 - `testRepositoryAccess()` - Verify token can access repository
 
 **Token Encryption Service** (`token-encryption.ts`):
@@ -287,17 +307,36 @@ From spec.md (mapped to implementation):
 - **SC-009**: Reusable OAuth flow in 2+ interfaces → Shared components and actions
 - **SC-010**: Multi-provider extensibility → Provider-agnostic data model and service interfaces
 
+## Clarifications Applied
+
+From `spec.md` Session 2025-11-07:
+
+1. **Branch Selection Strategy**: Users select branch for each diagram generation run
+   - Branch is NOT stored in WorkspaceSourceControlSettings
+   - Default branch is preselected in UI but can be changed
+   - No commit SHA support (branch names only)
+   - Implementation: `listBranchesForRepositoryAction()` + `BranchSelector` component
+
+2. **Architecture Decision**: Hybrid Server Actions + API Routes approach
+   - Server Actions for all user-initiated operations (preferred)
+   - API Route only for OAuth callback (external redirect requirement)
+   - See `research.md` for detailed analysis and rationale
+
 ## Next Steps
 
 1. ✅ Complete this plan.md
-2. ⏳ Phase 0: Generate research.md (resolve all NEEDS CLARIFICATION)
-3. ⏳ Phase 1: Generate data-model.md, contracts/, quickstart.md
-4. ⏳ Phase 1: Update agent context via update-agent-context.sh
-5. ⏳ Phase 2: Generate tasks.md via `/speckit.tasks` command
+2. ✅ Phase 0: Generate research.md (Server Actions vs Routes analysis)
+3. ✅ Phase 1: Generate data-model.md (with branch selection clarification)
+4. ✅ Phase 1: Generate contracts/ (server-actions-api.yaml added)
+5. ✅ Phase 1: Generate quickstart.md (updated with architecture decision)
+6. ⏳ Phase 1: Update agent context via update-agent-context.sh
+7. ⏳ Phase 2: Generate tasks.md via `/speckit.tasks` command
 
 ---
 
 **Plan Status**: ✅ Complete  
 **Gates Passed**: All constitution checks passed  
-**Ready for**: Phase 0 Research
+**Clarifications**: Branch selection strategy defined  
+**Architecture**: Hybrid Server Actions + API Routes  
+**Ready for**: Agent context update & Phase 2 task generation
 

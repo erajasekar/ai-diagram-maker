@@ -1,518 +1,567 @@
-# Research: Private Repository Support
+# Research: Private Repository Support Implementation
 
-**Date**: November 6, 2025  
-**Phase**: 0 (Research & Analysis)  
-**Status**: Complete
+**Feature**: Private Repository Support for Code-to-Diagram Generation  
+**Date**: November 7, 2025  
+**Focus**: Server Actions vs API Routes Architecture Decision
 
-## Overview
+## Executive Summary
 
-This document resolves all technical unknowns identified in `plan.md` for implementing private repository support via GitHub OAuth integration.
+This research document analyzes the optimal architecture for implementing private repository support, with specific focus on when to use Next.js 15 Server Actions versus API Routes. Based on the existing codebase patterns and the nature of OAuth flows, we recommend a **hybrid approach**: API Routes for OAuth callbacks and external webhooks, Server Actions for all user-initiated operations.
 
-## 1. GitHub OAuth 2.0 Flow
+## Architecture Decision: Server Actions vs API Routes
 
-### Decision: OAuth App (not GitHub App)
+### Current Codebase Patterns
 
-**Chosen**: GitHub OAuth App  
-**Rationale**: 
-- Simpler implementation (fewer permissions to manage)
-- User-centric authorization (access to user's repositories)
-- No webhook infrastructure needed
-- No installation process required
+**Existing Server Actions Usage** (`src/app/actions/`):
+- `dashboard-actions.ts`: Workspace CRUD, diagram management, user plan operations
+- `diagram-actions.ts`: Diagram/revision CRUD, conversation tracking
+- `code2prompt-actions.ts`: Code analysis and prompt generation
 
-**GitHub App** alternative rejected because:
-- More complex setup (webhooks, installation lifecycle)
-- Designed for integrations that act on behalf of the app
-- Overkill for read-only repository access
-- Would require additional infrastructure for webhook handling
+**Existing API Routes Usage** (`src/app/api/`):
+- `/api/chat/route.ts`: Streaming AI responses (requires streaming Response)
+- `/api/v1/diagrams/generate/route.ts`: Public API with API key auth
+- `/api/credits/check/route.ts`: SWR polling endpoint
+- `/api/auth/callback/route.ts`: Supabase OAuth callback
+- `/api/webhook/lemonsqueezy/route.ts`: External webhook handler
+- `/api/compile-d2/route.ts`: D2 compilation service
 
-### Required OAuth Scopes
+### Decision Matrix
 
-**Decision**: Request `repo` scope
+| Operation Type | Use Server Actions | Use API Routes | Rationale |
+|----------------|-------------------|----------------|-----------|
+| User-initiated CRUD | ✅ Yes | ❌ No | Better DX, automatic serialization, built-in revalidation |
+| OAuth callbacks | ❌ No | ✅ Yes | External redirects require full URL control |
+| External webhooks | ❌ No | ✅ Yes | Third-party services need stable endpoints |
+| Streaming responses | ❌ No | ✅ Yes | Server Actions don't support streaming |
+| Public API endpoints | ❌ No | ✅ Yes | Need versioning, CORS, API key auth |
+| Data fetching for UI | ✅ Yes | ❌ No | Automatic caching, type safety |
+| Form submissions | ✅ Yes | ❌ No | Progressive enhancement, better UX |
 
-**Rationale**:
-- `repo` grants full access to public and private repositories (read/write)
-- Includes: `repo:status`, `repo_deployment`, `public_repo`, `repo:invite`, `security_events`
-- For read-only access to private repos, we need full `repo` scope (GitHub doesn't offer a read-only private repo scope)
-- Alternative `public_repo` only covers public repositories
+### Recommended Architecture for Private Repo Feature
 
-**Additional scope**: `read:user`
-- Gets user profile information (username, display name, avatar)
-- Needed for displaying connection information in UI
+#### Use Server Actions For:
 
-**Final scopes**: `repo read:user`
+1. **Repository Management** (`src/app/actions/source-control-actions.ts`):
+   - `getSourceControlConnections()` - List user's GitHub connections
+   - `disconnectSourceControlConnection(connectionId)` - Remove connection
+   - `listRepositoriesForConnection(connectionId)` - Fetch repos for dropdown
+   - `associateRepositoryWithWorkspace(workspaceId, repositoryId, branch)` - Link repo to workspace
+   - `getWorkspaceSourceControlSettings(workspaceId)` - Get current repo association
+   - `changeWorkspaceRepository(workspaceId, repositoryId, branch)` - Update association
 
-### OAuth Flow Steps
+2. **OAuth Initiation** (`src/app/actions/github-oauth-actions.ts`):
+   - `initiateGitHubOAuth(workspaceId?)` - Generate OAuth URL and state
+   - Returns: `{ authUrl: string, state: string }` for client-side redirect
 
-1. **Initiate OAuth**:
-   ```
-   GET https://github.com/login/oauth/authorize
-   Parameters:
-   - client_id: {GITHUB_CLIENT_ID}
-   - redirect_uri: {APP_URL}/api/auth/github/callback
-   - scope: repo read:user
-   - state: {CSRF_TOKEN} (random string stored in session)
-   - allow_signup: true
-   ```
+3. **Code Fetching** (integrate into existing actions):
+   - `fetchRepositoryCode(workspaceId, paths, branch)` - Get code from private repo
+   - Called from chat interface before diagram generation
 
-2. **Handle Callback**:
-   ```
-   GET /api/auth/github/callback?code={CODE}&state={STATE}
-   - Verify state matches session (CSRF protection)
-   - Exchange code for access token
-   ```
+**Rationale**: These are all user-initiated operations from authenticated sessions. Server Actions provide:
+- Automatic authentication via `getUserId()` from session
+- Type-safe parameters and return values
+- Built-in `revalidatePath()` for cache invalidation
+- Better error handling with structured responses
+- No need for manual request/response handling
 
-3. **Token Exchange**:
-   ```
-   POST https://github.com/login/oauth/access_token
-   Body:
-   - client_id: {GITHUB_CLIENT_ID}
-   - client_secret: {GITHUB_CLIENT_SECRET}
-   - code: {CODE}
-   - redirect_uri: {APP_URL}/api/auth/github/callback
-   
-   Response:
-   - access_token: {TOKEN}
-   - token_type: bearer
-   - scope: repo,read:user
-   ```
+#### Use API Routes For:
 
-### Token Lifecycle
+1. **OAuth Callback** (`src/app/api/auth/github/callback/route.ts`):
+   - Handles GitHub redirect after authorization
+   - Exchanges code for access token
+   - Stores encrypted token in database
+   - Redirects user back to application
 
-**Decision**: GitHub OAuth tokens do NOT expire automatically
+2. **OAuth Authorization Endpoint** (`src/app/api/auth/github/authorize/route.ts`):
+   - Generates OAuth URL with state parameter
+   - Redirects to GitHub authorization page
+   - Alternative to client-side redirect from Server Action
 
-**Key Points**:
-- Tokens remain valid until user revokes access
-- No refresh token needed (GitHub OAuth Apps don't use refresh tokens)
-- Token can be revoked by user at: https://github.com/settings/applications
-- Token validation: Call GitHub API; 401 response = token revoked
+**Rationale**: OAuth callbacks MUST be API routes because:
+- GitHub redirects to a specific URL (not a component)
+- Need full control over redirect responses
+- External service expects stable endpoint
+- Cannot use Server Actions for external redirects
 
-**Token Validation Strategy**:
-- Before using token: Test with lightweight API call (`GET /user`)
-- On 401 error: Mark token as invalid, prompt re-authentication
-- Store `lastUsedAt` timestamp on successful use
+### Implementation Pattern Comparison
 
-## 2. Token Encryption Strategy
+#### Pattern 1: Server Action (Recommended for User Operations)
 
-### Decision: AES-256-GCM Encryption
-
-**Algorithm**: AES-256-GCM (Galois/Counter Mode)
-
-**Rationale**:
-- Industry standard for data encryption at rest
-- Authenticated encryption (prevents tampering)
-- Fast performance in Node.js (native crypto module)
-- NIST approved
-
-**Alternatives Considered**:
-- **AES-256-CBC**: Rejected—no authentication, vulnerable to padding oracle attacks
-- **RSA**: Rejected—slower, designed for key exchange not bulk data
-- **Bcrypt**: Rejected—one-way hash, can't decrypt tokens
-
-### Encryption Key Management
-
-**Decision**: Store encryption key in environment variable with rotation strategy
-
-**Primary Key**: `TOKEN_ENCRYPTION_KEY` environment variable
-- 32-byte (256-bit) random key
-- Generated using: `openssl rand -hex 32`
-- Never committed to version control
-- Different keys for dev/staging/production
-
-**Key Rotation Strategy**:
-- Support multiple keys: `TOKEN_ENCRYPTION_KEY` (current), `TOKEN_ENCRYPTION_KEY_OLD` (previous)
-- When rotating: Keep old key to decrypt existing tokens, re-encrypt with new key on next use
-- Gradual migration: Tokens re-encrypted lazily as users authenticate
-
-**Storage Format**:
-```
-{algorithm}:{iv}:{authTag}:{encryptedData}
-Example: aes-256-gcm:a1b2c3...:d4e5f6...:g7h8i9...
-```
-
-**Encryption Process**:
-1. Generate random IV (Initialization Vector) - 16 bytes
-2. Encrypt token with AES-256-GCM
-3. Get authentication tag (16 bytes)
-4. Store: `algorithm:iv:authTag:encryptedData` in database
-
-**Decryption Process**:
-1. Parse stored string: extract algorithm, IV, auth tag, encrypted data
-2. Decrypt using AES-256-GCM with key and IV
-3. Verify auth tag (ensures data integrity)
-4. Return plaintext token
-
-### Implementation Details
-
-**Node.js Crypto Module**:
 ```typescript
-import { randomBytes, createCipheriv, createDecipheriv } from 'crypto'
+// src/app/actions/source-control-actions.ts
+'use server'
 
-function encryptToken(token: string, key: Buffer): string {
-  const iv = randomBytes(16)
-  const cipher = createCipheriv('aes-256-gcm', key, iv)
-  
-  let encrypted = cipher.update(token, 'utf8', 'hex')
-  encrypted += cipher.final('hex')
-  
-  const authTag = cipher.getAuthTag().toString('hex')
-  
-  return `aes-256-gcm:${iv.toString('hex')}:${authTag}:${encrypted}`
-}
+import { getUserId } from '@/lib/server/unified-auth'
+import { getSourceControlConnections } from '@/prisma/sourceControlFunctions'
 
-function decryptToken(encryptedString: string, key: Buffer): string {
-  const [algorithm, ivHex, authTagHex, encrypted] = encryptedString.split(':')
-  
-  const decipher = createDecipheriv(algorithm, key, Buffer.from(ivHex, 'hex'))
-  decipher.setAuthTag(Buffer.from(authTagHex, 'hex'))
-  
-  let decrypted = decipher.update(encrypted, 'hex', 'utf8')
-  decrypted += decipher.final('utf8')
-  
-  return decrypted
+export async function getSourceControlConnectionsAction() {
+  try {
+    const userId = await getUserId()
+    const connections = await getSourceControlConnections(userId)
+    
+    return { success: true, data: connections }
+  } catch (error) {
+    console.error('Error fetching connections:', error)
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Failed to fetch connections' 
+    }
+  }
 }
 ```
 
-## 3. GitHub API Rate Limits
+**Benefits**:
+- Clean, simple code
+- Automatic authentication
+- Type-safe returns
+- No manual Response construction
 
-### Rate Limit Details
+#### Pattern 2: API Route (Required for OAuth)
 
-**Authenticated Requests**: 5,000 requests per hour per user
-- Rate limit is per OAuth token (per user)
-- Resets hourly
-- Rate limit headers included in every response
-
-**Response Headers**:
-```
-X-RateLimit-Limit: 5000
-X-RateLimit-Remaining: 4999
-X-RateLimit-Reset: 1699564800 (Unix timestamp)
-X-RateLimit-Resource: core
-```
-
-### Decision: Implement Rate Limit Handling with Caching
-
-**Strategy**:
-1. **Check rate limit headers** on every response
-2. **Cache repository lists** for 5 minutes (reduce API calls)
-3. **Show rate limit warnings** when remaining < 100 requests
-4. **Graceful degradation** when rate limit exceeded
-
-**Caching Strategy**:
-- Cache repository lists in memory (Redis in future)
-- Cache key: `github:repos:${userId}:${connectionId}`
-- TTL: 5 minutes
-- Invalidate on: User explicitly refreshes, connection changes
-
-**Rate Limit Error Handling**:
 ```typescript
-if (response.status === 403 && response.headers.get('X-RateLimit-Remaining') === '0') {
-  const resetTime = parseInt(response.headers.get('X-RateLimit-Reset') || '0')
-  const resetDate = new Date(resetTime * 1000)
+// src/app/api/auth/github/callback/route.ts
+import { NextResponse } from 'next/server'
+import { getUserId } from '@/lib/server/unified-auth'
+import { handleGitHubOAuthCallback } from '@/lib/server/github-oauth-service'
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const code = searchParams.get('code')
+    const state = searchParams.get('state')
+    
+    if (!code || !state) {
+      return NextResponse.redirect(new URL('/error?message=Invalid OAuth callback', request.url))
+    }
+    
+    const userId = await getUserId()
+    await handleGitHubOAuthCallback(code, state, userId)
+    
+    // Redirect back to chat or settings
+    return NextResponse.redirect(new URL('/chat', request.url))
+  } catch (error) {
+    console.error('OAuth callback error:', error)
+    return NextResponse.redirect(new URL('/error?message=OAuth failed', request.url))
+  }
+}
+```
+
+**Benefits**:
+- Full control over redirects
+- Can handle external callbacks
+- Stable URL for GitHub configuration
+
+## Service Layer Architecture
+
+### GitHub OAuth Service
+
+**File**: `src/lib/server/github-oauth-service.ts`
+
+**Purpose**: Encapsulate GitHub OAuth logic (reusable by both actions and routes)
+
+**Key Functions**:
+```typescript
+export class GitHubOAuthService {
+  // Generate OAuth URL and state
+  static async initiateOAuth(userId: string, workspaceId?: string): Promise<{
+    authUrl: string
+    state: string
+  }>
   
-  throw new RateLimitError(`GitHub rate limit exceeded. Resets at ${resetDate.toLocaleTimeString()}`)
+  // Handle callback and store tokens
+  static async handleCallback(
+    code: string, 
+    state: string, 
+    userId: string
+  ): Promise<SourceControlConnection>
+  
+  // Validate and refresh tokens
+  static async validateToken(accessToken: string): Promise<boolean>
+  static async refreshToken(connectionId: string): Promise<string>
 }
 ```
 
-**User Experience**:
-- Show rate limit status in UI: "4,850 / 5,000 requests remaining"
-- When near limit: "You're approaching GitHub's rate limit. Consider waiting before making more requests."
-- When exceeded: "You've hit GitHub's rate limit. It will reset at {TIME}. Try again then."
+### GitHub API Service
 
-## 4. Token Refresh & Expiration
+**File**: `src/lib/server/github-api-service.ts`
 
-### Decision: Detect Revoked Tokens via API Errors
+**Purpose**: Interact with GitHub REST API
 
-**GitHub OAuth Tokens**:
-- Do NOT expire automatically
-- No refresh token mechanism for OAuth Apps
-- Tokens become invalid when:
-  - User revokes access manually
-  - User changes password (revokes all tokens)
-  - OAuth app is deleted
-
-**Detection Strategy**:
-
-1. **Pre-emptive Validation** (optional, adds latency):
-   - Before critical operations: Call `GET /user` to verify token
-   - If 401: Token revoked, mark as invalid
-
-2. **Reactive Detection** (preferred):
-   - Attempt repository operation
-   - On 401/403: Token invalid, mark as expired
-   - Prompt re-authentication
-
-**Database Tracking**:
+**Key Functions**:
 ```typescript
-interface SourceControlConnection {
-  lastUsedAt: Date        // Updated on successful API call
-  expiresAt: Date | null  // NULL for GitHub (doesn't expire)
-  isValid: boolean        // FALSE if token revoked
+export class GitHubAPIService {
+  // Repository operations
+  static async listRepositories(accessToken: string): Promise<Repository[]>
+  static async getRepository(accessToken: string, owner: string, repo: string): Promise<RepositoryMetadata>
+  static async listBranches(accessToken: string, owner: string, repo: string): Promise<Branch[]>
+  
+  // Code fetching
+  static async getFileContents(
+    accessToken: string, 
+    owner: string, 
+    repo: string, 
+    path: string, 
+    branch: string
+  ): Promise<string>
+  
+  static async getDirectoryContents(
+    accessToken: string, 
+    owner: string, 
+    repo: string, 
+    path: string, 
+    branch: string
+  ): Promise<FileTreeNode[]>
 }
 ```
 
-**Re-Authentication UX**:
-1. User clicks "Code" → selects "Private Repo"
-2. System detects invalid token (401 from GitHub)
-3. Show dialog: "Your GitHub connection expired. Reconnect to continue."
-4. Button: "Reconnect GitHub" → Initiate OAuth flow
-5. After OAuth: Update existing connection (don't create new one)
-6. Resume original action (code selection)
+## Security Considerations
 
-**Workspace Association Preservation**:
-- When token expires: Keep workspace-repository associations
-- After re-authentication: Associations still work (repositoryId unchanged)
-- User doesn't need to re-select repository
+### Token Storage
 
-## 5. Multi-Account Support
-
-### Decision: Support Multiple Connections with Clear Account Identification
-
-**Data Model**:
-- User can have multiple `SourceControlConnection` records
-- Each connection = one GitHub account
-- Each connection has multiple `SourceControlRepository` records
-- Each workspace has ONE repository association
-
-**UI Patterns**:
-
-**Repository Selection Dialog**:
-```
-┌─────────────────────────────────────────────┐
-│ Select Repository                           │
-├─────────────────────────────────────────────┤
-│                                             │
-│ GitHub Account: johndoe                     │
-│ ├─ my-private-repo (Private)                │
-│ ├─ company-project (Private)                │
-│ └─ open-source-lib (Public)                 │
-│                                             │
-│ GitHub Account: jane-work                   │
-│ ├─ work-api (Private)                       │
-│ └─ internal-tools (Private)                 │
-│                                             │
-│ [+ Connect Another GitHub Account]          │
-└─────────────────────────────────────────────┘
-```
-
-**Account Grouping**:
-- Group repositories by `SourceControlConnection.displayName` (GitHub username)
-- Show account avatar + username for each connection
-- Use ComboBox component from shadcn/ui with grouped options
-
-**Association Logic**:
-```typescript
-// Workspace -> Repository (One-to-One)
-WorkspaceSourceControlSettings {
-  workspaceId: unique  // One workspace = one repository
-  repositoryId: foreignKey
-}
-
-// Repository -> Connection (Many-to-One)
-SourceControlRepository {
-  connectionId: foreignKey  // Multiple repos per connection
-}
-
-// Connection -> User (Many-to-One)
-SourceControlConnection {
-  userId: foreignKey  // User can have multiple GitHub accounts
-}
-```
-
-**Account Switching**:
-- User can change workspace association to any repository from any connected account
-- No need to disconnect/reconnect GitHub account
-- Just update `WorkspaceSourceControlSettings.repositoryId`
-
-## 6. Security Best Practices
-
-### Decision: Implement CSRF Protection with State Parameter
-
-**CSRF Protection**:
-- Generate random `state` parameter on OAuth initiation
-- Store in user session (encrypted cookie)
-- Verify on callback: `callbackState === sessionState`
-- Prevents: Attacker tricking user into authorizing attacker's GitHub account
+**Decision**: Encrypt tokens at application level before storing in database
 
 **Implementation**:
 ```typescript
-// Initiate OAuth
-const state = randomBytes(32).toString('hex')
-await setSessionData({ oauthState: state })
-const authUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&state=${state}...`
+// src/lib/server/encryption-service.ts
+import crypto from 'crypto'
+import { config } from '@/lib/config'
 
-// Callback
-const { code, state: callbackState } = params
-const sessionData = await getSessionData()
-if (callbackState !== sessionData.oauthState) {
-  throw new Error('Invalid state parameter - possible CSRF attack')
+export class EncryptionService {
+  private static algorithm = 'aes-256-gcm'
+  private static key = Buffer.from(config.encryption.key, 'hex') // 32 bytes
+  
+  static encrypt(text: string): string {
+    const iv = crypto.randomBytes(16)
+    const cipher = crypto.createCipheriv(this.algorithm, this.key, iv)
+    
+    let encrypted = cipher.update(text, 'utf8', 'hex')
+    encrypted += cipher.final('hex')
+    
+    const authTag = cipher.getAuthTag()
+    
+    // Format: iv:authTag:encrypted
+    return `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted}`
+  }
+  
+  static decrypt(encrypted: string): string {
+    const [ivHex, authTagHex, encryptedText] = encrypted.split(':')
+    
+    const iv = Buffer.from(ivHex, 'hex')
+    const authTag = Buffer.from(authTagHex, 'hex')
+    const decipher = crypto.createDecipheriv(this.algorithm, this.key, iv)
+    
+    decipher.setAuthTag(authTag)
+    
+    let decrypted = decipher.update(encryptedText, 'hex', 'utf8')
+    decrypted += decipher.final('utf8')
+    
+    return decrypted
+  }
 }
 ```
 
-### PKCE Flow
+**Environment Variable**: `ENCRYPTION_KEY` (32-byte hex string)
 
-**Decision**: NOT needed for server-side OAuth Apps
+### OAuth State Management
 
-**PKCE (Proof Key for Code Exchange)**:
-- Designed for public clients (mobile apps, SPAs)
-- Protects against authorization code interception
-- Not necessary for server-side applications (client secret already provides security)
-
-**GitHub's Position**:
-- PKCE not supported for GitHub OAuth Apps
-- Only relevant for GitHub Apps with device flow
-- Server-side apps secured by client secret
-
-### Token Storage Security
-
-**Decision**: Encrypt tokens in database, never log plaintext
-
-**Security Rules**:
-1. **Never log tokens**: Redact in logs (`token: <redacted>`)
-2. **Encrypt at rest**: All tokens encrypted in database
-3. **Secure in transit**: HTTPS only (Vercel automatic)
-4. **Environment variables**: Encryption keys in secure env vars
-5. **No client exposure**: Tokens never sent to browser
-
-**Logging Example**:
-```typescript
-console.log('RAJA: GitHub API call', {
-  userId: userId,
-  endpoint: '/user/repos',
-  token: '<redacted>',  // NEVER log actual token
-})
-```
-
-### OAuth Redirect URI Validation
-
-**Decision**: Whitelist exact redirect URIs in GitHub OAuth App settings
-
-**Configuration**:
-- Development: `http://localhost:3000/api/auth/github/callback`
-- Production: `https://app.aiplatform.com/api/auth/github/callback`
-- GitHub validates redirect_uri matches registered URIs
-- Prevents: Open redirect attacks
-
-### Scope Minimization
-
-**Decision**: Request only necessary scopes (`repo`, `read:user`)
+**Decision**: Store state in database with expiration (not in session/cookie)
 
 **Rationale**:
-- Principle of least privilege
-- User sees minimal permission request
-- Reduces security risk if token compromised
-- Can request additional scopes later if needed
+- Prevents CSRF attacks
+- Works across server instances
+- Can track OAuth flow metrics
+- Automatic cleanup via expiration
 
-**NOT requesting**:
-- `admin:org`: Not needed
-- `delete_repo`: Not needed
-- `write:discussion`: Not needed
-- `user:email`: Not needed (get from Supabase session)
-
-## 7. Integration with Existing Code
-
-### Code2Prompt API Client
-
-**Current Implementation** (`src/app/actions/code2prompt-actions.ts`):
-```typescript
-const source: RepositoryInput = {
-  type: 'repository',
-  url: input.repositoryUrl,
-  accessToken: input.accessToken || undefined,  // ✅ Already supports accessToken!
-  branch: input.branch || undefined,
+**Schema**:
+```prisma
+model OAuthState {
+  id          String   @id @default(cuid())
+  state       String   @unique
+  userId      String
+  workspaceId String?
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime // 10 minutes from creation
+  used        Boolean  @default(false)
+  
+  @@index([state])
+  @@index([expiresAt])
 }
 ```
 
-**Required Changes**: MINIMAL
-- Just pass `accessToken` from `SourceControlConnection`
-- No changes to code-to-diagram generation flow
-- No changes to credit system
+## Integration with Existing Code-to-Diagram Flow
 
-### Workflow Integration
+### Current Flow (Public Repositories)
 
-**Current Public Repo Flow**:
-1. User enters repository URL
-2. Call `generatePromptFromCode({ repositoryUrl, diagramType, config })`
-3. Code2Prompt fetches code (fails if private)
-4. Generate diagram prompt
-5. Stream diagram generation
+1. User clicks code icon → selects "Public Repo"
+2. User enters GitHub URL
+3. System calls Code2Prompt API to fetch code
+4. Code2Prompt returns prompt
+5. System generates diagram via AI
 
-**New Private Repo Flow**:
-1. User clicks "Private Repo" option
-2. System checks if workspace has repository association
-3. If yes: Get `accessToken` from `SourceControlConnection`
-4. Call `generatePromptFromCode({ repositoryUrl, accessToken, diagramType, config })`
-5. Code2Prompt fetches code with token ✅
-6. Same as steps 4-5 above
+### New Flow (Private Repositories)
 
-**Key Insight**: Code2Prompt server already handles authenticated requests. We just need to pass the token!
+1. User clicks code icon → selects "Private Repo"
+2. **Check workspace association**:
+   - If repo associated → Show code selection UI
+   - If no repo → Initiate OAuth flow
+3. **OAuth flow** (if needed):
+   - Call `initiateGitHubOAuth(workspaceId)` server action
+   - Redirect to GitHub authorization
+   - GitHub redirects to `/api/auth/github/callback`
+   - Callback stores token and redirects back
+4. **Repository selection** (if needed):
+   - Fetch repositories via `listRepositoriesForConnection()`
+   - User selects repository
+   - Call `associateRepositoryWithWorkspace()`
+5. **Code selection**:
+   - User specifies files/folders and branch
+   - System fetches code via `fetchRepositoryCode()`
+6. **Diagram generation**:
+   - Use existing AI generation flow
+   - No changes to diagram generation logic
 
-## 8. Deployment & Configuration
+### Code Fetching Integration
 
-### Environment Variables
+**Option A**: Direct GitHub API calls (Recommended)
 
-**Required**:
-```bash
-# GitHub OAuth
-GITHUB_CLIENT_ID=your_client_id
-GITHUB_CLIENT_SECRET=your_client_secret
-GITHUB_OAUTH_REDIRECT_URI=https://your-app.com/api/auth/github/callback
-
-# Token Encryption
-TOKEN_ENCRYPTION_KEY=your_32_byte_hex_key  # Generate with: openssl rand -hex 32
-
-# Optional (for key rotation)
-TOKEN_ENCRYPTION_KEY_OLD=previous_key
+```typescript
+// In chat service, before AI generation
+if (codeContext.source === 'private-repo') {
+  const settings = await getWorkspaceSourceControlSettings(workspaceId)
+  const connection = await getSourceControlConnection(settings.connectionId)
+  
+  const code = await GitHubAPIService.getFileContents(
+    connection.accessToken, // decrypted
+    settings.repositoryOwner,
+    settings.repositoryName,
+    codeContext.paths,
+    codeContext.branch
+  )
+  
+  // Format code for AI prompt
+  const codePrompt = formatCodeForDiagram(code, codeContext.diagramType)
+  messages.push({ role: 'user', content: codePrompt })
+}
 ```
 
-**Development Setup**:
-1. Create GitHub OAuth App: https://github.com/settings/developers
-2. Set Authorization callback URL: `http://localhost:3000/api/auth/github/callback`
-3. Copy Client ID and Client Secret
-4. Add to `.env.local`
-5. Generate encryption key: `openssl rand -hex 32`
+**Option B**: Extend Code2Prompt API (Future)
 
-**Production Setup**:
-1. Create separate production GitHub OAuth App
-2. Set callback URL to production domain
-3. Add environment variables to Vercel project settings
-4. Use different encryption key for production
-5. Test OAuth flow in staging environment first
+- Add private repo support to Code2Prompt service
+- Pass access token to Code2Prompt API
+- Code2Prompt handles cloning and analysis
+- More consistent with existing public repo flow
 
-### GitHub OAuth App Configuration
+**Recommendation**: Start with Option A (simpler, no external service changes), migrate to Option B later if needed.
 
-**Settings**:
-- **Application name**: AI Diagram Maker (or your app name)
-- **Homepage URL**: https://your-app.com
-- **Authorization callback URL**: https://your-app.com/api/auth/github/callback
-- **Enable Device Flow**: No (not needed)
-- **Request user authorization (OAuth) during installation**: Yes
+## Performance Considerations
 
-## Summary of Decisions
+### Token Caching
 
-| Research Question | Decision | Rationale |
-|-------------------|----------|-----------|
-| OAuth App vs GitHub App | OAuth App | Simpler, user-centric, no webhooks needed |
-| OAuth Scopes | `repo read:user` | Full private repo access + user profile |
-| Token Encryption | AES-256-GCM | Industry standard, authenticated encryption |
-| Encryption Key Storage | Environment variables | Secure, supports rotation |
-| Token Expiration | No expiration (detect revocation) | GitHub OAuth tokens don't expire |
-| Rate Limiting | Cache + graceful degradation | Reduce API calls, user-friendly errors |
-| Multi-Account Support | Multiple connections per user | Flexibility for users with multiple GitHub accounts |
-| CSRF Protection | State parameter | Prevent authorization hijacking |
-| PKCE | Not implemented | Not needed for server-side apps |
-| Integration Changes | Minimal (just pass token) | Code2Prompt already supports auth |
+**Decision**: Cache decrypted tokens in memory for request duration only
 
-## Next Steps
+```typescript
+// src/lib/server/token-cache.ts
+const tokenCache = new Map<string, { token: string, expiresAt: number }>()
 
-1. ✅ Research complete
-2. ⏳ Phase 1: Generate data-model.md (entity relationships, encryption details)
-3. ⏳ Phase 1: Generate API contracts (OpenAPI specs)
-4. ⏳ Phase 1: Generate quickstart.md (developer setup guide)
-5. ⏳ Phase 1: Update agent context
+export class TokenCache {
+  static get(connectionId: string): string | null {
+    const cached = tokenCache.get(connectionId)
+    if (!cached || Date.now() > cached.expiresAt) {
+      tokenCache.delete(connectionId)
+      return null
+    }
+    return cached.token
+  }
+  
+  static set(connectionId: string, token: string, ttlMs: number = 60000) {
+    tokenCache.set(connectionId, {
+      token,
+      expiresAt: Date.now() + ttlMs
+    })
+  }
+}
+```
 
----
+**Rationale**: Reduces decryption overhead without persisting tokens insecurely
 
-**Research Status**: ✅ Complete  
-**All Unknowns Resolved**: Yes  
-**Ready for**: Phase 1 Design
+### Repository List Caching
 
+**Decision**: Cache repository lists in database with TTL
+
+**Schema Addition**:
+```prisma
+model SourceControlRepository {
+  // ... existing fields
+  lastFetchedAt DateTime?
+  
+  @@index([connectionId, lastFetchedAt])
+}
+```
+
+**Strategy**:
+- Fetch from GitHub if `lastFetchedAt` > 1 hour old
+- Otherwise return cached list
+- User can force refresh via UI button
+
+## Error Handling Strategy
+
+### Token Expiration
+
+**Detection**: GitHub API returns 401 Unauthorized
+
+**Response**:
+1. Mark connection as `expired` in database
+2. Return error to client: "GitHub connection expired"
+3. Client shows re-authentication dialog
+4. User clicks "Reconnect" → initiates OAuth flow
+5. New token replaces old token (same connection record)
+
+### Repository Access Revoked
+
+**Detection**: GitHub API returns 404 Not Found
+
+**Response**:
+1. Log error with repository details
+2. Return error: "Repository no longer accessible"
+3. Client shows repository selection dialog
+4. User selects different repository
+
+### Rate Limiting
+
+**Detection**: GitHub API returns 403 with rate limit headers
+
+**Response**:
+1. Parse `X-RateLimit-Reset` header
+2. Return error: "GitHub rate limit exceeded. Try again at [time]"
+3. Optionally queue request for retry after reset
+
+## Testing Strategy
+
+### Unit Tests
+
+**Service Layer**:
+- `GitHubOAuthService`: Mock GitHub API responses
+- `GitHubAPIService`: Mock fetch calls
+- `EncryptionService`: Test encrypt/decrypt roundtrip
+
+**Server Actions**:
+- Mock Prisma functions
+- Test error handling
+- Verify authorization checks
+
+### Integration Tests
+
+**OAuth Flow**:
+1. Initiate OAuth → verify state stored
+2. Mock GitHub callback → verify token stored encrypted
+3. Verify expired states rejected
+
+**Repository Operations**:
+1. List repositories → verify GitHub API called
+2. Associate repository → verify database updated
+3. Fetch code → verify correct API calls
+
+### E2E Tests
+
+**Full Flow**:
+1. Click "Private Repo" → OAuth initiated
+2. Complete OAuth → token stored
+3. Select repository → association saved
+4. Generate diagram → code fetched and diagram created
+
+## Migration & Rollout Strategy
+
+### Phase 1: Core Infrastructure (Week 1)
+- Database schema updates
+- Encryption service
+- GitHub OAuth service
+- GitHub API service
+- OAuth callback route
+
+### Phase 2: Server Actions (Week 1-2)
+- Source control actions
+- Integration with workspace settings
+- Repository management UI
+
+### Phase 3: Chat Integration (Week 2)
+- Code selection UI
+- Branch selection
+- Integration with diagram generation
+
+### Phase 4: Settings Page (Week 2-3)
+- Source control settings page
+- Connection management
+- Workspace associations view
+
+### Phase 5: Testing & Polish (Week 3)
+- E2E tests
+- Error handling refinement
+- Performance optimization
+
+## Alternatives Considered
+
+### Alternative 1: All API Routes
+
+**Pros**:
+- Consistent pattern
+- Easier to version
+- Can add CORS if needed
+
+**Cons**:
+- More boilerplate code
+- Manual Response construction
+- No automatic revalidation
+- Worse DX for simple operations
+
+**Decision**: Rejected - Server Actions provide better DX for user operations
+
+### Alternative 2: All Server Actions
+
+**Pros**:
+- Maximally simple
+- Consistent pattern
+- Best DX
+
+**Cons**:
+- Cannot handle OAuth callbacks
+- Cannot handle external webhooks
+- No streaming support
+
+**Decision**: Rejected - OAuth callbacks require API routes
+
+### Alternative 3: Client-Side OAuth (PKCE)
+
+**Pros**:
+- No server-side state management
+- More secure (no token on server)
+
+**Cons**:
+- Tokens exposed to client
+- Cannot use tokens in server-side operations
+- More complex client-side logic
+- Requires CORS configuration
+
+**Decision**: Rejected - Need server-side token storage for code fetching
+
+## Conclusion
+
+**Recommended Architecture**:
+- **Server Actions**: All user-initiated operations (repository management, code fetching, workspace associations)
+- **API Routes**: OAuth callbacks only
+- **Service Layer**: Reusable business logic (GitHub OAuth, GitHub API, encryption)
+- **Hybrid Pattern**: Matches existing codebase patterns and provides best DX
+
+This architecture:
+✅ Follows existing codebase patterns  
+✅ Provides excellent developer experience  
+✅ Maintains security best practices  
+✅ Scales to future providers (GitLab, Bitbucket)  
+✅ Minimizes code duplication  
+✅ Supports both web UI and future API access  
+
+## References
+
+- Next.js 15 Server Actions: https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations
+- GitHub OAuth: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
+- Existing codebase patterns: `src/app/actions/`, `src/app/api/`
+- Constitution Principle III: Service-Oriented Architecture

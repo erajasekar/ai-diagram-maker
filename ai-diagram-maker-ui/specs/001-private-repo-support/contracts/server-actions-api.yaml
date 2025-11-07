@@ -1,0 +1,492 @@
+openapi: 3.0.3
+info:
+  title: Source Control Server Actions API
+  description: |
+    TypeScript Server Actions for source control operations.
+    These are Next.js 15 Server Actions (not REST endpoints) called directly from React components.
+    All actions automatically authenticate via session and return structured responses.
+  version: 1.0.0
+  contact:
+    name: AI Diagram Maker
+
+tags:
+  - name: OAuth Actions
+    description: GitHub OAuth initiation
+  - name: Connection Actions
+    description: Source control connection management
+  - name: Repository Actions
+    description: Repository listing and management
+  - name: Workspace Actions
+    description: Workspace-repository associations
+  - name: Code Fetching Actions
+    description: Fetch code from private repositories
+
+components:
+  schemas:
+    ActionResult:
+      type: object
+      description: Standard server action response wrapper
+      required:
+        - success
+      properties:
+        success:
+          type: boolean
+          description: Whether the action succeeded
+        data:
+          type: object
+          description: Action result data (present on success)
+        error:
+          type: string
+          description: Error message (present on failure)
+      examples:
+        success:
+          value:
+            success: true
+            data: { id: "clv123abc456" }
+        failure:
+          value:
+            success: false
+            error: "Connection not found or access denied"
+
+    Connection:
+      type: object
+      required:
+        - id
+        - provider
+        - displayName
+        - isActive
+        - createdAt
+      properties:
+        id:
+          type: string
+          example: clv123abc456
+        provider:
+          type: string
+          enum: [github, gitlab, bitbucket]
+          example: github
+        displayName:
+          type: string
+          description: GitHub username or display name
+          example: johndoe
+        isActive:
+          type: boolean
+          example: true
+        metadata:
+          type: object
+          description: Provider-specific metadata
+          properties:
+            username:
+              type: string
+            avatar_url:
+              type: string
+            profile_url:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+        repositoryCount:
+          type: integer
+          description: Number of repositories synced
+          example: 15
+
+    Repository:
+      type: object
+      required:
+        - id
+        - fullName
+        - defaultBranch
+        - isPrivate
+        - url
+      properties:
+        id:
+          type: string
+          example: clv789def123
+        fullName:
+          type: string
+          description: Repository full name (owner/repo)
+          example: johndoe/my-project
+        defaultBranch:
+          type: string
+          example: main
+        isPrivate:
+          type: boolean
+          example: true
+        url:
+          type: string
+          format: uri
+          example: https://github.com/johndoe/my-project
+        metadata:
+          type: object
+          properties:
+            description:
+              type: string
+            stars:
+              type: integer
+            language:
+              type: string
+
+    Branch:
+      type: object
+      required:
+        - name
+        - commit
+      properties:
+        name:
+          type: string
+          example: main
+        commit:
+          type: object
+          properties:
+            sha:
+              type: string
+              example: abc123def456
+            url:
+              type: string
+
+    WorkspaceSourceControlSettings:
+      type: object
+      required:
+        - id
+        - workspaceId
+        - repositoryId
+      properties:
+        id:
+          type: string
+        workspaceId:
+          type: string
+        repositoryId:
+          type: string
+        repository:
+          $ref: '#/components/schemas/Repository'
+        connection:
+          $ref: '#/components/schemas/Connection'
+
+    CodeFetchResult:
+      type: object
+      required:
+        - success
+        - files
+      properties:
+        success:
+          type: boolean
+        files:
+          type: array
+          items:
+            type: object
+            properties:
+              path:
+                type: string
+              content:
+                type: string
+              size:
+                type: integer
+        totalSize:
+          type: integer
+          description: Total size in bytes
+        error:
+          type: string
+
+actions:
+  # OAuth Actions
+  initiateGitHubOAuthAction:
+    file: src/app/actions/github-oauth-actions.ts
+    function: initiateGitHubOAuthAction
+    description: |
+      Generate GitHub OAuth URL and state parameter.
+      Client should redirect to the returned authUrl.
+    parameters:
+      - name: workspaceId
+        type: string
+        required: false
+        description: Optional workspace ID to associate after OAuth
+    returns:
+      type: ActionResult
+      schema:
+        type: object
+        properties:
+          success:
+            type: boolean
+          data:
+            type: object
+            properties:
+              authUrl:
+                type: string
+                format: uri
+                example: https://github.com/login/oauth/authorize?client_id=...
+              state:
+                type: string
+                description: CSRF protection state (stored in database)
+    example: |
+      import { initiateGitHubOAuthAction } from '@/app/actions/github-oauth-actions'
+      
+      const result = await initiateGitHubOAuthAction('workspace-123')
+      if (result.success) {
+        window.location.href = result.data.authUrl
+      }
+
+  # Connection Actions
+  getSourceControlConnectionsAction:
+    file: src/app/actions/source-control-actions.ts
+    function: getSourceControlConnectionsAction
+    description: List all active source control connections for the current user
+    parameters:
+      - name: provider
+        type: string
+        required: false
+        enum: [github, gitlab, bitbucket]
+    returns:
+      type: ActionResult
+      schema:
+        type: object
+        properties:
+          success:
+            type: boolean
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/Connection'
+    example: |
+      import { getSourceControlConnectionsAction } from '@/app/actions/source-control-actions'
+      
+      const result = await getSourceControlConnectionsAction('github')
+      if (result.success) {
+        console.log('Connections:', result.data)
+      }
+
+  disconnectSourceControlConnectionAction:
+    file: src/app/actions/source-control-actions.ts
+    function: disconnectSourceControlConnectionAction
+    description: |
+      Disconnect (deactivate) a source control connection.
+      Affects all workspaces using repositories from this connection.
+    parameters:
+      - name: connectionId
+        type: string
+        required: true
+    returns:
+      type: ActionResult
+      schema:
+        type: object
+        properties:
+          success:
+            type: boolean
+          data:
+            type: object
+            properties:
+              disconnected:
+                type: boolean
+              affectedWorkspaces:
+                type: integer
+    example: |
+      import { disconnectSourceControlConnectionAction } from '@/app/actions/source-control-actions'
+      
+      const result = await disconnectSourceControlConnectionAction('conn-123')
+      if (result.success) {
+        console.log('Affected workspaces:', result.data.affectedWorkspaces)
+      }
+
+  # Repository Actions
+  listRepositoriesForConnectionAction:
+    file: src/app/actions/source-control-actions.ts
+    function: listRepositoriesForConnectionAction
+    description: |
+      List all repositories accessible via a connection.
+      Fetches from GitHub API and syncs to database.
+    parameters:
+      - name: connectionId
+        type: string
+        required: true
+      - name: forceRefresh
+        type: boolean
+        required: false
+        default: false
+        description: Force refresh from GitHub API (ignore cache)
+    returns:
+      type: ActionResult
+      schema:
+        type: object
+        properties:
+          success:
+            type: boolean
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/Repository'
+    example: |
+      import { listRepositoriesForConnectionAction } from '@/app/actions/source-control-actions'
+      
+      const result = await listRepositoriesForConnectionAction('conn-123', false)
+      if (result.success) {
+        console.log('Repositories:', result.data)
+      }
+
+  listBranchesForRepositoryAction:
+    file: src/app/actions/source-control-actions.ts
+    function: listBranchesForRepositoryAction
+    description: |
+      List all branches for a repository.
+      Used in branch selector during diagram generation.
+    parameters:
+      - name: repositoryId
+        type: string
+        required: true
+    returns:
+      type: ActionResult
+      schema:
+        type: object
+        properties:
+          success:
+            type: boolean
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/Branch'
+    example: |
+      import { listBranchesForRepositoryAction } from '@/app/actions/source-control-actions'
+      
+      const result = await listBranchesForRepositoryAction('repo-123')
+      if (result.success) {
+        const branches = result.data.map(b => b.name)
+        console.log('Available branches:', branches)
+      }
+
+  # Workspace Actions
+  getWorkspaceSourceControlSettingsAction:
+    file: src/app/actions/source-control-actions.ts
+    function: getWorkspaceSourceControlSettingsAction
+    description: Get source control settings for a workspace (if any)
+    parameters:
+      - name: workspaceId
+        type: string
+        required: true
+    returns:
+      type: ActionResult
+      schema:
+        type: object
+        properties:
+          success:
+            type: boolean
+          data:
+            oneOf:
+              - $ref: '#/components/schemas/WorkspaceSourceControlSettings'
+              - type: "null"
+    example: |
+      import { getWorkspaceSourceControlSettingsAction } from '@/app/actions/source-control-actions'
+      
+      const result = await getWorkspaceSourceControlSettingsAction('workspace-123')
+      if (result.success && result.data) {
+        console.log('Connected repo:', result.data.repository.fullName)
+      } else {
+        console.log('No repository connected')
+      }
+
+  associateRepositoryWithWorkspaceAction:
+    file: src/app/actions/source-control-actions.ts
+    function: associateRepositoryWithWorkspaceAction
+    description: |
+      Associate a repository with a workspace.
+      Creates or updates WorkspaceSourceControlSettings.
+      Note: Branch is NOT stored - users select branch per diagram run.
+    parameters:
+      - name: workspaceId
+        type: string
+        required: true
+      - name: repositoryId
+        type: string
+        required: true
+    returns:
+      type: ActionResult
+      schema:
+        type: object
+        properties:
+          success:
+            type: boolean
+          data:
+            $ref: '#/components/schemas/WorkspaceSourceControlSettings'
+    example: |
+      import { associateRepositoryWithWorkspaceAction } from '@/app/actions/source-control-actions'
+      
+      const result = await associateRepositoryWithWorkspaceAction(
+        'workspace-123',
+        'repo-456'
+      )
+      if (result.success) {
+        console.log('Repository associated successfully')
+      }
+
+  # Code Fetching Actions
+  fetchRepositoryCodeAction:
+    file: src/app/actions/source-control-actions.ts
+    function: fetchRepositoryCodeAction
+    description: |
+      Fetch code from a private repository for diagram generation.
+      Requires workspace to have associated repository.
+      Branch is specified per request (not stored).
+    parameters:
+      - name: workspaceId
+        type: string
+        required: true
+      - name: paths
+        type: array
+        items:
+          type: string
+        required: true
+        description: File or directory paths to fetch
+        example: ["src/", "README.md"]
+      - name: branch
+        type: string
+        required: true
+        description: Branch to fetch from (user-selected)
+        example: main
+      - name: maxFiles
+        type: integer
+        required: false
+        default: 100
+        description: Maximum number of files to fetch
+    returns:
+      type: ActionResult
+      schema:
+        $ref: '#/components/schemas/CodeFetchResult'
+    example: |
+      import { fetchRepositoryCodeAction } from '@/app/actions/source-control-actions'
+      
+      const result = await fetchRepositoryCodeAction(
+        'workspace-123',
+        ['src/', 'package.json'],
+        'main',
+        100
+      )
+      if (result.success) {
+        console.log('Fetched files:', result.data.files.length)
+        console.log('Total size:', result.data.totalSize, 'bytes')
+      }
+
+notes:
+  authentication: |
+    All server actions automatically authenticate via session using `getUserId()` from `src/lib/server/unified-auth.ts`.
+    No manual authentication required in action calls.
+  
+  error_handling: |
+    All actions return structured `ActionResult` with `success` boolean.
+    On failure, `error` field contains user-friendly message.
+    Errors are logged server-side with full details.
+  
+  revalidation: |
+    Actions that modify data call `revalidatePath()` to invalidate Next.js cache.
+    Example: After associating repository, revalidate '/dashboard' and '/chat'.
+  
+  branch_selection: |
+    Branch is NOT stored in WorkspaceSourceControlSettings.
+    Users select branch each time they generate a diagram.
+    Default branch is preselected in UI but can be changed.
+    No commit SHA support - branch names only.
+  
+  type_safety: |
+    All actions are fully typed with TypeScript.
+    Import types from `@/types/source-control.ts`.
+    Use `ActionResult<T>` wrapper for return types.
+
+externalDocs:
+  description: Next.js 15 Server Actions Documentation
+  url: https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations
+
