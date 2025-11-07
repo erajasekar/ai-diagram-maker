@@ -375,7 +375,7 @@ export const useD2CodeProcessor = ({
           setIsAutoFixingError(true);
           setCompilationError("");
           setIsErrorFromLLM(true); // Track that this error is from LLM code
-          
+
           // Increment retry count
           setRetryCount(prev => prev + 1);
 
@@ -397,6 +397,11 @@ export const useD2CodeProcessor = ({
           setCompilationError(finalError);
           console.error(`Max retries (${MAX_LLM_D2_CODE_RETRY}) reached for D2 compilation. Error:`, errorMessage);
 
+          // Call onDiagramCompiled callback even on error to switch to canvas view
+          if (onDiagramCompiled) {
+            onDiagramCompiled();
+          }
+
           // Return the final error so it can be saved with the revision
           return finalError;
         } else {
@@ -406,6 +411,11 @@ export const useD2CodeProcessor = ({
           setIsErrorFromLLM(false); // Track that this error is from user-edited code
           setCompilationError(errorToSet);
           console.error("D2 compilation error (user-edited code):", errorMessage);
+
+          // Call onDiagramCompiled callback even on error to switch to canvas view
+          if (onDiagramCompiled) {
+            onDiagramCompiled();
+          }
 
           // Return the error so it can be saved with the revision
           return errorToSet;
@@ -418,10 +428,15 @@ export const useD2CodeProcessor = ({
       setIsErrorFromLLM(false); // Generic compilation errors are not from LLM
       console.error("Client-side compilation error:", error);
 
+      // Call onDiagramCompiled callback even on error to switch to canvas view
+      if (onDiagramCompiled) {
+        onDiagramCompiled();
+      }
+
       // Return the error so it can be saved with the revision
       return errorMessage;
     }
-  }, [onAppendMessage]);
+  }, [onAppendMessage, onDiagramCompiled]);
 
   // Load initial diagram data if provided
   useEffect(() => {
