@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink } from 'lucide-react'
+import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink, Plus } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import Link from 'next/link'
 
 export default function AccountContent() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
@@ -88,6 +89,16 @@ export default function AccountContent() {
 
   return (
     <div className="max-w-4xl mx-auto p-6">
+      {/* Mobile Create Diagram Button - Only visible on mobile */}
+      <div className="md:hidden flex justify-end mb-6">
+        <Button asChild className="bg-gradient-to-r from-[#1798A3] to-[#355CA8] hover:from-[#1798A3]/90 hover:to-[#355CA8]/90 text-white shadow-sm">
+          <Link href="/diagram/new">
+            <Plus className="w-4 h-4 mr-2" />
+            <span className="font-medium">Create Diagram</span>
+          </Link>
+        </Button>
+      </div>
+
       <div className="space-y-8">
         {/* Page Header */}
         <div className="border-b pb-6">
