@@ -3,6 +3,7 @@
 Auto-generated from all feature plans. Last updated: 2025-11-07
 
 ## Active Technologies
+- PostgreSQL via Prisma (entities: SourceControlConnection, SourceControlRepository, WorkspaceSourceControlSettings) (001-private-repo-support)
 
 - TypeScript 5.x / Node.js 18+ (Next.js 15 App Router) + Next.js 15, React 19, Prisma (PostgreSQL), Supabase Auth, Vercel AI SDK (001-private-repo-support)
 
@@ -22,6 +23,7 @@ npm test && npm run lint
 TypeScript 5.x / Node.js 18+ (Next.js 15 App Router): Follow standard conventions
 
 ## Recent Changes
+- 001-private-repo-support: Added TypeScript 5.x / Node.js 18+ (Next.js 15 App Router) + Next.js 15, React 19, Prisma (PostgreSQL), Supabase Auth, Vercel AI SDK
 
 - 001-private-repo-support: Added TypeScript 5.x / Node.js 18+ (Next.js 15 App Router) + Next.js 15, React 19, Prisma (PostgreSQL), Supabase Auth, Vercel AI SDK
 
