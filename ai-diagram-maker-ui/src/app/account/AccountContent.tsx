@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink  } from 'lucide-react'
+import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
