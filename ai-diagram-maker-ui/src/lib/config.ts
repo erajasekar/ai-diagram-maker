@@ -34,6 +34,7 @@ interface EnvironmentConfig {
   
   // Database Configuration
   DATABASE_URL?: string;
+  USE_PRISMA_ACCELERATE: boolean;
   
   // D2 Configuration
   NEXT_PUBLIC_D2_LAYOUT: 'dagre' | 'elk';
@@ -138,6 +139,7 @@ function loadConfig(): EnvironmentConfig {
       ENABLE_MOCK_RESPONSES: false,
       LLM_CACHING_ENABLED: false,
       DATABASE_URL: undefined,
+      USE_PRISMA_ACCELERATE: false,
       NEXT_PUBLIC_D2_LAYOUT: 'dagre',
       NEXT_PUBLIC_D2_THEME: 0,
       D2_LAYOUT: 'dagre',
@@ -210,6 +212,13 @@ function loadConfig(): EnvironmentConfig {
     
     // Database
     DATABASE_URL: process.env.DATABASE_URL,
+    USE_PRISMA_ACCELERATE: parseBoolean(
+      process.env.USE_PRISMA_ACCELERATE,
+      // Fallback: auto-detect from DATABASE_URL if env var not set
+      process.env.DATABASE_URL?.startsWith('prisma://') || 
+      process.env.DATABASE_URL?.startsWith('prisma+postgres://') || 
+      false
+    ),
     
     // D2 Configuration
     NEXT_PUBLIC_D2_LAYOUT: validateEnum('NEXT_PUBLIC_D2_LAYOUT', process.env.NEXT_PUBLIC_D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
@@ -409,6 +418,7 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       url: cfg.DATABASE_URL,
+      usePrismaAccelerate: cfg.USE_PRISMA_ACCELERATE,
     };
   }
 
