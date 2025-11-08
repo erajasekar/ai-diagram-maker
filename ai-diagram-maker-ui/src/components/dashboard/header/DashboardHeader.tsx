@@ -14,8 +14,8 @@ interface DashboardHeaderProps {
 export function DashboardHeader({ searchTerm, onSearch }: DashboardHeaderProps) {
   return (
     <div className="border-b">
-      {/* Mobile Create Diagram Button - Only visible on mobile */}
-      <div className="md:hidden px-4 pt-4 pb-2 flex justify-end">
+      {/* Mobile/Tablet Create Diagram Button - Only visible on mobile/tablet */}
+      <div className="lg:hidden px-4 pt-4 pb-2 flex justify-end">
         <Button asChild className="bg-gradient-to-r from-[#1798A3] to-[#355CA8] hover:from-[#1798A3]/90 hover:to-[#355CA8]/90 text-white shadow-sm">
           <Link href="/diagram/new">
             <Plus className="w-4 h-4 mr-2" />
@@ -27,7 +27,7 @@ export function DashboardHeader({ searchTerm, onSearch }: DashboardHeaderProps) 
       {/* Main Header */}
       <header className="flex h-16 shrink-0 items-center gap-2 px-4">
         <SidebarTrigger className="-ml-1" />
-        
+
         <div className="flex-1 flex items-center gap-4">
           <SearchBar
             value={searchTerm}
@@ -37,8 +37,8 @@ export function DashboardHeader({ searchTerm, onSearch }: DashboardHeaderProps) 
         </div>
 
         {/* Help Button */}
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           size="icon"
           className="text-foreground/70 hover:text-foreground hover:bg-accent transition-all duration-200"
           title="Help & Documentation"

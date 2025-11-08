@@ -2,6 +2,7 @@
 
 import { Download, ChevronDown, Image as ImageIcon, FileCode } from "lucide-react";
 import { ASPECT_RATIOS, type AspectRatio } from '@/lib/diagram-export';
+import { BREAKPOINTS, isMobileViewport } from '@/lib/breakpoints';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +38,7 @@ export const ExportMenu = ({
 
   useEffect(() => {
     const checkIfMobile = () => {
-      setIsMobile(window.innerWidth < 768); // md breakpoint
+      setIsMobile(isMobileViewport());
     };
 
     checkIfMobile();

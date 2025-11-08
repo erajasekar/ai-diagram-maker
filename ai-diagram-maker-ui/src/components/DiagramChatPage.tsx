@@ -25,6 +25,7 @@ import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { Button } from './ui/button';
 import { MessageSquare, Image, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
+import { BREAKPOINTS, isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
   SheetContent,
@@ -93,7 +94,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     code2PromptMetadataRef: code2PromptMetadataRef,
     onDiagramCompiled: useCallback(() => {
       // Auto-switch to canvas view on mobile when diagram is successfully created
-      if (window.innerWidth < 768) { // md breakpoint
+      if (isMobileViewport()) {
         setMobileView('canvas');
       }
     }, [])
@@ -459,7 +460,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleSaveCode = useCallback(async () => {
     await d2Processor.saveD2Code();
     // Switch to canvas view on mobile after saving to show the result
-    if (window.innerWidth < 768) { // md breakpoint
+    if (isMobileViewport()) {
       setMobileView('canvas');
     }
   }, [d2Processor]);
@@ -496,8 +497,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       />
 
       <div className="flex bg-background flex-col h-full" style={{ height: 'calc(100vh - 64px)' }}>
-        {/* Mobile View Toggle - Only visible on mobile */}
-        <div className="md:hidden flex border-b border-border bg-card mt-3">
+        {/* Mobile View Toggle - Only visible on mobile/tablet */}
+        <div className="lg:hidden flex border-b border-border bg-card mt-3">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
@@ -610,9 +611,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </Button>
         </div>
 
-        <div className="flex flex-1 flex-col md:flex-row overflow-hidden">
-          {/* Left Sidebar - Navigation - Hidden on mobile */}
-          <div className="hidden md:block">
+        <div className="flex flex-1 flex-col lg:flex-row overflow-hidden">
+          {/* Left Sidebar - Navigation - Hidden on mobile/tablet */}
+          <div className="hidden lg:block">
             <DiagramEditorSidebar
               workspaces={workspaceSelector.workspaces}
               currentWorkspace={workspaceSelector.currentWorkspace}
@@ -627,7 +628,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Middle Panel - Chat Interface or Code Editor */}
-          <div className={`w-full md:w-1/3 md:min-w-[400px] bg-card border-r border-border flex flex-col h-full ${mobileView === 'canvas' ? 'hidden md:flex' : 'flex'}`}>
+          <div className={`w-full lg:w-1/3 lg:min-w-[400px] bg-card border-r border-border flex flex-col h-full ${mobileView === 'canvas' ? 'hidden lg:flex' : 'flex'}`}>
             {/* Chat Messages or Code View */}
             {viewMode === "chat" ? (
               <>
@@ -668,7 +669,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Right Panel - Canvas View */}
-          <div className={`flex-1 min-w-0 flex-col h-full w-full md:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden md:flex'}`}>
+          <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'}`}>
             <DiagramCanvasHeader
               currentD2Code={d2Processor.currentD2Code}
               compiledSvg={d2Processor.compiledSvg}

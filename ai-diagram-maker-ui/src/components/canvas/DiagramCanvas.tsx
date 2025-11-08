@@ -59,7 +59,7 @@ export const DiagramCanvas = ({
       // For auto-fix failures, the compilationError contains the full message
       // For regular errors, it contains the detailed error from D2 compiler
       const autoFixContext = createAutoFixContext(compilationError, isErrorFromLLM);
-      
+
       let errorDetails;
       if (autoFixContext.isAutoFixFailure) {
         // Extract the original error from the auto-fix message
@@ -69,11 +69,11 @@ export const DiagramCanvas = ({
         // For regular compilation errors, the compilationError already contains the detailed info
         errorDetails = parseCompilationError(compilationError);
       }
-      
+
       // Always pass autoFixContext to handle both auto-fix failures and user-edited errors
       return (
-        <AutoFixAlert 
-          state="failed" 
+        <AutoFixAlert
+          state="failed"
           errorDetails={errorDetails}
           autoFixContext={autoFixContext}
         />
@@ -85,7 +85,7 @@ export const DiagramCanvas = ({
         <div className="bg-background overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
           <div className="w-full h-full overflow-auto p-4">
             {streamingD2Html && (
-              <div 
+              <div
                 className="streaming-d2-content flex justify-center"
                 style={{
                   display: 'block',
@@ -113,7 +113,7 @@ export const DiagramCanvas = ({
             onStartDrag={onStartDrag}
             onDoubleClick={onFitToPage}
           />
-          
+
           {/* Zoom Controls positioned at bottom-right of canvas */}
           <ZoomControls
             zoomScale={zoomScale}
@@ -134,15 +134,15 @@ export const DiagramCanvas = ({
   };
 
   return (
-    <div 
+    <div
       ref={canvasRef}
-      className="flex-1 bg-muted/30 overflow-auto" 
+      className="flex-1 bg-muted/30 overflow-auto"
       style={{ height: 'calc(100vh - 73px)' }}
       tabIndex={0}
       onMouseDown={onStartDrag}
       onTouchStart={onStartDrag}
     >
-      <div className="w-full h-full p-2 md:p-4">
+      <div className="w-full h-full p-2 lg:p-4">
         {renderCanvasContent()}
       </div>
     </div>
@@ -188,9 +188,9 @@ export const DiagramCanvasHeader = ({
   isReverting = false
 }: DiagramCanvasHeaderProps) => {
   return (
-    <div className="bg-background border-b border-border p-2 md:p-4">
-      {/* Mobile: Stack title and buttons vertically */}
-      <div className="md:hidden">
+    <div className="bg-background border-b border-border p-2 lg:p-4">
+      {/* Mobile/Tablet: Stack title and buttons vertically */}
+      <div className="lg:hidden">
         <h2 className="text-sm font-semibold text-foreground mb-2">
           Diagram Canvas
         </h2>
@@ -208,7 +208,7 @@ export const DiagramCanvasHeader = ({
               isReverting={isReverting}
             />
           )}
-          
+
           {/* Action Buttons */}
           {currentD2Code && (
             <div className="flex items-center space-x-1">
@@ -246,7 +246,7 @@ export const DiagramCanvasHeader = ({
       </div>
 
       {/* Desktop: Horizontal layout */}
-      <div className="hidden md:flex items-center justify-between">
+      <div className="hidden lg:flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <h2 className="text-lg font-semibold text-foreground">
             Diagram Canvas
@@ -266,7 +266,7 @@ export const DiagramCanvasHeader = ({
               isReverting={isReverting}
             />
           )}
-          
+
           {/* Action Buttons */}
           {currentD2Code && (
             <>

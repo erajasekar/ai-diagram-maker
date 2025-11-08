@@ -1,17 +1,16 @@
 import * as React from "react"
-
-const MOBILE_BREAKPOINT = 768
+import { BREAKPOINTS, getMobileMediaQuery } from "@/lib/breakpoints"
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
 
   React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+    const mql = window.matchMedia(getMobileMediaQuery())
     const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+      setIsMobile(window.innerWidth < BREAKPOINTS.DESKTOP_MIN)
     }
     mql.addEventListener("change", onChange)
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+    setIsMobile(window.innerWidth < BREAKPOINTS.DESKTOP_MIN)
     return () => mql.removeEventListener("change", onChange)
   }, [])
 

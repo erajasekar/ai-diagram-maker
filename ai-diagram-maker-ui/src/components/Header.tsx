@@ -33,7 +33,7 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
               />
             </div>
             {showBackButton && (
-              <Link 
+              <Link
                 href={backHref}
                 className="text-white/80 hover:text-white transition-colors flex items-center space-x-2 bg-white/10 hover:bg-white/20 px-2 sm:px-3 py-1.5 rounded-lg backdrop-blur-sm"
                 title="Go to Dashboard"
@@ -47,10 +47,10 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
           </div>
 
           {/* Right side - Navigation and User Profile */}
-          <div className="flex items-center space-x-2 md:space-x-4">
+          <div className="flex items-center space-x-2 lg:space-x-4">
             {!hideNewDiagramButton && (
-              <Button asChild className="hidden md:flex bg-white/15 hover:bg-white/25 text-white border-white/20 hover:border-white/30 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
-                <Link 
+              <Button asChild className="hidden lg:flex bg-white/15 hover:bg-white/25 text-white border-white/20 hover:border-white/30 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
+                <Link
                   href="/diagram/new"
                   title="Create New Diagram"
                 >
@@ -59,10 +59,10 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
                 </Link>
               </Button>
             )}
-            
+
             {/* Help Button */}
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="icon"
               className="text-white/80 hover:text-white hover:bg-white/10 transition-all duration-200"
               title="Help & Documentation"
@@ -70,7 +70,7 @@ export default function Header({ user, showBackButton = false, backHref = "/dash
             >
               <HelpCircle className="w-5 h-5" />
             </Button>
-            
+
             <ThemeToggle variant="header" />
             <UserProfile user={user} />
           </div>
