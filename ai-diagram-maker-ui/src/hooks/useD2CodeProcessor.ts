@@ -213,34 +213,33 @@ export const useD2CodeProcessor = ({
         }
       } else {
         // Save diagram revision with conversation tracking
-        // Get code2prompt metadata if available
+        // Note: Code2prompt tokens are now tracked separately (not combined here)
+        // This prevents double-counting since code2prompt saves its own conversation record
+        
+        // Check if this diagram came from code2prompt
         const code2PromptMetadata = code2PromptMetadataRef?.current;
         
-        // Calculate combined token usage (LLM + code2prompt)
-        const combinedInputTokens = (metadata?.inputTokens || 0) + (code2PromptMetadata?.tokensUsed?.inputTokens || 0);
-        const combinedOutputTokens = (metadata?.outputTokens || 0) + (code2PromptMetadata?.tokensUsed?.outputTokens || 0);
-        const combinedCachedInputTokens = (metadata?.cachedInputTokens || 0); // Only LLM has cached tokens (reads), not code2prompt
-        const combinedCacheWriteInputTokens = (metadata?.cacheWriteInputTokens || 0); // Only LLM has cache writes, not code2prompt
-        const combinedTotalTokens = (metadata?.totalTokens || 0) + (code2PromptMetadata?.tokensUsed?.totalTokens || 0);
+        // Use only diagram generation token usage (no combining with code2prompt)
+        const inputTokens = metadata?.inputTokens || 0;
+        const outputTokens = metadata?.outputTokens || 0;
+        const cachedInputTokens = metadata?.cachedInputTokens || 0;
+        const cacheWriteInputTokens = metadata?.cacheWriteInputTokens || 0;
+        const totalTokens = metadata?.totalTokens || 0;
         
-        // Calculate combined cost (LLM + code2prompt)
-        const combinedCost = (metadata?.totalCost || 0) + (code2PromptMetadata?.costUsd || 0);
-        
-        // Calculate combined processing time (LLM + code2prompt)
-        const combinedProcessingTime = (metadata?.executionTime || 0) + (code2PromptMetadata?.processingTime || 0);
-        
-        // Calculate combined credits using cost-based method
+        // Calculate credits for diagram generation only (code2prompt tracked separately)
         const creditCalculation = calculateAICredits(
           metadata?.model || 'claude-sonnet-4.5',
-          combinedInputTokens,
-          combinedOutputTokens,
-          combinedCachedInputTokens,
-          combinedCacheWriteInputTokens
+          inputTokens,
+          outputTokens,
+          cachedInputTokens,
+          cacheWriteInputTokens
         );
         
-        // Detect conversation type based on code2prompt metadata and uploaded files
+        // Detect conversation type
+        // Priority: code2prompt > image > document > text
         let conversationType: string = 'text';
         if (code2PromptMetadata) {
+          // This diagram was generated from a code repository
           conversationType = 'code';
         } else if (uploadedFiles) {
           if (uploadedFiles.hasImages) {
@@ -258,25 +257,25 @@ export const useD2CodeProcessor = ({
           workspaceId: currentWorkspaceId,
           compilationError: compilationError || undefined,
           
-          // Conversation data - includes both LLM and code2prompt costs
+          // Conversation data - ONLY diagram generation (code2prompt tracked separately)
           prompt: userPrompt,
           llmResponse: llmResponseText,
           conversationType,
-          inputTokens: combinedInputTokens,
-          outputTokens: combinedOutputTokens,
-          cachedInputTokens: combinedCachedInputTokens,
-          cacheWriteInputTokens: combinedCacheWriteInputTokens,
-          totalTokens: combinedTotalTokens,
+          inputTokens,
+          outputTokens,
+          cachedInputTokens,
+          cacheWriteInputTokens,
+          totalTokens,
           creditsUsed: creditCalculation.credits,
-          costUsd: combinedCost,
+          costUsd: metadata?.totalCost || 0,
           modelUsed: metadata?.model,
-          processingTime: combinedProcessingTime,
+          processingTime: metadata?.executionTime || 0,
           errorMessage: undefined
         };
         
         const result = await saveDiagramAndRevisionAndConversationAction(actionData);
         
-        // Clear code2prompt metadata after use so it doesn't apply to subsequent saves
+        // Clear code2prompt metadata after diagram is saved (no longer used for combining)
         if (code2PromptMetadataRef) {
           code2PromptMetadataRef.current = null;
         }
@@ -285,11 +284,16 @@ export const useD2CodeProcessor = ({
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0];
           
-          console.log(`✅ Diagram saved successfully:`, {
+          console.log(`✅ RAJA Diagram saved successfully:`, {
             diagramId: diagram.id,
             latestRevisionId: latestRevision.id,
             isNewDiagram: !shouldUpdateExisting,
-            includedCode2PromptCost: !!code2PromptMetadata
+            conversationType: conversationType,
+            credits: creditCalculation.credits,
+            fromCodePrompt: !!code2PromptMetadata,
+            note: code2PromptMetadata 
+              ? 'Diagram from code2prompt (code2prompt LLM cost tracked separately)' 
+              : 'Regular diagram'
           });
           
           setCurrentDiagramId(diagram.id);
