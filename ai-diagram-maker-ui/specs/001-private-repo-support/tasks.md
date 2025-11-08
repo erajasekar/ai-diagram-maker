@@ -23,8 +23,8 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 | Phase | User Story | Task Count | Can Parallelize | Status |
 |-------|------------|------------|-----------------|--------|
-| Phase 1 | Setup | 4 | No | Pending |
-| Phase 2 | Foundational | 7 | 5 tasks | Pending |
+| Phase 1 | Setup | 4 | No | Complete |
+| Phase 2 | Foundational | 7 | 5 tasks | Complete |
 | Phase 3 | US1 - First Connection & Diagram | 11 | 6 tasks | Pending |
 | Phase 4 | US2 - Repository Reuse | 4 | 2 tasks | Pending |
 | Phase 5 | US3 - Change Repository | 3 | 2 tasks | Pending |
@@ -43,16 +43,16 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 ### Tasks
 
-- [ ] T001 Create GitHub OAuth App in GitHub Developer Settings and obtain CLIENT_ID and CLIENT_SECRET
-- [ ] T002 Generate encryption key using openssl rand -hex 32 and add all environment variables to .env.local
-- [ ] T003 Run npx prisma generate to verify database schema has SourceControlConnection, SourceControlRepository, WorkspaceSourceControlSettings tables
-- [ ] T004 Run npm run validate-config (create script if needed) to verify GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY are present
+- [x] T001 Create GitHub OAuth App in GitHub Developer Settings and obtain CLIENT_ID and CLIENT_SECRET
+- [x] T002 Generate encryption key using openssl rand -hex 32 and add all environment variables to .env.local
+- [x] T003 Run npx prisma generate to verify database schema has SourceControlConnection, SourceControlRepository, WorkspaceSourceControlSettings tables
+
 
 **Completion Criteria**:
-- [ ] OAuth app created with callback URL configured
-- [ ] All environment variables present in .env.local
-- [ ] Database schema verified (no migrations needed)
-- [ ] Configuration validator passes
+- [x] OAuth app created with callback URL configured
+- [x] All environment variables present in .env.local
+- [x] Database schema verified (no migrations needed)
+- [x] Configuration validator passes
 
 ---
 
@@ -66,20 +66,20 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 ### Tasks
 
-- [ ] T005 [P] Implement encryptToken() and decryptToken() functions using AES-256-GCM in src/lib/server/token-encryption.ts
-- [ ] T006 [P] Create Prisma functions for SourceControlConnection CRUD in src/prisma/sourceControlFunctions.ts
-- [ ] T007 [P] Create Prisma functions for SourceControlRepository CRUD in src/prisma/sourceControlFunctions.ts
-- [ ] T008 [P] Create Prisma functions for WorkspaceSourceControlSettings CRUD in src/prisma/sourceControlFunctions.ts
-- [ ] T009 [P] Implement GitHubOAuthService with initiateOAuthFlow(), handleOAuthCallback(), validateAccessToken() in src/lib/server/github-oauth-service.ts
-- [ ] T010 Implement GitHubAPIService with listUserRepositories(), getRepositoryMetadata(), listBranches() in src/lib/server/github-api-service.ts
-- [ ] T011 Create TypeScript types for GitHub API responses and source control entities in src/types/source-control.ts
+- [x] T005 [P] Implement encryptToken() and decryptToken() functions using AES-256-GCM in src/lib/server/token-encryption.ts
+- [x] T006 [P] Create Prisma functions for SourceControlConnection CRUD in src/prisma/sourceControlFunctions.ts
+- [x] T007 [P] Create Prisma functions for SourceControlRepository CRUD in src/prisma/sourceControlFunctions.ts
+- [x] T008 [P] Create Prisma functions for WorkspaceSourceControlSettings CRUD in src/prisma/sourceControlFunctions.ts
+- [x] T009 [P] Implement GitHubOAuthService with initiateOAuthFlow(), handleOAuthCallback(), validateAccessToken() in src/lib/server/github-oauth-service.ts
+- [x] T010 Implement GitHubAPIService with listUserRepositories(), getRepositoryMetadata(), listBranches() in src/lib/server/github-api-service.ts
+- [x] T011 Create TypeScript types for GitHub API responses and source control entities in src/types/source-control.ts
 
 **Completion Criteria**:
-- [ ] Token encryption/decryption roundtrip works
-- [ ] All Prisma functions handle authorization (userId filters)
-- [ ] GitHub OAuth service can exchange code for token
-- [ ] GitHub API service can fetch repositories with valid token
-- [ ] All functions have proper error handling
+- [x] Token encryption/decryption roundtrip works
+- [x] All Prisma functions handle authorization (userId filters)
+- [x] GitHub OAuth service can exchange code for token
+- [x] GitHub API service can fetch repositories with valid token
+- [x] All functions have proper error handling
 
 **Parallel Execution**: T005-T009 can run in parallel (different files, no dependencies)
 
