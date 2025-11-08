@@ -4,6 +4,7 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import { SWRProvider } from "@/components/providers/SWRProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { config } from "@/lib/config";
 
@@ -62,15 +63,17 @@ export default function RootLayout({
         className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} ${notoSans.variable} antialiased`}
         suppressHydrationWarning={true}
       >
-        <ThemeProvider
-          defaultTheme="light"
-          storageKey="ai-diagram-maker-theme"
-        >
-          <SWRProvider>
-            {children}
-          </SWRProvider>
-          <Toaster richColors position="top-center" />
-        </ThemeProvider>
+        <PostHogProvider>
+          <ThemeProvider
+            defaultTheme="light"
+            storageKey="ai-diagram-maker-theme"
+          >
+            <SWRProvider>
+              {children}
+            </SWRProvider>
+            <Toaster richColors position="top-center" />
+          </ThemeProvider>
+        </PostHogProvider>
       </body>
     </html>
   );
