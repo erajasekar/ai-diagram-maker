@@ -25,7 +25,7 @@ import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { Button } from './ui/button';
 import { MessageSquare, Image, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
-import {  isMobileViewport } from '@/lib/breakpoints';
+import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
   SheetContent,
