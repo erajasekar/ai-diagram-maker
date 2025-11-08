@@ -162,14 +162,14 @@ export async function generateDiagramPromptFromCodePrompt(
         errorMessage: undefined
       });
 
-      console.log('✅ RAJA Code2prompt conversation tracked immediately:', {
+      console.log('✅ Code2prompt conversation tracked immediately:', {
         userId,
         credits: creditCalculation.credits,
         costUsd: creditCalculation.costUsd,
         tokens: totalTokens
       });
     } catch (error) {
-      console.error('❌ RAJA Failed to track code2prompt conversation:', error);
+      console.error('❌ Failed to track code2prompt conversation:', error);
       // Don't fail the request if tracking fails, but log the error
       // This ensures the user still gets their result even if tracking has issues
     }

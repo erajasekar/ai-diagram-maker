@@ -257,13 +257,13 @@ export async function POST(req: Request) {
           errorMessage: undefined
         });
 
-        console.log("✅ RAJA Conversation record created and credits updated:", {
+        console.log("✅ Conversation record created and credits updated:", {
           credits: creditCalculation.credits,
           costUsd: creditCalculation.costUsd,
           processingTime
         });
       } catch (error) {
-        console.error("❌ RAJA Failed to create conversation record:", error);
+        console.error("Failed to create conversation record:", error);
         // Don't fail the request if conversation tracking fails
       }
     }
