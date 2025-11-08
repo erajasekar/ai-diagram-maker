@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import posthog from 'posthog-js';
 import { PostHogProvider as PHProvider } from 'posthog-js/react';
@@ -56,7 +56,9 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   // Use the official PostHog React provider
   return (
     <PHProvider client={posthog}>
-      <PostHogPageview />
+      <Suspense fallback={null}>
+        <PostHogPageview />
+      </Suspense>
       {children}
     </PHProvider>
   );
