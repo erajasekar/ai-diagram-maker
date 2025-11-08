@@ -55,6 +55,8 @@ interface EnvironmentConfig {
   
   // Analytics Configuration
   NEXT_PUBLIC_GTM_ID?: string;
+  NEXT_PUBLIC_POSTHOG_KEY?: string;
+  NEXT_PUBLIC_POSTHOG_HOST?: string;
   
   // Loops Configuration
   LOOPS_API_KEY?: string;
@@ -156,6 +158,8 @@ function loadConfig(): EnvironmentConfig {
       
       // Analytics (build-time placeholders)
       NEXT_PUBLIC_GTM_ID: undefined,
+      NEXT_PUBLIC_POSTHOG_KEY: undefined,
+      NEXT_PUBLIC_POSTHOG_HOST: undefined,
       
       // Loops (build-time placeholders)
       LOOPS_API_KEY: undefined,
@@ -239,6 +243,8 @@ function loadConfig(): EnvironmentConfig {
     
     // Analytics Configuration
     NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
+    NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+    NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
     
     // Loops Configuration
     LOOPS_API_KEY: process.env.LOOPS_API_KEY,
@@ -468,6 +474,10 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       gtmId: cfg.NEXT_PUBLIC_GTM_ID,
+      posthog: {
+        key: cfg.NEXT_PUBLIC_POSTHOG_KEY,
+        host: cfg.NEXT_PUBLIC_POSTHOG_HOST,
+      },
     };
   }
 
