@@ -22,7 +22,9 @@ import {
   GitHubRateLimit,
   GitHubAPIError,
   RepositoryAccessTestResult,
+  Repository,
 } from '@/types/source-control';
+import { upsertSourceControlRepository } from '@/prisma/sourceControlFunctions';
 
 // GitHub API base URL
 const GITHUB_API_BASE = 'https://api.github.com';
@@ -475,5 +477,71 @@ export function parseRepositoryFullName(fullName: string): {
     owner: parts[0],
     repo: parts[1],
   };
+}
+
+/**
+ * Sync GitHub repositories to database
+ * 
+ * Takes a list of repositories from GitHub API and syncs them to the database.
+ * Creates new entries or updates existing ones.
+ * 
+ * @param connectionId - Source control connection ID
+ * @param githubRepos - Array of repositories from GitHub API
+ * @returns Array of synced repositories from database
+ * 
+ * @example
+ * const { repositories } = await listUserRepositories(token)
+ * const synced = await syncRepositoriesToDatabase(connectionId, repositories)
+ */
+export async function syncRepositoriesToDatabase(
+  connectionId: string,
+  githubRepos: GitHubRepository[]
+): Promise<Repository[]> {
+  console.log('RAJA: Syncing', githubRepos.length, 'repositories to database for connection:', connectionId);
+
+  const syncedRepos: Repository[] = [];
+
+  for (const githubRepo of githubRepos) {
+    try {
+      const repo = await upsertSourceControlRepository({
+        connectionId,
+        externalId: githubRepo.id.toString(),
+        fullName: githubRepo.full_name,
+        defaultBranch: githubRepo.default_branch || 'main',
+        isPrivate: githubRepo.private,
+        url: githubRepo.html_url,
+        metadata: {
+          description: githubRepo.description || undefined,
+          language: githubRepo.language || undefined,
+          stars: githubRepo.stargazers_count,
+          forks: githubRepo.forks_count,
+          open_issues: githubRepo.open_issues_count,
+          size_kb: githubRepo.size,
+          pushed_at: githubRepo.pushed_at,
+        },
+      });
+
+      // Transform to match Repository type
+      syncedRepos.push({
+        id: repo.id,
+        connectionId: repo.connectionId,
+        externalId: repo.externalId,
+        fullName: repo.fullName,
+        defaultBranch: repo.defaultBranch,
+        isPrivate: repo.isPrivate,
+        url: repo.url,
+        metadata: repo.metadata as Record<string, unknown>,
+        createdAt: repo.createdAt,
+        updatedAt: repo.updatedAt,
+      });
+    } catch (error) {
+      console.error('RAJA: Failed to sync repository:', githubRepo.full_name, error);
+      // Continue syncing other repositories even if one fails
+    }
+  }
+
+  console.log('RAJA: Successfully synced', syncedRepos.length, 'repositories to database');
+
+  return syncedRepos;
 }
 

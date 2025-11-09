@@ -9,6 +9,8 @@
  * All functions enforce userId authorization to prevent unauthorized access.
  */
 
+import { Prisma } from '@prisma/client';
+
 import { prismaClient } from './db';
 import {
   CreateSourceControlConnectionParams,
@@ -30,6 +32,49 @@ import {
  * Create a new source control connection
  * Tokens MUST be encrypted before calling this function
  */
+const isJsonValue = (value: unknown): value is Prisma.JsonValue => {
+  if (
+    value === null ||
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
+    return true;
+  }
+
+  if (Array.isArray(value)) {
+    return value.every(isJsonValue);
+  }
+
+  if (typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).every(isJsonValue);
+  }
+
+  return false;
+};
+
+const toJsonObject = (value: unknown): Prisma.JsonObject => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid JSON object provided');
+  }
+
+  const jsonObject: Prisma.JsonObject = {};
+
+  for (const [key, entryValue] of Object.entries(value as Record<string, unknown>)) {
+    if (entryValue === undefined) {
+      continue;
+    }
+
+    if (!isJsonValue(entryValue)) {
+      throw new Error(`Invalid JSON value provided for key "${key}"`);
+    }
+
+    jsonObject[key] = entryValue;
+  }
+
+  return jsonObject;
+};
+
 export async function createSourceControlConnection(
   params: CreateSourceControlConnectionParams
 ) {
@@ -41,7 +86,7 @@ export async function createSourceControlConnection(
       accessToken: params.accessToken, // Must be pre-encrypted
       refreshToken: params.refreshToken, // Must be pre-encrypted
       tokenExpiresAt: params.tokenExpiresAt,
-      metadata: params.metadata as any,
+      metadata: toJsonObject(params.metadata),
       isActive: true,
     },
   });
@@ -58,7 +103,7 @@ export async function findUserSourceControlConnections(
     activeOnly?: boolean;
   }
 ): Promise<SourceControlConnectionWithRelations[]> {
-  return await prismaClient.sourceControlConnection.findMany({
+  const connections = await prismaClient.sourceControlConnection.findMany({
     where: {
       userId,
       ...(options?.provider && { provider: options.provider }),
@@ -68,7 +113,9 @@ export async function findUserSourceControlConnections(
       repositories: true,
     },
     orderBy: { createdAt: 'desc' },
-  }) as SourceControlConnectionWithRelations[];
+  });
+  
+  return connections as unknown as SourceControlConnectionWithRelations[];
 }
 
 /**
@@ -87,7 +134,7 @@ export async function findSourceControlConnectionById(
     include: {
       repositories: true,
     },
-  }) as SourceControlConnectionWithRelations | null;
+  }) as unknown as SourceControlConnectionWithRelations | null;
 }
 
 /**
@@ -136,7 +183,7 @@ export async function updateSourceControlConnection(
       ...(params.refreshToken !== undefined && { refreshToken: params.refreshToken }),
       ...(params.tokenExpiresAt !== undefined && { tokenExpiresAt: params.tokenExpiresAt }),
       ...(params.isActive !== undefined && { isActive: params.isActive }),
-      ...(params.metadata && { metadata: params.metadata as any }),
+      ...(params.metadata && { metadata: toJsonObject(params.metadata) }),
       updatedAt: new Date(),
     },
   });
@@ -197,12 +244,12 @@ export async function createSourceControlRepository(
       defaultBranch: params.defaultBranch,
       isPrivate: params.isPrivate,
       url: params.url,
-      metadata: params.metadata as any,
+      metadata: params.metadata ? toJsonObject(params.metadata) : undefined,
     },
     include: {
       connection: true,
     },
-  }) as SourceControlRepositoryWithRelations;
+  }) as unknown as SourceControlRepositoryWithRelations;
 }
 
 /**
@@ -226,20 +273,20 @@ export async function upsertSourceControlRepository(
       defaultBranch: params.defaultBranch,
       isPrivate: params.isPrivate,
       url: params.url,
-      metadata: params.metadata as any,
+      metadata: params.metadata ? toJsonObject(params.metadata) : undefined,
     },
     update: {
       fullName: params.fullName,
       defaultBranch: params.defaultBranch,
       isPrivate: params.isPrivate,
       url: params.url,
-      metadata: params.metadata as any,
+      metadata: params.metadata ? toJsonObject(params.metadata) : undefined,
       updatedAt: new Date(),
     },
     include: {
       connection: true,
     },
-  }) as SourceControlRepositoryWithRelations;
+  }) as unknown as SourceControlRepositoryWithRelations;
 }
 
 /**
@@ -272,7 +319,7 @@ export async function findRepositoriesForConnection(
       },
     },
     orderBy: { fullName: 'asc' },
-  }) as SourceControlRepositoryWithRelations[];
+  }) as unknown as SourceControlRepositoryWithRelations[];
 }
 
 /**
@@ -302,7 +349,7 @@ export async function findSourceControlRepositoryById(
     return null;
   }
 
-  return repository as SourceControlRepositoryWithRelations | null;
+  return repository as unknown as SourceControlRepositoryWithRelations | null;
 }
 
 /**
@@ -333,7 +380,7 @@ export async function findSourceControlRepositoryByExternalId(
     include: {
       connection: true,
     },
-  }) as SourceControlRepositoryWithRelations | null;
+  }) as unknown as SourceControlRepositoryWithRelations | null;
 }
 
 /**
@@ -361,7 +408,7 @@ export async function updateSourceControlRepository(
       ...(params.defaultBranch && { defaultBranch: params.defaultBranch }),
       ...(params.isPrivate !== undefined && { isPrivate: params.isPrivate }),
       ...(params.url && { url: params.url }),
-      ...(params.metadata && { metadata: params.metadata as any }),
+      ...(params.metadata && { metadata: toJsonObject(params.metadata) }),
       updatedAt: new Date(),
     },
   });
@@ -432,7 +479,7 @@ export async function createWorkspaceSourceControlSettings(
         select: { id: true, name: true, userId: true },
       },
     },
-  }) as WorkspaceSourceControlSettingsWithRelations;
+  }) as unknown as WorkspaceSourceControlSettingsWithRelations;
 }
 
 /**
@@ -483,7 +530,7 @@ export async function upsertWorkspaceSourceControlSettings(
         select: { id: true, name: true, userId: true },
       },
     },
-  }) as WorkspaceSourceControlSettingsWithRelations;
+  }) as unknown as WorkspaceSourceControlSettingsWithRelations;
 }
 
 /**
@@ -515,7 +562,7 @@ export async function findWorkspaceSourceControlSettings(
         select: { id: true, name: true, userId: true },
       },
     },
-  }) as WorkspaceSourceControlSettingsWithRelations | null;
+  }) as unknown as WorkspaceSourceControlSettingsWithRelations | null;
 }
 
 /**
@@ -554,7 +601,7 @@ export async function findWorkspacesUsingRepository(
     orderBy: {
       workspace: { name: 'asc' },
     },
-  }) as WorkspaceSourceControlSettingsWithRelations[];
+  }) as unknown as WorkspaceSourceControlSettingsWithRelations[];
 }
 
 /**
@@ -619,4 +666,134 @@ export async function deleteWorkspaceSourceControlSettings(
   return await prismaClient.workspaceSourceControlSettings.delete({
     where: { workspaceId },
   });
+}
+
+// ============================================================================
+// Convenience Wrapper Functions (for backward compatibility with action layer)
+// ============================================================================
+
+/**
+ * Get source control connections for a user
+ * Wrapper for findUserSourceControlConnections
+ */
+export async function getSourceControlConnections(
+  userId: string,
+  provider?: string
+): Promise<SourceControlConnectionWithRelations[]> {
+  return findUserSourceControlConnections(userId, {
+    provider,
+    activeOnly: true,
+  });
+}
+
+/**
+ * Get a source control connection by ID
+ * Wrapper for findSourceControlConnectionById
+ */
+export async function getSourceControlConnection(
+  connectionId: string,
+  userId: string
+): Promise<SourceControlConnectionWithRelations | null> {
+  return findSourceControlConnectionById(connectionId, userId);
+}
+
+/**
+ * Get repositories for a connection
+ * Wrapper for findRepositoriesForConnection
+ */
+export async function getRepositoriesForConnection(
+  connectionId: string
+): Promise<SourceControlRepositoryWithRelations[]> {
+  // Note: This wrapper doesn't enforce userId - caller must verify authorization
+  // Get the connection first to verify it exists
+  const connection = await prismaClient.sourceControlConnection.findUnique({
+    where: { id: connectionId },
+  });
+
+  if (!connection) {
+    throw new Error('Connection not found');
+  }
+
+  return await prismaClient.sourceControlRepository.findMany({
+    where: { connectionId },
+    include: {
+      connection: true,
+      workspaceSettings: {
+        include: {
+          workspace: {
+            select: { id: true, name: true },
+          },
+        },
+      },
+    },
+    orderBy: { fullName: 'asc' },
+  }) as unknown as SourceControlRepositoryWithRelations[];
+}
+
+/**
+ * Get a repository by ID
+ * Wrapper for findSourceControlRepositoryById
+ */
+export async function getRepository(
+  repositoryId: string,
+  userId: string
+): Promise<SourceControlRepositoryWithRelations | null> {
+  return findSourceControlRepositoryById(repositoryId, userId);
+}
+
+/**
+ * Get workspace source control settings
+ * Wrapper for findWorkspaceSourceControlSettings
+ */
+export async function getWorkspaceSourceControlSettings(
+  workspaceId: string,
+  userId: string
+): Promise<WorkspaceSourceControlSettingsWithRelations | null> {
+  return findWorkspaceSourceControlSettings(workspaceId, userId);
+}
+
+/**
+ * Associate a repository with a workspace
+ * Wrapper for upsertWorkspaceSourceControlSettings
+ */
+export async function associateRepositoryWithWorkspace(
+  workspaceId: string,
+  repositoryId: string,
+  branch?: string
+): Promise<WorkspaceSourceControlSettingsWithRelations> {
+  // Get workspace to verify it exists and get userId
+  const workspace = await prismaClient.workspace.findUnique({
+    where: { id: workspaceId },
+  });
+
+  if (!workspace) {
+    throw new Error('Workspace not found');
+  }
+
+  return upsertWorkspaceSourceControlSettings(
+    {
+      workspaceId,
+      repositoryId,
+      branch: branch || 'main',
+      storagePreference: 'database',
+      destinationPath: '/diagrams',
+      exportFormats: [],
+      autoCommit: true,
+    },
+    workspace.userId
+  );
+}
+
+/**
+ * Get workspace owner (userId)
+ */
+export async function getWorkspaceOwner(
+  workspaceId: string
+): Promise<string | null> {
+  const workspace = await prismaClient.workspace.findUnique({
+    where: { id: workspaceId },
+    select: { userId: true },
+  });
+
+  return workspace?.userId || null;
 }
