@@ -1,0 +1,429 @@
+'use server'
+
+import { getUserId } from '@/lib/server/unified-auth'
+import { revalidatePath } from 'next/cache'
+import {
+  getSourceControlConnections,
+  getSourceControlConnection,
+  deactivateSourceControlConnection,
+  getRepositoriesForConnection,
+  getRepository,
+  getWorkspaceSourceControlSettings as getWorkspaceSettings,
+  associateRepositoryWithWorkspace,
+  getWorkspaceOwner,
+} from '@/prisma/sourceControlFunctions'
+import {
+  listUserRepositories,
+  listBranches,
+  syncRepositoriesToDatabase,
+} from '@/lib/server/github-api-service'
+import { decryptToken } from '@/lib/server/token-encryption'
+import type {
+  ActionResult,
+  Connection,
+  Repository,
+  Branch,
+  WorkspaceSourceControlSettings,
+} from '@/types/source-control'
+
+/**
+ * Get all active source control connections for the current user
+ * 
+ * @param provider - Optional filter by provider (e.g., 'github')
+ * @returns ActionResult with array of connections
+ */
+export async function getSourceControlConnectionsAction(
+  provider?: string
+): Promise<ActionResult<Connection[]>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to view connections',
+      }
+    }
+
+    console.log('[RAJA] Fetching source control connections for user:', userId, provider || 'all providers')
+
+    const connections = await getSourceControlConnections(userId, provider)
+
+    // Transform to include repository count
+    const connectionsWithCount = await Promise.all(
+      connections.map(async (conn) => {
+        const repos = await getRepositoriesForConnection(conn.id)
+        return {
+          ...conn,
+          repositoryCount: repos.length,
+        }
+      })
+    )
+
+    return {
+      success: true,
+      data: connectionsWithCount,
+    }
+  } catch (error) {
+    console.error('[RAJA] Error fetching source control connections:', error)
+    
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to fetch connections',
+    }
+  }
+}
+
+/**
+ * Disconnect (deactivate) a source control connection
+ * 
+ * @param connectionId - ID of the connection to disconnect
+ * @returns ActionResult with disconnected status and affected workspaces count
+ */
+export async function disconnectSourceControlConnectionAction(
+  connectionId: string
+): Promise<ActionResult<{ disconnected: boolean; affectedWorkspaces: number }>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to disconnect',
+      }
+    }
+
+    console.log('[RAJA] Disconnecting source control connection:', connectionId)
+
+    // Verify user owns this connection
+    const connection = await getSourceControlConnection(connectionId, userId)
+    if (!connection) {
+      return {
+        success: false,
+        error: 'Connection not found or access denied',
+      }
+    }
+
+    // Get repositories to count affected workspaces
+    const repositories = await getRepositoriesForConnection(connectionId)
+    let affectedWorkspaces = 0
+    
+    for (const repo of repositories) {
+      // Count workspaces using each repository
+      // Note: This is a simplified count - in production you might want to get actual workspace names
+      affectedWorkspaces += 1 // Placeholder - implement actual count if needed
+    }
+
+    // Deactivate the connection
+    await deactivateSourceControlConnection(connectionId, userId)
+
+    console.log('[RAJA] Connection disconnected:', connectionId, 'affected workspaces:', affectedWorkspaces)
+
+    // Revalidate relevant paths
+    revalidatePath('/account/source-control')
+    revalidatePath('/diagram/new')
+    revalidatePath('/workspace')
+
+    return {
+      success: true,
+      data: {
+        disconnected: true,
+        affectedWorkspaces,
+      },
+    }
+  } catch (error) {
+    console.error('[RAJA] Error disconnecting source control connection:', error)
+    
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to disconnect connection',
+    }
+  }
+}
+
+/**
+ * List all repositories accessible via a connection
+ * Fetches from GitHub API and syncs to database
+ * 
+ * @param connectionId - ID of the source control connection
+ * @param forceRefresh - Force refresh from GitHub API (ignore cache)
+ * @returns ActionResult with array of repositories
+ */
+export async function listRepositoriesForConnectionAction(
+  connectionId: string,
+  forceRefresh: boolean = false
+): Promise<ActionResult<Repository[]>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to list repositories',
+      }
+    }
+
+    console.log('[RAJA] Listing repositories for connection:', connectionId, 'forceRefresh:', forceRefresh)
+
+    // Verify user owns this connection
+    const connection = await getSourceControlConnection(connectionId, userId)
+    if (!connection) {
+      return {
+        success: false,
+        error: 'Connection not found or access denied',
+      }
+    }
+
+    // Check if connection is active
+    if (!connection.isActive) {
+      return {
+        success: false,
+        error: 'Connection is inactive. Please reconnect your GitHub account.',
+      }
+    }
+
+    let repositories: Repository[]
+
+    if (forceRefresh) {
+      // Fetch from GitHub API and sync to database
+      const accessToken = decryptToken(connection.accessToken)
+      const githubRepos = await listUserRepositories(accessToken)
+      
+      console.log('[RAJA] Fetched', githubRepos.length, 'repositories from GitHub API')
+      
+      // Sync to database
+      repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
+    } else {
+      // Use cached repositories from database
+      repositories = await getRepositoriesForConnection(connectionId)
+      
+      // If no cached repositories, fetch from API
+      if (repositories.length === 0) {
+        console.log('[RAJA] No cached repositories, fetching from GitHub API')
+        const accessToken = decryptToken(connection.accessToken)
+        const githubRepos = await listUserRepositories(accessToken)
+        repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
+      }
+    }
+
+    console.log('[RAJA] Returning', repositories.length, 'repositories')
+
+    return {
+      success: true,
+      data: repositories,
+    }
+  } catch (error) {
+    console.error('[RAJA] Error listing repositories:', error)
+    
+    // Handle specific error cases
+    if (error instanceof Error && error.message.includes('401')) {
+      return {
+        success: false,
+        error: 'GitHub token expired. Please reconnect your account.',
+      }
+    }
+
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to list repositories',
+    }
+  }
+}
+
+/**
+ * List all branches for a repository
+ * Used in branch selector during diagram generation
+ * 
+ * @param repositoryId - ID of the repository
+ * @returns ActionResult with array of branches
+ */
+export async function listBranchesForRepositoryAction(
+  repositoryId: string
+): Promise<ActionResult<Branch[]>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to list branches',
+      }
+    }
+
+    console.log('[RAJA] Listing branches for repository:', repositoryId)
+
+    // Get repository with connection
+    const repository = await getRepository(repositoryId, userId)
+    if (!repository) {
+      return {
+        success: false,
+        error: 'Repository not found or access denied',
+      }
+    }
+
+    // Get connection and verify it's active
+    const connection = await getSourceControlConnection(repository.connectionId, userId)
+    if (!connection || !connection.isActive) {
+      return {
+        success: false,
+        error: 'Connection is inactive. Please reconnect your GitHub account.',
+      }
+    }
+
+    // Decrypt access token and fetch branches
+    const accessToken = decryptToken(connection.accessToken)
+    const branches = await listBranches(accessToken, repository.fullName)
+
+    console.log('[RAJA] Fetched', branches.length, 'branches for', repository.fullName)
+
+    return {
+      success: true,
+      data: branches,
+    }
+  } catch (error) {
+    console.error('[RAJA] Error listing branches:', error)
+    
+    if (error instanceof Error && error.message.includes('401')) {
+      return {
+        success: false,
+        error: 'GitHub token expired. Please reconnect your account.',
+      }
+    }
+
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to list branches',
+    }
+  }
+}
+
+/**
+ * Associate a repository with a workspace
+ * Creates or updates WorkspaceSourceControlSettings
+ * Note: Branch is NOT stored - users select branch per diagram run
+ * 
+ * @param workspaceId - ID of the workspace
+ * @param repositoryId - ID of the repository to associate
+ * @returns ActionResult with workspace source control settings
+ */
+export async function associateRepositoryWithWorkspaceAction(
+  workspaceId: string,
+  repositoryId: string
+): Promise<ActionResult<WorkspaceSourceControlSettings>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to associate a repository',
+      }
+    }
+
+    console.log('[RAJA] Associating repository', repositoryId, 'with workspace', workspaceId)
+
+    // Verify user owns the workspace
+    const workspaceOwner = await getWorkspaceOwner(workspaceId)
+    if (workspaceOwner !== userId) {
+      return {
+        success: false,
+        error: 'You do not have permission to modify this workspace',
+      }
+    }
+
+    // Verify user has access to the repository
+    const repository = await getRepository(repositoryId, userId)
+    if (!repository) {
+      return {
+        success: false,
+        error: 'Repository not found or access denied',
+      }
+    }
+
+    // Create or update workspace source control settings
+    const settings = await associateRepositoryWithWorkspace(
+      workspaceId,
+      repositoryId,
+      repository.defaultBranch // Default branch as fallback
+    )
+
+    console.log('[RAJA] Repository associated successfully:', settings.id)
+
+    // Revalidate relevant paths
+    revalidatePath(`/workspace/${workspaceId}`)
+    revalidatePath(`/workspace/${workspaceId}/settings`)
+    revalidatePath('/diagram/new')
+
+    return {
+      success: true,
+      data: settings,
+    }
+  } catch (error) {
+    console.error('[RAJA] Error associating repository with workspace:', error)
+    
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to associate repository',
+    }
+  }
+}
+
+/**
+ * Get source control settings for a workspace (if any)
+ * 
+ * @param workspaceId - ID of the workspace
+ * @returns ActionResult with settings or null if no repository associated
+ */
+export async function getWorkspaceSourceControlSettingsAction(
+  workspaceId: string
+): Promise<ActionResult<WorkspaceSourceControlSettings | null>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to view workspace settings',
+      }
+    }
+
+    console.log('[RAJA] Fetching source control settings for workspace:', workspaceId)
+
+    // Verify user owns the workspace
+    const workspaceOwner = await getWorkspaceOwner(workspaceId)
+    if (workspaceOwner !== userId) {
+      return {
+        success: false,
+        error: 'You do not have permission to view this workspace',
+      }
+    }
+
+    // Get settings (may be null if no repository associated)
+    const settings = await getWorkspaceSettings(workspaceId)
+
+    if (settings) {
+      console.log('[RAJA] Found source control settings:', settings.id, 'repository:', settings.repository.fullName)
+    } else {
+      console.log('[RAJA] No source control settings for workspace')
+    }
+
+    return {
+      success: true,
+      data: settings,
+    }
+  } catch (error) {
+    console.error('[RAJA] Error fetching workspace source control settings:', error)
+    
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to fetch workspace settings',
+    }
+  }
+}
+
