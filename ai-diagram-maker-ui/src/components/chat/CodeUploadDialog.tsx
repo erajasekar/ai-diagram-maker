@@ -34,12 +34,15 @@ import { RepoTypeStep } from "./code-upload/RepoTypeStep";
 import { RepoUrlStep } from "./code-upload/RepoUrlStep";
 import { FileSelectionStep } from "./code-upload/FileSelectionStep";
 import { DiagramConfigStep } from "./code-upload/DiagramConfigStep";
+import { GitHubOAuthDialog } from "@/components/github/github-oauth-dialog";
+import { getWorkspaceSourceControlSettingsAction } from "@/app/actions/source-control-actions";
 
 interface CodeUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onGeneratePrompt: (data: CodeUploadData) => Promise<void>;
   onLoadingStart?: () => void;
+  workspaceId?: string; // Current workspace ID for private repo association
 }
 
 export interface CodeUploadData {
@@ -53,7 +56,7 @@ export interface CodeUploadData {
 type RepoType = "public" | "private";
 type Step = "repo-type" | "repo-url" | "file-selection" | "diagram-config";
 
-export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadingStart }: CodeUploadDialogProps) {
+export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadingStart, workspaceId }: CodeUploadDialogProps) {
   const [step, setStep] = useState<Step>("repo-type");
   const [repoType, setRepoType] = useState<RepoType | null>(null);
   const [repositoryUrl, setRepositoryUrl] = useState("");
@@ -64,6 +67,8 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   const [isFetchingTree, setIsFetchingTree] = useState(false);
   const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [showOAuthDialog, setShowOAuthDialog] = useState(false);
+  const [isCheckingAssociation, setIsCheckingAssociation] = useState(false);
 
   const handleClose = () => {
     // Reset state when closing
@@ -80,12 +85,50 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     onOpenChange(false);
   };
 
-  const handleRepoTypeSelect = (type: RepoType) => {
+  const handleRepoTypeSelect = async (type: RepoType) => {
     setRepoType(type);
+    
     if (type === "public") {
       setStep("repo-url");
+    } else if (type === "private") {
+      // Check if workspace has a source control association
+      if (!workspaceId) {
+        console.log('[RAJA] No workspaceId provided for private repo selection');
+        setFetchError("Please select a workspace before connecting a private repository");
+        return;
+      }
+      
+      setIsCheckingAssociation(true);
+      setFetchError(null);
+      
+      try {
+        console.log('[RAJA] Checking workspace source control settings for workspace:', workspaceId);
+        const result = await getWorkspaceSourceControlSettingsAction(workspaceId);
+        
+        if (!result.success) {
+          console.error('[RAJA] Error checking workspace settings:', result.error);
+          setFetchError(result.error || 'Failed to check workspace settings');
+          setIsCheckingAssociation(false);
+          return;
+        }
+        
+        if (result.data && result.data.repository) {
+          // Workspace has repository association - use it
+          console.log('[RAJA] Workspace has repository association:', result.data.repository.fullName);
+          setRepositoryUrl(`https://github.com/${result.data.repository.fullName}`);
+          setStep("repo-url");
+        } else {
+          // No association - trigger OAuth flow
+          console.log('[RAJA] No workspace association found, triggering OAuth flow');
+          setShowOAuthDialog(true);
+        }
+      } catch (error) {
+        console.error('[RAJA] Error checking workspace association:', error);
+        setFetchError(error instanceof Error ? error.message : 'Failed to check workspace settings');
+      } finally {
+        setIsCheckingAssociation(false);
+      }
     }
-    // Private repos will be handled later
   };
 
   const handleNext = async () => {
@@ -226,24 +269,35 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileCode className="w-5 h-5 text-primary" />
-            {getStepTitle()}
-          </DialogTitle>
-          <DialogDescription>{getStepDescription()}</DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={handleClose}>
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileCode className="w-5 h-5 text-primary" />
+              {getStepTitle()}
+            </DialogTitle>
+            <DialogDescription>{getStepDescription()}</DialogDescription>
+          </DialogHeader>
 
-        <div className="py-6 relative">
-          {/* Step 1: Repository Type Selection */}
-          {step === "repo-type" && (
-            <RepoTypeStep 
-              selectedType={repoType} 
-              onSelect={handleRepoTypeSelect} 
-            />
-          )}
+          <div className="py-6 relative">
+            {/* Loading indicator for checking workspace association */}
+            {isCheckingAssociation && (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                <span className="ml-2 text-sm text-muted-foreground">
+                  Checking workspace connection...
+                </span>
+              </div>
+            )}
+
+            {/* Step 1: Repository Type Selection */}
+            {!isCheckingAssociation && step === "repo-type" && (
+              <RepoTypeStep 
+                selectedType={repoType} 
+                onSelect={handleRepoTypeSelect} 
+              />
+            )}
 
           {/* Step 2: Repository URL Input */}
           {step === "repo-url" && (
@@ -327,5 +381,19 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    {/* GitHub OAuth Dialog for private repositories */}
+    <GitHubOAuthDialog
+      open={showOAuthDialog}
+      onOpenChange={setShowOAuthDialog}
+      workspaceId={workspaceId}
+      onSuccess={() => {
+        console.log('[RAJA] OAuth flow initiated successfully');
+        // User will be redirected to GitHub, so we can close the dialogs
+        setShowOAuthDialog(false);
+        handleClose();
+      }}
+    />
+    </>
   );
 }

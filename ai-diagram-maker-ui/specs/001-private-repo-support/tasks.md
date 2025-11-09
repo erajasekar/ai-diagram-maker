@@ -122,10 +122,10 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 #### Chat Integration
 
-- [ ] T022 [US1] Update chat interface to add "Private Repo" option in code dropdown and trigger OAuth flow if no workspace association exists in src/components/chat/message-input.tsx or equivalent
+- [x] T022 [US1] Update chat interface to add "Private Repo" option in code dropdown and trigger OAuth flow if no workspace association exists in src/components/chat/message-input.tsx or equivalent
 
 **Completion Criteria**:
-- [ ] User can complete OAuth flow and see repository list
+- [x] User can complete OAuth flow and see repository list
 - [ ] User can select repository and associate with workspace
 - [ ] User can select branch for code fetching
 - [ ] Diagram generates successfully from private repository code

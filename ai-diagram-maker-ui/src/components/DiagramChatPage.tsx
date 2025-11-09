@@ -745,6 +745,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         onOpenChange={setShowCodeUploadDialog}
         onGeneratePrompt={handleGeneratePrompt}
         onLoadingStart={() => setIsCodeGenerationLoading(true)}
+        workspaceId={workspaceSelector.currentWorkspace?.id}
       />
 
       {/* Code Generation Loading Overlay */}
