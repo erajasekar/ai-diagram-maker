@@ -103,22 +103,22 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 #### OAuth Flow Implementation
 
-- [ ] T012 [P] [US1] Implement OAuth callback API route at src/app/api/auth/github/callback/route.ts handling code exchange and redirect
-- [ ] T013 [P] [US1] Implement initiateGitHubOAuthAction() server action in src/app/actions/github-oauth-actions.ts
-- [ ] T014 [US1] Add CSRF state management to OAuth flow (store state in database with expiration)
+- [x] T012 [P] [US1] Implement OAuth callback API route at src/app/api/auth/github/callback/route.ts handling code exchange and redirect
+- [x] T013 [P] [US1] Implement initiateGitHubOAuthAction() server action in src/app/actions/github-oauth-actions.ts
+- [x] T014 [US1] Add CSRF state management to OAuth flow (stateless base64-encoded state with 15-minute expiration)
 
 #### Repository Selection
 
-- [ ] T015 [P] [US1] Implement getSourceControlConnectionsAction() in src/app/actions/source-control-actions.ts
-- [ ] T016 [P] [US1] Implement listRepositoriesForConnectionAction() with caching in src/app/actions/source-control-actions.ts
-- [ ] T017 [P] [US1] Implement listBranchesForRepositoryAction() in src/app/actions/source-control-actions.ts
-- [ ] T018 [US1] Implement associateRepositoryWithWorkspaceAction() (without branch storage) in src/app/actions/source-control-actions.ts
+- [x] T015 [P] [US1] Implement getSourceControlConnectionsAction() in src/app/actions/source-control-actions.ts
+- [x] T016 [P] [US1] Implement listRepositoriesForConnectionAction() with caching in src/app/actions/source-control-actions.ts
+- [x] T017 [P] [US1] Implement listBranchesForRepositoryAction() in src/app/actions/source-control-actions.ts
+- [x] T018 [US1] Implement associateRepositoryWithWorkspaceAction() (without branch storage) in src/app/actions/source-control-actions.ts
 
 #### UI Components
 
-- [ ] T019 [P] [US1] Create GitHubOAuthDialog component with shadcn Dialog in src/components/github/github-oauth-dialog.tsx
-- [ ] T020 [P] [US1] Create RepositorySelector component with shadcn Select in src/components/github/repository-selector.tsx
-- [ ] T021 [US1] Create BranchSelector component with shadcn Select (preselects default branch) in src/components/github/branch-selector.tsx
+- [x] T019 [P] [US1] Create GitHubOAuthDialog component with shadcn Dialog in src/components/github/github-oauth-dialog.tsx
+- [x] T020 [P] [US1] Create RepositorySelector component with shadcn Select in src/components/github/repository-selector.tsx
+- [x] T021 [US1] Create BranchSelector component with shadcn Select (preselects default branch) in src/components/github/branch-selector.tsx
 
 #### Chat Integration
 

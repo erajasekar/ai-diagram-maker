@@ -23,6 +23,8 @@ import {
   TokenValidationResult,
 } from '@/types/source-control';
 import { randomBytes } from 'crypto';
+import { createSourceControlConnection } from '@/prisma/sourceControlFunctions';
+import { encryptToken } from './token-encryption';
 
 // Environment variables
 const GITHUB_CLIENT_ID = process.env.GITHUB_CLIENT_ID;
@@ -115,30 +117,53 @@ function parseState(stateParam: string): GitHubOAuthState {
 }
 
 /**
+ * Validate OAuth state for callback route
+ * Returns parsed state if valid, null if invalid
+ */
+export async function validateOAuthState(
+  state: string,
+  userId: string
+): Promise<GitHubOAuthState | null> {
+  try {
+    const parsedState = parseState(state);
+    
+    // Verify userId matches
+    if (parsedState.userId !== userId) {
+      console.log('[RAJA] OAuth state userId mismatch');
+      return null;
+    }
+    
+    return parsedState;
+  } catch (error) {
+    console.error('[RAJA] OAuth state validation failed:', error);
+    return null;
+  }
+}
+
+/**
  * Initiate GitHub OAuth flow
  * 
  * Generates an authorization URL that redirects the user to GitHub
  * to authorize the application.
  * 
  * @param userId - User ID initiating the OAuth flow
- * @param params - Optional parameters (workspace ID, redirect URL)
- * @returns Authorization URL to redirect user to
+ * @param workspaceId - Optional workspace ID to associate after OAuth
+ * @returns Object with authUrl and state parameter
  * @throws {OAuthError} If OAuth is not configured
  * 
  * @example
- * const url = await initiateOAuthFlow('user123', { workspaceId: 'ws456' })
- * // Redirect user to: url
+ * const { authUrl, state } = await initiateOAuthFlow('user123', 'ws456')
+ * // Redirect user to: authUrl
  */
 export async function initiateOAuthFlow(
   userId: string,
-  params?: GitHubOAuthInitiateParams
-): Promise<string> {
+  workspaceId?: string
+): Promise<{ authUrl: string; state: string }> {
   validateOAuthConfig();
 
   const state = generateState({
     userId,
-    workspaceId: params?.workspaceId,
-    redirectUrl: params?.redirectUrl,
+    workspaceId,
   });
 
   const authUrl = new URL(GITHUB_AUTHORIZE_URL);
@@ -149,7 +174,7 @@ export async function initiateOAuthFlow(
   authUrl.searchParams.set('allow_signup', 'true');
 
   console.log('RAJA: GitHub OAuth flow initiated for user:', userId);
-  return authUrl.toString();
+  return { authUrl: authUrl.toString(), state };
 }
 
 /**
@@ -246,47 +271,53 @@ async function fetchGitHubUser(accessToken: string): Promise<GitHubUser> {
 /**
  * Handle GitHub OAuth callback
  * 
- * Validates state, exchanges code for token, and fetches user info.
+ * Exchanges code for token, fetches user info, and creates connection in database.
  * 
- * @param params - Callback parameters (code, state)
- * @returns OAuth flow result with access token and user info
+ * @param code - Authorization code from GitHub
+ * @param state - State parameter for CSRF protection (validated in callback route)
+ * @param userId - Authenticated user ID
+ * @returns Created source control connection
  * @throws {OAuthError} If callback handling fails
  * 
  * @example
- * const result = await handleOAuthCallback({ code: 'abc123', state: 'xyz789' })
- * if (result.success) {
- *   // Store result.accessToken (encrypted) and result.user
- * }
+ * const connection = await handleOAuthCallback('code123', 'state789', 'userId')
+ * console.log('Connected:', connection.displayName)
  */
 export async function handleOAuthCallback(
-  params: GitHubOAuthCallbackParams
-): Promise<{
-  success: true;
-  accessToken: string;
-  tokenType: string;
-  scope: string;
-  user: GitHubUser;
-  state: GitHubOAuthState;
-}> {
-  // Validate state (CSRF protection)
-  const state = parseState(params.state);
-
+  code: string,
+  state: string,
+  userId: string
+) {
   // Exchange code for access token
-  const tokenResponse = await exchangeCodeForToken(params.code);
+  const tokenResponse = await exchangeCodeForToken(code);
 
   // Fetch user information
   const user = await fetchGitHubUser(tokenResponse.access_token);
 
-  console.log('RAJA: OAuth callback handled successfully for user:', user.login);
+  console.log('RAJA: OAuth callback - creating connection for user:', user.login);
 
-  return {
-    success: true,
-    accessToken: tokenResponse.access_token,
-    tokenType: tokenResponse.token_type,
-    scope: tokenResponse.scope,
-    user,
-    state,
-  };
+  // Encrypt access token before storage
+  const encryptedAccessToken = encryptToken(tokenResponse.access_token);
+
+  // Create source control connection in database
+  const connection = await createSourceControlConnection({
+    userId,
+    provider: 'github',
+    displayName: user.login,
+    accessToken: encryptedAccessToken,
+    refreshToken: null, // GitHub OAuth tokens don't have refresh tokens
+    metadata: {
+      username: user.login,
+      avatar_url: user.avatar_url,
+      profile_url: user.html_url,
+      account_id: user.id.toString(),
+      email: user.email,
+    },
+  });
+
+  console.log('RAJA: GitHub connection created:', connection.id, connection.displayName);
+
+  return connection;
 }
 
 /**
