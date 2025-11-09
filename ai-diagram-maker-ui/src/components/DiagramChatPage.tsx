@@ -606,6 +606,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             className="flex-1 rounded-none"
             onClick={() => setMobileView('canvas')}
           >
+            {/* eslint-disable-next-line jsx-a11y/alt-text */}
             <ImageIcon className="w-4 h-4 mr-2" />
             Canvas
           </Button>

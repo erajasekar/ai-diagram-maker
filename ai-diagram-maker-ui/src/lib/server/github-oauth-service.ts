@@ -13,13 +13,10 @@
  */
 
 import {
-  GitHubOAuthInitiateParams,
   GitHubOAuthState,
-  GitHubOAuthCallbackParams,
   GitHubAccessTokenResponse,
   GitHubUser,
   OAuthError,
-  OAuthFlowResult,
   TokenValidationResult,
 } from '@/types/source-control';
 import { randomBytes } from 'crypto';
@@ -311,7 +308,7 @@ export async function handleOAuthCallback(
       avatar_url: user.avatar_url,
       profile_url: user.html_url,
       account_id: user.id.toString(),
-      email: user.email,
+      email: user.email || undefined,
     },
   });
 
@@ -392,11 +389,12 @@ export async function validateAccessToken(accessToken: string): Promise<TokenVal
  * This function is a placeholder for future support of GitHub Apps
  * which do have token expiration and refresh.
  * 
- * @param refreshToken - Refresh token (not used for personal access tokens)
+ * @param _refreshToken - Refresh token (not used for personal access tokens)
  * @returns New access token
  * @throws {OAuthError} Always throws (not supported for personal access tokens)
  */
-export async function refreshAccessToken(refreshToken: string): Promise<never> {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function refreshAccessToken(_refreshToken: string): Promise<never> {
   console.warn('RAJA: GitHub OAuth tokens do not support refresh. User must re-authenticate.');
   throw new OAuthError(
     'GitHub personal access tokens do not support refresh. Please reconnect your account.',

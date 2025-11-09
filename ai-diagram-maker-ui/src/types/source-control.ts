@@ -275,6 +275,13 @@ export interface WorkspaceSourceControlSettingsWithRelations {
 // Service Response Types
 // ============================================================================
 
+/**
+ * Generic action result type for server actions
+ */
+export type ActionResult<T = void> = 
+  | { success: true; data: T }
+  | { success: false; error: string };
+
 export interface OAuthFlowResult {
   success: boolean;
   connectionId?: string;
@@ -363,4 +370,15 @@ export const VALID_EXPORT_FORMATS = ['d2', 'png', 'svg', 'mermaid'] as const;
 export type Provider = typeof VALID_PROVIDERS[number];
 export type StoragePreference = typeof VALID_STORAGE_PREFERENCES[number];
 export type ExportFormat = typeof VALID_EXPORT_FORMATS[number];
+
+// ============================================================================
+// Convenience Type Aliases (for cleaner action layer imports)
+// ============================================================================
+
+export type Connection = SourceControlConnectionWithRelations & {
+  repositoryCount?: number;
+};
+export type Repository = Omit<SourceControlRepositoryWithRelations, 'connection' | 'workspaceSettings'>;
+export type Branch = GitHubBranch;
+export type WorkspaceSourceControlSettings = WorkspaceSourceControlSettingsWithRelations;
 

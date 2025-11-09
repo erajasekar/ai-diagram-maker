@@ -16,6 +16,7 @@ import {
   listUserRepositories,
   listBranches,
   syncRepositoriesToDatabase,
+  parseRepositoryFullName,
 } from '@/lib/server/github-api-service'
 import { decryptToken } from '@/lib/server/token-encryption'
 import type {
@@ -106,13 +107,9 @@ export async function disconnectSourceControlConnectionAction(
 
     // Get repositories to count affected workspaces
     const repositories = await getRepositoriesForConnection(connectionId)
-    let affectedWorkspaces = 0
-    
-    for (const repo of repositories) {
-      // Count workspaces using each repository
-      // Note: This is a simplified count - in production you might want to get actual workspace names
-      affectedWorkspaces += 1 // Placeholder - implement actual count if needed
-    }
+    // Count workspaces using each repository
+    // Note: This is a simplified count - in production you might want to get actual workspace names
+    const affectedWorkspaces = repositories.length
 
     // Deactivate the connection
     await deactivateSourceControlConnection(connectionId, userId)
@@ -188,7 +185,7 @@ export async function listRepositoriesForConnectionAction(
     if (forceRefresh) {
       // Fetch from GitHub API and sync to database
       const accessToken = decryptToken(connection.accessToken)
-      const githubRepos = await listUserRepositories(accessToken)
+      const { repositories: githubRepos } = await listUserRepositories(accessToken)
       
       console.log('[RAJA] Fetched', githubRepos.length, 'repositories from GitHub API')
       
@@ -202,7 +199,7 @@ export async function listRepositoriesForConnectionAction(
       if (repositories.length === 0) {
         console.log('[RAJA] No cached repositories, fetching from GitHub API')
         const accessToken = decryptToken(connection.accessToken)
-        const githubRepos = await listUserRepositories(accessToken)
+        const { repositories: githubRepos } = await listUserRepositories(accessToken)
         repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
       }
     }
@@ -274,7 +271,8 @@ export async function listBranchesForRepositoryAction(
 
     // Decrypt access token and fetch branches
     const accessToken = decryptToken(connection.accessToken)
-    const branches = await listBranches(accessToken, repository.fullName)
+    const { owner, repo } = parseRepositoryFullName(repository.fullName)
+    const { branches } = await listBranches(accessToken, owner, repo)
 
     console.log('[RAJA] Fetched', branches.length, 'branches for', repository.fullName)
 
@@ -403,10 +401,10 @@ export async function getWorkspaceSourceControlSettingsAction(
     }
 
     // Get settings (may be null if no repository associated)
-    const settings = await getWorkspaceSettings(workspaceId)
+    const settings = await getWorkspaceSettings(workspaceId, userId)
 
     if (settings) {
-      console.log('[RAJA] Found source control settings:', settings.id, 'repository:', settings.repository.fullName)
+      console.log('[RAJA] Found source control settings:', settings.id, 'repository:', settings.repository?.fullName)
     } else {
       console.log('[RAJA] No source control settings for workspace')
     }
