@@ -38,7 +38,7 @@ export const PRICING_PLANS: PricingPlan[] = [
         description: 'Advanced features for power users',
         features: [
             'Everything in Basic',
-            '200 AI credits/month',
+            '250 AI credits/month',
             'Diagram revision history 30 days',
             'Priority support',
             'Early access to new features',
