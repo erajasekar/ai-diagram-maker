@@ -1,10 +1,11 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText, Code2 } from "lucide-react";
-import { useRef, useEffect } from "react";
+import { Send, Paperclip, X, FileImage, FileText, Code2, Crown } from "lucide-react";
+import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
+import { PricingModal } from "@/components/pricing";
 
 interface ModernChatInputProps {
   input: string;
@@ -35,6 +36,7 @@ export const ModernChatInput = ({
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [showPricingModal, setShowPricingModal] = useState(false);
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
@@ -174,28 +176,48 @@ export const ModernChatInput = ({
               </Button>
             </div>
 
-            {/* Right side - Send button */}
+            {/* Right side - Send/Upgrade button */}
             <div className="flex items-center">
-              <Button
-                type="button"
-                onClick={(e) => canSubmit && onSubmit(e as React.FormEvent)}
-                disabled={!canSubmit}
-                size="sm"
-                className={cn(
-                  "h-8 w-8 p-0 rounded-full transition-all duration-200",
-                  "bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground",
-                  "hover:scale-105 active:scale-95",
-                  "shadow-sm hover:shadow-md",
-                  canSubmit && "animate-pulse-subtle"
-                )}
-                title={hasCredits ? "Send message (Enter)" : "No credits available"}
-              >
-                {isLoading ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent" />
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </Button>
+              {!hasCredits && !creditsLoading ? (
+                // Show Upgrade button when no credits
+                <Button
+                  type="button"
+                  onClick={() => setShowPricingModal(true)}
+                  size="sm"
+                  className={cn(
+                    "h-8 px-4 rounded-full",
+                    "bg-gradient-to-r from-primary to-primary-600 hover:from-primary-600 hover:to-primary-700",
+                    "text-primary-foreground shadow-sm transition-all duration-200 hover:shadow-md",
+                    "hover:scale-105 active:scale-95"
+                  )}
+                  title="Upgrade to get more credits"
+                >
+                  <Crown className="w-4 h-4 mr-1.5" />
+                  <span className="text-sm font-medium">Upgrade</span>
+                </Button>
+              ) : (
+                // Show Send button when has credits
+                <Button
+                  type="button"
+                  onClick={(e) => canSubmit && onSubmit(e as React.FormEvent)}
+                  disabled={!canSubmit}
+                  size="sm"
+                  className={cn(
+                    "h-8 w-8 p-0 rounded-full transition-all duration-200",
+                    "bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground",
+                    "hover:scale-105 active:scale-95",
+                    "shadow-sm hover:shadow-md",
+                    canSubmit && "animate-pulse-subtle"
+                  )}
+                  title={hasCredits ? "Send message (Enter)" : "No credits available"}
+                >
+                  {isLoading ? (
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -207,6 +229,12 @@ export const ModernChatInput = ({
           </div>
         )}
       </div>
+
+      {/* Pricing Modal */}
+      <PricingModal
+        open={showPricingModal}
+        onOpenChange={setShowPricingModal}
+      />
     </div>
   );
 };
