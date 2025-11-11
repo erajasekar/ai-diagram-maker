@@ -149,10 +149,10 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                 <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
                                     <div className="space-y-1 sm:space-y-2">
                                         <h3 className="text-base sm:text-lg font-semibold">
-                                            Get 20% Off Your First Month!
+                                            Get 20% Off !
                                         </h3>
                                         <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-                                            Help us improve by filling out a quick survey. You'll receive a 20% discount coupon as a thank you!
+                                            Help us improve by just answer 3 quick questions. You'll receive a 20% discount coupon!
                                         </p>
                                     </div>
 
