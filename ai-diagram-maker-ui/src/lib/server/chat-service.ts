@@ -13,12 +13,14 @@ import { MockResponseService } from "./mock-response-service";
 import { ChatErrorHandler } from "./chat-error-handler";
 // Simple credit validation - just check if credits exist
 import { SimpleCreditValidationService } from "./credit-validation-simple";
+import { createDiagramConversation } from "@/prisma/diagramFunctions";
+import { calculateAICredits } from "@/lib/model-pricing";
 
 /**
  * Main Chat Service class that orchestrates all chat operations
  */
 export class ChatService {
-  private modelService: AIModelService;
+  private readonly modelService: AIModelService;
 
   constructor() {
     this.modelService = AIModelService.getInstance();
@@ -58,18 +60,95 @@ export class ChatService {
       
       // Create model instance
       const modelInstance = this.modelService.createModelInstance();
+      const modelConfig = this.modelService.getModelConfig();
+      const modelName = modelConfig.provider === 'openai' ? modelConfig.openaiModel : modelConfig.anthropicModel;
       
-      // Generate response and consume credits upon success
+      // Get the last user message for conversation tracking
+      const lastUserMessage = this.getLastUserMessage(request.messages);
+      const llmStartTime = Date.now();
+      
+      // Generate response with immediate token tracking
       const responseService = new ChatResponseService(modelInstance);
       const response = await responseService.generateStreamingResponse(
         processedRequest,
         request.d2Code,
-        {}, // default streaming options
+        {
+          // Track tokens immediately after LLM response completes
+          onFinish: async (result: { 
+            usage: { inputTokens?: number; outputTokens?: number; cachedInputTokens?: number; totalTokens?: number };
+            experimental_providerMetadata?: Record<string, unknown>;
+          }) => {
+            try {
+              // Extract token usage from AI SDK response
+              const inputTokens = result.usage.inputTokens || 0;
+              const outputTokens = result.usage.outputTokens || 0;
+              const cachedInputTokens = result.usage.cachedInputTokens || 0;
+              
+              // Extract cache write tokens from Anthropic provider metadata
+              const cacheWriteInputTokens = 
+                (result.experimental_providerMetadata?.anthropic as { cacheCreationInputTokens?: number })?.cacheCreationInputTokens || 0;
+              
+              const totalTokens = inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens;
+              
+              // Only track if there are tokens consumed
+              if (totalTokens === 0) {
+                console.log("⚠️ RAJA No tokens consumed, skipping tracking");
+                return;
+              }
+              
+              // Calculate credits using cost-based method
+              const creditCalculation = calculateAICredits(
+                modelName,
+                inputTokens,
+                outputTokens,
+                cachedInputTokens,
+                cacheWriteInputTokens
+              );
+              
+              const processingTime = Date.now() - llmStartTime;
+              
+              console.log("=== RAJA Streaming Chat Token Tracking ===");
+              console.log("User ID:", userId);
+              console.log("Input tokens:", inputTokens);
+              console.log("Output tokens:", outputTokens);
+              console.log("Cached input tokens:", cachedInputTokens);
+              console.log("Cache write tokens:", cacheWriteInputTokens);
+              console.log("Total tokens:", totalTokens);
+              console.log("Credits:", creditCalculation.credits);
+              console.log("Cost USD:", creditCalculation.costUsd);
+              console.log("Processing time (ms):", processingTime);
+              
+              // Save conversation record immediately
+              // This tracks ALL chat interactions, not just successful diagrams
+              await createDiagramConversation({
+                userId,
+                diagramId: request.diagramId || undefined,
+                workspaceId: request.workspaceId || undefined,
+                prompt: lastUserMessage,
+                llmResponse: undefined, // Text will be saved later if diagram is created
+                conversationType: 'chat', // Mark as chat conversation (may be updated later if diagram saved)
+                inputTokens,
+                outputTokens,
+                cachedInputTokens,
+                cacheWriteInputTokens,
+                totalTokens,
+                creditsUsed: creditCalculation.credits,
+                costUsd: creditCalculation.costUsd,
+                modelUsed: modelName,
+                processingTime,
+                errorMessage: undefined
+              });
+              
+              console.log("✅ RAJA Streaming chat conversation tracked immediately");
+              console.log("===========================================");
+            } catch (error) {
+              console.error("❌ RAJA Failed to track streaming chat conversation:", error);
+              // Don't fail the request if tracking fails
+            }
+          }
+        },
         request.diagramId
       );
-
-      // Credits will be consumed automatically when diagram is saved
-      // (This happens in the existing diagram save logic)
 
       return response;
 
@@ -87,6 +166,37 @@ export class ChatService {
     console.log("Diagram ID:", request.diagramId || "None");
     console.log("D2 Code length:", request.d2Code ? request.d2Code.length : 0);
     console.log("Workspace ID:", request.workspaceId || "None");
+  }
+
+  /**
+   * Get the last user message from messages array
+   * Used for conversation tracking
+   */
+  private getLastUserMessage(messages: ChatRequest['messages']): string {
+    if (!messages || messages.length === 0) {
+      return "No message provided";
+    }
+    
+    // Find the last user message
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const message = messages[i];
+      if (message.role === 'user') {
+        // Extract text from message parts
+        if ('parts' in message && Array.isArray(message.parts)) {
+          const textParts = message.parts
+            .filter(part => part.type === 'text')
+            .map(part => 'text' in part ? part.text : '')
+            .join(' ');
+          if (textParts) return textParts;
+        }
+        // Fallback to content if it exists
+        if ('content' in message && typeof message.content === 'string') {
+          return message.content;
+        }
+      }
+    }
+    
+    return "No user message found";
   }
 
   /**

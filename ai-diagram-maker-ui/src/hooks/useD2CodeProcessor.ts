@@ -228,7 +228,12 @@ export const useD2CodeProcessor = ({
         const cacheWriteInputTokens = metadata?.cacheWriteInputTokens || 0;
         const totalTokens = metadata?.totalTokens || 0;
         
-        // Calculate credits for diagram generation only (code2prompt tracked separately)
+        // ⚠️ IMPORTANT: Streaming chat responses are now tracked server-side immediately
+        // To prevent double-charging, we set creditsUsed=0 for streaming responses
+        // The server already charged credits when the LLM response completed
+        const isStreamingResponse = metadata && totalTokens > 0 && source === D2CodeSource.TOOL_RESULT;
+        
+        // Calculate credits (but may not charge if already tracked by server)
         const creditCalculation = calculateAICredits(
           metadata?.model || 'claude-sonnet-4.5',
           inputTokens,
@@ -236,6 +241,10 @@ export const useD2CodeProcessor = ({
           cachedInputTokens,
           cacheWriteInputTokens
         );
+        
+        // For streaming responses, don't charge credits again (server already did)
+        // For other sources (user edits, code2prompt results), charge normally
+        const creditsToCharge = isStreamingResponse ? 0 : creditCalculation.credits;
         
         // Detect conversation type
         // Priority: code2prompt > image > document > text
@@ -268,7 +277,7 @@ export const useD2CodeProcessor = ({
           cachedInputTokens,
           cacheWriteInputTokens,
           totalTokens,
-          creditsUsed: creditCalculation.credits,
+          creditsUsed: creditsToCharge, // Use creditsToCharge to prevent double-charging
           costUsd: metadata?.totalCost || 0,
           modelUsed: metadata?.model,
           processingTime: metadata?.executionTime || 0,
@@ -291,11 +300,15 @@ export const useD2CodeProcessor = ({
             latestRevisionId: latestRevision.id,
             isNewDiagram: !shouldUpdateExisting,
             conversationType: conversationType,
-            credits: creditCalculation.credits,
+            creditsCharged: creditsToCharge,
+            creditsCalculated: creditCalculation.credits,
+            isStreamingResponse: isStreamingResponse,
             fromCodePrompt: !!code2PromptMetadata,
-            note: code2PromptMetadata 
-              ? 'Diagram from code2prompt (code2prompt LLM cost tracked separately)' 
-              : 'Regular diagram'
+            note: isStreamingResponse
+              ? 'Streaming response (credits already charged by server)'
+              : code2PromptMetadata 
+                ? 'Diagram from code2prompt (code2prompt LLM cost tracked separately)' 
+                : 'Regular diagram'
           });
 
           setCurrentDiagramId(diagram.id);
