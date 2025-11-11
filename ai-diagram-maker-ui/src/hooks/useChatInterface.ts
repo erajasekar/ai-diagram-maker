@@ -179,7 +179,7 @@ export const useChatInterface = ({
               workspaceId: currentWorkspaceIdRef?.current,
               prompt: lastUserPromptRef.current,
               llmResponse: llmResponseText,
-              conversationType: 'chat', // Mark as chat-only (no diagram)
+              conversationType: 'clarify', // Mark as chat-only (no diagram)
               inputTokens,
               outputTokens,
               cachedInputTokens,
