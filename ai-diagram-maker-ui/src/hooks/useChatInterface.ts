@@ -166,12 +166,6 @@ export const useChatInterface = ({
             // Extract response text (without D2 code blocks)
             const llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
             
-            console.log('✅ RAJA Tracking conversation without diagram:', {
-              prompt: lastUserPromptRef.current.substring(0, 50) + '...',
-              tokens: metadata.totalTokens,
-              credits: creditCalculation.credits
-            });
-            
             // Save conversation record without diagram
             // Note: diagramId is intentionally undefined (NULL) since there's no diagram
             await createConversationAction({
@@ -191,10 +185,8 @@ export const useChatInterface = ({
               processingTime: metadata.executionTime,
               errorMessage: undefined
             });
-            
-            console.log('✅ RAJA Conversation without diagram tracked successfully');
           } catch (error) {
-            console.error('❌ RAJA Failed to track conversation without diagram:', error);
+            console.error('Failed to track conversation:', error);
             // Don't fail the UX if tracking fails
           }
         }
