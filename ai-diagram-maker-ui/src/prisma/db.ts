@@ -37,7 +37,6 @@ if (useAccelerate) {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var prisma: PrismaClientType | undefined;
 }
 

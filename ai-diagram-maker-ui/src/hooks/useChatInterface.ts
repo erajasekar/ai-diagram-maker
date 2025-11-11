@@ -1,15 +1,18 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { type CustomUIMessage } from '@/types/message-metadata';
+import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { 
   extractStreamingD2Code, 
   extractD2CodeFromMarkdown, 
   isAutoFixMessage,
-  extractTextFromMessageParts
+  extractTextFromMessageParts,
+  getTextWithoutD2Code
 } from '@/lib/diagram-utils';
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { D2CodeSource } from '@/lib/diagram-types';
+import { createConversationAction } from '@/app/actions/diagram-actions';
+import { calculateAICredits } from '@/lib/model-pricing';
 
 interface UseChatInterfaceProps {
   currentD2CodeRef: React.RefObject<string>;
@@ -137,6 +140,62 @@ export const useChatInterface = ({
           
           // Clear uploaded files ref after save (like code2prompt metadata)
           uploadedFilesRef.current = null;
+        }
+      } else {
+        // ✅ NEW: Track conversation even if there's NO diagram/D2 code
+        // This ensures all chat interactions are tracked for token accounting
+        const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
+        
+        // Only track if message has token usage metadata
+        if (metadata && metadata.totalTokens && metadata.totalTokens > 0 && lastUserPromptRef.current) {
+          try {
+            const inputTokens = metadata.inputTokens || 0;
+            const outputTokens = metadata.outputTokens || 0;
+            const cachedInputTokens = metadata.cachedInputTokens || 0;
+            const cacheWriteInputTokens = metadata.cacheWriteInputTokens || 0;
+            
+            // Calculate credits for this conversation
+            const creditCalculation = calculateAICredits(
+              metadata.model || 'claude-sonnet-4.5',
+              inputTokens,
+              outputTokens,
+              cachedInputTokens,
+              cacheWriteInputTokens
+            );
+            
+            // Extract response text (without D2 code blocks)
+            const llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
+            
+            console.log('✅ RAJA Tracking conversation without diagram:', {
+              prompt: lastUserPromptRef.current.substring(0, 50) + '...',
+              tokens: metadata.totalTokens,
+              credits: creditCalculation.credits
+            });
+            
+            // Save conversation record without diagram
+            await createConversationAction({
+              diagramId: currentDiagramIdRef?.current,
+              workspaceId: currentWorkspaceIdRef?.current,
+              prompt: lastUserPromptRef.current,
+              llmResponse: llmResponseText,
+              conversationType: 'chat', // Mark as chat-only (no diagram)
+              inputTokens,
+              outputTokens,
+              cachedInputTokens,
+              cacheWriteInputTokens,
+              totalTokens: metadata.totalTokens,
+              creditsUsed: creditCalculation.credits,
+              costUsd: metadata.totalCost,
+              modelUsed: metadata.model,
+              processingTime: metadata.executionTime,
+              errorMessage: undefined
+            });
+            
+            console.log('✅ RAJA Conversation without diagram tracked successfully');
+          } catch (error) {
+            console.error('❌ RAJA Failed to track conversation without diagram:', error);
+            // Don't fail the UX if tracking fails
+          }
         }
       }
     },

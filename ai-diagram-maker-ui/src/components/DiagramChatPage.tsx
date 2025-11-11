@@ -24,7 +24,7 @@ import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { Button } from './ui/button';
-import { MessageSquare, Image, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
+import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -606,7 +606,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             className="flex-1 rounded-none"
             onClick={() => setMobileView('canvas')}
           >
-            <Image className="w-4 h-4 mr-2" />
+            <ImageIcon className="w-4 h-4 mr-2" />
             Canvas
           </Button>
         </div>
