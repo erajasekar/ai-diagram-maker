@@ -161,7 +161,7 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                         variant="outline"
                                         className="bg-white border-primary text-sm sm:text-base"
                                     >
-                                        Fill Survey & Get Coupon
+                                        Feedback
                                         <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 ml-2" />
                                     </Button>
                                 </div>
