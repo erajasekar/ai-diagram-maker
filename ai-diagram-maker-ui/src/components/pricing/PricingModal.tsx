@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Crown, ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -133,7 +133,6 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                             onClick={() => handleUpgrade(plan.checkoutUrl[billingCycle])}
                                             className="w-full bg-gradient-to-r from-primary to-primary-600 hover:from-primary-600 hover:to-primary-700 text-primary-foreground shadow-sm transition-all duration-200 hover:shadow-md text-sm sm:text-base"
                                         >
-                                            <Crown className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                                             Get {plan.name}
                                         </Button>
                                     </CardContent>
@@ -148,11 +147,8 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                             <CardContent className="p-4 sm:p-6">
                                 <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
                                     <div className="space-y-1 sm:space-y-2">
-                                        <h3 className="text-base sm:text-lg font-semibold">
-                                            Get 20% Off !
-                                        </h3>
                                         <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-                                            Help us improve by just answer 3 quick questions. You'll receive a 20% discount coupon!
+                                            Answer 3 quick questions to provide feedback about AI Diagram Maker and get 20% off for first month
                                         </p>
                                     </div>
 
@@ -161,7 +157,7 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                         variant="outline"
                                         className="bg-white border-primary text-sm sm:text-base"
                                     >
-                                        Feedback
+                                        Get 20% Off
                                         <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 ml-2" />
                                     </Button>
                                 </div>
