@@ -173,8 +173,9 @@ export const useChatInterface = ({
             });
             
             // Save conversation record without diagram
+            // Note: diagramId is intentionally undefined (NULL) since there's no diagram
             await createConversationAction({
-              diagramId: currentDiagramIdRef?.current,
+              diagramId: undefined, // No diagram for chat-only conversations
               workspaceId: currentWorkspaceIdRef?.current,
               prompt: lastUserPromptRef.current,
               llmResponse: llmResponseText,
