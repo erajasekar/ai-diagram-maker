@@ -5,7 +5,7 @@ import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
-import { PricingModal } from "@/components/pricing";
+import { PricingModal } from "@/components/pricing/PricingModal";
 
 interface ModernChatInputProps {
   input: string;
