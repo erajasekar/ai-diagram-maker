@@ -286,17 +286,7 @@ export const useD2CodeProcessor = ({
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0];
           
-          console.log(`✅ RAJA Diagram saved successfully:`, {
-            diagramId: diagram.id,
-            latestRevisionId: latestRevision.id,
-            isNewDiagram: !shouldUpdateExisting,
-            conversationType: conversationType,
-            credits: creditCalculation.credits,
-            fromCodePrompt: !!code2PromptMetadata,
-            note: code2PromptMetadata 
-              ? 'Diagram from code2prompt (code2prompt LLM cost tracked separately)' 
-              : 'Regular diagram'
-          });
+          console.log(`✅ Diagram saved: ${diagram.id} (revision: ${latestRevision.id})`);
 
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);

@@ -26,7 +26,7 @@ export interface StreamingOptions {
  * Chat Response Service class for handling AI responses
  */
 export class ChatResponseService {
-  private modelInstance: ModelInstance;
+  private readonly modelInstance: ModelInstance;
   private llmStartTime: number;
 
   constructor(modelInstance: ModelInstance) {

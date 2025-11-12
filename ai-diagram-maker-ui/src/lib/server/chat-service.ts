@@ -18,7 +18,7 @@ import { SimpleCreditValidationService } from "./credit-validation-simple";
  * Main Chat Service class that orchestrates all chat operations
  */
 export class ChatService {
-  private modelService: AIModelService;
+  private readonly modelService: AIModelService;
 
   constructor() {
     this.modelService = AIModelService.getInstance();
@@ -59,7 +59,8 @@ export class ChatService {
       // Create model instance
       const modelInstance = this.modelService.createModelInstance();
       
-      // Generate response and consume credits upon success
+      // Generate response
+      // Note: Token tracking will be handled by client-side after response is processed
       const responseService = new ChatResponseService(modelInstance);
       const response = await responseService.generateStreamingResponse(
         processedRequest,
@@ -67,9 +68,6 @@ export class ChatService {
         {}, // default streaming options
         request.diagramId
       );
-
-      // Credits will be consumed automatically when diagram is saved
-      // (This happens in the existing diagram save logic)
 
       return response;
 

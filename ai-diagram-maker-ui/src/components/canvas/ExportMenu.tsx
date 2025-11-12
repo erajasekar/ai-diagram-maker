@@ -2,7 +2,7 @@
 
 import { Download, ChevronDown, Image as ImageIcon, FileCode } from "lucide-react";
 import { ASPECT_RATIOS, type AspectRatio } from '@/lib/diagram-export';
-import { BREAKPOINTS, isMobileViewport } from '@/lib/breakpoints';
+import { isMobileViewport } from '@/lib/breakpoints';
 import {
   DropdownMenu,
   DropdownMenuContent,
