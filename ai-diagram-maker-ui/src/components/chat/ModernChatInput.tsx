@@ -1,6 +1,6 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText, Code2, Sparkles } from "lucide-react";
+import { Send, Paperclip, X, FileImage, FileText, Code2, Zap } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
@@ -188,11 +188,11 @@ export const ModernChatInput = ({
                     "h-8 px-4 rounded-full",
                     "bg-gradient-to-r from-primary to-primary-600 hover:from-primary-600 hover:to-primary-700",
                     "text-primary-foreground shadow-sm transition-all duration-200 hover:shadow-md",
-                    "hover:scale-105 active:scale-95"
+                    "hover:scale-105 active:scale-95 gap-1"
                   )}
                   title="Upgrade to get more credits"
                 >
-                  <Sparkles className="w-4 h-4 mr-1.5" />
+                  <Zap className="w-4 h-4 mr-1.5" />
                   <span className="text-sm font-medium">Upgrade</span>
                 </Button>
               ) : (
