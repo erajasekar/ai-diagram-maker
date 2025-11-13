@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { PRICING_PLANS, calculateYearlySavings } from "@/lib/pricing-plans";
+import { FEEDBACK_FORM_URL, FEEDBACK_DISCOUNT_PERCENTAGE } from "@/lib/constants/pricing";
 
 interface PricingModalProps {
     open: boolean;
@@ -29,17 +30,14 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
         window.open(checkoutUrl, '_blank');
     };
 
-    const FEEDBACK_FORM_URL =
-        "https://docs.google.com/forms/d/e/1FAIpQLSesokBA63b1X25kl1d7lzyfntvnvfw1VwVFMsWGTpYgIRJsqQ/viewform?usp=sharing&ouid=108172729616425055592";
-
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="!max-w-[1400px] w-[95vw] sm:w-[90vw] lg:w-[50vw] max-h-[90vh] overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <DialogContent className="!max-w-[1400px] w-[95vw] sm:w-[90vw] lg:w-[50vw] max-h-[90vh] overflow-y-auto p-4 sm:p-6 lg:p-8 bg-background">
                 <DialogHeader>
-                    <DialogTitle className="text-xl sm:text-2xl text-center">
+                    <DialogTitle className="text-xl sm:text-2xl text-center text-foreground">
                         Upgrade Your Plan
                     </DialogTitle>
-                    <DialogDescription className="text-sm sm:text-base text-center">
+                    <DialogDescription className="text-sm sm:text-base text-center text-muted-foreground">
                         Choose the perfect plan for your needs
                     </DialogDescription>
                 </DialogHeader>
@@ -86,25 +84,25 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                     key={plan.name}
                                     onClick={() => setSelectedPlan(plan.name)}
                                     className={cn(
-                                        "relative transition-all duration-200 cursor-pointer",
+                                        "relative transition-all duration-200 cursor-pointer bg-card border-border hover:border-primary/50",
                                         isSelected && "border-primary border-2 shadow-lg"
                                     )}
                                 >
                                     {plan.popular && (
-                                        <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                                            <div className="bg-primary text-primary-foreground text-sm px-4 py-1 rounded-full font-medium">
+                                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                                            <div className="bg-primary text-primary-foreground text-sm px-4 py-1 rounded-full font-medium shadow-md">
                                                 Most Popular
                                             </div>
                                         </div>
                                     )}
 
                                     <CardHeader className="text-center pb-4 pt-6">
-                                        <h3 className="text-xl sm:text-2xl font-bold">{plan.name}</h3>
+                                        <h3 className="text-xl sm:text-2xl font-bold text-foreground">{plan.name}</h3>
                                         <p className="text-xs sm:text-sm text-muted-foreground">{plan.description}</p>
 
                                         <div className="mt-3 sm:mt-4">
                                             <div className="flex items-baseline justify-center gap-1">
-                                                <span className="text-3xl sm:text-4xl font-bold">${price}</span>
+                                                <span className="text-3xl sm:text-4xl font-bold text-foreground">${price}</span>
                                                 <span className="text-sm sm:text-base text-muted-foreground">
                                                     /{billingCycle === 'monthly' ? 'month' : 'year'}
                                                 </span>
@@ -123,7 +121,7 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                             {plan.features.map((feature, index) => (
                                                 <li key={index} className="flex items-start gap-2">
                                                     <Check className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-                                                    <span className="text-xs sm:text-sm">{feature}</span>
+                                                    <span className="text-xs sm:text-sm text-foreground">{feature}</span>
                                                 </li>
                                             ))}
                                         </ul>
@@ -142,22 +140,22 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                     </div>
 
                     {/* Feedback Form Section */}
-                    <div className="border-t pt-4 sm:pt-6">
-                        <Card className="bg-white border-primary">
+                    <div className="border-t border-border pt-4 sm:pt-6">
+                        <Card className="bg-card border-border">
                             <CardContent className="p-4 sm:p-6">
                                 <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
                                     <div className="space-y-1 sm:space-y-2">
-                                        <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-                                            Answer 3 quick questions to provide feedback about AI Diagram Maker and get 20% off for first month
+                                        <p className="text-xs sm:text-sm text-foreground max-w-md mx-auto">
+                                            Answer 3 quick questions to provide feedback about AI Diagram Maker and get {FEEDBACK_DISCOUNT_PERCENTAGE}% off for first month
                                         </p>
                                     </div>
 
                                     <Button
                                         onClick={() => window.open(FEEDBACK_FORM_URL, '_blank')}
                                         variant="outline"
-                                        className="bg-white border-primary text-sm sm:text-base"
+                                        className="border-border hover:bg-muted text-sm sm:text-base"
                                     >
-                                        Get 20% Off
+                                        Get {FEEDBACK_DISCOUNT_PERCENTAGE}% Off
                                         <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 ml-2" />
                                     </Button>
                                 </div>
