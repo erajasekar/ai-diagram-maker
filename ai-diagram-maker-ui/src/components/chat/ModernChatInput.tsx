@@ -62,7 +62,7 @@ export const ModernChatInput = ({
 
   const getPlaceholderText = () => {
     if (creditsLoading) return "Loading...";
-    if (!hasCredits) return "You're on a roll! Upgrade to keep creating.";
+    if (!hasCredits) return "Free credits used. Upgrade to keep creating more diagrams. ";
     return "Describe your diagram... (Enter to send, Shift+Enter for new line)";
   };
 
@@ -225,7 +225,7 @@ export const ModernChatInput = ({
         {/* Credit status indicator */}
         {!hasCredits && !creditsLoading && (
           <div className="absolute -bottom-6 left-0 text-xs text-destructive/80">
-            You're on a roll! Upgrade to keep creating.
+            Free credits used. Upgrade to keep creating more diagrams. 
           </div>
         )}
       </div>

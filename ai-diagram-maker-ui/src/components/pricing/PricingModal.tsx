@@ -146,7 +146,7 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                 <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
                                     <div className="space-y-1 sm:space-y-2">
                                         <p className="text-xs sm:text-sm text-foreground max-w-md mx-auto">
-                                            Answer 3 quick questions to provide feedback about AI Diagram Maker and get {FEEDBACK_DISCOUNT_PERCENTAGE}% off for first month
+                                            Get {FEEDBACK_DISCOUNT_PERCENTAGE}% off for first month by answering 3 quick questions about AI Diagram Maker 
                                         </p>
                                     </div>
 
