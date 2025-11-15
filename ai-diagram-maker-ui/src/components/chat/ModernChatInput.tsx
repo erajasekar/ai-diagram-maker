@@ -221,13 +221,6 @@ export const ModernChatInput = ({
             </div>
           </div>
         </div>
-
-        {/* Credit status indicator */}
-        {!hasCredits && !creditsLoading && (
-          <div className="absolute -bottom-6 left-0 text-xs text-destructive/80">
-            Free credits used. Upgrade to keep creating more diagrams. 
-          </div>
-        )}
       </div>
 
       {/* Pricing Modal */}
