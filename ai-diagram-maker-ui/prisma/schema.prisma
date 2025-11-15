@@ -35,6 +35,9 @@ model Users {
   // Source control connections
   sourceControlConnections SourceControlConnection[]
 
+  // Attribution tracking
+  tracking             UserTracking?
+
   @@index([email])
 }
 
@@ -346,4 +349,30 @@ model WorkspaceSourceControlSettings {
   
   @@index([workspaceId])
   @@index([repositoryId])
+}
+
+model UserTracking {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  user                 Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Attribution data
+  referrer             String?   @db.Text
+  utmSource            String?   @db.VarChar(255)
+  utmMedium            String?   @db.VarChar(255)
+  utmCampaign          String?   @db.VarChar(255)
+  
+  // Landing information
+  landingPage          String?   @db.Text
+  firstVisitTimestamp  DateTime?
+  
+  // Metadata
+  createdAt            DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(6)
+  
+  @@index([utmSource])
+  @@index([utmMedium])
+  @@index([utmCampaign])
+  @@index([createdAt])
+  @@map("user_tracking")
 }
