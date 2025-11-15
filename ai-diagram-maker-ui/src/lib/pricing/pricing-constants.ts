@@ -19,4 +19,5 @@ export const FEEDBACK_FORM_URL =
     'https://docs.google.com/forms/d/e/1FAIpQLSesokBA63b1X25kl1d7lzyfntvnvfw1VwVFMsWGTpYgIRJsqQ/viewform?usp=sharing&ouid=108172729616425055592';
 
 // Discount percentage for feedback survey
-export const FEEDBACK_DISCOUNT_PERCENTAGE = 20;
+export const FEEDBACK_DISCOUNT_PERCENTAGE = 40;
+

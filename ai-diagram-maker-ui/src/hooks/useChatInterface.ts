@@ -12,7 +12,7 @@ import {
 import { isD2CodeComplete } from '@/lib/d2-parser';
 import { D2CodeSource } from '@/lib/diagram-types';
 import { createConversationAction } from '@/app/actions/diagram-actions';
-import { calculateAICredits } from '@/lib/model-pricing';
+import { calculateAICredits } from '@/lib/pricing/model-pricing';
 
 interface UseChatInterfaceProps {
   currentD2CodeRef: React.RefObject<string>;

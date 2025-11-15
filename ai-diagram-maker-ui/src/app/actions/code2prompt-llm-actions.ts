@@ -4,7 +4,7 @@ import { generateText } from 'ai'
 import { getUserId } from '@/lib/server/unified-auth'
 import { getCode2PromptModelService } from '@/lib/server/code2prompt-ai-model-service'
 import { SimpleCreditValidationService } from '@/lib/server/credit-validation-simple'
-import { calculateAICredits } from '@/lib/model-pricing'
+import { calculateAICredits } from '@/lib/pricing/model-pricing'
 import { createDiagramConversation } from '@/prisma/diagramFunctions'
 
 /**

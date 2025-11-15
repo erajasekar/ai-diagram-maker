@@ -5,7 +5,7 @@
  * during AI streaming operations, including token usage and cost calculations.
  */
 
-import { calculateLLMCost } from '@/lib/model-pricing';
+import { calculateLLMCost } from '@/lib/pricing/model-pricing';
 import { createMessageMetadata, type MessageMetadata } from '@/types/message-metadata';
 
 // Type for streaming part from AI SDK

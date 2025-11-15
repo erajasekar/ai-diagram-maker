@@ -6,7 +6,7 @@
 import {
     LEMONSQUEEZY_VARIANT_IDS,
     LEMONSQUEEZY_CHECKOUT_BASE_URL
-} from '@/lib/constants/pricing';
+} from '@/lib/pricing/pricing-constants';
 
 export interface PricingPlan {
     name: string;
@@ -83,3 +83,4 @@ export function getCheckoutUrl(planName: string, billingCycle: 'monthly' | 'year
 export function calculateYearlySavings(plan: PricingPlan): number {
     return (plan.price.monthly * 12) - plan.price.yearly;
 }
+

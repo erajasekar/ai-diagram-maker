@@ -12,8 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { PRICING_PLANS, calculateYearlySavings } from "@/lib/pricing-plans";
-import { FEEDBACK_FORM_URL, FEEDBACK_DISCOUNT_PERCENTAGE } from "@/lib/constants/pricing";
+import { PRICING_PLANS, calculateYearlySavings } from "@/lib/pricing/pricing-plans";
+import { FEEDBACK_FORM_URL, FEEDBACK_DISCOUNT_PERCENTAGE } from "@/lib/pricing/pricing-constants";
 
 interface PricingModalProps {
     open: boolean;

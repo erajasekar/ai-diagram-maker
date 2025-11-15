@@ -11,7 +11,7 @@ import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt } from "@/lib/server/diagram-generation-service";
 import { getRateLimiter } from "@/lib/server/rate-limiter";
 import { createDiagramConversation } from "@/prisma/diagramFunctions";
-import { calculateAICredits } from "@/lib/model-pricing";
+import { calculateAICredits } from "@/lib/pricing/model-pricing";
 import { NextResponse } from "next/server";
 
 // Set maximum duration for this route to 60 seconds

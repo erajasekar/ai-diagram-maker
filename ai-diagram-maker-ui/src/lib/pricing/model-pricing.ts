@@ -267,3 +267,4 @@ export function calculateAICredits(
 export function calculateAICreditsLegacy(totalTokens: number): number {
   return Math.ceil(totalTokens / 1000);
 }
+

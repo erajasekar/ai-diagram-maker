@@ -132,7 +132,7 @@ export function isValidMessageMetadata(metadata: unknown): metadata is MessageMe
 // ============================================================================
 
 // Re-export pricing-related types for convenience
-export type { CostCalculation, TokenUsage } from '@/lib/model-pricing';
+export type { CostCalculation, TokenUsage } from '@/lib/pricing/model-pricing';
 
 // ============================================================================
 // Export Types for Easy Import
