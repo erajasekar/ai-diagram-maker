@@ -374,5 +374,4 @@ model UserTracking {
   @@index([utmMedium])
   @@index([utmCampaign])
   @@index([createdAt])
-  @@map("user_tracking")
 }
