@@ -20,6 +20,12 @@ export const LOOPS_CONSTANTS = {
     SUBSCRIPTION_EXPIRED: 'subscription_expired',
     SUBSCRIPTION_RESUMED: 'subscription_resumed',
   },
+  TRANSACTIONAL_EMAIL_IDS: {
+    MISSING_USER_GUIDANCE: 'cmi14stvn8mqjye0i958svuev',
+  },
+  BCC_ADDRESSES: {
+    ADMIN: 'raja@aidiagramaker.com',
+  },
 } as const;
 
 /**

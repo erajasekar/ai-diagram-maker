@@ -12,6 +12,28 @@ import {
   LemonSqueezyWebhookPayload, 
   LemonSqueezyEventName 
 } from '@/types/lemonsqueezy';
+import { sendTransactionalEmail, LOOPS_CONSTANTS } from '@/lib/loops';
+
+/**
+ * Send guidance email when payment email doesn't match an existing user
+ */
+async function sendMissingUserGuidanceEmail(paymentEmail: string) {
+  console.log('RAJA: Preparing to send missing-user guidance email via Loops.', {
+    payment_email: paymentEmail,
+    transactionalId: LOOPS_CONSTANTS.TRANSACTIONAL_EMAIL_IDS.MISSING_USER_GUIDANCE
+  });
+  await sendTransactionalEmail({
+    transactionalId: LOOPS_CONSTANTS.TRANSACTIONAL_EMAIL_IDS.MISSING_USER_GUIDANCE,
+    email: paymentEmail,
+    dataVariables: {
+      payment_email: paymentEmail,
+      bccAddress: LOOPS_CONSTANTS.BCC_ADDRESSES.ADMIN
+    }
+  });
+  console.log('RAJA: Missing-user guidance email sent via Loops.', {
+    payment_email: paymentEmail
+  });
+}
 
 /**
  * Check if the event is subscription-related
@@ -112,8 +134,30 @@ export async function POST(request: Request) {
         
       } catch (error) {
         console.error(`❌ Error processing ${eventName} event:`, error);
-        
-        // Return 500 for processing errors so LemonSqueezy retries
+        // If user not found, send guidance email via Loops and return 200 to avoid retries
+        if (
+          error instanceof Error &&
+          /User not found/i.test(error.message) &&
+          attributes?.user_email
+        ) {
+          try {
+            console.log('RAJA: User not found for subscription webhook. Triggering guidance email.');
+            await sendMissingUserGuidanceEmail(attributes.user_email);
+          } catch (loopsErr) {
+            console.error('RAJA: Failed to send Loops guidance email for missing user:', loopsErr);
+            // fallthrough: still respond 200 to prevent repeated retries for this condition
+          }
+          
+          return NextResponse.json(
+            { 
+              message: "No user found; sent guidance email to payment address.",
+              note: "Acknowledged to prevent retries."
+            },
+            { status: 200 }
+          );
+        }
+
+        // Return 500 for other processing errors so LemonSqueezy retries
         return NextResponse.json(
           { 
             message: "Error processing subscription event", 
