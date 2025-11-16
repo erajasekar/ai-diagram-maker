@@ -130,7 +130,7 @@ export async function POST(request: Request) {
         
       } catch (error) {
         console.error(`❌ Error processing ${eventName} event:`, error);
-        // If user not found, send guidance email via Loops and return 500 for tracking
+        // If user not found, send guidance email via Loops and return 200 to avoid retries
         if (
           error instanceof Error &&
           /User not found/i.test(error.message) &&
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
               message: "No user found; sent guidance email to payment address.",
               error: error instanceof Error ? error.message : 'User not found'
             },
-            { status: 500 }
+            { status: 200 }
           );
         }
 
