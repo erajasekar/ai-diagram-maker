@@ -18,19 +18,15 @@ import { sendTransactionalEmail, LOOPS_CONSTANTS } from '@/lib/loops';
  * Send guidance email when payment email doesn't match an existing user
  */
 async function sendMissingUserGuidanceEmail(paymentEmail: string) {
-  console.log('RAJA: Preparing to send missing-user guidance email via Loops.', {
-    payment_email: paymentEmail,
-    transactionalId: LOOPS_CONSTANTS.TRANSACTIONAL_EMAIL_IDS.MISSING_USER_GUIDANCE
-  });
   await sendTransactionalEmail({
     transactionalId: LOOPS_CONSTANTS.TRANSACTIONAL_EMAIL_IDS.MISSING_USER_GUIDANCE,
     email: paymentEmail,
     dataVariables: {
       payment_email: paymentEmail,
-      bccAddress: LOOPS_CONSTANTS.BCC_ADDRESSES.ADMIN
+      cc_addresses: LOOPS_CONSTANTS.CC_ADDRESSES.ADMIN
     }
   });
-  console.log('RAJA: Missing-user guidance email sent via Loops.', {
+  console.log('Missing-user guidance email sent via Loops.', {
     payment_email: paymentEmail
   });
 }
@@ -134,26 +130,24 @@ export async function POST(request: Request) {
         
       } catch (error) {
         console.error(`❌ Error processing ${eventName} event:`, error);
-        // If user not found, send guidance email via Loops and return 200 to avoid retries
+        // If user not found, send guidance email via Loops and return 500 for tracking
         if (
           error instanceof Error &&
           /User not found/i.test(error.message) &&
           attributes?.user_email
         ) {
           try {
-            console.log('RAJA: User not found for subscription webhook. Triggering guidance email.');
             await sendMissingUserGuidanceEmail(attributes.user_email);
           } catch (loopsErr) {
-            console.error('RAJA: Failed to send Loops guidance email for missing user:', loopsErr);
-            // fallthrough: still respond 200 to prevent repeated retries for this condition
+            console.error('Failed to send Loops guidance email for missing user:', loopsErr);
           }
           
           return NextResponse.json(
             { 
               message: "No user found; sent guidance email to payment address.",
-              note: "Acknowledged to prevent retries."
+              error: error instanceof Error ? error.message : 'User not found'
             },
-            { status: 200 }
+            { status: 500 }
           );
         }
 

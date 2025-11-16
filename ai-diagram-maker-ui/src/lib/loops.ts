@@ -23,8 +23,8 @@ export const LOOPS_CONSTANTS = {
   TRANSACTIONAL_EMAIL_IDS: {
     MISSING_USER_GUIDANCE: 'cmi14stvn8mqjye0i958svuev',
   },
-  BCC_ADDRESSES: {
-    ADMIN: 'raja@aidiagramaker.com',
+  CC_ADDRESSES: {
+    ADMIN: 'raja@aidiagrammaker.com',
   },
 } as const;
 
