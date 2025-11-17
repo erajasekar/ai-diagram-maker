@@ -361,6 +361,7 @@ model UserTracking {
   utmSource            String?   @db.VarChar(255)
   utmMedium            String?   @db.VarChar(255)
   utmCampaign          String?   @db.VarChar(255)
+  affiliateCode        String?   @db.VarChar(255) // LemonSqueezy affiliate tracking code
   
   // Landing information
   landingPage          String?   @db.Text
@@ -373,5 +374,6 @@ model UserTracking {
   @@index([utmSource])
   @@index([utmMedium])
   @@index([utmCampaign])
+  @@index([affiliateCode])
   @@index([createdAt])
 }
