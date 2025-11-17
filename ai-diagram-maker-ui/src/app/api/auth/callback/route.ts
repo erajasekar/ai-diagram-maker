@@ -4,6 +4,8 @@ import { findOrCreateUser } from '@/prisma/userFunctions'
 import { config } from '@/lib/config'
 import { createDefaultWorkspace } from '@/prisma/workspaceFunctions'
 import { createLoopsContact } from '@/lib/loops'
+import { getTrackingCookie } from '@/lib/tracking'
+import { addTrackingData } from '@/prisma/userTrackingFunctions'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -14,12 +16,12 @@ export async function GET(request: Request) {
   if (code) {
     const supabase = await createClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
-    
+
     if (!error && data.user) {
       // Check if user exists in our database, if not create them
       try {
         const { user, isNewUser } = await findOrCreateUser(data.user)
-        
+
         // If this is a new user, create a default workspace
         if (isNewUser) {
           try {
@@ -29,11 +31,22 @@ export async function GET(request: Request) {
             // Continue with redirect even if workspace creation fails
           }
 
+          // Store tracking data for new users
+          try {
+            const trackingData = getTrackingCookie(request)
+            if (trackingData) {
+              await addTrackingData(user.id, trackingData)
+            }
+          } catch (trackingError) {
+            console.error('Error storing tracking data for new user:', trackingError)
+            // Continue with redirect even if tracking fails
+          }
+
           // Send new user signup event to Loops
           try {
             const firstName = data.user.user_metadata?.first_name || data.user.user_metadata?.full_name?.split(' ')[0] || 'User'
             const lastName = data.user.user_metadata?.last_name || data.user.user_metadata?.full_name?.split(' ').slice(1).join(' ') || ''
-            
+
             await createLoopsContact({
               email: user.email,
               firstName,
