@@ -34,7 +34,8 @@ import { RepoTypeStep } from "./code-upload/RepoTypeStep";
 import { RepoUrlStep } from "./code-upload/RepoUrlStep";
 import { FileSelectionStep } from "./code-upload/FileSelectionStep";
 import { DiagramConfigStep } from "./code-upload/DiagramConfigStep";
-import { GitHubOAuthDialog } from "@/components/github/github-oauth-dialog";
+// TODO: Replace with GitHub App installation dialog (Task T019)
+// import { GitHubAppInstallDialog } from "@/components/github/github-app-install-dialog";
 import { getWorkspaceSourceControlSettingsAction } from "@/app/actions/source-control-actions";
 
 interface CodeUploadDialogProps {
@@ -67,7 +68,8 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   const [isFetchingTree, setIsFetchingTree] = useState(false);
   const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  const [showOAuthDialog, setShowOAuthDialog] = useState(false);
+  // TODO: Re-enable GitHub App installation dialog (Task T019)
+  // const [showAppInstallDialog, setShowAppInstallDialog] = useState(false);
   const [isCheckingAssociation, setIsCheckingAssociation] = useState(false);
 
   const handleClose = () => {
@@ -118,9 +120,10 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
           setRepositoryUrl(`https://github.com/${result.data.repository.fullName}`);
           setStep("repo-url");
         } else {
-          // No association - trigger OAuth flow
-          console.log('[RAJA] No workspace association found, triggering OAuth flow');
-          setShowOAuthDialog(true);
+          // No association - trigger GitHub App installation flow
+          console.log('[RAJA] No workspace association found, need to install GitHub App');
+          // TODO: Trigger GitHub App installation (Task T012, T013)
+          setFetchError('GitHub App installation not yet implemented. Please complete Phase 3 setup.');
         }
       } catch (error) {
         console.error('[RAJA] Error checking workspace association:', error);
@@ -382,18 +385,19 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       </DialogContent>
     </Dialog>
 
-    {/* GitHub OAuth Dialog for private repositories */}
-    <GitHubOAuthDialog
-      open={showOAuthDialog}
-      onOpenChange={setShowOAuthDialog}
+    {/* TODO: Add GitHub App Install Dialog (Task T019) */}
+    {/* 
+    <GitHubAppInstallDialog
+      open={showAppInstallDialog}
+      onOpenChange={setShowAppInstallDialog}
       workspaceId={workspaceId}
       onSuccess={() => {
-        console.log('[RAJA] OAuth flow initiated successfully');
-        // User will be redirected to GitHub, so we can close the dialogs
-        setShowOAuthDialog(false);
+        console.log('[RAJA] GitHub App installation initiated successfully');
+        setShowAppInstallDialog(false);
         handleClose();
       }}
     />
+    */}
     </>
   );
 }

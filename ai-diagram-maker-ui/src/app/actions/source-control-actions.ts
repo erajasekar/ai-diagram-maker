@@ -12,13 +12,16 @@ import {
   associateRepositoryWithWorkspace,
   getWorkspaceOwner,
 } from '@/prisma/sourceControlFunctions'
+// TODO: Re-enable when GitHub App services are implemented (Task T009, T010)
+// These will be used with installation tokens instead of OAuth tokens
+/*
 import {
   listUserRepositories,
   listBranches,
   syncRepositoriesToDatabase,
   parseRepositoryFullName,
 } from '@/lib/server/github-api-service'
-import { decryptToken } from '@/lib/server/token-encryption'
+*/
 import type {
   ActionResult,
   Connection,
@@ -182,25 +185,25 @@ export async function listRepositoriesForConnectionAction(
 
     let repositories: Repository[]
 
+    // TODO: Update for GitHub App installation tokens (Task T009, T010)
+    // GitHub App approach: generate installation token from installation ID, not decrypt stored token
     if (forceRefresh) {
-      // Fetch from GitHub API and sync to database
-      const accessToken = decryptToken(connection.accessToken)
-      const { repositories: githubRepos } = await listUserRepositories(accessToken)
-      
-      console.log('[RAJA] Fetched', githubRepos.length, 'repositories from GitHub API')
-      
-      // Sync to database
-      repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
+      // TODO: Fetch from GitHub API using installation token
+      console.log('[RAJA] Force refresh not yet implemented for GitHub App')
+      return {
+        success: false,
+        error: 'GitHub App installation token generation not yet implemented. Complete Phase 2 (Task T009, T010).',
+      }
     } else {
-      // Use cached repositories from database
+      // Use cached repositories from database (this still works)
       repositories = await getRepositoriesForConnection(connectionId)
       
-      // If no cached repositories, fetch from API
       if (repositories.length === 0) {
-        console.log('[RAJA] No cached repositories, fetching from GitHub API')
-        const accessToken = decryptToken(connection.accessToken)
-        const { repositories: githubRepos } = await listUserRepositories(accessToken)
-        repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
+        console.log('[RAJA] No cached repositories found')
+        return {
+          success: false,
+          error: 'No repositories found. GitHub App sync not yet implemented.',
+        }
       }
     }
 
@@ -269,17 +272,20 @@ export async function listBranchesForRepositoryAction(
       }
     }
 
-    // Decrypt access token and fetch branches
+    // TODO: Use GitHub App installation token instead of decrypted token (Task T009, T010)
+    console.log('[RAJA] Branch listing not yet implemented for GitHub App')
+    
+    return {
+      success: false,
+      error: 'GitHub App installation token generation not yet implemented. Complete Phase 2 (Task T009, T010).',
+    }
+    
+    /* Original OAuth code - to be replaced:
     const accessToken = decryptToken(connection.accessToken)
     const { owner, repo } = parseRepositoryFullName(repository.fullName)
     const { branches } = await listBranches(accessToken, owner, repo)
-
     console.log('[RAJA] Fetched', branches.length, 'branches for', repository.fullName)
-
-    return {
-      success: true,
-      data: branches,
-    }
+    */
   } catch (error) {
     console.error('[RAJA] Error listing branches:', error)
     

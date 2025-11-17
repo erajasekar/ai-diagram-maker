@@ -1,12 +1,13 @@
 /**
  * GitHub Components
  * 
- * Reusable components for GitHub OAuth and repository management.
+ * Reusable components for GitHub App installation and repository management.
  * These components are used across the application for private repository support.
  */
 
-export { GitHubOAuthDialog } from './github-oauth-dialog'
-export type { GitHubOAuthDialogProps } from './github-oauth-dialog'
+// TODO: Add GitHub App installation dialog when implemented (Task T019)
+// export { GitHubAppInstallDialog } from './github-app-install-dialog'
+// export type { GitHubAppInstallDialogProps } from './github-app-install-dialog'
 
 export { RepositorySelector } from './repository-selector'
 export type { RepositorySelectorProps } from './repository-selector'
