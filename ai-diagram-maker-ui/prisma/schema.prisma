@@ -288,6 +288,9 @@ model SourceControlConnection {
   refreshToken      String?   @db.Text
   tokenExpiresAt    DateTime? @db.Timestamptz(6)
   
+  // GitHub App installation ID (only for GitHub Apps, null for OAuth Apps and other providers)
+  githubInstallationId String?
+  
   // Provider metadata as JSON
   metadata          Json?     // username, avatar, email, account_id, etc.
   
@@ -300,6 +303,7 @@ model SourceControlConnection {
   
   @@index([userId, provider])
   @@index([userId, isActive])
+  @@index([githubInstallationId])
 }
 
 // Repository linked to a source control connection

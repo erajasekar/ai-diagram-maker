@@ -2,6 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning  
 **Created**: November 6, 2025  
+**Updated**: November 17, 2025 (Updated for GitHub App authentication)  
 **Feature**: [001-private-repo-support/spec.md](../spec.md)
 
 ## Content Quality
@@ -44,6 +45,8 @@
 
 - Specification is complete and ready for `/speckit.clarify` or `/speckit.plan`
 - Feature leverages existing database schema (SourceControlConnection, SourceControlRepository, WorkspaceSourceControlSettings)
+- Updated to use GitHub App authentication instead of OAuth (uses `githubInstallationId` field)
 - Multi-provider extensibility is designed into requirements while initially supporting GitHub only
 - Reusable connection flow supports multiple entry points (chat interface, workspace settings, source control settings)
+- GitHub App installation flow replaces OAuth flow; installation access tokens generated on-demand from installation ID
 

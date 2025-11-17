@@ -34,7 +34,7 @@ Users (1) ──────(n) SourceControlConnection (1) ──────(n
 
 ### 1. SourceControlConnection
 
-**Purpose**: Represents a user's OAuth connection to a source control provider (GitHub, GitLab, etc.)
+**Purpose**: Represents a user's GitHub App installation connection to a source control provider (GitHub, GitLab, etc.)
 
 ```prisma
 model SourceControlConnection {
@@ -43,10 +43,13 @@ model SourceControlConnection {
   provider          String    // 'github', 'gitlab', 'bitbucket'
   displayName       String
   
-  // OAuth tokens (encrypt at application level)
+  // OAuth tokens (encrypt at application level) - kept for backward compatibility with other providers
   accessToken       String    @db.Text
   refreshToken      String?   @db.Text
   tokenExpiresAt    DateTime? @db.Timestamptz(6)
+  
+  // GitHub App installation ID (only for GitHub Apps, null for OAuth Apps and other providers)
+  githubInstallationId String?
   
   // Provider metadata as JSON
   metadata          Json?     // username, avatar, email, account_id, etc.
@@ -60,6 +63,7 @@ model SourceControlConnection {
   
   @@index([userId, provider])
   @@index([userId, isActive])
+  @@index([githubInstallationId])
 }
 ```
 
@@ -70,46 +74,57 @@ model SourceControlConnection {
 | `id` | String | Yes | Unique identifier (CUID) | Auto-generated |
 | `userId` | String | Yes | Foreign key to Users table | Must exist in Users |
 | `provider` | String | Yes | Source control provider | Must be: 'github', 'gitlab', or 'bitbucket' |
-| `displayName` | String | Yes | Display name (GitHub username) | 1-255 characters |
-| `accessToken` | String | Yes | Encrypted OAuth access token | Encrypted with AES-256-GCM |
-| `refreshToken` | String | No | Encrypted OAuth refresh token | Encrypted with AES-256-GCM, NULL for GitHub |
-| `tokenExpiresAt` | DateTime | No | Token expiration timestamp | NULL for GitHub (no expiration) |
+| `displayName` | String | Yes | Display name (GitHub account/organization) | 1-255 characters |
+| `accessToken` | String | Yes | Encrypted OAuth access token (legacy, for other providers) | Encrypted with AES-256-GCM, may be empty for GitHub App |
+| `refreshToken` | String | No | Encrypted OAuth refresh token (legacy, for other providers) | Encrypted with AES-256-GCM, NULL for GitHub |
+| `tokenExpiresAt` | DateTime | No | Token expiration timestamp (legacy, for other providers) | NULL for GitHub App |
+| `githubInstallationId` | String | No | GitHub App installation ID | Only set for GitHub App installations, NULL for OAuth or other providers |
 | `metadata` | Json | No | Provider-specific metadata | JSON object |
-| `isActive` | Boolean | Yes | Connection is valid and usable | Default: true, false if revoked |
+| `isActive` | Boolean | Yes | Connection is valid and usable | Default: true, false if revoked/uninstalled |
 | `createdAt` | DateTime | Yes | Creation timestamp | Auto-generated |
 | `updatedAt` | DateTime | Yes | Last update timestamp | Auto-updated |
 
-**Metadata Structure** (GitHub):
+**Metadata Structure** (GitHub App):
 ```json
 {
-  "username": "johndoe",
+  "account_type": "User", // or "Organization"
+  "account_login": "johndoe",
+  "account_id": "12345",
   "avatar_url": "https://avatars.githubusercontent.com/u/12345",
   "profile_url": "https://github.com/johndoe",
-  "account_id": "12345",
-  "email": "john@example.com"
+  "installation_id": "67890"
 }
 ```
 
-**Token Encryption**:
-- Both `accessToken` and `refreshToken` MUST be encrypted before storage
+**GitHub App Installation ID Storage**:
+- `githubInstallationId` stores the GitHub App installation ID (numeric string)
+- Installation access tokens are generated on-demand from the installation ID using GitHub App JWT
+- No token storage needed - tokens are ephemeral and generated per API request
+- Installation ID is immutable and provided by GitHub via webhook events
+
+**Legacy OAuth Token Storage** (for other providers):
+- `accessToken` and `refreshToken` fields are kept for backward compatibility with other providers (GitLab, Bitbucket)
+- For GitHub App installations, these fields may be empty
+- If used, tokens MUST be encrypted before storage
 - Encryption format: `aes-256-gcm:{iv}:{authTag}:{encryptedData}`
 - Encryption handled by `src/lib/server/token-encryption.ts`
 - Tokens NEVER stored in plaintext
 
 **State Transitions**:
 ```
-[Created] → isActive=true, accessToken encrypted
+[Created] → isActive=true, githubInstallationId set (via webhook)
     ↓
-[In Use] → lastUsedAt updated on successful API calls
+[In Use] → Installation access tokens generated on-demand for API calls
     ↓
-[Token Revoked] → isActive=false (detected via 401 from provider)
+[Installation Revoked] → isActive=false (detected via webhook or 401 from GitHub)
     ↓
-[Reconnected] → isActive=true, new accessToken, updatedAt changed
+[Reinstalled] → isActive=true, new githubInstallationId, updatedAt changed
 ```
 
 **Indexes**:
 - `(userId, provider)` - Fast lookup of user's connections by provider
 - `(userId, isActive)` - Fast lookup of user's active connections
+- `(githubInstallationId)` - Fast lookup by GitHub App installation ID (for webhook processing)
 
 **Cascade Behavior**:
 - Delete user → Delete all connections (and repositories)
@@ -283,16 +298,17 @@ const settings = await prisma.workspaceSourceControlSettings.findUnique({
 // Result
 if (settings) {
   const repositoryUrl = settings.repository.url
-  const accessToken = decryptToken(settings.repository.connection.accessToken)
+  const installationId = settings.repository.connection.githubInstallationId
+  // Generate installation access token from installation ID using GitHub App JWT
   // Use token for code fetching
 }
 ```
 
 **Performance**: Single query with joins, indexed by `workspaceId` (unique)
 
-### 2. List User's GitHub Connections
+### 2. List User's GitHub App Installations
 
-**Use Case**: Source Control Settings page displays all connections
+**Use Case**: Source Control Settings page displays all installations
 
 ```typescript
 // Prisma query
@@ -359,14 +375,31 @@ const settings = await prisma.workspaceSourceControlSettings.upsert({
 
 **Performance**: Unique constraint on `workspaceId` enables fast upsert
 
-### 5. Detect Invalid Tokens
+### 5. Handle Installation Webhook Events
 
-**Use Case**: API call to GitHub returns 401, need to mark connection invalid
+**Use Case**: GitHub sends webhook when installation is created, deleted, or suspended
 
 ```typescript
-// Update connection status
+// Handle installation.created webhook
+await prisma.sourceControlConnection.upsert({
+  where: { githubInstallationId: installationId },
+  create: {
+    userId: userId,
+    provider: 'github',
+    displayName: accountLogin,
+    githubInstallationId: installationId,
+    metadata: { account_type, account_login, account_id, ... },
+    isActive: true
+  },
+  update: {
+    isActive: true,
+    updatedAt: new Date()
+  }
+})
+
+// Handle installation.deleted webhook
 await prisma.sourceControlConnection.update({
-  where: { id: connectionId },
+  where: { githubInstallationId: installationId },
   data: { 
     isActive: false,
     updatedAt: new Date()
@@ -374,7 +407,7 @@ await prisma.sourceControlConnection.update({
 })
 ```
 
-**Performance**: Primary key lookup, single update
+**Performance**: Indexed by `githubInstallationId`, fast webhook processing
 
 ## Data Integrity & Constraints
 
@@ -459,11 +492,24 @@ Expected output: `No schema changes detected`
 
 ## Security Considerations
 
-### Token Encryption
+### GitHub App Authentication
 
-**Critical Security Requirement**: All OAuth tokens MUST be encrypted before storage
+**Critical Security Requirement**: GitHub App private key and installation IDs must be handled securely
 
-**Encryption Service** (`src/lib/server/token-encryption.ts`):
+**GitHub App JWT Generation**:
+- Installation access tokens are generated on-demand from installation ID using GitHub App private key
+- Private key is stored securely (environment variable, never in code)
+- JWT tokens are short-lived (typically 1 hour) and generated per API request
+- No long-lived tokens stored in database
+
+**Installation ID Storage**:
+- Installation IDs are stored in plaintext (they are not sensitive)
+- Installation IDs are immutable identifiers provided by GitHub
+- Installation IDs are used to generate ephemeral access tokens
+
+**Legacy OAuth Token Encryption** (for other providers):
+- OAuth tokens for other providers (GitLab, Bitbucket) MUST be encrypted before storage
+- Encryption Service (`src/lib/server/token-encryption.ts`):
 ```typescript
 export function encryptToken(plaintext: string): string {
   const key = getEncryptionKey() // From TOKEN_ENCRYPTION_KEY env var
@@ -493,10 +539,11 @@ export function decryptToken(encrypted: string): string {
 ```
 
 **Security Rules**:
-1. Never log decrypted tokens
-2. Never send tokens to client
-3. Decrypt only when needed (just before API call)
-4. Use encrypted value for storage/transmission
+1. Never log installation access tokens or private keys
+2. Never send installation access tokens to client
+3. Generate tokens only when needed (just before API call)
+4. Validate webhook signatures before processing installation events
+5. For legacy OAuth: Never log decrypted tokens, decrypt only when needed
 
 ### Access Control
 
@@ -545,7 +592,21 @@ export async function getConnection(connectionId: string, userId: string) {
 
 ### Unit Tests
 
-**Test Cases for Encryption**:
+**Test Cases for GitHub App JWT Generation**:
+1. Generate valid JWT from installation ID
+2. JWT contains correct claims (iss, exp, iat)
+3. JWT can be used to generate installation access token
+4. Invalid private key throws error
+5. Expired JWT is rejected
+
+**Test Cases for Installation ID Storage**:
+1. Store installation ID in connection
+2. Retrieve connection by installation ID
+3. Update connection status (mark inactive on uninstall)
+4. Cascade deletion (user deletion removes connections)
+5. Unique constraint on installation ID (if added)
+
+**Test Cases for Legacy OAuth Encryption** (for other providers):
 1. Encrypt then decrypt returns original value
 2. Different IVs produce different ciphertext
 3. Invalid auth tag throws error
@@ -553,8 +614,8 @@ export async function getConnection(connectionId: string, userId: string) {
 5. Key rotation works (decrypt with old key, re-encrypt with new)
 
 **Test Cases for Prisma Functions**:
-1. Create connection with encrypted tokens
-2. Retrieve connection and decrypt tokens
+1. Create connection with installation ID
+2. Retrieve connection and generate access token
 3. Update connection status (mark inactive)
 4. Cascade deletion (user deletion removes connections)
 5. Unique constraint violation (duplicate externalId)
@@ -562,28 +623,30 @@ export async function getConnection(connectionId: string, userId: string) {
 ### Integration Tests
 
 **Test Scenarios**:
-1. Full OAuth flow: Create connection → Store tokens → Retrieve for API call
+1. Full GitHub App installation flow: Install app → Receive webhook → Store installation ID → Generate access token → Use for API call
 2. Repository sync: Fetch from GitHub → Store in database → Associate with workspace
-3. Token expiration: Detect 401 → Mark inactive → Prompt re-auth
-4. Multi-account: Multiple connections → List repositories grouped by account
+3. Installation revocation: Receive uninstall webhook → Mark inactive → Prompt reinstall
+4. Multi-account: Multiple installations → List repositories grouped by account/organization
 5. Workspace association: Select repo → Store settings → Use for code fetching
+6. Webhook signature validation: Verify webhook payload signature before processing
 
 ## Summary
 
 The data model for private repository support leverages existing, well-designed entities:
 
-- **SourceControlConnection**: Stores encrypted OAuth tokens per GitHub account
+- **SourceControlConnection**: Stores GitHub App installation ID per GitHub account/organization (installation access tokens generated on-demand)
 - **SourceControlRepository**: Stores repository metadata
 - **WorkspaceSourceControlSettings**: Associates workspace with repository
 
 Key design principles:
-- **Security first**: Tokens encrypted at rest, never logged/exposed
-- **Multi-account support**: Users can connect multiple GitHub accounts
+- **Security first**: Installation access tokens generated on-demand, never stored; private keys secured in environment variables
+- **Multi-account support**: Users can install app on multiple GitHub accounts/organizations
 - **Flexible associations**: Repositories can be used across multiple workspaces
 - **Proper cascading**: Deletions handled safely with foreign key constraints
 - **Efficient queries**: Indexes support fast lookups for common patterns
+- **Webhook-driven**: Installation status synchronized via GitHub webhooks
 
-No schema migrations needed—all entities ready for implementation.
+Schema includes `githubInstallationId` field—ready for GitHub App implementation.
 
 ---
 
