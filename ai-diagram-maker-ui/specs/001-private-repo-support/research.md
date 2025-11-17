@@ -1,12 +1,24 @@
 # Research: Private Repository Support Implementation
 
 **Feature**: Private Repository Support for Code-to-Diagram Generation  
-**Date**: November 7, 2025  
+**Date**: November 7, 2025 (Updated: November 17, 2025)  
 **Focus**: Server Actions vs API Routes Architecture Decision
+
+**UPDATE (November 17, 2025)**: Authentication approach changed from **GitHub OAuth** to **GitHub App Installation**. This document has been updated to reflect the GitHub App approach, which provides better security (ephemeral tokens), easier permission management (org-level installs), and webhook-driven synchronization.
 
 ## Executive Summary
 
-This research document analyzes the optimal architecture for implementing private repository support, with specific focus on when to use Next.js 15 Server Actions versus API Routes. Based on the existing codebase patterns and the nature of OAuth flows, we recommend a **hybrid approach**: API Routes for OAuth callbacks and external webhooks, Server Actions for all user-initiated operations.
+This research document analyzes the optimal architecture for implementing private repository support, with specific focus on when to use Next.js 15 Server Actions versus API Routes. Based on the existing codebase patterns and the nature of GitHub App installation flows, we recommend a **hybrid approach**: API Routes for GitHub App installation callbacks and webhooks, Server Actions for all user-initiated operations.
+
+**Key Architectural Decision: GitHub App vs OAuth**
+
+We've selected **GitHub App installation** over OAuth for the following reasons:
+
+1. **Better Security**: Installation access tokens are ephemeral (1-hour TTL), generated on-demand from installation ID using GitHub App private key. No long-lived tokens stored in database.
+2. **Easier Permission Management**: Organization admins can install app once for entire org. Individual developers don't need OAuth approval for each account.
+3. **Webhook-Driven Sync**: Installation status automatically synchronized via webhooks (install, uninstall, suspend events).
+4. **Fine-Grained Permissions**: App can request only repository read access, not full OAuth scopes.
+5. **Future-Proof**: GitHub Apps are the recommended approach for organization integrations.
 
 ## Architecture Decision: Server Actions vs API Routes
 
@@ -42,20 +54,23 @@ This research document analyzes the optimal architecture for implementing privat
 #### Use Server Actions For:
 
 1. **Repository Management** (`src/app/actions/source-control-actions.ts`):
-   - `getSourceControlConnections()` - List user's GitHub connections
-   - `disconnectSourceControlConnection(connectionId)` - Remove connection
+   - `getSourceControlConnections()` - List user's GitHub App installations
+   - `disconnectSourceControlConnection(connectionId)` - Remove installation
    - `listRepositoriesForConnection(connectionId)` - Fetch repos for dropdown
-   - `associateRepositoryWithWorkspace(workspaceId, repositoryId, branch)` - Link repo to workspace
+   - `associateRepositoryWithWorkspace(workspaceId, repositoryId)` - Link repo to workspace (no branch stored)
    - `getWorkspaceSourceControlSettings(workspaceId)` - Get current repo association
-   - `changeWorkspaceRepository(workspaceId, repositoryId, branch)` - Update association
+   - `changeWorkspaceRepository(workspaceId, repositoryId)` - Update association
+   - `listBranchesForRepository(repositoryId)` - Get branches for selection
 
-2. **OAuth Initiation** (`src/app/actions/github-oauth-actions.ts`):
-   - `initiateGitHubOAuth(workspaceId?)` - Generate OAuth URL and state
-   - Returns: `{ authUrl: string, state: string }` for client-side redirect
+2. **GitHub App Installation Initiation** (`src/app/actions/github-app-actions.ts`):
+   - `initiateGitHubAppInstall(workspaceId?)` - Generate GitHub App installation URL and state
+   - Returns: `{ installUrl: string, state: string }` for client-side redirect
+   - `getInstallationStatus(installationId)` - Check installation validity
 
 3. **Code Fetching** (integrate into existing actions):
-   - `fetchRepositoryCode(workspaceId, paths, branch)` - Get code from private repo
+   - `fetchRepositoryCode(workspaceId, paths, branch)` - Get code from private repo using installation token
    - Called from chat interface before diagram generation
+   - Branch selected per-request (not stored in workspace settings)
 
 **Rationale**: These are all user-initiated operations from authenticated sessions. Server Actions provide:
 - Automatic authentication via `getUserId()` from session
@@ -66,22 +81,33 @@ This research document analyzes the optimal architecture for implementing privat
 
 #### Use API Routes For:
 
-1. **OAuth Callback** (`src/app/api/auth/github/callback/route.ts`):
-   - Handles GitHub redirect after authorization
-   - Exchanges code for access token
-   - Stores encrypted token in database
+1. **GitHub App Installation Callback** (`src/app/api/auth/github/callback/route.ts`):
+   - Handles GitHub redirect after app installation
+   - Receives installation_id and setup_action
+   - Validates state parameter (CSRF protection)
+   - Redirects to setup route
+
+2. **GitHub App Setup** (`src/app/api/auth/github/setup/route.ts`):
+   - Generates installation access token from installation ID using GitHub App JWT
+   - Fetches user/organization details from GitHub
+   - Creates SourceControlConnection record with installation ID
+   - Syncs accessible repositories
    - Redirects user back to application
 
-2. **OAuth Authorization Endpoint** (`src/app/api/auth/github/authorize/route.ts`):
-   - Generates OAuth URL with state parameter
-   - Redirects to GitHub authorization page
-   - Alternative to client-side redirect from Server Action
+3. **GitHub Webhooks** (`src/app/api/webhook/github/route.ts`):
+   - Handles installation lifecycle events:
+     - `installation.created` - Activate connection
+     - `installation.deleted` - Deactivate connection
+     - `installation.suspend` / `installation.unsuspend` - Update status
+     - `installation_repositories.added/removed` - Sync repository list
+   - Validates webhook signature (HMAC SHA-256)
 
-**Rationale**: OAuth callbacks MUST be API routes because:
+**Rationale**: GitHub App callbacks and webhooks MUST be API routes because:
 - GitHub redirects to a specific URL (not a component)
+- Webhooks are external POST requests from GitHub servers
 - Need full control over redirect responses
 - External service expects stable endpoint
-- Cannot use Server Actions for external redirects
+- Cannot use Server Actions for external requests
 
 ### Implementation Pattern Comparison
 
@@ -153,31 +179,56 @@ export async function GET(request: Request) {
 
 ## Service Layer Architecture
 
-### GitHub OAuth Service
+### GitHub App Service
 
-**File**: `src/lib/server/github-oauth-service.ts`
+**File**: `src/lib/server/github-app-service.ts`
 
-**Purpose**: Encapsulate GitHub OAuth logic (reusable by both actions and routes)
+**Purpose**: Encapsulate GitHub App JWT and token generation logic
 
 **Key Functions**:
 ```typescript
-export class GitHubOAuthService {
-  // Generate OAuth URL and state
-  static async initiateOAuth(userId: string, workspaceId?: string): Promise<{
-    authUrl: string
-    state: string
+import { App } from '@octokit/app'
+
+export class GitHubAppService {
+  // Generate JWT for GitHub App authentication
+  static generateJWT(): string {
+    // Uses GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY from config
+  }
+  
+  // Generate installation access token from installation ID
+  static async generateInstallationToken(installationId: string): Promise<{
+    token: string
+    expiresAt: Date
+  }> {
+    // 1. Generate JWT
+    // 2. Call GitHub API: POST /app/installations/{installation_id}/access_tokens
+    // 3. Return ephemeral token (1-hour TTL)
+  }
+  
+  // Get installation details
+  static async getInstallation(installationId: string): Promise<{
+    id: number
+    account: { login: string, type: string, id: number }
+    repository_selection: 'all' | 'selected'
+    suspended_at: Date | null
   }>
   
-  // Handle callback and store tokens
-  static async handleCallback(
-    code: string, 
-    state: string, 
-    userId: string
-  ): Promise<SourceControlConnection>
+  // List repositories accessible by installation
+  static async listInstallationRepositories(
+    installationId: string
+  ): Promise<Repository[]> {
+    // 1. Generate installation token
+    // 2. Call GitHub API: GET /installation/repositories
+    // 3. Return repository list
+  }
   
-  // Validate and refresh tokens
-  static async validateToken(accessToken: string): Promise<boolean>
-  static async refreshToken(connectionId: string): Promise<string>
+  // Validate webhook signature
+  static validateWebhookSignature(
+    payload: string, 
+    signature: string
+  ): boolean {
+    // HMAC SHA-256 validation using GITHUB_APP_WEBHOOK_SECRET
+  }
 }
 ```
 
@@ -185,19 +236,29 @@ export class GitHubOAuthService {
 
 **File**: `src/lib/server/github-api-service.ts`
 
-**Purpose**: Interact with GitHub REST API
+**Purpose**: Interact with GitHub REST API using installation tokens
 
 **Key Functions**:
 ```typescript
+import { Octokit } from '@octokit/rest'
+
 export class GitHubAPIService {
-  // Repository operations
-  static async listRepositories(accessToken: string): Promise<Repository[]>
-  static async getRepository(accessToken: string, owner: string, repo: string): Promise<RepositoryMetadata>
-  static async listBranches(accessToken: string, owner: string, repo: string): Promise<Branch[]>
+  // Repository operations (uses installation token)
+  static async listRepositories(installationToken: string): Promise<Repository[]>
+  static async getRepository(
+    installationToken: string, 
+    owner: string, 
+    repo: string
+  ): Promise<RepositoryMetadata>
+  static async listBranches(
+    installationToken: string, 
+    owner: string, 
+    repo: string
+  ): Promise<Branch[]>
   
-  // Code fetching
+  // Code fetching (uses installation token)
   static async getFileContents(
-    accessToken: string, 
+    installationToken: string, 
     owner: string, 
     repo: string, 
     path: string, 
@@ -205,7 +266,7 @@ export class GitHubAPIService {
   ): Promise<string>
   
   static async getDirectoryContents(
-    accessToken: string, 
+    installationToken: string, 
     owner: string, 
     repo: string, 
     path: string, 
@@ -214,19 +275,119 @@ export class GitHubAPIService {
 }
 ```
 
+### GitHub Webhook Service
+
+**File**: `src/lib/server/github-webhook-service.ts`
+
+**Purpose**: Process GitHub App webhook events
+
+**Key Functions**:
+```typescript
+export class GitHubWebhookService {
+  // Handle installation.created event
+  static async handleInstallationCreated(
+    installationId: string,
+    account: { login: string, id: number, type: string },
+    repositories: Repository[],
+    userId: string
+  ): Promise<SourceControlConnection>
+  
+  // Handle installation.deleted event
+  static async handleInstallationDeleted(
+    installationId: string
+  ): Promise<void> {
+    // Mark connection as inactive
+  }
+  
+  // Handle installation.suspend event
+  static async handleInstallationSuspended(
+    installationId: string
+  ): Promise<void>
+  
+  // Handle installation_repositories.added event
+  static async handleRepositoriesAdded(
+    installationId: string,
+    repositories: Repository[]
+  ): Promise<void> {
+    // Sync new repositories to database
+  }
+  
+  // Handle installation_repositories.removed event
+  static async handleRepositoriesRemoved(
+    installationId: string,
+    repositories: Repository[]
+  ): Promise<void> {
+    // Mark repositories as inaccessible
+  }
+}
+```
+
 ## Security Considerations
 
-### Token Storage
+### GitHub App Private Key Storage
 
-**Decision**: Encrypt tokens at application level before storing in database
+**Critical**: GitHub App private key must NEVER be committed to version control
+
+**Storage Approach**:
+- Store as Base64-encoded string in environment variable: `GITHUB_APP_PRIVATE_KEY`
+- Generate JWT on-demand from private key for each API request
+- Private key never leaves server memory
+- No private key storage in database
+
+**Key Generation** (during GitHub App creation):
+```bash
+# GitHub provides private key as .pem file
+# Convert to Base64 for environment variable storage:
+cat github-app-private-key.pem | base64
+```
+
+**Environment Variables**:
+```bash
+GITHUB_APP_ID=123456
+GITHUB_APP_PRIVATE_KEY=LS0tLS1CRUdJTi...  # Base64 encoded
+GITHUB_APP_WEBHOOK_SECRET=your_webhook_secret_here
+```
+
+### Installation Token Management
+
+**Decision**: Generate installation access tokens on-demand (NOT stored in database)
+
+**Rationale**:
+- Installation tokens are ephemeral (1-hour TTL)
+- Storing them provides no benefit (they expire quickly)
+- On-demand generation ensures fresh, valid tokens
+- Eliminates token refresh logic
+
+**Flow**:
+```typescript
+// When fetching code from private repo:
+const connection = await getConnection(connectionId)
+const installationId = connection.githubInstallationId
+
+// Generate fresh token (1-hour TTL)
+const { token, expiresAt } = await GitHubAppService.generateInstallationToken(installationId)
+
+// Use token immediately for GitHub API call
+const code = await GitHubAPIService.getFileContents(token, owner, repo, path, branch)
+
+// Token discarded after use (not stored)
+```
+
+### Token Encryption Service
+
+**Purpose**: Encrypt OAuth tokens for OTHER providers (GitLab, Bitbucket) in future
+
+**File**: `src/lib/server/token-encryption.ts`
 
 **Implementation**:
 ```typescript
-// src/lib/server/encryption-service.ts
+// NOTE: GitHub App installation does NOT use this (no tokens stored)
+// This service is for future OAuth-based providers (GitLab, Bitbucket)
+
 import crypto from 'crypto'
 import { config } from '@/lib/config'
 
-export class EncryptionService {
+export class TokenEncryptionService {
   private static algorithm = 'aes-256-gcm'
   private static key = Buffer.from(config.encryption.key, 'hex') // 32 bytes
   
@@ -239,16 +400,16 @@ export class EncryptionService {
     
     const authTag = cipher.getAuthTag()
     
-    // Format: iv:authTag:encrypted
-    return `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted}`
+    // Format: aes-256-gcm:iv:authTag:encrypted
+    return `aes-256-gcm:${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted}`
   }
   
   static decrypt(encrypted: string): string {
-    const [ivHex, authTagHex, encryptedText] = encrypted.split(':')
+    const [algorithm, ivHex, authTagHex, encryptedText] = encrypted.split(':')
     
     const iv = Buffer.from(ivHex, 'hex')
     const authTag = Buffer.from(authTagHex, 'hex')
-    const decipher = crypto.createDecipheriv(this.algorithm, this.key, iv)
+    const decipher = crypto.createDecipheriv(algorithm, this.key, iv)
     
     decipher.setAuthTag(authTag)
     
@@ -260,21 +421,56 @@ export class EncryptionService {
 }
 ```
 
-**Environment Variable**: `ENCRYPTION_KEY` (32-byte hex string)
+**Environment Variable**: `TOKEN_ENCRYPTION_KEY` (32-byte hex string, for future use)
 
-### OAuth State Management
+### Webhook Signature Validation
 
-**Decision**: Store state in database with expiration (not in session/cookie)
+**Critical**: ALL webhook requests MUST validate signature before processing
+
+**Implementation**:
+```typescript
+export function validateWebhookSignature(
+  payload: string,
+  signature: string,
+  secret: string
+): boolean {
+  const hmac = crypto.createHmac('sha256', secret)
+  hmac.update(payload)
+  const expectedSignature = `sha256=${hmac.digest('hex')}`
+  
+  return crypto.timingSafeEqual(
+    Buffer.from(signature),
+    Buffer.from(expectedSignature)
+  )
+}
+```
+
+**Flow**:
+```typescript
+// In /api/webhook/github/route.ts
+const signature = request.headers.get('X-Hub-Signature-256')
+const payload = await request.text()
+
+if (!validateWebhookSignature(payload, signature, WEBHOOK_SECRET)) {
+  return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+}
+
+// Process webhook...
+```
+
+### Installation State Management
+
+**Decision**: Store state in database with expiration for CSRF protection
 
 **Rationale**:
-- Prevents CSRF attacks
-- Works across server instances
-- Can track OAuth flow metrics
+- Prevents CSRF attacks during installation flow
+- Works across server instances (Vercel serverless)
+- Can track installation flow metrics
 - Automatic cleanup via expiration
 
-**Schema**:
+**Schema** (already exists in InstallationState or similar):
 ```prisma
-model OAuthState {
+model InstallationState {
   id          String   @id @default(cuid())
   state       String   @unique
   userId      String
@@ -302,87 +498,144 @@ model OAuthState {
 
 1. User clicks code icon → selects "Private Repo"
 2. **Check workspace association**:
-   - If repo associated → Show code selection UI
-   - If no repo → Initiate OAuth flow
-3. **OAuth flow** (if needed):
-   - Call `initiateGitHubOAuth(workspaceId)` server action
-   - Redirect to GitHub authorization
-   - GitHub redirects to `/api/auth/github/callback`
-   - Callback stores token and redirects back
+   - If repo associated → Show code selection UI with branch selector
+   - If no repo → Initiate GitHub App installation flow
+3. **GitHub App installation flow** (if needed):
+   - Call `initiateGitHubAppInstall(workspaceId)` server action
+   - Redirect to GitHub App installation page
+   - User installs app on account/organization
+   - GitHub redirects to `/api/auth/github/callback?installation_id=xxx&state=xxx`
+   - Callback validates state, redirects to `/api/auth/github/setup`
+   - Setup route:
+     1. Generates installation access token from installation ID
+     2. Fetches installation details (account, repositories)
+     3. Creates SourceControlConnection record (stores installation ID, NOT token)
+     4. Syncs accessible repositories to database
+     5. Redirects to repository selection
 4. **Repository selection** (if needed):
    - Fetch repositories via `listRepositoriesForConnection()`
    - User selects repository
-   - Call `associateRepositoryWithWorkspace()`
+   - Call `associateRepositoryWithWorkspace()` (no branch stored)
 5. **Code selection**:
-   - User specifies files/folders and branch
-   - System fetches code via `fetchRepositoryCode()`
+   - User specifies files/folders AND selects branch (per-request)
+   - Branch dropdown populated via `listBranchesForRepository()`
+   - Default branch preselected
+   - System generates installation token and fetches code via `fetchRepositoryCode()`
 6. **Diagram generation**:
    - Use existing AI generation flow
    - No changes to diagram generation logic
 
 ### Code Fetching Integration
 
-**Option A**: Direct GitHub API calls (Recommended)
+**Option A**: Direct GitHub API calls with installation token (Recommended)
 
 ```typescript
 // In chat service, before AI generation
 if (codeContext.source === 'private-repo') {
   const settings = await getWorkspaceSourceControlSettings(workspaceId)
-  const connection = await getSourceControlConnection(settings.connectionId)
+  const connection = await getSourceControlConnection(settings.repository.connectionId)
   
+  // Generate fresh installation access token (1-hour TTL)
+  const { token } = await GitHubAppService.generateInstallationToken(
+    connection.githubInstallationId
+  )
+  
+  // Fetch code using installation token
   const code = await GitHubAPIService.getFileContents(
-    connection.accessToken, // decrypted
+    token,
     settings.repositoryOwner,
     settings.repositoryName,
     codeContext.paths,
-    codeContext.branch
+    codeContext.branch  // Branch selected by user per-request
   )
   
   // Format code for AI prompt
   const codePrompt = formatCodeForDiagram(code, codeContext.diagramType)
   messages.push({ role: 'user', content: codePrompt })
+  
+  // Token automatically discarded (ephemeral, not stored)
 }
 ```
 
-**Option B**: Extend Code2Prompt API (Future)
+**Option B**: Extend Code2Prompt API with installation token support (Future)
 
-- Add private repo support to Code2Prompt service
-- Pass access token to Code2Prompt API
+- Add GitHub App support to Code2Prompt service
+- Pass installation token to Code2Prompt API
 - Code2Prompt handles cloning and analysis
 - More consistent with existing public repo flow
+- Requires Code2Prompt service updates
 
-**Recommendation**: Start with Option A (simpler, no external service changes), migrate to Option B later if needed.
+**Recommendation**: Start with Option A (simpler, no external service changes), migrate to Option B later if needed for advanced code analysis features.
 
 ## Performance Considerations
 
-### Token Caching
+### Installation Token Caching
 
-**Decision**: Cache decrypted tokens in memory for request duration only
+**Decision**: Cache installation access tokens in memory with 50-minute TTL
 
+**Rationale**:
+- Installation tokens have 1-hour TTL from GitHub
+- Generating new tokens requires JWT creation + GitHub API call (~200-500ms)
+- Caching reduces latency for repeated operations
+- 50-minute cache ensures tokens refreshed before expiration
+
+**Implementation**:
 ```typescript
-// src/lib/server/token-cache.ts
-const tokenCache = new Map<string, { token: string, expiresAt: number }>()
+// src/lib/server/installation-token-cache.ts
+interface CachedToken {
+  token: string
+  expiresAt: Date
+}
 
-export class TokenCache {
-  static get(connectionId: string): string | null {
-    const cached = tokenCache.get(connectionId)
-    if (!cached || Date.now() > cached.expiresAt) {
-      tokenCache.delete(connectionId)
+const tokenCache = new Map<string, CachedToken>()
+
+export class InstallationTokenCache {
+  // Get cached token if valid (not expired)
+  static get(installationId: string): string | null {
+    const cached = tokenCache.get(installationId)
+    if (!cached || new Date() >= cached.expiresAt) {
+      tokenCache.delete(installationId)
       return null
     }
     return cached.token
   }
   
-  static set(connectionId: string, token: string, ttlMs: number = 60000) {
-    tokenCache.set(connectionId, {
-      token,
-      expiresAt: Date.now() + ttlMs
-    })
+  // Cache token with expiration (50 minutes from now)
+  static set(installationId: string, token: string) {
+    const expiresAt = new Date(Date.now() + 50 * 60 * 1000) // 50 minutes
+    tokenCache.set(installationId, { token, expiresAt })
+  }
+  
+  // Clear cache for installation (on webhook events)
+  static clear(installationId: string) {
+    tokenCache.delete(installationId)
   }
 }
 ```
 
-**Rationale**: Reduces decryption overhead without persisting tokens insecurely
+**Usage**:
+```typescript
+async function getInstallationToken(installationId: string): Promise<string> {
+  // Check cache first
+  let token = InstallationTokenCache.get(installationId)
+  
+  if (!token) {
+    // Generate new token from GitHub
+    const result = await GitHubAppService.generateInstallationToken(installationId)
+    token = result.token
+    
+    // Cache for future requests
+    InstallationTokenCache.set(installationId, token)
+  }
+  
+  return token
+}
+```
+
+**Cache Invalidation**:
+- Automatic: Tokens expire from cache after 50 minutes
+- Webhook-driven: Clear cache when installation is deleted/suspended
+- Manual: Clear cache on 401 Unauthorized from GitHub API
 
 ### Repository List Caching
 
@@ -546,22 +799,48 @@ model SourceControlRepository {
 ## Conclusion
 
 **Recommended Architecture**:
+- **GitHub App Installation**: Superior to OAuth for security, permission management, and organization support
 - **Server Actions**: All user-initiated operations (repository management, code fetching, workspace associations)
-- **API Routes**: OAuth callbacks only
-- **Service Layer**: Reusable business logic (GitHub OAuth, GitHub API, encryption)
+- **API Routes**: GitHub App installation callbacks and webhooks only
+- **Service Layer**: Reusable business logic (GitHub App JWT/tokens, GitHub API, webhook processing)
 - **Hybrid Pattern**: Matches existing codebase patterns and provides best DX
+- **Ephemeral Tokens**: Installation access tokens generated on-demand, cached in memory (50-min TTL)
+
+**Key Architectural Decisions**:
+
+1. **GitHub App over OAuth**: 
+   - ✅ Ephemeral tokens (1-hour TTL) = better security
+   - ✅ Organization-level installs = easier for teams
+   - ✅ Webhook-driven sync = automatic status updates
+   - ✅ No token storage in database = simpler data model
+
+2. **On-Demand Token Generation**:
+   - ✅ No token refresh logic needed
+   - ✅ Always have valid tokens
+   - ✅ Reduced database operations
+   - ✅ Memory cache for performance
+
+3. **Per-Request Branch Selection**:
+   - ✅ Maximum flexibility for users
+   - ✅ No stale branch associations
+   - ✅ Simpler workspace settings
+   - ✅ Supports multi-branch workflows
 
 This architecture:
 ✅ Follows existing codebase patterns  
 ✅ Provides excellent developer experience  
-✅ Maintains security best practices  
-✅ Scales to future providers (GitLab, Bitbucket)  
-✅ Minimizes code duplication  
+✅ Maintains security best practices (private key protection, webhook validation)  
+✅ Scales to future providers (GitLab, Bitbucket can use OAuth + encryption)  
+✅ Minimizes code duplication (reuses existing code2prompt, services, UI)  
 ✅ Supports both web UI and future API access  
+✅ Future-proof (GitHub Apps are recommended by GitHub)  
 
 ## References
 
 - Next.js 15 Server Actions: https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations
-- GitHub OAuth: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
+- GitHub Apps: https://docs.github.com/en/apps/creating-github-apps
+- GitHub App Authentication: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app
+- GitHub Webhooks: https://docs.github.com/en/webhooks
 - Existing codebase patterns: `src/app/actions/`, `src/app/api/`
 - Constitution Principle III: Service-Oriented Architecture
+- Constitution Principle V: Authentication & Authorization

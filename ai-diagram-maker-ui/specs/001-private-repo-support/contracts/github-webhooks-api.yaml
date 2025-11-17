@@ -1,0 +1,346 @@
+openapi: 3.0.3
+info:
+  title: GitHub App Webhooks API
+  description: Webhook endpoints for GitHub App events
+  version: 1.0.0
+  contact:
+    name: AI Diagram Maker
+    url: https://github.com/your-org/ai-diagram-maker
+
+servers:
+  - url: http://localhost:3000
+    description: Development server (with ngrok/tunneling)
+  - url: https://app.aiplatform.com
+    description: Production server
+
+tags:
+  - name: Webhooks
+    description: GitHub App webhook event handlers
+
+paths:
+  /api/webhook/github:
+    post:
+      tags:
+        - Webhooks
+      summary: Handle GitHub App webhook events
+      description: |
+        Receives webhook events from GitHub for app installations.
+        Validates webhook signature using HMAC SHA-256.
+        Processes installation lifecycle events to keep connection status synchronized.
+        
+        Supported events:
+        - installation.created - App installed on account/org
+        - installation.deleted - App uninstalled
+        - installation.suspend - App access suspended
+        - installation.unsuspend - App access restored
+        - installation_repositories.added - Repositories added to installation
+        - installation_repositories.removed - Repositories removed from installation
+      operationId: handleGitHubWebhook
+      parameters:
+        - name: X-GitHub-Event
+          in: header
+          description: The event type
+          required: true
+          schema:
+            type: string
+            enum:
+              - installation
+              - installation_repositories
+            example: installation
+        - name: X-GitHub-Delivery
+          in: header
+          description: Unique ID for the webhook delivery
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: 12345678-1234-1234-1234-123456789012
+        - name: X-Hub-Signature-256
+          in: header
+          description: HMAC SHA-256 signature of the payload
+          required: true
+          schema:
+            type: string
+            example: sha256=abc123def456...
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/InstallationEvent'
+                - $ref: '#/components/schemas/InstallationRepositoriesEvent'
+            examples:
+              installationCreated:
+                value:
+                  action: created
+                  installation:
+                    id: 12345678
+                    account:
+                      login: johndoe
+                      id: 87654321
+                      type: User
+                      avatar_url: https://avatars.githubusercontent.com/u/87654321
+                  repositories:
+                    - id: 111111
+                      name: my-repo
+                      full_name: johndoe/my-repo
+                      private: true
+                  sender:
+                    login: johndoe
+              installationDeleted:
+                value:
+                  action: deleted
+                  installation:
+                    id: 12345678
+                    account:
+                      login: johndoe
+                      id: 87654321
+                      type: User
+                  repositories: []
+              repositoriesAdded:
+                value:
+                  action: added
+                  installation:
+                    id: 12345678
+                  repositories_added:
+                    - id: 222222
+                      name: new-repo
+                      full_name: johndoe/new-repo
+                      private: true
+      responses:
+        '200':
+          description: Webhook processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Installation event processed
+        '400':
+          description: Invalid webhook payload or signature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidSignature:
+                  value:
+                    error: Invalid Signature
+                    message: Webhook signature verification failed
+                invalidPayload:
+                  value:
+                    error: Invalid Payload
+                    message: Webhook payload is missing required fields
+        '500':
+          description: Internal server error during webhook processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    InstallationEvent:
+      type: object
+      required:
+        - action
+        - installation
+      properties:
+        action:
+          type: string
+          enum:
+            - created
+            - deleted
+            - suspend
+            - unsuspend
+            - new_permissions_accepted
+          description: The action that was performed
+        installation:
+          $ref: '#/components/schemas/Installation'
+        repositories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Repository'
+          description: Repositories accessible by the installation (only for 'created' action)
+        sender:
+          $ref: '#/components/schemas/User'
+
+    InstallationRepositoriesEvent:
+      type: object
+      required:
+        - action
+        - installation
+      properties:
+        action:
+          type: string
+          enum:
+            - added
+            - removed
+          description: Whether repositories were added or removed
+        installation:
+          $ref: '#/components/schemas/Installation'
+        repositories_added:
+          type: array
+          items:
+            $ref: '#/components/schemas/Repository'
+          description: Repositories that were added (only for 'added' action)
+        repositories_removed:
+          type: array
+          items:
+            $ref: '#/components/schemas/Repository'
+          description: Repositories that were removed (only for 'removed' action)
+        sender:
+          $ref: '#/components/schemas/User'
+
+    Installation:
+      type: object
+      required:
+        - id
+        - account
+      properties:
+        id:
+          type: integer
+          description: GitHub App installation ID
+          example: 12345678
+        account:
+          $ref: '#/components/schemas/Account'
+        repository_selection:
+          type: string
+          enum:
+            - all
+            - selected
+          description: Whether all repos or only selected repos are accessible
+        suspended_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the installation was suspended (null if active)
+        suspended_by:
+          $ref: '#/components/schemas/User'
+
+    Account:
+      type: object
+      required:
+        - id
+        - login
+        - type
+      properties:
+        id:
+          type: integer
+          description: GitHub account/organization ID
+          example: 87654321
+        login:
+          type: string
+          description: GitHub username or organization name
+          example: johndoe
+        type:
+          type: string
+          enum:
+            - User
+            - Organization
+          description: Account type
+        avatar_url:
+          type: string
+          format: uri
+          description: Avatar image URL
+          example: https://avatars.githubusercontent.com/u/87654321
+        html_url:
+          type: string
+          format: uri
+          description: Profile URL
+          example: https://github.com/johndoe
+
+    Repository:
+      type: object
+      required:
+        - id
+        - name
+        - full_name
+        - private
+      properties:
+        id:
+          type: integer
+          description: GitHub repository ID
+          example: 111111
+        name:
+          type: string
+          description: Repository name
+          example: my-repo
+        full_name:
+          type: string
+          description: Full repository name (owner/repo)
+          example: johndoe/my-repo
+        private:
+          type: boolean
+          description: Whether the repository is private
+          example: true
+        description:
+          type: string
+          nullable: true
+          description: Repository description
+          example: My awesome repository
+        html_url:
+          type: string
+          format: uri
+          description: Repository URL
+          example: https://github.com/johndoe/my-repo
+        default_branch:
+          type: string
+          description: Default branch name
+          example: main
+
+    User:
+      type: object
+      required:
+        - id
+        - login
+      properties:
+        id:
+          type: integer
+          description: GitHub user ID
+          example: 87654321
+        login:
+          type: string
+          description: GitHub username
+          example: johndoe
+        type:
+          type: string
+          enum:
+            - User
+            - Bot
+          description: User type
+        avatar_url:
+          type: string
+          format: uri
+          description: Avatar image URL
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Short error identifier
+          example: Invalid Signature
+        message:
+          type: string
+          description: Human-readable error message
+          example: Webhook signature verification failed
+        details:
+          type: string
+          description: Additional error details (optional)
+
+security: []  # Webhooks use signature validation, not session auth
+
+externalDocs:
+  description: GitHub Webhooks Documentation
+  url: https://docs.github.com/en/webhooks
+
