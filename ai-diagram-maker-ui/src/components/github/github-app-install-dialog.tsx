@@ -70,7 +70,6 @@ export function GitHubAppInstallDialog({
   onOpenChange,
   workspaceId,
   returnUrl,
-  onSuccess,
 }: GitHubAppInstallDialogProps) {
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | undefined>(undefined)

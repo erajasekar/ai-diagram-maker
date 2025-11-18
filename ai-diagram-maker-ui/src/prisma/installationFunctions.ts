@@ -12,8 +12,8 @@ import { prismaClient } from './db';
 export interface InstallationStateData {
   state: string;
   userId: string;
-  workspaceId?: string;
-  returnUrl?: string;
+  workspaceId: string | null;
+  returnUrl: string | null;
   createdAt: Date;
   expiresAt: Date;
 }
@@ -43,8 +43,8 @@ export async function createInstallationState(
     data: {
       state: params.state,
       userId: params.userId,
-      workspaceId: params.workspaceId || null,
-      returnUrl: params.returnUrl || null,
+      workspaceId: params.workspaceId ?? null,
+      returnUrl: params.returnUrl ?? null,
       expiresAt: params.expiresAt,
     },
   });

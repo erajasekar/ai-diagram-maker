@@ -96,10 +96,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Generate installation access token
-    let accessToken: string
     try {
       console.log('[RAJA] Generating installation access token')
-      accessToken = await generateInstallationToken(installationId)
+      await generateInstallationToken(installationId)
     } catch (error) {
       console.error('[RAJA] Failed to generate installation token:', error)
       return NextResponse.json(

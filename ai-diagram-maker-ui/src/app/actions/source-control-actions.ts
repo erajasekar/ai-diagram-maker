@@ -336,10 +336,13 @@ export async function listBranchesForRepositoryAction(
 
     console.log('[RAJA] Fetched', githubBranches.length, 'branches for', repository.fullName)
 
-    // Transform to our Branch type
+    // Transform to our Branch type (preserve commit structure)
     const branches: Branch[] = githubBranches.map((branch) => ({
       name: branch.name,
-      sha: branch.commit.sha,
+      commit: {
+        sha: branch.commit.sha,
+        url: branch.commit.url,
+      },
       protected: branch.protected,
     }))
 

@@ -24,18 +24,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateWebhookSignature } from '@/lib/server/github-app-service'
 import {
   findSourceControlConnectionByInstallationId,
-  updateSourceControlRepository,
-  deleteSourceControlRepository,
 } from '@/prisma/sourceControlFunctions'
 import { prismaClient as prisma } from '@/prisma/db'
-import {
-  syncRepositoriesToDatabase,
-} from '@/lib/server/github-api-service'
-
-// Webhook event types we handle
-type WebhookEvent =
-  | 'installation'
-  | 'installation_repositories'
 
 type WebhookAction =
   | 'created'
