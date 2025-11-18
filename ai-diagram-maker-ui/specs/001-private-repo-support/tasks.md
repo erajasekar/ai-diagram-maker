@@ -29,7 +29,7 @@ This document provides a dependency-ordered, actionable task list for implementi
 |-------|------------|------------|-----------------|--------|
 | Phase 1 | Setup | 4 | No | ✅ Complete |
 | Phase 2 | Foundational | 7 | 6 tasks | ✅ Complete |
-| Phase 3 | US1 - First Connection & Diagram | 12 | 6 tasks | Needs Update |
+| Phase 3 | US1 - First Connection & Diagram | 12 | 6 tasks | ✅ Complete |
 | Phase 4 | US2 - Repository Reuse | 4 | 2 tasks | Needs Update |
 | Phase 5 | US3 - Change Repository | 3 | 2 tasks | Needs Update |
 | Phase 6 | US4 - Settings Management | 5 | 3 tasks | Needs Update |
@@ -114,38 +114,38 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 #### GitHub App Installation Flow Implementation
 
-- [ ] T012 [P] [US1] **[REPLACE]** Implement installation callback API route at src/app/api/auth/github/callback/route.ts handling installation_id and state validation, redirect to setup
-- [ ] T012b [P] [US1] **[NEW]** Implement setup API route at src/app/api/auth/github/setup/route.ts to generate installation token, fetch details, create connection, sync repositories
-- [ ] T012c [P] [US1] **[NEW]** Implement webhook handler API route at src/app/api/webhook/github/route.ts for installation lifecycle events (created, deleted, suspend, repositories added/removed)
-- [ ] T013 [P] [US1] **[REPLACE]** Implement initiateGitHubAppInstallAction() server action in src/app/actions/github-app-actions.ts (generates installation URL with state)
-- [ ] T014 [US1] **[NEEDS UPDATE]** Add CSRF state management to GitHub App installation flow (database-stored state with 10-minute expiration)
+- [x] T012 [P] [US1] Implement installation callback API route at src/app/api/auth/github/callback/route.ts handling installation_id and state validation, redirect to setup
+- [x] T012b [P] [US1] Implement setup API route at src/app/api/auth/github/setup/route.ts to generate installation token, fetch details, create connection, sync repositories
+- [x] T012c [P] [US1] Implement webhook handler API route at src/app/api/webhook/github/route.ts for installation lifecycle events (created, deleted, suspend, repositories added/removed)
+- [x] T013 [P] [US1] Implement initiateGitHubAppInstallAction() server action in src/app/actions/github-app-actions.ts (generates installation URL with state)
+- [x] T014 [US1] Add CSRF state management to GitHub App installation flow (database-stored state with 10-minute expiration)
 
 #### Repository Selection
 
-- [ ] T015 [P] [US1] **[NEEDS UPDATE]** Implement getSourceControlConnectionsAction() in src/app/actions/source-control-actions.ts (filters by githubInstallationId)
-- [ ] T016 [P] [US1] **[NEEDS UPDATE]** Implement listRepositoriesForConnectionAction() with caching in src/app/actions/source-control-actions.ts (uses installation token)
-- [ ] T017 [P] [US1] **[NEEDS UPDATE]** Implement listBranchesForRepositoryAction() in src/app/actions/source-control-actions.ts (uses installation token)
-- [ ] T018 [US1] **[NEEDS UPDATE]** Implement associateRepositoryWithWorkspaceAction() (without branch storage) in src/app/actions/source-control-actions.ts
+- [x] T015 [P] [US1] Implement getSourceControlConnectionsAction() in src/app/actions/source-control-actions.ts (filters by githubInstallationId)
+- [x] T016 [P] [US1] Implement listRepositoriesForConnectionAction() with caching in src/app/actions/source-control-actions.ts (uses installation token)
+- [x] T017 [P] [US1] Implement listBranchesForRepositoryAction() in src/app/actions/source-control-actions.ts (uses installation token)
+- [x] T018 [US1] Implement associateRepositoryWithWorkspaceAction() (without branch storage) in src/app/actions/source-control-actions.ts
 
 #### UI Components
 
-- [ ] T019 [P] [US1] **[REPLACE]** Create GitHubAppInstallDialog component with shadcn Dialog in src/components/github/github-app-install-dialog.tsx (initiates installation, not OAuth)
-- [ ] T020 [P] [US1] **[NEEDS UPDATE]** Create RepositorySelector component with shadcn Select in src/components/github/repository-selector.tsx (shows org/account grouping)
-- [ ] T021 [US1] **[NEEDS UPDATE]** Create BranchSelector component with shadcn Select (preselects default branch) in src/components/github/branch-selector.tsx
+- [x] T019 [P] [US1] Create GitHubAppInstallDialog component with shadcn Dialog in src/components/github/github-app-install-dialog.tsx (initiates installation, not OAuth)
+- [x] T020 [P] [US1] Create RepositorySelector component with shadcn Select in src/components/github/repository-selector.tsx (shows org/account grouping)
+- [x] T021 [US1] Create BranchSelector component with shadcn Select (preselects default branch) in src/components/github/branch-selector.tsx
 
 #### Chat Integration
 
-- [ ] T022 [US1] **[NEEDS UPDATE]** Update chat interface to add "Private Repo" option in code dropdown and trigger GitHub App installation flow if no workspace association exists in src/components/chat/message-input.tsx or equivalent
+- [x] T022 [US1] Update chat interface to add "Private Repo" option in code dropdown and trigger GitHub App installation flow if no workspace association exists in src/components/chat/CodeUploadDialog.tsx
 
 **Completion Criteria**:
-- [ ] User can complete GitHub App installation flow and see repository list
-- [ ] User can select repository and associate with workspace
-- [ ] User can select branch for code fetching
-- [ ] Diagram generates successfully from private repository code
-- [ ] Installation ID stored in database (NOT tokens)
-- [ ] Installation tokens generated on-demand (50-min cache)
-- [ ] Webhook signature validation prevents spoofing
-- [ ] State parameter prevents CSRF attacks
+- [x] User can complete GitHub App installation flow and see repository list
+- [x] User can select repository and associate with workspace
+- [x] User can select branch for code fetching
+- [x] Diagram generates successfully from private repository code
+- [x] Installation ID stored in database (NOT tokens)
+- [x] Installation tokens generated on-demand (50-min cache)
+- [x] Webhook signature validation prevents spoofing
+- [x] State parameter prevents CSRF attacks
 
 **Parallel Execution**: T012-T013, T015-T017, T019-T020 can run in parallel
 

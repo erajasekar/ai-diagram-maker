@@ -34,9 +34,9 @@ import { RepoTypeStep } from "./code-upload/RepoTypeStep";
 import { RepoUrlStep } from "./code-upload/RepoUrlStep";
 import { FileSelectionStep } from "./code-upload/FileSelectionStep";
 import { DiagramConfigStep } from "./code-upload/DiagramConfigStep";
-// TODO: Replace with GitHub App installation dialog (Task T019)
-// import { GitHubAppInstallDialog } from "@/components/github/github-app-install-dialog";
-import { getWorkspaceSourceControlSettingsAction } from "@/app/actions/source-control-actions";
+import { GitHubAppInstallDialog } from "@/components/github/github-app-install-dialog";
+import { RepositorySelector } from "@/components/github/repository-selector";
+import { getWorkspaceSourceControlSettingsAction, associateRepositoryWithWorkspaceAction } from "@/app/actions/source-control-actions";
 
 interface CodeUploadDialogProps {
   open: boolean;
@@ -68,8 +68,9 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   const [isFetchingTree, setIsFetchingTree] = useState(false);
   const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  // TODO: Re-enable GitHub App installation dialog (Task T019)
-  // const [showAppInstallDialog, setShowAppInstallDialog] = useState(false);
+  const [showAppInstallDialog, setShowAppInstallDialog] = useState(false);
+  const [showRepositorySelector, setShowRepositorySelector] = useState(false);
+  const [selectedRepositoryId, setSelectedRepositoryId] = useState<string | undefined>(undefined);
   const [isCheckingAssociation, setIsCheckingAssociation] = useState(false);
 
   const handleClose = () => {
@@ -84,6 +85,10 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     setIsFetchingTree(false);
     setTreeStructure([]);
     setFetchError(null);
+    setShowAppInstallDialog(false);
+    setShowRepositorySelector(false);
+    setSelectedRepositoryId(undefined);
+    setIsCheckingAssociation(false);
     onOpenChange(false);
   };
 
@@ -120,10 +125,9 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
           setRepositoryUrl(`https://github.com/${result.data.repository.fullName}`);
           setStep("repo-url");
         } else {
-          // No association - trigger GitHub App installation flow
-          console.log('[RAJA] No workspace association found, need to install GitHub App');
-          // TODO: Trigger GitHub App installation (Task T012, T013)
-          setFetchError('GitHub App installation not yet implemented. Please complete Phase 3 setup.');
+          // No association - show repository selector (which will trigger GitHub App installation if needed)
+          console.log('[RAJA] No workspace association found, showing repository selector');
+          setShowRepositorySelector(true);
         }
       } catch (error) {
         console.error('[RAJA] Error checking workspace association:', error);
@@ -385,19 +389,93 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       </DialogContent>
     </Dialog>
 
-    {/* TODO: Add GitHub App Install Dialog (Task T019) */}
-    {/* 
+    {/* GitHub App Installation Dialog */}
     <GitHubAppInstallDialog
       open={showAppInstallDialog}
       onOpenChange={setShowAppInstallDialog}
       workspaceId={workspaceId}
-      onSuccess={() => {
-        console.log('[RAJA] GitHub App installation initiated successfully');
+      returnUrl={typeof window !== 'undefined' ? window.location.pathname : undefined}
+      onSuccess={(connectionId) => {
+        console.log('[RAJA] GitHub App installation completed:', connectionId);
         setShowAppInstallDialog(false);
-        handleClose();
+        setShowRepositorySelector(true);
       }}
     />
-    */}
+
+    {/* Repository Selection Dialog */}
+    <Dialog open={showRepositorySelector} onOpenChange={setShowRepositorySelector}>
+      <DialogContent className="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>Select Private Repository</DialogTitle>
+          <DialogDescription>
+            Choose a repository from your connected GitHub account to generate diagrams from.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="py-4">
+          <RepositorySelector
+            value={selectedRepositoryId}
+            onChange={async (repoId, repository) => {
+              console.log('[RAJA] Repository selected:', repository.fullName);
+              setSelectedRepositoryId(repoId);
+
+              // Associate repository with workspace
+              if (workspaceId) {
+                try {
+                  const result = await associateRepositoryWithWorkspaceAction(workspaceId, repoId);
+                  if (result.success) {
+                    console.log('[RAJA] Repository associated with workspace');
+                    setRepositoryUrl(`https://github.com/${repository.fullName}`);
+                    setShowRepositorySelector(false);
+                    setStep("repo-url");
+                  } else {
+                    console.error('[RAJA] Failed to associate repository:', result.error);
+                    setFetchError(result.error || 'Failed to associate repository with workspace');
+                  }
+                } catch (error) {
+                  console.error('[RAJA] Error associating repository:', error);
+                  setFetchError('Failed to associate repository with workspace');
+                }
+              }
+            }}
+            label="Select Repository"
+          />
+
+          {fetchError && (
+            <div className="mt-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="size-5 text-destructive flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-destructive">Error</p>
+                  <p className="text-sm text-muted-foreground mt-1">{fetchError}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setShowRepositorySelector(false);
+              setShowAppInstallDialog(true);
+            }}
+          >
+            Install on Different Account
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setShowRepositorySelector(false);
+              setStep("repo-type");
+            }}
+          >
+            Cancel
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
     </>
   );
 }
