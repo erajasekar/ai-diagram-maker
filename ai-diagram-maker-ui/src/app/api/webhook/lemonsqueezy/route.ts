@@ -13,6 +13,7 @@ import {
   LemonSqueezyEventName 
 } from '@/types/lemonsqueezy';
 import { sendTransactionalEmail, LOOPS_CONSTANTS } from '@/lib/loops';
+import { LEMON_SQUEEZY_STATUS_MAPPING } from '@/prisma/constants';
 
 /**
  * Send guidance email when payment email doesn't match an existing user
@@ -130,11 +131,15 @@ export async function POST(request: Request) {
         
       } catch (error) {
         console.error(`❌ Error processing ${eventName} event:`, error);
-        // If user not found, send guidance email via Loops and return 200 to avoid retries
+        // If user not found on NEW subscription creation, send guidance email via Loops and return 200 to avoid retries
+        // Only send for active statuses (active, on_trial), not for cancelled/expired/etc.
+        const isActiveStatus = attributes?.status && 
+          (LEMON_SQUEEZY_STATUS_MAPPING.ACTIVE_STATUSES as readonly string[]).includes(attributes.status);
         if (
           error instanceof Error &&
           /User not found/i.test(error.message) &&
-          attributes?.user_email
+          attributes?.user_email &&
+          isActiveStatus
         ) {
           try {
             await sendMissingUserGuidanceEmail(attributes.user_email);
