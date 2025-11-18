@@ -83,9 +83,10 @@ export async function createSourceControlConnection(
       userId: params.userId,
       provider: params.provider,
       displayName: params.displayName,
-      accessToken: params.accessToken, // Must be pre-encrypted
+      accessToken: params.accessToken || '', // Must be pre-encrypted (empty for GitHub App)
       refreshToken: params.refreshToken, // Must be pre-encrypted
       tokenExpiresAt: params.tokenExpiresAt,
+      githubInstallationId: params.githubInstallationId, // For GitHub App installations
       metadata: toJsonObject(params.metadata),
       isActive: true,
     },
@@ -156,6 +157,75 @@ export async function findSourceControlConnectionByProvider(
     },
     orderBy: { createdAt: 'desc' },
   }) as SourceControlConnectionWithRelations | null;
+}
+
+/**
+ * Find a source control connection by GitHub installation ID
+ * Used for webhook processing and installation token generation
+ */
+export async function findSourceControlConnectionByInstallationId(
+  installationId: string
+): Promise<SourceControlConnectionWithRelations | null> {
+  return await prismaClient.sourceControlConnection.findFirst({
+    where: {
+      githubInstallationId: installationId,
+      provider: 'github',
+    },
+    include: {
+      repositories: true,
+    },
+  }) as SourceControlConnectionWithRelations | null;
+}
+
+/**
+ * Upsert a source control connection by installation ID
+ * Used for webhook processing when installation is created/updated
+ */
+export async function upsertSourceControlConnectionByInstallationId(
+  installationId: string,
+  params: Omit<CreateSourceControlConnectionParams, 'githubInstallationId'>
+): Promise<SourceControlConnectionWithRelations> {
+  // Try to find existing connection with this installation ID
+  const existing = await prismaClient.sourceControlConnection.findFirst({
+    where: {
+      githubInstallationId: installationId,
+      provider: 'github',
+    },
+  });
+
+  if (existing) {
+    // Update existing connection
+    return await prismaClient.sourceControlConnection.update({
+      where: { id: existing.id },
+      data: {
+        displayName: params.displayName,
+        metadata: toJsonObject(params.metadata),
+        isActive: true,
+        updatedAt: new Date(),
+      },
+      include: {
+        repositories: true,
+      },
+    }) as unknown as SourceControlConnectionWithRelations;
+  } else {
+    // Create new connection
+    return await prismaClient.sourceControlConnection.create({
+      data: {
+        userId: params.userId,
+        provider: params.provider,
+        displayName: params.displayName,
+        accessToken: params.accessToken || '',
+        refreshToken: params.refreshToken,
+        tokenExpiresAt: params.tokenExpiresAt,
+        githubInstallationId: installationId,
+        metadata: toJsonObject(params.metadata),
+        isActive: true,
+      },
+      include: {
+        repositories: true,
+      },
+    }) as unknown as SourceControlConnectionWithRelations;
+  }
 }
 
 /**

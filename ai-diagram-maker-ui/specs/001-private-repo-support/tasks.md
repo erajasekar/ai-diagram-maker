@@ -27,8 +27,8 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 | Phase | User Story | Task Count | Can Parallelize | Status |
 |-------|------------|------------|-----------------|--------|
-| Phase 1 | Setup | 4 | No | Needs Update |
-| Phase 2 | Foundational | 7 | 6 tasks | Needs Update |
+| Phase 1 | Setup | 4 | No | ✅ Complete |
+| Phase 2 | Foundational | 7 | 6 tasks | ✅ Complete |
 | Phase 3 | US1 - First Connection & Diagram | 12 | 6 tasks | Needs Update |
 | Phase 4 | US2 - Repository Reuse | 4 | 2 tasks | Needs Update |
 | Phase 5 | US3 - Change Repository | 3 | 2 tasks | Needs Update |
@@ -73,22 +73,22 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 ### Tasks
 
-- [ ] T006 [P] **[NEEDS UPDATE]** Create Prisma functions for SourceControlConnection CRUD with githubInstallationId support in src/prisma/sourceControlFunctions.ts
-- [ ] T007 [P] **[NEEDS UPDATE]** Create Prisma functions for SourceControlRepository CRUD in src/prisma/sourceControlFunctions.ts
-- [ ] T008 [P] **[NEEDS UPDATE]** Create Prisma functions for WorkspaceSourceControlSettings CRUD in src/prisma/sourceControlFunctions.ts
-- [ ] T009 [P] **[NEW]** Implement GitHubAppService with generateJWT(), generateInstallationToken(), getInstallation(), listInstallationRepositories(), validateWebhookSignature() in src/lib/server/github-app-service.ts
-- [ ] T010 **[NEEDS UPDATE]** Implement GitHubAPIService with listRepositories(installationToken), getRepositoryMetadata(), listBranches() using installation tokens in src/lib/server/github-api-service.ts
-- [ ] T010b **[NEW]** Implement InstallationTokenCache with get(), set(), clear() for 50-minute TTL caching in src/lib/server/installation-token-cache.ts
-- [ ] T011 **[NEEDS UPDATE]** Create TypeScript types for GitHub App API responses, webhook events, and source control entities in src/types/source-control.ts
+- [x] T006 [P] ~~**[NEEDS UPDATE]**~~ Create Prisma functions for SourceControlConnection CRUD with githubInstallationId support in src/prisma/sourceControlFunctions.ts
+- [x] T007 [P] ~~**[NEEDS UPDATE]**~~ Create Prisma functions for SourceControlRepository CRUD in src/prisma/sourceControlFunctions.ts
+- [x] T008 [P] ~~**[NEEDS UPDATE]**~~ Create Prisma functions for WorkspaceSourceControlSettings CRUD in src/prisma/sourceControlFunctions.ts
+- [x] T009 [P] ~~**[NEW]**~~ Implement GitHubAppService with generateJWT(), generateInstallationToken(), getInstallation(), listInstallationRepositories(), validateWebhookSignature() in src/lib/server/github-app-service.ts
+- [x] T010 ~~**[NEEDS UPDATE]**~~ Implement GitHubAPIService with listRepositories(installationToken), getRepositoryMetadata(), listBranches() using installation tokens in src/lib/server/github-api-service.ts
+- [x] T010b ~~**[NEW]**~~ Implement InstallationTokenCache with get(), set(), clear() for 50-minute TTL caching in src/lib/server/installation-token-cache.ts
+- [x] T011 ~~**[NEEDS UPDATE]**~~ Create TypeScript types for GitHub App API responses, webhook events, and source control entities in src/types/source-control.ts
 
 **Completion Criteria**:
-- [ ] All Prisma functions handle authorization (userId filters) and support githubInstallationId
-- [ ] GitHub App service can generate JWTs from private key
-- [ ] GitHub App service can generate installation access tokens
-- [ ] Installation token caching works with 50-minute TTL
-- [ ] GitHub API service can fetch repositories using installation tokens
-- [ ] Webhook signature validation works
-- [ ] All functions have proper error handling
+- [x] All Prisma functions handle authorization (userId filters) and support githubInstallationId
+- [x] GitHub App service can generate JWTs from private key
+- [x] GitHub App service can generate installation access tokens
+- [x] Installation token caching works with 50-minute TTL
+- [x] GitHub API service can fetch repositories using installation tokens
+- [x] Webhook signature validation works
+- [x] All functions have proper error handling
 
 **Parallel Execution**: T006-T011 can run in parallel (different files, no dependencies)
 

@@ -1,11 +1,115 @@
 /**
  * Type definitions for source control integration
  * 
- * Supports: GitHub OAuth, repository management, and workspace associations
+ * Supports: GitHub App installation, GitHub OAuth (legacy), repository management, and workspace associations
  */
 
 // ============================================================================
-// GitHub OAuth Types
+// GitHub App Types (Primary approach)
+// ============================================================================
+
+export interface GitHubAppInstallationState {
+  userId: string;
+  workspaceId?: string;
+  returnUrl?: string;
+  nonce: string;
+  createdAt: string;
+  expiresAt: string; // 10-minute expiration
+}
+
+export interface GitHubAppCallbackParams {
+  installation_id: string;
+  setup_action: 'install' | 'update' | 'request';
+  state: string;
+}
+
+export interface GitHubAppInstallation {
+  id: number;
+  account: {
+    login: string;
+    id: number;
+    avatar_url: string;
+    type: 'User' | 'Organization';
+    html_url: string;
+  };
+  repository_selection: 'all' | 'selected';
+  access_tokens_url: string;
+  repositories_url: string;
+  html_url: string;
+  app_id: number;
+  app_slug: string;
+  target_id: number;
+  target_type: 'User' | 'Organization';
+  permissions: {
+    contents?: 'read' | 'write';
+    metadata?: 'read' | 'write';
+    [key: string]: string | undefined;
+  };
+  events: string[];
+  created_at: string;
+  updated_at: string;
+  single_file_name: string | null;
+  suspended_by: null | { login: string };
+  suspended_at: string | null;
+}
+
+export interface GitHubAppInstallationToken {
+  token: string;
+  expires_at: string;
+  permissions: Record<string, string>;
+  repository_selection: 'all' | 'selected';
+}
+
+export interface GitHubAppJWTPayload {
+  iat: number; // Issued at (current time)
+  exp: number; // Expiration (10 minutes from now)
+  iss: string; // Issuer (GitHub App ID)
+}
+
+// GitHub Webhook Event Types
+export interface GitHubWebhookInstallationEvent {
+  action: 'created' | 'deleted' | 'suspend' | 'unsuspend' | 'new_permissions_accepted';
+  installation: GitHubAppInstallation;
+  repositories?: Array<{
+    id: number;
+    name: string;
+    full_name: string;
+    private: boolean;
+  }>;
+  sender: {
+    login: string;
+    id: number;
+    type: string;
+  };
+}
+
+export interface GitHubWebhookInstallationRepositoriesEvent {
+  action: 'added' | 'removed';
+  installation: GitHubAppInstallation;
+  repositories_added?: Array<{
+    id: number;
+    name: string;
+    full_name: string;
+    private: boolean;
+  }>;
+  repositories_removed?: Array<{
+    id: number;
+    name: string;
+    full_name: string;
+    private: boolean;
+  }>;
+  sender: {
+    login: string;
+    id: number;
+  };
+}
+
+export type GitHubWebhookEvent = 
+  | GitHubWebhookInstallationEvent 
+  | GitHubWebhookInstallationRepositoriesEvent;
+
+// ============================================================================
+// GitHub OAuth Types (Legacy - for backward compatibility)
 // ============================================================================
 
 export interface GitHubOAuthInitiateParams {
@@ -143,10 +247,13 @@ export interface GitHubRateLimitResponse {
 // ============================================================================
 
 export interface SourceControlConnectionMetadata {
-  username: string;
+  username?: string;
   avatar_url: string;
   profile_url: string;
   account_id: string;
+  account_type?: 'User' | 'Organization'; // For GitHub App installations
+  account_login?: string; // For GitHub App installations
+  installation_id?: string; // For GitHub App installations
   email?: string;
 }
 
@@ -154,9 +261,10 @@ export interface CreateSourceControlConnectionParams {
   userId: string;
   provider: 'github' | 'gitlab' | 'bitbucket';
   displayName: string;
-  accessToken: string; // Must be encrypted before storage
+  accessToken?: string; // Optional for GitHub App (must be encrypted if provided)
   refreshToken?: string | null; // Must be encrypted before storage
   tokenExpiresAt?: Date | null;
+  githubInstallationId?: string | null; // For GitHub App installations
   metadata: SourceControlConnectionMetadata;
 }
 
@@ -173,9 +281,10 @@ export interface SourceControlConnectionWithRelations {
   userId: string;
   provider: string;
   displayName: string;
-  accessToken: string; // Encrypted
+  accessToken: string; // Encrypted (optional for GitHub App)
   refreshToken: string | null; // Encrypted
   tokenExpiresAt: Date | null;
+  githubInstallationId: string | null; // For GitHub App installations
   metadata: SourceControlConnectionMetadata;
   isActive: boolean;
   createdAt: Date;
