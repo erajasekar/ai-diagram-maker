@@ -49,17 +49,17 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 ### Tasks
 
-- [ ] T001 **[NEEDS UPDATE]** Create GitHub App (not OAuth App) in GitHub Developer Settings and obtain APP_ID, download private key .pem file
-- [ ] T002 **[NEEDS UPDATE]** Convert private key to Base64 (cat private-key.pem | base64), generate webhook secret, add environment variables to .env.local (GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_WEBHOOK_SECRET)
+- [x] T001 **[NEEDS UPDATE]** Create GitHub App (not OAuth App) in GitHub Developer Settings and obtain APP_ID, download private key .pem file
+- [x] T002 **[NEEDS UPDATE]** Convert private key to Base64 (cat private-key.pem | base64), generate webhook secret, add environment variables to .env.local (GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_WEBHOOK_SECRET)
 - [x] T003 Run npx prisma generate to verify database schema has SourceControlConnection (with githubInstallationId field), SourceControlRepository, WorkspaceSourceControlSettings tables
-- [ ] T004 **[NEW]** Configure GitHub App permissions (repository contents: read, repository metadata: read) and webhook URL (use ngrok for local dev)
+- [x] T004 **[NEW]** Configure GitHub App permissions (repository contents: read, repository metadata: read) and webhook URL (use ngrok for local dev)
 
 **Completion Criteria**:
-- [ ] GitHub App created with installation callback URL configured
-- [ ] Private key converted to Base64 and stored in environment variable
-- [ ] Webhook secret generated and stored
+- [x] GitHub App created with installation callback URL configured
+- [x] Private key converted to Base64 and stored in environment variable
+- [x] Webhook secret generated and stored
 - [x] Database schema verified (no migrations needed)
-- [ ] ngrok or tunneling configured for local webhook testing
+- [x] ngrok or tunneling configured for local webhook testing
 
 ---
 

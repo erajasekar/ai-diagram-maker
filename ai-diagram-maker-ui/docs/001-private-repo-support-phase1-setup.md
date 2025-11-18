@@ -50,6 +50,16 @@ http://localhost:3000/api/auth/github/callback
 ```
 *For production: `https://your-production-domain.com/api/auth/github/callback`*
 
+**Expire user authorization tokens**:
+- ✅ **Check this box** (recommended for security)
+- This provides refresh tokens for automatic token renewal if OAuth user authorization is enabled later
+- Note: This setting doesn't affect GitHub App installation tokens (which already expire after 1 hour)
+
+**Request user authorization (OAuth) during installation**:
+- ❌ **Leave unchecked** for Phase 1
+- You're using GitHub App installation (not OAuth), so this isn't needed
+- Can be enabled later if you need user-level OAuth access
+
 **Setup URL** (optional, but recommended):
 ```
 http://localhost:3000/api/auth/github/setup
@@ -79,8 +89,20 @@ Set the following permissions:
 - ✅ **Email addresses**: Read-only (optional, for user identification)
 
 **Subscribe to events** (for webhooks):
-- ✅ **Installation** (created, deleted, suspend, unsuspend)
-- ✅ **Installation repositories** (added, removed)
+- ✅ **Meta** (already checked - keep it checked)
+  - Required for app deletion events
+- ✅ **Installation** and **Installation repositories** events
+  - **⚠️ IMPORTANT**: These events are automatically enabled for GitHub Apps
+  - You will NOT see them in the subscription list - this is normal!
+  - GitHub automatically subscribes your app to these events by default
+  - They handle: installation created/deleted/suspended/unsuspended, and repositories added/removed
+
+**⚠️ Important**: Do NOT check any other events. Leave all other checkboxes unchecked:
+- ❌ Push, Create, Delete, Fork, Label, Repository, Watch, Workflow job
+- ❌ Commit comment, Gollum, Public, Release, Repository dispatch, Star, Workflow dispatch, Workflow run
+- ❌ Installation target, Security advisory
+
+These events are not needed because the app only requires read access to repository contents and needs to track installation lifecycle and repository access changes (which are handled automatically by the Installation and Installation repositories events).
 
 ### Step 4: Set Installation Options
 
@@ -285,8 +307,12 @@ grep GITHUB_APP .env.local
 - ✅ **Email addresses**: Read-only (optional)
 
 **Subscribe to events**:
-- ✅ **Installation** (all events: created, deleted, suspend, unsuspend)
-- ✅ **Installation repositories** (added, removed)
+- ✅ **Meta** (should be checked - keep it checked)
+- ✅ **Installation** and **Installation repositories** events
+  - **Note**: These are automatically enabled for GitHub Apps and won't appear in the list
+  - GitHub subscribes your app to these events by default - no action needed
+
+**⚠️ Note**: Do not check any other repository events (Push, Create, Delete, etc.) as they are not required for this application.
 
 4. Click **"Save changes"** if you made any updates
 
@@ -392,15 +418,15 @@ Use the provided URL in your GitHub App webhook settings.
 
 Verify all tasks are complete:
 
-- [ ] **T001**: GitHub App created with App ID and private key downloaded
-- [ ] **T002**: Private key converted to Base64 and added to `.env.local`
-- [ ] **T002**: Webhook secret generated and added to `.env.local` and GitHub App settings
-- [ ] **T002**: All three environment variables (`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_WEBHOOK_SECRET`) are in `.env.local`
-- [ ] **T003**: Database schema verified (✅ Already done)
-- [ ] **T004**: GitHub App permissions set (Contents: Read, Metadata: Read)
-- [ ] **T004**: Webhook events subscribed (Installation, Installation repositories)
-- [ ] **T004**: Webhook URL configured (ngrok for local dev)
-- [ ] **T004**: Installation callback URL configured
+- [x] **T001**: GitHub App created with App ID and private key downloaded
+- [x] **T002**: Private key converted to Base64 and added to `.env.local`
+- [x] **T002**: Webhook secret generated and added to `.env.local` and GitHub App settings
+- [x] **T002**: All three environment variables (`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_WEBHOOK_SECRET`) are in `.env.local`
+- [x] **T003**: Database schema verified (✅ Already done)
+- [x] **T004**: GitHub App permissions set (Contents: Read, Metadata: Read)
+- [x] **T004**: Webhook events subscribed (Installation, Installation repositories)
+- [x] **T004**: Webhook URL configured (ngrok for local dev)
+- [x] **T004**: Installation callback URL configured
 
 ---
 
