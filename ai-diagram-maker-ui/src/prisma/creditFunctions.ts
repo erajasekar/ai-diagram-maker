@@ -115,18 +115,23 @@ export async function getRemainingCreditsCount(userId: string): Promise<number> 
 /**
  * Internal helper function to update UserCreditBalance with new plan limits
  * Reduces code duplication between active and basic plan updates
+ * Can work with or without a transaction
  */
 async function updateUserCreditBalanceInternal(
   userId: string,
   planId: string,
   additionalTopupCredits: number = 0,
-  logMessage: string
+  logMessage: string,
+  tx?: Parameters<Parameters<typeof prismaClient.$transaction>[0]>[0]
 ): Promise<void> {
   // Get the credit limit for the plan
   const planCreditLimit = await getPlanCreditLimit(planId)
   
+  // Use transaction client if provided, otherwise use regular client
+  const client = tx || prismaClient
+  
   // Get current credit balance
-  const currentBalance = await prismaClient.userCreditBalance.findUnique({
+  const currentBalance = await client.userCreditBalance.findUnique({
     where: { userId },
     select: {
       topupCreditsAvailable: true,
@@ -148,7 +153,7 @@ async function updateUserCreditBalanceInternal(
   const totalCreditsLimit = planCreditLimit + newTopupCredits
   
   // Update the credit balance
-  await prismaClient.userCreditBalance.update({
+  await client.userCreditBalance.update({
     where: { userId },
     data: {
       planCreditsLimit: planCreditLimit,
@@ -171,18 +176,21 @@ async function updateUserCreditBalanceInternal(
 /**
  * Update UserCreditBalance with new plan credit limits
  * Used when user upgrades to a paid subscription
+ * Can work with or without a transaction
  */
 export async function updateCreditBalanceForActivePlan(
   userId: string, 
   planId: string,
-  additionalTopupCredits: number = 0
+  additionalTopupCredits: number = 0,
+  tx?: Parameters<Parameters<typeof prismaClient.$transaction>[0]>[0]
 ): Promise<void> {
   try {
     await updateUserCreditBalanceInternal(
       userId, 
       planId, 
       additionalTopupCredits, 
-      'Updated UserCreditBalance for active plan upgrade'
+      'Updated UserCreditBalance for active plan upgrade',
+      tx
     )
   } catch (error) {
     console.error('Error updating credit balance for active plan:', error)
@@ -193,17 +201,20 @@ export async function updateCreditBalanceForActivePlan(
 /**
  * Update UserCreditBalance back to Basic plan limits
  * Used when user's subscription expires
+ * Can work with or without a transaction
  */
 export async function updateCreditBalanceForBasicPlan(
   userId: string, 
-  basicPlanId: string
+  basicPlanId: string,
+  tx?: Parameters<Parameters<typeof prismaClient.$transaction>[0]>[0]
 ): Promise<void> {
   try {
     await updateUserCreditBalanceInternal(
       userId, 
       basicPlanId, 
       0, // No additional topup credits when reverting to basic
-      'Updated UserCreditBalance back to Basic plan'
+      'Updated UserCreditBalance back to Basic plan',
+      tx
     )
   } catch (error) {
     console.error('Error updating credit balance for Basic plan:', error)

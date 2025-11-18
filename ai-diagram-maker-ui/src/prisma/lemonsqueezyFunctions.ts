@@ -150,11 +150,11 @@ export async function updateUserPlanForActiveSubscription(
         }
       })
 
+      // Update UserCreditBalance with new plan limits (inside transaction for atomicity)
+      await updateCreditBalanceForActivePlan(userId, subscriptionPlan.id, 0, tx)
+
       return updatedUserPlan
     })
-
-    // Update UserCreditBalance with new plan limits (outside transaction for cleaner error handling)
-    await updateCreditBalanceForActivePlan(userId, subscriptionPlan.id)
 
     console.log(`✅ Updated UserPlan and UserCreditBalance for active subscription for user ${userId}:`, {
       planName: subscriptionPlan.name,
@@ -226,11 +226,11 @@ export async function updateUserPlanForExpiredSubscription(
         }
       })
 
+      // Update UserCreditBalance back to Basic plan limits (inside transaction for atomicity)
+      await updateCreditBalanceForBasicPlan(userId, basicPlan.id, tx)
+
       return updatedUserPlan
     })
-
-    // Update UserCreditBalance back to Basic plan limits (outside transaction for cleaner error handling)
-    await updateCreditBalanceForBasicPlan(userId, basicPlan.id)
 
     console.log(`✅ Updated UserPlan and UserCreditBalance back to Basic plan for expired subscription for user ${userId}`)
 
