@@ -2,8 +2,13 @@
 
 import { getUserId } from '@/lib/server/unified-auth'
 import { randomBytes } from 'crypto'
-import prisma from '@/lib/db'
 import type { ActionResult } from '@/types/source-control'
+import {
+  createInstallationState as createState,
+  consumeInstallationState,
+  deleteExpiredInstallationStates,
+} from '@/prisma/installationFunctions'
+import { prismaClient } from '@/prisma/db'
 
 /**
  * CSRF State Management for GitHub App Installation
@@ -52,17 +57,16 @@ export async function createInstallationState(
   })
 
   // Store state in database with 10-minute expiration
-  await prisma.$executeRaw`
-    INSERT INTO installation_states (state, user_id, workspace_id, return_url, created_at, expires_at)
-    VALUES (
-      ${state},
-      ${userId},
-      ${workspaceId || null},
-      ${returnUrl || null},
-      NOW(),
-      NOW() + INTERVAL '10 minutes'
-    )
-  `
+  const expiresAt = new Date()
+  expiresAt.setMinutes(expiresAt.getMinutes() + 10)
+
+  await createState({
+    state,
+    userId,
+    workspaceId,
+    returnUrl,
+    expiresAt,
+  })
 
   return state
 }
@@ -91,45 +95,22 @@ export async function validateInstallationState(
 
   console.log('[RAJA] Validating installation state:', state.substring(0, 16) + '...')
 
-  // Retrieve and delete state in single transaction (prevents replay attacks)
-  const result = await prisma.$queryRaw<
-    Array<{
-      state: string
-      user_id: string
-      workspace_id: string | null
-      return_url: string | null
-      created_at: Date
-      expires_at: Date
-    }>
-  >`
-    DELETE FROM installation_states
-    WHERE state = ${state}
-      AND user_id = ${userId}
-      AND expires_at > NOW()
-    RETURNING *
-  `
-
-  if (result.length === 0) {
-    console.error('[RAJA] Installation state validation failed: not found or expired')
-    throw new Error(
-      'Invalid or expired installation state. Please try again. This may be a CSRF attack attempt.'
-    )
-  }
-
-  const stateData = result[0]
+  // Consume state (find, validate, and delete in one operation)
+  // This prevents replay attacks by ensuring state is used only once
+  const stateData = await consumeInstallationState(state, userId)
 
   console.log('[RAJA] Installation state validated successfully:', {
-    userId: stateData.user_id,
-    workspaceId: stateData.workspace_id,
-    returnUrl: stateData.return_url,
+    userId: stateData.userId,
+    workspaceId: stateData.workspaceId,
+    returnUrl: stateData.returnUrl,
   })
 
   return {
     state: stateData.state,
-    userId: stateData.user_id,
-    workspaceId: stateData.workspace_id || undefined,
-    returnUrl: stateData.return_url || undefined,
-    createdAt: stateData.created_at,
+    userId: stateData.userId,
+    workspaceId: stateData.workspaceId || undefined,
+    returnUrl: stateData.returnUrl || undefined,
+    createdAt: stateData.createdAt,
   }
 }
 
@@ -140,13 +121,10 @@ export async function validateInstallationState(
  * Should be called periodically (e.g., via cron job or on new state creation).
  */
 export async function cleanupExpiredStates(): Promise<void> {
-  const result = await prisma.$executeRaw`
-    DELETE FROM installation_states
-    WHERE expires_at < NOW()
-  `
+  const count = await deleteExpiredInstallationStates()
 
-  if (result > 0) {
-    console.log(`[RAJA] Cleaned up ${result} expired installation states`)
+  if (count > 0) {
+    console.log(`[RAJA] Cleaned up ${count} expired installation states`)
   }
 }
 
@@ -257,7 +235,7 @@ export async function getInstallationStatusAction(
     console.log('[RAJA] Checking installation status:', installationId)
 
     // Query connection by installation ID
-    const connection = await prisma.sourceControlConnection.findFirst({
+    const connection = await prismaClient.sourceControlConnection.findFirst({
       where: {
         userId,
         provider: 'github',

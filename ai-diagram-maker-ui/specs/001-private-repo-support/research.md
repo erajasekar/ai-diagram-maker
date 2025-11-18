@@ -468,21 +468,29 @@ if (!validateWebhookSignature(payload, signature, WEBHOOK_SECRET)) {
 - Can track installation flow metrics
 - Automatic cleanup via expiration
 
-**Schema** (already exists in InstallationState or similar):
+**Implementation**: Managed via `src/prisma/installationFunctions.ts` following the standard Prisma function pattern used throughout the codebase.
+
+**Schema**:
 ```prisma
 model InstallationState {
-  id          String   @id @default(cuid())
-  state       String   @unique
-  userId      String
-  workspaceId String?
-  createdAt   DateTime @default(now())
-  expiresAt   DateTime // 10 minutes from creation
-  used        Boolean  @default(false)
+  state        String    @id @db.Text
+  userId       String
+  workspaceId  String?
+  returnUrl    String?   @db.Text
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt    DateTime  @db.Timestamptz(6)
   
-  @@index([state])
   @@index([expiresAt])
+  @@index([userId])
+  @@map("installation_states")
 }
 ```
+
+**Key Functions** (`installationFunctions.ts`):
+- `createInstallationState()` - Create new CSRF state with 10-minute expiration
+- `consumeInstallationState()` - Validate and delete state (ensures single use)
+- `deleteExpiredInstallationStates()` - Cleanup expired states (periodic maintenance)
+- `countUserInstallationStates()` - Monitor active states per user (rate limiting)
 
 ## Integration with Existing Code-to-Diagram Flow
 
