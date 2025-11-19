@@ -114,7 +114,7 @@ export const DiagramCanvas = ({
 
     if (compiledSvg) {
       return (
-        <div className="bg-background overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
+        <div className="bg-white dark:bg-slate-900 overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
           {/* SVG Container */}
           <SvgRenderer
             compiledSvg={compiledSvg}
@@ -221,11 +221,11 @@ export const DiagramCanvasHeader = ({
             <div className="flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border">
               <Button
                 onClick={() => onViewModeChange('chat')}
-                variant="ghost"
+                variant={isViewMode ? "default" : "ghost"}
                 size="sm"
                 className={`h-7 px-3 text-xs font-medium transition-all ${isViewMode
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                    ? ''
+                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
                   }`}
               >
                 <Eye className="w-3 h-3 mr-1.5" />
@@ -233,11 +233,11 @@ export const DiagramCanvasHeader = ({
               </Button>
               <Button
                 onClick={() => onViewModeChange('code')}
-                variant="ghost"
+                variant={isEditMode ? "default" : "ghost"}
                 size="sm"
                 className={`h-7 px-3 text-xs font-medium transition-all ${isEditMode
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                    ? ''
+                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
                   }`}
               >
                 <Pencil className="w-3 h-3 mr-1.5" />
@@ -308,11 +308,11 @@ export const DiagramCanvasHeader = ({
             <div className="flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border">
               <Button
                 onClick={() => onViewModeChange('chat')}
-                variant="ghost"
+                variant={isViewMode ? "default" : "ghost"}
                 size="sm"
                 className={`h-8 px-3 text-sm font-medium transition-all ${isViewMode
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                    ? ''
+                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
                   }`}
               >
                 <Eye className="w-3.5 h-3.5 mr-1.5" />
@@ -320,11 +320,11 @@ export const DiagramCanvasHeader = ({
               </Button>
               <Button
                 onClick={() => onViewModeChange('code')}
-                variant="ghost"
+                variant={isEditMode ? "default" : "ghost"}
                 size="sm"
                 className={`h-8 px-3 text-sm font-medium transition-all ${isEditMode
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                    ? ''
+                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
                   }`}
               >
                 <Pencil className="w-3.5 h-3.5 mr-1.5" />

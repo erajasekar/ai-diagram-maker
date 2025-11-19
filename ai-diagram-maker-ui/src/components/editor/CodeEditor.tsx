@@ -52,8 +52,6 @@ export const CodeEditor = ({
   // When a diagram element is selected in code mode,
   // highlight the corresponding D2 code line.
   useEffect(() => {
-    console.log('Highlight effect triggered - selectedDiagramId:', selectedDiagramId);
-
     if (!selectedDiagramId || !textareaRef.current || !editableD2Code) {
       return;
     } const textarea = textareaRef.current;
@@ -61,7 +59,6 @@ export const CodeEditor = ({
 
     // Normalize common SVG id patterns (e.g. node-StartNew -> StartNew)
     const normalizedId = selectedDiagramId.replace(/^node-/, '').replace(/^edge-/, '');
-    console.log('Normalized ID:', selectedDiagramId, '->', normalizedId);
 
     const matchIndex = lines.findIndex((line, index) => {
       const trimmed = line.trimStart();
@@ -99,18 +96,10 @@ export const CodeEditor = ({
         trimmed.includes(': \"' + normalizedId)
       );
 
-      const matches = nodeMatch || edgeMatch || labelMatch;
-
-      if (matches) {
-        console.log('Match found at line', index, ':', line);
-      }
-      return matches;
+      return nodeMatch || edgeMatch || labelMatch;
     });
 
     if (matchIndex === -1) {
-      console.log('Could not find match for:', normalizedId, 'in code');
-      console.log('First 10 lines:', lines.slice(0, 10));
-
       // Try fuzzy matching - find any line containing the id
       const fuzzyMatchIndex = lines.findIndex((line) => {
         const lower = line.toLowerCase();
@@ -122,7 +111,6 @@ export const CodeEditor = ({
       });
 
       if (fuzzyMatchIndex !== -1) {
-        console.log('Fuzzy match found at line', fuzzyMatchIndex, ':', lines[fuzzyMatchIndex]);
         // Use fuzzy match
         let start = 0;
         for (let i = 0; i < fuzzyMatchIndex; i++) {
@@ -141,8 +129,6 @@ export const CodeEditor = ({
 
       return;
     }
-
-    console.log('Highlighting line', matchIndex, ':', lines[matchIndex]);
 
     let start = 0;
     for (let i = 0; i < matchIndex; i++) {
@@ -261,7 +247,7 @@ export const CodeEditor = ({
             value={editableD2Code}
             onChange={(e) => onCodeChange(e.target.value)}
             ref={textareaRef}
-            className={`w-full h-full bg-transparent text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50 ${selectedDiagramId ? 'text-white' : 'text-green-400'
+            className={`w-full h-full bg-transparent text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50 ${selectedDiagramId ? 'text-green-400' : 'text-green-400'
               }`}
             style={{
               minHeight: '100%',

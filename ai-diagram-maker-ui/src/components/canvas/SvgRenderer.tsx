@@ -30,14 +30,11 @@ export const SvgRenderer = ({
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     // Don't trigger element selection if user was dragging
     if (!onElementClick || hasDragged) {
-      console.log('Click blocked - hasDragged:', hasDragged, 'onElementClick:', !!onElementClick);
       return;
     }
 
     const target = event.target as HTMLElement | null;
     if (!target) return;
-
-    console.log('Click target:', target.tagName, target);
 
     // Walk up the DOM from the clicked element to find an element
     // that has an id or data-node-id/data-elem-id attribute from D2 output
@@ -49,7 +46,6 @@ export const SvgRenderer = ({
     // If clicking on text element, capture its content
     if (target.tagName === 'text' || target.tagName === 'TEXT') {
       textContent = target.textContent?.trim() || null;
-      console.log('Clicked on text:', textContent);
     }
 
     while (el && el !== wrapper) {
@@ -61,10 +57,7 @@ export const SvgRenderer = ({
       // D2 uses base64-encoded class names for node identification
       const className = el.getAttribute("class");
 
-      console.log('Checking element:', el.tagName, 'id:', el.getAttribute('id'), 'class:', className);
-
       if (dataId) {
-        console.log('Found element ID:', dataId);
         onElementClick(dataId);
         return;
       }
@@ -78,7 +71,6 @@ export const SvgRenderer = ({
           if (/^[A-Za-z0-9+/]+=*$/.test(cls) && cls.length > 3) {
             try {
               const decoded = atob(cls);
-              console.log('Decoded class:', cls, '->', decoded);
               foundIds.push(decoded);
             } catch (e) {
               // Not valid base64, continue
@@ -97,7 +89,6 @@ export const SvgRenderer = ({
       // Try to match edge syntax: "StartNew -> Process"
       if (foundIds.length >= 2) {
         const edgeId = foundIds.join(' -> ');
-        console.log('Found edge:', edgeId);
         onElementClick(edgeId);
       } else {
         onElementClick(foundIds[0]);
@@ -107,12 +98,9 @@ export const SvgRenderer = ({
 
     // If we clicked on text and no IDs found, use the text content itself
     if (textContent) {
-      console.log('Using text content as ID:', textContent);
       onElementClick(textContent);
       return;
     }
-
-    console.log('No element ID found in click path');
   }; return (
     <div
       ref={diagramContainerRef}
