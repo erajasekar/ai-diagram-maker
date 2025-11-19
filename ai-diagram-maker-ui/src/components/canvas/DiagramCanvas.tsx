@@ -10,6 +10,7 @@ import { ExportMenu } from './ExportMenu';
 import { Button } from '@/components/ui/button';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
+import { Eye, Pencil } from 'lucide-react';
 
 interface DiagramCanvasProps {
   compiledSvg: string;
@@ -169,6 +170,9 @@ interface DiagramCanvasHeaderProps {
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   onFullscreen?: () => void;
+  // View/Edit mode toggle
+  viewMode?: ViewMode;
+  onViewModeChange?: (mode: ViewMode) => void;
   // Revision viewer props
   showRevisionNavigator?: boolean;
   currentRevisionVersion?: number;
@@ -189,6 +193,8 @@ export const DiagramCanvasHeader = ({
   onExportSvg,
   onExportPng,
   onFullscreen,
+  viewMode = 'chat',
+  onViewModeChange,
   showRevisionNavigator = false,
   currentRevisionVersion = 1,
   latestRevisionVersion = 1,
@@ -199,6 +205,9 @@ export const DiagramCanvasHeader = ({
   onRevertRevision,
   isReverting = false
 }: DiagramCanvasHeaderProps) => {
+  const isViewMode = viewMode === 'chat';
+  const isEditMode = viewMode === 'code';
+
   return (
     <div className="bg-background border-b border-border p-2 lg:p-4">
       {/* Mobile/Tablet: Stack title and buttons vertically */}
@@ -207,6 +216,36 @@ export const DiagramCanvasHeader = ({
           Diagram Canvas
         </h2>
         <div className="flex items-center justify-between">
+          {/* View/Edit Mode Toggle */}
+          {onViewModeChange && (
+            <div className="flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border">
+              <Button
+                onClick={() => onViewModeChange('chat')}
+                variant="ghost"
+                size="sm"
+                className={`h-7 px-3 text-xs font-medium transition-all ${isViewMode
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                  }`}
+              >
+                <Eye className="w-3 h-3 mr-1.5" />
+                View
+              </Button>
+              <Button
+                onClick={() => onViewModeChange('code')}
+                variant="ghost"
+                size="sm"
+                className={`h-7 px-3 text-xs font-medium transition-all ${isEditMode
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                  }`}
+              >
+                <Pencil className="w-3 h-3 mr-1.5" />
+                Edit
+              </Button>
+            </div>
+          )}
+
           {/* Revision Navigator */}
           {showRevisionNavigator && (
             <RevisionNavigator
@@ -263,6 +302,36 @@ export const DiagramCanvasHeader = ({
           <h2 className="text-lg font-semibold text-foreground">
             Diagram Canvas
           </h2>
+
+          {/* View/Edit Mode Toggle */}
+          {onViewModeChange && (
+            <div className="flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border">
+              <Button
+                onClick={() => onViewModeChange('chat')}
+                variant="ghost"
+                size="sm"
+                className={`h-8 px-3 text-sm font-medium transition-all ${isViewMode
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                  }`}
+              >
+                <Eye className="w-3.5 h-3.5 mr-1.5" />
+                View
+              </Button>
+              <Button
+                onClick={() => onViewModeChange('code')}
+                variant="ghost"
+                size="sm"
+                className={`h-8 px-3 text-sm font-medium transition-all ${isEditMode
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-transparent'
+                  }`}
+              >
+                <Pencil className="w-3.5 h-3.5 mr-1.5" />
+                Edit
+              </Button>
+            </div>
+          )}
         </div>
         <div className="flex items-center space-x-2">
           {/* Revision Navigator - Always show for saved diagrams */}

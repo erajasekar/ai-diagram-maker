@@ -679,6 +679,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onExportSvg={d2Processor.exportSvg}
               onExportPng={d2Processor.exportPng}
               onFullscreen={() => setIsFullscreen(true)}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
               showRevisionNavigator={d2Processor.currentDiagramId !== ''}
               currentRevisionVersion={revisionViewer.currentViewingVersion}
               latestRevisionVersion={revisionViewer.latestVersion}

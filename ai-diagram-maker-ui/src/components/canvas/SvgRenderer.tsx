@@ -43,6 +43,14 @@ export const SvgRenderer = ({
     // that has an id or data-node-id/data-elem-id attribute from D2 output
     let el: HTMLElement | null = target;
     const wrapper = event.currentTarget;
+    const foundIds: string[] = [];
+    let textContent: string | null = null;
+
+    // If clicking on text element, capture its content
+    if (target.tagName === 'text' || target.tagName === 'TEXT') {
+      textContent = target.textContent?.trim() || null;
+      console.log('Clicked on text:', textContent);
+    }
 
     while (el && el !== wrapper) {
       const dataId =
@@ -58,7 +66,7 @@ export const SvgRenderer = ({
       if (dataId) {
         console.log('Found element ID:', dataId);
         onElementClick(dataId);
-        break;
+        return;
       }
 
       // Try to decode base64 class name (D2 encodes node names as base64 in class attribute)
@@ -71,8 +79,7 @@ export const SvgRenderer = ({
             try {
               const decoded = atob(cls);
               console.log('Decoded class:', cls, '->', decoded);
-              onElementClick(decoded);
-              return;
+              foundIds.push(decoded);
             } catch (e) {
               // Not valid base64, continue
             }
@@ -83,12 +90,30 @@ export const SvgRenderer = ({
       el = el.parentElement;
     }
 
-    if (!el || el === wrapper) {
-      console.log('No element ID found in click path');
+    // If we found any decoded IDs, use them
+    // For edges/connections, we might have multiple parts, combine them
+    if (foundIds.length > 0) {
+      // If we have multiple IDs, it might be an edge like ["StartNew", "Process"]
+      // Try to match edge syntax: "StartNew -> Process"
+      if (foundIds.length >= 2) {
+        const edgeId = foundIds.join(' -> ');
+        console.log('Found edge:', edgeId);
+        onElementClick(edgeId);
+      } else {
+        onElementClick(foundIds[0]);
+      }
+      return;
     }
-  };
 
-  return (
+    // If we clicked on text and no IDs found, use the text content itself
+    if (textContent) {
+      console.log('Using text content as ID:', textContent);
+      onElementClick(textContent);
+      return;
+    }
+
+    console.log('No element ID found in click path');
+  }; return (
     <div
       ref={diagramContainerRef}
       className={`svg-container ${className}`}
