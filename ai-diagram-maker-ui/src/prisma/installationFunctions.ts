@@ -39,7 +39,7 @@ export interface CreateGitHubAppInstallationStateParams {
 export async function createGitHubAppInstallationState(
   params: CreateGitHubAppInstallationStateParams
 ): Promise<GitHubAppInstallationStateData> {
-  return await prismaClient.githubAppInstallationState.create({
+  return await prismaClient.gitHubAppInstallationState.create({
     data: {
       state: params.state,
       userId: params.userId,
@@ -62,7 +62,7 @@ export async function findGitHubAppInstallationState(
   state: string,
   userId: string
 ): Promise<GitHubAppInstallationStateData | null> {
-  return await prismaClient.githubAppInstallationState.findFirst({
+  return await prismaClient.gitHubAppInstallationState.findFirst({
     where: {
       state,
       userId,
@@ -87,7 +87,7 @@ export async function consumeGitHubAppInstallationState(
   userId: string
 ): Promise<GitHubAppInstallationStateData> {
   // First, find the state
-  const stateData = await prismaClient.githubAppInstallationState.findFirst({
+  const stateData = await prismaClient.gitHubAppInstallationState.findFirst({
     where: {
       state,
       userId,
@@ -104,7 +104,7 @@ export async function consumeGitHubAppInstallationState(
   }
 
   // Delete the state to prevent reuse (CSRF protection)
-  await prismaClient.githubAppInstallationState.delete({
+  await prismaClient.gitHubAppInstallationState.delete({
     where: {
       state,
     },
@@ -120,7 +120,7 @@ export async function consumeGitHubAppInstallationState(
  * @returns Number of deleted states
  */
 export async function deleteExpiredGitHubAppInstallationStates(): Promise<number> {
-  const result = await prismaClient.githubAppInstallationState.deleteMany({
+  const result = await prismaClient.gitHubAppInstallationState.deleteMany({
     where: {
       expiresAt: {
         lt: new Date(),
@@ -138,7 +138,7 @@ export async function deleteExpiredGitHubAppInstallationStates(): Promise<number
  * @param state - State to delete
  */
 export async function deleteGitHubAppInstallationState(state: string): Promise<void> {
-  await prismaClient.githubAppInstallationState.delete({
+  await prismaClient.gitHubAppInstallationState.delete({
     where: {
       state,
     },
@@ -153,7 +153,7 @@ export async function deleteGitHubAppInstallationState(state: string): Promise<v
  * @returns Number of deleted states
  */
 export async function deleteUserGitHubAppInstallationStates(userId: string): Promise<number> {
-  const result = await prismaClient.githubAppInstallationState.deleteMany({
+  const result = await prismaClient.gitHubAppInstallationState.deleteMany({
     where: {
       userId,
     },
@@ -170,7 +170,7 @@ export async function deleteUserGitHubAppInstallationStates(userId: string): Pro
  * @returns Number of active states
  */
 export async function countUserGitHubAppInstallationStates(userId: string): Promise<number> {
-  return await prismaClient.githubAppInstallationState.count({
+  return await prismaClient.gitHubAppInstallationState.count({
     where: {
       userId,
       expiresAt: {
