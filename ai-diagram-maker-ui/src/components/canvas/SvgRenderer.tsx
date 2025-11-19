@@ -5,8 +5,10 @@ interface SvgRendererProps {
   diagramContainerRef: React.RefObject<HTMLDivElement | null>;
   svgWrapperRef: React.RefObject<HTMLDivElement | null>;
   isDragging: boolean;
+  hasDragged?: boolean;
   onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
   onDoubleClick?: () => void;
+  onElementClick?: (id: string) => void;
   className?: string;
 }
 
@@ -19,12 +21,75 @@ export const SvgRenderer = ({
   diagramContainerRef,
   svgWrapperRef,
   isDragging,
+  hasDragged = false,
   onStartDrag,
   onDoubleClick,
+  onElementClick,
   className = "bg-muted/30"
 }: SvgRendererProps) => {
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    // Don't trigger element selection if user was dragging
+    if (!onElementClick || hasDragged) {
+      console.log('Click blocked - hasDragged:', hasDragged, 'onElementClick:', !!onElementClick);
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+
+    console.log('Click target:', target.tagName, target);
+
+    // Walk up the DOM from the clicked element to find an element
+    // that has an id or data-node-id/data-elem-id attribute from D2 output
+    let el: HTMLElement | null = target;
+    const wrapper = event.currentTarget;
+
+    while (el && el !== wrapper) {
+      const dataId =
+        el.getAttribute("data-node-id") ||
+        el.getAttribute("data-elem-id") ||
+        el.getAttribute("id");
+
+      // D2 uses base64-encoded class names for node identification
+      const className = el.getAttribute("class");
+
+      console.log('Checking element:', el.tagName, 'id:', el.getAttribute('id'), 'class:', className);
+
+      if (dataId) {
+        console.log('Found element ID:', dataId);
+        onElementClick(dataId);
+        break;
+      }
+
+      // Try to decode base64 class name (D2 encodes node names as base64 in class attribute)
+      if (className) {
+        // Look for base64-like class names (alphanumeric with equals signs)
+        const classes = className.split(' ');
+        for (const cls of classes) {
+          // Base64 pattern: alphanumeric + optional padding (=)
+          if (/^[A-Za-z0-9+/]+=*$/.test(cls) && cls.length > 3) {
+            try {
+              const decoded = atob(cls);
+              console.log('Decoded class:', cls, '->', decoded);
+              onElementClick(decoded);
+              return;
+            } catch (e) {
+              // Not valid base64, continue
+            }
+          }
+        }
+      }
+
+      el = el.parentElement;
+    }
+
+    if (!el || el === wrapper) {
+      console.log('No element ID found in click path');
+    }
+  };
+
   return (
-    <div 
+    <div
       ref={diagramContainerRef}
       className={`svg-container ${className}`}
       style={{
@@ -40,7 +105,7 @@ export const SvgRenderer = ({
       }}
       onDoubleClick={onDoubleClick}
     >
-      <div 
+      <div
         ref={svgWrapperRef}
         className="svg-wrapper bg-background"
         style={{
@@ -52,20 +117,21 @@ export const SvgRenderer = ({
         }}
         onMouseDown={onStartDrag}
         onTouchStart={onStartDrag}
+        onClick={handleClick}
       >
-        <div 
+        <div
           style={{
             display: 'block'
           }}
-          dangerouslySetInnerHTML={{ 
+          dangerouslySetInnerHTML={{
             __html: (() => {
               if (typeof compiledSvg !== 'string' || !compiledSvg) {
                 return '';
               }
-              
+
               let modifiedSvg = compiledSvg
                 .replace(/preserveAspectRatio="[^"]*"/g, '');
-              
+
               // Extract viewBox dimensions and set explicit width/height
               const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
               if (viewBoxMatch) {

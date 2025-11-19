@@ -2,6 +2,7 @@
 
 import { Copy, Maximize2 } from "lucide-react";
 import { type AspectRatio } from '@/lib/diagram-export';
+import { type ViewMode } from '@/lib/diagram-types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
@@ -23,12 +24,15 @@ interface DiagramCanvasProps {
   canvasRef: React.RefObject<HTMLDivElement | null>;
   zoomScale: number;
   isDragging: boolean;
+  hasDragged?: boolean;
+  viewMode?: ViewMode;
   onCopy: () => void;
   onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
   onFitToPage: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
+  onElementClick?: (id: string) => void;
 }
 
 export const DiagramCanvas = ({
@@ -43,12 +47,18 @@ export const DiagramCanvas = ({
   canvasRef,
   zoomScale,
   isDragging,
+  hasDragged,
+  viewMode = 'chat',
   onStartDrag,
   onFitToPage,
   onZoomIn,
   onZoomOut,
-  onResetZoom
+  onResetZoom,
+  onElementClick
 }: DiagramCanvasProps) => {
+  // Disable dragging when in code mode to allow reliable element clicking
+  const isDragEnabled = viewMode === 'chat';
+
   const renderCanvasContent = () => {
     if (isAutoFixingError) {
       return <AutoFixAlert state="fixing" />;
@@ -110,8 +120,10 @@ export const DiagramCanvas = ({
             diagramContainerRef={diagramContainerRef}
             svgWrapperRef={svgWrapperRef}
             isDragging={isDragging}
-            onStartDrag={onStartDrag}
+            hasDragged={hasDragged}
+            onStartDrag={isDragEnabled ? onStartDrag : () => { }}
             onDoubleClick={onFitToPage}
+            onElementClick={onElementClick}
           />
 
           {/* Zoom Controls positioned at bottom-right of canvas */}
@@ -139,8 +151,8 @@ export const DiagramCanvas = ({
       className="flex-1 bg-muted/30 overflow-auto"
       style={{ height: 'calc(100vh - 73px)' }}
       tabIndex={0}
-      onMouseDown={onStartDrag}
-      onTouchStart={onStartDrag}
+      onMouseDown={isDragEnabled ? onStartDrag : undefined}
+      onTouchStart={isDragEnabled ? onStartDrag : undefined}
     >
       <div className="w-full h-full p-2 lg:p-4">
         {renderCanvasContent()}

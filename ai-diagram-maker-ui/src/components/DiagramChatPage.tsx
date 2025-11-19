@@ -664,6 +664,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onCodeChange={d2Processor.handleCodeChange}
                 onSave={handleSaveCode}
                 onCopy={() => d2Processor.copyD2Code(viewMode)}
+                selectedDiagramId={d2Processor.selectedDiagramId}
               />
             )}
           </div>
@@ -702,6 +703,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               canvasRef={canvasRef}
               zoomScale={zoomControls.zoomScale}
               isDragging={zoomControls.isDragging}
+              hasDragged={zoomControls.hasDragged}
+              viewMode={viewMode}
               onCopy={() => d2Processor.copyD2Code(viewMode)}
               onStartDrag={(e) => {
                 handleCanvasInteractionStart();
@@ -722,6 +725,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onResetZoom={() => {
                 handleCanvasInteractionStart();
                 zoomControls.resetZoom();
+              }}
+              onElementClick={(id) => {
+                // Only highlight when user explicitly switches to code mode.
+                // We simply record the last clicked diagram element here.
+                console.log('Element clicked in DiagramChatPage:', id);
+                d2Processor.setSelectedDiagramId(id);
               }}
             />
           </div>

@@ -77,6 +77,9 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   setHasUnsavedChanges: (hasChanges: boolean) => void;
   setCompiledSvg: (svg: string) => void;
   setCompilationError: (error: string) => void;
+  // Diagram element selection (for mapping canvas clicks to code)
+  selectedDiagramId: string | null;
+  setSelectedDiagramId: (id: string | null) => void;
   // Append message function
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
 }
@@ -112,6 +115,7 @@ export const useD2CodeProcessor = ({
   const [currentDiagramRevisionId, setCurrentDiagramRevisionId] = useState<string>("");
   const [currentDiagramTitle, setCurrentDiagramTitle] = useState<string>("");
   const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
+  const [selectedDiagramId, setSelectedDiagramId] = useState<string | null>(null);
 
   // Refs for stable references
   const diagramIdRef = useRef<string>("");
@@ -217,17 +221,17 @@ export const useD2CodeProcessor = ({
         // Save diagram revision with conversation tracking
         // Note: Code2prompt tokens are now tracked separately (not combined here)
         // This prevents double-counting since code2prompt saves its own conversation record
-        
+
         // Check if this diagram came from code2prompt
         const code2PromptMetadata = code2PromptMetadataRef?.current;
-        
+
         // Use only diagram generation token usage (no combining with code2prompt)
         const inputTokens = metadata?.inputTokens || 0;
         const outputTokens = metadata?.outputTokens || 0;
         const cachedInputTokens = metadata?.cachedInputTokens || 0;
         const cacheWriteInputTokens = metadata?.cacheWriteInputTokens || 0;
         const totalTokens = metadata?.totalTokens || 0;
-        
+
         // Calculate credits for diagram generation only (code2prompt tracked separately)
         const creditCalculation = calculateAICredits(
           metadata?.model || 'claude-sonnet-4.5',
@@ -236,7 +240,7 @@ export const useD2CodeProcessor = ({
           cachedInputTokens,
           cacheWriteInputTokens
         );
-        
+
         // Detect conversation type
         // Priority: code2prompt > image > document > text
         let conversationType: string = 'text';
@@ -258,7 +262,7 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
           compilationError: compilationError || undefined,
-          
+
           // Conversation data - ONLY diagram generation (code2prompt tracked separately)
           prompt: userPrompt,
           llmResponse: llmResponseText,
@@ -276,7 +280,7 @@ export const useD2CodeProcessor = ({
         };
 
         const result = await saveDiagramAndRevisionAndConversationAction(actionData);
-        
+
         // Clear code2prompt metadata after diagram is saved (no longer used for combining)
         if (code2PromptMetadataRef) {
           code2PromptMetadataRef.current = null;
@@ -285,7 +289,7 @@ export const useD2CodeProcessor = ({
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0];
-          
+
           console.log(`✅ Diagram saved: ${diagram.id} (revision: ${latestRevision.id})`);
 
           setCurrentDiagramId(diagram.id);
@@ -622,6 +626,8 @@ export const useD2CodeProcessor = ({
     setHasUnsavedChanges,
     setCompiledSvg,
     setCompilationError,
+    selectedDiagramId,
+    setSelectedDiagramId,
 
     // Append message function
     onAppendMessage
