@@ -731,7 +731,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onElementClick={(id) => {
                 // Only highlight when user explicitly switches to code mode.
                 // We simply record the last clicked diagram element here.
-                console.log('Element clicked in DiagramChatPage:', id);
                 d2Processor.setSelectedDiagramId(id);
               }}
             />

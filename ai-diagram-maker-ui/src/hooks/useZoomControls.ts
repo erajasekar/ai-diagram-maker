@@ -158,8 +158,6 @@ export const useZoomControls = ({
   }, [isDragging, zoomTranslateX, zoomTranslateY, zoomScale, lastMouseX, lastMouseY, diagramContainerRef, svgWrapperRef]);
 
   const endDrag = useCallback(() => {
-    const wasDragging = isDragging;
-    const hadDragged = hasDragged;
 
     setIsDragging(false);
 
@@ -172,7 +170,6 @@ export const useZoomControls = ({
       svgWrapperRef.current.style.cursor = 'grab';
     }
 
-    console.log('Drag ended - wasDragging:', wasDragging, 'hadDragged:', hadDragged);
   }, [isDragging, hasDragged, svgWrapperRef]);
 
   // Update transform when zoom values change

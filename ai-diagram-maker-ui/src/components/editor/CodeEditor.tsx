@@ -57,8 +57,17 @@ export const CodeEditor = ({
     } const textarea = textareaRef.current;
     const lines = editableD2Code.split('\n');
 
-    // Normalize common SVG id patterns (e.g. node-StartNew -> StartNew)
-    const normalizedId = selectedDiagramId.replace(/^node-/, '').replace(/^edge-/, '');
+    // Normalize common SVG id patterns
+    let normalizedId = selectedDiagramId
+      .replace(/^node-/, '')
+      .replace(/^edge-/, '')
+      .replace(/\[\d+\]$/, ''); // Remove array notation like [0], [1]
+
+    // If ID has parentheses like "(Decision -> End)", extract the content
+    const parenMatch = normalizedId.match(/^\((.+)\)$/);
+    if (parenMatch) {
+      normalizedId = parenMatch[1];
+    }
 
     const matchIndex = lines.findIndex((line, index) => {
       const trimmed = line.trimStart();
@@ -76,16 +85,10 @@ export const CodeEditor = ({
       // Edge/connection match - handle various formats
       // Could be "StartNew -> Process", "A -> B:", "A->B", "StartNew -> Process: \"Begin\""
       const edgeMatch = (
-        trimmed.includes(normalizedId + ' ->') ||
-        trimmed.includes(normalizedId + '->') ||
-        trimmed.includes('-> ' + normalizedId) ||
-        trimmed.includes('->' + normalizedId) ||
-        trimmed.includes(normalizedId + ' <-') ||
-        trimmed.includes(normalizedId + '<-') ||
-        trimmed.includes('<- ' + normalizedId) ||
-        trimmed.includes('<-' + normalizedId) ||
-        trimmed.includes(normalizedId + ' --') ||
-        trimmed.includes('-- ' + normalizedId)
+        trimmed.includes(normalizedId) ||
+        trimmed.startsWith(normalizedId + ':') ||
+        // Also try without spaces around arrows
+        trimmed.includes(normalizedId.replace(/ -> /g, '->').replace(/ <- /g, '<-').replace(/ -- /g, '--'))
       );
 
       // Match edge labels (text in quotes like "Begin", "Evaluate", "No")
