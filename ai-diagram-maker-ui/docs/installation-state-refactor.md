@@ -9,12 +9,12 @@ Refactored GitHub App installation state management to follow the standard Prism
 
 ## Changes Made
 
-### 1. Added `InstallationState` Model to Schema
+### 1. Added `GitHubAppInstallationState` Model to Schema
 
 **File**: `prisma/schema.prisma`
 
 ```prisma
-model InstallationState {
+model GitHubAppInstallationState {
   state        String    @id @db.Text
   userId       String
   workspaceId  String?
@@ -24,7 +24,7 @@ model InstallationState {
   
   @@index([expiresAt])
   @@index([userId])
-  @@map("installation_states")
+  @@map("github_app_installation_states")
 }
 ```
 
@@ -34,13 +34,13 @@ model InstallationState {
 
 Implemented standard CRUD operations following the codebase pattern:
 
-- `createInstallationState()` - Create CSRF state with 10-minute expiration
-- `findInstallationState()` - Find state without consuming it
-- `consumeInstallationState()` - Validate and delete state (primary validation method)
-- `deleteExpiredInstallationStates()` - Cleanup expired states
-- `deleteInstallationState()` - Delete specific state
-- `deleteUserInstallationStates()` - Cleanup all user states
-- `countUserInstallationStates()` - Count active states per user
+- `createGitHubAppInstallationState()` - Create CSRF state with 10-minute expiration
+- `findGitHubAppInstallationState()` - Find state without consuming it
+- `consumeGitHubAppInstallationState()` - Validate and delete state (primary validation method)
+- `deleteExpiredGitHubAppInstallationStates()` - Cleanup expired states
+- `deleteGitHubAppInstallationState()` - Delete specific state
+- `deleteUserGitHubAppInstallationStates()` - Cleanup all user states
+- `countUserGitHubAppInstallationStates()` - Count active states per user
 
 ### 3. Refactored GitHub App Actions
 
@@ -50,11 +50,11 @@ Implemented standard CRUD operations following the codebase pattern:
 **After**: Uses dedicated Prisma functions from `installationFunctions.ts`
 
 **Changes**:
-- Replaced `prisma.$executeRaw` with `createInstallationState()`
-- Replaced `prisma.$queryRaw` + `DELETE RETURNING` with `consumeInstallationState()`
-- Replaced `prisma.$executeRaw` DELETE with `deleteExpiredInstallationStates()`
+- Replaced `prisma.$executeRaw` with `createGitHubAppInstallationState()`
+- Replaced `prisma.$queryRaw` + `DELETE RETURNING` with `consumeGitHubAppInstallationState()`
+- Replaced `prisma.$executeRaw` DELETE with `deleteExpiredGitHubAppInstallationStates()`
 - Fixed import to use `prismaClient` from `@/prisma/db`
-- Renamed import to avoid conflict: `createInstallationState as createState`
+- Renamed import to avoid conflict: `createGitHubAppInstallationState as createState`
 
 ### 4. Updated Documentation
 
@@ -63,7 +63,7 @@ Implemented standard CRUD operations following the codebase pattern:
 - `specs/001-private-repo-support/research.md`
 
 **Updates**:
-- Added `InstallationState` to Key Entities section
+- Added `GitHubAppInstallationState` to Key Entities section
 - Documented CSRF protection mechanism
 - Updated schema definition with correct structure
 - Added function references and implementation details
@@ -105,12 +105,12 @@ Functions can be called from:
 
 ```bash
 # Generate and apply migration
-npx prisma migrate dev --name create_installation_states
+npx prisma migrate dev --name create_github_app_installation_states
 
 # This will:
 # 1. Create migration SQL file
 # 2. Apply migration to database
-# 3. Regenerate Prisma client with InstallationState model
+# 3. Regenerate Prisma client with GitHubAppInstallationState model
 ```
 
 ### Verify Migration
@@ -126,7 +126,7 @@ npx prisma generate --watch
 ### Test the Flow
 
 1. Trigger GitHub App installation flow
-2. Verify state is created in `installation_states` table
+2. Verify state is created in `github_app_installation_states` table
 3. Complete installation and verify state is consumed (deleted)
 4. Verify expired states are cleaned up
 
@@ -148,7 +148,7 @@ npx prisma generate --watch
 
 ## Database Schema
 
-### Table: `installation_states`
+### Table: `github_app_installation_states`
 
 | Column | Type | Constraints |
 |--------|------|-------------|
@@ -160,9 +160,9 @@ npx prisma generate --watch
 | expires_at | TIMESTAMPTZ(6) | NOT NULL |
 
 **Indexes**:
-- `installation_states_pkey` - Primary key on `state`
-- `installation_states_expires_at_idx` - Efficient cleanup queries
-- `installation_states_user_id_idx` - User-scoped queries
+- `github_app_installation_states_pkey` - Primary key on `state`
+- `github_app_installation_states_expires_at_idx` - Efficient cleanup queries
+- `github_app_installation_states_user_id_idx` - User-scoped queries
 
 ## Code Quality
 
@@ -190,7 +190,7 @@ npx prisma generate --watch
 ## Related Files
 
 ### Modified
-- `prisma/schema.prisma` - Added InstallationState model
+- `prisma/schema.prisma` - Added GitHubAppInstallationState model
 - `src/app/actions/github-app-actions.ts` - Refactored to use functions
 - `specs/001-private-repo-support/spec.md` - Added entity documentation
 - `specs/001-private-repo-support/research.md` - Added implementation details
@@ -216,7 +216,7 @@ npx prisma generate --watch
 
 ## Notes
 
-The Prisma client will show TypeScript errors for `installationState` until the migration is run and the client is regenerated. This is expected behavior.
+The Prisma client will show TypeScript errors for `githubAppInstallationState` until the migration is run and the client is regenerated. This is expected behavior.
 
-After running the migration, the Prisma client will automatically include the `InstallationState` model and all TypeScript types will be fully resolved.
+After running the migration, the Prisma client will automatically include the `GitHubAppInstallationState` model and all TypeScript types will be fully resolved.
 

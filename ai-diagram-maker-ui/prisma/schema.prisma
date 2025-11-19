@@ -384,7 +384,7 @@ model UserTracking {
 
 // CSRF State Management for GitHub App Installation
 // States stored with 10-minute expiration to prevent CSRF attacks
-model InstallationState {
+model GitHubAppInstallationState {
   state        String    @id @db.Text
   userId       String
   workspaceId  String?
@@ -394,5 +394,4 @@ model InstallationState {
   
   @@index([expiresAt])
   @@index([userId])
-  @@map("installation_states")
 }

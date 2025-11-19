@@ -1,7 +1,7 @@
 /**
  * Prisma functions for GitHub App installation state management
  * 
- * Provides CRUD operations for InstallationState table used for CSRF protection
+ * Provides CRUD operations for GitHubAppInstallationState table used for CSRF protection
  * during GitHub App installation flow.
  * 
  * Installation states are temporary (10-minute expiration) and used once.
@@ -9,7 +9,7 @@
 
 import { prismaClient } from './db';
 
-export interface InstallationStateData {
+export interface GitHubAppInstallationStateData {
   state: string;
   userId: string;
   workspaceId: string | null;
@@ -18,7 +18,7 @@ export interface InstallationStateData {
   expiresAt: Date;
 }
 
-export interface CreateInstallationStateParams {
+export interface CreateGitHubAppInstallationStateParams {
   state: string;
   userId: string;
   workspaceId?: string;
@@ -27,7 +27,7 @@ export interface CreateInstallationStateParams {
 }
 
 // ============================================================================
-// InstallationState Functions
+// GitHubAppInstallationState Functions
 // ============================================================================
 
 /**
@@ -36,10 +36,10 @@ export interface CreateInstallationStateParams {
  * @param params - Installation state parameters
  * @returns Created installation state
  */
-export async function createInstallationState(
-  params: CreateInstallationStateParams
-): Promise<InstallationStateData> {
-  return await prismaClient.installationState.create({
+export async function createGitHubAppInstallationState(
+  params: CreateGitHubAppInstallationStateParams
+): Promise<GitHubAppInstallationStateData> {
+  return await prismaClient.githubAppInstallationState.create({
     data: {
       state: params.state,
       userId: params.userId,
@@ -52,17 +52,17 @@ export async function createInstallationState(
 
 /**
  * Find and validate an installation state
- * Does NOT delete the state - use consumeInstallationState for that
+ * Does NOT delete the state - use consumeGitHubAppInstallationState for that
  * 
  * @param state - State parameter from GitHub callback
  * @param userId - User ID to verify ownership
  * @returns Installation state if found and valid, null otherwise
  */
-export async function findInstallationState(
+export async function findGitHubAppInstallationState(
   state: string,
   userId: string
-): Promise<InstallationStateData | null> {
-  return await prismaClient.installationState.findFirst({
+): Promise<GitHubAppInstallationStateData | null> {
+  return await prismaClient.githubAppInstallationState.findFirst({
     where: {
       state,
       userId,
@@ -82,12 +82,12 @@ export async function findInstallationState(
  * @returns Installation state if found and valid, null otherwise
  * @throws Error if state is invalid, expired, or doesn't belong to user
  */
-export async function consumeInstallationState(
+export async function consumeGitHubAppInstallationState(
   state: string,
   userId: string
-): Promise<InstallationStateData> {
+): Promise<GitHubAppInstallationStateData> {
   // First, find the state
-  const stateData = await prismaClient.installationState.findFirst({
+  const stateData = await prismaClient.githubAppInstallationState.findFirst({
     where: {
       state,
       userId,
@@ -104,7 +104,7 @@ export async function consumeInstallationState(
   }
 
   // Delete the state to prevent reuse (CSRF protection)
-  await prismaClient.installationState.delete({
+  await prismaClient.githubAppInstallationState.delete({
     where: {
       state,
     },
@@ -119,8 +119,8 @@ export async function consumeInstallationState(
  * 
  * @returns Number of deleted states
  */
-export async function deleteExpiredInstallationStates(): Promise<number> {
-  const result = await prismaClient.installationState.deleteMany({
+export async function deleteExpiredGitHubAppInstallationStates(): Promise<number> {
+  const result = await prismaClient.githubAppInstallationState.deleteMany({
     where: {
       expiresAt: {
         lt: new Date(),
@@ -137,8 +137,8 @@ export async function deleteExpiredInstallationStates(): Promise<number> {
  * 
  * @param state - State to delete
  */
-export async function deleteInstallationState(state: string): Promise<void> {
-  await prismaClient.installationState.delete({
+export async function deleteGitHubAppInstallationState(state: string): Promise<void> {
+  await prismaClient.githubAppInstallationState.delete({
     where: {
       state,
     },
@@ -152,8 +152,8 @@ export async function deleteInstallationState(state: string): Promise<void> {
  * @param userId - User ID
  * @returns Number of deleted states
  */
-export async function deleteUserInstallationStates(userId: string): Promise<number> {
-  const result = await prismaClient.installationState.deleteMany({
+export async function deleteUserGitHubAppInstallationStates(userId: string): Promise<number> {
+  const result = await prismaClient.githubAppInstallationState.deleteMany({
     where: {
       userId,
     },
@@ -169,8 +169,8 @@ export async function deleteUserInstallationStates(userId: string): Promise<numb
  * @param userId - User ID
  * @returns Number of active states
  */
-export async function countUserInstallationStates(userId: string): Promise<number> {
-  return await prismaClient.installationState.count({
+export async function countUserGitHubAppInstallationStates(userId: string): Promise<number> {
+  return await prismaClient.githubAppInstallationState.count({
     where: {
       userId,
       expiresAt: {

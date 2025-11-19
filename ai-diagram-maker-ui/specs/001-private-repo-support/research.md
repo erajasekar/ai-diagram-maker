@@ -472,7 +472,7 @@ if (!validateWebhookSignature(payload, signature, WEBHOOK_SECRET)) {
 
 **Schema**:
 ```prisma
-model InstallationState {
+model GitHubAppInstallationState {
   state        String    @id @db.Text
   userId       String
   workspaceId  String?
@@ -482,15 +482,15 @@ model InstallationState {
   
   @@index([expiresAt])
   @@index([userId])
-  @@map("installation_states")
+  @@map("github_app_installation_states")
 }
 ```
 
 **Key Functions** (`installationFunctions.ts`):
-- `createInstallationState()` - Create new CSRF state with 10-minute expiration
-- `consumeInstallationState()` - Validate and delete state (ensures single use)
-- `deleteExpiredInstallationStates()` - Cleanup expired states (periodic maintenance)
-- `countUserInstallationStates()` - Monitor active states per user (rate limiting)
+- `createGitHubAppInstallationState()` - Create new CSRF state with 10-minute expiration
+- `consumeGitHubAppInstallationState()` - Validate and delete state (ensures single use)
+- `deleteExpiredGitHubAppInstallationStates()` - Cleanup expired states (periodic maintenance)
+- `countUserGitHubAppInstallationStates()` - Monitor active states per user (rate limiting)
 
 ## Integration with Existing Code-to-Diagram Flow
 

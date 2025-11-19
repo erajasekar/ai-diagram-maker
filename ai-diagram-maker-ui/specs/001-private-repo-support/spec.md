@@ -190,7 +190,7 @@ The following entities (already defined in database schema) are used to support 
 
 - **WorkspaceSourceControlSettings**: Represents the association between a workspace and a repository. Stores workspace preferences for source control integration including selected repository, branch, storage preferences, and auto-commit settings. One-to-one relationship with workspace.
 
-- **InstallationState**: Temporary state records for CSRF protection during GitHub App installation flow. Each state is unique, tied to a user, and expires after 10 minutes. States are consumed (deleted) after successful validation to prevent replay attacks. Managed via `installationFunctions.ts` in the Prisma layer.
+- **GitHubAppInstallationState**: Temporary state records for CSRF protection during GitHub App installation flow. Each state is unique, tied to a user, and expires after 10 minutes. States are consumed (deleted) after successful validation to prevent replay attacks. Managed via `installationFunctions.ts` in the Prisma layer.
 
 - **Workspace**: Represents a user's workspace context. Each workspace can have one associated repository configuration.
 

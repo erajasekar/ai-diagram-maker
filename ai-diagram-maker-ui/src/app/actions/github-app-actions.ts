@@ -4,9 +4,9 @@ import { getUserId } from '@/lib/server/unified-auth'
 import { randomBytes } from 'crypto'
 import type { ActionResult } from '@/types/source-control'
 import {
-  createInstallationState as createState,
-  consumeInstallationState,
-  deleteExpiredInstallationStates,
+  createGitHubAppInstallationState as createState,
+  consumeGitHubAppInstallationState,
+  deleteExpiredGitHubAppInstallationStates,
 } from '@/prisma/installationFunctions'
 import { prismaClient } from '@/prisma/db'
 
@@ -17,7 +17,7 @@ import { prismaClient } from '@/prisma/db'
  * Each state is tied to a specific user and optionally a workspace ID.
  */
 
-export interface InstallationState {
+export interface GitHubAppInstallationState {
   state: string
   userId: string
   workspaceId?: string
@@ -87,7 +87,7 @@ export async function createInstallationState(
  */
 export async function validateInstallationState(
   state: string
-): Promise<InstallationState> {
+): Promise<GitHubAppInstallationState> {
   const userId = await getUserId()
   if (!userId) {
     throw new Error('You must be logged in to complete installation')
@@ -97,7 +97,7 @@ export async function validateInstallationState(
 
   // Consume state (find, validate, and delete in one operation)
   // This prevents replay attacks by ensuring state is used only once
-  const stateData = await consumeInstallationState(state, userId)
+  const stateData = await consumeGitHubAppInstallationState(state, userId)
 
   console.log('[RAJA] Installation state validated successfully:', {
     userId: stateData.userId,
@@ -121,7 +121,7 @@ export async function validateInstallationState(
  * Should be called periodically (e.g., via cron job or on new state creation).
  */
 export async function cleanupExpiredStates(): Promise<void> {
-  const count = await deleteExpiredInstallationStates()
+  const count = await deleteExpiredGitHubAppInstallationStates()
 
   if (count > 0) {
     console.log(`[RAJA] Cleaned up ${count} expired installation states`)
