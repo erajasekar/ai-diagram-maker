@@ -132,86 +132,78 @@ export function GitHubAppInstallDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex items-center justify-center size-12 rounded-full bg-primary/10">
-              <Github className="size-6 text-primary" />
+          <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center size-10 rounded-lg bg-primary/10">
+              <Github className="size-5 text-primary" />
             </div>
-            <DialogTitle className="text-2xl">Connect GitHub</DialogTitle>
+            <div>
+              <DialogTitle>Connect GitHub Account</DialogTitle>
+              <DialogDescription className="text-sm">
+                Access your private repositories
+              </DialogDescription>
+            </div>
           </div>
-          <DialogDescription className="text-base leading-relaxed">
-            Install the AI Diagram Maker GitHub App to access your private repositories
-            for diagram generation.
-          </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
-          {/* Features */}
-          <div className="space-y-3">
+        <div className="space-y-4">
+          {/* Key Features */}
+          <div className="rounded-lg border bg-card p-4 space-y-3">
             <div className="flex items-start gap-3">
-              <CheckCircle className="size-5 text-green-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium">Secure Access</p>
-                <p className="text-sm text-muted-foreground">
-                  Installation tokens are generated on-demand and never stored
-                </p>
+              <CheckCircle className="size-4 text-primary mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium">Secure & Private</p>
+                <p className="text-muted-foreground">Tokens are never stored permanently</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <CheckCircle className="size-5 text-green-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium">Organization Support</p>
-                <p className="text-sm text-muted-foreground">
-                  Install on personal accounts or organizations
-                </p>
+              <CheckCircle className="size-4 text-primary mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium">Full Control</p>
+                <p className="text-muted-foreground">Choose which repositories to grant access</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <CheckCircle className="size-5 text-green-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium">Granular Permissions</p>
-                <p className="text-sm text-muted-foreground">
-                  Choose which repositories the app can access
-                </p>
+              <CheckCircle className="size-4 text-primary mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium">Easy Setup</p>
+                <p className="text-muted-foreground">One-time installation per account</p>
               </div>
             </div>
           </div>
 
-          {/* What happens next */}
-          <div className="border-t pt-4">
-            <p className="text-sm font-medium mb-2">What happens next:</p>
-            <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
-              <li>GitHub will open in a new tab</li>
-              <li>Choose your account or organization</li>
-              <li>Select repositories to grant access</li>
-              <li>Return here to select a repository</li>
+          {/* Process Info */}
+          <div className="rounded-lg bg-muted/50 p-4">
+            <p className="text-sm font-medium mb-2">Installation Steps</p>
+            <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside marker:font-medium">
+              <li>GitHub opens in a new tab</li>
+              <li>Select account or organization</li>
+              <li>Choose repositories to access</li>
+              <li>Return here to continue</li>
             </ol>
           </div>
 
           {/* Error display */}
           {error && (
-            <Alert variant="destructive" className="mt-4">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="size-4 mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-medium">Installation Failed</p>
-                  <p className="text-sm">{error}</p>
-                </div>
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" />
+              <div className="ml-2">
+                <p className="text-sm font-medium">Installation Failed</p>
+                <p className="text-xs mt-0.5">{error}</p>
               </div>
             </Alert>
           )}
         </div>
 
-        <DialogFooter className="flex-col sm:flex-row gap-2">
+        <DialogFooter className="gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-            className="w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -219,7 +211,6 @@ export function GitHubAppInstallDialog({
             type="button"
             onClick={handleInstall}
             disabled={isPending}
-            className="w-full sm:w-auto"
           >
             {isPending ? (
               <>
@@ -229,20 +220,11 @@ export function GitHubAppInstallDialog({
             ) : (
               <>
                 <Github className="size-4 mr-2" />
-                Install GitHub App
+                Connect Account
               </>
             )}
           </Button>
         </DialogFooter>
-
-        {/* Security note */}
-        <div className="mt-2 pt-4 border-t">
-          <p className="text-xs text-muted-foreground text-center">
-            We will never store your GitHub credentials or access your code without permission.
-            <br />
-            You can revoke access anytime from your GitHub settings.
-          </p>
-        </div>
       </DialogContent>
     </Dialog>
   )
