@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Github, AlertCircle, CheckCircle2 } from "lucide-react";
 import { RepositorySelector } from "@/components/github/repository-selector";
 import { GitHubAppInstallDialog } from "@/components/github/github-app-install-dialog";
+import { getSourceControlConnectionsAction } from "@/app/actions/source-control-actions";
 import type { Repository } from "@/types/source-control";
 
 interface RepoSelectionStepProps {
@@ -22,9 +23,28 @@ export function RepoSelectionStep({
   error,
 }: RepoSelectionStepProps) {
   const [showAppInstallDialog, setShowAppInstallDialog] = useState(false);
-  const [hasConnection, setHasConnection] = useState(false);
+  const [hasConnections, setHasConnections] = useState(false);
+  const [isLoadingConnections, setIsLoadingConnections] = useState(true);
   // Key to force RepositorySelector to remount and refresh after new connection
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Check if user has any GitHub connections
+  useEffect(() => {
+    const checkConnections = async () => {
+      try {
+        const result = await getSourceControlConnectionsAction('github');
+        if (result.success && result.data.length > 0) {
+          setHasConnections(true);
+        }
+      } catch (err) {
+        console.error('[RAJA] Error checking connections:', err);
+      } finally {
+        setIsLoadingConnections(false);
+      }
+    };
+    
+    checkConnections();
+  }, [refreshKey]);
 
   return (
     <>
@@ -35,7 +55,9 @@ export function RepoSelectionStep({
           <div className="ml-2">
             <p className="text-sm font-medium">Select Private Repository</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Choose from your connected GitHub repositories or connect a new account
+              {hasConnections 
+                ? "Choose from your connected GitHub repositories"
+                : "Connect your GitHub account to access private repositories"}
             </p>
           </div>
         </Alert>
@@ -46,7 +68,6 @@ export function RepoSelectionStep({
             key={refreshKey}
             value={selectedRepositoryId}
             onChange={(repoId, repository) => {
-              setHasConnection(true);
               onRepositorySelect(repoId, repository);
             }}
             label="Repository"
@@ -54,28 +75,36 @@ export function RepoSelectionStep({
           />
         </div>
 
-        {/* Connect Different Account */}
-        <div className="border-t pt-4">
-          <div className="flex items-start gap-3">
-            <Github className="size-5 text-muted-foreground mt-0.5 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm font-medium">Need a repository from a different account?</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Install the app on another GitHub account or organization
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowAppInstallDialog(true)}
-                className="mt-3"
-              >
-                <Github className="size-4 mr-2" />
-                Connect Another Account
-              </Button>
+        {/* Connect Account Section - Show only if no connections or explicitly requested */}
+        {!isLoadingConnections && (
+          <div className="border-t pt-4">
+            <div className="flex items-start gap-3">
+              <Github className="size-5 text-muted-foreground mt-0.5 flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-sm font-medium">
+                  {hasConnections 
+                    ? "Need a repository from a different account?" 
+                    : "Connect your GitHub account"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {hasConnections
+                    ? "Install the app on another GitHub account or organization"
+                    : "Get started by connecting your GitHub account to access private repositories"}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowAppInstallDialog(true)}
+                  className="mt-3"
+                >
+                  <Github className="size-4 mr-2" />
+                  {hasConnections ? "Connect Another Account" : "Connect GitHub Account"}
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Error Display */}
         {error && (
@@ -100,6 +129,7 @@ export function RepoSelectionStep({
           setShowAppInstallDialog(false);
           // Force RepositorySelector to remount and reload connections
           setRefreshKey(prev => prev + 1);
+          setHasConnections(true);
         }}
       />
     </>

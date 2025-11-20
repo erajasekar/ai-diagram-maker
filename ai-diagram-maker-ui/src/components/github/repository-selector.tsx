@@ -248,23 +248,6 @@ export function RepositorySelector({
           </p>
         )}
       </div>
-
-      {/* Helper text for connecting different account */}
-      {selectedConnection && repositories.length > 0 && !connectionId && (
-        <div className="border-t pt-3 mt-2">
-          <p className="text-xs text-muted-foreground">
-            Need a repository from a different account?{' '}
-            <button
-              type="button"
-              onClick={() => setSelectedConnection(undefined)}
-              className="text-primary hover:underline"
-              disabled={disabled || isPending}
-            >
-              Change account
-            </button>
-          </p>
-        </div>
-      )}
     </div>
   )
 }

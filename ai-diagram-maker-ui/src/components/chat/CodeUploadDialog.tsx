@@ -135,8 +135,14 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
 
   const handleNext = async () => {
     if (step === "repo-selection") {
-      // Move to repo-url after repository is selected
-      setStep("repo-url");
+      // For private repos, skip repo-url step and go directly to fetching tree
+      // since URL is already set from repository selection
+      if (repoType === "private" && repositoryUrl) {
+        await fetchRepoTree();
+      } else {
+        // Fallback: move to repo-url if somehow URL is not set
+        setStep("repo-url");
+      }
     } else if (step === "repo-url" && repositoryUrl) {
       // Fetch GitHub tree
       await fetchRepoTree();
@@ -213,7 +219,13 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       }
       setFetchError(null);
     } else if (step === "file-selection") {
-      setStep("repo-url");
+      // For private repos, go back to repo-selection (we skipped repo-url)
+      // For public repos, go back to repo-url
+      if (repoType === "private") {
+        setStep("repo-selection");
+      } else {
+        setStep("repo-url");
+      }
     } else if (step === "diagram-config") {
       setStep("file-selection");
     }
