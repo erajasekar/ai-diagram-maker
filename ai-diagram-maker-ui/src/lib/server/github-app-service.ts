@@ -38,17 +38,9 @@ function getGitHubAppConfig() {
   const privateKey = process.env.GITHUB_APP_PRIVATE_KEY;
   const webhookSecret = process.env.GITHUB_APP_WEBHOOK_SECRET;
 
-  console.log('RAJA: [GitHubAppService] Config check:', {
-    hasAppId: !!appId,
-    appIdValue: appId,
-    hasPrivateKey: !!privateKey,
-    privateKeyLength: privateKey?.length,
-    hasWebhookSecret: !!webhookSecret,
-  });
-
   if (!appId || !privateKey) {
     throw new Error(
-      'RAJA: GitHub App configuration missing. Ensure GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY are set in environment variables.'
+      'GitHub App configuration missing. Ensure GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY are set in environment variables.'
     );
   }
 
@@ -87,28 +79,10 @@ export function generateJWT(): string {
   };
 
   try {
-    // Debug logging
-    console.log('RAJA: [GitHubAppService] JWT Payload:', {
-      iss: payload.iss,
-      issType: typeof payload.iss,
-      iat: payload.iat,
-      exp: payload.exp,
-      appIdRaw: config.appId,
-    });
-    
-    // Check if private key looks valid
-    const keyStartsWith = config.privateKey.substring(0, 30);
-    console.log('RAJA: [GitHubAppService] Private key starts with:', keyStartsWith);
-    console.log('RAJA: [GitHubAppService] Private key length:', config.privateKey.length);
-    
     const jwt = sign(payload, config.privateKey, { algorithm: 'RS256' });
-    
-    console.log('RAJA: [GitHubAppService] Generated JWT (expires in 10 minutes)');
-    console.log('RAJA: [GitHubAppService] JWT preview:', jwt.substring(0, 50) + '...');
-    
     return jwt;
   } catch (error) {
-    console.error('RAJA: [GitHubAppService] Failed to generate JWT:', error);
+    console.error('Failed to generate JWT:', error);
     throw new Error('Failed to generate GitHub App JWT. Check private key format.');
   }
 }
@@ -148,7 +122,7 @@ async function githubAppRequest<T>(
         errorData = { message: errorText };
       }
 
-      console.error('RAJA: [GitHubAppService] API error:', {
+      console.error('GitHub API error:', {
         status: response.status,
         path,
         error: errorData,
@@ -163,15 +137,13 @@ async function githubAppRequest<T>(
 
     const data = await response.json();
     
-    console.log('RAJA: [GitHubAppService] API request successful:', { path });
-    
     return data as T;
   } catch (error) {
     if (error instanceof GitHubAPIError) {
       throw error;
     }
 
-    console.error('RAJA: [GitHubAppService] Request failed:', error);
+    console.error('GitHub App API request failed:', error);
     throw new GitHubAPIError(
       error instanceof Error ? error.message : 'GitHub App API request failed',
       'NETWORK_ERROR',
@@ -210,8 +182,6 @@ export async function generateInstallationToken(
   }
 
   // Generate new token
-  console.log('RAJA: [GitHubAppService] Generating installation token for installation:', installationId);
-
   const jwt = generateJWT();
   
   try {
@@ -226,16 +196,14 @@ export async function generateInstallationToken(
       }
     );
 
-    console.log('RAJA: [GitHubAppService] Installation token generated, expires at:', tokenData.expires_at);
-
     // Cache the token (async, but don't wait for it)
-    installationTokenCache.set(installationId, tokenData.token).catch((error) => {
-      console.error('RAJA: [GitHubAppService] Failed to cache token (non-fatal):', error);
+    installationTokenCache.set(installationId, tokenData.token).catch(() => {
+      // Non-fatal error, token generation succeeded
     });
 
     return tokenData.token;
   } catch (error) {
-    console.error('RAJA: [GitHubAppService] Failed to generate installation token:', error);
+    console.error('Failed to generate installation token:', error);
     
     if (error instanceof GitHubAPIError && error.statusCode === 404) {
       throw new GitHubAPIError(
@@ -265,19 +233,12 @@ export async function generateInstallationToken(
 export async function getInstallation(
   installationId: string
 ): Promise<GitHubAppInstallation> {
-  console.log('RAJA: [GitHubAppService] Fetching installation details:', installationId);
-
   const jwt = generateJWT();
   
   const installation = await githubAppRequest<GitHubAppInstallation>(
     jwt,
     `/app/installations/${installationId}`
   );
-
-  console.log('RAJA: [GitHubAppService] Installation details fetched:', {
-    account: installation.account.login,
-    accountType: installation.account.type,
-  });
 
   return installation;
 }
@@ -306,8 +267,6 @@ export async function listInstallationRepositories(
   repositories: GitHubRepository[];
   totalCount: number;
 }> {
-  console.log('RAJA: [GitHubAppService] Listing repositories for installation:', installationId);
-
   // Generate installation token first
   const installationToken = await generateInstallationToken(installationId);
 
@@ -335,15 +294,15 @@ export async function listInstallationRepositories(
         errorData = { message: errorText };
       }
 
-      console.error('RAJA: [GitHubAppService] Failed to list repositories:', {
+      console.error('Failed to list repositories:', {
         status: response.status,
         error: errorData,
       });
 
       // Clear cached token if 401 (invalid token)
       if (response.status === 401) {
-        installationTokenCache.clear(installationId).catch((error) => {
-          console.error('RAJA: [GitHubAppService] Failed to clear token cache (non-fatal):', error);
+        installationTokenCache.clear(installationId).catch(() => {
+          // Non-fatal error
         });
         throw new GitHubAPIError(
           'Installation token is invalid. Please reconnect your GitHub App.',
@@ -361,11 +320,6 @@ export async function listInstallationRepositories(
 
     const data = await response.json();
 
-    console.log('RAJA: [GitHubAppService] Listed repositories:', {
-      count: data.repositories?.length || 0,
-      total: data.total_count,
-    });
-
     return {
       repositories: data.repositories || [],
       totalCount: data.total_count || 0,
@@ -375,7 +329,7 @@ export async function listInstallationRepositories(
       throw error;
     }
 
-    console.error('RAJA: [GitHubAppService] Request failed:', error);
+    console.error('Failed to list installation repositories:', error);
     throw new GitHubAPIError(
       error instanceof Error ? error.message : 'Failed to list installation repositories',
       'NETWORK_ERROR',
@@ -410,14 +364,14 @@ export function validateWebhookSignature(
   signature: string | null
 ): boolean {
   if (!signature) {
-    console.error('RAJA: [GitHubAppService] Webhook signature missing');
+    console.error('Webhook signature missing');
     return false;
   }
 
   const config = getGitHubAppConfig();
   
   if (!config.webhookSecret) {
-    console.error('RAJA: [GitHubAppService] Webhook secret not configured');
+    console.error('Webhook secret not configured');
     return false;
   }
 
@@ -435,21 +389,19 @@ export function validateWebhookSignature(
     const expectedBuffer = Buffer.from(expectedHash, 'hex');
 
     if (signatureBuffer.length !== expectedBuffer.length) {
-      console.error('RAJA: [GitHubAppService] Webhook signature length mismatch');
+      console.error('Webhook signature length mismatch');
       return false;
     }
 
     const isValid = timingSafeEqual(signatureBuffer, expectedBuffer);
 
     if (!isValid) {
-      console.error('RAJA: [GitHubAppService] Webhook signature validation failed');
-    } else {
-      console.log('RAJA: [GitHubAppService] Webhook signature validated successfully');
+      console.error('Webhook signature validation failed');
     }
 
     return isValid;
   } catch (error) {
-    console.error('RAJA: [GitHubAppService] Error validating webhook signature:', error);
+    console.error('Error validating webhook signature:', error);
     return false;
   }
 }

@@ -49,13 +49,6 @@ export async function createInstallationState(
   // Generate cryptographically secure random state (32 bytes = 64 hex chars)
   const state = randomBytes(32).toString('hex')
 
-  console.log('[RAJA] Creating installation state:', {
-    state: state.substring(0, 16) + '...',
-    userId,
-    workspaceId,
-    returnUrl,
-  })
-
   // Store state in database with 10-minute expiration
   const expiresAt = new Date()
   expiresAt.setMinutes(expiresAt.getMinutes() + 10)
@@ -93,17 +86,9 @@ export async function validateInstallationState(
     throw new Error('You must be logged in to complete installation')
   }
 
-  console.log('[RAJA] Validating installation state:', state.substring(0, 16) + '...')
-
   // Consume state (find, validate, and delete in one operation)
   // This prevents replay attacks by ensuring state is used only once
   const stateData = await consumeGitHubAppInstallationState(state, userId)
-
-  console.log('[RAJA] Installation state validated successfully:', {
-    userId: stateData.userId,
-    workspaceId: stateData.workspaceId,
-    returnUrl: stateData.returnUrl,
-  })
 
   return {
     state: stateData.state,
@@ -121,11 +106,7 @@ export async function validateInstallationState(
  * Should be called periodically (e.g., via cron job or on new state creation).
  */
 export async function cleanupExpiredStates(): Promise<void> {
-  const count = await deleteExpiredGitHubAppInstallationStates()
-
-  if (count > 0) {
-    console.log(`[RAJA] Cleaned up ${count} expired installation states`)
-  }
+  await deleteExpiredGitHubAppInstallationStates()
 }
 
 /**
@@ -159,17 +140,11 @@ export async function initiateGitHubAppInstallAction(
       }
     }
 
-    console.log('[RAJA] Initiating GitHub App installation:', {
-      userId,
-      workspaceId,
-      returnUrl,
-    })
-
     // Get GitHub App slug from environment (used in installation URL)
     // Note: This is the app name/slug (e.g., 'ai-diagram-maker-dev'), not the numeric ID
     const appSlug = process.env.GITHUB_APP_SLUG
     if (!appSlug) {
-      console.error('[RAJA] GITHUB_APP_SLUG not configured')
+      console.error('GITHUB_APP_SLUG not configured')
       return {
         success: false,
         error: 'GitHub App is not configured. Please contact support.',
@@ -180,8 +155,7 @@ export async function initiateGitHubAppInstallAction(
     const state = await createInstallationState(workspaceId, returnUrl)
 
     // Clean up expired states (opportunistic cleanup)
-    await cleanupExpiredStates().catch((err) => {
-      console.error('[RAJA] Failed to cleanup expired states:', err)
+    await cleanupExpiredStates().catch(() => {
       // Non-critical error, continue
     })
 
@@ -191,8 +165,6 @@ export async function initiateGitHubAppInstallAction(
     const installUrl = new URL(`https://github.com/apps/${appSlug}/installations/new`)
     installUrl.searchParams.set('state', state)
 
-    console.log('[RAJA] GitHub App installation URL generated:', installUrl.toString())
-
     return {
       success: true,
       data: {
@@ -201,7 +173,7 @@ export async function initiateGitHubAppInstallAction(
       },
     }
   } catch (error) {
-    console.error('[RAJA] Error initiating GitHub App installation:', error)
+    console.error('Error initiating GitHub App installation:', error)
 
     return {
       success: false,
@@ -234,8 +206,6 @@ export async function getInstallationStatusAction(
       }
     }
 
-    console.log('[RAJA] Checking installation status:', installationId)
-
     // Query connection by installation ID
     const connection = await prismaClient.sourceControlConnection.findFirst({
       where: {
@@ -256,12 +226,6 @@ export async function getInstallationStatusAction(
       }
     }
 
-    console.log('[RAJA] Installation status:', {
-      installationId,
-      isActive: connection.isActive,
-      displayName: connection.displayName,
-    })
-
     return {
       success: true,
       data: {
@@ -270,7 +234,7 @@ export async function getInstallationStatusAction(
       },
     }
   } catch (error) {
-    console.error('[RAJA] Error checking installation status:', error)
+    console.error('Error checking installation status:', error)
 
     return {
       success: false,

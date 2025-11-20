@@ -38,15 +38,9 @@ export async function GET(request: NextRequest) {
     const workspaceId = searchParams.get('workspace_id')
     const returnUrl = searchParams.get('return_url')
 
-    console.log('[RAJA] GitHub App setup started:', {
-      installationId,
-      workspaceId,
-      returnUrl,
-    })
-
     // Validate required parameters
     if (!installationId) {
-      console.error('[RAJA] Missing installation_id in setup')
+      console.error('Missing installation_id in setup')
       return NextResponse.json(
         {
           error: 'Invalid Request',
@@ -59,7 +53,7 @@ export async function GET(request: NextRequest) {
     // Get authenticated user
     const userId = await getUserId()
     if (!userId) {
-      console.error('[RAJA] User not authenticated in setup')
+      console.error('User not authenticated in setup')
       return NextResponse.json(
         {
           error: 'Unauthorized',
@@ -69,19 +63,15 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    console.log('[RAJA] User authenticated:', userId)
-
     // Check if installation already exists
     const existingConnection = await findSourceControlConnectionByInstallationId(
       installationId
     )
 
     if (existingConnection) {
-      console.log('[RAJA] Installation already exists:', existingConnection.id)
-
       // Verify it belongs to this user
       if (existingConnection.userId !== userId) {
-        console.error('[RAJA] Installation belongs to different user')
+        console.error('Installation belongs to different user')
         return NextResponse.json(
           {
             error: 'Forbidden',
@@ -97,10 +87,9 @@ export async function GET(request: NextRequest) {
 
     // Generate installation access token
     try {
-      console.log('[RAJA] Generating installation access token')
       await generateInstallationToken(installationId)
     } catch (error) {
-      console.error('[RAJA] Failed to generate installation token:', error)
+      console.error('Failed to generate installation token:', error)
       return NextResponse.json(
         {
           error: 'Installation Error',
@@ -113,10 +102,9 @@ export async function GET(request: NextRequest) {
     // Get installation details from GitHub
     let installation
     try {
-      console.log('[RAJA] Fetching installation details from GitHub')
       installation = await getInstallation(installationId)
     } catch (error) {
-      console.error('[RAJA] Failed to fetch installation details:', error)
+      console.error('Failed to fetch installation details:', error)
       return NextResponse.json(
         {
           error: 'GitHub API Error',
@@ -126,16 +114,9 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    console.log('[RAJA] Installation details retrieved:', {
-      accountType: installation.account.type,
-      accountLogin: installation.account.login,
-      accountId: installation.account.id,
-    })
-
     // Create SourceControlConnection record
     let connection
     try {
-      console.log('[RAJA] Creating source control connection in database')
 
       // For GitHub App, we store installation ID (not access token)
       // Access tokens are generated on-demand from installation ID
@@ -154,10 +135,8 @@ export async function GET(request: NextRequest) {
         },
         githubInstallationId: installationId, // GitHub App installation ID
       })
-
-      console.log('[RAJA] Source control connection created:', connection.id)
     } catch (error) {
-      console.error('[RAJA] Failed to create source control connection:', error)
+      console.error('Failed to create source control connection:', error)
       return NextResponse.json(
         {
           error: 'Database Error',
@@ -169,28 +148,21 @@ export async function GET(request: NextRequest) {
 
     // Fetch and sync repositories
     try {
-      console.log('[RAJA] Fetching and syncing repositories from GitHub')
-
       const result = await listInstallationRepositories(installationId, {
         perPage: 100,
       })
 
-      console.log('[RAJA] Found', result.repositories.length, 'repositories')
-
       // Sync repositories to database
       await syncRepositoriesToDatabase(connection.id, result.repositories)
-
-      console.log('[RAJA] Repositories synced successfully')
     } catch (error) {
-      console.error('[RAJA] Failed to sync repositories:', error)
+      console.error('Failed to sync repositories:', error)
       // Non-critical error - connection is created, repositories can be synced later
-      console.log('[RAJA] Continuing despite repository sync failure')
     }
 
     // Redirect to success page
     return redirectToSuccess(request, connection.id, workspaceId, returnUrl)
   } catch (error) {
-    console.error('[RAJA] Error in GitHub App setup:', error)
+    console.error('Error in GitHub App setup:', error)
 
     return NextResponse.json(
       {

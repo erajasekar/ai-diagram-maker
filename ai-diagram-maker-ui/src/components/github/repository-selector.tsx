@@ -97,8 +97,6 @@ export function RepositorySelector({
   const loadConnections = async () => {
     startTransition(async () => {
       try {
-        console.log('[RAJA] Loading GitHub connections')
-        
         const result = await getSourceControlConnectionsAction('github')
 
         if (result.success) {
@@ -112,7 +110,7 @@ export function RepositorySelector({
           setLoadError(result.error || 'Failed to load connections')
         }
       } catch (err) {
-        console.error('[RAJA] Error loading connections:', err)
+        console.error('Error loading GitHub connections:', err)
         setLoadError('Failed to load GitHub connections')
       }
     })
@@ -125,20 +123,17 @@ export function RepositorySelector({
 
     startTransition(async () => {
       try {
-        console.log('[RAJA] Loading repositories for connection:', connId, 'forceRefresh:', forceRefresh)
-        
         const result = await listRepositoriesForConnectionAction(connId, forceRefresh)
 
         if (result.success) {
           setRepositories(result.data)
           setLoadError(undefined)
-          console.log('[RAJA] Loaded', result.data.length, 'repositories')
         } else {
           setLoadError(result.error || 'Failed to load repositories')
           setRepositories([])
         }
       } catch (err) {
-        console.error('[RAJA] Error loading repositories:', err)
+        console.error('Error loading repositories:', err)
         setLoadError('Failed to load repositories')
         setRepositories([])
       } finally {

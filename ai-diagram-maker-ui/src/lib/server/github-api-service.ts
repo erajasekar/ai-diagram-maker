@@ -85,7 +85,7 @@ async function githubRequest<T>(
         errorData = { message: errorText };
       }
 
-      console.error('RAJA: GitHub API error:', {
+      console.error('GitHub API error:', {
         status: response.status,
         path,
         error: errorData,
@@ -142,18 +142,13 @@ async function githubRequest<T>(
 
     const data = await response.json();
 
-    console.log('RAJA: GitHub API request successful:', {
-      path,
-      rateLimit: `${rateLimit.remaining}/${rateLimit.limit}`,
-    });
-
     return { data: data as T, rateLimit };
   } catch (error) {
     if (error instanceof GitHubAPIError) {
       throw error;
     }
 
-    console.error('RAJA: GitHub API request failed:', error);
+    console.error('GitHub API request failed:', error);
     throw new GitHubAPIError(
       error instanceof Error ? error.message : 'GitHub API request failed',
       'NETWORK_ERROR',
@@ -210,12 +205,6 @@ export async function listUserRepositories(
 
   const hasMore = data.length === (options?.perPage || 100);
 
-  console.log('RAJA: Listed repositories:', {
-    count: data.length,
-    page: options?.page || 1,
-    hasMore,
-  });
-
   return {
     repositories: data,
     rateLimit,
@@ -249,12 +238,6 @@ export async function getRepositoryMetadata(
     accessToken,
     `/repos/${owner}/${repo}`
   );
-
-  console.log('RAJA: Fetched repository metadata:', {
-    fullName: data.full_name,
-    private: data.private,
-    defaultBranch: data.default_branch,
-  });
 
   return {
     repository: data,
@@ -305,12 +288,6 @@ export async function listBranches(
 
   const hasMore = data.length === (options?.perPage || 100);
 
-  console.log('RAJA: Listed branches:', {
-    repository: `${owner}/${repo}`,
-    count: data.length,
-    hasMore,
-  });
-
   return {
     branches: data,
     rateLimit,
@@ -356,13 +333,6 @@ export async function getContents(
     `/repos/${owner}/${repo}/contents/${path}${queryString}`
   );
 
-  console.log('RAJA: Fetched contents:', {
-    repository: `${owner}/${repo}`,
-    path,
-    ref: ref || 'default',
-    isDirectory: Array.isArray(data),
-  });
-
   return {
     content: data,
     rateLimit,
@@ -394,21 +364,12 @@ export async function testRepositoryAccess(
   try {
     const { repository } = await getRepositoryMetadata(accessToken, owner, repo);
 
-    console.log('RAJA: Repository access test passed:', {
-      fullName: repository.full_name,
-      hasAccess: true,
-    });
-
     return {
       hasAccess: true,
       repository,
     };
   } catch (error) {
     if (error instanceof GitHubAPIError) {
-      console.log('RAJA: Repository access test failed:', {
-        fullName: `${owner}/${repo}`,
-        error: error.code,
-      });
 
       return {
         hasAccess: false,
@@ -443,11 +404,6 @@ export async function getRateLimit(
     accessToken,
     '/rate_limit'
   );
-
-  console.log('RAJA: Fetched rate limit:', {
-    core: `${data.resources.core.remaining}/${data.resources.core.limit}`,
-    search: `${data.resources.search.remaining}/${data.resources.search.limit}`,
-  });
 
   return data;
 }
@@ -497,8 +453,6 @@ export async function syncRepositoriesToDatabase(
   connectionId: string,
   githubRepos: GitHubRepository[]
 ): Promise<Repository[]> {
-  console.log('RAJA: Syncing', githubRepos.length, 'repositories to database for connection:', connectionId);
-
   const syncedRepos: Repository[] = [];
 
   for (const githubRepo of githubRepos) {
@@ -535,12 +489,10 @@ export async function syncRepositoriesToDatabase(
         updatedAt: repo.updatedAt,
       });
     } catch (error) {
-      console.error('RAJA: Failed to sync repository:', githubRepo.full_name, error);
+      console.error('Failed to sync repository:', githubRepo.full_name, error);
       // Continue syncing other repositories even if one fails
     }
   }
-
-  console.log('RAJA: Successfully synced', syncedRepos.length, 'repositories to database');
 
   return syncedRepos;
 }

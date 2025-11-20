@@ -25,15 +25,9 @@ export async function GET(request: NextRequest) {
     const setupAction = searchParams.get('setup_action')
     const state = searchParams.get('state')
 
-    console.log('[RAJA] GitHub App callback received:', {
-      installationId,
-      setupAction,
-      hasState: !!state,
-    })
-
     // Validate required parameters
     if (!installationId) {
-      console.error('[RAJA] Missing installation_id in callback')
+      console.error('Missing installation_id in callback')
       return NextResponse.json(
         {
           error: 'Invalid Request',
@@ -44,7 +38,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!state) {
-      console.error('[RAJA] Missing state parameter in callback')
+      console.error('Missing state parameter in callback')
       return NextResponse.json(
         {
           error: 'Invalid Request',
@@ -59,7 +53,7 @@ export async function GET(request: NextRequest) {
     try {
       stateData = await validateInstallationState(state)
     } catch (error) {
-      console.error('[RAJA] State validation failed:', error)
+      console.error('State validation failed:', error)
       return NextResponse.json(
         {
           error: 'Invalid Request',
@@ -71,12 +65,6 @@ export async function GET(request: NextRequest) {
         { status: 400 }
       )
     }
-
-    console.log('[RAJA] State validated, redirecting to setup:', {
-      installationId,
-      userId: stateData.userId,
-      workspaceId: stateData.workspaceId,
-    })
 
     // Construct setup URL with installation ID and preserved state data
     const setupUrl = new URL('/api/auth/github/setup', request.url)
@@ -90,12 +78,10 @@ export async function GET(request: NextRequest) {
       setupUrl.searchParams.set('return_url', stateData.returnUrl)
     }
 
-    console.log('[RAJA] Redirecting to setup:', setupUrl.pathname)
-
     // Redirect to setup route to complete installation
     return NextResponse.redirect(setupUrl)
   } catch (error) {
-    console.error('[RAJA] Error in GitHub App callback:', error)
+    console.error('Error in GitHub App callback:', error)
 
     return NextResponse.json(
       {

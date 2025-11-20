@@ -80,14 +80,8 @@ export async function POST(request: NextRequest) {
     const event = request.headers.get('X-GitHub-Event')
     const deliveryId = request.headers.get('X-GitHub-Delivery')
 
-    console.log('[RAJA] GitHub webhook received:', {
-      event,
-      deliveryId,
-      hasSignature: !!signature,
-    })
-
     if (!signature) {
-      console.error('[RAJA] Webhook missing signature')
+      console.error('Webhook missing signature')
       return NextResponse.json(
         { error: 'Missing webhook signature' },
         { status: 400 }
@@ -100,14 +94,12 @@ export async function POST(request: NextRequest) {
     // Validate webhook signature (prevents spoofing)
     const isValid = validateWebhookSignature(body, signature)
     if (!isValid) {
-      console.error('[RAJA] Webhook signature validation failed')
+      console.error('Webhook signature validation failed')
       return NextResponse.json(
         { error: 'Invalid webhook signature' },
         { status: 401 }
       )
     }
-
-    console.log('[RAJA] Webhook signature validated successfully')
 
     // Parse payload
     const payload: WebhookPayload = JSON.parse(body)
@@ -123,12 +115,13 @@ export async function POST(request: NextRequest) {
         break
 
       default:
-        console.log('[RAJA] Ignoring unhandled webhook event:', event)
+        // Unhandled webhook event - ignore
+        break
     }
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('[RAJA] Error processing GitHub webhook:', error)
+    console.error('Error processing GitHub webhook:', error)
 
     return NextResponse.json(
       {
@@ -154,12 +147,6 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
   const installationId = String(payload.installation.id)
   const action = payload.action
 
-  console.log('[RAJA] Handling installation event:', {
-    action,
-    installationId,
-    account: payload.installation.account.login,
-  })
-
   const connection = await findSourceControlConnectionByInstallationId(installationId)
 
   switch (action) {
@@ -168,33 +155,26 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
       // This should already be handled by the setup route
       // But we can mark it as active if it exists
       if (connection) {
-        console.log('[RAJA] Marking installation as active:', installationId)
         await prisma.sourceControlConnection.update({
           where: { id: connection.id },
           data: { isActive: true, updatedAt: new Date() },
         })
-      } else {
-        console.log('[RAJA] Installation created webhook received but no connection found (will be created by setup route)')
       }
       break
 
     case 'deleted':
       // Installation deleted (app uninstalled)
       if (connection) {
-        console.log('[RAJA] Marking installation as inactive (deleted):', installationId)
         await prisma.sourceControlConnection.update({
           where: { id: connection.id },
           data: { isActive: false, updatedAt: new Date() },
         })
-      } else {
-        console.log('[RAJA] Installation deleted webhook received but no connection found')
       }
       break
 
     case 'suspend':
       // Installation suspended
       if (connection) {
-        console.log('[RAJA] Marking installation as inactive (suspended):', installationId)
         await prisma.sourceControlConnection.update({
           where: { id: connection.id },
           data: { isActive: false, updatedAt: new Date() },
@@ -205,7 +185,6 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
     case 'unsuspend':
       // Installation unsuspended
       if (connection) {
-        console.log('[RAJA] Marking installation as active (unsuspended):', installationId)
         await prisma.sourceControlConnection.update({
           where: { id: connection.id },
           data: { isActive: true, updatedAt: new Date() },
@@ -214,7 +193,8 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
       break
 
     default:
-      console.log('[RAJA] Ignoring unhandled installation action:', action)
+      // Unhandled installation action
+      break
   }
 }
 
@@ -229,46 +209,22 @@ async function handleInstallationRepositoriesEvent(
   const installationId = String(payload.installation.id)
   const action = payload.action
 
-  console.log('[RAJA] Handling installation_repositories event:', {
-    action,
-    installationId,
-  })
-
   const connection = await findSourceControlConnectionByInstallationId(installationId)
 
   if (!connection) {
-    console.error('[RAJA] Connection not found for installation:', installationId)
+    console.error('Connection not found for installation:', installationId)
     return
   }
 
   switch (action) {
     case 'added':
       // Repositories added to installation
-      if (payload.repositories_added && payload.repositories_added.length > 0) {
-        console.log(
-          '[RAJA] Syncing',
-          payload.repositories_added.length,
-          'added repositories'
-        )
-
-        // For repositories added via webhook, we should fetch full details
-        // For now, just log them - they'll be synced on next repository refresh
-        console.log('[RAJA] Repositories added:', payload.repositories_added.map(r => r.full_name))
-        
-        // TODO: Optionally trigger full repository sync here
-        // This would require generating an installation token and fetching full repo details
-      }
+      // They'll be synced on next repository refresh
       break
 
     case 'removed':
       // Repositories removed from installation
       if (payload.repositories_removed && payload.repositories_removed.length > 0) {
-        console.log(
-          '[RAJA] Deactivating',
-          payload.repositories_removed.length,
-          'removed repositories'
-        )
-
         // Mark repositories as inactive by external ID
         for (const repo of payload.repositories_removed) {
           try {
@@ -282,17 +238,17 @@ async function handleInstallationRepositoriesEvent(
               await prisma.sourceControlRepository.delete({
                 where: { id: existingRepo.id },
               })
-              console.log('[RAJA] Removed repository:', repo.full_name)
             }
           } catch (error) {
-            console.error('[RAJA] Failed to remove repository:', repo.full_name, error)
+            console.error('Failed to remove repository:', repo.full_name, error)
           }
         }
       }
       break
 
     default:
-      console.log('[RAJA] Ignoring unhandled installation_repositories action:', action)
+      // Unhandled installation_repositories action
+      break
   }
 }
 

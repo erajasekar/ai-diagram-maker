@@ -1,7 +1,6 @@
 import { config } from "@/lib/config";
 import type { PrismaClient as PrismaClientType } from "@prisma/client";
 
-// RAJA: Prisma client initialization - this module is loaded once at startup
 let initializationCount = 0;
 
 /**

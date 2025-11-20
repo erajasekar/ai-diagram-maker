@@ -38,15 +38,9 @@ class InstallationTokenCache {
       const key = this.getKey(installationId);
       const token = await this.cache.get(key);
       
-      if (!token) {
-        console.log(`RAJA: [InstallationTokenCache] Cache miss for installation ${installationId}`);
-        return null;
-      }
-
-      console.log(`RAJA: [InstallationTokenCache] Cache hit for installation ${installationId}`);
       return token;
     } catch (error) {
-      console.error(`RAJA: [InstallationTokenCache] Error getting token for installation ${installationId}:`, error);
+      console.error(`Error getting token for installation ${installationId}:`, error);
       return null; // Fail gracefully - generate new token on cache error
     }
   }
@@ -59,11 +53,8 @@ class InstallationTokenCache {
     try {
       const key = this.getKey(installationId);
       await this.cache.set(key, token, this.TTL_SECONDS);
-      
-      const expiresAt = new Date(Date.now() + (this.TTL_SECONDS * 1000));
-      console.log(`RAJA: [InstallationTokenCache] Token cached for installation ${installationId}, expires at ${expiresAt.toISOString()}`);
     } catch (error) {
-      console.error(`RAJA: [InstallationTokenCache] Error caching token for installation ${installationId}:`, error);
+      console.error(`Error caching token for installation ${installationId}:`, error);
       // Don't throw - caching is an optimization, not critical
     }
   }
@@ -76,9 +67,8 @@ class InstallationTokenCache {
     try {
       const key = this.getKey(installationId);
       await this.cache.delete(key);
-      console.log(`RAJA: [InstallationTokenCache] Cleared token for installation ${installationId}`);
     } catch (error) {
-      console.error(`RAJA: [InstallationTokenCache] Error clearing token for installation ${installationId}:`, error);
+      console.error(`Error clearing token for installation ${installationId}:`, error);
     }
   }
 
@@ -91,7 +81,7 @@ class InstallationTokenCache {
       const key = this.getKey(installationId);
       return await this.cache.exists(key);
     } catch (error) {
-      console.error(`RAJA: [InstallationTokenCache] Error checking token existence for installation ${installationId}:`, error);
+      console.error(`Error checking token existence for installation ${installationId}:`, error);
       return false;
     }
   }

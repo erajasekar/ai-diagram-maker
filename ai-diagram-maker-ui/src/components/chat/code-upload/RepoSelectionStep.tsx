@@ -38,7 +38,7 @@ export function RepoSelectionStep({
           setHasConnections(true);
         }
       } catch (err) {
-        console.error('[RAJA] Error checking connections:', err);
+        console.error('Error checking GitHub connections:', err);
       } finally {
         setIsLoadingConnections(false);
       }
@@ -57,7 +57,6 @@ export function RepoSelectionStep({
 
       if (event.data?.type === 'github-installation-complete') {
         const { connectionId } = event.data;
-        console.log('[RAJA] GitHub installation complete:', connectionId);
         
         // Force RepositorySelector to remount and reload connections
         setRefreshKey(prev => prev + 1);

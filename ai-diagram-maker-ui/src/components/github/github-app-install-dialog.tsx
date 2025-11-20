@@ -85,7 +85,6 @@ export function GitHubAppInstallDialog({
 
       if (event.data?.type === 'github-installation-complete') {
         const { connectionId } = event.data
-        console.log('[RAJA] GitHub installation complete:', connectionId)
         
         // Close the dialog
         onOpenChange(false)

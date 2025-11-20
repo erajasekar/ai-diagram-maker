@@ -96,7 +96,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     } else if (type === "private") {
       // Check if workspace has a source control association
       if (!workspaceId) {
-        console.log('[RAJA] No workspaceId provided for private repo selection');
         setFetchError("Please select a workspace before connecting a private repository");
         return;
       }
@@ -105,11 +104,10 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       setFetchError(null);
       
       try {
-        console.log('[RAJA] Checking workspace source control settings for workspace:', workspaceId);
         const result = await getWorkspaceSourceControlSettingsAction(workspaceId);
         
         if (!result.success) {
-          console.error('[RAJA] Error checking workspace settings:', result.error);
+          console.error('Error checking workspace settings:', result.error);
           setFetchError(result.error || 'Failed to check workspace settings');
           setIsCheckingAssociation(false);
           return;
@@ -117,7 +115,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
         
         // If workspace has repository association, pre-select it
         if (result.data && result.data.repository) {
-          console.log('[RAJA] Workspace has repository association:', result.data.repository.fullName);
           setSelectedRepositoryId(result.data.repository.id);
           setRepositoryUrl(`https://github.com/${result.data.repository.fullName}`);
         }
@@ -125,7 +122,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
         // Always go to repo-selection step - user can keep pre-selected repo or change it
         setStep("repo-selection");
       } catch (error) {
-        console.error('[RAJA] Error checking workspace association:', error);
+        console.error('Error checking workspace association:', error);
         setFetchError(error instanceof Error ? error.message : 'Failed to check workspace settings');
       } finally {
         setIsCheckingAssociation(false);
@@ -165,7 +162,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       // For private repos, get the installation token
       let accessToken: string | undefined;
       if (repoType === 'private' && selectedRepositoryId) {
-        console.log('[RAJA] Fetching access token for private repo:', selectedRepositoryId);
         const tokenResult = await getRepositoryAccessTokenAction(selectedRepositoryId);
         
         if (!tokenResult.success) {
@@ -174,7 +170,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
         }
         
         accessToken = tokenResult.data.accessToken;
-        console.log('[RAJA] Got access token for private repo');
       }
 
       const items = await fetchGitHubRepoTree(repoInfo, accessToken);
@@ -232,7 +227,6 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   };
 
   const handleRepositorySelect = async (repoId: string, repository: Repository) => {
-    console.log('[RAJA] Repository selected:', repository.fullName);
     setSelectedRepositoryId(repoId);
     setRepositoryUrl(`https://github.com/${repository.fullName}`);
 
@@ -240,14 +234,12 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     if (workspaceId) {
       try {
         const result = await associateRepositoryWithWorkspaceAction(workspaceId, repoId);
-        if (result.success) {
-          console.log('[RAJA] Repository associated with workspace');
-        } else {
-          console.error('[RAJA] Failed to associate repository:', result.error);
+        if (!result.success) {
+          console.error('Failed to associate repository:', result.error);
           setFetchError(result.error || 'Failed to associate repository with workspace');
         }
       } catch (error) {
-        console.error('[RAJA] Error associating repository:', error);
+        console.error('Error associating repository:', error);
         setFetchError('Failed to associate repository with workspace');
       }
     }

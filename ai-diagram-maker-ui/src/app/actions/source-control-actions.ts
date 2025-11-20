@@ -47,8 +47,6 @@ export async function getSourceControlConnectionsAction(
       }
     }
 
-    console.log('[RAJA] Fetching source control connections for user:', userId, provider || 'all providers')
-
     const connections = await getSourceControlConnections(userId, provider)
 
     // Transform to include repository count
@@ -67,7 +65,7 @@ export async function getSourceControlConnectionsAction(
       data: connectionsWithCount,
     }
   } catch (error) {
-    console.error('[RAJA] Error fetching source control connections:', error)
+    console.error('Error fetching source control connections:', error)
     
     return {
       success: false,
@@ -96,8 +94,6 @@ export async function disconnectSourceControlConnectionAction(
       }
     }
 
-    console.log('[RAJA] Disconnecting source control connection:', connectionId)
-
     // Verify user owns this connection
     const connection = await getSourceControlConnection(connectionId, userId)
     if (!connection) {
@@ -116,8 +112,6 @@ export async function disconnectSourceControlConnectionAction(
     // Deactivate the connection
     await deactivateSourceControlConnection(connectionId, userId)
 
-    console.log('[RAJA] Connection disconnected:', connectionId, 'affected workspaces:', affectedWorkspaces)
-
     // Revalidate relevant paths
     revalidatePath('/account/source-control')
     revalidatePath('/diagram/new')
@@ -131,7 +125,7 @@ export async function disconnectSourceControlConnectionAction(
       },
     }
   } catch (error) {
-    console.error('[RAJA] Error disconnecting source control connection:', error)
+    console.error('Error disconnecting source control connection:', error)
     
     return {
       success: false,
@@ -163,8 +157,6 @@ export async function listRepositoriesForConnectionAction(
       }
     }
 
-    console.log('[RAJA] Listing repositories for connection:', connectionId, 'forceRefresh:', forceRefresh)
-
     // Verify user owns this connection
     const connection = await getSourceControlConnection(connectionId, userId)
     if (!connection) {
@@ -187,8 +179,6 @@ export async function listRepositoriesForConnectionAction(
     // GitHub App approach: generate installation token from installation ID, not decrypt stored token
     if (forceRefresh && connection.githubInstallationId) {
       try {
-        console.log('[RAJA] Force refresh: generating installation token')
-        
         // Generate installation token from installation ID
         const accessToken = await generateInstallationToken(
           connection.githubInstallationId
@@ -201,14 +191,10 @@ export async function listRepositoriesForConnectionAction(
           perPage: 100,
         })
 
-        console.log('[RAJA] Fetched', githubRepos.length, 'repositories from GitHub')
-
         // Sync to database
         repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
-
-        console.log('[RAJA] Synced', repositories.length, 'repositories to database')
       } catch (error) {
-        console.error('[RAJA] Failed to fetch repositories from GitHub:', error)
+        console.error('Failed to fetch repositories from GitHub:', error)
         return {
           success: false,
           error: error instanceof Error 
@@ -221,8 +207,6 @@ export async function listRepositoriesForConnectionAction(
       repositories = await getRepositoriesForConnection(connectionId)
       
       if (repositories.length === 0) {
-        console.log('[RAJA] No cached repositories found, trying to sync')
-        
         // If no cached repos and we have installation ID, try to sync
         if (connection.githubInstallationId) {
           try {
@@ -235,9 +219,8 @@ export async function listRepositoriesForConnectionAction(
               perPage: 100,
             })
             repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
-            console.log('[RAJA] Synced', repositories.length, 'repositories after cache miss')
           } catch (error) {
-            console.error('[RAJA] Failed to sync repositories:', error)
+            console.error('Failed to sync repositories:', error)
             return {
               success: false,
               error: 'No repositories found. Try reconnecting your GitHub account.',
@@ -252,14 +235,12 @@ export async function listRepositoriesForConnectionAction(
       }
     }
 
-    console.log('[RAJA] Returning', repositories.length, 'repositories')
-
     return {
       success: true,
       data: repositories,
     }
   } catch (error) {
-    console.error('[RAJA] Error listing repositories:', error)
+    console.error('Error listing repositories:', error)
     
     // Handle specific error cases
     if (error instanceof Error && error.message.includes('401')) {
@@ -297,8 +278,6 @@ export async function listBranchesForRepositoryAction(
       }
     }
 
-    console.log('[RAJA] Listing branches for repository:', repositoryId)
-
     // Get repository with connection
     const repository = await getRepository(repositoryId, userId)
     if (!repository) {
@@ -334,8 +313,6 @@ export async function listBranchesForRepositoryAction(
     // Fetch branches from GitHub API
     const { branches: githubBranches } = await listBranches(accessToken, owner, repo)
 
-    console.log('[RAJA] Fetched', githubBranches.length, 'branches for', repository.fullName)
-
     // Transform to our Branch type (preserve commit structure)
     const branches: Branch[] = githubBranches.map((branch) => ({
       name: branch.name,
@@ -351,7 +328,7 @@ export async function listBranchesForRepositoryAction(
       data: branches,
     }
   } catch (error) {
-    console.error('[RAJA] Error listing branches:', error)
+    console.error('Error listing branches:', error)
     
     if (error instanceof Error && error.message.includes('401')) {
       return {
@@ -388,8 +365,6 @@ export async function getRepositoryAccessTokenAction(
       }
     }
 
-    console.log('[RAJA] Getting access token for repository:', repositoryId)
-
     // Get repository with connection
     const repository = await getRepository(repositoryId, userId)
     if (!repository) {
@@ -422,8 +397,6 @@ export async function getRepositoryAccessTokenAction(
     // Parse repository full name (owner/repo)
     const { owner, repo } = parseRepositoryFullName(repository.fullName)
 
-    console.log('[RAJA] Generated access token for', repository.fullName)
-
     return {
       success: true,
       data: {
@@ -433,7 +406,7 @@ export async function getRepositoryAccessTokenAction(
       },
     }
   } catch (error) {
-    console.error('[RAJA] Error getting repository access token:', error)
+    console.error('Error getting repository access token:', error)
 
     return {
       success: false,
@@ -466,8 +439,6 @@ export async function associateRepositoryWithWorkspaceAction(
       }
     }
 
-    console.log('[RAJA] Associating repository', repositoryId, 'with workspace', workspaceId)
-
     // Verify user owns the workspace
     const workspaceOwner = await getWorkspaceOwner(workspaceId)
     if (workspaceOwner !== userId) {
@@ -493,8 +464,6 @@ export async function associateRepositoryWithWorkspaceAction(
       repository.defaultBranch // Default branch as fallback
     )
 
-    console.log('[RAJA] Repository associated successfully:', settings.id)
-
     // Revalidate relevant paths
     revalidatePath(`/workspace/${workspaceId}`)
     revalidatePath(`/workspace/${workspaceId}/settings`)
@@ -505,7 +474,7 @@ export async function associateRepositoryWithWorkspaceAction(
       data: settings,
     }
   } catch (error) {
-    console.error('[RAJA] Error associating repository with workspace:', error)
+    console.error('Error associating repository with workspace:', error)
     
     return {
       success: false,
@@ -534,8 +503,6 @@ export async function getWorkspaceSourceControlSettingsAction(
       }
     }
 
-    console.log('[RAJA] Fetching source control settings for workspace:', workspaceId)
-
     // Verify user owns the workspace
     const workspaceOwner = await getWorkspaceOwner(workspaceId)
     if (workspaceOwner !== userId) {
@@ -548,18 +515,12 @@ export async function getWorkspaceSourceControlSettingsAction(
     // Get settings (may be null if no repository associated)
     const settings = await getWorkspaceSettings(workspaceId, userId)
 
-    if (settings) {
-      console.log('[RAJA] Found source control settings:', settings.id, 'repository:', settings.repository?.fullName)
-    } else {
-      console.log('[RAJA] No source control settings for workspace')
-    }
-
     return {
       success: true,
       data: settings,
     }
   } catch (error) {
-    console.error('[RAJA] Error fetching workspace source control settings:', error)
+    console.error('Error fetching workspace source control settings:', error)
     
     return {
       success: false,

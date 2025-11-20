@@ -101,20 +101,17 @@ export function BranchSelector({
   const loadBranches = async (repoId: string) => {
     startTransition(async () => {
       try {
-        console.log('[RAJA] Loading branches for repository:', repoId)
-        
         const result = await listBranchesForRepositoryAction(repoId)
 
         if (result.success) {
           setBranches(result.data)
           setLoadError(undefined)
-          console.log('[RAJA] Loaded', result.data.length, 'branches')
         } else {
           setLoadError(result.error || 'Failed to load branches')
           setBranches([])
         }
       } catch (err) {
-        console.error('[RAJA] Error loading branches:', err)
+        console.error('Error loading branches:', err)
         setLoadError('Failed to load branches')
         setBranches([])
       }
