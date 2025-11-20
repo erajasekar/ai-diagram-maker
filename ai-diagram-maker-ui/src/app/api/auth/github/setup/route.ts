@@ -219,19 +219,20 @@ function redirectToSuccess(
   successPageUrl.searchParams.set('connection_id', connectionId)
   
   // Determine where to return to after showing success page
-  let finalReturnUrl: string
+  // If no explicit return URL, let the window close automatically
+  let finalReturnUrl: string | undefined
   
   if (returnUrl) {
     finalReturnUrl = returnUrl
   } else if (workspaceId) {
     // Default return to diagram/new if workspace ID provided
     finalReturnUrl = `/diagram/new?workspace_id=${workspaceId}&connection_id=${connectionId}&github_connected=true`
-  } else {
-    // Default to source control settings
-    finalReturnUrl = `/account/source-control?success=true&connection_id=${connectionId}`
   }
+  // Otherwise, don't set a return URL - the success page will close the popup
   
-  successPageUrl.searchParams.set('return_url', finalReturnUrl)
+  if (finalReturnUrl) {
+    successPageUrl.searchParams.set('return_url', finalReturnUrl)
+  }
   
   return NextResponse.redirect(successPageUrl)
 }
