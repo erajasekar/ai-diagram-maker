@@ -52,6 +52,8 @@ export interface CodeUploadData {
   excludePatterns: string[];
   diagramType: DiagramType;
   instructions: string;
+  repositoryId?: string; // For private repos, to regenerate token
+  accessToken?: string; // GitHub access token for private repos
 }
 
 type RepoType = "public" | "private";
@@ -70,6 +72,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [selectedRepositoryId, setSelectedRepositoryId] = useState<string | undefined>(undefined);
   const [isCheckingAssociation, setIsCheckingAssociation] = useState(false);
+  const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
 
   const handleClose = () => {
     // Reset state when closing
@@ -85,6 +88,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     setFetchError(null);
     setSelectedRepositoryId(undefined);
     setIsCheckingAssociation(false);
+    setAccessToken(undefined);
     onOpenChange(false);
   };
 
@@ -160,19 +164,25 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       }
 
       // For private repos, get the installation token
-      let accessToken: string | undefined;
+      let tokenForFetch: string | undefined;
       if (repoType === 'private' && selectedRepositoryId) {
+        console.log('RAJA: Fetching access token for repository:', selectedRepositoryId);
         const tokenResult = await getRepositoryAccessTokenAction(selectedRepositoryId);
         
         if (!tokenResult.success) {
+          console.log('RAJA: Failed to get access token:', tokenResult.error);
           setFetchError(tokenResult.error || 'Failed to get repository access token');
           return;
         }
         
-        accessToken = tokenResult.data.accessToken;
+        tokenForFetch = tokenResult.data.accessToken;
+        console.log('RAJA: Access token retrieved (length):', tokenForFetch?.length || 0);
+        
+        // Store token for later use when generating diagram
+        setAccessToken(tokenForFetch);
       }
 
-      const items = await fetchGitHubRepoTree(repoInfo, accessToken);
+      const items = await fetchGitHubRepoTree(repoInfo, tokenForFetch);
       const tree = buildTreeStructure(items);
       
       setTreeStructure(tree);
@@ -261,7 +271,12 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       excludePatterns: excludePatterns,
       diagramType,
       instructions,
+      repositoryId: selectedRepositoryId, // Pass repository ID for token regeneration
+      accessToken: accessToken, // Pass current token (will be regenerated if expired)
     };
+    
+    console.log('RAJA: Generating diagram with repository ID:', selectedRepositoryId);
+    console.log('RAJA: Access token provided (length):', accessToken?.length || 0);
 
     // Close dialog immediately
     handleClose();
