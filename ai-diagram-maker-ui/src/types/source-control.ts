@@ -63,7 +63,7 @@ export interface GitHubAppInstallationToken {
 export interface GitHubAppJWTPayload {
   iat: number; // Issued at (current time)
   exp: number; // Expiration (10 minutes from now)
-  iss: string; // Issuer (GitHub App ID)
+  iss: number; // Issuer (GitHub App ID - must be integer)
 }
 
 // GitHub Webhook Event Types

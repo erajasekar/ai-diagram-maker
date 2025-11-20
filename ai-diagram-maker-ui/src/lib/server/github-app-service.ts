@@ -38,6 +38,14 @@ function getGitHubAppConfig() {
   const privateKey = process.env.GITHUB_APP_PRIVATE_KEY;
   const webhookSecret = process.env.GITHUB_APP_WEBHOOK_SECRET;
 
+  console.log('RAJA: [GitHubAppService] Config check:', {
+    hasAppId: !!appId,
+    appIdValue: appId,
+    hasPrivateKey: !!privateKey,
+    privateKeyLength: privateKey?.length,
+    hasWebhookSecret: !!webhookSecret,
+  });
+
   if (!appId || !privateKey) {
     throw new Error(
       'RAJA: GitHub App configuration missing. Ensure GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY are set in environment variables.'
@@ -75,13 +83,28 @@ export function generateJWT(): string {
   const payload: GitHubAppJWTPayload = {
     iat: now - 60, // Issued 60 seconds ago (to account for clock skew)
     exp: now + (10 * 60), // Expires in 10 minutes
-    iss: config.appId, // Issuer is the GitHub App ID
+    iss: parseInt(config.appId, 10), // Issuer is the GitHub App ID (must be integer)
   };
 
   try {
+    // Debug logging
+    console.log('RAJA: [GitHubAppService] JWT Payload:', {
+      iss: payload.iss,
+      issType: typeof payload.iss,
+      iat: payload.iat,
+      exp: payload.exp,
+      appIdRaw: config.appId,
+    });
+    
+    // Check if private key looks valid
+    const keyStartsWith = config.privateKey.substring(0, 30);
+    console.log('RAJA: [GitHubAppService] Private key starts with:', keyStartsWith);
+    console.log('RAJA: [GitHubAppService] Private key length:', config.privateKey.length);
+    
     const jwt = sign(payload, config.privateKey, { algorithm: 'RS256' });
     
     console.log('RAJA: [GitHubAppService] Generated JWT (expires in 10 minutes)');
+    console.log('RAJA: [GitHubAppService] JWT preview:', jwt.substring(0, 50) + '...');
     
     return jwt;
   } catch (error) {
