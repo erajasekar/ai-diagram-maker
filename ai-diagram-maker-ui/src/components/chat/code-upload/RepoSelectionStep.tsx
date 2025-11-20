@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
-import { Github, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Github, AlertCircle, CheckCircle2, Lock, Loader2 } from "lucide-react";
 import { RepositorySelector } from "@/components/github/repository-selector";
-import { GitHubAppInstallDialog } from "@/components/github/github-app-install-dialog";
 import { getSourceControlConnectionsAction } from "@/app/actions/source-control-actions";
+import { initiateGitHubAppInstallAction } from "@/app/actions/github-app-actions";
 import type { Repository } from "@/types/source-control";
 
 interface RepoSelectionStepProps {
@@ -22,9 +22,10 @@ export function RepoSelectionStep({
   workspaceId,
   error,
 }: RepoSelectionStepProps) {
-  const [showAppInstallDialog, setShowAppInstallDialog] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [hasConnections, setHasConnections] = useState(false);
   const [isLoadingConnections, setIsLoadingConnections] = useState(true);
+  const [installError, setInstallError] = useState<string | undefined>(undefined);
   // Key to force RepositorySelector to remount and refresh after new connection
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -46,23 +47,75 @@ export function RepoSelectionStep({
     checkConnections();
   }, [refreshKey]);
 
-  return (
-    <>
-      <div className="space-y-4">
-        {/* Info Banner */}
-        <Alert className="border-primary/20 bg-primary/5">
-          <CheckCircle2 className="size-4 text-primary" />
-          <div className="ml-2">
-            <p className="text-sm font-medium">Select Private Repository</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {hasConnections 
-                ? "Choose from your connected GitHub repositories"
-                : "Connect your GitHub account to access private repositories"}
-            </p>
-          </div>
-        </Alert>
+  // Monitor for installation completion via window messages
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Verify the message is from our app
+      if (event.origin !== window.location.origin) {
+        return;
+      }
 
-        {/* Repository Selector */}
+      if (event.data?.type === 'github-installation-complete') {
+        const { connectionId } = event.data;
+        console.log('[RAJA] GitHub installation complete:', connectionId);
+        
+        // Force RepositorySelector to remount and reload connections
+        setRefreshKey(prev => prev + 1);
+        setHasConnections(true);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  const handleConnectGitHub = () => {
+    startTransition(async () => {
+      try {
+        setInstallError(undefined);
+
+        // Initiate GitHub App installation flow
+        const returnUrl = typeof window !== 'undefined' ? window.location.pathname : undefined;
+        const result = await initiateGitHubAppInstallAction(workspaceId, returnUrl);
+
+        if (result.success) {
+          // Open GitHub App installation page in new tab
+          const newWindow = window.open(result.data.installUrl, '_blank', 'width=800,height=800');
+          
+          if (!newWindow) {
+            // Popup was blocked, fallback to same window
+            window.location.href = result.data.installUrl;
+          }
+        } else {
+          setInstallError(result.error || 'Failed to initiate GitHub App installation');
+        }
+      } catch (err) {
+        setInstallError(
+          err instanceof Error
+            ? err.message
+            : 'An unexpected error occurred. Please try again.'
+        );
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Info Banner */}
+      <Alert className="border-primary/20 bg-primary/5">
+        <CheckCircle2 className="size-4 text-primary" />
+        <div className="ml-2">
+          <p className="text-sm font-medium">Select Private Repository</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {hasConnections 
+              ? "Choose from your connected GitHub repositories"
+              : "Connect your GitHub account to access private repositories"}
+          </p>
+        </div>
+      </Alert>
+
+      {/* Repository Selector */}
+      {hasConnections && (
         <div className="border rounded-lg p-4 bg-card">
           <RepositorySelector
             key={refreshKey}
@@ -74,65 +127,74 @@ export function RepoSelectionStep({
             error={error}
           />
         </div>
+      )}
 
-        {/* Connect Account Section - Show only if no connections or explicitly requested */}
-        {!isLoadingConnections && (
-          <div className="border-t pt-4">
-            <div className="flex items-start gap-3">
-              <Github className="size-5 text-muted-foreground mt-0.5 flex-shrink-0" />
-              <div className="flex-1">
+      {/* Connect Account Section */}
+      {!isLoadingConnections && (
+        <div className={`border rounded-lg p-4 ${hasConnections ? 'bg-muted/30' : 'bg-card border-dashed'}`}>
+          <div className="flex items-start gap-3">
+            <div className="flex items-center justify-center size-10 rounded-lg bg-primary/10 flex-shrink-0">
+              <Github className="size-5 text-primary" />
+            </div>
+            <div className="flex-1 space-y-3">
+              <div>
                 <p className="text-sm font-medium">
                   {hasConnections 
-                    ? "Need a repository from a different account?" 
-                    : "Connect your GitHub account"}
+                    ? "Connect Another Account" 
+                    : "Connect GitHub Account"}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   {hasConnections
-                    ? "Install the app on another GitHub account or organization"
-                    : "Get started by connecting your GitHub account to access private repositories"}
+                    ? "Add repositories from a different GitHub account or organization"
+                    : "Securely connect to access your private repositories"}
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowAppInstallDialog(true)}
-                  className="mt-3"
-                >
-                  <Github className="size-4 mr-2" />
-                  {hasConnections ? "Connect Another Account" : "Connect GitHub Account"}
-                </Button>
               </div>
+
+              {/* Trust-building details */}
+              <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                <Lock className="size-3 mt-0.5 flex-shrink-0" />
+                <span>
+                  {hasConnections 
+                    ? "You control which repositories we can access"
+                    : "Your tokens are never stored • You control repository access • One-time setup"}
+                </span>
+              </div>
+
+              <Button
+                type="button"
+                variant={hasConnections ? "outline" : "default"}
+                size="sm"
+                onClick={handleConnectGitHub}
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <>
+                    <Loader2 className="size-4 mr-2 animate-spin" />
+                    Opening GitHub...
+                  </>
+                ) : (
+                  <>
+                    <Github className="size-4 mr-2" />
+                    {hasConnections ? "Connect Another Account" : "Connect GitHub"}
+                  </>
+                )}
+              </Button>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Error Display */}
-        {error && (
-          <Alert variant="destructive">
-            <AlertCircle className="size-4" />
-            <div className="ml-2">
-              <p className="text-sm font-medium">Error</p>
-              <p className="text-xs mt-1">{error}</p>
-            </div>
-          </Alert>
-        )}
-      </div>
-
-      {/* GitHub App Installation Dialog */}
-      <GitHubAppInstallDialog
-        open={showAppInstallDialog}
-        onOpenChange={setShowAppInstallDialog}
-        workspaceId={workspaceId}
-        returnUrl={typeof window !== 'undefined' ? window.location.pathname : undefined}
-        onSuccess={(connectionId) => {
-          console.log('[RAJA] GitHub App installation successful, refreshing repository list:', connectionId);
-          setShowAppInstallDialog(false);
-          // Force RepositorySelector to remount and reload connections
-          setRefreshKey(prev => prev + 1);
-          setHasConnections(true);
-        }}
-      />
-    </>
+      {/* Error Display */}
+      {(error || installError) && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <div className="ml-2">
+            <p className="text-sm font-medium">Error</p>
+            <p className="text-xs mt-1">{error || installError}</p>
+          </div>
+        </Alert>
+      )}
+    </div>
   );
 }
 
