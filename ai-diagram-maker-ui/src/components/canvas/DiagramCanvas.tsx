@@ -172,6 +172,7 @@ export const DiagramCanvas = ({
             onStartDrag={isDragEnabled ? onStartDrag : () => { }}
             onDoubleClick={onFitToPage}
             onElementClick={onElementClick}
+            viewMode={viewMode}
           />
 
           {/* Zoom Controls positioned at bottom-right of canvas */}

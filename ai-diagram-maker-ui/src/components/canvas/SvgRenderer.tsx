@@ -22,6 +22,7 @@ interface SvgRendererProps {
   onDoubleClick?: () => void;
   onElementClick?: (id: string) => void;
   className?: string;
+  viewMode?: 'chat' | 'code';
 }
 
 /**
@@ -37,7 +38,8 @@ export const SvgRenderer = ({
   onStartDrag,
   onDoubleClick,
   onElementClick,
-  className = "bg-muted/30"
+  className = "bg-muted/30",
+  viewMode = 'chat'
 }: SvgRendererProps) => {
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     // Don't trigger element selection if user was dragging
@@ -157,7 +159,7 @@ export const SvgRenderer = ({
         className="svg-wrapper bg-background"
         style={{
           transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          cursor: isDragging ? 'grabbing' : 'grab',
+          cursor: 'default',
           transformOrigin: 'top left',
           width: 'fit-content',
           height: 'fit-content'
@@ -187,14 +189,21 @@ export const SvgRenderer = ({
                 const height = viewBoxValues[3];
                 modifiedSvg = modifiedSvg.replace(
                   /<svg([^>]*)>/,
-                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none;">`
+                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: default;">`
                 );
               } else {
                 modifiedSvg = modifiedSvg.replace(
                   /<svg([^>]*)>/,
-                  '<svg$1 style="display: block; max-width: none; max-height: none;">'
+                  '<svg$1 style="display: block; max-width: none; max-height: none; cursor: default;">'
                 );
               }
+
+              // Add cursor: default to all SVG elements to prevent hover cursor changes
+              modifiedSvg = modifiedSvg.replace(
+                /<style>/,
+                '<style>* { cursor: default !important; }'
+              );
+
               return modifiedSvg;
             })()
           }}
