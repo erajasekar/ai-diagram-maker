@@ -146,19 +146,21 @@ export function RepoSelectionStep({
                 <p className="text-xs text-muted-foreground mt-1">
                   {hasConnections
                     ? "Add repositories from a different GitHub account or organization"
-                    : "Securely connect to access your private repositories"}
+                    : "You choose which repositories to grant access to"}
                 </p>
               </div>
 
-              {/* Trust-building details */}
-              <div className="flex items-start gap-2 text-xs text-muted-foreground">
-                <Lock className="size-3 mt-0.5 flex-shrink-0" />
-                <span>
-                  {hasConnections 
-                    ? "You control which repositories we can access"
-                    : "Your tokens are never stored • You control repository access • One-time setup"}
-                </span>
-              </div>
+              {/* Trust-building details - only show during first-time setup */}
+              {!hasConnections && (
+                <div className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <Lock className="size-3 mt-0.5 flex-shrink-0" />
+                  <div className="space-y-0.5">
+                    <div>Your tokens are never stored</div>
+                    <div>You control repository access</div>
+                    <div>One-time setup</div>
+                  </div>
+                </div>
+              )}
 
               <Button
                 type="button"
