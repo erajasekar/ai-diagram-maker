@@ -165,10 +165,11 @@ export async function initiateGitHubAppInstallAction(
       returnUrl,
     })
 
-    // Get GitHub App ID from environment
-    const appId = process.env.GITHUB_APP_ID
-    if (!appId) {
-      console.error('[RAJA] GITHUB_APP_ID not configured')
+    // Get GitHub App slug from environment (used in installation URL)
+    // Note: This is the app name/slug (e.g., 'ai-diagram-maker-dev'), not the numeric ID
+    const appSlug = process.env.GITHUB_APP_SLUG
+    if (!appSlug) {
+      console.error('[RAJA] GITHUB_APP_SLUG not configured')
       return {
         success: false,
         error: 'GitHub App is not configured. Please contact support.',
@@ -186,7 +187,8 @@ export async function initiateGitHubAppInstallAction(
 
     // Construct GitHub App installation URL
     // Documentation: https://docs.github.com/en/apps/sharing-github-apps/sharing-your-github-app#directing-people-to-install-your-github-app
-    const installUrl = new URL(`https://github.com/apps/${appId}/installations/new`)
+    // URL format: https://github.com/apps/{APP_SLUG}/installations/new
+    const installUrl = new URL(`https://github.com/apps/${appSlug}/installations/new`)
     installUrl.searchParams.set('state', state)
 
     console.log('[RAJA] GitHub App installation URL generated:', installUrl.toString())

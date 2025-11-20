@@ -219,8 +219,11 @@ a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2
 # GITHUB APP CONFIGURATION (Private Repository Support)
 # =============================================================================
 
-# GitHub App ID (numeric, from GitHub App settings)
+# GitHub App ID (numeric, from GitHub App settings - used for JWT authentication)
 GITHUB_APP_ID=123456
+
+# GitHub App Slug (app name from URL, e.g., 'my-app-name' from github.com/apps/my-app-name)
+GITHUB_APP_SLUG=my-app-name
 
 # GitHub App Private Key (Base64 encoded .pem file content, single line)
 GITHUB_APP_PRIVATE_KEY=LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBdXZ...
@@ -230,7 +233,8 @@ GITHUB_APP_WEBHOOK_SECRET=a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7
 ```
 
 **Replace the placeholder values**:
-- `GITHUB_APP_ID`: Your actual App ID from T001 Step 6
+- `GITHUB_APP_ID`: Your actual numeric App ID from T001 Step 6 (e.g., `2310009`)
+- `GITHUB_APP_SLUG`: Your app slug/name from the GitHub App URL (e.g., if your app is at `github.com/apps/ai-diagram-maker-dev`, use `ai-diagram-maker-dev`)
 - `GITHUB_APP_PRIVATE_KEY`: The Base64 string from Step 1 (entire output, no line breaks)
 - `GITHUB_APP_WEBHOOK_SECRET`: The hex string from Step 2
 
@@ -244,6 +248,7 @@ grep GITHUB_APP .env.local
 
 # Expected output:
 # GITHUB_APP_ID=123456
+# GITHUB_APP_SLUG=my-app-name
 # GITHUB_APP_PRIVATE_KEY=LS0tLS1CRUdJTi...
 # GITHUB_APP_WEBHOOK_SECRET=a1b2c3d4e5f6...
 ```
