@@ -114,18 +114,23 @@ export const CodeEditor = ({
       });
 
       if (fuzzyMatchIndex !== -1) {
-        // Use fuzzy match
+        // Find the complete block for fuzzy match
+        const { startLine, endLine } = findCompleteBlock(lines, fuzzyMatchIndex);
+
         let start = 0;
-        for (let i = 0; i < fuzzyMatchIndex; i++) {
+        for (let i = 0; i < startLine; i++) {
           start += lines[i].length + 1;
         }
-        const end = start + lines[fuzzyMatchIndex].length;
+        let end = start;
+        for (let i = startLine; i <= endLine; i++) {
+          end += lines[i].length + (i < endLine ? 1 : 0);
+        }
 
         setTimeout(() => {
           textarea.focus();
           textarea.setSelectionRange(start, end);
           const lineHeight = 21.6;
-          const targetScroll = Math.max(0, fuzzyMatchIndex * lineHeight - textarea.clientHeight / 2);
+          const targetScroll = Math.max(0, startLine * lineHeight - textarea.clientHeight / 2);
           textarea.scrollTop = targetScroll;
         }, 100);
       }
@@ -133,23 +138,71 @@ export const CodeEditor = ({
       return;
     }
 
+    // Find the complete block starting from matchIndex
+    const { startLine, endLine } = findCompleteBlock(lines, matchIndex);
+
     let start = 0;
-    for (let i = 0; i < matchIndex; i++) {
+    for (let i = 0; i < startLine; i++) {
       start += lines[i].length + 1; // +1 for newline
     }
-    const end = start + lines[matchIndex].length;
+    let end = start;
+    for (let i = startLine; i <= endLine; i++) {
+      end += lines[i].length + (i < endLine ? 1 : 0); // +1 for newline except last line
+    }
 
-    // Focus and select the line with a slight delay to ensure visibility
+    // Focus and select the complete block with a slight delay to ensure visibility
     setTimeout(() => {
       textarea.focus();
       textarea.setSelectionRange(start, end);
 
-      // Approximate scroll positioning so the selected line is centered
+      // Approximate scroll positioning so the selected block is centered
       const lineHeight = 21.6; // px, based on line-height: 1.5 * 14.4px (text-sm)
-      const targetScroll = Math.max(0, matchIndex * lineHeight - textarea.clientHeight / 2);
+      const targetScroll = Math.max(0, startLine * lineHeight - textarea.clientHeight / 2);
       textarea.scrollTop = targetScroll;
     }, 100);
-  }, [selectedDiagramId, editableD2Code]); if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
+  }, [selectedDiagramId, editableD2Code]);
+
+  // Helper function to find the complete block (including opening { and closing })
+  const findCompleteBlock = (lines: string[], startIndex: number): { startLine: number; endLine: number } => {
+    let startLine = startIndex;
+    let endLine = startIndex;
+
+    // Check if the current line or next line has an opening brace
+    const currentTrimmed = lines[startIndex].trimStart();
+    const hasOpenBrace = currentTrimmed.includes('{');
+
+    if (hasOpenBrace) {
+      // Find the matching closing brace
+      let braceCount = 0;
+      let foundOpenBrace = false;
+
+      for (let i = startIndex; i < lines.length; i++) {
+        const line = lines[i];
+
+        // Count braces in this line
+        for (const char of line) {
+          if (char === '{') {
+            braceCount++;
+            foundOpenBrace = true;
+          } else if (char === '}') {
+            braceCount--;
+          }
+        }
+
+        endLine = i;
+
+        // When braceCount returns to 0 after finding an opening brace, we've found the closing brace
+        if (foundOpenBrace && braceCount === 0) {
+          break;
+        }
+      }
+    } else {
+      // No braces, just select the single line
+      endLine = startIndex;
+    }
+
+    return { startLine, endLine };
+  }; if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
