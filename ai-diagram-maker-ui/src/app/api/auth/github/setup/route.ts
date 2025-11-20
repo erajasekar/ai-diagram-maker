@@ -214,30 +214,30 @@ function redirectToSuccess(
   workspaceId?: string | null,
   returnUrl?: string | null
 ): NextResponse {
-  // If return URL provided, use it
+  console.log('[RAJA] redirectToSuccess called with:', { connectionId, workspaceId, returnUrl })
+  
+  // Create a success page that will notify the opener window and then redirect
+  const successPageUrl = new URL('/api/auth/github/success', request.url)
+  successPageUrl.searchParams.set('connection_id', connectionId)
+  
+  // Determine where to return to after showing success page
+  let finalReturnUrl: string
+  
   if (returnUrl) {
-    const url = new URL(returnUrl, request.url)
-    url.searchParams.set('connection_id', connectionId)
-    url.searchParams.set('github_connected', 'true')
-    console.log('[RAJA] Redirecting to return URL:', url.toString())
-    return NextResponse.redirect(url)
+    finalReturnUrl = returnUrl
+  } else if (workspaceId) {
+    // Default return to diagram/new if workspace ID provided
+    finalReturnUrl = `/diagram/new?workspace_id=${workspaceId}&connection_id=${connectionId}&github_connected=true`
+  } else {
+    // Default to source control settings
+    finalReturnUrl = `/account/source-control?success=true&connection_id=${connectionId}`
   }
-
-  // If workspace ID provided, redirect to chat with repository selection prompt
-  if (workspaceId) {
-    const url = new URL('/chat', request.url)
-    url.searchParams.set('workspace_id', workspaceId)
-    url.searchParams.set('connection_id', connectionId)
-    url.searchParams.set('select_repo', 'true')
-    console.log('[RAJA] Redirecting to chat for repository selection')
-    return NextResponse.redirect(url)
-  }
-
-  // Default: redirect to source control settings page
-  const url = new URL('/account/source-control', request.url)
-  url.searchParams.set('success', 'true')
-  url.searchParams.set('connection_id', connectionId)
-  console.log('[RAJA] Redirecting to source control settings')
-  return NextResponse.redirect(url)
+  
+  successPageUrl.searchParams.set('return_url', finalReturnUrl)
+  
+  console.log('[RAJA] Redirecting to success page:', successPageUrl.toString())
+  console.log('[RAJA] Success page will return to:', finalReturnUrl)
+  
+  return NextResponse.redirect(successPageUrl)
 }
 

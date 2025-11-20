@@ -72,6 +72,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   const [showRepositorySelector, setShowRepositorySelector] = useState(false);
   const [selectedRepositoryId, setSelectedRepositoryId] = useState<string | undefined>(undefined);
   const [isCheckingAssociation, setIsCheckingAssociation] = useState(false);
+  const [repositorySelectorKey, setRepositorySelectorKey] = useState(0);
 
   const handleClose = () => {
     // Reset state when closing
@@ -396,9 +397,14 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       workspaceId={workspaceId}
       returnUrl={typeof window !== 'undefined' ? window.location.pathname : undefined}
       onSuccess={(connectionId) => {
-        console.log('[RAJA] GitHub App installation completed:', connectionId);
+        console.log('[RAJA] GitHub App installation completed, connectionId:', connectionId);
         setShowAppInstallDialog(false);
+        // Force RepositorySelector to refresh by updating its key
+        setRepositorySelectorKey(prev => prev + 1);
         setShowRepositorySelector(true);
+        
+        // Show a brief success message
+        console.log('[RAJA] Opening repository selector with refreshed connections');
       }}
     />
 
@@ -414,6 +420,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
 
         <div className="py-4">
           <RepositorySelector
+            key={repositorySelectorKey}
             value={selectedRepositoryId}
             onChange={async (repoId, repository) => {
               console.log('[RAJA] Repository selected:', repository.fullName);

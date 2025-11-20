@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useTransition } from 'react'
+import React, { useState, useTransition, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -70,9 +70,58 @@ export function GitHubAppInstallDialog({
   onOpenChange,
   workspaceId,
   returnUrl,
+  onSuccess,
 }: GitHubAppInstallDialogProps) {
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | undefined>(undefined)
+  const [installationWindow, setInstallationWindow] = useState<Window | null>(null)
+  const [isWaitingForInstallation, setIsWaitingForInstallation] = useState(false)
+
+  // Monitor for installation completion via window messages
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Verify the message is from our app
+      if (event.origin !== window.location.origin) {
+        return
+      }
+
+      if (event.data?.type === 'github-installation-complete') {
+        const { connectionId } = event.data
+        console.log('[RAJA] GitHub installation complete:', connectionId)
+        
+        setIsWaitingForInstallation(false)
+        
+        // Close the dialog
+        onOpenChange(false)
+        
+        // Notify parent component
+        if (onSuccess && connectionId) {
+          onSuccess(connectionId)
+        }
+      }
+    }
+
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [onOpenChange, onSuccess])
+
+  // Monitor installation window - when Setup URL is configured, window will auto-close
+  useEffect(() => {
+    if (!installationWindow || !isWaitingForInstallation) {
+      return
+    }
+
+    const checkWindowClosed = setInterval(() => {
+      if (installationWindow.closed) {
+        console.log('[RAJA] Installation window closed')
+        setInstallationWindow(null)
+        setIsWaitingForInstallation(false)
+        clearInterval(checkWindowClosed)
+      }
+    }, 500)
+
+    return () => clearInterval(checkWindowClosed)
+  }, [installationWindow, isWaitingForInstallation])
 
   const handleInstall = () => {
     startTransition(async () => {
@@ -88,10 +137,19 @@ export function GitHubAppInstallDialog({
         const result = await initiateGitHubAppInstallAction(workspaceId, returnUrl)
 
         if (result.success) {
-          console.log('[RAJA] Redirecting to GitHub App installation:', result.data.installUrl)
+          console.log('[RAJA] Opening GitHub App installation in new tab:', result.data.installUrl)
 
-          // Redirect to GitHub App installation page
-          window.location.href = result.data.installUrl
+          // Open GitHub App installation page in new tab
+          const newWindow = window.open(result.data.installUrl, '_blank', 'width=800,height=800')
+          
+          if (newWindow) {
+            setInstallationWindow(newWindow)
+            setIsWaitingForInstallation(true)
+          } else {
+            // Popup was blocked, fallback to same window
+            console.warn('[RAJA] Popup blocked, falling back to same window redirect')
+            window.location.href = result.data.installUrl
+          }
         } else {
           console.error('[RAJA] Failed to initiate GitHub App installation:', result.error)
           setError(result.error || 'Failed to initiate GitHub App installation')
@@ -161,12 +219,27 @@ export function GitHubAppInstallDialog({
           <div className="border-t pt-4">
             <p className="text-sm font-medium mb-2">What happens next:</p>
             <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
-              <li>You&apos;ll be redirected to GitHub</li>
+              <li>GitHub will open in a new tab</li>
               <li>Choose your account or organization</li>
               <li>Select repositories to grant access</li>
-              <li>Return here to select a repository</li>
+              <li>Return here - we&apos;ll automatically detect your connection</li>
             </ol>
           </div>
+
+          {/* Waiting for installation */}
+          {isWaitingForInstallation && (
+            <Alert className="mt-4">
+              <div className="flex items-start gap-2">
+                <Loader2 className="size-4 mt-0.5 flex-shrink-0 animate-spin" />
+                <div>
+                  <p className="font-medium">Waiting for installation...</p>
+                  <p className="text-sm text-muted-foreground">
+                    Complete the installation in the GitHub tab. We&apos;ll automatically detect when you&apos;re done.
+                  </p>
+                </div>
+              </div>
+            </Alert>
+          )}
 
           {/* Error display */}
           {error && (
@@ -187,7 +260,7 @@ export function GitHubAppInstallDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            disabled={isPending}
+            disabled={isPending || isWaitingForInstallation}
             className="w-full sm:w-auto"
           >
             Cancel
@@ -195,13 +268,18 @@ export function GitHubAppInstallDialog({
           <Button
             type="button"
             onClick={handleInstall}
-            disabled={isPending}
+            disabled={isPending || isWaitingForInstallation}
             className="w-full sm:w-auto"
           >
             {isPending ? (
               <>
                 <Loader2 className="size-4 mr-2 animate-spin" />
-                Redirecting to GitHub...
+                Opening GitHub...
+              </>
+            ) : isWaitingForInstallation ? (
+              <>
+                <Loader2 className="size-4 mr-2 animate-spin" />
+                Waiting for installation...
               </>
             ) : (
               <>
