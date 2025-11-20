@@ -23,6 +23,8 @@ export function RepoSelectionStep({
 }: RepoSelectionStepProps) {
   const [showAppInstallDialog, setShowAppInstallDialog] = useState(false);
   const [hasConnection, setHasConnection] = useState(false);
+  // Key to force RepositorySelector to remount and refresh after new connection
+  const [refreshKey, setRefreshKey] = useState(0);
 
   return (
     <>
@@ -41,6 +43,7 @@ export function RepoSelectionStep({
         {/* Repository Selector */}
         <div className="border rounded-lg p-4 bg-card">
           <RepositorySelector
+            key={refreshKey}
             value={selectedRepositoryId}
             onChange={(repoId, repository) => {
               setHasConnection(true);
@@ -92,9 +95,11 @@ export function RepoSelectionStep({
         onOpenChange={setShowAppInstallDialog}
         workspaceId={workspaceId}
         returnUrl={typeof window !== 'undefined' ? window.location.pathname : undefined}
-        onSuccess={() => {
+        onSuccess={(connectionId) => {
+          console.log('[RAJA] GitHub App installation successful, refreshing repository list:', connectionId);
           setShowAppInstallDialog(false);
-          // The RepositorySelector will automatically refresh and show new repos
+          // Force RepositorySelector to remount and reload connections
+          setRefreshKey(prev => prev + 1);
         }}
       />
     </>
