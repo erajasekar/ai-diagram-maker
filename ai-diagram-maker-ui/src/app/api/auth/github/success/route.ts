@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      // Wait a moment for the message to be processed, then redirect or close
+      // Wait briefly for the message to be processed, then redirect or close
       setTimeout(function() {
         if (returnUrl) {
           window.location.href = returnUrl;
@@ -128,11 +128,11 @@ export async function GET(request: NextRequest) {
           // If window.close() doesn't work, show a message
           setTimeout(function() {
             document.getElementById('status').textContent = 'You can close this window now.';
-          }, 500);
+          }, 300);
         } else {
           window.location.href = '/';
         }
-      }, 1000);
+      }, 300);
     })();
   </script>
 </body>

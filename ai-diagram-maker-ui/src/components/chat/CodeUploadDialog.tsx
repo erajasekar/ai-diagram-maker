@@ -36,7 +36,7 @@ import { FileSelectionStep } from "./code-upload/FileSelectionStep";
 import { DiagramConfigStep } from "./code-upload/DiagramConfigStep";
 import { GitHubAppInstallDialog } from "@/components/github/github-app-install-dialog";
 import { RepositorySelector } from "@/components/github/repository-selector";
-import { getWorkspaceSourceControlSettingsAction, associateRepositoryWithWorkspaceAction } from "@/app/actions/source-control-actions";
+import { getWorkspaceSourceControlSettingsAction, associateRepositoryWithWorkspaceAction, getRepositoryAccessTokenAction } from "@/app/actions/source-control-actions";
 
 interface CodeUploadDialogProps {
   open: boolean;
@@ -158,7 +158,22 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
         return;
       }
 
-      const items = await fetchGitHubRepoTree(repoInfo);
+      // For private repos, get the installation token
+      let accessToken: string | undefined;
+      if (repoType === 'private' && selectedRepositoryId) {
+        console.log('[RAJA] Fetching access token for private repo:', selectedRepositoryId);
+        const tokenResult = await getRepositoryAccessTokenAction(selectedRepositoryId);
+        
+        if (!tokenResult.success) {
+          setFetchError(tokenResult.error || 'Failed to get repository access token');
+          return;
+        }
+        
+        accessToken = tokenResult.data.accessToken;
+        console.log('[RAJA] Got access token for private repo');
+      }
+
+      const items = await fetchGitHubRepoTree(repoInfo, accessToken);
       const tree = buildTreeStructure(items);
       
       setTreeStructure(tree);
@@ -185,7 +200,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     } finally {
       setIsFetchingTree(false);
     }
-  }, [repositoryUrl]);
+  }, [repositoryUrl, repoType, selectedRepositoryId]);
 
   const handleBack = () => {
     if (step === "repo-url") {

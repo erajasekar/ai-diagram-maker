@@ -370,6 +370,81 @@ export async function listBranchesForRepositoryAction(
 }
 
 /**
+ * Get access token for a repository
+ * Used to fetch repository content (files, branches, etc.)
+ * 
+ * @param repositoryId - ID of the repository
+ * @returns ActionResult with access token
+ */
+export async function getRepositoryAccessTokenAction(
+  repositoryId: string
+): Promise<ActionResult<{ accessToken: string; owner: string; repo: string }>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to access repository',
+      }
+    }
+
+    console.log('[RAJA] Getting access token for repository:', repositoryId)
+
+    // Get repository with connection
+    const repository = await getRepository(repositoryId, userId)
+    if (!repository) {
+      return {
+        success: false,
+        error: 'Repository not found or access denied',
+      }
+    }
+
+    // Get connection and verify it's active
+    const connection = await getSourceControlConnection(repository.connectionId, userId)
+    if (!connection || !connection.isActive) {
+      return {
+        success: false,
+        error: 'Connection is inactive. Please reconnect your GitHub account.',
+      }
+    }
+
+    // Check if we have installation ID for GitHub App
+    if (!connection.githubInstallationId) {
+      return {
+        success: false,
+        error: 'GitHub App installation not found. Please reconnect your account.',
+      }
+    }
+
+    // Generate installation token from installation ID
+    const accessToken = await generateInstallationToken(connection.githubInstallationId)
+
+    // Parse repository full name (owner/repo)
+    const { owner, repo } = parseRepositoryFullName(repository.fullName)
+
+    console.log('[RAJA] Generated access token for', repository.fullName)
+
+    return {
+      success: true,
+      data: {
+        accessToken,
+        owner,
+        repo,
+      },
+    }
+  } catch (error) {
+    console.error('[RAJA] Error getting repository access token:', error)
+
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to get repository access token',
+    }
+  }
+}
+
+/**
  * Associate a repository with a workspace
  * Creates or updates WorkspaceSourceControlSettings
  * Note: Branch is NOT stored - users select branch per diagram run
