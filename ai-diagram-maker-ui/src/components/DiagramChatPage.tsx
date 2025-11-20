@@ -729,9 +729,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 zoomControls.resetZoom();
               }}
               onElementClick={(id) => {
-                // Only highlight when user explicitly switches to code mode.
-                // We simply record the last clicked diagram element here.
+                // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id);
+
+                // On mobile, if in code/edit mode, switch to chat view to show the code editor
+                if (isMobileViewport() && viewMode === 'code') {
+                  setMobileView('chat');
+                }
               }}
             />
           </div>
