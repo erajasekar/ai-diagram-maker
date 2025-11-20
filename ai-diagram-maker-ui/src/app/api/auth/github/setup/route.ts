@@ -214,8 +214,6 @@ function redirectToSuccess(
   workspaceId?: string | null,
   returnUrl?: string | null
 ): NextResponse {
-  console.log('[RAJA] redirectToSuccess called with:', { connectionId, workspaceId, returnUrl })
-  
   // Create a success page that will notify the opener window and then redirect
   const successPageUrl = new URL('/api/auth/github/success', request.url)
   successPageUrl.searchParams.set('connection_id', connectionId)
@@ -234,9 +232,6 @@ function redirectToSuccess(
   }
   
   successPageUrl.searchParams.set('return_url', finalReturnUrl)
-  
-  console.log('[RAJA] Redirecting to success page:', successPageUrl.toString())
-  console.log('[RAJA] Success page will return to:', finalReturnUrl)
   
   return NextResponse.redirect(successPageUrl)
 }

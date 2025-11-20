@@ -16,11 +16,6 @@ export async function GET(request: NextRequest) {
   const connectionId = searchParams.get('connection_id')
   const returnUrl = searchParams.get('return_url')
 
-  console.log('[RAJA] GitHub App installation success page:', {
-    connectionId,
-    returnUrl,
-  })
-
   // Build the success HTML page
   const html = `
 <!DOCTYPE html>
@@ -107,16 +102,9 @@ export async function GET(request: NextRequest) {
     (function() {
       const connectionId = ${JSON.stringify(connectionId)};
       const returnUrl = ${JSON.stringify(returnUrl)};
-      
-      console.log('[RAJA] SUCCESS PAGE LOADED');
-      console.log('[RAJA] GitHub installation success - notifying opener:', { connectionId, returnUrl });
-      console.log('[RAJA] window.opener exists?', !!window.opener);
-      console.log('[RAJA] window.opener closed?', window.opener ? window.opener.closed : 'N/A');
-      console.log('[RAJA] window.location.origin:', window.location.origin);
 
       // Notify the opener window that installation is complete
       if (window.opener && !window.opener.closed) {
-        console.log('[RAJA] Sending message to opener window');
         try {
           window.opener.postMessage(
             {
@@ -125,35 +113,26 @@ export async function GET(request: NextRequest) {
             },
             window.location.origin
           );
-          console.log('[RAJA] Message sent successfully');
         } catch (error) {
-          console.error('[RAJA] Error sending message:', error);
+          console.error('Error sending message:', error);
         }
-      } else {
-        console.log('[RAJA] No opener window found or opener is closed');
       }
 
       // Wait a moment for the message to be processed, then redirect or close
       setTimeout(function() {
-        console.log('[RAJA] Timeout completed, handling next step');
         if (returnUrl) {
-          console.log('[RAJA] Redirecting to:', returnUrl);
           window.location.href = returnUrl;
         } else if (window.opener && !window.opener.closed) {
-          console.log('[RAJA] Attempting to close window');
           window.close();
           
-          // If window.close() doesn't work (some browsers prevent it), show a message
+          // If window.close() doesn't work, show a message
           setTimeout(function() {
-            console.log('[RAJA] Window still open, showing close message');
             document.getElementById('status').textContent = 'You can close this window now.';
           }, 500);
         } else {
-          // No opener and no return URL, redirect to home
-          console.log('[RAJA] Redirecting to home');
           window.location.href = '/';
         }
-      }, 1500);
+      }, 1000);
     })();
   </script>
 </body>
