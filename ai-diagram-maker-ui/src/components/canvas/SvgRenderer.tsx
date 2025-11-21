@@ -1,16 +1,6 @@
 "use client";
 
-// Constants
-const BASE64_PATTERN = /^[A-Za-z0-9+/]+=*$/;
-const MIN_BASE64_LENGTH = 3;
-const SVG_TEXT_TAGS = ['text', 'TEXT', 'tspan', 'TSPAN'];
-
-// Helper function to decode HTML entities
-const decodeHtmlEntities = (text: string): string => {
-  const textarea = document.createElement('textarea');
-  textarea.innerHTML = text;
-  return textarea.value;
-};
+import { findElementIdInDomTree } from '@/lib/svg-element-selection';
 
 interface SvgRendererProps {
   compiledSvg: string;
@@ -50,92 +40,14 @@ export const SvgRenderer = ({
     const target = event.target as HTMLElement | null;
     if (!target) return;
 
-    // Walk up the DOM from the clicked element to find an element
-    // that has an id or data-node-id/data-elem-id attribute from D2 output
-    let el: HTMLElement | null = target;
     const wrapper = event.currentTarget;
-    const foundIds: string[] = [];
-    let textContent: string | null = null;
+    const { id, textContent } = findElementIdInDomTree(target, wrapper);
 
-    // If clicking on text element, capture its content for fallback
-    if (SVG_TEXT_TAGS.includes(target.tagName)) {
-      textContent = target.textContent?.trim() || null;
-    }
-
-    while (el && el !== wrapper) {
-      const dataId =
-        el.getAttribute("data-node-id") ||
-        el.getAttribute("data-elem-id") ||
-        el.getAttribute("id");
-
-      // D2 uses base64-encoded class names for node identification
-      const className = el.getAttribute("class");
-
-      if (dataId) {
-        onElementClick(dataId);
-        return;
-      }
-
-      // Try to decode base64 class name (D2 encodes node names as base64 in class attribute)
-      if (className) {
-        // Look for base64-like class names (alphanumeric with equals signs)
-        const classes = className.split(' ');
-        for (const cls of classes) {
-          // Base64 pattern: alphanumeric + optional padding (=)
-          if (BASE64_PATTERN.test(cls) && cls.length > MIN_BASE64_LENGTH) {
-            try {
-              const decoded = atob(cls);
-              // Decode HTML entities (like &gt; -> >)
-              const cleanDecoded = decodeHtmlEntities(decoded);
-              // Only add unique IDs to avoid duplicates
-              if (!foundIds.includes(cleanDecoded)) {
-                foundIds.push(cleanDecoded);
-              }
-            } catch (e) {
-              // Not valid base64, continue
-            }
-          }
-        }
-      }
-
-      el = el.parentElement;
-    }
-
-    // If we found decoded IDs, determine if it's a node or edge
-    if (foundIds.length > 0) {
-      // Check if any ID looks like an edge pattern (contains -> or array notation)
-      const edgePattern = /(?:->|<-|--)|\[\d+\]$/;
-      const hasEdgePattern = foundIds.some(id => edgePattern.test(id));
-
-      if (hasEdgePattern) {
-        // It's an edge - use the first ID that matches the pattern
-        const edgeId = foundIds.find(id => edgePattern.test(id)) || foundIds[0];
-        onElementClick(edgeId);
-        return;
-      }
-
-      // If we only have one unique ID, it's likely a node (box)
-      if (foundIds.length === 1) {
-        onElementClick(foundIds[0]);
-        return;
-      }
-
-      // If we have exactly 2 different IDs, it's likely an edge/arrow
-      if (foundIds.length === 2 && foundIds[0] !== foundIds[1]) {
-        const edgeId = foundIds.join(' -> ');
-        onElementClick(edgeId);
-        return;
-      }
-
-      // If we have more than 2 IDs or duplicates, use the first one (likely a node)
-      onElementClick(foundIds[0]);
-      return;
-    }
-
-    // If we clicked on text and no IDs found, use the text content itself
-    if (textContent) {
+    // Use the found ID or fall back to text content
+    if (id) {
+      onElementClick(id);
+    } else if (textContent) {
       onElementClick(textContent);
-      return;
     }
   }; return (
     <div

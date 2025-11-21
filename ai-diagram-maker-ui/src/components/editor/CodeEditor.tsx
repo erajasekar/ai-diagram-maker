@@ -5,6 +5,14 @@ import { Code, Save, Copy } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  normalizeElementId,
+  findMatchingLine,
+  findFuzzyMatch,
+  findCompleteBlock,
+  calculateBlockRange,
+  selectAndScrollToRange
+} from '@/lib/code-highlighting';
 
 interface CodeEditorProps {
   currentD2Code: string;
@@ -54,155 +62,34 @@ export const CodeEditor = ({
   useEffect(() => {
     if (!selectedDiagramId || !textareaRef.current || !editableD2Code) {
       return;
-    } const textarea = textareaRef.current;
-    const lines = editableD2Code.split('\n');
-
-    // Normalize common SVG id patterns
-    let normalizedId = selectedDiagramId
-      .replace(/^node-/, '')
-      .replace(/^edge-/, '')
-      .replace(/\[\d+\]$/, ''); // Remove array notation like [0], [1]
-
-    // If ID has parentheses like "(Decision -> End)", extract the content
-    const parenMatch = normalizedId.match(/^\((.+)\)$/);
-    if (parenMatch) {
-      normalizedId = parenMatch[1];
     }
 
-    const matchIndex = lines.findIndex((line, index) => {
-      const trimmed = line.trimStart();
+    const textarea = textareaRef.current;
+    const lines = editableD2Code.split('\n');
+    const normalizedId = normalizeElementId(selectedDiagramId);
 
-      // Direct node match
-      const nodeMatch = (
-        trimmed.startsWith(normalizedId + ' ') ||
-        trimmed.startsWith(normalizedId + ':') ||
-        trimmed.startsWith(normalizedId + ' {') ||
-        trimmed.startsWith(normalizedId + '.') ||
-        trimmed === normalizedId + ' {' ||
-        trimmed === normalizedId + ':'
-      );
+    // Try exact match first
+    let matchIndex = findMatchingLine(lines, normalizedId);
 
-      // Edge/connection match - handle various formats
-      // Could be "StartNew -> Process", "A -> B:", "A->B", "StartNew -> Process: \"Begin\""
-      const edgeMatch = (
-        trimmed.includes(normalizedId) ||
-        trimmed.startsWith(normalizedId + ':') ||
-        // Also try without spaces around arrows
-        trimmed.includes(normalizedId.replace(/ -> /g, '->').replace(/ <- /g, '<-').replace(/ -- /g, '--'))
-      );
-
-      // Match edge labels (text in quotes like "Begin", "Evaluate", "No")
-      const labelMatch = normalizedId.length > 2 && (
-        trimmed.includes('"' + normalizedId + '"') ||
-        trimmed.includes("'" + normalizedId + "'") ||
-        trimmed.includes(': "' + normalizedId) ||
-        trimmed.includes(': \"' + normalizedId)
-      );
-
-      return nodeMatch || edgeMatch || labelMatch;
-    });
-
+    // If no exact match, try fuzzy matching
     if (matchIndex === -1) {
-      // Try fuzzy matching - find any line containing the id
-      const fuzzyMatchIndex = lines.findIndex((line) => {
-        const lower = line.toLowerCase();
-        const idLower = normalizedId.toLowerCase();
-        // Check for the id as plain text or within quotes
-        return lower.includes(idLower) ||
-          lower.includes('"' + idLower + '"') ||
-          lower.includes("'" + idLower + "'");
-      });
+      matchIndex = findFuzzyMatch(lines, normalizedId);
+    }
 
-      if (fuzzyMatchIndex !== -1) {
-        // Find the complete block for fuzzy match
-        const { startLine, endLine } = findCompleteBlock(lines, fuzzyMatchIndex);
-
-        let start = 0;
-        for (let i = 0; i < startLine; i++) {
-          start += lines[i].length + 1;
-        }
-        let end = start;
-        for (let i = startLine; i <= endLine; i++) {
-          end += lines[i].length + (i < endLine ? 1 : 0);
-        }
-
-        setTimeout(() => {
-          textarea.focus();
-          textarea.setSelectionRange(start, end);
-          const lineHeight = 21.6;
-          const targetScroll = Math.max(0, startLine * lineHeight - textarea.clientHeight / 2);
-          textarea.scrollTop = targetScroll;
-        }, 100);
-      }
-
+    // If still no match, nothing to highlight
+    if (matchIndex === -1) {
       return;
     }
 
-    // Find the complete block starting from matchIndex
+    // Find the complete block and calculate the selection range
     const { startLine, endLine } = findCompleteBlock(lines, matchIndex);
+    const { start, end } = calculateBlockRange(lines, startLine, endLine);
 
-    let start = 0;
-    for (let i = 0; i < startLine; i++) {
-      start += lines[i].length + 1; // +1 for newline
-    }
-    let end = start;
-    for (let i = startLine; i <= endLine; i++) {
-      end += lines[i].length + (i < endLine ? 1 : 0); // +1 for newline except last line
-    }
-
-    // Focus and select the complete block with a slight delay to ensure visibility
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start, end);
-
-      // Approximate scroll positioning so the selected block is centered
-      const lineHeight = 21.6; // px, based on line-height: 1.5 * 14.4px (text-sm)
-      const targetScroll = Math.max(0, startLine * lineHeight - textarea.clientHeight / 2);
-      textarea.scrollTop = targetScroll;
-    }, 100);
+    // Select and scroll to the range
+    selectAndScrollToRange(textarea, start, end, startLine);
   }, [selectedDiagramId, editableD2Code]);
 
-  // Helper function to find the complete block (including opening { and closing })
-  const findCompleteBlock = (lines: string[], startIndex: number): { startLine: number; endLine: number } => {
-    let startLine = startIndex;
-    let endLine = startIndex;
-
-    // Check if the current line or next line has an opening brace
-    const currentTrimmed = lines[startIndex].trimStart();
-    const hasOpenBrace = currentTrimmed.includes('{');
-
-    if (hasOpenBrace) {
-      // Find the matching closing brace
-      let braceCount = 0;
-      let foundOpenBrace = false;
-
-      for (let i = startIndex; i < lines.length; i++) {
-        const line = lines[i];
-
-        // Count braces in this line
-        for (const char of line) {
-          if (char === '{') {
-            braceCount++;
-            foundOpenBrace = true;
-          } else if (char === '}') {
-            braceCount--;
-          }
-        }
-
-        endLine = i;
-
-        // When braceCount returns to 0 after finding an opening brace, we've found the closing brace
-        if (foundOpenBrace && braceCount === 0) {
-          break;
-        }
-      }
-    } else {
-      // No braces, just select the single line
-      endLine = startIndex;
-    }
-
-    return { startLine, endLine };
-  }; if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
+  if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">

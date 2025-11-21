@@ -158,19 +158,13 @@ export const useZoomControls = ({
   }, [isDragging, zoomTranslateX, zoomTranslateY, zoomScale, lastMouseX, lastMouseY, diagramContainerRef, svgWrapperRef]);
 
   const endDrag = useCallback(() => {
-
     setIsDragging(false);
-
-    // Reset hasDragged after a short delay to allow click event to check it
-    setTimeout(() => {
-      setHasDragged(false);
-    }, 50);
+    setHasDragged(false);
 
     if (svgWrapperRef.current) {
       svgWrapperRef.current.style.cursor = 'grab';
     }
-
-  }, [isDragging, hasDragged, svgWrapperRef]);
+  }, [svgWrapperRef]);
 
   // Update transform when zoom values change
   useEffect(() => {
