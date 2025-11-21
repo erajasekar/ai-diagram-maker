@@ -80,15 +80,13 @@ export async function generatePromptFromCode(
     // GitHub App installation tokens expire after 1 hour
     let accessToken = input.accessToken
     if (input.repositoryId) {
-      console.log('RAJA: Regenerating fresh token for repository ID:', input.repositoryId)
+      console.log('Regenerating fresh token for repository ID:', input.repositoryId)
       
       // Import the action to get fresh token
       const { getRepositoryAccessTokenAction } = await import('./source-control-actions')
       const tokenResult = await getRepositoryAccessTokenAction(input.repositoryId)
       
       if (!tokenResult.success) {
-        console.log('RAJA: Failed to regenerate token:', tokenResult.error)
-        
         // Handle token expiration or connection issues
         if (tokenResult.error?.includes('inactive') || tokenResult.error?.includes('expired')) {
           return {
@@ -108,11 +106,7 @@ export async function generatePromptFromCode(
       }
       
       accessToken = tokenResult.data.accessToken
-      console.log('RAJA: Fresh token generated successfully (length):', accessToken?.length || 0)
-    } else if (accessToken) {
-      console.log('RAJA: Using provided access token (length):', accessToken.length)
-    } else {
-      console.log('RAJA: No access token provided (public repository)')
+      console.log('Fresh token generated successfully (length):', accessToken?.length || 0)
     }
 
     // Get Code2Prompt API client
@@ -126,8 +120,7 @@ export async function generatePromptFromCode(
       branch: input.branch || undefined,
     }
     
-    console.log('RAJA: Calling Code2Prompt API with repository URL:', input.repositoryUrl)
-    console.log('RAJA: Access token being sent (length):', source.accessToken?.length || 0)
+    console.log('Calling Code2Prompt API with repository URL:', input.repositoryUrl)
 
     // Build config with include/exclude patterns
     const config: ModelConfiguration = {
@@ -192,7 +185,7 @@ export async function generatePromptFromCode(
 
       // Check for API-specific errors using status code first, then message
       if (statusCode === 401 || errorMessage.includes('401') || errorMessage.includes('unauthorized')) {
-        console.log('RAJA: 401 Unauthorized error - possible token expiration')
+        console.log('401 Unauthorized error - possible token expiration')
         
         // If this is a private repo request, the token likely expired
         if (input.repositoryId) {
@@ -213,7 +206,7 @@ export async function generatePromptFromCode(
       }
 
       if (statusCode === 403 || errorMessage.includes('403') || errorMessage.includes('forbidden')) {
-        console.log('RAJA: 403 Forbidden error - access denied')
+        console.log('403 Forbidden error - access denied')
         
         // If this is a private repo request, the token may have expired or lost access
         if (input.repositoryId) {

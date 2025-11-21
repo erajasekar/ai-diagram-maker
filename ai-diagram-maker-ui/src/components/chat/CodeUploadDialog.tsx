@@ -166,17 +166,14 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       // For private repos, get the installation token
       let tokenForFetch: string | undefined;
       if (repoType === 'private' && selectedRepositoryId) {
-        console.log('RAJA: Fetching access token for repository:', selectedRepositoryId);
         const tokenResult = await getRepositoryAccessTokenAction(selectedRepositoryId);
         
         if (!tokenResult.success) {
-          console.log('RAJA: Failed to get access token:', tokenResult.error);
           setFetchError(tokenResult.error || 'Failed to get repository access token');
           return;
         }
         
         tokenForFetch = tokenResult.data.accessToken;
-        console.log('RAJA: Access token retrieved (length):', tokenForFetch?.length || 0);
         
         // Store token for later use when generating diagram
         setAccessToken(tokenForFetch);
@@ -275,8 +272,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       accessToken: accessToken, // Pass current token (will be regenerated if expired)
     };
     
-    console.log('RAJA: Generating diagram with repository ID:', selectedRepositoryId);
-    console.log('RAJA: Access token provided (length):', accessToken?.length || 0);
+    console.log('Generating diagram with repository ID:', selectedRepositoryId);
 
     // Close dialog immediately
     handleClose();

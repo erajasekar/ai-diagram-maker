@@ -51,8 +51,7 @@ export async function fetchGitHubRepoTree(
   repoInfo: GitHubRepoInfo,
   accessToken?: string
 ): Promise<GitHubTreeItem[]> {
-  console.log('RAJA: Fetching GitHub tree for:', `${repoInfo.owner}/${repoInfo.repo}`);
-  console.log('RAJA: Access token provided (length):', accessToken?.length || 0);
+  console.log('Fetching GitHub tree for:', `${repoInfo.owner}/${repoInfo.repo}`);
   
   const octokit = new Octokit({
     auth: accessToken,
@@ -83,7 +82,7 @@ export async function fetchGitHubRepoTree(
       recursive: "true",
     });
 
-    console.log('RAJA: Successfully fetched tree with', tree.tree?.length || 0, 'items');
+    console.log('Successfully fetched tree with', tree.tree?.length || 0, 'items');
 
     return (tree.tree || []).map((item) => ({
       path: item.path || "",
@@ -93,7 +92,7 @@ export async function fetchGitHubRepoTree(
       url: item.url || "",
     }));
   } catch (error) {
-    console.error("RAJA: Error fetching GitHub tree:", error);
+    console.error("Error fetching GitHub tree:", error);
     
     // Handle specific GitHub API errors
     if (error && typeof error === 'object' && 'status' in error) {
