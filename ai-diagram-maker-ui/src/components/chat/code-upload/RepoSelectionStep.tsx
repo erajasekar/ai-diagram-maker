@@ -56,8 +56,6 @@ export function RepoSelectionStep({
       }
 
       if (event.data?.type === 'github-installation-complete') {
-        const { connectionId } = event.data;
-        
         // Force RepositorySelector to remount and reload connections
         setRefreshKey(prev => prev + 1);
         setHasConnections(true);

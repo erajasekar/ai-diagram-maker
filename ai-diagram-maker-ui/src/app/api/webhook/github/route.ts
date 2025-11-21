@@ -78,7 +78,6 @@ export async function POST(request: NextRequest) {
     // Get webhook signature from headers
     const signature = request.headers.get('X-Hub-Signature-256')
     const event = request.headers.get('X-GitHub-Event')
-    const deliveryId = request.headers.get('X-GitHub-Delivery')
 
     if (!signature) {
       console.error('Webhook missing signature')

@@ -22,7 +22,6 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
     const installationId = searchParams.get('installation_id')
-    const setupAction = searchParams.get('setup_action')
     const state = searchParams.get('state')
 
     // Validate required parameters
