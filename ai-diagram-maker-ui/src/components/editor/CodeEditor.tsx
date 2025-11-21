@@ -9,6 +9,7 @@ import {
   normalizeElementId,
   findMatchingLine,
   findFuzzyMatch,
+  findSingleLine,
   findCompleteBlock,
   calculateBlockRange,
   selectAndScrollToRange
@@ -28,6 +29,8 @@ interface CodeEditorProps {
   // Optional: when set, the editor will highlight the corresponding
   // D2 code line for the selected diagram element when in code mode
   selectedDiagramId?: string | null;
+  // Optional: indicates if the selection was from clicking text (single line) vs shape (full block)
+  isTextSelection?: boolean;
 }
 
 export const CodeEditor = ({
@@ -41,7 +44,8 @@ export const CodeEditor = ({
   onCodeChange,
   onSave,
   onCopy,
-  selectedDiagramId
+  selectedDiagramId,
+  isTextSelection = false
 }: CodeEditorProps) => {
   const codeViewRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -81,13 +85,15 @@ export const CodeEditor = ({
       return;
     }
 
-    // Find the complete block and calculate the selection range
-    const { startLine, endLine } = findCompleteBlock(lines, matchIndex);
+    // If text was clicked, highlight only that line; otherwise highlight the full block
+    const { startLine, endLine } = isTextSelection
+      ? findSingleLine(matchIndex)
+      : findCompleteBlock(lines, matchIndex);
     const { start, end } = calculateBlockRange(lines, startLine, endLine);
 
     // Select and scroll to the range
     selectAndScrollToRange(textarea, start, end, startLine);
-  }, [selectedDiagramId, editableD2Code]);
+  }, [selectedDiagramId, editableD2Code, isTextSelection]);
 
   if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
     return (

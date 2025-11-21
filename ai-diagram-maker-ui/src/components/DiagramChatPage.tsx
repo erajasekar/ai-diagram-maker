@@ -665,6 +665,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onSave={handleSaveCode}
                 onCopy={() => d2Processor.copyD2Code(viewMode)}
                 selectedDiagramId={d2Processor.selectedDiagramId}
+                isTextSelection={d2Processor.isTextSelection}
               />
             )}
           </div>
@@ -728,9 +729,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 handleCanvasInteractionStart();
                 zoomControls.resetZoom();
               }}
-              onElementClick={(id) => {
+              onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
-                d2Processor.setSelectedDiagramId(id);
+                d2Processor.setSelectedDiagramId(id, isTextClick);
 
                 // On mobile, if in code/edit mode, switch to chat view to show the code editor
                 if (isMobileViewport() && viewMode === 'code') {

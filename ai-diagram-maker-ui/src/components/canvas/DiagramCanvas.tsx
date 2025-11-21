@@ -80,7 +80,7 @@ interface DiagramCanvasProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
-  onElementClick?: (id: string) => void;
+  onElementClick?: (id: string, isTextClick?: boolean) => void;
 }
 
 export const DiagramCanvas = ({

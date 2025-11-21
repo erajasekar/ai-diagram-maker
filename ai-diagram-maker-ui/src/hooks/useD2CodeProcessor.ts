@@ -79,7 +79,8 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   setCompilationError: (error: string) => void;
   // Diagram element selection (for mapping canvas clicks to code)
   selectedDiagramId: string | null;
-  setSelectedDiagramId: (id: string | null) => void;
+  setSelectedDiagramId: (id: string | null, isTextClick?: boolean) => void;
+  isTextSelection: boolean;
   // Append message function
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
 }
@@ -116,6 +117,7 @@ export const useD2CodeProcessor = ({
   const [currentDiagramTitle, setCurrentDiagramTitle] = useState<string>("");
   const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
   const [selectedDiagramId, setSelectedDiagramId] = useState<string | null>(null);
+  const [isTextSelection, setIsTextSelection] = useState<boolean>(false);
 
   // Refs for stable references
   const diagramIdRef = useRef<string>("");
@@ -570,6 +572,11 @@ export const useD2CodeProcessor = ({
     }
   }, [compiledSvg, currentDiagramTitle]);
 
+  // Wrapper function to set both selectedDiagramId and isTextSelection
+  const setSelectedDiagramIdWithTextFlag = useCallback((id: string | null, isTextClick: boolean = false) => {
+    setSelectedDiagramId(id);
+    setIsTextSelection(isTextClick);
+  }, []);
 
   return {
     // Diagram state
@@ -627,7 +634,8 @@ export const useD2CodeProcessor = ({
     setCompiledSvg,
     setCompilationError,
     selectedDiagramId,
-    setSelectedDiagramId,
+    setSelectedDiagramId: setSelectedDiagramIdWithTextFlag,
+    isTextSelection,
 
     // Append message function
     onAppendMessage

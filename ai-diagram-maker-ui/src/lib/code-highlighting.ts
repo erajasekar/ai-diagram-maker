@@ -92,6 +92,15 @@ export const findFuzzyMatch = (lines: string[], normalizedId: string): number =>
 };
 
 /**
+ * Find just the single line (no block expansion)
+ */
+export const findSingleLine = (
+    startIndex: number
+): { startLine: number; endLine: number } => {
+    return { startLine: startIndex, endLine: startIndex };
+};
+
+/**
  * Find the complete block (including opening { and closing })
  */
 export const findCompleteBlock = (

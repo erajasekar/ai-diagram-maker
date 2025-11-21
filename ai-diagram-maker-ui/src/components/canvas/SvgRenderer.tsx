@@ -10,7 +10,7 @@ interface SvgRendererProps {
   hasDragged?: boolean;
   onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
   onDoubleClick?: () => void;
-  onElementClick?: (id: string) => void;
+  onElementClick?: (id: string, isTextClick?: boolean) => void;
   className?: string;
   viewMode?: 'chat' | 'code';
 }
@@ -18,6 +18,9 @@ interface SvgRendererProps {
 /**
  * Shared SVG rendering component used by both DiagramCanvas and FullscreenDiagramViewer
  * Handles SVG display with proper sizing and aspect ratio
+ * 
+ * Debug Mode: Set NEXT_PUBLIC_DEBUG_SVG_SELECTION=true in .env.local to enable
+ * console logging for SVG element selection debugging
  */
 export const SvgRenderer = ({
   compiledSvg,
@@ -41,13 +44,19 @@ export const SvgRenderer = ({
     if (!target) return;
 
     const wrapper = event.currentTarget;
-    const { id, textContent } = findElementIdInDomTree(target, wrapper);
+    // Enable debug mode in development or when explicitly set
+    const debugMode = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true';
+    const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper, debugMode);
 
-    // Use the found ID or fall back to text content
-    if (id) {
-      onElementClick(id);
-    } else if (textContent) {
-      onElementClick(textContent);
+    // When text is clicked, prefer the text content for more precise matching
+    // Otherwise use the element ID for block-level selection
+    const selectionId = (isTextClick && textContent) ? textContent : id;
+
+    // Use the selection ID or fall back to text content
+    if (selectionId) {
+      onElementClick(selectionId, isTextClick);
+    } else if (id) {
+      onElementClick(id, false);
     }
   }; return (
     <div
