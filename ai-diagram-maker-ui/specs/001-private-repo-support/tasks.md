@@ -17,27 +17,113 @@ This document provides a dependency-ordered, actionable task list for implementi
 **Key Principles**:
 - Each user story is independently testable
 - Tasks follow strict checklist format: `- [ ] [TaskID] [P?] [Story?] Description with file path`
-- MVP = User Story 1 only
+- MVP = User Story 1 only (COMPLETED)
 - Branch selection is per-request, not stored in workspace settings
 - **GitHub App**: Installation ID stored, tokens generated on-demand (not stored)
 
 ---
 
+## Implementation Status (Updated: November 22, 2025)
+
+### ✅ Completed Features (Phases 1-5)
+
+**Core Functionality (Fully Working)**:
+- GitHub App installation and connection flow
+- Private repository selection in chat interface
+- Repository and branch selection
+- Diagram generation from private repositories
+- Workspace repository associations
+- Repository change flow (via dropdown + "Connect Another Account")
+- Multiple GitHub account support
+- Installation token caching (50-minute TTL)
+- Webhook handlers for installation lifecycle
+
+**UX Enhancements (Beyond Original Spec)**:
+- Streamlined connection flow (no intermediate modals)
+- Contextual messaging based on connection state
+- Pre-selection of workspace-associated repositories
+- Skipped redundant URL input step for private repos
+- Inline GitHub connection from repository selection
+- Trust-building messaging integrated into flow
+
+**Documentation Created**:
+- docs/implementation-summary-t12-t21.md
+- docs/github-integration-ux-improvements.md
+- docs/github-connection-ux-streamlined.md
+- docs/private-repo-ux-improvements.md
+- User guide updated at https://www.aidiagrammaker.com/user-guide#code-to-diagram
+
+### 🔨 In Progress: Phase 6 - Connection Management
+
+**Goal**: Build UI for users to view and manage their connected GitHub accounts
+
+**What Exists**:
+- ✅ Server action: `disconnectSourceControlConnectionAction()` (fully functional)
+- ✅ Server action: `getSourceControlConnectionsAction()` (fully functional)
+- ✅ Data model: Complete schema for connections, repositories, workspaces
+
+**What's Needed (16 tasks)**:
+- Connections page at `/account/connections`
+- ConnectionCard component to display each GitHub account
+- ConnectionDetails component to show repositories
+- WorkspaceAssociations component to show usage
+- Disconnect confirmation dialog
+- Empty state for no connections
+- Error handling and loading states
+- Navigation link in account menu
+
+**Why This Matters**: Users need visibility into what GitHub accounts are connected and ability to manage/disconnect them without going through external GitHub settings.
+
+### ⏸️ Deferred: Phase 7 - Workspace Settings Integration
+
+**Reason**: Users can already connect and manage repositories effectively through the chat interface. Adding this to workspace settings is lower priority since the primary diagram generation workflow starts from chat. Can be implemented later if user feedback indicates demand.
+
+### 🔨 Partial: Phase 8 - Polish & Monitoring
+
+**Completed**:
+- Basic error messages in chat interface
+- Loading states in all UI components
+- Contextual error recovery prompts
+
+**Remaining**:
+- Comprehensive GitHub API rate limit handling
+- Advanced error mapping and recovery paths
+- Operational logging for troubleshooting
+- Installation health monitoring
+
+---
+
 ## Task Summary
 
-| Phase | User Story | Task Count | Can Parallelize | Status |
-|-------|------------|------------|-----------------|--------|
-| Phase 1 | Setup | 4 | No | ✅ Complete |
-| Phase 2 | Foundational | 7 | 6 tasks | ✅ Complete |
-| Phase 3 | US1 - First Connection & Diagram | 12 | 6 tasks | ✅ Complete |
-| Phase 4 | US2 - Repository Reuse | 4 | 2 tasks | Needs Update |
-| Phase 5 | US3 - Change Repository | 3 | 2 tasks | Needs Update |
-| Phase 6 | US4 - Settings Management | 5 | 3 tasks | Needs Update |
-| Phase 7 | US5 - Workspace Integration | 3 | 2 tasks | Needs Update |
-| Phase 8 | Polish & Cross-Cutting | 5 | 3 tasks | Needs Update |
-| **Total** | | **43** | **24** | |
+| Phase | User Story | Task Count | Completed | Can Parallelize | Status |
+|-------|------------|------------|-----------|-----------------|--------|
+| Phase 1 | Setup | 4 | 4/4 | No | ✅ Complete |
+| Phase 2 | Foundational | 7 | 7/7 | 6 tasks | ✅ Complete |
+| Phase 3 | US1 - First Connection & Diagram | 17 | 17/17 | 8 tasks | ✅ Complete + UX enhancements |
+| Phase 4 | US2 - Repository Reuse | 4 | 4/4 | 2 tasks | ✅ Complete |
+| Phase 5 | US3 - Change Repository | 4 | 4/4 | 2 tasks | ✅ Complete |
+| Phase 6 | US4 - Connection Management | 16 | 0/16 | 8 tasks | 🔨 **Ready to implement** |
+| Phase 7 | US5 - Workspace Integration | 3 | 0/3 | 2 tasks | ⏸️ Deferred (low priority) |
+| Phase 8 | Polish & Cross-Cutting | 8 | 3/8 | 3 tasks | 🔨 Partial (basic done) |
+| **Total** | | **63** | **39/63** | **33** | **62% complete** |
 
-**Note**: Task T005 (token encryption) removed - not needed for GitHub App. Total tasks reduced but added new tasks for webhooks (T012b, T012c, T010b).
+**Key Updates from Original Plan**:
+- ✅ Phases 1-5 complete (39 tasks) - Core private repo feature functional
+- 🔨 Phase 6 expanded with 16 detailed connection management tasks (user's focus)
+- ⏸️ Phase 7 deferred - Connection in chat works well, workspace settings can wait
+- 🔨 Phase 8 partially done - Basic error handling done, advanced monitoring remains
+
+**What's Working Now**:
+- ✅ Users can install GitHub App and connect account
+- ✅ Users can select private repositories and generate diagrams
+- ✅ Repository selections persist per workspace
+- ✅ Users can change repositories via dropdown
+- ✅ Multiple GitHub accounts supported
+- ✅ Streamlined UX with contextual messaging
+- ✅ Server actions for disconnection already exist
+
+**Next Priority: Phase 6 - Connection Management UI**
+Focus on building the user interface for viewing and managing connected GitHub accounts.
 
 ---
 
@@ -110,6 +196,8 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 **Delivers Value**: User can generate diagrams from private repositories
 
+**Status**: ✅ **COMPLETE** (November 2025)
+
 ### Tasks
 
 #### GitHub App Installation Flow Implementation
@@ -137,6 +225,14 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 - [x] T022 [US1] Update chat interface to add "Private Repo" option in code dropdown and trigger GitHub App installation flow if no workspace association exists in src/components/chat/CodeUploadDialog.tsx
 
+#### Additional UX Improvements (Implemented Beyond Original Spec)
+
+- [x] T022a [US1] Create RepoSelectionStep component with inline GitHub connection flow in src/components/chat/code-upload/RepoSelectionStep.tsx
+- [x] T022b [US1] Streamline connection flow by removing intermediate modal and adding contextual trust messaging
+- [x] T022c [US1] Skip redundant repo-url step for private repositories (auto-fill from dropdown selection)
+- [x] T022d [US1] Add contextual messaging based on connection state (first-time vs. adding another account)
+- [x] T022e [US1] Implement workspace repository pre-selection in code upload dialog
+
 **Completion Criteria**:
 - [x] User can complete GitHub App installation flow and see repository list
 - [x] User can select repository and associate with workspace
@@ -146,8 +242,16 @@ This document provides a dependency-ordered, actionable task list for implementi
 - [x] Installation tokens generated on-demand (50-min cache)
 - [x] Webhook signature validation prevents spoofing
 - [x] State parameter prevents CSRF attacks
+- [x] Flow is streamlined with no redundant steps
+- [x] Contextual messaging helps users understand the process
 
 **Parallel Execution**: T012-T013, T015-T017, T019-T020 can run in parallel
+
+**Documentation**:
+- docs/implementation-summary-t12-t21.md - Initial implementation summary
+- docs/github-integration-ux-improvements.md - UX refinements
+- docs/github-connection-ux-streamlined.md - Streamlined flow
+- docs/private-repo-ux-improvements.md - Additional flow improvements
 
 ---
 
@@ -165,20 +269,25 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 **Delivers Value**: Streamlined workflow while maintaining flexibility
 
+**Status**: ✅ **COMPLETE** (Implemented as part of Phase 3 UX improvements)
+
 ### Tasks
 
-- [ ] T023 [US2] **[OK]** Implement getWorkspaceSourceControlSettingsAction() in src/app/actions/source-control-actions.ts
-- [ ] T024 [P] [US2] **[NEEDS UPDATE]** Update chat interface to detect workspace repository association and skip GitHub App installation if present in src/components/chat/code-selection-interface.tsx or equivalent
-- [ ] T025 [P] [US2] **[OK]** Add "Change Repository" button in code selection interface in src/components/github/repository-info-display.tsx
-- [ ] T026 [US2] **[NEEDS UPDATE]** Handle installation token generation failures (401 from GitHub API) and prompt reinstallation in src/lib/server/github-app-service.ts
+- [x] T023 [US2] Implement getWorkspaceSourceControlSettingsAction() in src/app/actions/source-control-actions.ts
+- [x] T024 [P] [US2] Update chat interface to detect workspace repository association and pre-select in RepoSelectionStep in src/components/chat/CodeUploadDialog.tsx
+- [x] T025 [P] [US2] Add "Connect Another Account" button in RepoSelectionStep with repository dropdown for changing repos in src/components/chat/code-upload/RepoSelectionStep.tsx
+- [x] T026 [US2] Handle installation token generation failures (401 from GitHub API) with error handling in src/lib/server/github-app-service.ts and src/app/actions/source-control-actions.ts
 
 **Completion Criteria**:
-- [ ] Workspace with repository skips GitHub App installation flow
-- [ ] Repository name displayed with change option
-- [ ] Failed installation token generation triggers reinstallation prompt
-- [ ] User can change repository mid-session
+- [x] Workspace with repository pre-selects it in dropdown (doesn't skip selection step)
+- [x] Repository name displayed in dropdown with option to change
+- [x] Failed installation token generation shows clear error message
+- [x] User can change repository by selecting different one from dropdown
+- [x] User can connect additional GitHub accounts via "Connect Another Account" button
 
 **Parallel Execution**: T024-T025 can run in parallel
+
+**Note**: Implementation differs slightly from original plan - instead of skipping selection, workspace repo is pre-selected in dropdown, giving users visibility and easy change option.
 
 ---
 
@@ -190,60 +299,193 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 **Independent Test**:
 1. From chat with connected repository
-2. Click "Change Repository"
-3. Select different repository OR install app on new account/organization
+2. Select different repository from dropdown
+3. Click "Connect Another Account" to install app on new account/organization
 4. Verify workspace association updates
 5. Generate diagram with new repository
 
 **Delivers Value**: Enables multi-project workflows
 
+**Status**: ✅ **COMPLETE** (Implemented as part of Phase 3 UX improvements)
+
 ### Tasks
 
-- [ ] T027 [P] [US3] **[NEEDS UPDATE]** Implement repository change flow in existing RepositorySelector component with "Install on Different Account" option in src/components/github/repository-selector.tsx
-- [ ] T028 [P] [US3] **[OK]** Update associateRepositoryWithWorkspaceAction() to handle repository changes (upsert logic) in src/app/actions/source-control-actions.ts
-- [ ] T029 [US3] **[OK]** Add revalidatePath() calls after repository association changes to invalidate Next.js cache in src/app/actions/source-control-actions.ts
+- [x] T027 [P] [US3] Implement repository change flow via RepositorySelector dropdown with account switching support in src/components/github/repository-selector.tsx
+- [x] T028 [P] [US3] Update associateRepositoryWithWorkspaceAction() to handle repository changes (upsert logic) in src/app/actions/source-control-actions.ts
+- [x] T029 [US3] Add revalidatePath() calls after repository association changes to invalidate Next.js cache in src/app/actions/source-control-actions.ts
+- [x] T029a [US3] Implement "Connect Another Account" button in RepoSelectionStep to initiate new GitHub App installation in src/components/chat/code-upload/RepoSelectionStep.tsx
 
 **Completion Criteria**:
-- [ ] User can change repository from same installation
-- [ ] User can install app on new GitHub account/organization and select from it
-- [ ] Workspace association updates correctly
-- [ ] Next.js cache invalidates after changes
+- [x] User can change repository from same installation via dropdown
+- [x] User can install app on new GitHub account/organization via "Connect Another Account"
+- [x] Workspace association updates correctly on repository selection
+- [x] Next.js cache invalidates after changes
+- [x] Multiple connections are supported and selectable
 
 **Parallel Execution**: T027-T028 can run in parallel
 
 ---
 
-## Phase 6: User Story 4 - Source Control Settings Management (Priority: P2)
+## Phase 6: User Story 4 - Connection Management (Priority: P2)
 
-**Goal**: Users can view and manage all GitHub App installations and workspace associations
+**Goal**: Users can view and manage all GitHub connections and see which repositories/workspaces are associated
 
-**Why Priority P2**: Important for account management but not required for core diagram generation
+**Why Priority P2**: Important for account transparency and control but not required for core diagram generation
 
 **Independent Test**:
-1. Navigate to Profile → Source Control Settings
-2. Verify all installations displayed with workspace associations
-3. Uninstall an installation (affects all workspaces using it)
-4. Reinstall GitHub App
-5. Change repository for a workspace
+1. Navigate to Profile → Connections (or Account → Connections)
+2. Verify all GitHub connections displayed with repository count
+3. View details of a connection including repositories
+4. See which workspaces use repositories from each connection
+5. Disconnect a connection with confirmation
+6. Verify disconnection doesn't delete workspace associations (only marks connection inactive)
+7. Connect another GitHub account via "Connect GitHub" button
 
-**Delivers Value**: Visibility and control over installations
+**Delivers Value**: Complete visibility and control over GitHub integrations
+
+**Status**: 🔨 **IN PROGRESS** - Server actions exist, UI needs implementation
 
 ### Tasks
 
-- [ ] T030 [P] [US4] **[NEEDS UPDATE]** Create Source Control Settings page at src/app/account/source-control/page.tsx with list of GitHub App installations
-- [ ] T031 [P] [US4] **[NEEDS UPDATE]** Create ConnectionCard component showing provider, account/organization name, installation status in src/components/github/connection-card.tsx
-- [ ] T032 [P] [US4] **[NEEDS UPDATE]** Implement disconnectSourceControlConnectionAction() with confirmation (marks installation inactive) in src/app/actions/source-control-actions.ts
-- [ ] T033 [US4] **[OK]** Add workspace association view showing which workspaces use each installation in src/components/github/workspace-associations-list.tsx
-- [ ] T034 [US4] **[OK]** Add navigation link to Source Control Settings in user profile menu in src/components/layout/user-menu.tsx or equivalent
+#### Core Page and Layout
+
+- [ ] T030 [P] [US4] Create Source Control Connections page at src/app/account/connections/page.tsx with layout using shadcn Card components for each connection
+- [ ] T031 [US4] Add navigation link to Connections in account page sidebar or user profile dropdown in src/app/account/AccountContent.tsx or src/components/layout/navigation
+
+#### Connection Display Components
+
+- [ ] T032 [P] [US4] Create ConnectionCard component to display individual GitHub connection with the following:
+  - GitHub provider icon and connection display name (GitHub account/org)
+  - Connection status indicator (active/inactive) with color coding
+  - Repository count badge showing number of repos
+  - Last connected/updated timestamp
+  - Expand/collapse for details view
+  - "Disconnect" button (danger variant)
+  - Component path: src/components/github/connection-card.tsx
+
+- [ ] T033 [P] [US4] Create ConnectionDetails component (expanded view of ConnectionCard) showing:
+  - List of repositories accessible via this connection
+  - Repository privacy indicators (private/public icons)
+  - Repository URLs as clickable links
+  - Option to refresh repositories from GitHub API
+  - Component path: src/components/github/connection-details.tsx
+
+- [ ] T034 [US4] Create WorkspaceAssociations component to show:
+  - Which workspaces use repositories from this connection
+  - Workspace name with link to workspace
+  - Associated repository name for each workspace
+  - "Change Repository" option per workspace
+  - Component path: src/components/github/workspace-associations.tsx
+
+#### Actions and Functionality
+
+- [ ] T035 [US4] Verify disconnectSourceControlConnectionAction() is complete in src/app/actions/source-control-actions.ts with:
+  - User authorization check (userId validation)
+  - Mark connection as inactive (isActive = false)
+  - Return count of affected workspaces
+  - Proper revalidatePath() calls
+  - Error handling for failed disconnection
+  - Note: Action already exists, verify completeness
+
+- [ ] T036 [P] [US4] Create getConnectionWithRepositoriesAndWorkspacesAction() in src/app/actions/source-control-actions.ts to:
+  - Fetch connection details by connectionId
+  - Include all repositories for the connection
+  - Include workspace associations for each repository
+  - Return rich connection data for UI display
+  - Enforce userId authorization
+
+- [ ] T037 [US4] Implement connection disconnection confirmation dialog using shadcn AlertDialog:
+  - Show warning about affected workspaces
+  - Display count of workspaces that will lose repository access
+  - Require explicit confirmation before disconnecting
+  - Show loading state during disconnection
+  - Display success/error toast after action
+  - Component path: src/components/github/disconnect-connection-dialog.tsx
+
+#### Empty States and Actions
+
+- [ ] T038 [US4] Create EmptyConnectionsState component for users with no connections:
+  - Friendly message explaining what connections are
+  - Benefits of connecting GitHub (access private repos, automatic sync)
+  - Large "Connect GitHub" button triggering GitHubAppInstallDialog
+  - Visual illustration or icon
+  - Component path: src/components/github/empty-connections-state.tsx
+
+- [ ] T039 [US4] Add "Connect Another GitHub Account" button at top of connections page:
+  - Uses primary button styling
+  - Triggers GitHubAppInstallDialog component
+  - Shows proper loading state during installation flow
+  - Positioned prominently above connection list
+
+#### Error Handling and Edge Cases
+
+- [ ] T040 [US4] Handle connection status indicators properly:
+  - Active: Green indicator with "Connected" status
+  - Inactive: Gray indicator with "Disconnected" status
+  - Installation revoked: Yellow warning with "Reinstall Required"
+  - Add status explanations in tooltips
+
+- [ ] T041 [US4] Handle failed repository fetch scenarios:
+  - Show error message if GitHub API returns 401/403/404
+  - Provide "Reconnect Account" option for expired installations
+  - Display actionable error messages (not technical jargon)
+  - Gracefully handle rate limits with retry information
+
+- [ ] T042 [US4] Add loading states throughout:
+  - Skeleton loaders while fetching connections
+  - Spinner during disconnection action
+  - Loading indicator while refreshing repositories
+  - Prevent duplicate actions during loading
+
+#### User Experience Polish
+
+- [ ] T043 [US4] Add toast notifications for all actions:
+  - Success: "GitHub account connected successfully"
+  - Success: "Connection disconnected. X workspaces affected."
+  - Error: "Failed to disconnect: [reason]"
+  - Use shadcn Toast/Sonner component
+
+- [ ] T044 [US4] Add helpful documentation/info:
+  - Info banner explaining what connections are
+  - Link to user guide for managing connections
+  - Tooltip explaining what happens when disconnecting
+  - Help text about workspace associations
+
+- [ ] T045 [US4] Implement responsive design:
+  - Mobile: Stack connection cards vertically
+  - Tablet: 2-column grid
+  - Desktop: 2-3 column grid
+  - Ensure all actions accessible on mobile
 
 **Completion Criteria**:
-- [ ] All GitHub App installations displayed with status
-- [ ] Workspace associations visible per installation
-- [ ] User can mark installation inactive with confirmation
-- [ ] User can reinstall via GitHub App installation flow
-- [ ] Page accessible from profile menu
+- [ ] All GitHub connections displayed in dedicated Connections page
+- [ ] Connection cards show provider, account name, repo count, and status
+- [ ] Users can expand connection to see repository list
+- [ ] Users can see which workspaces use each connection's repositories
+- [ ] Users can disconnect a connection with confirmation dialog
+- [ ] Warning shows count of affected workspaces before disconnect
+- [ ] Empty state guides users to connect their first account
+- [ ] "Connect Another Account" allows adding multiple GitHub accounts
+- [ ] All actions have proper loading and error states
+- [ ] Toast notifications provide feedback for all actions
+- [ ] Page is accessible from account navigation
+- [ ] Responsive design works on mobile, tablet, and desktop
 
-**Parallel Execution**: T030-T032 can run in parallel
+**Parallel Execution**: T030, T032-T034, T036-T038 can run in parallel (different components)
+
+**Dependencies**:
+- disconnectSourceControlConnectionAction() already exists (T035 verification only)
+- getSourceControlConnectionsAction() already exists
+- GitHubAppInstallDialog component already exists (reuse for connecting additional accounts)
+- shadcn components: Card, AlertDialog, Badge, Button, Skeleton, Toast
+
+**Design Considerations**:
+- Follow existing account page patterns (see src/app/account/page.tsx)
+- Use theme colors consistently (text-primary, bg-muted, border-border)
+- Match styling of existing settings pages
+- Keep information hierarchy clear (connection → repositories → workspaces)
+- Make dangerous actions (disconnect) require explicit confirmation
+- Provide clear feedback for all state changes
 
 ---
 
@@ -251,22 +493,24 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 **Goal**: Users can proactively connect repository during workspace setup
 
-**Why Priority P3**: Nice-to-have - users can connect during first diagram generation
+**Why Priority P3**: Nice-to-have - users can already connect during first diagram generation in chat interface
 
 **Independent Test**:
 1. Create/edit workspace
-2. Open "Source Control" section
+2. Open "Source Control" section in workspace settings
 3. Install GitHub App and select repository
 4. Save workspace settings
-5. Verify association persists
+5. Verify association persists and is used in chat
 
-**Delivers Value**: Enables proactive workspace setup
+**Delivers Value**: Enables proactive workspace setup before generating diagrams
+
+**Status**: ⏸️ **DEFERRED** - Lower priority, connection already works well in chat flow
 
 ### Tasks
 
-- [ ] T035 [P] [US5] **[NEEDS UPDATE]** Create WorkspaceSourceControlSection component for workspace settings with embedded GitHub App installation flow in src/components/workspace/workspace-source-control-section.tsx
-- [ ] T036 [P] [US5] **[NEEDS UPDATE]** Reuse GitHubAppInstallDialog and RepositorySelector components in workspace settings context
-- [ ] T037 [US5] **[OK]** Update workspace settings page to include source control section in src/app/workspace/[id]/settings/page.tsx or equivalent
+- [ ] T046 [P] [US5] Create WorkspaceSourceControlSection component for workspace settings with embedded repository selection in src/components/workspace/workspace-source-control-section.tsx
+- [ ] T047 [P] [US5] Reuse RepositorySelector and GitHubAppInstallDialog components in workspace settings context
+- [ ] T048 [US5] Update workspace settings page to include source control section in src/app/workspace/[id]/settings/page.tsx
 
 **Completion Criteria**:
 - [ ] Source control section appears in workspace settings
@@ -274,33 +518,148 @@ This document provides a dependency-ordered, actionable task list for implementi
 - [ ] Repository association saves with workspace
 - [ ] Chat automatically uses workspace repository
 
-**Parallel Execution**: T035-T036 can run in parallel
+**Parallel Execution**: T046-T047 can run in parallel
+
+**Deferral Reason**: Users can already connect and manage repositories effectively through the chat interface (Phase 3-5). Adding this to workspace settings is lower priority since the primary use case (generating diagrams) starts from chat. Can be implemented later if user feedback indicates demand for proactive workspace configuration.
 
 ---
 
-## Phase 8: Polish & Cross-Cutting Concerns (Final Phase)
+## Phase 8: Polish & Cross-Cutting Concerns (Ongoing)
 
 **Goal**: Error handling, edge cases, and user experience improvements
 
-**Prerequisites**: All user stories complete
+**Status**: 🔨 **PARTIAL** - Some items completed in Phase 3, remaining items for Phase 6+
 
 ### Tasks
 
-- [ ] T038 [P] **[OK]** Implement rate limit handling for GitHub API with X-RateLimit-Reset header parsing in src/lib/server/github-api-service.ts
-- [ ] T039 [P] **[NEEDS UPDATE]** Add installation status indicator (active/suspended/revoked) in all UI components showing repositories in src/components/github/connection-status.tsx
-- [ ] T040 [P] **[OK]** Implement repository access validation (404 handling for deleted repos) with clear error messages in src/app/actions/source-control-actions.ts
-- [ ] T041 **[NEEDS UPDATE]** Add user-friendly error messages for all GitHub App installation and API failures with actionable next steps throughout error handlers
-- [ ] T042 **[NEEDS UPDATE]** Add logging for GitHub App installation flows, webhook events, and API calls (exclude JWT/tokens) using RAJA debug prefix in all service files
+#### Completed in Phase 3
+
+- [x] T049 [P] User-friendly error messages in chat interface for repository selection failures
+- [x] T050 [P] Loading states and error handling in all UI components (RepoSelectionStep, RepositorySelector, BranchSelector)
+- [x] T051 Contextual error messages guiding users to reconnect or select different repository
+
+#### Remaining Tasks
+
+- [ ] T052 [P] Implement comprehensive rate limit handling for GitHub API in src/lib/server/github-api-service.ts:
+  - Parse X-RateLimit-Reset header from GitHub responses
+  - Display time until rate limit reset in error messages
+  - Cache rate limit status to avoid unnecessary API calls
+  - Provide actionable guidance ("Try again in X minutes")
+
+- [ ] T053 [P] Implement repository access validation with detailed error handling in src/app/actions/source-control-actions.ts:
+  - 404: Repository deleted or renamed - prompt to select different repo
+  - 403: Permission denied - prompt to reinstall with correct permissions
+  - 401: Installation revoked - prompt to reconnect account
+  - Network errors: Provide retry option with exponential backoff
+
+- [ ] T054 Add comprehensive logging for troubleshooting (using RAJA prefix for easy cleanup):
+  - GitHub App installation initiation and completion
+  - Webhook events received and processed
+  - Repository sync operations
+  - Token generation (log success/failure, NOT tokens themselves)
+  - Connection creation and updates
+  - Paths: src/lib/server/github-app-service.ts, src/app/api/webhook/github/route.ts
+
+- [ ] T055 Create unified error handling utility in src/lib/error-handling/github-errors.ts:
+  - Map GitHub API error codes to user-friendly messages
+  - Provide actionable next steps for each error type
+  - Include error recovery suggestions
+  - Support i18n for future localization
+
+- [ ] T056 Add installation status health checks:
+  - Periodic validation of installation token generation (soft check, no alerts)
+  - Display warning indicators for installations with repeated failures
+  - Automatic retry logic for transient failures
+  - Implementation in src/lib/server/github-app-service.ts
 
 **Completion Criteria**:
-- [ ] Rate limits handled gracefully
-- [ ] Installation status (active/suspended/revoked) clearly indicated
-- [ ] Deleted repository errors handled
-- [ ] All error messages are actionable
-- [ ] Logs help troubleshooting without exposing secrets (no JWT/tokens logged)
-- [ ] Webhook delivery failures logged
+- [x] User-friendly error messages in chat flow (completed in Phase 3)
+- [x] Loading states throughout UI (completed in Phase 3)
+- [ ] Rate limits handled gracefully with time-to-reset information
+- [ ] All GitHub API errors mapped to actionable user messages
+- [ ] Comprehensive logging for troubleshooting (no sensitive data logged)
+- [ ] Installation health indicators show status clearly
+- [ ] Deleted/inaccessible repository errors provide clear guidance
+- [ ] Error recovery paths are clear and functional
 
-**Parallel Execution**: T038-T040 can run in parallel
+**Parallel Execution**: T052-T054 can run in parallel (different files)
+
+**Note**: Some polish tasks (T049-T051) were completed during Phase 3 implementation as part of the UX improvements. Remaining tasks focus on robust error handling and operational observability.
+
+---
+
+## Quick Start: Implementing Phase 6 (Connection Management)
+
+**For developers starting Phase 6, follow this order:**
+
+### 1. Start with the Page (T030-T031)
+```bash
+# Create the page structure first
+touch src/app/account/connections/page.tsx
+# Add navigation link
+# Edit src/app/account/AccountContent.tsx
+```
+
+**What to build**: Basic page layout with header, "Connect GitHub" button, and connection list container.
+
+### 2. Build Core Components (T032-T034) - Can parallelize
+```bash
+# Create these components in parallel
+touch src/components/github/connection-card.tsx
+touch src/components/github/connection-details.tsx
+touch src/components/github/workspace-associations.tsx
+```
+
+**What to build**: 
+- ConnectionCard: Display individual connection with expand/collapse
+- ConnectionDetails: Show repositories when expanded
+- WorkspaceAssociations: Show which workspaces use repos from this connection
+
+### 3. Add Server Actions (T035-T036)
+```bash
+# Verify existing action works, create new one
+# Edit src/app/actions/source-control-actions.ts
+```
+
+**What to build**: 
+- Verify `disconnectSourceControlConnectionAction()` (T035)
+- Create `getConnectionWithRepositoriesAndWorkspacesAction()` (T036)
+
+### 4. Build Dialogs and States (T037-T039)
+```bash
+# Create disconnect dialog and empty state
+touch src/components/github/disconnect-connection-dialog.tsx
+touch src/components/github/empty-connections-state.tsx
+```
+
+**What to build**: 
+- Confirmation dialog for disconnection
+- Friendly empty state for first-time users
+
+### 5. Add Polish (T040-T045)
+**What to build**: Error handling, loading states, toasts, responsive design
+
+**Testing Checklist for Phase 6**:
+- [ ] Page loads and shows all connections
+- [ ] Can expand/collapse connection details
+- [ ] Repositories display correctly
+- [ ] Workspace associations are accurate
+- [ ] Disconnect shows confirmation dialog
+- [ ] Disconnect works and shows success message
+- [ ] "Connect GitHub" button works
+- [ ] Empty state shows for no connections
+- [ ] Mobile responsive design works
+- [ ] All error states handled gracefully
+
+**Reusable Components** (Already exist, use them):
+- `GitHubAppInstallDialog` - For "Connect GitHub" button
+- `RepositorySelector` - Reference for styling repositories
+- Shadcn: Card, AlertDialog, Badge, Button, Skeleton, Toast
+
+**Server Actions to Use** (Already exist):
+- `getSourceControlConnectionsAction()` - Get user's connections
+- `disconnectSourceControlConnectionAction()` - Disconnect a connection
+- `initiateGitHubAppInstallAction()` - Connect new account
 
 ---
 
