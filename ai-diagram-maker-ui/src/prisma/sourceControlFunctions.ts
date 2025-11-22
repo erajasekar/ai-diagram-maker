@@ -739,6 +739,77 @@ export async function deleteWorkspaceSourceControlSettings(
 }
 
 // ============================================================================
+// Extended Query Functions
+// ============================================================================
+
+/**
+ * Get repositories for a connection with workspace associations
+ * Returns repositories with their associated workspaces
+ */
+export async function getRepositoriesWithWorkspaces(
+  connectionId: string,
+  userId: string
+): Promise<Array<SourceControlRepositoryWithRelations & {
+  workspaces: Array<{
+    id: string;
+    name: string;
+  }>;
+}>> {
+  // Verify user owns the connection
+  const connection = await prismaClient.sourceControlConnection.findFirst({
+    where: { id: connectionId, userId },
+  });
+
+  if (!connection) {
+    throw new Error('Connection not found or access denied');
+  }
+
+  // Get repositories for this connection
+  const repositories = await prismaClient.sourceControlRepository.findMany({
+    where: { connectionId },
+    include: {
+      connection: true,
+    },
+    orderBy: { fullName: 'asc' },
+  });
+
+  // For each repository, get workspace associations
+  const repositoriesWithWorkspaces = await Promise.all(
+    repositories.map(async (repo) => {
+      // Get workspace settings that use this repository
+      const workspaceSettings = await prismaClient.workspaceSourceControlSettings.findMany({
+        where: {
+          repositoryId: repo.id,
+        },
+        include: {
+          workspace: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      });
+
+      return {
+        ...repo,
+        workspaces: workspaceSettings.map((setting) => ({
+          id: setting.workspace.id,
+          name: setting.workspace.name,
+        })),
+      } as SourceControlRepositoryWithRelations & {
+        workspaces: Array<{
+          id: string;
+          name: string;
+        }>;
+      };
+    })
+  );
+
+  return repositoriesWithWorkspaces;
+}
+
+// ============================================================================
 // Convenience Wrapper Functions (for backward compatibility with action layer)
 // ============================================================================
 

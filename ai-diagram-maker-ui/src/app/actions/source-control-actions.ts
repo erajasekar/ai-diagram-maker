@@ -2,7 +2,6 @@
 
 import { getUserId } from '@/lib/server/unified-auth'
 import { revalidatePath } from 'next/cache'
-import { prisma } from '@/lib/prisma'
 import {
   getSourceControlConnections,
   getSourceControlConnection,
@@ -12,6 +11,7 @@ import {
   getWorkspaceSourceControlSettings as getWorkspaceSettings,
   associateRepositoryWithWorkspace,
   getWorkspaceOwner,
+  getRepositoriesWithWorkspaces,
 } from '@/prisma/sourceControlFunctions'
 import {
   generateInstallationToken,
@@ -568,43 +568,15 @@ export async function getConnectionWithRepositoriesAndWorkspacesAction(
       }
     }
 
-    // Get repositories for this connection
-    const repositories = await getRepositoriesForConnection(connectionId)
-
-    // For each repository, get workspace associations
-    const repositoriesWithWorkspaces = await Promise.all(
-      repositories.map(async (repo) => {
-        // Get workspace settings that use this repository
-        const workspaceSettings = await prisma.workspaceSourceControlSettings.findMany({
-          where: {
-            repositoryId: repo.id,
-          },
-          include: {
-            workspace: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        })
-
-        return {
-          ...repo,
-          workspaces: workspaceSettings.map((setting) => ({
-            id: setting.workspace.id,
-            name: setting.workspace.name,
-          })),
-        }
-      })
-    )
+    // Get repositories with workspace associations (uses Prisma layer)
+    const repositoriesWithWorkspaces = await getRepositoriesWithWorkspaces(connectionId, userId)
 
     return {
       success: true,
       data: {
         connection: {
           ...connection,
-          repositoryCount: repositories.length,
+          repositoryCount: repositoriesWithWorkspaces.length,
         },
         repositories: repositoriesWithWorkspaces,
       },
