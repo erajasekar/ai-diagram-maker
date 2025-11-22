@@ -11,22 +11,30 @@ const LINE_HEIGHT = 21.6;
 /**
  * Extract parent context from diagram element ID
  * E.g., "User" from a selection that happened inside User box
+ * Or "presentation.ui" from nested structures
  */
 export const extractParentContext = (id: string): string | null => {
     // If ID contains common parent patterns, extract them
-    // For example: "users" when clicking "id" inside users table
     const normalized = normalizeElementId(id);
+
+    console.log('🔍 extractParentContext - input:', id, 'normalized:', normalized);
+
+    // Handle nested paths (e.g., "presentation.ui" or "business.auth")
+    if (normalized.includes('.')) {
+        console.log('   Found nested path:', normalized);
+        return normalized;
+    }
 
     // Check if this looks like a parent container ID
     // (single word, capitalized, or lowercase plural)
     if (/^[A-Z][a-z]+$/.test(normalized) || /^[a-z]+s?$/.test(normalized)) {
+        console.log('   Found simple parent:', normalized);
         return normalized;
     }
 
+    console.log('   No parent context extracted');
     return null;
-};
-
-/**
+};/**
  * Normalize a diagram element ID for matching with D2 code
  */
 export const normalizeElementId = (id: string): string => {
@@ -135,22 +143,46 @@ export const findMatchingLine = (
         console.log('🔍 Searching for text:', textToMatch, 'within parent:', parentContext);
 
         // First find the parent block
-        // Look for: "parentName:", "parentName: {", or "parentName {"
+        // Look for: "parentName:", "parentName: {", "parentName {"
+        // Also handle nested paths like "presentation.ui:" or "business.auth:"
         const parentIndex = lines.findIndex((line) => {
             const trimmed = line.trimStart();
+
+            console.log('   Checking line:', trimmed.substring(0, 50));
+
+            // For nested paths like "presentation.ui", match the full path
+            if (parentContext.includes('.')) {
+                // Match "presentation.ui:" or "ui:" within "presentation" block
+                const parts = parentContext.split('.');
+                const lastPart = parts[parts.length - 1];
+
+                // Try matching the last part (e.g., "ui:" for "presentation.ui")
+                if (trimmed.startsWith(lastPart + ':') ||
+                    trimmed.startsWith(lastPart + ' {') ||
+                    trimmed === lastPart + ' {') {
+                    console.log('   ✅ Found nested element match:', lastPart);
+                    return true;
+                }
+            }
+
             // Try exact node match first
             if (isNodeMatch(trimmed, parentContext)) {
+                console.log('   ✅ Found exact match');
                 return true;
             }
+
             // Also try case-insensitive match for table/class names
             const lowerLine = trimmed.toLowerCase();
             const lowerParent = parentContext.toLowerCase();
-            return lowerLine.startsWith(lowerParent + ':') ||
+            if (lowerLine.startsWith(lowerParent + ':') ||
                 lowerLine.startsWith(lowerParent + ' {') ||
-                lowerLine === lowerParent + ' {';
-        });
+                lowerLine === lowerParent + ' {') {
+                console.log('   ✅ Found case-insensitive match');
+                return true;
+            }
 
-        if (parentIndex !== -1) {
+            return false;
+        }); if (parentIndex !== -1) {
             console.log('📦 Found parent block at line:', parentIndex, ':', lines[parentIndex].trim());
 
             // Find the closing brace for this parent block
@@ -181,21 +213,31 @@ export const findMatchingLine = (
                 const line = lines[i];
                 const trimmed = line.trimStart();
 
+                // Skip lines that are part of markdown blocks (between |md and |)
+                // We'll handle markdown content separately
+
                 // Look for the text in various forms:
                 // 1. Direct text match (e.g., "id" in "id: int")
                 // 2. Constraint match (e.g., "UNQ" matches "unique", "PK" matches "primary_key")
                 // 3. Partial match in constraint values
+                // 4. Match within markdown labels
 
                 const lowerText = textToMatch.toLowerCase();
                 const lowerLine = trimmed.toLowerCase();
 
                 // Direct match
                 if (trimmed.includes(textToMatch)) {
-                    console.log('✅ Found text at line:', i, ':', trimmed);
+                    console.log('✅ Found text at line:', i, ':', trimmed.substring(0, 60));
                     return i;
                 }
 
-                // Constraint abbreviation matching
+                // Match in markdown content (e.g., "Console UI" or "Authentication")
+                // Remove markdown formatting characters for matching
+                const cleanedLine = trimmed.replace(/[*_`#-]/g, '').trim();
+                if (cleanedLine.includes(textToMatch)) {
+                    console.log('✅ Found text in markdown at line:', i, ':', trimmed.substring(0, 60));
+                    return i;
+                }                // Constraint abbreviation matching
                 const constraintMap: Record<string, string[]> = {
                     'pk': ['primary_key', 'primary key'],
                     'fk': ['foreign_key', 'foreign key'],
@@ -231,13 +273,48 @@ export const findMatchingLine = (
 
     // Fall back to standard search
     console.log('🔍 Standard search for:', normalizedId);
+
+    // For nested paths like "presentation.ui", prioritize finding the node definition
+    // over edge connections that might contain the same text
+    // BUT: Only if this is NOT an edge (doesn't contain arrows)
+    const isEdge = normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--');
+
+    if (normalizedId.includes('.') && !isEdge) {
+        const parts = normalizedId.split('.');
+        const lastPart = parts[parts.length - 1];
+        console.log('   Searching for nested element:', lastPart);
+
+        // First try to find the node definition (e.g., "ui: User Interface {")
+        const nodeDefIndex = lines.findIndex((line) => {
+            const trimmed = line.trimStart();
+            // Look for "ui:" not followed by an arrow (to avoid matching edges)
+            if ((trimmed.startsWith(lastPart + ':') || trimmed.startsWith(lastPart + ' {')) &&
+                !trimmed.includes('->') && !trimmed.includes('<-') && !trimmed.includes('--')) {
+                console.log('✅ Found node definition at line:', trimmed);
+                return true;
+            }
+            return false;
+        });
+
+        if (nodeDefIndex !== -1) {
+            return nodeDefIndex;
+        }
+    }
+
+    // Standard search for all patterns
     const result = lines.findIndex((line) => {
         const trimmed = line.trimStart();
         const nodeMatch = isNodeMatch(trimmed, normalizedId);
         const edgeMatch = isEdgeMatch(trimmed, normalizedId);
         const labelMatch = isLabelMatch(trimmed, normalizedId);
 
-        if (nodeMatch || edgeMatch || labelMatch) {
+        // Prioritize node matches over edge matches
+        if (nodeMatch) {
+            console.log('✅ Match found at line:', trimmed);
+            return true;
+        }
+
+        if (edgeMatch || labelMatch) {
             console.log('✅ Match found at line:', trimmed);
         }
 
