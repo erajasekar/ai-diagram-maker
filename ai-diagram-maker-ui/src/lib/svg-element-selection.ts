@@ -71,7 +71,17 @@ export const tryDecodeBase64Class = (className: string): string | null => {
  * Extract all possible IDs from base64-encoded class names
  */
 export const extractIdsFromClasses = (element: HTMLElement): string[] => {
-    const className = element.getAttribute("class");
+    // For SVG elements, className might be an SVGAnimatedString object
+    let className: string | null = null;
+
+    if (element instanceof SVGElement && typeof element.className === 'object' && 'baseVal' in element.className) {
+        // SVG element - get baseVal
+        className = (element.className as SVGAnimatedString).baseVal;
+    } else {
+        // Regular HTML element
+        className = element.getAttribute("class");
+    }
+
     if (!className) return [];
 
     const foundIds: string[] = [];
@@ -139,20 +149,28 @@ export const findElementIdInDomTree = (
     let isClickingOnShape = false;
     const isTextClick = isTextElement(target);
 
+    console.log('🎯 CLICK DETECTED on element:', target.tagName);
+
     // If clicking on text element, capture its content for fallback
     if (isTextClick) {
         textContent = target.textContent?.trim() || null;
+        console.log('📝 Text element clicked, content:', textContent);
         if (debugMode) console.log('Clicked on text element:', textContent);
     }
 
     // Detect if clicking on an edge (line/path) or shape (rect/circle/etc)
     if (isEdgeElement(target)) {
         isClickingOnEdge = true;
+        console.log('🔗 Edge element detected:', target.tagName);
         if (debugMode) console.log('Clicked on edge element:', target.tagName);
     } else if (isShapeElement(target)) {
         isClickingOnShape = true;
+        console.log('🔲 Shape element detected:', target.tagName);
         if (debugMode) console.log('Clicked on shape element:', target.tagName);
     }
+
+    // For text clicks, track parent IDs in order (closest first)
+    const parentIds: string[] = [];
 
     while (el && el !== wrapper) {
         // Check for direct ID attributes
@@ -169,11 +187,11 @@ export const findElementIdInDomTree = (
                 foundIds.push(id);
                 if (debugMode) console.log('Decoded ID from class:', id);
 
-                // If we're clicking on text and found a non-edge parent ID, use it immediately
-                // This ensures we get the closest parent (e.g., "posts" when clicking "id" in posts table)
+                // If we're clicking on text and found a non-edge parent ID, track it
                 if (isTextClick && !isEdgePattern(id)) {
-                    if (debugMode) console.log('Using closest parent ID for text click:', id);
-                    return { id, textContent, isTextClick };
+                    parentIds.push(id);
+                    console.log('👪 Parent ID tracked:', id, '| Total parents:', parentIds.length);
+                    if (debugMode) console.log('Tracking parent ID for text click:', id);
                 }
             }
         }        // Also check if we're now on an edge or shape element while walking up
@@ -189,7 +207,20 @@ export const findElementIdInDomTree = (
         el = el.parentElement;
     }
 
+    console.log('📋 All found IDs:', foundIds);
+    console.log('👪 Parent IDs:', parentIds);
     if (debugMode) console.log('All found IDs:', foundIds);
+    if (debugMode) console.log('Parent IDs:', parentIds);
+
+    // For text clicks, use the most specific parent ID (last in parentIds array)
+    // The last ID is usually the most specific/closest parent (e.g., "users" not "µìm")
+    if (isTextClick && parentIds.length > 0) {
+        const id = parentIds[parentIds.length - 1];
+        console.log('✅ Using most specific parent ID for text:', id, '| Text:', textContent);
+        console.log('   (Selected from', parentIds.length, 'parents:', parentIds.join(' > '), ')');
+        if (debugMode) console.log('Using most specific parent ID for text:', id);
+        return { id, textContent, isTextClick };
+    }
 
     // Determine the best ID from what we found
     let id = determineElementId(foundIds);
@@ -210,26 +241,39 @@ export const findElementIdInDomTree = (
         }
     }
 
-    // If we clicked on an edge but still have no ID, try to find edge label in siblings
+    // If we clicked on an edge but still have no ID, search more thoroughly
     if (isClickingOnEdge && !id) {
-        // Look for text elements in the parent container that might be the edge label
-        const parent = target.parentElement;
-        if (parent) {
-            const textElements = parent.querySelectorAll('text, tspan');
+        if (debugMode) console.log('Searching for edge information...');
+
+        // Walk up to find the containing group element (usually a 'g' element for edges)
+        let groupElement = target.parentElement;
+        let maxLevels = 5; // Limit how far up we search
+
+        while (groupElement && maxLevels > 0) {
+            // Look for text elements in this group that might be the edge label
+            const textElements = groupElement.querySelectorAll('text, tspan');
             for (const textEl of Array.from(textElements)) {
                 const label = textEl.textContent?.trim();
                 if (label) {
                     textContent = label;
-                    if (debugMode) console.log('Found edge label from sibling:', label);
-                    break;
+                    if (debugMode) console.log('Found edge label:', label);
                 }
             }
 
-            // Also try to extract IDs from parent's siblings
-            if (parent.parentElement) {
-                const siblings = Array.from(parent.parentElement.children);
+            // Try to extract IDs from this group and its children
+            const groupIds = extractIdsFromClasses(groupElement as HTMLElement);
+            for (const gid of groupIds) {
+                if (!foundIds.includes(gid)) {
+                    foundIds.push(gid);
+                    if (debugMode) console.log('Found ID from group:', gid);
+                }
+            }
+
+            // Also check siblings at this level
+            if (groupElement.parentElement) {
+                const siblings = Array.from(groupElement.parentElement.children);
                 for (const sibling of siblings) {
-                    if (sibling !== parent) {
+                    if (sibling !== groupElement) {
                         const siblingIds = extractIdsFromClasses(sibling as HTMLElement);
                         for (const sid of siblingIds) {
                             if (!foundIds.includes(sid)) {
@@ -239,13 +283,16 @@ export const findElementIdInDomTree = (
                         }
                     }
                 }
-
-                // Re-determine ID after collecting from siblings
-                if (foundIds.length > 0) {
-                    id = determineElementId(foundIds);
-                    if (debugMode) console.log('Re-determined ID from siblings:', id);
-                }
             }
+
+            groupElement = groupElement.parentElement;
+            maxLevels--;
+        }
+
+        // Re-determine ID after collecting from groups and siblings
+        if (foundIds.length > 0) {
+            id = determineElementId(foundIds);
+            if (debugMode) console.log('Re-determined ID from groups:', id);
         }
     }
 
@@ -255,6 +302,54 @@ export const findElementIdInDomTree = (
         if (debugMode) console.log('Using first ID for shape:', id);
     }
 
+    // Special handling for shapes with no IDs - search even more aggressively
+    if (isClickingOnShape && !id) {
+        console.log('🔍 Shape click with no ID - searching more aggressively...');
+
+        // Walk up the tree and check ALL siblings at each level
+        let currentElement = target.parentElement;
+        let searchLevels = 0;
+        const maxSearchLevels = 8; // Search deeper
+
+        while (currentElement && currentElement !== wrapper && searchLevels < maxSearchLevels) {
+            console.log(`   Level ${searchLevels}: Checking element:`, currentElement.tagName, 'class:', currentElement.className);
+
+            // Check current element
+            const currentIds = extractIdsFromClasses(currentElement);
+            if (currentIds.length > 0) {
+                foundIds.push(...currentIds);
+                console.log('   ✅ Found IDs at this level:', currentIds);
+            }
+
+            // Check ALL siblings
+            if (currentElement.parentElement) {
+                const allSiblings = Array.from(currentElement.parentElement.children);
+                console.log(`   Checking ${allSiblings.length} siblings...`);
+                for (const sibling of allSiblings) {
+                    const siblingIds = extractIdsFromClasses(sibling as HTMLElement);
+                    if (siblingIds.length > 0) {
+                        foundIds.push(...siblingIds);
+                        console.log('   ✅ Found IDs in sibling:', sibling.tagName, ':', siblingIds);
+                    }
+                }
+            }
+
+            currentElement = currentElement.parentElement;
+            searchLevels++;
+        }
+
+        console.log('   Total IDs found after aggressive search:', foundIds);
+
+        // Re-determine ID after aggressive search
+        if (foundIds.length > 0) {
+            id = determineElementId(foundIds);
+            console.log('✅ Found ID after aggressive search:', id);
+        } else {
+            console.log('❌ No IDs found even after aggressive search');
+        }
+    }
+
+    console.log('🎬 FINAL RESULT:', { id, textContent, isClickingOnEdge, isClickingOnShape, isTextClick });
     if (debugMode) {
         console.log('Final result:', { id, textContent, isClickingOnEdge, isClickingOnShape, isTextClick });
     }

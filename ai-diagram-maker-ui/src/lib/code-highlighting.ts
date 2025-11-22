@@ -9,9 +9,29 @@
 const LINE_HEIGHT = 21.6;
 
 /**
+ * Extract parent context from diagram element ID
+ * E.g., "User" from a selection that happened inside User box
+ */
+export const extractParentContext = (id: string): string | null => {
+    // If ID contains common parent patterns, extract them
+    // For example: "users" when clicking "id" inside users table
+    const normalized = normalizeElementId(id);
+
+    // Check if this looks like a parent container ID
+    // (single word, capitalized, or lowercase plural)
+    if (/^[A-Z][a-z]+$/.test(normalized) || /^[a-z]+s?$/.test(normalized)) {
+        return normalized;
+    }
+
+    return null;
+};
+
+/**
  * Normalize a diagram element ID for matching with D2 code
  */
 export const normalizeElementId = (id: string): string => {
+    console.log('🔧 Normalizing ID:', id);
+
     let normalized = id
         .replace(/^node-/, '')
         .replace(/^edge-/, '')
@@ -21,8 +41,10 @@ export const normalizeElementId = (id: string): string => {
     const parenMatch = normalized.match(/^\((.+)\)$/);
     if (parenMatch) {
         normalized = parenMatch[1];
+        console.log('   Extracted from parentheses:', normalized);
     }
 
+    console.log('   Normalized result:', normalized);
     return normalized;
 };
 
@@ -42,8 +64,28 @@ export const isNodeMatch = (trimmedLine: string, normalizedId: string): boolean 
 
 /**
  * Check if a line matches an edge/connection pattern
+ * Handles formats like:
+ * - User -> Post
+ * - users.id -> posts.user_id
+ * - User -> Post: "label"
  */
 export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean => {
+    // Extract the main node names from the normalized ID (e.g., "users -> posts")
+    const arrowMatch = normalizedId.match(/([\w]+)\s*->\s*([\w]+)/);
+
+    if (arrowMatch) {
+        const [, fromNode, toNode] = arrowMatch;
+        console.log('🔍 Edge matching - Looking for:', fromNode, '->', toNode);
+
+        // Check if line contains both node names with an arrow between them
+        // This handles: "users.id -> posts.user_id" or "User -> Post"
+        if (trimmedLine.includes(fromNode) && trimmedLine.includes(toNode) &&
+            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--'))) {
+            console.log('✅ Edge match found!');
+            return true;
+        }
+    }
+
     return (
         trimmedLine.includes(normalizedId) ||
         trimmedLine.startsWith(normalizedId + ':') ||
@@ -68,20 +110,145 @@ export const isLabelMatch = (trimmedLine: string, normalizedId: string): boolean
 
 /**
  * Find the line index that matches the normalized ID
+ * If parentContext is provided and textToMatch is given, it will search for the text within that parent's block
  */
-export const findMatchingLine = (lines: string[], normalizedId: string): number => {
-    return lines.findIndex((line) => {
+export const findMatchingLine = (
+    lines: string[],
+    normalizedId: string,
+    textToMatch?: string | null,
+    parentContext?: string | null
+): number => {
+    console.log('🔎 findMatchingLine called with:', { normalizedId, textToMatch, parentContext });
+
+    // If we have both parent context and text to match, search within parent block
+    if (parentContext && textToMatch) {
+        console.log('🔍 Searching for text:', textToMatch, 'within parent:', parentContext);
+
+        // First find the parent block
+        // Look for: "parentName:", "parentName: {", or "parentName {"
+        const parentIndex = lines.findIndex((line) => {
+            const trimmed = line.trimStart();
+            // Try exact node match first
+            if (isNodeMatch(trimmed, parentContext)) {
+                return true;
+            }
+            // Also try case-insensitive match for table/class names
+            const lowerLine = trimmed.toLowerCase();
+            const lowerParent = parentContext.toLowerCase();
+            return lowerLine.startsWith(lowerParent + ':') ||
+                lowerLine.startsWith(lowerParent + ' {') ||
+                lowerLine === lowerParent + ' {';
+        });
+
+        if (parentIndex !== -1) {
+            console.log('📦 Found parent block at line:', parentIndex, ':', lines[parentIndex].trim());
+
+            // Find the closing brace for this parent block
+            let braceCount = 0;
+            let inParentBlock = false;
+            let parentEndIndex = parentIndex;
+
+            for (let i = parentIndex; i < lines.length; i++) {
+                const line = lines[i];
+                for (const char of line) {
+                    if (char === '{') {
+                        braceCount++;
+                        inParentBlock = true;
+                    } else if (char === '}') {
+                        braceCount--;
+                    }
+                }
+
+                if (inParentBlock && braceCount === 0) {
+                    parentEndIndex = i;
+                    console.log('📦 Parent block ends at line:', parentEndIndex);
+                    break;
+                }
+            }
+
+            // Search for the text within the parent block
+            for (let i = parentIndex; i <= parentEndIndex; i++) {
+                const line = lines[i];
+                const trimmed = line.trimStart();
+
+                // Look for the text as an attribute (e.g., "+userId:" or "id:")
+                if (trimmed.includes(textToMatch)) {
+                    console.log('✅ Found text at line:', i, ':', trimmed);
+                    return i;
+                }
+            }
+
+            console.log('⚠️ Text not found within parent block');
+        } else {
+            console.log('⚠️ Parent block not found for:', parentContext);
+            console.log('   Searched in', lines.length, 'lines');
+            console.log('   First 5 lines:', lines.slice(0, 5).map((l, i) => `${i}: ${l.trim()}`));
+        }
+    }
+
+    // Fall back to standard search
+    console.log('🔍 Standard search for:', normalizedId);
+    const result = lines.findIndex((line) => {
         const trimmed = line.trimStart();
-        return isNodeMatch(trimmed, normalizedId) ||
-            isEdgeMatch(trimmed, normalizedId) ||
-            isLabelMatch(trimmed, normalizedId);
+        const nodeMatch = isNodeMatch(trimmed, normalizedId);
+        const edgeMatch = isEdgeMatch(trimmed, normalizedId);
+        const labelMatch = isLabelMatch(trimmed, normalizedId);
+
+        if (nodeMatch || edgeMatch || labelMatch) {
+            console.log('✅ Match found at line:', trimmed);
+        }
+
+        return nodeMatch || edgeMatch || labelMatch;
     });
+
+    if (result === -1) {
+        console.log('❌ No match found in standard search');
+    }
+
+    return result;
 };
 
 /**
  * Find a line using fuzzy matching (case-insensitive substring search)
+ * If parentContext is provided, search within that parent's block first
  */
-export const findFuzzyMatch = (lines: string[], normalizedId: string): number => {
+export const findFuzzyMatch = (
+    lines: string[],
+    normalizedId: string,
+    textToMatch?: string | null,
+    parentContext?: string | null
+): number => {
+    // If we have parent context and text, try within parent block first
+    if (parentContext && textToMatch) {
+        const parentIndex = lines.findIndex((line) => {
+            const lower = line.toLowerCase();
+            const contextLower = parentContext.toLowerCase();
+            return lower.includes(contextLower + ':') || lower.includes(contextLower + ' {');
+        });
+
+        if (parentIndex !== -1) {
+            // Find closing brace
+            let braceCount = 0;
+            let inBlock = false;
+
+            for (let i = parentIndex; i < lines.length; i++) {
+                const line = lines[i];
+                for (const char of line) {
+                    if (char === '{') { braceCount++; inBlock = true; }
+                    else if (char === '}') braceCount--;
+                }
+
+                // Check if line contains text
+                if (line.toLowerCase().includes(textToMatch.toLowerCase())) {
+                    return i;
+                }
+
+                if (inBlock && braceCount === 0) break;
+            }
+        }
+    }
+
+    // Standard fuzzy search
     return lines.findIndex((line) => {
         const lower = line.toLowerCase();
         const idLower = normalizedId.toLowerCase();

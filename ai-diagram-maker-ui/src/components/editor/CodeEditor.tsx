@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   normalizeElementId,
+  extractParentContext,
   findMatchingLine,
   findFuzzyMatch,
   findSingleLine,
@@ -68,22 +69,60 @@ export const CodeEditor = ({
       return;
     }
 
+    console.log('\n=== CODE EDITOR: Highlighting Started ===');
     const textarea = textareaRef.current;
     const lines = editableD2Code.split('\n');
-    const normalizedId = normalizeElementId(selectedDiagramId);
 
-    // Try exact match first
-    let matchIndex = findMatchingLine(lines, normalizedId);
+    console.log('🔍 Selected diagram ID:', selectedDiagramId);
+    console.log('🔍 Is text selection:', isTextSelection);
+
+    // Check if this is a composite ID (parent::text format)
+    let parentContext: string | null = null;
+    let textToMatch: string | null = null;
+    let normalizedId = selectedDiagramId;
+
+    if (selectedDiagramId.includes('::')) {
+      // Parse composite ID: "User::id" -> parent="User", text="id"
+      const parts = selectedDiagramId.split('::');
+      parentContext = parts[0];
+      textToMatch = parts[1];
+      normalizedId = parts[0]; // Use parent as the main ID
+      console.log('🔗 COMPOSITE ID DETECTED!');
+      console.log('   └─ Parent:', parentContext);
+      console.log('   └─ Text to find:', textToMatch);
+      console.log('   └─ Will search for "' + textToMatch + '" inside "' + parentContext + '" block');
+    } else {
+      // Single ID - extract parent context if possible
+      normalizedId = normalizeElementId(selectedDiagramId);
+      parentContext = extractParentContext(selectedDiagramId);
+      textToMatch = isTextSelection ? normalizedId : null;
+      console.log('🔍 Single ID mode');
+      console.log('   Normalized ID:', normalizedId);
+      console.log('   Parent context:', parentContext);
+      console.log('   Text to match:', textToMatch);
+
+      // Check if this is an edge (contains ->)
+      if (normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--')) {
+        console.log('🔗 This appears to be an EDGE connection');
+      }
+    }
+
+    // Try exact match first, with parent context if available
+    let matchIndex = findMatchingLine(lines, normalizedId, textToMatch, parentContext);
 
     // If no exact match, try fuzzy matching
     if (matchIndex === -1) {
-      matchIndex = findFuzzyMatch(lines, normalizedId);
+      console.log('⚠️ No exact match, trying fuzzy match');
+      matchIndex = findFuzzyMatch(lines, normalizedId, textToMatch, parentContext);
     }
 
     // If still no match, nothing to highlight
     if (matchIndex === -1) {
+      console.log('❌ No match found for:', normalizedId);
       return;
     }
+
+    console.log('✅ Match found at line:', matchIndex);
 
     // If text was clicked, highlight only that line; otherwise highlight the full block
     const { startLine, endLine } = isTextSelection
@@ -91,8 +130,11 @@ export const CodeEditor = ({
       : findCompleteBlock(lines, matchIndex);
     const { start, end } = calculateBlockRange(lines, startLine, endLine);
 
+    console.log('📍 Highlighting range:', { startLine, endLine, start, end });
+
     // Select and scroll to the range
     selectAndScrollToRange(textarea, start, end, startLine);
+    console.log('=== CODE EDITOR: Highlighting Ended ===\n');
   }, [selectedDiagramId, editableD2Code, isTextSelection]);
 
   if (!currentD2Code && !streamingD2Code && !isStreamingD2) {

@@ -46,18 +46,38 @@ export const SvgRenderer = ({
     const wrapper = event.currentTarget;
     // Enable debug mode in development or when explicitly set
     const debugMode = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true';
+
+    console.log('\n=== SVG RENDERER: Click Handler Started ===');
     const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper, debugMode);
 
-    // When text is clicked, prefer the text content for more precise matching
-    // Otherwise use the element ID for block-level selection
-    const selectionId = (isTextClick && textContent) ? textContent : id;
-
-    // Use the selection ID or fall back to text content
-    if (selectionId) {
-      onElementClick(selectionId, isTextClick);
-    } else if (id) {
-      onElementClick(id, false);
+    console.log('📍 SvgRenderer received:', { id, textContent, isTextClick });
+    if (debugMode) {
+      console.log('📍 SvgRenderer click result:', { id, textContent, isTextClick });
     }
+
+    // When text is clicked inside a parent, we need both:
+    // - id: the parent container (e.g., "User" or "Post")
+    // - textContent: the actual text clicked (e.g., "id" or "username")
+    // We'll encode both pieces of info: "ParentId::textContent"
+    if (isTextClick && id && textContent) {
+      const compositeId = `${id}::${textContent}`;
+      console.log('🔗 Creating composite ID:', compositeId);
+      console.log('   └─ Parent:', id, '| Text:', textContent);
+      if (debugMode) {
+        console.log('✅ Text click - passing composite ID:', compositeId);
+      }
+      onElementClick(compositeId, isTextClick);
+    } else if (id) {
+      // Block-level selection - pass the ID
+      console.log('🔲 Block/Edge click - passing ID:', id);
+      if (debugMode) {
+        console.log('✅ Block click - passing ID:', id);
+      }
+      onElementClick(id, false);
+    } else {
+      console.log('⚠️ No ID found - click ignored');
+    }
+    console.log('=== SVG RENDERER: Click Handler Ended ===\n');
   }; return (
     <div
       ref={diagramContainerRef}
