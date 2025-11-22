@@ -797,7 +797,7 @@ export async function getRepositoriesWithWorkspaces(
           id: setting.workspace.id,
           name: setting.workspace.name,
         })),
-      } as SourceControlRepositoryWithRelations & {
+      } as unknown as SourceControlRepositoryWithRelations & {
         workspaces: Array<{
           id: string;
           name: string;
