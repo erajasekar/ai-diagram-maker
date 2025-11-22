@@ -76,6 +76,39 @@ export async function generatePromptFromCode(
       }
     }
 
+    // For private repos: Regenerate a fresh token to handle expiration
+    // GitHub App installation tokens expire after 1 hour
+    let accessToken = input.accessToken
+    if (input.repositoryId) {
+      console.log('Regenerating fresh token for repository ID:', input.repositoryId)
+      
+      // Import the action to get fresh token
+      const { getRepositoryAccessTokenAction } = await import('./source-control-actions')
+      const tokenResult = await getRepositoryAccessTokenAction(input.repositoryId)
+      
+      if (!tokenResult.success) {
+        // Handle token expiration or connection issues
+        if (tokenResult.error?.includes('inactive') || tokenResult.error?.includes('expired')) {
+          return {
+            success: false,
+            error: 'GitHub Connection Expired',
+            errorCode: 'TOKEN_EXPIRED',
+            details: 'Your GitHub connection has expired. Please reconnect your GitHub account from the Source Control settings.',
+          }
+        }
+        
+        return {
+          success: false,
+          error: 'Access Error',
+          errorCode: 'TOKEN_REGENERATION_FAILED',
+          details: tokenResult.error || 'Failed to access the repository. Please try reconnecting your GitHub account.',
+        }
+      }
+      
+      accessToken = tokenResult.data.accessToken
+      console.log('Fresh token generated successfully (length):', accessToken?.length || 0)
+    }
+
     // Get Code2Prompt API client
     const { client, apiKey } = getCode2PromptClient()
 
@@ -83,9 +116,11 @@ export async function generatePromptFromCode(
     const source: RepositoryInput = {
       type: 'repository',
       url: input.repositoryUrl,
-      accessToken: input.accessToken || undefined,
+      accessToken: accessToken || undefined,
       branch: input.branch || undefined,
     }
+    
+    console.log('Calling Code2Prompt API with repository URL:', input.repositoryUrl)
 
     // Build config with include/exclude patterns
     const config: ModelConfiguration = {
@@ -150,6 +185,18 @@ export async function generatePromptFromCode(
 
       // Check for API-specific errors using status code first, then message
       if (statusCode === 401 || errorMessage.includes('401') || errorMessage.includes('unauthorized')) {
+        console.log('401 Unauthorized error - possible token expiration')
+        
+        // If this is a private repo request, the token likely expired
+        if (input.repositoryId) {
+          return {
+            success: false,
+            error: 'GitHub Token Expired',
+            errorCode: 'TOKEN_EXPIRED',
+            details: 'Your GitHub access token has expired. Please close this dialog and try again - a fresh token will be generated automatically.',
+          }
+        }
+        
         return {
           success: false,
           error: 'Authentication Issue',
@@ -159,11 +206,23 @@ export async function generatePromptFromCode(
       }
 
       if (statusCode === 403 || errorMessage.includes('403') || errorMessage.includes('forbidden')) {
+        console.log('403 Forbidden error - access denied')
+        
+        // If this is a private repo request, the token may have expired or lost access
+        if (input.repositoryId) {
+          return {
+            success: false,
+            error: 'Repository Access Lost',
+            errorCode: 'REPO_ACCESS_LOST',
+            details: 'We lost access to this repository. This can happen if the GitHub App was uninstalled or permissions were revoked. Please reconnect your GitHub account from the Source Control settings.',
+          }
+        }
+        
         return {
           success: false,
           error: 'Can\'t Access Repository',
           errorCode: 'REPO_ACCESS_DENIED',
-          details: 'It looks like this repository is private or restricted. Please make sure the repository is public, or if it\'s your private repo, we\'ll need access credentials (coming soon!).',
+          details: 'It looks like this repository is private or restricted. Please make sure the repository is public, or connect your GitHub account to access private repositories.',
         }
       }
 

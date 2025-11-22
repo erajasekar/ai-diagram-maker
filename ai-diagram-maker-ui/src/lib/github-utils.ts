@@ -51,6 +51,8 @@ export async function fetchGitHubRepoTree(
   repoInfo: GitHubRepoInfo,
   accessToken?: string
 ): Promise<GitHubTreeItem[]> {
+  console.log('Fetching GitHub tree for:', `${repoInfo.owner}/${repoInfo.repo}`);
+  
   const octokit = new Octokit({
     auth: accessToken,
   });
@@ -80,6 +82,8 @@ export async function fetchGitHubRepoTree(
       recursive: "true",
     });
 
+    console.log('Successfully fetched tree with', tree.tree?.length || 0, 'items');
+
     return (tree.tree || []).map((item) => ({
       path: item.path || "",
       type: item.type as "blob" | "tree",
@@ -89,6 +93,24 @@ export async function fetchGitHubRepoTree(
     }));
   } catch (error) {
     console.error("Error fetching GitHub tree:", error);
+    
+    // Handle specific GitHub API errors
+    if (error && typeof error === 'object' && 'status' in error) {
+      const status = (error as { status?: number }).status;
+      
+      if (status === 401) {
+        throw new Error('GitHub authentication failed. Your access token may have expired. Please try again.');
+      }
+      
+      if (status === 403) {
+        throw new Error('Access denied to this repository. Please verify the repository permissions or reconnect your GitHub account.');
+      }
+      
+      if (status === 404) {
+        throw new Error('Repository not found. Please verify the repository URL and that you have access to it.');
+      }
+    }
+    
     throw error;
   }
 }

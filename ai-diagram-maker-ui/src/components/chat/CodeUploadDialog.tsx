@@ -32,14 +32,18 @@ import {
 } from "@/lib/smart-file-selection";
 import { RepoTypeStep } from "./code-upload/RepoTypeStep";
 import { RepoUrlStep } from "./code-upload/RepoUrlStep";
+import { RepoSelectionStep } from "./code-upload/RepoSelectionStep";
 import { FileSelectionStep } from "./code-upload/FileSelectionStep";
 import { DiagramConfigStep } from "./code-upload/DiagramConfigStep";
+import { getWorkspaceSourceControlSettingsAction, associateRepositoryWithWorkspaceAction, getRepositoryAccessTokenAction } from "@/app/actions/source-control-actions";
+import type { Repository } from "@/types/source-control";
 
 interface CodeUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onGeneratePrompt: (data: CodeUploadData) => Promise<void>;
   onLoadingStart?: () => void;
+  workspaceId?: string; // Current workspace ID for private repo association
 }
 
 export interface CodeUploadData {
@@ -48,12 +52,14 @@ export interface CodeUploadData {
   excludePatterns: string[];
   diagramType: DiagramType;
   instructions: string;
+  repositoryId?: string; // For private repos, to regenerate token
+  accessToken?: string; // GitHub access token for private repos
 }
 
 type RepoType = "public" | "private";
-type Step = "repo-type" | "repo-url" | "file-selection" | "diagram-config";
+type Step = "repo-type" | "repo-selection" | "repo-url" | "file-selection" | "diagram-config";
 
-export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadingStart }: CodeUploadDialogProps) {
+export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadingStart, workspaceId }: CodeUploadDialogProps) {
   const [step, setStep] = useState<Step>("repo-type");
   const [repoType, setRepoType] = useState<RepoType | null>(null);
   const [repositoryUrl, setRepositoryUrl] = useState("");
@@ -64,6 +70,9 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
   const [isFetchingTree, setIsFetchingTree] = useState(false);
   const [treeStructure, setTreeStructure] = useState<TreeNode[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [selectedRepositoryId, setSelectedRepositoryId] = useState<string | undefined>(undefined);
+  const [isCheckingAssociation, setIsCheckingAssociation] = useState(false);
+  const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
 
   const handleClose = () => {
     // Reset state when closing
@@ -77,19 +86,65 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     setIsFetchingTree(false);
     setTreeStructure([]);
     setFetchError(null);
+    setSelectedRepositoryId(undefined);
+    setIsCheckingAssociation(false);
+    setAccessToken(undefined);
     onOpenChange(false);
   };
 
-  const handleRepoTypeSelect = (type: RepoType) => {
+  const handleRepoTypeSelect = async (type: RepoType) => {
     setRepoType(type);
+    
     if (type === "public") {
       setStep("repo-url");
+    } else if (type === "private") {
+      // Check if workspace has a source control association
+      if (!workspaceId) {
+        setFetchError("Please select a workspace before connecting a private repository");
+        return;
+      }
+      
+      setIsCheckingAssociation(true);
+      setFetchError(null);
+      
+      try {
+        const result = await getWorkspaceSourceControlSettingsAction(workspaceId);
+        
+        if (!result.success) {
+          console.error('Error checking workspace settings:', result.error);
+          setFetchError(result.error || 'Failed to check workspace settings');
+          setIsCheckingAssociation(false);
+          return;
+        }
+        
+        // If workspace has repository association, pre-select it
+        if (result.data && result.data.repository) {
+          setSelectedRepositoryId(result.data.repository.id);
+          setRepositoryUrl(`https://github.com/${result.data.repository.fullName}`);
+        }
+        
+        // Always go to repo-selection step - user can keep pre-selected repo or change it
+        setStep("repo-selection");
+      } catch (error) {
+        console.error('Error checking workspace association:', error);
+        setFetchError(error instanceof Error ? error.message : 'Failed to check workspace settings');
+      } finally {
+        setIsCheckingAssociation(false);
+      }
     }
-    // Private repos will be handled later
   };
 
   const handleNext = async () => {
-    if (step === "repo-url" && repositoryUrl) {
+    if (step === "repo-selection") {
+      // For private repos, skip repo-url step and go directly to fetching tree
+      // since URL is already set from repository selection
+      if (repoType === "private" && repositoryUrl) {
+        await fetchRepoTree();
+      } else {
+        // Fallback: move to repo-url if somehow URL is not set
+        setStep("repo-url");
+      }
+    } else if (step === "repo-url" && repositoryUrl) {
       // Fetch GitHub tree
       await fetchRepoTree();
     } else if (step === "file-selection") {
@@ -108,7 +163,23 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
         return;
       }
 
-      const items = await fetchGitHubRepoTree(repoInfo);
+      // For private repos, get the installation token
+      let tokenForFetch: string | undefined;
+      if (repoType === 'private' && selectedRepositoryId) {
+        const tokenResult = await getRepositoryAccessTokenAction(selectedRepositoryId);
+        
+        if (!tokenResult.success) {
+          setFetchError(tokenResult.error || 'Failed to get repository access token');
+          return;
+        }
+        
+        tokenForFetch = tokenResult.data.accessToken;
+        
+        // Store token for later use when generating diagram
+        setAccessToken(tokenForFetch);
+      }
+
+      const items = await fetchGitHubRepoTree(repoInfo, tokenForFetch);
       const tree = buildTreeStructure(items);
       
       setTreeStructure(tree);
@@ -135,16 +206,49 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     } finally {
       setIsFetchingTree(false);
     }
-  }, [repositoryUrl]);
+  }, [repositoryUrl, repoType, selectedRepositoryId]);
 
   const handleBack = () => {
-    if (step === "repo-url") {
+    if (step === "repo-selection") {
       setStep("repo-type");
       setFetchError(null);
+    } else if (step === "repo-url") {
+      // Go back to repo-selection for private repos, repo-type for public repos
+      if (repoType === "private") {
+        setStep("repo-selection");
+      } else {
+        setStep("repo-type");
+      }
+      setFetchError(null);
     } else if (step === "file-selection") {
-      setStep("repo-url");
+      // For private repos, go back to repo-selection (we skipped repo-url)
+      // For public repos, go back to repo-url
+      if (repoType === "private") {
+        setStep("repo-selection");
+      } else {
+        setStep("repo-url");
+      }
     } else if (step === "diagram-config") {
       setStep("file-selection");
+    }
+  };
+
+  const handleRepositorySelect = async (repoId: string, repository: Repository) => {
+    setSelectedRepositoryId(repoId);
+    setRepositoryUrl(`https://github.com/${repository.fullName}`);
+
+    // Associate repository with workspace
+    if (workspaceId) {
+      try {
+        const result = await associateRepositoryWithWorkspaceAction(workspaceId, repoId);
+        if (!result.success) {
+          console.error('Failed to associate repository:', result.error);
+          setFetchError(result.error || 'Failed to associate repository with workspace');
+        }
+      } catch (error) {
+        console.error('Error associating repository:', error);
+        setFetchError('Failed to associate repository with workspace');
+      }
     }
   };
 
@@ -164,7 +268,11 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
       excludePatterns: excludePatterns,
       diagramType,
       instructions,
+      repositoryId: selectedRepositoryId, // Pass repository ID for token regeneration
+      accessToken: accessToken, // Pass current token (will be regenerated if expired)
     };
+    
+    console.log('Generating diagram with repository ID:', selectedRepositoryId);
 
     // Close dialog immediately
     handleClose();
@@ -184,6 +292,8 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     switch (step) {
       case "repo-type":
         return "Select Repository Type";
+      case "repo-selection":
+        return "Select Repository";
       case "repo-url":
         return "Enter Repository URL";
       case "file-selection":
@@ -199,6 +309,8 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     switch (step) {
       case "repo-type":
         return "Choose whether your repository is public or private";
+      case "repo-selection":
+        return "Choose a repository from your connected GitHub accounts";
       case "repo-url":
         return "Provide the URL of your GitHub repository";
       case "file-selection":
@@ -214,6 +326,8 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
     switch (step) {
       case "repo-type":
         return repoType !== null;
+      case "repo-selection":
+        return selectedRepositoryId !== undefined && repositoryUrl.trim() !== "";
       case "repo-url":
         return repositoryUrl.trim() !== "" && !fetchError;
       case "file-selection":
@@ -227,25 +341,45 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileCode className="w-5 h-5 text-primary" />
-            {getStepTitle()}
-          </DialogTitle>
-          <DialogDescription>{getStepDescription()}</DialogDescription>
-        </DialogHeader>
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileCode className="w-5 h-5 text-primary" />
+              {getStepTitle()}
+            </DialogTitle>
+            <DialogDescription>{getStepDescription()}</DialogDescription>
+          </DialogHeader>
 
-        <div className="py-6 relative">
-          {/* Step 1: Repository Type Selection */}
-          {step === "repo-type" && (
-            <RepoTypeStep 
-              selectedType={repoType} 
-              onSelect={handleRepoTypeSelect} 
+          <div className="py-6 relative">
+            {/* Loading indicator for checking workspace association */}
+            {isCheckingAssociation && (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                <span className="ml-2 text-sm text-muted-foreground">
+                  Checking workspace connection...
+                </span>
+              </div>
+            )}
+
+            {/* Step 1: Repository Type Selection */}
+            {!isCheckingAssociation && step === "repo-type" && (
+              <RepoTypeStep 
+                selectedType={repoType} 
+                onSelect={handleRepoTypeSelect} 
+              />
+            )}
+
+          {/* Step 2: Repository Selection (Private Repos Only) */}
+          {step === "repo-selection" && (
+            <RepoSelectionStep
+              selectedRepositoryId={selectedRepositoryId}
+              onRepositorySelect={handleRepositorySelect}
+              workspaceId={workspaceId}
+              error={fetchError || undefined}
             />
           )}
 
-          {/* Step 2: Repository URL Input */}
+          {/* Step 3: Repository URL Input */}
           {step === "repo-url" && (
             <RepoUrlStep 
               repositoryUrl={repositoryUrl} 
@@ -253,7 +387,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
             />
           )}
 
-          {/* Step 3: File Selection */}
+          {/* Step 4: File Selection */}
           {step === "file-selection" && (
             <FileSelectionStep
               treeStructure={treeStructure}
@@ -266,7 +400,7 @@ export function CodeUploadDialog({ open, onOpenChange, onGeneratePrompt, onLoadi
             />
           )}
 
-          {/* Step 4: Diagram Configuration */}
+          {/* Step 5: Diagram Configuration */}
           {step === "diagram-config" && (
             <DiagramConfigStep
               diagramType={diagramType}

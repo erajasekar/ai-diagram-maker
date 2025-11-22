@@ -1,0 +1,539 @@
+openapi: 3.0.3
+info:
+  title: Source Control API
+  description: API endpoints for managing source control connections and repository associations
+  version: 1.0.0
+  contact:
+    name: AI Diagram Maker
+    url: https://github.com/your-org/ai-diagram-maker
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://app.aiplatform.com
+    description: Production server
+
+tags:
+  - name: Connections
+    description: Source control connection management
+  - name: Repositories
+    description: Repository listing and management
+  - name: Workspace Settings
+    description: Workspace-repository associations
+
+paths:
+  /api/source-control/connections:
+    get:
+      tags:
+        - Connections
+      summary: List user's source control connections
+      description: Get all source control connections (GitHub, GitLab, etc.) for the authenticated user
+      operationId: listConnections
+      parameters:
+        - name: provider
+          in: query
+          description: Filter by provider
+          required: false
+          schema:
+            type: string
+            enum:
+              - github
+              - gitlab
+              - bitbucket
+            example: github
+        - name: includeInactive
+          in: query
+          description: Include inactive connections
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of connections
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  connections:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Connection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/source-control/connections/{connectionId}:
+    delete:
+      tags:
+        - Connections
+      summary: Disconnect a source control account
+      description: |
+        Disconnect (deactivate) a source control connection. 
+        This will affect all workspaces using repositories from this connection.
+        Requires confirmation from the user.
+      operationId: disconnectConnection
+      parameters:
+        - name: connectionId
+          in: path
+          required: true
+          description: Connection ID to disconnect
+          schema:
+            type: string
+            example: clv123abc456
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - confirm
+              properties:
+                confirm:
+                  type: boolean
+                  description: User confirmation (must be true)
+                  example: true
+      responses:
+        '200':
+          description: Connection disconnected successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: GitHub connection disconnected successfully
+                  affectedWorkspaces:
+                    type: integer
+                    description: Number of workspaces that were using this connection
+                    example: 3
+        '400':
+          description: Bad request (missing confirmation)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Forbidden (user doesn't own this connection)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Connection not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/source-control/repositories:
+    get:
+      tags:
+        - Repositories
+      summary: List repositories for a connection
+      description: Get all repositories accessible through a specific connection
+      operationId: listRepositories
+      parameters:
+        - name: connectionId
+          in: query
+          required: true
+          description: Connection ID to list repositories for
+          schema:
+            type: string
+            example: clv123abc456
+        - name: refresh
+          in: query
+          description: Force refresh from GitHub API (bypass cache)
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of repositories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  repositories:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Repository'
+                  cached:
+                    type: boolean
+                    description: Whether results are from cache
+                    example: true
+                  cacheExpiresAt:
+                    type: string
+                    format: date-time
+                    description: When cache expires (if cached)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Forbidden (user doesn't own this connection or token expired)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Token Expired
+                message: Your GitHub connection has expired. Please reconnect.
+        '404':
+          description: Connection not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: GitHub rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Rate Limit Exceeded
+                message: GitHub rate limit exceeded. Try again in 30 minutes.
+                details: Resets at 2025-11-06T12:00:00Z
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/source-control/workspace/{workspaceId}/associate:
+    post:
+      tags:
+        - Workspace Settings
+      summary: Associate repository with workspace
+      description: |
+        Associate a repository with a workspace (or change existing association).
+        Creates or updates WorkspaceSourceControlSettings.
+      operationId: associateRepository
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          description: Workspace ID
+          schema:
+            type: string
+            example: clv123abc456
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - repositoryId
+              properties:
+                repositoryId:
+                  type: string
+                  description: Repository ID to associate
+                  example: clv789xyz012
+                branch:
+                  type: string
+                  description: Branch to use (defaults to repository's default branch)
+                  example: main
+      responses:
+        '200':
+          description: Repository associated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  settings:
+                    $ref: '#/components/schemas/WorkspaceSettings'
+        '400':
+          description: Bad request (invalid repositoryId, etc.)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Forbidden (user doesn't own workspace or repository)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Workspace or repository not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/source-control/workspace/{workspaceId}/settings:
+    get:
+      tags:
+        - Workspace Settings
+      summary: Get workspace source control settings
+      description: Get current repository association and settings for a workspace
+      operationId: getWorkspaceSettings
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          description: Workspace ID
+          schema:
+            type: string
+            example: clv123abc456
+      responses:
+        '200':
+          description: Workspace settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hasSettings:
+                    type: boolean
+                    example: true
+                  settings:
+                    $ref: '#/components/schemas/WorkspaceSettings'
+                    nullable: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Forbidden (user doesn't own workspace)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Workspace Settings
+      summary: Remove repository association from workspace
+      description: Disconnect repository from workspace (delete WorkspaceSourceControlSettings)
+      operationId: removeWorkspaceAssociation
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          description: Workspace ID
+          schema:
+            type: string
+            example: clv123abc456
+      responses:
+        '200':
+          description: Association removed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Repository association removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Forbidden (user doesn't own workspace)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Workspace not found or no association exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    Connection:
+      type: object
+      properties:
+        id:
+          type: string
+          example: clv123abc456
+        provider:
+          type: string
+          enum:
+            - github
+            - gitlab
+            - bitbucket
+          example: github
+        displayName:
+          type: string
+          description: Username or display name for this connection
+          example: johndoe
+        metadata:
+          type: object
+          description: Provider-specific metadata
+          properties:
+            username:
+              type: string
+              example: johndoe
+            avatar_url:
+              type: string
+              format: uri
+              example: https://avatars.githubusercontent.com/u/12345
+            profile_url:
+              type: string
+              format: uri
+              example: https://github.com/johndoe
+        isActive:
+          type: boolean
+          description: Whether connection is valid
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-11-01T10:30:00Z"
+        repositoryCount:
+          type: integer
+          description: Number of repositories in this connection
+          example: 15
+
+    Repository:
+      type: object
+      properties:
+        id:
+          type: string
+          example: clv789xyz012
+        externalId:
+          type: string
+          description: GitHub repository ID
+          example: "123456789"
+        fullName:
+          type: string
+          description: Repository full name (owner/repo)
+          example: johndoe/my-project
+        defaultBranch:
+          type: string
+          example: main
+        isPrivate:
+          type: boolean
+          example: true
+        url:
+          type: string
+          format: uri
+          example: https://github.com/johndoe/my-project
+        metadata:
+          type: object
+          description: Repository metadata
+          properties:
+            description:
+              type: string
+              example: My awesome project
+            stars:
+              type: integer
+              example: 1234
+            language:
+              type: string
+              example: TypeScript
+        createdAt:
+          type: string
+          format: date-time
+
+    WorkspaceSettings:
+      type: object
+      properties:
+        id:
+          type: string
+          example: clv111aaa222
+        workspaceId:
+          type: string
+          example: clv123abc456
+        repositoryId:
+          type: string
+          example: clv789xyz012
+        repository:
+          $ref: '#/components/schemas/Repository'
+        branch:
+          type: string
+          example: main
+        storagePreference:
+          type: string
+          enum:
+            - database
+            - source_control
+          example: database
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Short error identifier
+          example: Unauthorized
+        message:
+          type: string
+          description: Human-readable error message
+          example: You must be logged in
+        details:
+          type: string
+          description: Additional error details (optional)
+
+  responses:
+    Unauthorized:
+      description: User not authenticated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Unauthorized
+            message: You must be logged in to access this resource
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Internal Server Error
+            message: An unexpected error occurred
+
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Supabase session cookie (automatically sent by browser)
+
+security:
+  - sessionAuth: []
+

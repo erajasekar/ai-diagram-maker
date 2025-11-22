@@ -236,6 +236,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         selectedPaths: data.selectedPaths,
         excludePatterns: data.excludePatterns,
         instructions: data.instructions,
+        repositoryId: data.repositoryId, // For private repos: will regenerate fresh token
+        accessToken: data.accessToken, // Initial token (may be expired, will be refreshed)
       });
 
       if (result.success && result.diagramPrompt) {
@@ -759,6 +761,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         onOpenChange={setShowCodeUploadDialog}
         onGeneratePrompt={handleGeneratePrompt}
         onLoadingStart={() => setIsCodeGenerationLoading(true)}
+        workspaceId={workspaceSelector.currentWorkspace?.id}
       />
 
       {/* Code Generation Loading Overlay */}

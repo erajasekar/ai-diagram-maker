@@ -25,6 +25,7 @@ export interface GeneratePromptInput {
   diagramType: ApiDiagramType;
   selectedPaths?: string[];
   excludePatterns?: string[];
+  repositoryId?: string; // For private repos: used to regenerate fresh token
   accessToken?: string;
   branch?: string;
   instructions: string;

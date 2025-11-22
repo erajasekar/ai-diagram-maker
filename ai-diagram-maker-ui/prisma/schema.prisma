@@ -288,6 +288,9 @@ model SourceControlConnection {
   refreshToken      String?   @db.Text
   tokenExpiresAt    DateTime? @db.Timestamptz(6)
   
+  // GitHub App installation ID (only for GitHub Apps, null for OAuth Apps and other providers)
+  githubInstallationId String?
+  
   // Provider metadata as JSON
   metadata          Json?     // username, avatar, email, account_id, etc.
   
@@ -300,6 +303,7 @@ model SourceControlConnection {
   
   @@index([userId, provider])
   @@index([userId, isActive])
+  @@index([githubInstallationId])
 }
 
 // Repository linked to a source control connection
@@ -376,4 +380,18 @@ model UserTracking {
   @@index([utmCampaign])
   @@index([affiliateCode])
   @@index([createdAt])
+}
+
+// CSRF State Management for GitHub App Installation
+// States stored with 10-minute expiration to prevent CSRF attacks
+model GitHubAppInstallationState {
+  state        String    @id @db.Text
+  userId       String
+  workspaceId  String?
+  returnUrl    String?   @db.Text
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt    DateTime  @db.Timestamptz(6)
+  
+  @@index([expiresAt])
+  @@index([userId])
 }
