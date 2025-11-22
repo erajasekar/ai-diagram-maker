@@ -15,11 +15,11 @@
 interface EnvironmentConfig {
   // Node.js Environment
   NODE_ENV: 'development' | 'production' | 'test';
-  
+
   // Supabase Configuration
   NEXT_PUBLIC_SUPABASE_URL: string;
   NEXT_PUBLIC_SUPABASE_ANON_KEY: string;
-  
+
   // AI Provider Configuration
   AI_PROVIDER: 'anthropic' | 'openai';
   ANTHROPIC_API_KEY?: string;
@@ -27,48 +27,48 @@ interface EnvironmentConfig {
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
   AI_TEMPERATURE: number;
-  
+
   // Feature Flags
   ENABLE_MOCK_RESPONSES: boolean;
   LLM_CACHING_ENABLED: boolean;
-  
+
   // Database Configuration
   DATABASE_URL?: string;
   USE_PRISMA_ACCELERATE: boolean;
-  
+
   // D2 Configuration
   NEXT_PUBLIC_D2_LAYOUT: 'dagre' | 'elk';
   NEXT_PUBLIC_D2_THEME: number;
   D2_LAYOUT: 'dagre' | 'elk';
   D2_THEME: number;
   D2_API_MCP_SERVER_URL: string;
-  
+
   // Application Configuration
   NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: number;
-  
+
   // LemonSqueezy Configuration
   LEMONSQUEEZY_API_KEY?: string;
   LEMONSQUEEZY_WEBHOOK_SECRET?: string;
-  
+
   // Pricing and Subscription Management
   NEXT_PUBLIC_PRICING_PAGE_URL: string;
-  
+
   // Analytics Configuration
   NEXT_PUBLIC_GTM_ID?: string;
   NEXT_PUBLIC_POSTHOG_KEY?: string;
   NEXT_PUBLIC_POSTHOG_HOST?: string;
-  
+
   // Loops Configuration
   LOOPS_API_KEY?: string;
-  
+
   // Rate Limiting Configuration
   MAX_REQUESTS_PER_DAY_PER_FINGERPRINT: number;
   CACHE_PROVIDER: 'redis' | 'memory';
-  
+
   // Redis Configuration (for production rate limiting)
   REDIS_URL?: string;
   REDIS_TOKEN?: string;
-  
+
   // Code2Prompt Configuration
   CODE2PROMPT_SERVER_URL?: string;
   CODE2PROMPT_SERVER_API_KEY?: string;
@@ -99,9 +99,9 @@ function requireEnvVar(key: string, value: string | undefined, context?: string)
 
 // Helper function to validate enum values
 function validateEnum<T extends string>(
-  key: string, 
-  value: string | undefined, 
-  validValues: readonly T[], 
+  key: string,
+  value: string | undefined,
+  validValues: readonly T[],
   defaultValue: T
 ): T {
   if (!value) return defaultValue;
@@ -119,7 +119,7 @@ function isBuildTime(): boolean {
   if (typeof window !== 'undefined') {
     return false;
   }
-  
+
   // Simple server-side check - if NODE_ENV is undefined, we're likely in build time
   return process.env.NODE_ENV === undefined;
 }
@@ -148,30 +148,30 @@ function loadConfig(): EnvironmentConfig {
       D2_THEME: 0,
       D2_API_MCP_SERVER_URL: 'https://d2mcp-production.up.railway.app/mcp',
       NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: 3,
-      
+
       // LemonSqueezy (build-time placeholders)
       LEMONSQUEEZY_API_KEY: undefined,
       LEMONSQUEEZY_WEBHOOK_SECRET: undefined,
-      
+
       // Pricing and Subscription Management (build-time placeholders)
       NEXT_PUBLIC_PRICING_PAGE_URL: 'https://placeholder-pricing.com',
-      
+
       // Analytics (build-time placeholders)
       NEXT_PUBLIC_GTM_ID: undefined,
       NEXT_PUBLIC_POSTHOG_KEY: undefined,
       NEXT_PUBLIC_POSTHOG_HOST: undefined,
-      
+
       // Loops (build-time placeholders)
       LOOPS_API_KEY: undefined,
-      
+
       // Rate Limiting (build-time placeholders)
       MAX_REQUESTS_PER_DAY_PER_FINGERPRINT: 10,
       CACHE_PROVIDER: 'memory',
-      
+
       // Redis (build-time placeholders)
       REDIS_URL: undefined,
       REDIS_TOKEN: undefined,
-      
+
       // Code2Prompt (build-time placeholders)
       CODE2PROMPT_SERVER_URL: undefined,
       CODE2PROMPT_SERVER_API_KEY: undefined,
@@ -197,11 +197,11 @@ function loadConfig(): EnvironmentConfig {
 
   return {
     NODE_ENV: nodeEnv,
-    
+
     // Supabase (required for app functionality)
     NEXT_PUBLIC_SUPABASE_URL: requireEnvVar('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL, 'required for database connection'),
     NEXT_PUBLIC_SUPABASE_ANON_KEY: requireEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'required for database authentication'),
-    
+
     // AI Configuration
     AI_PROVIDER: aiProvider,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
@@ -209,55 +209,58 @@ function loadConfig(): EnvironmentConfig {
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     OPENAI_MODEL: process.env.OPENAI_MODEL || 'gpt-4o-mini',
     AI_TEMPERATURE: parseFloat(process.env.AI_TEMPERATURE || '0.0'),
-    
+
     // Feature Flags
     ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
     LLM_CACHING_ENABLED: parseBoolean(process.env.LLM_CACHING_ENABLED, false),
-    
+
     // Database
     DATABASE_URL: process.env.DATABASE_URL,
-    USE_PRISMA_ACCELERATE: parseBoolean(
-      process.env.USE_PRISMA_ACCELERATE,
-      // Fallback: auto-detect from DATABASE_URL if env var not set
-      process.env.DATABASE_URL?.startsWith('prisma://') || 
-      process.env.DATABASE_URL?.startsWith('prisma+postgres://') || 
-      false
-    ),
-    
+    USE_PRISMA_ACCELERATE: (() => {
+      // Explicitly check if USE_PRISMA_ACCELERATE is set
+      if (process.env.USE_PRISMA_ACCELERATE !== undefined) {
+        return parseBoolean(process.env.USE_PRISMA_ACCELERATE);
+      }
+      // Fallback: auto-detect from DATABASE_URL only if env var not set
+      return process.env.DATABASE_URL?.startsWith('prisma://') ||
+        process.env.DATABASE_URL?.startsWith('prisma+postgres://') ||
+        false;
+    })(),
+
     // D2 Configuration
     NEXT_PUBLIC_D2_LAYOUT: validateEnum('NEXT_PUBLIC_D2_LAYOUT', process.env.NEXT_PUBLIC_D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
     NEXT_PUBLIC_D2_THEME: parseInt(process.env.NEXT_PUBLIC_D2_THEME || '0'),
     D2_LAYOUT: validateEnum('D2_LAYOUT', process.env.D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
     D2_THEME: parseInt(process.env.D2_THEME || '0'),
     D2_API_MCP_SERVER_URL: process.env.D2_API_MCP_SERVER_URL || 'https://d2mcp-production.up.railway.app/mcp',
-    
+
     // Application Configuration
     NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: parseInt(process.env.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY || '3'),
-    
+
     // LemonSqueezy Configuration
     LEMONSQUEEZY_API_KEY: process.env.LEMONSQUEEZY_API_KEY,
     LEMONSQUEEZY_WEBHOOK_SECRET: process.env.LEMONSQUEEZY_WEBHOOK_SECRET,
-    
+
     // Pricing and Subscription Management
     NEXT_PUBLIC_PRICING_PAGE_URL: process.env.NEXT_PUBLIC_PRICING_PAGE_URL || '/pricing',
-    
+
     // Analytics Configuration
     NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
     NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
     NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-    
+
     // Loops Configuration
     LOOPS_API_KEY: process.env.LOOPS_API_KEY,
-    
+
     // Rate Limiting Configuration
     MAX_REQUESTS_PER_DAY_PER_FINGERPRINT: parseInt(process.env.MAX_REQUESTS_PER_DAY_PER_FINGERPRINT || '10'),
     CACHE_PROVIDER: validateEnum('CACHE_PROVIDER', process.env.CACHE_PROVIDER, ['redis', 'memory'] as const, 'memory'),
-    
+
     // Redis Configuration
     // Support both Vercel KV variables and custom Redis variables
     REDIS_URL: process.env.KV_REST_API_URL || process.env.KV_URL || process.env.REDIS_URL,
     REDIS_TOKEN: process.env.KV_REST_API_TOKEN || process.env.REDIS_TOKEN,
-    
+
     // Code2Prompt Configuration
     CODE2PROMPT_SERVER_URL: process.env.CODE2PROMPT_SERVER_URL,
     CODE2PROMPT_SERVER_API_KEY: process.env.CODE2PROMPT_SERVER_API_KEY,
@@ -330,11 +333,11 @@ export function isConfigLoaded(): boolean {
  */
 export function validateConfig(): { isValid: boolean; errors: string[] } {
   const errors: string[] = [];
-  
+
   try {
     // Reset any cached errors for fresh validation
     configLoadError = null;
-    
+
     loadConfig();
     return { isValid: true, errors: [] };
   } catch (error) {
@@ -366,16 +369,16 @@ class ConfigProxy {
   // AI Configuration
   get ai() {
     const cfg = getConfig();
-    
+
     // Validate API keys when AI config is accessed
     if (cfg.AI_PROVIDER === 'anthropic' && !cfg.ANTHROPIC_API_KEY) {
       throw new ConfigValidationError('ANTHROPIC_API_KEY is required when AI_PROVIDER is set to anthropic');
     }
-    
+
     if (cfg.AI_PROVIDER === 'openai' && !cfg.OPENAI_API_KEY) {
       throw new ConfigValidationError('OPENAI_API_KEY is required when AI_PROVIDER is set to openai');
     }
-    
+
     return {
       provider: cfg.AI_PROVIDER,
       temperature: cfg.AI_TEMPERATURE,
