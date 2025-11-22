@@ -68,6 +68,7 @@ export const isNodeMatch = (trimmedLine: string, normalizedId: string): boolean 
  * - User -> Post
  * - users.id -> posts.user_id
  * - User -> Post: "label"
+ * Also handles reversed directions (Post -> User matches User -> Post)
  */
 export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean => {
     // Extract the main node names from the normalized ID (e.g., "users -> posts")
@@ -79,9 +80,20 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
 
         // Check if line contains both node names with an arrow between them
         // This handles: "users.id -> posts.user_id" or "User -> Post"
-        if (trimmedLine.includes(fromNode) && trimmedLine.includes(toNode) &&
-            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--'))) {
-            console.log('✅ Edge match found!');
+        const hasForwardMatch = trimmedLine.includes(fromNode) && trimmedLine.includes(toNode) &&
+            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--'));
+
+        // Also check reverse direction (toNode -> fromNode)
+        const hasReverseMatch = trimmedLine.includes(toNode) && trimmedLine.includes(fromNode) &&
+            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--'));
+
+        if (hasForwardMatch) {
+            console.log('✅ Edge match found! (forward direction)');
+            return true;
+        }
+
+        if (hasReverseMatch) {
+            console.log('✅ Edge match found! (reverse direction)');
             return true;
         }
     }
@@ -92,9 +104,7 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
         // Also try without spaces around arrows
         trimmedLine.includes(normalizedId.replace(/ -> /g, '->').replace(/ <- /g, '<-').replace(/ -- /g, '--'))
     );
-};
-
-/**
+};/**
  * Check if a line matches a label pattern (text in quotes)
  */
 export const isLabelMatch = (trimmedLine: string, normalizedId: string): boolean => {
@@ -171,14 +181,47 @@ export const findMatchingLine = (
                 const line = lines[i];
                 const trimmed = line.trimStart();
 
-                // Look for the text as an attribute (e.g., "+userId:" or "id:")
+                // Look for the text in various forms:
+                // 1. Direct text match (e.g., "id" in "id: int")
+                // 2. Constraint match (e.g., "UNQ" matches "unique", "PK" matches "primary_key")
+                // 3. Partial match in constraint values
+
+                const lowerText = textToMatch.toLowerCase();
+                const lowerLine = trimmed.toLowerCase();
+
+                // Direct match
                 if (trimmed.includes(textToMatch)) {
                     console.log('✅ Found text at line:', i, ':', trimmed);
                     return i;
                 }
-            }
 
-            console.log('⚠️ Text not found within parent block');
+                // Constraint abbreviation matching
+                const constraintMap: Record<string, string[]> = {
+                    'pk': ['primary_key', 'primary key'],
+                    'fk': ['foreign_key', 'foreign key'],
+                    'unq': ['unique'],
+                    'nn': ['not null', 'not_null'],
+                    'chk': ['check'],
+                    'def': ['default']
+                };
+
+                const abbreviations = constraintMap[lowerText];
+                if (abbreviations) {
+                    for (const fullForm of abbreviations) {
+                        if (lowerLine.includes(fullForm)) {
+                            console.log('✅ Found constraint match at line:', i, ':', trimmed);
+                            console.log('   Matched abbreviation:', textToMatch, '->', fullForm);
+                            return i;
+                        }
+                    }
+                }
+
+                // Partial case-insensitive match
+                if (lowerLine.includes(lowerText)) {
+                    console.log('✅ Found partial match at line:', i, ':', trimmed);
+                    return i;
+                }
+            } console.log('⚠️ Text not found within parent block');
         } else {
             console.log('⚠️ Parent block not found for:', parentContext);
             console.log('   Searched in', lines.length, 'lines');
