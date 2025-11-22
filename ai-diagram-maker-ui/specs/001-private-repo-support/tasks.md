@@ -53,26 +53,29 @@ This document provides a dependency-ordered, actionable task list for implementi
 - docs/private-repo-ux-improvements.md
 - User guide updated at https://www.aidiagrammaker.com/user-guide#code-to-diagram
 
-### 🔨 In Progress: Phase 6 - Connection Management
+### ✅ Complete: Phase 6 - Connection Management
 
 **Goal**: Build UI for users to view and manage their connected GitHub accounts
 
 **What Exists**:
 - ✅ Server action: `disconnectSourceControlConnectionAction()` (fully functional)
 - ✅ Server action: `getSourceControlConnectionsAction()` (fully functional)
+- ✅ Server action: `getConnectionWithRepositoriesAndWorkspacesAction()` (fully functional)
 - ✅ Data model: Complete schema for connections, repositories, workspaces
+- ✅ Connections page at `/account/connections`
+- ✅ ConnectionCard component to display each GitHub account
+- ✅ ConnectionDetails component to show repositories
+- ✅ WorkspaceAssociations component to show usage
+- ✅ DisconnectConnectionDialog for confirmation
+- ✅ EmptyConnectionsState for no connections
+- ✅ Error handling and loading states throughout
+- ✅ Navigation link in account menu
+- ✅ Toast notifications for all actions
+- ✅ Responsive design (mobile, tablet, desktop)
 
-**What's Needed (16 tasks)**:
-- Connections page at `/account/connections`
-- ConnectionCard component to display each GitHub account
-- ConnectionDetails component to show repositories
-- WorkspaceAssociations component to show usage
-- Disconnect confirmation dialog
-- Empty state for no connections
-- Error handling and loading states
-- Navigation link in account menu
+**Status**: ✅ Complete (November 22, 2025)
 
-**Why This Matters**: Users need visibility into what GitHub accounts are connected and ability to manage/disconnect them without going through external GitHub settings.
+**Implementation Summary**: Users can now view all their GitHub connections in a dedicated page at `/account/connections`, see which repositories and workspaces use each connection, disconnect connections with confirmation, and connect additional accounts. The UI includes proper loading states, error handling, and toast notifications for all actions.
 
 ### ⏸️ Deferred: Phase 7 - Workspace Settings Integration
 
@@ -102,14 +105,13 @@ This document provides a dependency-ordered, actionable task list for implementi
 | Phase 3 | US1 - First Connection & Diagram | 17 | 17/17 | 8 tasks | ✅ Complete + UX enhancements |
 | Phase 4 | US2 - Repository Reuse | 4 | 4/4 | 2 tasks | ✅ Complete |
 | Phase 5 | US3 - Change Repository | 4 | 4/4 | 2 tasks | ✅ Complete |
-| Phase 6 | US4 - Connection Management | 16 | 0/16 | 8 tasks | 🔨 **Ready to implement** |
+| Phase 6 | US4 - Connection Management | 16 | 16/16 | 8 tasks | ✅ Complete |
 | Phase 7 | US5 - Workspace Integration | 3 | 0/3 | 2 tasks | ⏸️ Deferred (low priority) |
 | Phase 8 | Polish & Cross-Cutting | 8 | 3/8 | 3 tasks | 🔨 Partial (basic done) |
-| **Total** | | **63** | **39/63** | **33** | **62% complete** |
+| **Total** | | **63** | **55/63** | **33** | **87% complete** |
 
 **Key Updates from Original Plan**:
-- ✅ Phases 1-5 complete (39 tasks) - Core private repo feature functional
-- 🔨 Phase 6 expanded with 16 detailed connection management tasks (user's focus)
+- ✅ Phases 1-6 complete (55 tasks) - Core private repo feature fully functional with connection management
 - ⏸️ Phase 7 deferred - Connection in chat works well, workspace settings can wait
 - 🔨 Phase 8 partially done - Basic error handling done, advanced monitoring remains
 
@@ -120,10 +122,14 @@ This document provides a dependency-ordered, actionable task list for implementi
 - ✅ Users can change repositories via dropdown
 - ✅ Multiple GitHub accounts supported
 - ✅ Streamlined UX with contextual messaging
-- ✅ Server actions for disconnection already exist
+- ✅ Connection management page at `/account/connections`
+- ✅ View all connections with repositories and workspace associations
+- ✅ Disconnect connections with confirmation dialog
+- ✅ Connect additional GitHub accounts
+- ✅ Comprehensive error handling and loading states
 
-**Next Priority: Phase 6 - Connection Management UI**
-Focus on building the user interface for viewing and managing connected GitHub accounts.
+**Next Priority: Phase 8 - Polish & Monitoring (Optional)**
+Focus on advanced error handling, rate limiting, and operational monitoring (remaining 5 tasks).
 
 ---
 
@@ -349,12 +355,12 @@ Focus on building the user interface for viewing and managing connected GitHub a
 
 #### Core Page and Layout
 
-- [ ] T030 [P] [US4] Create Source Control Connections page at src/app/account/connections/page.tsx with layout using shadcn Card components for each connection
-- [ ] T031 [US4] Add navigation link to Connections in account page sidebar or user profile dropdown in src/app/account/AccountContent.tsx or src/components/layout/navigation
+- [x] T030 [P] [US4] Create Source Control Connections page at src/app/account/connections/page.tsx with layout using shadcn Card components for each connection
+- [x] T031 [US4] Add navigation link to Connections in account page sidebar or user profile dropdown in src/app/account/AccountContent.tsx or src/components/layout/navigation
 
 #### Connection Display Components
 
-- [ ] T032 [P] [US4] Create ConnectionCard component to display individual GitHub connection with the following:
+- [x] T032 [P] [US4] Create ConnectionCard component to display individual GitHub connection with the following:
   - GitHub provider icon and connection display name (GitHub account/org)
   - Connection status indicator (active/inactive) with color coding
   - Repository count badge showing number of repos
@@ -363,14 +369,14 @@ Focus on building the user interface for viewing and managing connected GitHub a
   - "Disconnect" button (danger variant)
   - Component path: src/components/github/connection-card.tsx
 
-- [ ] T033 [P] [US4] Create ConnectionDetails component (expanded view of ConnectionCard) showing:
+- [x] T033 [P] [US4] Create ConnectionDetails component (expanded view of ConnectionCard) showing:
   - List of repositories accessible via this connection
   - Repository privacy indicators (private/public icons)
   - Repository URLs as clickable links
   - Option to refresh repositories from GitHub API
   - Component path: src/components/github/connection-details.tsx
 
-- [ ] T034 [US4] Create WorkspaceAssociations component to show:
+- [x] T034 [US4] Create WorkspaceAssociations component to show:
   - Which workspaces use repositories from this connection
   - Workspace name with link to workspace
   - Associated repository name for each workspace
@@ -379,7 +385,7 @@ Focus on building the user interface for viewing and managing connected GitHub a
 
 #### Actions and Functionality
 
-- [ ] T035 [US4] Verify disconnectSourceControlConnectionAction() is complete in src/app/actions/source-control-actions.ts with:
+- [x] T035 [US4] Verify disconnectSourceControlConnectionAction() is complete in src/app/actions/source-control-actions.ts with:
   - User authorization check (userId validation)
   - Mark connection as inactive (isActive = false)
   - Return count of affected workspaces
@@ -387,14 +393,14 @@ Focus on building the user interface for viewing and managing connected GitHub a
   - Error handling for failed disconnection
   - Note: Action already exists, verify completeness
 
-- [ ] T036 [P] [US4] Create getConnectionWithRepositoriesAndWorkspacesAction() in src/app/actions/source-control-actions.ts to:
+- [x] T036 [P] [US4] Create getConnectionWithRepositoriesAndWorkspacesAction() in src/app/actions/source-control-actions.ts to:
   - Fetch connection details by connectionId
   - Include all repositories for the connection
   - Include workspace associations for each repository
   - Return rich connection data for UI display
   - Enforce userId authorization
 
-- [ ] T037 [US4] Implement connection disconnection confirmation dialog using shadcn AlertDialog:
+- [x] T037 [US4] Implement connection disconnection confirmation dialog using shadcn AlertDialog:
   - Show warning about affected workspaces
   - Display count of workspaces that will lose repository access
   - Require explicit confirmation before disconnecting
@@ -404,14 +410,14 @@ Focus on building the user interface for viewing and managing connected GitHub a
 
 #### Empty States and Actions
 
-- [ ] T038 [US4] Create EmptyConnectionsState component for users with no connections:
+- [x] T038 [US4] Create EmptyConnectionsState component for users with no connections:
   - Friendly message explaining what connections are
   - Benefits of connecting GitHub (access private repos, automatic sync)
   - Large "Connect GitHub" button triggering GitHubAppInstallDialog
   - Visual illustration or icon
   - Component path: src/components/github/empty-connections-state.tsx
 
-- [ ] T039 [US4] Add "Connect Another GitHub Account" button at top of connections page:
+- [x] T039 [US4] Add "Connect Another GitHub Account" button at top of connections page:
   - Uses primary button styling
   - Triggers GitHubAppInstallDialog component
   - Shows proper loading state during installation flow
@@ -419,19 +425,19 @@ Focus on building the user interface for viewing and managing connected GitHub a
 
 #### Error Handling and Edge Cases
 
-- [ ] T040 [US4] Handle connection status indicators properly:
+- [x] T040 [US4] Handle connection status indicators properly:
   - Active: Green indicator with "Connected" status
   - Inactive: Gray indicator with "Disconnected" status
   - Installation revoked: Yellow warning with "Reinstall Required"
   - Add status explanations in tooltips
 
-- [ ] T041 [US4] Handle failed repository fetch scenarios:
+- [x] T041 [US4] Handle failed repository fetch scenarios:
   - Show error message if GitHub API returns 401/403/404
   - Provide "Reconnect Account" option for expired installations
   - Display actionable error messages (not technical jargon)
   - Gracefully handle rate limits with retry information
 
-- [ ] T042 [US4] Add loading states throughout:
+- [x] T042 [US4] Add loading states throughout:
   - Skeleton loaders while fetching connections
   - Spinner during disconnection action
   - Loading indicator while refreshing repositories
@@ -439,37 +445,37 @@ Focus on building the user interface for viewing and managing connected GitHub a
 
 #### User Experience Polish
 
-- [ ] T043 [US4] Add toast notifications for all actions:
+- [x] T043 [US4] Add toast notifications for all actions:
   - Success: "GitHub account connected successfully"
   - Success: "Connection disconnected. X workspaces affected."
   - Error: "Failed to disconnect: [reason]"
   - Use shadcn Toast/Sonner component
 
-- [ ] T044 [US4] Add helpful documentation/info:
+- [x] T044 [US4] Add helpful documentation/info:
   - Info banner explaining what connections are
   - Link to user guide for managing connections
   - Tooltip explaining what happens when disconnecting
   - Help text about workspace associations
 
-- [ ] T045 [US4] Implement responsive design:
+- [x] T045 [US4] Implement responsive design:
   - Mobile: Stack connection cards vertically
   - Tablet: 2-column grid
   - Desktop: 2-3 column grid
   - Ensure all actions accessible on mobile
 
 **Completion Criteria**:
-- [ ] All GitHub connections displayed in dedicated Connections page
-- [ ] Connection cards show provider, account name, repo count, and status
-- [ ] Users can expand connection to see repository list
-- [ ] Users can see which workspaces use each connection's repositories
-- [ ] Users can disconnect a connection with confirmation dialog
-- [ ] Warning shows count of affected workspaces before disconnect
-- [ ] Empty state guides users to connect their first account
-- [ ] "Connect Another Account" allows adding multiple GitHub accounts
-- [ ] All actions have proper loading and error states
-- [ ] Toast notifications provide feedback for all actions
-- [ ] Page is accessible from account navigation
-- [ ] Responsive design works on mobile, tablet, and desktop
+- [x] All GitHub connections displayed in dedicated Connections page
+- [x] Connection cards show provider, account name, repo count, and status
+- [x] Users can expand connection to see repository list
+- [x] Users can see which workspaces use each connection's repositories
+- [x] Users can disconnect a connection with confirmation dialog
+- [x] Warning shows count of affected workspaces before disconnect
+- [x] Empty state guides users to connect their first account
+- [x] "Connect Another Account" allows adding multiple GitHub accounts
+- [x] All actions have proper loading and error states
+- [x] Toast notifications provide feedback for all actions
+- [x] Page is accessible from account navigation
+- [x] Responsive design works on mobile, tablet, and desktop
 
 **Parallel Execution**: T030, T032-T034, T036-T038 can run in parallel (different components)
 

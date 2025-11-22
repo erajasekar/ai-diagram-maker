@@ -2,6 +2,7 @@
 
 import { getUserId } from '@/lib/server/unified-auth'
 import { revalidatePath } from 'next/cache'
+import { prisma } from '@/lib/prisma'
 import {
   getSourceControlConnections,
   getSourceControlConnection,
@@ -527,6 +528,95 @@ export async function getWorkspaceSourceControlSettingsAction(
       error: error instanceof Error 
         ? error.message 
         : 'Failed to fetch workspace settings',
+    }
+  }
+}
+
+/**
+ * Get detailed connection information with repositories and workspace associations
+ * Used for displaying connection details in the connections management page
+ * 
+ * @param connectionId - ID of the source control connection
+ * @returns ActionResult with connection details including repositories and workspaces
+ */
+export async function getConnectionWithRepositoriesAndWorkspacesAction(
+  connectionId: string
+): Promise<ActionResult<{
+  connection: Connection;
+  repositories: Array<Repository & {
+    workspaces: Array<{
+      id: string;
+      name: string;
+    }>;
+  }>;
+}>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to view connection details',
+      }
+    }
+
+    // Get connection and verify user owns it
+    const connection = await getSourceControlConnection(connectionId, userId)
+    if (!connection) {
+      return {
+        success: false,
+        error: 'Connection not found or access denied',
+      }
+    }
+
+    // Get repositories for this connection
+    const repositories = await getRepositoriesForConnection(connectionId)
+
+    // For each repository, get workspace associations
+    const repositoriesWithWorkspaces = await Promise.all(
+      repositories.map(async (repo) => {
+        // Get workspace settings that use this repository
+        const workspaceSettings = await prisma.workspaceSourceControlSettings.findMany({
+          where: {
+            repositoryId: repo.id,
+          },
+          include: {
+            workspace: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        })
+
+        return {
+          ...repo,
+          workspaces: workspaceSettings.map((setting) => ({
+            id: setting.workspace.id,
+            name: setting.workspace.name,
+          })),
+        }
+      })
+    )
+
+    return {
+      success: true,
+      data: {
+        connection: {
+          ...connection,
+          repositoryCount: repositories.length,
+        },
+        repositories: repositoriesWithWorkspaces,
+      },
+    }
+  } catch (error) {
+    console.error('RAJA: Error fetching connection details:', error)
+    
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to fetch connection details',
     }
   }
 }
