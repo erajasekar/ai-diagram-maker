@@ -303,7 +303,62 @@ export const findElementIdInDomTree = (
         } else {
             console.log('❌ Still no edge ID found after thorough search');
         }
-    }    // If we clicked on a shape and only have text, use the first ID we found
+    }
+
+    // PROXIMITY-BASED FALLBACK: If still no ID for edge, search nearby elements by geometry
+    if (isClickingOnEdge && !id) {
+        console.log('🎯 Using proximity-based edge detection fallback...');
+        if (debugMode) console.log('Attempting proximity-based edge detection...');
+
+        const clickedRect = target.getBoundingClientRect();
+        const clickX = clickedRect.left + clickedRect.width / 2;
+        const clickY = clickedRect.top + clickedRect.height / 2;
+        console.log('   Click position:', { x: clickX, y: clickY });
+
+        // Find the root SVG element
+        let svgRoot = target.closest('svg');
+        if (svgRoot) {
+            // Get ALL elements with base64 class names (potential edge IDs)
+            const allElements = svgRoot.querySelectorAll('*');
+            const edgeCandidates: Array<{ element: HTMLElement; ids: string[]; distance: number }> = [];
+
+            for (const elem of Array.from(allElements)) {
+                const ids = extractIdsFromClasses(elem as HTMLElement);
+                // Only consider elements with edge patterns
+                const hasEdgeId = ids.some(id => isEdgePattern(id));
+
+                if (hasEdgeId) {
+                    const rect = (elem as HTMLElement).getBoundingClientRect();
+                    const elemX = rect.left + rect.width / 2;
+                    const elemY = rect.top + rect.height / 2;
+                    const distance = Math.sqrt(Math.pow(clickX - elemX, 2) + Math.pow(clickY - elemY, 2));
+
+                    edgeCandidates.push({
+                        element: elem as HTMLElement,
+                        ids: ids.filter(id => isEdgePattern(id)),
+                        distance
+                    });
+                }
+            }
+
+            // Sort by distance and pick the closest edge element
+            if (edgeCandidates.length > 0) {
+                edgeCandidates.sort((a, b) => a.distance - b.distance);
+                const closest = edgeCandidates[0];
+                console.log(`   ✅ Found ${edgeCandidates.length} edge candidates, closest at ${closest.distance.toFixed(2)}px:`, closest.ids);
+                if (debugMode) console.log('Closest edge by proximity:', closest.ids);
+
+                // Use the closest edge's ID
+                foundIds.push(...closest.ids);
+                id = determineElementId(foundIds);
+                console.log('   ✅ Using proximity-detected edge ID:', id);
+            } else {
+                console.log('   ❌ No edge candidates found with proximity search');
+            }
+        }
+    }
+
+    // If we clicked on a shape and only have text, use the first ID we found
     if (isClickingOnShape && !id && foundIds.length > 0) {
         id = foundIds[0];
         if (debugMode) console.log('Using first ID for shape:', id);
