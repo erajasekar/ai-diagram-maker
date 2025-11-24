@@ -76,33 +76,39 @@ export const isNodeMatch = (trimmedLine: string, normalizedId: string): boolean 
  * - User -> Post
  * - users.id -> posts.user_id
  * - User -> Post: "label"
- * Also handles reversed directions (Post -> User matches User -> Post)
+ * Checks exact direction first, then reverse as fallback
  */
 export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean => {
     // Extract the main node names from the normalized ID (e.g., "users -> posts")
-    const arrowMatch = normalizedId.match(/([\w]+)\s*->\s*([\w]+)/);
+    const arrowMatch = normalizedId.match(/([\w.]+)\s*->\s*([\w.]+)/);
 
     if (arrowMatch) {
         const [, fromNode, toNode] = arrowMatch;
         console.log('🔍 Edge matching - Looking for:', fromNode, '->', toNode);
 
-        // Check if line contains both node names with an arrow between them
-        // This handles: "users.id -> posts.user_id" or "User -> Post"
-        const hasForwardMatch = trimmedLine.includes(fromNode) && trimmedLine.includes(toNode) &&
-            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--'));
+        const lowerLine = trimmedLine.toLowerCase();
+        const lowerFrom = fromNode.toLowerCase();
+        const lowerTo = toNode.toLowerCase();
 
-        // Also check reverse direction (toNode -> fromNode)
-        const hasReverseMatch = trimmedLine.includes(toNode) && trimmedLine.includes(fromNode) &&
-            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--'));
+        // Check exact direction first (higher priority)
+        const hasExactMatch = lowerLine.includes(lowerFrom) && lowerLine.includes(lowerTo) &&
+            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--')) &&
+            lowerLine.indexOf(lowerFrom) < lowerLine.indexOf(lowerTo); // From comes before To
 
-        if (hasForwardMatch) {
-            console.log('✅ Edge match found! (forward direction)');
+        if (hasExactMatch) {
+            console.log('✅ Edge match found! (exact direction:', fromNode, '->', toNode, ')');
             return true;
         }
 
+        // Only check reverse direction if exact match failed
+        const hasReverseMatch = lowerLine.includes(toNode) && lowerLine.includes(fromNode) &&
+            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--')) &&
+            lowerLine.indexOf(lowerTo) < lowerLine.indexOf(lowerFrom); // To comes before From
+
         if (hasReverseMatch) {
-            console.log('✅ Edge match found! (reverse direction)');
-            return true;
+            console.log('⚠️ Edge match found but REVERSED (', toNode, '->', fromNode, 'instead of', fromNode, '->', toNode, ')');
+            // Return false for reversed matches to prefer exact matches
+            return false;
         }
     }
 
@@ -112,7 +118,9 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
         // Also try without spaces around arrows
         trimmedLine.includes(normalizedId.replace(/ -> /g, '->').replace(/ <- /g, '<-').replace(/ -- /g, '--'))
     );
-};/**
+};
+
+/**
  * Check if a line matches a label pattern (text in quotes)
  */
 export const isLabelMatch = (trimmedLine: string, normalizedId: string): boolean => {

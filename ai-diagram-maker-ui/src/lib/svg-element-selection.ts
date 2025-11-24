@@ -243,19 +243,23 @@ export const findElementIdInDomTree = (
 
     // If we clicked on an edge but still have no ID, search more thoroughly
     if (isClickingOnEdge && !id) {
+        console.log('🔍 Edge clicked but no ID found - searching more thoroughly...');
         if (debugMode) console.log('Searching for edge information...');
 
         // Walk up to find the containing group element (usually a 'g' element for edges)
         let groupElement = target.parentElement;
-        let maxLevels = 5; // Limit how far up we search
+        let maxLevels = 10; // Search even deeper for edges
 
         while (groupElement && maxLevels > 0) {
+            console.log('   🔗 Edge search level', (10 - maxLevels), ':', groupElement.tagName);
+
             // Look for text elements in this group that might be the edge label
             const textElements = groupElement.querySelectorAll('text, tspan');
             for (const textEl of Array.from(textElements)) {
                 const label = textEl.textContent?.trim();
                 if (label) {
                     textContent = label;
+                    console.log('   Found edge label:', label);
                     if (debugMode) console.log('Found edge label:', label);
                 }
             }
@@ -265,11 +269,12 @@ export const findElementIdInDomTree = (
             for (const gid of groupIds) {
                 if (!foundIds.includes(gid)) {
                     foundIds.push(gid);
+                    console.log('   ✅ Found edge ID from group:', gid);
                     if (debugMode) console.log('Found ID from group:', gid);
                 }
             }
 
-            // Also check siblings at this level
+            // Also check ALL siblings at this level
             if (groupElement.parentElement) {
                 const siblings = Array.from(groupElement.parentElement.children);
                 for (const sibling of siblings) {
@@ -278,6 +283,7 @@ export const findElementIdInDomTree = (
                         for (const sid of siblingIds) {
                             if (!foundIds.includes(sid)) {
                                 foundIds.push(sid);
+                                console.log('   ✅ Found edge ID from sibling:', sid);
                                 if (debugMode) console.log('Found ID from sibling:', sid);
                             }
                         }
@@ -292,11 +298,12 @@ export const findElementIdInDomTree = (
         // Re-determine ID after collecting from groups and siblings
         if (foundIds.length > 0) {
             id = determineElementId(foundIds);
+            console.log('✅ Re-determined edge ID:', id);
             if (debugMode) console.log('Re-determined ID from groups:', id);
+        } else {
+            console.log('❌ Still no edge ID found after thorough search');
         }
-    }
-
-    // If we clicked on a shape and only have text, use the first ID we found
+    }    // If we clicked on a shape and only have text, use the first ID we found
     if (isClickingOnShape && !id && foundIds.length > 0) {
         id = foundIds[0];
         if (debugMode) console.log('Using first ID for shape:', id);
