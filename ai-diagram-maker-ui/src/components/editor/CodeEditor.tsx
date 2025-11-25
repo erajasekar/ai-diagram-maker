@@ -80,26 +80,49 @@ export const CodeEditor = ({
     let parentContext: string | null = null;
     let textToMatch: string | null = null;
     let normalizedId = selectedDiagramId;
+    let occurrenceIndex = 0; // For sequence diagrams with array notation like (Alice -> Bob)[1]
 
     if (selectedDiagramId.includes('::')) {
       // Parse composite ID: "User::id" -> parent="User", text="id"
       const parts = selectedDiagramId.split('::');
       parentContext = parts[0];
       textToMatch = parts[1];
-      normalizedId = parts[0]; // Use parent as the main ID
-      console.log('🔗 COMPOSITE ID DETECTED!');
-      console.log('   └─ Parent:', parentContext);
-      console.log('   └─ Text to find:', textToMatch);
+
+      // Extract occurrence index from parent if it has array notation: (Alice -> Bob)[1]
+      const arrayMatch = parentContext.match(/^(.+)\[(\d+)\]$/);
+      if (arrayMatch) {
+        normalizedId = arrayMatch[1]; // "Alice -> Bob" without [1]
+        occurrenceIndex = parseInt(arrayMatch[2], 10); // Extract the index
+        parentContext = arrayMatch[1]; // Update parentContext to remove array notation
+        console.log('🔗 COMPOSITE ID WITH ARRAY INDEX DETECTED!');
+        console.log('   └─ Parent:', parentContext);
+        console.log('   └─ Occurrence index:', occurrenceIndex);
+        console.log('   └─ Text to find:', textToMatch);
+      } else {
+        normalizedId = parts[0]; // Use parent as the main ID
+        console.log('🔗 COMPOSITE ID DETECTED!');
+        console.log('   └─ Parent:', parentContext);
+        console.log('   └─ Text to find:', textToMatch);
+      }
       console.log('   └─ Will search for "' + textToMatch + '" inside "' + parentContext + '" block');
     } else {
-      // Single ID - extract parent context if possible
-      normalizedId = normalizeElementId(selectedDiagramId);
-      parentContext = extractParentContext(selectedDiagramId);
+      // Extract occurrence index from single ID if it has array notation: (Alice -> Bob)[1]
+      const arrayMatch = selectedDiagramId.match(/^(.+)\[(\d+)\]$/);
+      if (arrayMatch) {
+        normalizedId = normalizeElementId(arrayMatch[1]);
+        occurrenceIndex = parseInt(arrayMatch[2], 10);
+        console.log('🔍 Single ID with array index:', occurrenceIndex);
+      } else {
+        normalizedId = normalizeElementId(selectedDiagramId);
+      }
+
+      parentContext = extractParentContext(normalizedId);
       textToMatch = isTextSelection ? normalizedId : null;
       console.log('🔍 Single ID mode');
       console.log('   Normalized ID:', normalizedId);
       console.log('   Parent context:', parentContext);
       console.log('   Text to match:', textToMatch);
+      console.log('   Occurrence index:', occurrenceIndex);
 
       // Check if this is an edge (contains ->)
       if (normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--')) {
@@ -107,8 +130,8 @@ export const CodeEditor = ({
       }
     }
 
-    // Try exact match first, with parent context if available
-    let matchIndex = findMatchingLine(lines, normalizedId, textToMatch, parentContext);
+    // Try exact match first, with parent context and occurrence index
+    let matchIndex = findMatchingLine(lines, normalizedId, textToMatch, parentContext, occurrenceIndex);
 
     // If no exact match, try fuzzy matching
     if (matchIndex === -1) {

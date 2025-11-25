@@ -77,6 +77,7 @@ export const isNodeMatch = (trimmedLine: string, normalizedId: string): boolean 
  * - users.id -> posts.user_id
  * - User -> Post: "label"
  * Checks exact direction first, then reverse as fallback
+ * IMPORTANT: Node names must be adjacent to the arrow, not just anywhere in the line
  */
 export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean => {
     // Extract the main node names from the normalized ID (e.g., "users -> posts")
@@ -86,24 +87,38 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
         const [, fromNode, toNode] = arrowMatch;
         console.log('🔍 Edge matching - Looking for:', fromNode, '->', toNode);
 
-        const lowerLine = trimmedLine.toLowerCase();
-        const lowerFrom = fromNode.toLowerCase();
-        const lowerTo = toNode.toLowerCase();
+        // For sequence diagrams and other cases, we need to match the ACTUAL edge connection
+        // Not just that both node names appear somewhere in the line
+        // Pattern: fromNode -> toNode OR fromNode --> toNode OR fromNode -- toNode
 
-        // Check exact direction first (higher priority)
-        const hasExactMatch = lowerLine.includes(lowerFrom) && lowerLine.includes(lowerTo) &&
-            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--')) &&
-            lowerLine.indexOf(lowerFrom) < lowerLine.indexOf(lowerTo); // From comes before To
+        // Create regex patterns to match the exact edge structure
+        // Allow for different arrow types and optional whitespace
+        const edgePatterns = [
+            new RegExp(`\\b${fromNode}\\s*->\\s*${toNode}\\b`, 'i'),   // Bob -> Alice
+            new RegExp(`\\b${fromNode}\\s*-->\\s*${toNode}\\b`, 'i'),  // Bob --> Alice
+            new RegExp(`\\b${fromNode}\\s*--\\s*${toNode}\\b`, 'i'),   // Bob -- Alice
+            new RegExp(`\\b${fromNode}\\s*<-\\s*${toNode}\\b`, 'i'),   // Bob <- Alice
+            new RegExp(`\\b${fromNode}\\s*<--\\s*${toNode}\\b`, 'i'),  // Bob <-- Alice
+        ];
+
+        // Check if any pattern matches
+        const hasExactMatch = edgePatterns.some(pattern => pattern.test(trimmedLine));
 
         if (hasExactMatch) {
             console.log('✅ Edge match found! (exact direction:', fromNode, '->', toNode, ')');
             return true;
         }
 
-        // Only check reverse direction if exact match failed
-        const hasReverseMatch = lowerLine.includes(toNode) && lowerLine.includes(fromNode) &&
-            (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('--')) &&
-            lowerLine.indexOf(lowerTo) < lowerLine.indexOf(lowerFrom); // To comes before From
+        // Check reverse direction patterns
+        const reversePatterns = [
+            new RegExp(`\\b${toNode}\\s*->\\s*${fromNode}\\b`, 'i'),   // Alice -> Bob
+            new RegExp(`\\b${toNode}\\s*-->\\s*${fromNode}\\b`, 'i'),  // Alice --> Bob
+            new RegExp(`\\b${toNode}\\s*--\\s*${fromNode}\\b`, 'i'),   // Alice -- Bob
+            new RegExp(`\\b${toNode}\\s*<-\\s*${fromNode}\\b`, 'i'),   // Alice <- Bob
+            new RegExp(`\\b${toNode}\\s*<--\\s*${fromNode}\\b`, 'i'),  // Alice <-- Bob
+        ];
+
+        const hasReverseMatch = reversePatterns.some(pattern => pattern.test(trimmedLine));
 
         if (hasReverseMatch) {
             console.log('⚠️ Edge match found but REVERSED (', toNode, '->', fromNode, 'instead of', fromNode, '->', toNode, ')');
@@ -137,14 +152,16 @@ export const isLabelMatch = (trimmedLine: string, normalizedId: string): boolean
 /**
  * Find the line index that matches the normalized ID
  * If parentContext is provided and textToMatch is given, it will search for the text within that parent's block
+ * occurrenceIndex is used for sequence diagrams with array notation like (Alice -> Bob)[1]
  */
 export const findMatchingLine = (
     lines: string[],
     normalizedId: string,
     textToMatch?: string | null,
-    parentContext?: string | null
+    parentContext?: string | null,
+    occurrenceIndex: number = 0
 ): number => {
-    console.log('🔎 findMatchingLine called with:', { normalizedId, textToMatch, parentContext });
+    console.log('🔎 findMatchingLine called with:', { normalizedId, textToMatch, parentContext, occurrenceIndex });
 
     // If we have both parent context and text to match, search within parent block
     if (parentContext && textToMatch) {
@@ -282,10 +299,21 @@ export const findMatchingLine = (
     // Fall back to standard search
     console.log('🔍 Standard search for:', normalizedId);
 
+    // Check if this is a sequence diagram by looking for "shape: sequence_diagram" in the code
+    const isSequenceDiagram = lines.some(line => line.trim() === 'shape: sequence_diagram');
+    console.log('   Is sequence diagram:', isSequenceDiagram);
+
     // For nested paths like "presentation.ui", prioritize finding the node definition
     // over edge connections that might contain the same text
     // BUT: Only if this is NOT an edge (doesn't contain arrows)
     const isEdge = normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--');
+
+    // In sequence diagrams, if clicking on a participant (single name, not an edge),
+    // don't match edges - there's no node definition to highlight
+    if (isSequenceDiagram && !isEdge) {
+        console.log('   ⚠️ Sequence diagram participant clicked - no definition to highlight');
+        return -1; // No match - participants in sequence diagrams don't have definitions
+    }
 
     if (normalizedId.includes('.') && !isEdge) {
         const parts = normalizedId.split('.');
@@ -310,30 +338,30 @@ export const findMatchingLine = (
     }
 
     // Standard search for all patterns
-    const result = lines.findIndex((line) => {
+    // For sequence diagrams with array notation like (Alice -> Bob)[1],
+    // we need to find the Nth occurrence based on occurrenceIndex
+    let matchCount = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
         const trimmed = line.trimStart();
         const nodeMatch = isNodeMatch(trimmed, normalizedId);
         const edgeMatch = isEdgeMatch(trimmed, normalizedId);
         const labelMatch = isLabelMatch(trimmed, normalizedId);
 
-        // Prioritize node matches over edge matches
-        if (nodeMatch) {
-            console.log('✅ Match found at line:', trimmed);
-            return true;
+        if (nodeMatch || edgeMatch || labelMatch) {
+            // Check if this is the occurrence we're looking for
+            if (matchCount === occurrenceIndex) {
+                console.log(`✅ Match found at line (occurrence ${occurrenceIndex}):`, trimmed);
+                return i;
+            }
+            matchCount++;
+            console.log(`   Found match ${matchCount - 1}, continuing to find occurrence ${occurrenceIndex}...`);
         }
-
-        if (edgeMatch || labelMatch) {
-            console.log('✅ Match found at line:', trimmed);
-        }
-
-        return nodeMatch || edgeMatch || labelMatch;
-    });
-
-    if (result === -1) {
-        console.log('❌ No match found in standard search');
     }
 
-    return result;
+    console.log('❌ No match found in standard search');
+    return -1;
 };
 
 /**
