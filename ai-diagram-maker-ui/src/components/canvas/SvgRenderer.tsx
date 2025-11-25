@@ -6,7 +6,6 @@ interface SvgRendererProps {
   compiledSvg: string;
   diagramContainerRef: React.RefObject<HTMLDivElement | null>;
   svgWrapperRef: React.RefObject<HTMLDivElement | null>;
-  isDragging: boolean;
   hasDragged?: boolean;
   onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
   onDoubleClick?: () => void;
@@ -26,7 +25,6 @@ export const SvgRenderer = ({
   compiledSvg,
   diagramContainerRef,
   svgWrapperRef,
-  isDragging,
   hasDragged = false,
   onStartDrag,
   onDoubleClick,

@@ -707,7 +707,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               svgWrapperRef={svgWrapperRef}
               canvasRef={canvasRef}
               zoomScale={zoomControls.zoomScale}
-              isDragging={zoomControls.isDragging}
               hasDragged={zoomControls.hasDragged}
               viewMode={viewMode}
               onCopy={() => d2Processor.copyD2Code(viewMode)}

@@ -112,7 +112,6 @@ export const FullscreenDiagramViewer = ({
             compiledSvg={compiledSvg}
             diagramContainerRef={diagramContainerRef}
             svgWrapperRef={svgWrapperRef}
-            isDragging={zoomControls.isDragging}
             onStartDrag={zoomControls.startDrag}
             onDoubleClick={zoomControls.fitToPage}
             className="bg-muted/30"

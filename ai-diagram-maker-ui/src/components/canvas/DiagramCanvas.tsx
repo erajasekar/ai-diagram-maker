@@ -71,7 +71,6 @@ interface DiagramCanvasProps {
   svgWrapperRef: React.RefObject<HTMLDivElement | null>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   zoomScale: number;
-  isDragging: boolean;
   hasDragged?: boolean;
   viewMode?: ViewMode;
   onCopy: () => void;
@@ -94,7 +93,6 @@ export const DiagramCanvas = ({
   svgWrapperRef,
   canvasRef,
   zoomScale,
-  isDragging,
   hasDragged,
   viewMode = 'chat',
   onStartDrag,
@@ -167,7 +165,6 @@ export const DiagramCanvas = ({
             compiledSvg={compiledSvg}
             diagramContainerRef={diagramContainerRef}
             svgWrapperRef={svgWrapperRef}
-            isDragging={isDragging}
             hasDragged={hasDragged}
             onStartDrag={isDragEnabled ? onStartDrag : () => { }}
             onDoubleClick={onFitToPage}
@@ -253,9 +250,6 @@ export const DiagramCanvasHeader = ({
   onRevertRevision,
   isReverting = false
 }: DiagramCanvasHeaderProps) => {
-  const isViewMode = viewMode === 'chat';
-  const isEditMode = viewMode === 'code';
-
   return (
     <div className="bg-background border-b border-border p-2 lg:p-4">
       {/* Mobile/Tablet: Stack title and buttons vertically */}

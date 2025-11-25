@@ -18,21 +18,21 @@ export const decodeHtmlEntities = (text: string): string => {
  * Check if an element is a text element
  */
 export const isTextElement = (element: HTMLElement): boolean => {
-    return SVG_ELEMENTS.TEXT_TAGS.includes(element.tagName as any);
+    return SVG_ELEMENTS.TEXT_TAGS.includes(element.tagName as typeof SVG_ELEMENTS.TEXT_TAGS[number]);
 };
 
 /**
  * Check if an element is an SVG shape element (rect, circle, path, etc.)
  */
 export const isShapeElement = (element: HTMLElement): boolean => {
-    return SVG_ELEMENTS.SHAPE_TAGS.includes(element.tagName as any);
+    return SVG_ELEMENTS.SHAPE_TAGS.includes(element.tagName as typeof SVG_ELEMENTS.SHAPE_TAGS[number]);
 };
 
 /**
  * Check if an element is likely an edge/connection element (path or line)
  */
 export const isEdgeElement = (element: HTMLElement): boolean => {
-    return SVG_ELEMENTS.EDGE_TAGS.includes(element.tagName as any);
+    return SVG_ELEMENTS.EDGE_TAGS.includes(element.tagName as typeof SVG_ELEMENTS.EDGE_TAGS[number]);
 };/**
  * Extract ID from element attributes
  */
@@ -53,7 +53,7 @@ export const tryDecodeBase64Class = (className: string): string | null => {
         try {
             const decoded = atob(className);
             return decodeHtmlEntities(decoded);
-        } catch (e) {
+        } catch {
             // Not valid base64
             return null;
         }
@@ -341,8 +341,7 @@ const findEdgeByProximity = (target: HTMLElement, debugMode: boolean): string[] 
 const aggressiveShapeSearch = (
     target: HTMLElement,
     wrapper: HTMLElement,
-    foundIds: string[],
-    debugMode: boolean
+    foundIds: string[]
 ): string[] => {
     console.log('🔍 Shape click with no ID - searching more aggressively...');
 
@@ -391,11 +390,13 @@ export const findElementIdInDomTree = (
 ): { id: string | null; textContent: string | null; isTextClick: boolean } => {
     // Initialize click context
     const context = initializeClickContext(target, debugMode);
-    let { isTextClick, isClickingOnEdge, isClickingOnShape, textContent } = context;
+    const { isTextClick } = context;
+    let { isClickingOnEdge, isClickingOnShape, textContent } = context;
 
     // Walk DOM tree to collect IDs
     const domWalkResult = walkDomTreeForIds(target, wrapper, isTextClick, debugMode);
-    let { foundIds, parentIds } = domWalkResult;
+    let { foundIds } = domWalkResult;
+    const { parentIds } = domWalkResult;
     textContent = domWalkResult.textContent || textContent;
     isClickingOnEdge = domWalkResult.isClickingOnEdge;
     isClickingOnShape = domWalkResult.isClickingOnShape;
@@ -458,7 +459,7 @@ export const findElementIdInDomTree = (
 
     // Aggressive shape search
     if (isClickingOnShape && !id) {
-        foundIds = aggressiveShapeSearch(target, wrapper, foundIds, debugMode);
+        foundIds = aggressiveShapeSearch(target, wrapper, foundIds);
 
         if (foundIds.length > 0) {
             id = determineElementId(foundIds);

@@ -348,56 +348,6 @@ const searchWithinParentContext = (
     return searchTextInRange(lines, textToMatch, parentBlock.start, parentBlock.end);
 };
 
-/**
- * Find nested element definition
- */
-const findNestedElementDefinition = (lines: string[], normalizedId: string): number => {
-    const parts = normalizedId.split('.');
-    const lastPart = parts[parts.length - 1];
-    console.log('   Searching for nested element:', lastPart);
-
-    return lines.findIndex((line) => {
-        const trimmed = line.trimStart();
-        // Look for "ui:" not followed by an arrow
-        if ((trimmed.startsWith(lastPart + ':') || trimmed.startsWith(lastPart + ' {')) &&
-            !trimmed.includes('->') && !trimmed.includes('<-') && !trimmed.includes('--')) {
-            console.log('✅ Found node definition at line:', trimmed);
-            return true;
-        }
-        return false;
-    });
-};
-
-/**
- * Find matching line with occurrence index support for sequence diagrams
- */
-const findMatchWithOccurrence = (
-    lines: string[],
-    normalizedId: string,
-    occurrenceIndex: number
-): number => {
-    let matchCount = 0;
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trimStart();
-        const nodeMatch = isNodeMatch(trimmed, normalizedId);
-        const edgeMatch = isEdgeMatch(trimmed, normalizedId);
-        const labelMatch = isLabelMatch(trimmed, normalizedId);
-
-        if (nodeMatch || edgeMatch || labelMatch) {
-            if (matchCount === occurrenceIndex) {
-                console.log(`✅ Match found at line (occurrence ${occurrenceIndex}):`, trimmed);
-                return i;
-            }
-            matchCount++;
-            console.log(`   Found match ${matchCount - 1}, continuing to find occurrence ${occurrenceIndex}...`);
-        }
-    }
-
-    console.log('❌ No match found in standard search');
-    return -1;
-};
 
 /**
  * Find the line index that matches the normalized ID
@@ -549,7 +499,7 @@ export const findCompleteBlock = (
     lines: string[],
     startIndex: number
 ): { startLine: number; endLine: number } => {
-    let startLine = startIndex;
+    const startLine = startIndex;
     let endLine = startIndex;
 
     // Check if the current line or next line has an opening brace
