@@ -175,17 +175,6 @@ export const CodeEditor = ({
 
   return (
     <div className="bg-slate-900 rounded-lg h-full overflow-hidden relative flex flex-col">
-      {/* Add custom styles for textarea selection and blink animation */}
-      <style jsx>{`
-        textarea::selection {
-          background-color: rgba(59, 130, 246, 0.5) !important;
-          color: #fbbf24 !important;
-        }
-        textarea::-moz-selection {
-          background-color: rgba(59, 130, 246, 0.5) !important;
-          color: #fbbf24 !important;
-        }
-      `}</style>
       {/* Header with D2 language reference and save button */}
       <div className="bg-slate-800 px-3 py-2 flex items-center justify-between border-b border-border/20 relative z-[60]">
         <div className="flex items-center space-x-3">
@@ -261,7 +250,7 @@ export const CodeEditor = ({
             value={editableD2Code}
             onChange={(e) => onCodeChange(e.target.value)}
             ref={textareaRef}
-            className={`w-full h-full bg-transparent text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50 ${selectedDiagramId ? 'text-green-400' : 'text-green-400'
+            className={`code-editor-textarea w-full h-full bg-transparent text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50 ${selectedDiagramId ? 'text-green-400' : 'text-green-400'
               }`}
             style={{
               minHeight: '100%',

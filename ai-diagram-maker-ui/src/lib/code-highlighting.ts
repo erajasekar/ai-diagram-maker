@@ -3,10 +3,7 @@
  * Used by CodeEditor to highlight corresponding code when a diagram element is selected
  */
 
-/**
- * Line height in pixels (based on line-height: 1.5 * 14.4px)
- */
-const LINE_HEIGHT = 21.6;
+import { EDITOR_CONFIG } from './editor-config';
 
 /**
  * Extract parent context from diagram element ID
@@ -74,7 +71,7 @@ export const isNodeMatch = (trimmedLine: string, normalizedId: string): boolean 
  * Check if a line matches an edge/connection pattern
  * Handles formats like:
  * - User -> Post
- * - users.id -> posts.user_id
+ * - users.id -> posts.user_id (matches "users -> posts")
  * - User -> Post: "label"
  * Checks exact direction first, then reverse as fallback
  * IMPORTANT: Node names must be adjacent to the arrow, not just anywhere in the line
@@ -93,12 +90,13 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
 
         // Create regex patterns to match the exact edge structure
         // Allow for different arrow types and optional whitespace
+        // For partial matching (e.g., "users" should match "users.id"), use looser patterns
         const edgePatterns = [
-            new RegExp(`\\b${fromNode}\\s*->\\s*${toNode}\\b`, 'i'),   // Bob -> Alice
-            new RegExp(`\\b${fromNode}\\s*-->\\s*${toNode}\\b`, 'i'),  // Bob --> Alice
-            new RegExp(`\\b${fromNode}\\s*--\\s*${toNode}\\b`, 'i'),   // Bob -- Alice
-            new RegExp(`\\b${fromNode}\\s*<-\\s*${toNode}\\b`, 'i'),   // Bob <- Alice
-            new RegExp(`\\b${fromNode}\\s*<--\\s*${toNode}\\b`, 'i'),  // Bob <-- Alice
+            new RegExp(`\\b${fromNode}[\\.\\w]*\\s*->\\s*${toNode}[\\.\\w]*\\b`, 'i'),   // users.id -> posts.user_id
+            new RegExp(`\\b${fromNode}[\\.\\w]*\\s*-->\\s*${toNode}[\\.\\w]*\\b`, 'i'),  // users.id --> posts.user_id
+            new RegExp(`\\b${fromNode}[\\.\\w]*\\s*--\\s*${toNode}[\\.\\w]*\\b`, 'i'),   // users.id -- posts.user_id
+            new RegExp(`\\b${fromNode}[\\.\\w]*\\s*<-\\s*${toNode}[\\.\\w]*\\b`, 'i'),   // users.id <- posts.user_id
+            new RegExp(`\\b${fromNode}[\\.\\w]*\\s*<--\\s*${toNode}[\\.\\w]*\\b`, 'i'),  // users.id <-- posts.user_id
         ];
 
         // Check if any pattern matches
@@ -111,11 +109,11 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
 
         // Check reverse direction patterns
         const reversePatterns = [
-            new RegExp(`\\b${toNode}\\s*->\\s*${fromNode}\\b`, 'i'),   // Alice -> Bob
-            new RegExp(`\\b${toNode}\\s*-->\\s*${fromNode}\\b`, 'i'),  // Alice --> Bob
-            new RegExp(`\\b${toNode}\\s*--\\s*${fromNode}\\b`, 'i'),   // Alice -- Bob
-            new RegExp(`\\b${toNode}\\s*<-\\s*${fromNode}\\b`, 'i'),   // Alice <- Bob
-            new RegExp(`\\b${toNode}\\s*<--\\s*${fromNode}\\b`, 'i'),  // Alice <-- Bob
+            new RegExp(`\\b${toNode}[\\.\\w]*\\s*->\\s*${fromNode}[\\.\\w]*\\b`, 'i'),   // posts.user_id -> users.id
+            new RegExp(`\\b${toNode}[\\.\\w]*\\s*-->\\s*${fromNode}[\\.\\w]*\\b`, 'i'),  // posts.user_id --> users.id
+            new RegExp(`\\b${toNode}[\\.\\w]*\\s*--\\s*${fromNode}[\\.\\w]*\\b`, 'i'),   // posts.user_id -- users.id
+            new RegExp(`\\b${toNode}[\\.\\w]*\\s*<-\\s*${fromNode}[\\.\\w]*\\b`, 'i'),   // posts.user_id <- users.id
+            new RegExp(`\\b${toNode}[\\.\\w]*\\s*<--\\s*${fromNode}[\\.\\w]*\\b`, 'i'),  // posts.user_id <-- users.id
         ];
 
         const hasReverseMatch = reversePatterns.some(pattern => pattern.test(trimmedLine));
@@ -150,6 +148,258 @@ export const isLabelMatch = (trimmedLine: string, normalizedId: string): boolean
 };
 
 /**
+ * Find the parent block's start and end indices
+ */
+const findParentBlock = (lines: string[], parentContext: string): { start: number; end: number } | null => {
+    console.log('🔍 Searching for parent block:', parentContext);
+
+    const parentIndex = lines.findIndex((line) => {
+        const trimmed = line.trimStart();
+        console.log('   Checking line:', trimmed.substring(0, 50));
+
+        // For nested paths like "presentation.ui", match the full path
+        if (parentContext.includes('.')) {
+            const parts = parentContext.split('.');
+            const lastPart = parts[parts.length - 1];
+
+            if (trimmed.startsWith(lastPart + ':') ||
+                trimmed.startsWith(lastPart + ' {') ||
+                trimmed === lastPart + ' {') {
+                console.log('   ✅ Found nested element match:', lastPart);
+                return true;
+            }
+        }
+
+        // Try exact node match first
+        if (isNodeMatch(trimmed, parentContext)) {
+            console.log('   ✅ Found exact match');
+            return true;
+        }
+
+        // Also try case-insensitive match
+        const lowerLine = trimmed.toLowerCase();
+        const lowerParent = parentContext.toLowerCase();
+        if (lowerLine.startsWith(lowerParent + ':') ||
+            lowerLine.startsWith(lowerParent + ' {') ||
+            lowerLine === lowerParent + ' {') {
+            console.log('   ✅ Found case-insensitive match');
+            return true;
+        }
+
+        return false;
+    });
+
+    if (parentIndex === -1) {
+        console.log('⚠️ Parent block not found for:', parentContext);
+        return null;
+    }
+
+    console.log('📦 Found parent block at line:', parentIndex, ':', lines[parentIndex].trim());
+
+    // Find the closing brace
+    let braceCount = 0;
+    let inParentBlock = false;
+    let parentEndIndex = parentIndex;
+
+    for (let i = parentIndex; i < lines.length; i++) {
+        const line = lines[i];
+        for (const char of line) {
+            if (char === '{') {
+                braceCount++;
+                inParentBlock = true;
+            } else if (char === '}') {
+                braceCount--;
+            }
+        }
+
+        if (inParentBlock && braceCount === 0) {
+            parentEndIndex = i;
+            console.log('📦 Parent block ends at line:', parentEndIndex);
+            break;
+        }
+    }
+
+    return { start: parentIndex, end: parentEndIndex };
+};
+
+/**
+ * Search for text within a specific line range
+ */
+const searchTextInRange = (
+    lines: string[],
+    textToMatch: string,
+    startLine: number,
+    endLine: number
+): number => {
+    const constraintMap: Record<string, string[]> = {
+        'pk': ['primary_key', 'primary key'],
+        'fk': ['foreign_key', 'foreign key'],
+        'unq': ['unique'],
+        'nn': ['not null', 'not_null'],
+        'chk': ['check'],
+        'def': ['default']
+    };
+
+    const lowerText = textToMatch.toLowerCase();
+
+    for (let i = startLine; i <= endLine; i++) {
+        const line = lines[i];
+        const trimmed = line.trimStart();
+        const lowerLine = trimmed.toLowerCase();
+
+        // Direct match
+        if (trimmed.includes(textToMatch)) {
+            console.log('✅ Found text at line:', i, ':', trimmed.substring(0, 60));
+            return i;
+        }
+
+        // Match in markdown content
+        const cleanedLine = trimmed.replace(/[*_`#-]/g, '').trim();
+        if (cleanedLine.includes(textToMatch)) {
+            console.log('✅ Found text in markdown at line:', i, ':', trimmed.substring(0, 60));
+            return i;
+        }
+
+        // Constraint abbreviation matching
+        const abbreviations = constraintMap[lowerText];
+        if (abbreviations) {
+            for (const fullForm of abbreviations) {
+                if (lowerLine.includes(fullForm)) {
+                    console.log('✅ Found constraint match at line:', i, ':', trimmed);
+                    console.log('   Matched abbreviation:', textToMatch, '->', fullForm);
+                    return i;
+                }
+            }
+        }
+
+        // Partial case-insensitive match
+        if (lowerLine.includes(lowerText)) {
+            console.log('✅ Found partial match at line:', i, ':', trimmed);
+            return i;
+        }
+    }
+
+    console.log('⚠️ Text not found within range');
+    return -1;
+};
+
+/**
+ * Search for text within parent context block
+ */
+const searchWithinParentContext = (
+    lines: string[],
+    textToMatch: string,
+    parentContext: string
+): number => {
+    console.log('🔍 Searching for text:', textToMatch, 'within parent:', parentContext);
+
+    // Check if parent context is an edge (contains ->, <-, or --)
+    const isEdge = parentContext.includes('->') || parentContext.includes('<-') || parentContext.includes('--');
+
+    if (isEdge) {
+        console.log('   Parent is an EDGE, searching for edge line directly');
+        // For edges, find the line that matches the edge and contains the text
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const trimmed = line.trimStart();
+
+            // Check if this line is the edge we're looking for
+            if (isEdgeMatch(trimmed, parentContext)) {
+                console.log('   Found edge at line', i, ':', trimmed);
+                // Now check if the text appears on this line or in the following block
+                if (trimmed.includes(textToMatch)) {
+                    console.log('✅ Text found on edge line itself');
+                    return i;
+                }
+
+                // Check if there's a block after the edge (e.g., edge: "label" { ... })
+                if (trimmed.includes('{')) {
+                    // Block starts on same line, search within it
+                    let blockEnd = i;
+                    let braceCount = (trimmed.match(/{/g) || []).length - (trimmed.match(/}/g) || []).length;
+
+                    while (braceCount > 0 && blockEnd < lines.length - 1) {
+                        blockEnd++;
+                        const nextLine = lines[blockEnd];
+                        braceCount += (nextLine.match(/{/g) || []).length;
+                        braceCount -= (nextLine.match(/}/g) || []).length;
+
+                        if (nextLine.includes(textToMatch)) {
+                            console.log('✅ Text found in edge block at line', blockEnd);
+                            return blockEnd;
+                        }
+                    }
+                }
+            }
+        }
+        console.log('⚠️ Edge line not found or text not in edge');
+        return -1;
+    }
+
+    // For non-edges, use the original block-based search
+    const parentBlock = findParentBlock(lines, parentContext);
+
+    if (!parentBlock) {
+        console.log('   Searched in', lines.length, 'lines');
+        console.log('   First 5 lines:', lines.slice(0, 5).map((l, i) => `${i}: ${l.trim()}`));
+        return -1;
+    }
+
+    return searchTextInRange(lines, textToMatch, parentBlock.start, parentBlock.end);
+};
+
+/**
+ * Find nested element definition
+ */
+const findNestedElementDefinition = (lines: string[], normalizedId: string): number => {
+    const parts = normalizedId.split('.');
+    const lastPart = parts[parts.length - 1];
+    console.log('   Searching for nested element:', lastPart);
+
+    return lines.findIndex((line) => {
+        const trimmed = line.trimStart();
+        // Look for "ui:" not followed by an arrow
+        if ((trimmed.startsWith(lastPart + ':') || trimmed.startsWith(lastPart + ' {')) &&
+            !trimmed.includes('->') && !trimmed.includes('<-') && !trimmed.includes('--')) {
+            console.log('✅ Found node definition at line:', trimmed);
+            return true;
+        }
+        return false;
+    });
+};
+
+/**
+ * Find matching line with occurrence index support for sequence diagrams
+ */
+const findMatchWithOccurrence = (
+    lines: string[],
+    normalizedId: string,
+    occurrenceIndex: number
+): number => {
+    let matchCount = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trimStart();
+        const nodeMatch = isNodeMatch(trimmed, normalizedId);
+        const edgeMatch = isEdgeMatch(trimmed, normalizedId);
+        const labelMatch = isLabelMatch(trimmed, normalizedId);
+
+        if (nodeMatch || edgeMatch || labelMatch) {
+            if (matchCount === occurrenceIndex) {
+                console.log(`✅ Match found at line (occurrence ${occurrenceIndex}):`, trimmed);
+                return i;
+            }
+            matchCount++;
+            console.log(`   Found match ${matchCount - 1}, continuing to find occurrence ${occurrenceIndex}...`);
+        }
+    }
+
+    console.log('❌ No match found in standard search');
+    return -1;
+};
+
+/**
  * Find the line index that matches the normalized ID
  * If parentContext is provided and textToMatch is given, it will search for the text within that parent's block
  * occurrenceIndex is used for sequence diagrams with array notation like (Alice -> Bob)[1]
@@ -165,151 +415,20 @@ export const findMatchingLine = (
 
     // If we have both parent context and text to match, search within parent block
     if (parentContext && textToMatch) {
-        console.log('🔍 Searching for text:', textToMatch, 'within parent:', parentContext);
-
-        // First find the parent block
-        // Look for: "parentName:", "parentName: {", "parentName {"
-        // Also handle nested paths like "presentation.ui:" or "business.auth:"
-        const parentIndex = lines.findIndex((line) => {
-            const trimmed = line.trimStart();
-
-            console.log('   Checking line:', trimmed.substring(0, 50));
-
-            // For nested paths like "presentation.ui", match the full path
-            if (parentContext.includes('.')) {
-                // Match "presentation.ui:" or "ui:" within "presentation" block
-                const parts = parentContext.split('.');
-                const lastPart = parts[parts.length - 1];
-
-                // Try matching the last part (e.g., "ui:" for "presentation.ui")
-                if (trimmed.startsWith(lastPart + ':') ||
-                    trimmed.startsWith(lastPart + ' {') ||
-                    trimmed === lastPart + ' {') {
-                    console.log('   ✅ Found nested element match:', lastPart);
-                    return true;
-                }
-            }
-
-            // Try exact node match first
-            if (isNodeMatch(trimmed, parentContext)) {
-                console.log('   ✅ Found exact match');
-                return true;
-            }
-
-            // Also try case-insensitive match for table/class names
-            const lowerLine = trimmed.toLowerCase();
-            const lowerParent = parentContext.toLowerCase();
-            if (lowerLine.startsWith(lowerParent + ':') ||
-                lowerLine.startsWith(lowerParent + ' {') ||
-                lowerLine === lowerParent + ' {') {
-                console.log('   ✅ Found case-insensitive match');
-                return true;
-            }
-
-            return false;
-        }); if (parentIndex !== -1) {
-            console.log('📦 Found parent block at line:', parentIndex, ':', lines[parentIndex].trim());
-
-            // Find the closing brace for this parent block
-            let braceCount = 0;
-            let inParentBlock = false;
-            let parentEndIndex = parentIndex;
-
-            for (let i = parentIndex; i < lines.length; i++) {
-                const line = lines[i];
-                for (const char of line) {
-                    if (char === '{') {
-                        braceCount++;
-                        inParentBlock = true;
-                    } else if (char === '}') {
-                        braceCount--;
-                    }
-                }
-
-                if (inParentBlock && braceCount === 0) {
-                    parentEndIndex = i;
-                    console.log('📦 Parent block ends at line:', parentEndIndex);
-                    break;
-                }
-            }
-
-            // Search for the text within the parent block
-            for (let i = parentIndex; i <= parentEndIndex; i++) {
-                const line = lines[i];
-                const trimmed = line.trimStart();
-
-                // Skip lines that are part of markdown blocks (between |md and |)
-                // We'll handle markdown content separately
-
-                // Look for the text in various forms:
-                // 1. Direct text match (e.g., "id" in "id: int")
-                // 2. Constraint match (e.g., "UNQ" matches "unique", "PK" matches "primary_key")
-                // 3. Partial match in constraint values
-                // 4. Match within markdown labels
-
-                const lowerText = textToMatch.toLowerCase();
-                const lowerLine = trimmed.toLowerCase();
-
-                // Direct match
-                if (trimmed.includes(textToMatch)) {
-                    console.log('✅ Found text at line:', i, ':', trimmed.substring(0, 60));
-                    return i;
-                }
-
-                // Match in markdown content (e.g., "Console UI" or "Authentication")
-                // Remove markdown formatting characters for matching
-                const cleanedLine = trimmed.replace(/[*_`#-]/g, '').trim();
-                if (cleanedLine.includes(textToMatch)) {
-                    console.log('✅ Found text in markdown at line:', i, ':', trimmed.substring(0, 60));
-                    return i;
-                }                // Constraint abbreviation matching
-                const constraintMap: Record<string, string[]> = {
-                    'pk': ['primary_key', 'primary key'],
-                    'fk': ['foreign_key', 'foreign key'],
-                    'unq': ['unique'],
-                    'nn': ['not null', 'not_null'],
-                    'chk': ['check'],
-                    'def': ['default']
-                };
-
-                const abbreviations = constraintMap[lowerText];
-                if (abbreviations) {
-                    for (const fullForm of abbreviations) {
-                        if (lowerLine.includes(fullForm)) {
-                            console.log('✅ Found constraint match at line:', i, ':', trimmed);
-                            console.log('   Matched abbreviation:', textToMatch, '->', fullForm);
-                            return i;
-                        }
-                    }
-                }
-
-                // Partial case-insensitive match
-                if (lowerLine.includes(lowerText)) {
-                    console.log('✅ Found partial match at line:', i, ':', trimmed);
-                    return i;
-                }
-            } console.log('⚠️ Text not found within parent block');
-        } else {
-            console.log('⚠️ Parent block not found for:', parentContext);
-            console.log('   Searched in', lines.length, 'lines');
-            console.log('   First 5 lines:', lines.slice(0, 5).map((l, i) => `${i}: ${l.trim()}`));
-        }
+        const result = searchWithinParentContext(lines, textToMatch, parentContext);
+        if (result !== -1) return result;
     }
 
     // Fall back to standard search
     console.log('🔍 Standard search for:', normalizedId);
 
-    // Check if this is a sequence diagram by looking for "shape: sequence_diagram" in the code
+    // Check if this is a sequence diagram
     const isSequenceDiagram = lines.some(line => line.trim() === 'shape: sequence_diagram');
     console.log('   Is sequence diagram:', isSequenceDiagram);
 
-    // For nested paths like "presentation.ui", prioritize finding the node definition
-    // over edge connections that might contain the same text
-    // BUT: Only if this is NOT an edge (doesn't contain arrows)
     const isEdge = normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--');
 
-    // In sequence diagrams, if clicking on a participant (single name, not an edge),
-    // don't match edges - there's no node definition to highlight
+    // In sequence diagrams, participants don't have definitions
     if (isSequenceDiagram && !isEdge) {
         console.log('   ⚠️ Sequence diagram participant clicked - no definition to highlight');
         return -1; // No match - participants in sequence diagrams don't have definitions
@@ -509,7 +628,7 @@ export const calculateScrollPosition = (
     lineNumber: number,
     viewportHeight: number
 ): number => {
-    return Math.max(0, lineNumber * LINE_HEIGHT - viewportHeight / 2);
+    return Math.max(0, lineNumber * EDITOR_CONFIG.LINE_HEIGHT - viewportHeight / 2);
 };
 
 /**

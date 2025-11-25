@@ -100,7 +100,7 @@ export const SvgRenderer = ({
         className="svg-wrapper bg-background"
         style={{
           transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          cursor: 'default',
+          cursor: viewMode === 'chat' ? 'grab' : 'default',
           transformOrigin: 'top left',
           width: 'fit-content',
           height: 'fit-content'
@@ -122,6 +122,8 @@ export const SvgRenderer = ({
               let modifiedSvg = compiledSvg
                 .replace(/preserveAspectRatio="[^"]*"/g, '');
 
+              const cursorStyle = viewMode === 'chat' ? 'grab' : 'default';
+
               // Extract viewBox dimensions and set explicit width/height
               const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
               if (viewBoxMatch) {
@@ -130,19 +132,19 @@ export const SvgRenderer = ({
                 const height = viewBoxValues[3];
                 modifiedSvg = modifiedSvg.replace(
                   /<svg([^>]*)>/,
-                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: default;">`
+                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
                 );
               } else {
                 modifiedSvg = modifiedSvg.replace(
                   /<svg([^>]*)>/,
-                  '<svg$1 style="display: block; max-width: none; max-height: none; cursor: default;">'
+                  `<svg$1 style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
                 );
               }
 
-              // Add cursor: default to all SVG elements to prevent hover cursor changes
+              // Add cursor style to all SVG elements
               modifiedSvg = modifiedSvg.replace(
                 /<style>/,
-                '<style>* { cursor: default !important; }'
+                `<style>* { cursor: ${cursorStyle} !important; }`
               );
 
               return modifiedSvg;

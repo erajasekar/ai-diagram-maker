@@ -428,3 +428,13 @@ html.light {
     list-style-position: outside;
   }
 }
+/* Code Editor textarea selection styles */
+.code-editor-textarea::selection {
+  background-color: rgba(59, 130, 246, 0.5) !important;
+  color: #fbbf24 !important;
+}
+
+.code-editor-textarea::-moz-selection {
+  background-color: rgba(59, 130, 246, 0.5) !important;
+  color: #fbbf24 !important;
+}
