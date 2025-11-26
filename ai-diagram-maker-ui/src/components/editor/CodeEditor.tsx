@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Code, Save, Copy } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import Editor, { type OnMount } from '@monaco-editor/react';
+import type * as Monaco from 'monaco-editor';
 import {
   normalizeElementId,
   extractParentContext,
@@ -13,7 +15,6 @@ import {
   findSingleLine,
   findCompleteBlock,
   calculateBlockRange,
-  selectAndScrollToRange
 } from '@/lib/code-highlighting';
 
 interface CodeEditorProps {
@@ -49,7 +50,73 @@ export const CodeEditor = ({
   isTextSelection = false
 }: CodeEditorProps) => {
   const codeViewRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
+  const monacoRef = useRef<typeof Monaco | null>(null);
+  const [isEditorReady, setIsEditorReady] = useState(false);
+
+  // Monaco Editor mount handler
+  const handleEditorMount: OnMount = (editor, monaco) => {
+    editorRef.current = editor;
+    monacoRef.current = monaco;
+    setIsEditorReady(true);
+
+    // Configure D2 language support
+    monaco.languages.register({ id: 'd2' });
+
+    // Simple tokenization for D2 syntax
+    monaco.languages.setMonarchTokensProvider('d2', {
+      tokenizer: {
+        root: [
+          // Comments
+          [/#.*$/, 'comment'],
+          // Strings
+          [/"([^"\\]|\\.)*$/, 'string.invalid'],
+          [/"/, 'string', '@string'],
+          [/'([^'\\]|\\.)*$/, 'string.invalid'],
+          [/'/, 'string', '@string_single'],
+          // Connection arrows
+          [/(<->|->|<-|--)/, 'keyword'],
+          // Numbers
+          [/\d+/, 'number'],
+          // Braces and brackets
+          [/[{}()\[\]]/, '@brackets'],
+          // Key-value separator
+          [/:/, 'delimiter'],
+          // Identifiers
+          [/[a-zA-Z_][\w]*/, 'identifier'],
+        ],
+        string: [
+          [/[^\\"]+/, 'string'],
+          [/\\./, 'string.escape'],
+          [/"/, 'string', '@pop']
+        ],
+        string_single: [
+          [/[^\\']+/, 'string'],
+          [/\\./, 'string.escape'],
+          [/'/, 'string', '@pop']
+        ],
+      }
+    });
+
+    // Set theme
+    monaco.editor.defineTheme('d2-dark', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: 'comment', foreground: '6A9955' },
+        { token: 'string', foreground: 'CE9178' },
+        { token: 'keyword', foreground: 'C586C0' },
+        { token: 'number', foreground: 'B5CEA8' },
+        { token: 'identifier', foreground: '9CDCFE' },
+      ],
+      colors: {
+        'editor.background': '#0f172a',
+        'editor.foreground': '#4ade80',
+      }
+    });
+
+    monaco.editor.setTheme('d2-dark');
+  };
 
   // Auto-scroll to bottom when D2 code is streaming
   useEffect(() => {
@@ -65,12 +132,13 @@ export const CodeEditor = ({
   // When a diagram element is selected in code mode,
   // highlight the corresponding D2 code line.
   useEffect(() => {
-    if (!selectedDiagramId || !textareaRef.current || !editableD2Code) {
+    if (!selectedDiagramId || !editorRef.current || !monacoRef.current || !editableD2Code || !isEditorReady) {
       return;
     }
 
     console.log('\n=== CODE EDITOR: Highlighting Started ===');
-    const textarea = textareaRef.current;
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
     const lines = editableD2Code.split('\n');
 
     console.log('🔍 Selected diagram ID:', selectedDiagramId);
@@ -155,10 +223,22 @@ export const CodeEditor = ({
 
     console.log('📍 Highlighting range:', { startLine, endLine, start, end });
 
-    // Select and scroll to the range
-    selectAndScrollToRange(textarea, start, end, startLine);
+    // Select and scroll to the range in Monaco Editor
+    // Monaco uses 1-based line numbers
+    const range = new monaco.Range(
+      startLine + 1, // start line (1-based)
+      1, // start column
+      endLine + 1, // end line (1-based)
+      lines[endLine]?.length + 1 || 1 // end column
+    );
+
+    // Set the selection
+    editor.setSelection(range);
+    // Scroll to the selection
+    editor.revealRangeInCenter(range, monaco.editor.ScrollType.Smooth);
+
     console.log('=== CODE EDITOR: Highlighting Ended ===\n');
-  }, [selectedDiagramId, editableD2Code, isTextSelection]);
+  }, [selectedDiagramId, editableD2Code, isTextSelection, isEditorReady]);
 
   if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
     return (
@@ -235,9 +315,9 @@ export const CodeEditor = ({
       )}
 
       {/* Code Editor */}
-      <div className="flex-1 relative overflow-auto" ref={codeViewRef}>
+      <div className="flex-1 relative overflow-hidden" ref={codeViewRef}>
         {isStreamingD2 ? (
-          <div className="p-4">
+          <div className="p-4 overflow-auto h-full">
             <Streamdown
               parseIncompleteMarkdown={true}
               className="text-green-400 text-sm font-mono"
@@ -246,20 +326,35 @@ export const CodeEditor = ({
             </Streamdown>
           </div>
         ) : (
-          <textarea
+          <Editor
+            height="100%"
+            defaultLanguage="d2"
+            language="d2"
             value={editableD2Code}
-            onChange={(e) => onCodeChange(e.target.value)}
-            ref={textareaRef}
-            className={`code-editor-textarea w-full h-full bg-transparent text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50 ${selectedDiagramId ? 'text-green-400' : 'text-green-400'
-              }`}
-            style={{
-              minHeight: '100%',
+            onChange={(value) => onCodeChange(value || '')}
+            onMount={handleEditorMount}
+            theme="d2-dark"
+            options={{
+              minimap: { enabled: false },
+              fontSize: 14,
+              lineHeight: 21.6,
               fontFamily: 'var(--font-mono)',
-              lineHeight: '1.5',
-              tabSize: 2
+              tabSize: 2,
+              insertSpaces: true,
+              wordWrap: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              padding: { top: 16, bottom: 16 },
+              suggest: {
+                showKeywords: true,
+                showSnippets: true,
+              },
+              quickSuggestions: {
+                other: true,
+                comments: false,
+                strings: false,
+              },
             }}
-            placeholder="Enter your D2 code here..."
-            spellCheck={false}
           />
         )}
       </div>
