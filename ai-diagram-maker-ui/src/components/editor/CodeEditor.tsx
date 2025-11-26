@@ -14,7 +14,7 @@ import {
   findCompleteBlock,
   calculateBlockRange,
   selectAndScrollToRange
-} from '@/lib/code-highlighting';
+} from '@/lib/code-highlighting/index';
 
 interface CodeEditorProps {
   currentD2Code: string;

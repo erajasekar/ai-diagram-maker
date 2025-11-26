@@ -1,6 +1,6 @@
 "use client";
 
-import { findElementIdInDomTree } from '@/lib/svg-element-selection';
+import { findElementIdInDomTree } from '@/lib/svg-selection';
 
 interface SvgRendererProps {
   compiledSvg: string;
