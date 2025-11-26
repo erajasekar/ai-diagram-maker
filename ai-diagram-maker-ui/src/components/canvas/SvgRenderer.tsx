@@ -13,14 +13,6 @@ interface SvgRendererProps {
   className?: string;
   viewMode?: 'chat' | 'code';
 }
-
-/**
- * Shared SVG rendering component used by both DiagramCanvas and FullscreenDiagramViewer
- * Handles SVG display with proper sizing and aspect ratio
- * 
- * Debug Mode: Set NEXT_PUBLIC_DEBUG_SVG_SELECTION=true in .env.local to enable
- * console logging for SVG element selection debugging
- */
 export const SvgRenderer = ({
   compiledSvg,
   diagramContainerRef,
@@ -50,11 +42,6 @@ export const SvgRenderer = ({
     if (debugMode) {
       console.log('📍 SvgRenderer received:', { id, textContent, isTextClick });
     }
-
-    // When text is clicked inside a parent, we need both:
-    // - id: the parent container (e.g., "User" or "Post")
-    // - textContent: the actual text clicked (e.g., "id" or "username")
-    // We'll encode both pieces of info: "ParentId::textContent"
     if (isTextClick && id && textContent) {
       const compositeId = `${id}::${textContent}`;
       if (debugMode) {
