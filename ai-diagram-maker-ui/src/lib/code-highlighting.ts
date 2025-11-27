@@ -379,9 +379,24 @@ export const findMatchingLine = (
     const isEdge = normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--');
 
     // In sequence diagrams, participants don't have definitions
+    // Instead, highlight the first message sent by the participant (sender)
     if (isSequenceDiagram && !isEdge) {
-        console.log('   ⚠️ Sequence diagram participant clicked - no definition to highlight');
-        return -1; // No match - participants in sequence diagrams don't have definitions
+        console.log('   ⚠️ Sequence diagram participant clicked - highlight first message sent by participant');
+        // Look for the first line where the sender is the participant
+        const senderPatterns = [
+            normalizedId + ' ->',
+            normalizedId + ' -->',
+            normalizedId + ' --',
+        ];
+        for (let i = 0; i < lines.length; i++) {
+            const trimmed = lines[i].trimStart();
+            if (senderPatterns.some(pattern => trimmed.startsWith(pattern))) {
+                console.log('✅ Found first message sent by participant at line:', trimmed);
+                return i;
+            }
+        }
+        // If not found, fallback to fuzzy match (old behavior)
+        return -1;
     }
 
     if (normalizedId.includes('.') && !isEdge) {
