@@ -1,6 +1,3 @@
-/**
- * Matchers for nodes, edges, and labels
- */
 export const isNodeMatch = (trimmedLine: string, normalizedId: string): boolean => {
     return (
         trimmedLine.startsWith(normalizedId + ' ') ||
@@ -17,7 +14,6 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
 
     if (arrowMatch) {
         const [, fromNode, toNode] = arrowMatch;
-        console.log('🔍 Edge matching - Looking for:', fromNode, '->', toNode);
 
         const edgePatterns = [
             new RegExp(`\\b${fromNode}[\\.\\w]*\\s*->\\s*${toNode}[\\.\\w]*\\b`, 'i'),
@@ -30,7 +26,6 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
         const hasExactMatch = edgePatterns.some(pattern => pattern.test(trimmedLine));
 
         if (hasExactMatch) {
-            console.log('✅ Edge match found! (exact direction:', fromNode, '->', toNode, ')');
             return true;
         }
 
@@ -45,7 +40,6 @@ export const isEdgeMatch = (trimmedLine: string, normalizedId: string): boolean 
         const hasReverseMatch = reversePatterns.some(pattern => pattern.test(trimmedLine));
 
         if (hasReverseMatch) {
-            console.log('⚠️ Edge match found but REVERSED (', toNode, '->', fromNode, 'instead of', fromNode, '->', toNode, ')');
             return false;
         }
     }

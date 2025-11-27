@@ -8,20 +8,14 @@ const initializeClickContext = (target: HTMLElement, debugMode: boolean) => {
     const isClickingOnShape = isShapeElement(target);
     let textContent: string | null = null;
 
-    console.log('🎯 CLICK DETECTED on element:', target.tagName);
+    
 
-    if (isTextClick) {
+        if (isTextClick) {
         textContent = target.textContent?.trim() || null;
-        console.log('📝 Text element clicked, content:', textContent);
-        if (debugMode) console.log('Clicked on text element:', textContent);
     }
 
     if (isClickingOnEdge) {
-        console.log('🔗 Edge element detected:', target.tagName);
-        if (debugMode) console.log('Clicked on edge element:', target.tagName);
     } else if (isClickingOnShape) {
-        console.log('🔲 Shape element detected:', target.tagName);
-        if (debugMode) console.log('Clicked on shape element:', target.tagName);
     }
 
     return { isTextClick, isClickingOnEdge, isClickingOnShape, textContent };
@@ -47,7 +41,6 @@ const walkDomTreeForIds = (
     while (el && el !== wrapper) {
         const dataId = extractIdFromAttributes(el);
         if (dataId) {
-            if (debugMode) console.log('Found direct ID:', dataId);
             foundIds.push(dataId);
             return { foundIds, parentIds, textContent, isClickingOnEdge, isClickingOnShape };
         }
@@ -56,32 +49,23 @@ const walkDomTreeForIds = (
         for (const id of decodedIds) {
             if (!foundIds.includes(id)) {
                 foundIds.push(id);
-                if (debugMode) console.log('Decoded ID from class:', id);
-
                 if (isTextClick && !isEdgePattern(id)) {
                     parentIds.push(id);
-                    console.log('👪 Parent ID tracked:', id, '| Total parents:', parentIds.length);
-                    if (debugMode) console.log('Tracking parent ID for text click:', id);
                 }
             }
         }
 
         if (!isClickingOnEdge && isEdgeElement(el)) {
             isClickingOnEdge = true;
-            if (debugMode) console.log('Found edge element while walking up:', el.tagName);
         }
         if (!isClickingOnShape && isShapeElement(el)) {
             isClickingOnShape = true;
-            if (debugMode) console.log('Found shape element while walking up:', el.tagName);
         }
 
         el = el.parentElement;
     }
 
-    console.log('📋 All found IDs:', foundIds);
-    console.log('👪 Parent IDs:', parentIds);
-    if (debugMode) console.log('All found IDs:', foundIds);
-    if (debugMode) console.log('Parent IDs:', parentIds);
+    
 
     return { foundIds, parentIds, textContent, isClickingOnEdge, isClickingOnShape };
 };
@@ -95,19 +79,16 @@ const searchEdgeInParentGroups = (
     let groupElement = target.parentElement;
     let maxLevels = EDITOR_CONFIG.MAX_EDGE_SEARCH_LEVELS;
 
-    console.log('🔍 Edge clicked but no ID found - searching more thoroughly...');
-    if (debugMode) console.log('Searching for edge information...');
+    
 
     while (groupElement && maxLevels > 0) {
-        console.log('   🔗 Edge search level', (EDITOR_CONFIG.MAX_EDGE_SEARCH_LEVELS - maxLevels), ':', groupElement.tagName);
+        
 
         const textElements = groupElement.querySelectorAll('text, tspan');
         for (const textEl of Array.from(textElements)) {
             const label = textEl.textContent?.trim();
             if (label) {
                 textContent = label;
-                console.log('   Found edge label:', label);
-                if (debugMode) console.log('Found edge label:', label);
             }
         }
 
@@ -115,8 +96,6 @@ const searchEdgeInParentGroups = (
         for (const gid of groupIds) {
             if (!foundIds.includes(gid)) {
                 foundIds.push(gid);
-                console.log('   ✅ Found edge ID from group:', gid);
-                if (debugMode) console.log('Found ID from group:', gid);
             }
         }
 
@@ -128,8 +107,6 @@ const searchEdgeInParentGroups = (
                     for (const sid of siblingIds) {
                         if (!foundIds.includes(sid)) {
                             foundIds.push(sid);
-                            console.log('   ✅ Found edge ID from sibling:', sid);
-                            if (debugMode) console.log('Found ID from sibling:', sid);
                         }
                     }
                 }
@@ -144,17 +121,15 @@ const searchEdgeInParentGroups = (
 };
 
 const findEdgeByProximity = (target: HTMLElement, debugMode: boolean): string[] => {
-    console.log('🎯 Using proximity-based edge detection fallback...');
-    if (debugMode) console.log('Attempting proximity-based edge detection...');
+    
 
     const clickedRect = target.getBoundingClientRect();
     const clickX = clickedRect.left + clickedRect.width / 2;
     const clickY = clickedRect.top + clickedRect.height / 2;
-    console.log('   Click position:', { x: clickX, y: clickY });
+    
 
     const svgRoot = target.closest('svg');
     if (!svgRoot) {
-        console.log('   ❌ No SVG root found');
         return [];
     }
 
@@ -179,46 +154,42 @@ const findEdgeByProximity = (target: HTMLElement, debugMode: boolean): string[] 
         }
     }
 
-    if (edgeCandidates.length > 0) {
-        edgeCandidates.sort((a, b) => a.distance - b.distance);
-        const closest = edgeCandidates[0];
-        console.log(`   ✅ Found ${edgeCandidates.length} edge candidates, closest at ${closest.distance.toFixed(2)}px:`, closest.ids);
-        if (debugMode) console.log('Closest edge by proximity:', closest.ids);
-        return closest.ids;
-    }
+            if (edgeCandidates.length > 0) {
+            edgeCandidates.sort((a, b) => a.distance - b.distance);
+            const closest = edgeCandidates[0];
+            return closest.ids;
+        }
 
-    console.log('   ❌ No edge candidates found with proximity search');
-    return [];
+        return [];
 };
 
 const aggressiveShapeSearch = (
     target: HTMLElement,
     wrapper: HTMLElement,
-    foundIds: string[]
+    foundIds: string[],
+    debugMode: boolean
 ): string[] => {
-    console.log('🔍 Shape click with no ID - searching more aggressively...');
+    
 
     let currentElement = target.parentElement;
     let searchLevels = 0;
 
     while (currentElement && currentElement !== wrapper && searchLevels < EDITOR_CONFIG.MAX_SHAPE_SEARCH_LEVELS) {
-        console.log(`   Level ${searchLevels}: Checking element:`, currentElement.tagName, 'class:', currentElement.className);
+        
 
         const currentIds = extractIdsFromClasses(currentElement);
         if (currentIds.length > 0) {
             foundIds.push(...currentIds);
-            console.log('   ✅ Found IDs at this level:', currentIds);
         }
 
         if (currentElement.parentElement) {
             const allSiblings = Array.from(currentElement.parentElement.children);
-            console.log(`   Checking ${allSiblings.length} siblings...`);
             for (const sibling of allSiblings) {
                 const siblingIds = extractIdsFromClasses(sibling as HTMLElement);
-                if (siblingIds.length > 0) {
-                    foundIds.push(...siblingIds);
-                    console.log('   ✅ Found IDs in sibling:', sibling.tagName, ':', siblingIds);
-                }
+                    if (siblingIds.length > 0) {
+                        foundIds.push(...siblingIds);
+                        
+                    }
             }
         }
 
@@ -226,7 +197,7 @@ const aggressiveShapeSearch = (
         searchLevels++;
     }
 
-    console.log('   Total IDs found after aggressive search:', foundIds);
+    
     return foundIds;
 };
 
