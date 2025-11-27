@@ -42,11 +42,23 @@ export const normalizeElementId = (id: string): string => {
         .replace(/^edge-/, '')
         .replace(/\[\d+\]$/, ''); // Remove array notation like [0], [1]
 
-    // If ID has parentheses like "(Decision -> End)", extract the content
-    const parenMatch = normalized.match(/^\((.+)\)$/);
-    if (parenMatch) {
-        normalized = parenMatch[1];
-        console.log('   Extracted from parentheses:', normalized);
+    // Handle nested edge IDs like business.(auth -> rules)
+    const nestedEdgeMatch = normalized.match(/^(\w+)\.\(([^)]+)\)$/);
+    if (nestedEdgeMatch) {
+        const parent = nestedEdgeMatch[1];
+        const edge = nestedEdgeMatch[2]; // e.g., auth -> rules
+        const edgeParts = edge.split(/\s*->\s*/);
+        if (edgeParts.length === 2) {
+            normalized = `${parent}.${edgeParts[0]} -> ${parent}.${edgeParts[1]}`;
+            console.log('   Normalized nested edge:', normalized);
+        }
+    } else {
+        // If ID has parentheses like "(Decision -> End)", extract the content
+        const parenMatch = normalized.match(/^\((.+)\)$/);
+        if (parenMatch) {
+            normalized = parenMatch[1];
+            console.log('   Extracted from parentheses:', normalized);
+        }
     }
 
     console.log('   Normalized result:', normalized);
