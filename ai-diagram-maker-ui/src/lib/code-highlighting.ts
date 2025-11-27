@@ -407,25 +407,58 @@ export const findMatchingLine = (
     }
 
     // Standard search for all patterns
+    // Priority: 1) Node definitions 2) Edges 3) Labels
     // For sequence diagrams with array notation like (Alice -> Bob)[1],
     // we need to find the Nth occurrence based on occurrenceIndex
-    let matchCount = 0;
 
+    // First pass: Look for node definitions only
+    let matchCount = 0;
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const trimmed = line.trimStart();
         const nodeMatch = isNodeMatch(trimmed, normalizedId);
-        const edgeMatch = isEdgeMatch(trimmed, normalizedId);
-        const labelMatch = isLabelMatch(trimmed, normalizedId);
 
-        if (nodeMatch || edgeMatch || labelMatch) {
-            // Check if this is the occurrence we're looking for
+        if (nodeMatch) {
             if (matchCount === occurrenceIndex) {
-                console.log(`✅ Match found at line (occurrence ${occurrenceIndex}):`, trimmed);
+                console.log(`✅ Node match found at line (occurrence ${occurrenceIndex}):`, trimmed);
                 return i;
             }
             matchCount++;
-            console.log(`   Found match ${matchCount - 1}, continuing to find occurrence ${occurrenceIndex}...`);
+            console.log(`   Found node match ${matchCount - 1}, continuing to find occurrence ${occurrenceIndex}...`);
+        }
+    }
+
+    // Second pass: Look for edges
+    matchCount = 0;
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trimStart();
+        const edgeMatch = isEdgeMatch(trimmed, normalizedId);
+
+        if (edgeMatch) {
+            if (matchCount === occurrenceIndex) {
+                console.log(`✅ Edge match found at line (occurrence ${occurrenceIndex}):`, trimmed);
+                return i;
+            }
+            matchCount++;
+            console.log(`   Found edge match ${matchCount - 1}, continuing to find occurrence ${occurrenceIndex}...`);
+        }
+    }
+
+    // Third pass: Look for labels (fallback)
+    matchCount = 0;
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trimStart();
+        const labelMatch = isLabelMatch(trimmed, normalizedId);
+
+        if (labelMatch) {
+            if (matchCount === occurrenceIndex) {
+                console.log(`✅ Label match found at line (occurrence ${occurrenceIndex}):`, trimmed);
+                return i;
+            }
+            matchCount++;
+            console.log(`   Found label match ${matchCount - 1}, continuing to find occurrence ${occurrenceIndex}...`);
         }
     }
 
