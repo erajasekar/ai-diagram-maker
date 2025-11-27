@@ -8,9 +8,9 @@ const initializeClickContext = (target: HTMLElement, debugMode: boolean) => {
     const isClickingOnShape = isShapeElement(target);
     let textContent: string | null = null;
 
-    
 
-        if (isTextClick) {
+
+    if (isTextClick) {
         textContent = target.textContent?.trim() || null;
     }
 
@@ -65,7 +65,7 @@ const walkDomTreeForIds = (
         el = el.parentElement;
     }
 
-    
+
 
     return { foundIds, parentIds, textContent, isClickingOnEdge, isClickingOnShape };
 };
@@ -79,10 +79,10 @@ const searchEdgeInParentGroups = (
     let groupElement = target.parentElement;
     let maxLevels = EDITOR_CONFIG.MAX_EDGE_SEARCH_LEVELS;
 
-    
+
 
     while (groupElement && maxLevels > 0) {
-        
+
 
         const textElements = groupElement.querySelectorAll('text, tspan');
         for (const textEl of Array.from(textElements)) {
@@ -121,12 +121,12 @@ const searchEdgeInParentGroups = (
 };
 
 const findEdgeByProximity = (target: HTMLElement, debugMode: boolean): string[] => {
-    
+
 
     const clickedRect = target.getBoundingClientRect();
     const clickX = clickedRect.left + clickedRect.width / 2;
     const clickY = clickedRect.top + clickedRect.height / 2;
-    
+
 
     const svgRoot = target.closest('svg');
     if (!svgRoot) {
@@ -154,13 +154,13 @@ const findEdgeByProximity = (target: HTMLElement, debugMode: boolean): string[] 
         }
     }
 
-            if (edgeCandidates.length > 0) {
-            edgeCandidates.sort((a, b) => a.distance - b.distance);
-            const closest = edgeCandidates[0];
-            return closest.ids;
-        }
+    if (edgeCandidates.length > 0) {
+        edgeCandidates.sort((a, b) => a.distance - b.distance);
+        const closest = edgeCandidates[0];
+        return closest.ids;
+    }
 
-        return [];
+    return [];
 };
 
 const aggressiveShapeSearch = (
@@ -169,13 +169,13 @@ const aggressiveShapeSearch = (
     foundIds: string[],
     debugMode: boolean
 ): string[] => {
-    
+
 
     let currentElement = target.parentElement;
     let searchLevels = 0;
 
     while (currentElement && currentElement !== wrapper && searchLevels < EDITOR_CONFIG.MAX_SHAPE_SEARCH_LEVELS) {
-        
+
 
         const currentIds = extractIdsFromClasses(currentElement);
         if (currentIds.length > 0) {
@@ -186,10 +186,10 @@ const aggressiveShapeSearch = (
             const allSiblings = Array.from(currentElement.parentElement.children);
             for (const sibling of allSiblings) {
                 const siblingIds = extractIdsFromClasses(sibling as HTMLElement);
-                    if (siblingIds.length > 0) {
-                        foundIds.push(...siblingIds);
-                        
-                    }
+                if (siblingIds.length > 0) {
+                    foundIds.push(...siblingIds);
+
+                }
             }
         }
 
@@ -197,7 +197,7 @@ const aggressiveShapeSearch = (
         searchLevels++;
     }
 
-    
+
     return foundIds;
 };
 

@@ -1,7 +1,7 @@
 import { EDITOR_CONFIG } from '../editor-config';
 
 export const normalizeElementId = (id: string): string => {
-    
+
 
     let normalized = id
         .replace(/^node-/, '')
@@ -15,13 +15,13 @@ export const normalizeElementId = (id: string): string => {
         const edgeParts = edge.split(/\s*->\s*/);
         if (edgeParts.length === 2) {
             normalized = `${parent}.${edgeParts[0]} -> ${parent}.${edgeParts[1]}`;
-            
+
         }
     } else {
         const parenMatch = normalized.match(/^\((.+)\)$/);
         if (parenMatch) {
             normalized = parenMatch[1];
-            
+
         }
     }
     return normalized;

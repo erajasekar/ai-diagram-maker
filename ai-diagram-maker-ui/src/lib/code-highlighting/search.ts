@@ -35,11 +35,11 @@ export const findMatchingLine = (
     if (normalizedId.includes('.') && !isEdge) {
         const parts = normalizedId.split('.');
         const lastPart = parts[parts.length - 1];
-        
+
 
         const nodeDefIndex = lines.findIndex((line) => {
             const trimmed = line.trimStart();
-                if ((trimmed.startsWith(lastPart + ':') || trimmed.startsWith(lastPart + ' {')) &&
+            if ((trimmed.startsWith(lastPart + ':') || trimmed.startsWith(lastPart + ' {')) &&
                 !trimmed.includes('->') && !trimmed.includes('<-') && !trimmed.includes('--')) {
                 return true;
             }
@@ -62,7 +62,7 @@ export const findMatchingLine = (
                 return i;
             }
             matchCount++;
-            
+
         }
     }
 
@@ -77,7 +77,7 @@ export const findMatchingLine = (
                 return i;
             }
             matchCount++;
-            
+
         }
     }
 
@@ -92,7 +92,7 @@ export const findMatchingLine = (
                 return i;
             }
             matchCount++;
-            
+
         }
     }
     return -1;
