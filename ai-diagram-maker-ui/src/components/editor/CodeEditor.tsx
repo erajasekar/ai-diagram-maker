@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Code, Save, Copy } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import Editor, { OnMount } from '@monaco-editor/react';
+import type * as Monaco from 'monaco-editor';
 import {
   normalizeElementId,
   extractParentContext,
@@ -49,7 +51,87 @@ export const CodeEditor = ({
   isTextSelection = false
 }: CodeEditorProps) => {
   const codeViewRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
+  const monacoRef = useRef<typeof Monaco | null>(null);
+  const [isEditorReady, setIsEditorReady] = useState(false);
+
+  // Handle Monaco Editor mount
+  const handleEditorDidMount: OnMount = (editor, monaco) => {
+    editorRef.current = editor;
+    monacoRef.current = monaco;
+
+    // Define custom D2 theme with green text
+    monaco.editor.defineTheme('d2-dark', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: '', foreground: '4ade80' }, // green-400
+      ],
+      colors: {
+        'editor.background': '#0f172a', // slate-900
+        'editor.foreground': '#4ade80', // green-400
+        'editor.lineHighlightBackground': '#1e293b', // slate-800
+        'editor.selectionBackground': '#334155', // slate-700
+        'editorCursor.foreground': '#4ade80', // green-400
+      }
+    });
+
+    monaco.editor.setTheme('d2-dark');
+
+    // Completely disable hover providers to prevent tooltip blinking
+    try {
+      const hoverController = editor.getContribution('editor.contrib.hover') as any;
+      if (hoverController) {
+        // Permanently hide all hover content
+        if (hoverController.hideContentHover) {
+          hoverController.hideContentHover();
+        }
+        if (hoverController._hideWidgets) {
+          hoverController._hideWidgets();
+        }
+      }
+
+      // Listen to find widget state changes
+      const originalTrigger = editor.trigger;
+      editor.trigger = function (source: string, handlerId: string, payload: any) {
+        // When find widget actions occur, suppress hover
+        if (handlerId.includes('find') || handlerId.includes('Find')) {
+          const hover = editor.getContribution('editor.contrib.hover') as any;
+          if (hover && hover.hideContentHover) {
+            hover.hideContentHover();
+          }
+        }
+        return originalTrigger.call(editor, source, handlerId, payload);
+      };
+
+      // Listen to all editor actions and close hover
+      editor.onDidFocusEditorText(() => {
+        const hover = editor.getContribution('editor.contrib.hover') as any;
+        if (hover && hover.hideContentHover) {
+          hover.hideContentHover();
+        }
+      });
+
+      editor.onDidBlurEditorText(() => {
+        const hover = editor.getContribution('editor.contrib.hover') as any;
+        if (hover && hover.hideContentHover) {
+          hover.hideContentHover();
+        }
+      });
+
+      // Suppress hover on any keyboard input
+      editor.onKeyDown(() => {
+        const hover = editor.getContribution('editor.contrib.hover') as any;
+        if (hover && hover.hideContentHover) {
+          hover.hideContentHover();
+        }
+      });
+    } catch (error) {
+      console.warn('Could not disable hover controller:', error);
+    }
+
+    setIsEditorReady(true);
+  };
 
   // Auto-scroll to bottom when D2 code is streaming
   useEffect(() => {
@@ -65,12 +147,12 @@ export const CodeEditor = ({
   // When a diagram element is selected in code mode,
   // highlight the corresponding D2 code line.
   useEffect(() => {
-    if (!selectedDiagramId || !textareaRef.current || !editableD2Code) {
+    if (!selectedDiagramId || !editorRef.current || !editableD2Code || !isEditorReady) {
       return;
     }
 
     console.log('\n=== CODE EDITOR: Highlighting Started ===');
-    const textarea = textareaRef.current;
+    const editor = editorRef.current;
     const lines = editableD2Code.split('\n');
 
     console.log('🔍 Selected diagram ID:', selectedDiagramId);
@@ -151,14 +233,27 @@ export const CodeEditor = ({
     const { startLine, endLine } = isTextSelection
       ? findSingleLine(matchIndex)
       : findCompleteBlock(lines, matchIndex);
-    const { start, end } = calculateBlockRange(lines, startLine, endLine);
 
-    console.log('📍 Highlighting range:', { startLine, endLine, start, end });
+    console.log('📍 Highlighting range:', { startLine, endLine });
 
-    // Select and scroll to the range
-    selectAndScrollToRange(textarea, start, end, startLine);
+    // Monaco uses 1-based line numbers
+    const startLineNumber = startLine + 1;
+    const endLineNumber = endLine + 1;
+
+    // Set selection in Monaco Editor
+    const selection = new monacoRef.current!.Selection(
+      startLineNumber,
+      1,
+      endLineNumber,
+      lines[endLine]?.length + 1 || 1
+    );
+
+    editor.setSelection(selection);
+    editor.revealLineInCenter(startLineNumber);
+    editor.focus();
+
     console.log('=== CODE EDITOR: Highlighting Ended ===\n');
-  }, [selectedDiagramId, editableD2Code, isTextSelection]);
+  }, [selectedDiagramId, editableD2Code, isTextSelection, isEditorReady]);
 
   if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
     return (
@@ -235,9 +330,9 @@ export const CodeEditor = ({
       )}
 
       {/* Code Editor */}
-      <div className="flex-1 relative overflow-auto" ref={codeViewRef}>
+      <div className="flex-1 relative overflow-hidden">
         {isStreamingD2 ? (
-          <div className="p-4">
+          <div className="p-4 overflow-auto h-full" ref={codeViewRef}>
             <Streamdown
               parseIncompleteMarkdown={true}
               className="text-green-400 text-sm font-mono"
@@ -246,20 +341,64 @@ export const CodeEditor = ({
             </Streamdown>
           </div>
         ) : (
-          <textarea
+          <Editor
+            height="100%"
+            defaultLanguage="plaintext"
+            language="plaintext"
+            theme="d2-dark"
             value={editableD2Code}
-            onChange={(e) => onCodeChange(e.target.value)}
-            ref={textareaRef}
-            className={`code-editor-textarea w-full h-full bg-transparent text-sm font-mono resize-none border-none outline-none p-4 placeholder:text-green-400/50 ${selectedDiagramId ? 'text-green-400' : 'text-green-400'
-              }`}
-            style={{
-              minHeight: '100%',
-              fontFamily: 'var(--font-mono)',
-              lineHeight: '1.5',
-              tabSize: 2
+            onChange={(value) => onCodeChange(value || '')}
+            onMount={handleEditorDidMount}
+            options={{
+              fontSize: 14,
+              fontFamily: 'var(--font-mono), "Courier New", monospace',
+              lineHeight: 1.5,
+              tabSize: 2,
+              insertSpaces: true,
+              minimap: { enabled: false },
+              scrollBeyondLastLine: false,
+              wordWrap: 'on',
+              wrappingIndent: 'indent',
+              automaticLayout: true,
+              renderWhitespace: 'selection',
+              scrollbar: {
+                vertical: 'auto',
+                horizontal: 'auto',
+                verticalScrollbarSize: 10,
+                horizontalScrollbarSize: 10,
+              },
+              overviewRulerLanes: 0,
+              // Completely disable all hover and tooltip features
+              hover: {
+                enabled: false,
+                delay: 10000,
+                sticky: false,
+              },
+              // Disable all suggestions and hints
+              quickSuggestions: false,
+              suggestOnTriggerCharacters: false,
+              acceptSuggestionOnCommitCharacter: false,
+              acceptSuggestionOnEnter: 'off',
+              wordBasedSuggestions: 'off',
+              parameterHints: {
+                enabled: false,
+              },
+              // Configure find widget
+              find: {
+                addExtraSpaceOnTop: false,
+                autoFindInSelection: 'never',
+                seedSearchStringFromSelection: 'never',
+              },
+              // Disable other popups
+              contextmenu: true,
+              links: false,
+              colorDecorators: false,
+              codeLens: false,
+              // Disable inline hints
+              inlineSuggest: {
+                enabled: false,
+              },
             }}
-            placeholder="Enter your D2 code here..."
-            spellCheck={false}
           />
         )}
       </div>

@@ -226,6 +226,7 @@ pre {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -249,9 +250,12 @@ pre {
 
 /* Modern chat input animations */
 @keyframes pulse-subtle {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.8;
   }
@@ -322,7 +326,7 @@ pre {
 }
 
 /* Container positioning */
-.diagram-zoom-container > .diagram-content {
+.diagram-zoom-container>.diagram-content {
   position: relative;
   display: inline-block;
   transform-origin: top left;
@@ -335,7 +339,7 @@ pre {
   align-items: flex-start;
 }
 
-.diagram-zoom-container[style*="overflow: auto"] > .diagram-content {
+.diagram-zoom-container[style*="overflow: auto"]>.diagram-content {
   flex-shrink: 0;
   margin: 0;
 }
@@ -404,37 +408,28 @@ html.light {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
-  
+
   /* Ensure list styles are visible in chat messages */
   ul[class*="list-disc"] {
     list-style-type: disc;
     padding-left: 1rem;
   }
-  
+
   ol[class*="list-decimal"] {
     list-style-type: decimal;
     padding-left: 1rem;
   }
-  
+
   li[class*="list-"] {
     display: list-item;
   }
-  
+
   /* Ensure list-outside positioning works */
   .list-outside {
     list-style-position: outside;
   }
-}
-/* Code Editor textarea selection styles */
-.code-editor-textarea::selection {
-  background-color: rgba(59, 130, 246, 0.5) !important;
-  color: #fbbf24 !important;
-}
-
-.code-editor-textarea::-moz-selection {
-  background-color: rgba(59, 130, 246, 0.5) !important;
-  color: #fbbf24 !important;
 }
