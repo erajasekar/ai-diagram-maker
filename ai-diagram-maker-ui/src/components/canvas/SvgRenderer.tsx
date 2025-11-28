@@ -45,13 +45,7 @@ export const SvgRenderer = ({
     // Enable debug mode in development or when explicitly set
     const debugMode = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true';
 
-    console.log('\n=== SVG RENDERER: Click Handler Started ===');
     const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper, debugMode);
-
-    console.log('📍 SvgRenderer received:', { id, textContent, isTextClick });
-    if (debugMode) {
-      console.log('📍 SvgRenderer click result:', { id, textContent, isTextClick });
-    }
 
     // When text is clicked inside a parent, we need both:
     // - id: the parent container (e.g., "User" or "Post")
@@ -59,23 +53,20 @@ export const SvgRenderer = ({
     // We'll encode both pieces of info: "ParentId::textContent"
     if (isTextClick && id && textContent) {
       const compositeId = `${id}::${textContent}`;
-      console.log('🔗 Creating composite ID:', compositeId);
-      console.log('   └─ Parent:', id, '| Text:', textContent);
       if (debugMode) {
         console.log('✅ Text click - passing composite ID:', compositeId);
       }
       onElementClick(compositeId, isTextClick);
     } else if (id) {
       // Block-level selection - pass the ID
-      console.log('🔲 Block/Edge click - passing ID:', id);
       if (debugMode) {
         console.log('✅ Block click - passing ID:', id);
       }
       onElementClick(id, false);
     } else {
-      console.log('⚠️ No ID found - click ignored');
+      if (debugMode) console.log('⚠️ No ID found - click ignored');
     }
-    console.log('=== SVG RENDERER: Click Handler Ended ===\n');
+    if (debugMode) console.log('=== SVG RENDERER: Click Handler Ended ===\n');
   }; return (
     <div
       ref={diagramContainerRef}
