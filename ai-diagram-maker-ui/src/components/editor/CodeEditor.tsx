@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useEffect, useState } from 'react';
+import { useTheme } from '@/hooks/useTheme';
+
 import { Code, Save, Copy } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { Button } from '@/components/ui/button';
@@ -35,6 +37,7 @@ interface CodeEditorProps {
   // Optional: indicates if the selection was from clicking text (single line) vs shape (full block)
   isTextSelection?: boolean;
 }
+// Utility to get background color based on theme
 
 export const CodeEditor = ({
   currentD2Code,
@@ -54,13 +57,17 @@ export const CodeEditor = ({
   const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<typeof Monaco | null>(null);
   const [isEditorReady, setIsEditorReady] = useState(false);
+  const { theme } = useTheme();
 
+  function getEditorBackground(theme: string) {
+    return theme === 'light' ? '#fff' : '#0f172a';
+  }
   // Handle Monaco Editor mount
   const handleEditorDidMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;
 
-    // Define custom D2 theme with green text
+    // Define custom D2 dark theme (for dark mode)
     monaco.editor.defineTheme('d2-dark', {
       base: 'vs-dark',
       inherit: true,
@@ -76,7 +83,24 @@ export const CodeEditor = ({
       }
     });
 
-    monaco.editor.setTheme('d2-dark');
+    // Define custom D2 light theme (for light mode)
+    monaco.editor.defineTheme('d2-light', {
+      base: 'vs',
+      inherit: true,
+      rules: [
+        { token: '', foreground: '166534' }, // green-700
+      ],
+      colors: {
+        'editor.background': '#ffffff', // white
+        'editor.foreground': '#166534', // green-700
+        'editor.lineHighlightBackground': '#f1f5f9', // slate-100
+        'editor.selectionBackground': '#bae6fd', // sky-200
+        'editorCursor.foreground': '#166534', // green-700
+      }
+    });
+
+    // Set theme based on current theme
+    monaco.editor.setTheme(theme === 'light' ? 'd2-light' : 'd2-dark');
 
     // Completely disable hover providers to prevent tooltip blinking
     try {
@@ -132,6 +156,15 @@ export const CodeEditor = ({
 
     setIsEditorReady(true);
   };
+
+  // Update Monaco theme and force re-render on theme change
+  useEffect(() => {
+    if (monacoRef.current && editorRef.current) {
+      monacoRef.current.editor.setTheme(theme === 'light' ? 'd2-light' : 'd2-dark');
+      // Force Monaco to repaint background
+      editorRef.current.layout();
+    }
+  }, [theme]);
 
   // Auto-scroll to bottom when D2 code is streaming
   useEffect(() => {
@@ -269,9 +302,19 @@ export const CodeEditor = ({
   }
 
   return (
-    <div className="bg-slate-900 rounded-lg h-full overflow-hidden relative flex flex-col">
+    <div
+      key={theme}
+      className="rounded-lg h-full overflow-hidden relative flex flex-col"
+      style={{ backgroundColor: getEditorBackground(theme) }}
+    >
       {/* Header with D2 language reference and save button */}
-      <div className="bg-slate-800 px-3 py-2 flex items-center justify-between border-b border-border/20 relative z-[60]">
+      <div
+        className={
+          theme === 'light'
+            ? 'flex items-center justify-between relative z-[60] px-3 py-2 bg-white border border-slate-200 rounded-t-lg'
+            : 'bg-slate-800 px-3 py-2 flex items-center justify-between border-b border-border/20 relative z-[60]'
+        }
+      >
         <div className="flex items-center space-x-3">
           <a
             href="https://d2lang.com/tour/hello-world/"
@@ -310,6 +353,12 @@ export const CodeEditor = ({
         </div>
       </div>
 
+
+      {/* Divider line under header (only for light theme) */}
+      {theme === 'light' && (
+        <div className="h-px w-full bg-slate-200" style={{ margin: 0 }} />
+      )}
+
       {/* Streaming indicator */}
       {isStreamingD2 && (
         <Alert className="rounded-none border-0 bg-primary text-primary-foreground">
@@ -342,10 +391,11 @@ export const CodeEditor = ({
           </div>
         ) : (
           <Editor
+            key={theme}
             height="100%"
             defaultLanguage="plaintext"
             language="plaintext"
-            theme="d2-dark"
+            theme={theme === 'light' ? 'd2-light' : 'd2-dark'}
             value={editableD2Code}
             onChange={(value) => onCodeChange(value || '')}
             onMount={handleEditorDidMount}
