@@ -15,9 +15,7 @@ import {
   findMatchingLine,
   findFuzzyMatch,
   findSingleLine,
-  findCompleteBlock,
-  calculateBlockRange,
-  selectAndScrollToRange
+  findCompleteBlock
 } from '@/lib/code-highlighting';
 
 interface CodeEditorProps {
@@ -104,7 +102,7 @@ export const CodeEditor = ({
 
     // Completely disable hover providers to prevent tooltip blinking
     try {
-      const hoverController = editor.getContribution('editor.contrib.hover') as any;
+      const hoverController = editor.getContribution('editor.contrib.hover') as { hideContentHover?: () => void; _hideWidgets?: () => void };
       if (hoverController) {
         // Permanently hide all hover content
         if (hoverController.hideContentHover) {
@@ -117,10 +115,10 @@ export const CodeEditor = ({
 
       // Listen to find widget state changes
       const originalTrigger = editor.trigger;
-      editor.trigger = function (source: string, handlerId: string, payload: any) {
+      editor.trigger = function (source: string, handlerId: string, payload: unknown) {
         // When find widget actions occur, suppress hover
         if (handlerId.includes('find') || handlerId.includes('Find')) {
-          const hover = editor.getContribution('editor.contrib.hover') as any;
+          const hover = editor.getContribution('editor.contrib.hover') as { hideContentHover?: () => void };
           if (hover && hover.hideContentHover) {
             hover.hideContentHover();
           }
@@ -130,14 +128,14 @@ export const CodeEditor = ({
 
       // Listen to all editor actions and close hover
       editor.onDidFocusEditorText(() => {
-        const hover = editor.getContribution('editor.contrib.hover') as any;
+        const hover = editor.getContribution('editor.contrib.hover') as { hideContentHover?: () => void };
         if (hover && hover.hideContentHover) {
           hover.hideContentHover();
         }
       });
 
       editor.onDidBlurEditorText(() => {
-        const hover = editor.getContribution('editor.contrib.hover') as any;
+        const hover = editor.getContribution('editor.contrib.hover') as { hideContentHover?: () => void };
         if (hover && hover.hideContentHover) {
           hover.hideContentHover();
         }
@@ -145,7 +143,7 @@ export const CodeEditor = ({
 
       // Suppress hover on any keyboard input
       editor.onKeyDown(() => {
-        const hover = editor.getContribution('editor.contrib.hover') as any;
+        const hover = editor.getContribution('editor.contrib.hover') as { hideContentHover?: () => void };
         if (hover && hover.hideContentHover) {
           hover.hideContentHover();
         }
