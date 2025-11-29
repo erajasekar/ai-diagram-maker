@@ -24,9 +24,9 @@ This file contains all theme-related constants for the Monaco editor:
 - Uses green tones consistent with app's dark mode
 - Background: slate-900 (`#0f172a`)
 - Foreground: green-400 (`#4ade80`)
-- Selection: green-800 (`#166534`) - clearly visible against dark background
-- Line highlight: green-950 (`#052e16`) - subtle green tint with excellent contrast
-- Range highlight: green-700 (`#15803d`) - bright and clearly visible for selected diagram elements
+- Selection: green-500 (`#22c55e`) - bright and highly visible
+- Line highlight: Custom dark green (`#1e3a2b`) - excellent contrast and visibility
+- Range highlight: green-600 (`#16a34a`) - very bright and clearly visible for selected diagram elements
 
 #### Editor Options
 
