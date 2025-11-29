@@ -367,14 +367,7 @@ export const CodeEditor = ({
         </Alert>
       )}
 
-      {/* Unsaved changes indicator */}
-      {hasUnsavedChanges && !isStreamingD2 && (
-        <Alert className="rounded-none border-0 bg-amber-600 text-amber-100">
-          <AlertDescription className="text-xs font-medium">
-            Unsaved changes - Click Save to compile and save
-          </AlertDescription>
-        </Alert>
-      )}
+
 
       {/* Code Editor */}
       <div className="flex-1 relative overflow-hidden">
