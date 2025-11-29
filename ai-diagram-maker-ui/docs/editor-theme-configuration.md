@@ -18,7 +18,7 @@ This file contains all theme-related constants for the Monaco editor:
 - Foreground: green-700 (`#166534`)
 - Selection: green-300 (`#86efac`) - highly visible
 - Line highlight: green-100 (`#dcfce7`) with green-200 border - clear contrast
-- Range highlight: green-200 (`#bbf7d0`) with green-300 border - for selected diagram elements
+- Range highlight: green-300 (`#a7f3d0`) with green-400 border (`#6ee7b7`) - bright and clearly visible for selected diagram elements
 
 **Dark Theme (`DARK_THEME_COLORS`)**
 - Uses green tones consistent with app's dark mode
@@ -26,7 +26,7 @@ This file contains all theme-related constants for the Monaco editor:
 - Foreground: green-400 (`#4ade80`)
 - Selection: green-700 (`#15803d`) - darker so text remains readable when manually selecting
 - Line highlight: Custom medium-dark green (`#1e4532`) with green-800 border - bright enough to see, keeps text readable
-- Range highlight: Custom medium-dark green (`#1e4532`) with green-500 border - matches lineHighlight for consistent behavior with clicks and canvas element selection
+- Range highlight: green-800 (`#166534`) with green-400 border (`#34d399`) - much brighter background and lighter border for excellent visibility when selecting canvas elements
 
 #### Editor Options
 
@@ -110,18 +110,20 @@ Since Monaco Editor doesn't natively support borders for range highlights throug
 ### How It Works
 
 1. **Smart Border Logic**: Creates a box around the entire selection rather than borders on each line:
-   - **Single line**: Full border with rounded corners
-   - **First line**: Top, left, and right borders with top rounded corners
-   - **Middle lines**: Left and right borders only
-   - **Last line**: Bottom, left, and right borders with bottom rounded corners
+   - **Single line**: Full 1px border with rounded corners
+   - **First line**: Top, left, and right 1px borders with top rounded corners
+   - **Middle lines**: Left and right 1px borders only
+   - **Last line**: Bottom, left, and right 1px borders with bottom rounded corners
 
-2. **Multiple Decorations**: Applies different CSS classes to different lines for precise border control
+2. **Background Color Override**: Uses `inlineClassName` to apply the correct range highlight background color, overriding Monaco's default selection color
 
-3. **Dynamic Styling**: Border color is injected dynamically based on the current theme
+3. **Multiple Decorations**: Applies different CSS classes to different lines for precise border control
 
-4. **Automatic Cleanup**: Decorations are automatically cleared when selection changes or component unmounts
+4. **Dynamic Styling**: Border and background colors are injected dynamically based on the current theme
 
-5. **Theme-aware**: Border colors defined in `/src/lib/constants/editor-theme.ts` for easy maintenance
+5. **Automatic Cleanup**: Decorations are automatically cleared when selection changes or component unmounts
 
-This approach creates a clean, professional-looking box around selected code blocks when clicking canvas elements, providing excellent visual feedback without cluttering each individual line.
+6. **Theme-aware**: All colors defined in `/src/lib/constants/editor-theme.ts` for easy maintenance
+
+This approach creates a clean, professional-looking box with the correct background color around selected code blocks when clicking canvas elements, providing excellent visual feedback with a subtle 1px border.
 

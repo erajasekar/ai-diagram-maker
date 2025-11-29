@@ -317,11 +317,11 @@ export const CodeEditor = ({
       editor.setSelection(selection);
       editor.revealLineInCenter(startLineNumber);
       
-      // Add decorations with border for range highlight
+      // Add decorations with border and background for range highlight
       const themeToApply = currentTheme || theme;
-      const borderColor = themeToApply === 'light' 
-        ? LIGHT_THEME_COLORS.rangeHighlightBorder 
-        : DARK_THEME_COLORS.rangeHighlightBorder;
+      const backgroundColor = themeToApply === 'light' 
+        ? LIGHT_THEME_COLORS.rangeHighlight 
+        : DARK_THEME_COLORS.rangeHighlight;
       
       // Remove old decorations and add new ones for top, middle, and bottom lines
       const newDecorations = [];
@@ -333,6 +333,8 @@ export const CodeEditor = ({
           options: {
             isWholeLine: true,
             className: 'range-highlight-single',
+            // Override selection background with our range highlight color
+            inlineClassName: 'range-highlight-bg',
           }
         });
       } else {
@@ -342,6 +344,7 @@ export const CodeEditor = ({
           options: {
             isWholeLine: true,
             className: 'range-highlight-first',
+            inlineClassName: 'range-highlight-bg',
           }
         });
         
@@ -353,6 +356,7 @@ export const CodeEditor = ({
               options: {
                 isWholeLine: true,
                 className: 'range-highlight-middle',
+                inlineClassName: 'range-highlight-bg',
               }
             });
           }
@@ -364,6 +368,7 @@ export const CodeEditor = ({
           options: {
             isWholeLine: true,
             className: 'range-highlight-last',
+            inlineClassName: 'range-highlight-bg',
           }
         });
       }
@@ -391,36 +396,45 @@ export const CodeEditor = ({
   const borderColor = (currentTheme || theme) === 'light' 
     ? LIGHT_THEME_COLORS.rangeHighlightBorder 
     : DARK_THEME_COLORS.rangeHighlightBorder;
+  
+  const rangeBackgroundColor = (currentTheme || theme) === 'light'
+    ? LIGHT_THEME_COLORS.rangeHighlight
+    : DARK_THEME_COLORS.rangeHighlight;
 
   return (
     <>
       <style>{`
+        /* Background color for range highlights */
+        .range-highlight-bg {
+          background-color: ${rangeBackgroundColor} !important;
+        }
+        
         /* Single line highlight - all borders with rounded corners */
         .range-highlight-single {
-          border: 2px solid ${borderColor} !important;
+          border: 1px solid ${borderColor} !important;
           border-radius: 4px !important;
         }
         
         /* First line of multi-line selection - top, left, right borders */
         .range-highlight-first {
-          border-top: 2px solid ${borderColor} !important;
-          border-left: 2px solid ${borderColor} !important;
-          border-right: 2px solid ${borderColor} !important;
+          border-top: 1px solid ${borderColor} !important;
+          border-left: 1px solid ${borderColor} !important;
+          border-right: 1px solid ${borderColor} !important;
           border-top-left-radius: 4px !important;
           border-top-right-radius: 4px !important;
         }
         
         /* Middle lines - left and right borders only */
         .range-highlight-middle {
-          border-left: 2px solid ${borderColor} !important;
-          border-right: 2px solid ${borderColor} !important;
+          border-left: 1px solid ${borderColor} !important;
+          border-right: 1px solid ${borderColor} !important;
         }
         
         /* Last line - bottom, left, right borders */
         .range-highlight-last {
-          border-bottom: 2px solid ${borderColor} !important;
-          border-left: 2px solid ${borderColor} !important;
-          border-right: 2px solid ${borderColor} !important;
+          border-bottom: 1px solid ${borderColor} !important;
+          border-left: 1px solid ${borderColor} !important;
+          border-right: 1px solid ${borderColor} !important;
           border-bottom-left-radius: 4px !important;
           border-bottom-right-radius: 4px !important;
         }

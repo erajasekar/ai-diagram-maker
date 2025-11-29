@@ -31,8 +31,8 @@ export const LIGHT_THEME_COLORS = {
   scrollbarHover: '#94a3b8', // slate-400
   
   // Range highlighting (for selected diagram elements) - more visible
-  rangeHighlight: '#bbf7d0', // green-200 for clear visibility
-  rangeHighlightBorder: '#86efac', // green-300 - border for range highlight
+  rangeHighlight: '#a7f3d0', // green-300 - brighter and more visible
+  rangeHighlightBorder: '#6ee7b7', // green-400 - lighter, more visible border
   
   // Active line number
   activeLineNumber: '#15803d', // green-700
@@ -65,9 +65,9 @@ export const DARK_THEME_COLORS = {
   scrollbar: '#475569', // slate-600
   scrollbarHover: '#64748b', // slate-500
   
-  // Range highlighting (for selected diagram elements) - matches lineHighlight for consistency
-  rangeHighlight: '#1e4532', // Same as lineHighlight - consistent with click behavior
-  rangeHighlightBorder: '#22c55e', // green-500 - visible border for range highlight
+  // Range highlighting (for selected diagram elements) - brighter for better visibility
+  rangeHighlight: '#166534', // green-800 - much brighter and more visible
+  rangeHighlightBorder: '#34d399', // green-400 - lighter, more vibrant border
   
   // Active line number
   activeLineNumber: '#4ade80', // green-400
