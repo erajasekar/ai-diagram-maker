@@ -37,6 +37,7 @@ interface CodeEditorProps {
 }
 // Utility to get background color based on theme
 
+
 export const CodeEditor = ({
   currentD2Code,
   editableD2Code,
@@ -56,12 +57,27 @@ export const CodeEditor = ({
   const monacoRef = useRef<typeof Monaco | null>(null);
   const [isEditorReady, setIsEditorReady] = useState(false);
   const { theme } = useTheme();
+  // Track last highlighted range and diagramId to avoid unnecessary selection/focus
+  const lastHighlightRef = useRef<{ start: number, end: number } | null>(null);
+  const lastDiagramIdRef = useRef<string | null>(null);
+  // Track if user has focused or edited the editor since last highlight
+  const userInteractedRef = useRef(false);
 
   function getEditorBackground(theme: string) {
     return theme === 'light' ? '#fff' : '#0f172a';
   }
   // Handle Monaco Editor mount
   const handleEditorDidMount: OnMount = (editor, monaco) => {
+    // Listen for user interaction to prevent highlight override
+    editor.onDidFocusEditorText(() => {
+      userInteractedRef.current = true;
+    });
+    editor.onDidChangeCursorSelection(() => {
+      userInteractedRef.current = true;
+    });
+    editor.onDidChangeModelContent(() => {
+      userInteractedRef.current = true;
+    });
     editorRef.current = editor;
     monacoRef.current = monaco;
 
@@ -182,108 +198,76 @@ export const CodeEditor = ({
       return;
     }
 
-    console.log('\n=== CODE EDITOR: Highlighting Started ===');
+    // If diagram selection changed, reset user interaction flag
+    if (lastDiagramIdRef.current !== selectedDiagramId) {
+      userInteractedRef.current = false;
+    }
+
+    // Only highlight if diagram selection actually changed or user hasn't interacted
+    if (lastDiagramIdRef.current === selectedDiagramId && userInteractedRef.current) {
+      return;
+    }
+
     const editor = editorRef.current;
     const lines = editableD2Code.split('\n');
 
-    console.log('🔍 Selected diagram ID:', selectedDiagramId);
-    console.log('🔍 Is text selection:', isTextSelection);
-
-    // Check if this is a composite ID (parent::text format)
     let parentContext: string | null = null;
     let textToMatch: string | null = null;
     let normalizedId = selectedDiagramId;
-    let occurrenceIndex = 0; // For sequence diagrams with array notation like (Alice -> Bob)[1]
+    let occurrenceIndex = 0;
 
     if (selectedDiagramId.includes('::')) {
-      // Parse composite ID: "User::id" -> parent="User", text="id"
       const parts = selectedDiagramId.split('::');
       parentContext = parts[0];
       textToMatch = parts[1];
-
-      // Extract occurrence index from parent if it has array notation: (Alice -> Bob)[1]
       const arrayMatch = parentContext.match(/^(.+)\[(\d+)\]$/);
       if (arrayMatch) {
-        normalizedId = arrayMatch[1]; // "Alice -> Bob" without [1]
-        occurrenceIndex = parseInt(arrayMatch[2], 10); // Extract the index
-        parentContext = arrayMatch[1]; // Update parentContext to remove array notation
-        console.log('🔗 COMPOSITE ID WITH ARRAY INDEX DETECTED!');
-        console.log('   └─ Parent:', parentContext);
-        console.log('   └─ Occurrence index:', occurrenceIndex);
-        console.log('   └─ Text to find:', textToMatch);
+        normalizedId = arrayMatch[1];
+        occurrenceIndex = parseInt(arrayMatch[2], 10);
+        parentContext = arrayMatch[1];
       } else {
-        normalizedId = parts[0]; // Use parent as the main ID
-        console.log('🔗 COMPOSITE ID DETECTED!');
-        console.log('   └─ Parent:', parentContext);
-        console.log('   └─ Text to find:', textToMatch);
+        normalizedId = parts[0];
       }
-      console.log('   └─ Will search for "' + textToMatch + '" inside "' + parentContext + '" block');
     } else {
-      // Extract occurrence index from single ID if it has array notation: (Alice -> Bob)[1]
       const arrayMatch = selectedDiagramId.match(/^(.+)\[(\d+)\]$/);
       if (arrayMatch) {
         normalizedId = normalizeElementId(arrayMatch[1]);
         occurrenceIndex = parseInt(arrayMatch[2], 10);
-        console.log('🔍 Single ID with array index:', occurrenceIndex);
       } else {
         normalizedId = normalizeElementId(selectedDiagramId);
       }
-
       parentContext = extractParentContext(normalizedId);
       textToMatch = isTextSelection ? normalizedId : null;
-      console.log('🔍 Single ID mode');
-      console.log('   Normalized ID:', normalizedId);
-      console.log('   Parent context:', parentContext);
-      console.log('   Text to match:', textToMatch);
-      console.log('   Occurrence index:', occurrenceIndex);
-
-      // Check if this is an edge (contains ->)
-      if (normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--')) {
-        console.log('🔗 This appears to be an EDGE connection');
-      }
     }
 
-    // Try exact match first, with parent context and occurrence index
     let matchIndex = findMatchingLine(lines, normalizedId, textToMatch, parentContext, occurrenceIndex);
-
-    // If no exact match, try fuzzy matching
     if (matchIndex === -1) {
-      console.log('⚠️ No exact match, trying fuzzy match');
       matchIndex = findFuzzyMatch(lines, normalizedId, textToMatch, parentContext);
     }
-
-    // If still no match, nothing to highlight
     if (matchIndex === -1) {
-      console.log('❌ No match found for:', normalizedId);
       return;
     }
 
-    console.log('✅ Match found at line:', matchIndex);
-
-    // If text was clicked, highlight only that line; otherwise highlight the full block
     const { startLine, endLine } = isTextSelection
       ? findSingleLine(matchIndex)
       : findCompleteBlock(lines, matchIndex);
-
-    console.log('📍 Highlighting range:', { startLine, endLine });
-
-    // Monaco uses 1-based line numbers
     const startLineNumber = startLine + 1;
     const endLineNumber = endLine + 1;
 
-    // Set selection in Monaco Editor
-    const selection = new monacoRef.current!.Selection(
-      startLineNumber,
-      1,
-      endLineNumber,
-      lines[endLine]?.length + 1 || 1
-    );
-
-    editor.setSelection(selection);
-    editor.revealLineInCenter(startLineNumber);
-    editor.focus();
-
-    console.log('=== CODE EDITOR: Highlighting Ended ===\n');
+    // Only update selection if it actually changes
+    const last = lastHighlightRef.current;
+    if (!last || last.start !== startLineNumber || last.end !== endLineNumber) {
+      const selection = new monacoRef.current!.Selection(
+        startLineNumber,
+        1,
+        endLineNumber,
+        lines[endLine]?.length + 1 || 1
+      );
+      editor.setSelection(selection);
+      editor.revealLineInCenter(startLineNumber);
+      lastHighlightRef.current = { start: startLineNumber, end: endLineNumber };
+      lastDiagramIdRef.current = selectedDiagramId;
+    }
   }, [selectedDiagramId, editableD2Code, isTextSelection, isEditorReady]);
 
   if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
