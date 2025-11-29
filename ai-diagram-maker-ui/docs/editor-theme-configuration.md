@@ -13,18 +13,20 @@ This file contains all theme-related constants for the Monaco editor:
 #### Theme Colors
 
 **Light Theme (`LIGHT_THEME_COLORS`)**
-- Uses blue tones for better readability
+- Uses green tones for better readability and D2 syntax highlighting
 - Background: white (`#ffffff`)
-- Foreground: blue-900 (`#1e3a8a`)
-- Selection: blue-200 (`#bfdbfe`)
-- Line highlight: slate-100 (`#f1f5f9`)
+- Foreground: green-700 (`#166534`)
+- Selection: green-300 (`#86efac`) - highly visible
+- Line highlight: green-100 (`#dcfce7`) - clear contrast
+- Range highlight: green-200 (`#bbf7d0`) - for selected diagram elements
 
 **Dark Theme (`DARK_THEME_COLORS`)**
-- Uses blue tones consistent with app's dark mode
+- Uses green tones consistent with app's dark mode
 - Background: slate-900 (`#0f172a`)
-- Foreground: blue-300 (`#93c5fd`)
-- Selection: blue-800 (`#1e40af`)
-- Line highlight: slate-800 (`#1e293b`)
+- Foreground: green-400 (`#4ade80`)
+- Selection: green-800 (`#166534`) - clearly visible against dark background
+- Line highlight: green-950 (`#052e16`) - subtle green tint with excellent contrast
+- Range highlight: green-700 (`#15803d`) - bright and clearly visible for selected diagram elements
 
 #### Editor Options
 

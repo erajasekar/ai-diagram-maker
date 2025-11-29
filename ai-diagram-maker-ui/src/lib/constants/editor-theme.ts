@@ -11,30 +11,30 @@
 export const LIGHT_THEME_COLORS = {
   // Editor background and foreground
   background: '#ffffff',
-  foreground: '#1e3a8a', // blue-900 for better readability
+  foreground: '#166534', // green-700 - original green shade
   
-  // Line highlighting
-  lineHighlight: '#f1f5f9', // slate-100
-  lineHighlightBorder: '#e2e8f0', // slate-200
+  // Line highlighting - more visible
+  lineHighlight: '#dcfce7', // green-100 for better visibility
+  lineHighlightBorder: '#bbf7d0', // green-200
   
-  // Selection colors - using primary/accent colors
-  selection: '#bfdbfe', // blue-200 with opacity
-  selectionHighlight: '#dbeafe', // blue-100
-  inactiveSelection: '#e0e7ff', // indigo-100
+  // Selection colors - more prominent
+  selection: '#86efac', // green-300 with good contrast
+  selectionHighlight: '#bbf7d0', // green-200
+  inactiveSelection: '#d1fae5', // green-100
   
   // Cursor
-  cursor: '#2563eb', // blue-600
+  cursor: '#16a34a', // green-600
   
   // UI elements
   border: '#e2e8f0', // slate-200
   scrollbar: '#cbd5e1', // slate-300
   scrollbarHover: '#94a3b8', // slate-400
   
-  // Range highlighting (for selected diagram elements)
-  rangeHighlight: '#dbeafe', // blue-100
+  // Range highlighting (for selected diagram elements) - more visible
+  rangeHighlight: '#bbf7d0', // green-200 for clear visibility
   
   // Active line number
-  activeLineNumber: '#1e40af', // blue-800
+  activeLineNumber: '#15803d', // green-700
   lineNumber: '#94a3b8', // slate-400
 } as const;
 
@@ -45,30 +45,30 @@ export const LIGHT_THEME_COLORS = {
 export const DARK_THEME_COLORS = {
   // Editor background and foreground - aligned with app's dark theme
   background: '#0f172a', // slate-900
-  foreground: '#93c5fd', // blue-300 for better readability
+  foreground: '#4ade80', // green-400 - original green shade
   
-  // Line highlighting
-  lineHighlight: '#1e293b', // slate-800
-  lineHighlightBorder: '#334155', // slate-700
+  // Line highlighting - brighter for better visibility
+  lineHighlight: '#052e16', // Very dark green-950 with green tint
+  lineHighlightBorder: '#14532d', // green-900
   
-  // Selection colors - using primary color with appropriate contrast
-  selection: '#1e40af', // blue-800
-  selectionHighlight: '#1e3a8a', // blue-900 with lower opacity
+  // Selection colors - much more prominent and visible
+  selection: '#166534', // green-800 - clearly visible
+  selectionHighlight: '#15803d', // green-700
   inactiveSelection: '#1e293b', // slate-800
   
   // Cursor
-  cursor: '#60a5fa', // blue-400
+  cursor: '#4ade80', // green-400
   
   // UI elements
   border: '#334155', // slate-700
   scrollbar: '#475569', // slate-600
   scrollbarHover: '#64748b', // slate-500
   
-  // Range highlighting (for selected diagram elements)
-  rangeHighlight: '#1e3a8a', // blue-900
+  // Range highlighting (for selected diagram elements) - bright and clear
+  rangeHighlight: '#15803d', // green-700 for excellent visibility
   
   // Active line number
-  activeLineNumber: '#60a5fa', // blue-400
+  activeLineNumber: '#4ade80', // green-400
   lineNumber: '#64748b', // slate-500
 } as const;
 
