@@ -42,7 +42,6 @@ export function ThemeToggle({ className, variant = 'default' }: ThemeToggleProps
 
   const handleThemeToggle = () => {
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-    console.log('RAJA: ThemeToggle button clicked, switching from', currentTheme, 'to', newTheme);
     
     // Update DOM
     const html = document.documentElement;
@@ -57,7 +56,6 @@ export function ThemeToggle({ className, variant = 'default' }: ThemeToggleProps
     
     // Dispatch custom event to notify other components (like CodeEditor)
     window.dispatchEvent(new CustomEvent('theme-changed', { detail: newTheme }));
-    console.log('RAJA: Theme changed event dispatched:', newTheme);
   };
 
   // Don't render until mounted to prevent hydration mismatch

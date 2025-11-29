@@ -58,9 +58,6 @@ export const CodeEditor = ({
   const [isEditorReady, setIsEditorReady] = useState(false);
   const { theme } = useTheme();
   const [currentTheme, setCurrentTheme] = useState(theme);
-  
-  // RAJA: Debug theme changes
-  console.log('RAJA: CodeEditor render - theme:', theme, 'currentTheme:', currentTheme);
   // Track last highlighted range and diagramId to avoid unnecessary selection/focus
   const lastHighlightRef = useRef<{ start: number, end: number } | null>(null);
   const lastDiagramIdRef = useRef<string | null>(null);
@@ -178,7 +175,6 @@ export const CodeEditor = ({
   // Listen for theme changes from ThemeToggle button
   useEffect(() => {
     const handleThemeChange = (e: CustomEvent<'light' | 'dark'>) => {
-      console.log('RAJA: Received theme-changed event:', e.detail);
       setCurrentTheme(e.detail);
     };
 
@@ -191,15 +187,9 @@ export const CodeEditor = ({
   // Update Monaco theme when theme changes
   useEffect(() => {
     const themeToApply = currentTheme || theme;
-    console.log('RAJA: Theme useEffect triggered - theme:', theme, 'currentTheme:', currentTheme, 'themeToApply:', themeToApply);
-    console.log('RAJA: monacoRef.current exists:', !!monacoRef.current);
-    console.log('RAJA: editorRef.current exists:', !!editorRef.current);
-    console.log('RAJA: isEditorReady:', isEditorReady);
     
     if (monacoRef.current && editorRef.current && isEditorReady) {
       const targetTheme = themeToApply === 'light' ? 'd2-light' : 'd2-dark';
-      console.log('RAJA: Setting Monaco theme to:', targetTheme);
-      
       monacoRef.current.editor.setTheme(targetTheme);
       
       // Force Monaco to repaint background
@@ -207,10 +197,6 @@ export const CodeEditor = ({
       
       // Force update the editor options to ensure background color is applied
       editorRef.current.updateOptions({});
-      
-      console.log('RAJA: Monaco theme set successfully');
-    } else {
-      console.log('RAJA: Cannot set theme - refs or editor not ready');
     }
   }, [theme, currentTheme, isEditorReady]);
 
