@@ -32,6 +32,7 @@ export const LIGHT_THEME_COLORS = {
   
   // Range highlighting (for selected diagram elements) - more visible
   rangeHighlight: '#bbf7d0', // green-200 for clear visibility
+  rangeHighlightBorder: '#86efac', // green-300 - border for range highlight
   
   // Active line number
   activeLineNumber: '#15803d', // green-700
@@ -66,6 +67,7 @@ export const DARK_THEME_COLORS = {
   
   // Range highlighting (for selected diagram elements) - matches lineHighlight for consistency
   rangeHighlight: '#1e4532', // Same as lineHighlight - consistent with click behavior
+  rangeHighlightBorder: '#22c55e', // green-500 - visible border for range highlight
   
   // Active line number
   activeLineNumber: '#4ade80', // green-400

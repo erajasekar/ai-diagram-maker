@@ -73,6 +73,8 @@ export const CodeEditor = ({
   const lastDiagramIdRef = useRef<string | null>(null);
   // Track if user has focused or edited the editor since last highlight
   const userInteractedRef = useRef(false);
+  // Track decoration IDs for range highlighting borders
+  const decorationsRef = useRef<string[]>([]);
 
   // Handle Monaco Editor mount
   const handleEditorDidMount: OnMount = (editor, monaco) => {
@@ -240,6 +242,10 @@ export const CodeEditor = ({
   // highlight the corresponding D2 code line.
   useEffect(() => {
     if (!selectedDiagramId || !editorRef.current || !editableD2Code || !isEditorReady) {
+      // Clear decorations if no selection
+      if (editorRef.current && decorationsRef.current.length > 0) {
+        decorationsRef.current = editorRef.current.deltaDecorations(decorationsRef.current, []);
+      }
       return;
     }
 
@@ -310,6 +316,60 @@ export const CodeEditor = ({
       );
       editor.setSelection(selection);
       editor.revealLineInCenter(startLineNumber);
+      
+      // Add decorations with border for range highlight
+      const themeToApply = currentTheme || theme;
+      const borderColor = themeToApply === 'light' 
+        ? LIGHT_THEME_COLORS.rangeHighlightBorder 
+        : DARK_THEME_COLORS.rangeHighlightBorder;
+      
+      // Remove old decorations and add new ones for top, middle, and bottom lines
+      const newDecorations = [];
+      
+      // Single line selection
+      if (startLineNumber === endLineNumber) {
+        newDecorations.push({
+          range: new monacoRef.current!.Range(startLineNumber, 1, endLineNumber, lines[endLine]?.length + 1 || 1),
+          options: {
+            isWholeLine: true,
+            className: 'range-highlight-single',
+          }
+        });
+      } else {
+        // First line - top, left, right borders
+        newDecorations.push({
+          range: new monacoRef.current!.Range(startLineNumber, 1, startLineNumber, lines[startLine]?.length + 1 || 1),
+          options: {
+            isWholeLine: true,
+            className: 'range-highlight-first',
+          }
+        });
+        
+        // Middle lines - left and right borders only
+        if (endLineNumber - startLineNumber > 1) {
+          for (let i = startLineNumber + 1; i < endLineNumber; i++) {
+            newDecorations.push({
+              range: new monacoRef.current!.Range(i, 1, i, lines[i - 1]?.length + 1 || 1),
+              options: {
+                isWholeLine: true,
+                className: 'range-highlight-middle',
+              }
+            });
+          }
+        }
+        
+        // Last line - bottom, left, right borders
+        newDecorations.push({
+          range: new monacoRef.current!.Range(endLineNumber, 1, endLineNumber, lines[endLine]?.length + 1 || 1),
+          options: {
+            isWholeLine: true,
+            className: 'range-highlight-last',
+          }
+        });
+      }
+      
+      decorationsRef.current = editor.deltaDecorations(decorationsRef.current, newDecorations);
+      
       lastHighlightRef.current = { start: startLineNumber, end: endLineNumber };
       lastDiagramIdRef.current = selectedDiagramId;
     }
@@ -328,11 +388,47 @@ export const CodeEditor = ({
     );
   }
 
+  const borderColor = (currentTheme || theme) === 'light' 
+    ? LIGHT_THEME_COLORS.rangeHighlightBorder 
+    : DARK_THEME_COLORS.rangeHighlightBorder;
+
   return (
-    <div
-      className="rounded-lg h-full overflow-hidden relative flex flex-col"
-      style={{ backgroundColor: getEditorBackgroundColor((currentTheme || theme) as 'light' | 'dark') }}
-    >
+    <>
+      <style>{`
+        /* Single line highlight - all borders with rounded corners */
+        .range-highlight-single {
+          border: 2px solid ${borderColor} !important;
+          border-radius: 4px !important;
+        }
+        
+        /* First line of multi-line selection - top, left, right borders */
+        .range-highlight-first {
+          border-top: 2px solid ${borderColor} !important;
+          border-left: 2px solid ${borderColor} !important;
+          border-right: 2px solid ${borderColor} !important;
+          border-top-left-radius: 4px !important;
+          border-top-right-radius: 4px !important;
+        }
+        
+        /* Middle lines - left and right borders only */
+        .range-highlight-middle {
+          border-left: 2px solid ${borderColor} !important;
+          border-right: 2px solid ${borderColor} !important;
+        }
+        
+        /* Last line - bottom, left, right borders */
+        .range-highlight-last {
+          border-bottom: 2px solid ${borderColor} !important;
+          border-left: 2px solid ${borderColor} !important;
+          border-right: 2px solid ${borderColor} !important;
+          border-bottom-left-radius: 4px !important;
+          border-bottom-right-radius: 4px !important;
+        }
+      `}</style>
+      <div
+        className="rounded-lg h-full overflow-hidden relative flex flex-col"
+        style={{ backgroundColor: getEditorBackgroundColor((currentTheme || theme) as 'light' | 'dark') }}
+      >
       {/* Header with D2 language reference and save button */}
       <div
         className={
@@ -484,5 +580,6 @@ export const CodeEditor = ({
         )}
       </div>
     </div>
+    </>
   );
 };

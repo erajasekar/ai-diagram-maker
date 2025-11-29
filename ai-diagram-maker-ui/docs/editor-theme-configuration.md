@@ -17,16 +17,16 @@ This file contains all theme-related constants for the Monaco editor:
 - Background: white (`#ffffff`)
 - Foreground: green-700 (`#166534`)
 - Selection: green-300 (`#86efac`) - highly visible
-- Line highlight: green-100 (`#dcfce7`) - clear contrast
-- Range highlight: green-200 (`#bbf7d0`) - for selected diagram elements
+- Line highlight: green-100 (`#dcfce7`) with green-200 border - clear contrast
+- Range highlight: green-200 (`#bbf7d0`) with green-300 border - for selected diagram elements
 
 **Dark Theme (`DARK_THEME_COLORS`)**
 - Uses green tones consistent with app's dark mode
 - Background: slate-900 (`#0f172a`)
 - Foreground: green-400 (`#4ade80`)
 - Selection: green-700 (`#15803d`) - darker so text remains readable when manually selecting
-- Line highlight: Custom medium-dark green (`#1e4532`) - bright enough to see, keeps text readable
-- Range highlight: Custom medium-dark green (`#1e4532`) - matches lineHighlight for consistent behavior with clicks and canvas element selection
+- Line highlight: Custom medium-dark green (`#1e4532`) with green-800 border - bright enough to see, keeps text readable
+- Range highlight: Custom medium-dark green (`#1e4532`) with green-500 border - matches lineHighlight for consistent behavior with clicks and canvas element selection
 
 #### Editor Options
 
@@ -102,4 +102,26 @@ The editor colors are designed to complement the app's main theme:
 - Primary (light): `oklch(0.6215 0.1019 204.2535)` - Blue
 - Primary (dark): `oklch(0.7672 0.1086 217.7597)` - Bright Blue
 - See `/src/app/globals.css` for full color palette
+
+## Range Highlight Border Implementation
+
+Since Monaco Editor doesn't natively support borders for range highlights through theme colors, we implement a smart border system using editor decorations:
+
+### How It Works
+
+1. **Smart Border Logic**: Creates a box around the entire selection rather than borders on each line:
+   - **Single line**: Full border with rounded corners
+   - **First line**: Top, left, and right borders with top rounded corners
+   - **Middle lines**: Left and right borders only
+   - **Last line**: Bottom, left, and right borders with bottom rounded corners
+
+2. **Multiple Decorations**: Applies different CSS classes to different lines for precise border control
+
+3. **Dynamic Styling**: Border color is injected dynamically based on the current theme
+
+4. **Automatic Cleanup**: Decorations are automatically cleared when selection changes or component unmounts
+
+5. **Theme-aware**: Border colors defined in `/src/lib/constants/editor-theme.ts` for easy maintenance
+
+This approach creates a clean, professional-looking box around selected code blocks when clicking canvas elements, providing excellent visual feedback without cluttering each individual line.
 
