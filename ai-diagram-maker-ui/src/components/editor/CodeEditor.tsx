@@ -404,39 +404,47 @@ export const CodeEditor = ({
   return (
     <>
       <style>{`
-        /* Background color for range highlights */
+        /* Background color for range highlights - fill entire line height */
         .range-highlight-bg {
           background-color: ${rangeBackgroundColor} !important;
         }
         
         /* Single line highlight - all borders with rounded corners */
         .range-highlight-single {
+          background-color: ${rangeBackgroundColor} !important;
           border: 1px solid ${borderColor} !important;
           border-radius: 4px !important;
+          box-sizing: border-box !important;
         }
         
         /* First line of multi-line selection - top, left, right borders */
         .range-highlight-first {
+          background-color: ${rangeBackgroundColor} !important;
           border-top: 1px solid ${borderColor} !important;
           border-left: 1px solid ${borderColor} !important;
           border-right: 1px solid ${borderColor} !important;
           border-top-left-radius: 4px !important;
           border-top-right-radius: 4px !important;
+          box-sizing: border-box !important;
         }
         
         /* Middle lines - left and right borders only */
         .range-highlight-middle {
+          background-color: ${rangeBackgroundColor} !important;
           border-left: 1px solid ${borderColor} !important;
           border-right: 1px solid ${borderColor} !important;
+          box-sizing: border-box !important;
         }
         
         /* Last line - bottom, left, right borders */
         .range-highlight-last {
+          background-color: ${rangeBackgroundColor} !important;
           border-bottom: 1px solid ${borderColor} !important;
           border-left: 1px solid ${borderColor} !important;
           border-right: 1px solid ${borderColor} !important;
           border-bottom-left-radius: 4px !important;
           border-bottom-right-radius: 4px !important;
+          box-sizing: border-box !important;
         }
       `}</style>
       <div
