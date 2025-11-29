@@ -46,21 +46,26 @@ export function ThemeProvider({
   }, [storageKey, defaultTheme])
 
   const applyTheme = (themeToApply: Theme) => {
+    console.log('RAJA: applyTheme called with:', themeToApply);
     const root = window.document.documentElement
     
     // Remove existing theme classes
     root.classList.remove('light', 'dark')
     root.classList.add(themeToApply)
+    console.log('RAJA: Theme applied to DOM, classList:', root.classList.toString());
   }
 
   useEffect(() => {
+    console.log('RAJA: Theme useEffect in provider - mounted:', mounted, 'theme:', theme);
     if (!mounted) return
     applyTheme(theme)
   }, [theme, mounted])
 
   const toggleTheme = () => {
+    console.log('RAJA: toggleTheme called, mounted:', mounted, 'current theme:', theme);
     if (!mounted) return
     const newTheme = theme === 'light' ? 'dark' : 'light'
+    console.log('RAJA: Setting new theme to:', newTheme);
     localStorage.setItem(storageKey, newTheme)
     setThemeState(newTheme)
   }

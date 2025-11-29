@@ -57,6 +57,10 @@ export const CodeEditor = ({
   const monacoRef = useRef<typeof Monaco | null>(null);
   const [isEditorReady, setIsEditorReady] = useState(false);
   const { theme } = useTheme();
+  const [currentTheme, setCurrentTheme] = useState(theme);
+  
+  // RAJA: Debug theme changes
+  console.log('RAJA: CodeEditor render - theme:', theme, 'currentTheme:', currentTheme);
   // Track last highlighted range and diagramId to avoid unnecessary selection/focus
   const lastHighlightRef = useRef<{ start: number, end: number } | null>(null);
   const lastDiagramIdRef = useRef<string | null>(null);
@@ -171,14 +175,44 @@ export const CodeEditor = ({
     setIsEditorReady(true);
   };
 
-  // Update Monaco theme and force re-render on theme change
+  // Listen for theme changes from ThemeToggle button
   useEffect(() => {
-    if (monacoRef.current && editorRef.current) {
-      monacoRef.current.editor.setTheme(theme === 'light' ? 'd2-light' : 'd2-dark');
+    const handleThemeChange = (e: CustomEvent<'light' | 'dark'>) => {
+      console.log('RAJA: Received theme-changed event:', e.detail);
+      setCurrentTheme(e.detail);
+    };
+
+    window.addEventListener('theme-changed' as any, handleThemeChange as any);
+    return () => {
+      window.removeEventListener('theme-changed' as any, handleThemeChange as any);
+    };
+  }, []);
+
+  // Update Monaco theme when theme changes
+  useEffect(() => {
+    const themeToApply = currentTheme || theme;
+    console.log('RAJA: Theme useEffect triggered - theme:', theme, 'currentTheme:', currentTheme, 'themeToApply:', themeToApply);
+    console.log('RAJA: monacoRef.current exists:', !!monacoRef.current);
+    console.log('RAJA: editorRef.current exists:', !!editorRef.current);
+    console.log('RAJA: isEditorReady:', isEditorReady);
+    
+    if (monacoRef.current && editorRef.current && isEditorReady) {
+      const targetTheme = themeToApply === 'light' ? 'd2-light' : 'd2-dark';
+      console.log('RAJA: Setting Monaco theme to:', targetTheme);
+      
+      monacoRef.current.editor.setTheme(targetTheme);
+      
       // Force Monaco to repaint background
       editorRef.current.layout();
+      
+      // Force update the editor options to ensure background color is applied
+      editorRef.current.updateOptions({});
+      
+      console.log('RAJA: Monaco theme set successfully');
+    } else {
+      console.log('RAJA: Cannot set theme - refs or editor not ready');
     }
-  }, [theme]);
+  }, [theme, currentTheme, isEditorReady]);
 
   // Auto-scroll to bottom when D2 code is streaming
   useEffect(() => {
@@ -285,14 +319,13 @@ export const CodeEditor = ({
 
   return (
     <div
-      key={theme}
       className="rounded-lg h-full overflow-hidden relative flex flex-col"
-      style={{ backgroundColor: getEditorBackground(theme) }}
+      style={{ backgroundColor: getEditorBackground(currentTheme || theme) }}
     >
       {/* Header with D2 language reference and save button */}
       <div
         className={
-          theme === 'light'
+          (currentTheme || theme) === 'light'
             ? 'flex items-center justify-between relative z-[60] px-3 py-2 bg-white border border-slate-200 rounded-t-lg'
             : 'bg-slate-800 px-3 py-2 flex items-center justify-between border-b border-border/20 relative z-[60]'
         }
@@ -337,7 +370,7 @@ export const CodeEditor = ({
 
 
       {/* Divider line under header (only for light theme) */}
-      {theme === 'light' && (
+      {(currentTheme || theme) === 'light' && (
         <div className="h-px w-full bg-slate-200" style={{ margin: 0 }} />
       )}
 
@@ -366,11 +399,10 @@ export const CodeEditor = ({
           </div>
         ) : (
           <Editor
-            key={theme}
             height="100%"
             defaultLanguage="plaintext"
             language="plaintext"
-            theme={theme === 'light' ? 'd2-light' : 'd2-dark'}
+            theme={(currentTheme || theme) === 'light' ? 'd2-light' : 'd2-dark'}
             value={editableD2Code}
             onChange={(value) => onCodeChange(value || '')}
             onMount={handleEditorDidMount}

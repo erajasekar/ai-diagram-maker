@@ -14,21 +14,50 @@ export function ThemeToggle({ className, variant = 'default' }: ThemeToggleProps
   const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>('light');
   const [mounted, setMounted] = useState(false);
 
-  // Initialize theme from localStorage on client side
+  // Initialize theme from DOM/localStorage on client side
   useEffect(() => {
     setMounted(true);
-    const storedTheme = localStorage.getItem('ai-diagram-maker-theme') as 'light' | 'dark' | null;
-    const initialTheme = storedTheme || 'light';
+    const initialTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     setCurrentTheme(initialTheme);
+
+    // Listen for theme changes from other sources (like ThemeProvider)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'ai-diagram-maker-theme' && e.newValue) {
+        setCurrentTheme(e.newValue as 'light' | 'dark');
+      }
+    };
+
+    const handleThemeChange = (e: CustomEvent<'light' | 'dark'>) => {
+      setCurrentTheme(e.detail);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('theme-changed' as any, handleThemeChange as any);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('theme-changed' as any, handleThemeChange as any);
+    };
   }, []);
 
   const handleThemeToggle = () => {
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    console.log('RAJA: ThemeToggle button clicked, switching from', currentTheme, 'to', newTheme);
+    
+    // Update DOM
     const html = document.documentElement;
     html.classList.remove('light', 'dark');
     html.classList.add(newTheme);
+    
+    // Update localStorage
     localStorage.setItem('ai-diagram-maker-theme', newTheme);
+    
+    // Update local state
     setCurrentTheme(newTheme);
+    
+    // Dispatch custom event to notify other components (like CodeEditor)
+    window.dispatchEvent(new CustomEvent('theme-changed', { detail: newTheme }));
+    console.log('RAJA: Theme changed event dispatched:', newTheme);
   };
 
   // Don't render until mounted to prevent hydration mismatch
