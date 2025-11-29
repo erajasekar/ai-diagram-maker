@@ -47,13 +47,13 @@ export const DARK_THEME_COLORS = {
   background: '#0f172a', // slate-900
   foreground: '#4ade80', // green-400 - original green shade
   
-  // Line highlighting - much brighter for excellent visibility
-  lineHighlight: '#1e3a2b', // Custom dark green with good contrast
+  // Line highlighting - bright and clearly visible
+  lineHighlight: '#1e4532', // Medium dark green with excellent visibility
   lineHighlightBorder: '#166534', // green-800
   
-  // Selection colors - highly visible and prominent
-  selection: '#22c55e', // green-500 - bright and clearly visible
-  selectionHighlight: '#16a34a', // green-600
+  // Selection colors - darker so text remains readable
+  selection: '#15803d', // green-700 - text remains visible
+  selectionHighlight: '#166534', // green-800
   inactiveSelection: '#1e293b', // slate-800
   
   // Cursor
@@ -64,8 +64,8 @@ export const DARK_THEME_COLORS = {
   scrollbar: '#475569', // slate-600
   scrollbarHover: '#64748b', // slate-500
   
-  // Range highlighting (for selected diagram elements) - very bright and clear
-  rangeHighlight: '#16a34a', // green-600 - excellent visibility
+  // Range highlighting (for selected diagram elements) - matches lineHighlight for consistency
+  rangeHighlight: '#1e4532', // Same as lineHighlight - consistent with click behavior
   
   // Active line number
   activeLineNumber: '#4ade80', // green-400
