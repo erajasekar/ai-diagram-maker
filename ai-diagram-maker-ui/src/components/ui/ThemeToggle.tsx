@@ -27,16 +27,17 @@ export function ThemeToggle({ className, variant = 'default' }: ThemeToggleProps
       }
     };
 
-    const handleThemeChange = (e: CustomEvent<'light' | 'dark'>) => {
-      setCurrentTheme(e.detail);
+    const handleThemeChange = (e: Event) => {
+      const customEvent = e as CustomEvent<'light' | 'dark'>;
+      setCurrentTheme(customEvent.detail);
     };
 
     window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('theme-changed' as any, handleThemeChange as any);
+    window.addEventListener('theme-changed', handleThemeChange);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('theme-changed' as any, handleThemeChange as any);
+      window.removeEventListener('theme-changed', handleThemeChange);
     };
   }, []);
 

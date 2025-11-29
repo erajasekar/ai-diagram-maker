@@ -2,14 +2,13 @@ import { initializeClickContext, walkDomTreeForIds, searchEdgeInParentGroups, fi
 import { determineElementId, isEdgePattern } from './attrs';
 export const findElementIdInDomTree = (
     target: HTMLElement,
-    wrapper: HTMLElement,
-    debugMode: boolean = false
+    wrapper: HTMLElement
 ): { id: string | null; textContent: string | null; isTextClick: boolean } => {
-    const context = initializeClickContext(target, debugMode);
+    const context = initializeClickContext(target);
     const { isTextClick } = context;
     let { isClickingOnEdge, isClickingOnShape, textContent } = context;
 
-    const domWalkResult = walkDomTreeForIds(target, wrapper, isTextClick, debugMode);
+    const domWalkResult = walkDomTreeForIds(target, wrapper, isTextClick);
     let { foundIds } = domWalkResult;
     const { parentIds } = domWalkResult;
     textContent = domWalkResult.textContent || textContent;
@@ -33,7 +32,7 @@ export const findElementIdInDomTree = (
     }
 
     if (isClickingOnEdge && !id) {
-        const edgeSearch = searchEdgeInParentGroups(target, foundIds, debugMode);
+        const edgeSearch = searchEdgeInParentGroups(target, foundIds);
         foundIds = edgeSearch.ids;
         textContent = edgeSearch.textContent || textContent;
 
@@ -44,7 +43,7 @@ export const findElementIdInDomTree = (
     }
 
     if (isClickingOnEdge && !id) {
-        const proximityIds = findEdgeByProximity(target, debugMode);
+        const proximityIds = findEdgeByProximity(target);
         if (proximityIds.length > 0) {
             foundIds.push(...proximityIds);
             id = determineElementId(foundIds);
@@ -56,7 +55,7 @@ export const findElementIdInDomTree = (
     }
 
     if (isClickingOnShape && !id) {
-        foundIds = aggressiveShapeSearch(target, wrapper, foundIds, debugMode);
+        foundIds = aggressiveShapeSearch(target, wrapper, foundIds);
 
         if (foundIds.length > 0) {
             id = determineElementId(foundIds);

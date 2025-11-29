@@ -201,13 +201,14 @@ export const CodeEditor = ({
 
   // Listen for theme changes from ThemeToggle button
   useEffect(() => {
-    const handleThemeChange = (e: CustomEvent<'light' | 'dark'>) => {
-      setCurrentTheme(e.detail);
+    const handleThemeChange = (e: Event) => {
+      const customEvent = e as CustomEvent<'light' | 'dark'>;
+      setCurrentTheme(customEvent.detail);
     };
 
-    window.addEventListener('theme-changed' as any, handleThemeChange as any);
+    window.addEventListener('theme-changed', handleThemeChange);
     return () => {
-      window.removeEventListener('theme-changed' as any, handleThemeChange as any);
+      window.removeEventListener('theme-changed', handleThemeChange);
     };
   }, []);
 
@@ -317,12 +318,6 @@ export const CodeEditor = ({
       editor.setSelection(selection);
       editor.revealLineInCenter(startLineNumber);
       
-      // Add decorations with border and background for range highlight
-      const themeToApply = currentTheme || theme;
-      const backgroundColor = themeToApply === 'light' 
-        ? LIGHT_THEME_COLORS.rangeHighlight 
-        : DARK_THEME_COLORS.rangeHighlight;
-      
       // Remove old decorations and add new ones for top, middle, and bottom lines
       const newDecorations = [];
       
@@ -378,7 +373,7 @@ export const CodeEditor = ({
       lastHighlightRef.current = { start: startLineNumber, end: endLineNumber };
       lastDiagramIdRef.current = selectedDiagramId;
     }
-  }, [selectedDiagramId, editableD2Code, isTextSelection, isEditorReady]);
+  }, [selectedDiagramId, editableD2Code, isTextSelection, isEditorReady, currentTheme, theme]);
 
   if (!currentD2Code && !streamingD2Code && !isStreamingD2) {
     return (

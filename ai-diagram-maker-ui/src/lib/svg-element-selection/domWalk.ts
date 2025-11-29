@@ -2,7 +2,7 @@ import { EDITOR_CONFIG } from '../editor-config';
 import { isTextElement, isEdgeElement, isShapeElement } from './checks';
 import { extractIdFromAttributes, extractIdsFromClasses, isEdgePattern } from './attrs';
 
-const initializeClickContext = (target: HTMLElement, _debugMode: boolean) => {
+const initializeClickContext = (target: HTMLElement) => {
     const isTextClick = isTextElement(target);
     const isClickingOnEdge = isEdgeElement(target);
     const isClickingOnShape = isShapeElement(target);
@@ -24,8 +24,7 @@ const initializeClickContext = (target: HTMLElement, _debugMode: boolean) => {
 const walkDomTreeForIds = (
     startElement: HTMLElement,
     wrapper: HTMLElement,
-    isTextClick: boolean,
-    _debugMode: boolean
+    isTextClick: boolean
 ): { foundIds: string[]; parentIds: string[]; textContent: string | null; isClickingOnEdge: boolean; isClickingOnShape: boolean } => {
     let el: HTMLElement | null = startElement;
     const foundIds: string[] = [];
@@ -72,8 +71,7 @@ const walkDomTreeForIds = (
 
 const searchEdgeInParentGroups = (
     target: HTMLElement,
-    foundIds: string[],
-    _debugMode: boolean
+    foundIds: string[]
 ): { ids: string[]; textContent: string | null } => {
     let textContent: string | null = null;
     let groupElement = target.parentElement;
@@ -120,7 +118,7 @@ const searchEdgeInParentGroups = (
     return { ids: foundIds, textContent };
 };
 
-const findEdgeByProximity = (target: HTMLElement, _debugMode: boolean): string[] => {
+const findEdgeByProximity = (target: HTMLElement): string[] => {
 
 
     const clickedRect = target.getBoundingClientRect();
@@ -166,8 +164,7 @@ const findEdgeByProximity = (target: HTMLElement, _debugMode: boolean): string[]
 const aggressiveShapeSearch = (
     target: HTMLElement,
     wrapper: HTMLElement,
-    foundIds: string[],
-    _debugMode: boolean
+    foundIds: string[]
 ): string[] => {
 
 

@@ -45,7 +45,7 @@ export const SvgRenderer = ({
     // Enable debug mode in development or when explicitly set
     const debugMode = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true';
 
-    const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper, debugMode);
+    const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper);
 
     // When text is clicked inside a parent, we need both:
     // - id: the parent container (e.g., "User" or "Post")
