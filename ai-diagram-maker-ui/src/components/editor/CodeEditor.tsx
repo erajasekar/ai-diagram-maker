@@ -17,6 +17,16 @@ import {
   findSingleLine,
   findCompleteBlock
 } from '@/lib/code-highlighting';
+import {
+  LIGHT_THEME_COLORS,
+  DARK_THEME_COLORS,
+  EDITOR_OPTIONS,
+  EDITOR_FEATURES,
+  EDITOR_THEME_NAMES,
+  UI_COLORS,
+  getEditorBackgroundColor,
+  getMonacoThemeName,
+} from '@/lib/constants/editor-theme';
 
 interface CodeEditorProps {
   currentD2Code: string;
@@ -64,9 +74,6 @@ export const CodeEditor = ({
   // Track if user has focused or edited the editor since last highlight
   const userInteractedRef = useRef(false);
 
-  function getEditorBackground(theme: string) {
-    return theme === 'light' ? '#fff' : '#0f172a';
-  }
   // Handle Monaco Editor mount
   const handleEditorDidMount: OnMount = (editor, monaco) => {
     // Listen for user interaction to prevent highlight override
@@ -83,39 +90,57 @@ export const CodeEditor = ({
     monacoRef.current = monaco;
 
     // Define custom D2 dark theme (for dark mode)
-    monaco.editor.defineTheme('d2-dark', {
+    monaco.editor.defineTheme(EDITOR_THEME_NAMES.dark, {
       base: 'vs-dark',
       inherit: true,
       rules: [
-        { token: '', foreground: '4ade80' }, // green-400
+        { token: '', foreground: DARK_THEME_COLORS.foreground.replace('#', '') },
       ],
       colors: {
-        'editor.background': '#0f172a', // slate-900
-        'editor.foreground': '#4ade80', // green-400
-        'editor.lineHighlightBackground': '#1e293b', // slate-800
-        'editor.selectionBackground': '#334155', // slate-700
-        'editorCursor.foreground': '#4ade80', // green-400
+        'editor.background': DARK_THEME_COLORS.background,
+        'editor.foreground': DARK_THEME_COLORS.foreground,
+        'editor.lineHighlightBackground': DARK_THEME_COLORS.lineHighlight,
+        'editor.lineHighlightBorder': DARK_THEME_COLORS.lineHighlightBorder,
+        'editor.selectionBackground': DARK_THEME_COLORS.selection,
+        'editor.selectionHighlightBackground': DARK_THEME_COLORS.selectionHighlight,
+        'editor.inactiveSelectionBackground': DARK_THEME_COLORS.inactiveSelection,
+        'editor.rangeHighlightBackground': DARK_THEME_COLORS.rangeHighlight,
+        'editorCursor.foreground': DARK_THEME_COLORS.cursor,
+        'editorLineNumber.foreground': DARK_THEME_COLORS.lineNumber,
+        'editorLineNumber.activeForeground': DARK_THEME_COLORS.activeLineNumber,
+        'scrollbarSlider.background': DARK_THEME_COLORS.scrollbar + '80', // 50% opacity
+        'scrollbarSlider.hoverBackground': DARK_THEME_COLORS.scrollbarHover + 'CC', // 80% opacity
+        'scrollbarSlider.activeBackground': DARK_THEME_COLORS.scrollbarHover,
       }
     });
 
     // Define custom D2 light theme (for light mode)
-    monaco.editor.defineTheme('d2-light', {
+    monaco.editor.defineTheme(EDITOR_THEME_NAMES.light, {
       base: 'vs',
       inherit: true,
       rules: [
-        { token: '', foreground: '166534' }, // green-700
+        { token: '', foreground: LIGHT_THEME_COLORS.foreground.replace('#', '') },
       ],
       colors: {
-        'editor.background': '#ffffff', // white
-        'editor.foreground': '#166534', // green-700
-        'editor.lineHighlightBackground': '#f1f5f9', // slate-100
-        'editor.selectionBackground': '#bae6fd', // sky-200
-        'editorCursor.foreground': '#166534', // green-700
+        'editor.background': LIGHT_THEME_COLORS.background,
+        'editor.foreground': LIGHT_THEME_COLORS.foreground,
+        'editor.lineHighlightBackground': LIGHT_THEME_COLORS.lineHighlight,
+        'editor.lineHighlightBorder': LIGHT_THEME_COLORS.lineHighlightBorder,
+        'editor.selectionBackground': LIGHT_THEME_COLORS.selection,
+        'editor.selectionHighlightBackground': LIGHT_THEME_COLORS.selectionHighlight,
+        'editor.inactiveSelectionBackground': LIGHT_THEME_COLORS.inactiveSelection,
+        'editor.rangeHighlightBackground': LIGHT_THEME_COLORS.rangeHighlight,
+        'editorCursor.foreground': LIGHT_THEME_COLORS.cursor,
+        'editorLineNumber.foreground': LIGHT_THEME_COLORS.lineNumber,
+        'editorLineNumber.activeForeground': LIGHT_THEME_COLORS.activeLineNumber,
+        'scrollbarSlider.background': LIGHT_THEME_COLORS.scrollbar + '80', // 50% opacity
+        'scrollbarSlider.hoverBackground': LIGHT_THEME_COLORS.scrollbarHover + 'CC', // 80% opacity
+        'scrollbarSlider.activeBackground': LIGHT_THEME_COLORS.scrollbarHover,
       }
     });
 
     // Set theme based on current theme
-    monaco.editor.setTheme(theme === 'light' ? 'd2-light' : 'd2-dark');
+    monaco.editor.setTheme(getMonacoThemeName(theme as 'light' | 'dark'));
 
     // Completely disable hover providers to prevent tooltip blinking
     try {
@@ -189,7 +214,7 @@ export const CodeEditor = ({
     const themeToApply = currentTheme || theme;
     
     if (monacoRef.current && editorRef.current && isEditorReady) {
-      const targetTheme = themeToApply === 'light' ? 'd2-light' : 'd2-dark';
+      const targetTheme = getMonacoThemeName(themeToApply as 'light' | 'dark');
       monacoRef.current.editor.setTheme(targetTheme);
       
       // Force Monaco to repaint background
@@ -306,14 +331,14 @@ export const CodeEditor = ({
   return (
     <div
       className="rounded-lg h-full overflow-hidden relative flex flex-col"
-      style={{ backgroundColor: getEditorBackground(currentTheme || theme) }}
+      style={{ backgroundColor: getEditorBackgroundColor((currentTheme || theme) as 'light' | 'dark') }}
     >
       {/* Header with D2 language reference and save button */}
       <div
         className={
           (currentTheme || theme) === 'light'
-            ? 'flex items-center justify-between relative z-[60] px-3 py-2 bg-white border border-slate-200 rounded-t-lg'
-            : 'bg-slate-800 px-3 py-2 flex items-center justify-between border-b border-border/20 relative z-[60]'
+            ? `flex items-center justify-between relative z-[60] px-3 py-2 ${UI_COLORS.light.headerBackground} border ${UI_COLORS.light.headerBorder} rounded-t-lg`
+            : `${UI_COLORS.dark.headerBackground} px-3 py-2 flex items-center justify-between border-b border-border/20 relative z-[60]`
         }
       >
         <div className="flex items-center space-x-3">
@@ -346,10 +371,15 @@ export const CodeEditor = ({
             onClick={onCopy}
             variant="ghost"
             size="icon"
-            className="h-7 w-7 hover:bg-slate-700"
+            className={`h-7 w-7 ${(currentTheme || theme) === 'light' ? UI_COLORS.light.buttonHover : UI_COLORS.dark.buttonHover}`}
             title="Copy D2 Code"
           >
-            <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-400' : 'text-slate-300 hover:text-slate-100'}`} />
+            <Copy className={`w-4 h-4 ${copySuccess
+              ? (currentTheme || theme) === 'light' ? UI_COLORS.light.copyIconSuccess : UI_COLORS.dark.copyIconSuccess
+              : (currentTheme || theme) === 'light'
+                ? `${UI_COLORS.light.copyIconDefault} ${UI_COLORS.light.copyIconHover}`
+                : `${UI_COLORS.dark.copyIconDefault} ${UI_COLORS.dark.copyIconHover}`
+            }`} />
           </Button>
         </div>
       </div>
@@ -357,7 +387,7 @@ export const CodeEditor = ({
 
       {/* Divider line under header (only for light theme) */}
       {(currentTheme || theme) === 'light' && (
-        <div className="h-px w-full bg-slate-200" style={{ margin: 0 }} />
+        <div className={`h-px w-full ${UI_COLORS.light.dividerBackground}`} style={{ margin: 0 }} />
       )}
 
       {/* Streaming indicator */}
@@ -375,10 +405,18 @@ export const CodeEditor = ({
       {/* Code Editor */}
       <div className="flex-1 relative overflow-hidden">
         {isStreamingD2 ? (
-          <div className="p-4 overflow-auto h-full" ref={codeViewRef}>
+          <div
+            className="p-4 overflow-auto h-full"
+            ref={codeViewRef}
+            style={{
+              color: (currentTheme || theme) === 'light'
+                ? LIGHT_THEME_COLORS.foreground
+                : DARK_THEME_COLORS.foreground
+            }}
+          >
             <Streamdown
               parseIncompleteMarkdown={true}
-              className="text-green-400 text-sm font-mono"
+              className="text-sm font-mono"
             >
               {`\`\`\`d2\n${streamingD2Code}`}
             </Streamdown>
@@ -388,33 +426,33 @@ export const CodeEditor = ({
             height="100%"
             defaultLanguage="plaintext"
             language="plaintext"
-            theme={(currentTheme || theme) === 'light' ? 'd2-light' : 'd2-dark'}
+            theme={getMonacoThemeName((currentTheme || theme) as 'light' | 'dark')}
             value={editableD2Code}
             onChange={(value) => onCodeChange(value || '')}
             onMount={handleEditorDidMount}
             options={{
-              fontSize: 14,
-              fontFamily: 'var(--font-mono), "Courier New", monospace',
-              lineHeight: 1.5,
-              tabSize: 2,
+              fontSize: EDITOR_OPTIONS.fontSize,
+              fontFamily: EDITOR_OPTIONS.fontFamily,
+              lineHeight: EDITOR_OPTIONS.lineHeight,
+              tabSize: EDITOR_OPTIONS.tabSize,
               insertSpaces: true,
-              minimap: { enabled: false },
-              scrollBeyondLastLine: false,
-              wordWrap: 'on',
+              minimap: { enabled: EDITOR_FEATURES.minimap },
+              scrollBeyondLastLine: EDITOR_FEATURES.scrollBeyondLastLine,
+              wordWrap: EDITOR_FEATURES.wordWrap ? 'on' : 'off',
               wrappingIndent: 'indent',
               automaticLayout: true,
-              renderWhitespace: 'selection',
+              renderWhitespace: EDITOR_FEATURES.renderWhitespace as 'none' | 'boundary' | 'selection' | 'trailing' | 'all',
               scrollbar: {
                 vertical: 'auto',
                 horizontal: 'auto',
-                verticalScrollbarSize: 10,
-                horizontalScrollbarSize: 10,
+                verticalScrollbarSize: EDITOR_OPTIONS.scrollbarSize,
+                horizontalScrollbarSize: EDITOR_OPTIONS.scrollbarSize,
               },
-              overviewRulerLanes: 0,
+              overviewRulerLanes: EDITOR_FEATURES.overviewRulerLanes,
               // Completely disable all hover and tooltip features
               hover: {
                 enabled: false,
-                delay: 10000,
+                delay: EDITOR_OPTIONS.hoverDelay,
                 sticky: false,
               },
               // Disable all suggestions and hints
@@ -433,10 +471,10 @@ export const CodeEditor = ({
                 seedSearchStringFromSelection: 'never',
               },
               // Disable other popups
-              contextmenu: true,
-              links: false,
-              colorDecorators: false,
-              codeLens: false,
+              contextmenu: EDITOR_FEATURES.contextMenu,
+              links: EDITOR_FEATURES.links,
+              colorDecorators: EDITOR_FEATURES.colorDecorators,
+              codeLens: EDITOR_FEATURES.codeLens,
               // Disable inline hints
               inlineSuggest: {
                 enabled: false,
