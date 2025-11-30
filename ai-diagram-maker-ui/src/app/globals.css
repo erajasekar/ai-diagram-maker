@@ -186,6 +186,14 @@ body {
   font-family: var(--font-noto-sans);
 }
 
+/* Monaco Editor Font Override */
+.monaco-editor,
+.monaco-editor .view-lines,
+.monaco-editor .view-line,
+.monaco-editor .mtk1 {
+  font-family: Menlo, Monaco, "Courier New", monospace !important;
+}
+
 /* Custom scrollbar styles */
 ::-webkit-scrollbar {
   width: 6px;
