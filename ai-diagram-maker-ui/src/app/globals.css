@@ -191,7 +191,7 @@ body {
 .monaco-editor .view-lines,
 .monaco-editor .view-line,
 .monaco-editor .mtk1 {
-  font-family: Menlo, Monaco, "Courier New", monospace !important;
+  font-family: var(--font-fira-code), "Fira Code", monospace !important;
 }
 
 /* Custom scrollbar styles */

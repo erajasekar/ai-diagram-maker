@@ -79,7 +79,7 @@ export const DARK_THEME_COLORS = {
  */
 export const EDITOR_OPTIONS = {
   fontSize: 14,
-  fontFamily: 'Menlo, Monaco, "Courier New", monospace',
+  fontFamily: 'var(--font-fira-code), "Fira Code", monospace',
   lineHeight: 1.5,
   tabSize: 2,
   scrollbarSize: 10,

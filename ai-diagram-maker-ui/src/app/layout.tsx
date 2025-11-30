@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Geist, Geist_Mono, Noto_Sans } from "next/font/google";
+import { Inter, Geist, Geist_Mono, Noto_Sans, Fira_Code } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import { SWRProvider } from "@/components/providers/SWRProvider";
@@ -27,6 +27,11 @@ const notoSans = Noto_Sans({
   variable: "--font-noto-sans",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
+});
+
+const firaCode = Fira_Code({
+  variable: "--font-fira-code",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -60,7 +65,7 @@ export default function RootLayout({
       </head>
       {gtmId && <GoogleTagManager gtmId={gtmId} />}
       <body
-        className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} ${notoSans.variable} antialiased`}
+        className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} ${notoSans.variable} ${firaCode.variable} antialiased`}
         suppressHydrationWarning={true}
       >
         <PostHogProvider>
