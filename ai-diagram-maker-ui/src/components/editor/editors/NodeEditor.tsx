@@ -199,12 +199,12 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                 </div>
             </div>
 
-            {/* Fields (for sql_table) */}
-            {node.shape === 'sql_table' && (
+            {/* Fields / Methods (for sql_table and class diagrams) */}
+            {(node.shape === 'sql_table' || node.shape === 'class' || (node.fields && node.fields.length > 0)) && (
                 <>
                     <Separator />
                     <div className="space-y-3">
-                        <Label className="text-xs font-medium">Table Fields</Label>
+                        <Label className="text-xs font-medium">Fields & Methods</Label>
 
                         {/* Existing Fields */}
                         <div className="space-y-2">

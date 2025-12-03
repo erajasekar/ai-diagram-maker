@@ -31,6 +31,10 @@ export function extractHighlightedBlock(
             normalizedId = parts[0];
             adjustedIsTextSelection = false;
             console.log('🔄 Normalized duplicate ID to:', normalizedId);
+        } else {
+            // Composite ID like 'User::userId' - always extract single line for the field
+            adjustedIsTextSelection = true;
+            console.log('🔄 Composite ID detected, forcing single-line extraction');
         }
     }
 
@@ -95,16 +99,26 @@ function findMatchingLineIndex(lines: string[], selectedDiagramId: string): numb
         }
 
         // Then find the field within the parent block
+        // Fields can be: fieldName:, +fieldName:, -fieldName:, #fieldName:
+        console.log('🔍 Searching for field:', fieldName, 'in parent:', parentId);
         for (let i = parentLine + 1; i < lines.length; i++) {
             const line = lines[i].trim();
             if (line.startsWith('}')) {
                 break;
             }
-            if (line.startsWith(`${fieldName}:`)) {
+            // Match field with or without visibility prefix (+, -, #)
+            if (
+                line.startsWith(`${fieldName}:`) ||
+                line.startsWith(`+${fieldName}:`) ||
+                line.startsWith(`-${fieldName}:`) ||
+                line.startsWith(`#${fieldName}:`)
+            ) {
+                console.log('✅ Found field at line:', i);
                 return i;
             }
         }
 
+        console.warn('⚠️ Field not found:', fieldName);
         return -1;
     }
 

@@ -73,18 +73,22 @@ function parseField(code: string, startLine: number, endLine: number, selectedDi
     const parentId = parts[0];
     const fieldName = parts[1];
 
-    // Parse field line: id: int {constraint: primary_key}
-    const fieldMatch = code.match(/^\s*([\w-]+):\s*([^{]+)(?:\s*\{([^}]+)\})?/);
+    // Parse field line: +fieldName: type  OR  +method(): returnType
+    // Support visibility prefixes: +, -, # and optional method parentheses
+    const fieldMatch = code.match(/^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^{]+)(?:\s*\{([^}]+)\})?/);
     if (!fieldMatch) {
+        console.warn('⚠️ Parser: Failed to parse field:', code);
         return null;
     }
 
-    const name = fieldMatch[1].trim();
-    const typeStr = fieldMatch[2].trim();
-    const constraintStr = fieldMatch[3]?.trim();
+    const visibility = fieldMatch[1] || ''; // +, -, # or empty
+    const baseName = fieldMatch[2].trim();
+    const isMethod = fieldMatch[3] === '()';
+    const typeStr = fieldMatch[4].trim();
+    const constraintStr = fieldMatch[5]?.trim();
 
     const field: D2Field = {
-        name,
+        name: visibility + baseName + (isMethod ? '()' : ''), // Include visibility and method suffix
         type: typeStr,
         range: {
             start: { line: startLine, column: 0 },
@@ -168,16 +172,25 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
             }
         }
 
-        // Parse fields (for sql_table)
-        else if (line.match(/^\w+:\s*\w+/)) {
-            const fieldMatch = line.match(/^([\w-]+):\s*([^{]+)(?:\s*\{([^}]+)\})?/);
-            if (fieldMatch && !line.includes('shape:') && !line.includes('label:')) {
-                const fieldName = fieldMatch[1].trim();
-                const fieldType = fieldMatch[2].trim();
-                const constraintStr = fieldMatch[3]?.trim();
+        // Parse fields (for sql_table and class diagrams with +/- prefixes)
+        // Match: fieldName: type OR +fieldName: type OR +method(): returnType
+        else if (line.match(/^[+\-#]?[\w-]+[:()]/)) {
+            // Skip comment lines and section headers
+            if (line.startsWith('#') || line.startsWith('//')) {
+                continue;
+            }
+
+            // Match field/method patterns: +userId: string OR +login(): bool
+            const fieldMatch = line.match(/^([+\-#])?([\w-]+)(\(\))?:\s*([^{]+)(?:\s*\{([^}]+)\})?/);
+            if (fieldMatch && !line.includes('shape:') && !line.includes('label:') && !line.includes('near:')) {
+                const visibility = fieldMatch[1] || '';
+                const fieldName = fieldMatch[2].trim();
+                const isMethod = fieldMatch[3] === '()';
+                const fieldType = fieldMatch[4].trim();
+                const constraintStr = fieldMatch[5]?.trim();
 
                 const field: D2Field = {
-                    name: fieldName,
+                    name: visibility + fieldName + (isMethod ? '()' : ''),
                     type: fieldType,
                     range: {
                         start: { line: startLine + i, column: 0 },

@@ -614,7 +614,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </Button>
         </div>
 
-        <div className="flex flex-1 flex-col lg:flex-row overflow-hidden">
+        <div className="flex flex-1 flex-col lg:flex-row overflow-hidden relative">
           {/* Left Sidebar - Navigation - Hidden on mobile/tablet */}
           <div className="hidden lg:block">
             <DiagramEditorSidebar
@@ -674,7 +674,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Right Panel - Canvas View */}
-          <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'}`} style={{ position: 'relative' }}>
             <DiagramCanvasHeader
               currentD2Code={d2Processor.currentD2Code}
               compiledSvg={d2Processor.compiledSvg}
@@ -743,24 +743,23 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             />
           </div>
 
-          {/* Widget Panel - Shows on right side when element is selected in code mode */}
+          {/* Widget Panel - Absolutely positioned on right side */}
           {viewMode === 'code' && d2Processor.selectedDiagramId && (
-            <D2WidgetPanel
-              d2Code={d2Processor.editableD2Code}
-              selectedDiagramId={d2Processor.selectedDiagramId}
-              isTextSelection={d2Processor.isTextSelection}
-              onCodeUpdate={(newCode) => {
-                // Update the code in state
-                d2Processor.setEditableD2Code(newCode);
-                d2Processor.setHasUnsavedChanges(true);
-                // Immediately save and compile with the new code
-                d2Processor.saveD2Code(newCode);
-              }}
-              onClose={() => {
-                // Clear the selection when widget is closed
-                d2Processor.setSelectedDiagramId(null, false);
-              }}
-            />
+            <div style={{ position: 'absolute', right: 0, top: 0, height: '100%', width: 320, zIndex: 20 }}>
+              <D2WidgetPanel
+                d2Code={d2Processor.editableD2Code}
+                selectedDiagramId={d2Processor.selectedDiagramId}
+                isTextSelection={d2Processor.isTextSelection}
+                onCodeUpdate={(newCode) => {
+                  d2Processor.setEditableD2Code(newCode);
+                  d2Processor.setHasUnsavedChanges(true);
+                  d2Processor.saveD2Code(newCode);
+                }}
+                onClose={() => {
+                  d2Processor.setSelectedDiagramId(null, false);
+                }}
+              />
+            </div>
           )}
         </div>
       </div>
