@@ -1001,8 +1001,219 @@ Sequential: T041, T042 (refinement tasks)
 - src/components/github/github-oauth-dialog.tsx
 - src/lib/server/__tests__/token-encryption.test.ts (if exists)
 
+---
+
+## Phase 9: Improved GitHub Disconnect Flow *(December 3, 2025)*
+
+**Goal**: Replace soft-delete disconnect flow with user-guided GitHub App uninstall and complete data cleanup
+
+**Status**: 🆕 Ready for Implementation  
+**Priority**: P2 (Important for data hygiene and proper lifecycle management)  
+**Estimated Effort**: 4-6 hours
+
+### Backend: Disconnect API Endpoints (3 new endpoints)
+
+- [ ] **T200** [P2] Create disconnect initiate endpoint (`src/app/api/github/disconnect/initiate/route.ts`):
+  - POST handler with connectionId parameter
+  - Verify user authentication via `getUser()`
+  - Verify user owns connection via `getSourceControlConnection()`
+  - Generate GitHub settings URL: `https://github.com/settings/installations/${installationId}`
+  - Count affected workspaces (repositories → workspace settings)
+  - Return: `{ githubSettingsUrl, installationId, displayName, affectedWorkspaces }`
+  - Error handling: 401 (not authenticated), 404 (connection not found), 400 (not GitHub App)
+  - **Dependencies**: Existing `getSourceControlConnection()`
+  - **Testing**: Create connection → call endpoint → verify URL format
+
+- [ ] **T201** [P2] Create status polling endpoint (`src/app/api/github/disconnect/status/[installationId]/route.ts`):
+  - GET handler with installationId path parameter
+  - Verify user authentication via `getUser()`
+  - Look up connection via `findSourceControlConnectionByInstallationId()`
+  - Return 404 if not found (success indicator)
+  - Return 200 with `{ exists: true, isActive, displayName }` if found
+  - Verify user ownership (403 if mismatch)
+  - **Dependencies**: Existing `findSourceControlConnectionByInstallationId()`
+  - **Testing**: Poll existing connection → 200, poll after deletion → 404
+
+- [ ] **T202** [P2] Create manual cleanup endpoint (`src/app/api/github/disconnect/manual/route.ts`):
+  - POST handler with connectionId parameter
+  - Verify user authentication via `getUser()`
+  - Verify user owns connection via `getSourceControlConnection()`
+  - Count repositories and workspace settings (for logging/feedback)
+  - Call `deleteSourceControlConnection(connectionId, userId)`
+  - Return: `{ success: true, message, deletedRecords: { repositories, workspaceSettings } }`
+  - Error handling: 401 (not authenticated), 404 (connection not found)
+  - **Dependencies**: Existing `deleteSourceControlConnection()`
+  - **Testing**: Create connection → call endpoint → verify deletion cascade
+
+### Backend: Webhook Handler Modification (1 file change)
+
+- [ ] **T203** [P2] Modify webhook `installation.deleted` case (`src/app/api/webhook/github/route.ts`):
+  - Change from soft-delete to hard-delete
+  - **Before**: `await prisma.sourceControlConnection.update({ where: { id }, data: { isActive: false } })`
+  - **After**: `await deleteSourceControlConnection(connection.id, connection.userId)`
+  - Add try-catch for idempotency (Prisma P2025 error = already deleted, continue silently)
+  - Add logging: `console.log('RAJA: GitHub App uninstalled, connection deleted', { installationId, connectionId, userId })`
+  - Import `deleteSourceControlConnection` from `@/prisma/sourceControlFunctions`
+  - **Dependencies**: Existing webhook handler, `deleteSourceControlConnection()`
+  - **Testing**: Send test webhook → verify connection deleted in database
+
+### Backend: Server Action Update (1 file change)
+
+- [ ] **T204** [P2] Update disconnect server action (`src/app/actions/source-control-actions.ts`):
+  - Change `disconnectSourceControlConnectionAction()` to use hard delete
+  - Replace `await deactivateSourceControlConnection(connectionId, userId)` with `await deleteSourceControlConnection(connectionId, userId)`
+  - Update import: remove `deactivateSourceControlConnection`, add `deleteSourceControlConnection`
+  - Keep existing ownership verification and workspace counting logic
+  - Update return message to reflect deletion (not deactivation)
+  - **Dependencies**: Existing `deleteSourceControlConnection()`
+  - **Testing**: Call action → verify deletion cascade in database
+
+### Frontend: UI Components (2 file changes)
+
+- [ ] **T205** [P2] Update DisconnectConnectionDialog (`src/components/github/disconnect-connection-dialog.tsx`):
+  - Add props: `githubSettingsUrl?: string`, `onManualCleanup?: () => void`
+  - Update dialog content with GitHub uninstall instructions:
+    - "To properly disconnect, uninstall the app from GitHub"
+    - Step-by-step instructions (3 steps)
+    - Visual callout with border and background
+  - Update button text to "Open GitHub Settings"
+  - Add ExternalLink icon to button
+  - Show affected workspaces warning (yellow callout)
+  - Add manual cleanup section (conditionally shown)
+  - **Dependencies**: shadcn AlertDialog, AlertCircle, ExternalLink icons
+  - **Testing**: Open dialog → verify instructions clear, button opens GitHub
+
+- [ ] **T206** [P2] Add disconnect polling logic to ConnectionCard (`src/components/github/connection-card.tsx`):
+  - Add state: `isPolling`, `pollingTimeout`, `githubSettingsUrl`, `installationId`
+  - Update `handleDisconnect` function:
+    - Call `POST /api/github/disconnect/initiate`
+    - Open GitHub settings in new window via `window.open()`
+    - Start status polling with `startStatusPolling()`
+  - Implement `startStatusPolling()`:
+    - Poll `GET /api/github/disconnect/status/:installationId` every 5 seconds
+    - Max 24 attempts (2 minutes)
+    - On 404: Show success toast, close dialog, refresh parent
+    - On timeout: Set `pollingTimeout = true`, show manual cleanup option
+  - Implement `handleManualCleanup()`:
+    - Call `POST /api/github/disconnect/manual`
+    - Show success/error toast
+    - Close dialog, refresh parent
+  - Update dialog usage to pass new props
+  - **Dependencies**: T205 (updated dialog component), fetch API
+  - **Testing**: Initiate disconnect → verify polling, verify manual fallback
+
+### Testing & Validation
+
+- [ ] **T207** [P2] Test happy path (webhook success):
+  - Create test GitHub App installation
+  - Initiate disconnect via UI
+  - Uninstall app from GitHub settings
+  - Verify webhook received and processed
+  - Verify connection deleted from database
+  - Verify repositories cascade deleted
+  - Verify workspace settings cascade deleted
+  - Verify UI polling detects 404 and shows success
+  - **Expected**: Complete disconnect in <30 seconds
+
+- [ ] **T208** [P2] Test manual cleanup fallback:
+  - Initiate disconnect via UI
+  - Do NOT uninstall app (simulate webhook failure)
+  - Wait for polling timeout (2 minutes)
+  - Verify manual cleanup button appears
+  - Click manual cleanup
+  - Verify connection deleted
+  - Verify success message shown
+  - **Expected**: Manual cleanup completes successfully
+
+- [ ] **T209** [P2] Test idempotency:
+  - Trigger webhook multiple times for same installation
+  - Verify no errors on subsequent deliveries
+  - Verify Prisma P2025 error handled gracefully
+  - Test manual cleanup after webhook already processed
+  - **Expected**: No errors, graceful handling
+
+- [ ] **T210** [P2] Test error scenarios:
+  - Invalid webhook signature → 401 error
+  - User doesn't own connection → 403 error
+  - Connection already deleted → 404 (success)
+  - Network error during polling → Continue polling
+  - **Expected**: All errors handled with clear messages
+
+### Documentation Updates
+
+- [ ] **T211** [P2] Update quickstart.md with disconnect flow section:
+  - Add "Phase 9: Improved Disconnect Flow" section
+  - Document new endpoints and webhook changes
+  - Include testing instructions
+  - Add database verification queries
+  - **Dependencies**: Implementation complete
+
+- [ ] **T212** [P2] Update API documentation:
+  - Add disconnect endpoints to API contracts
+  - Document webhook behavior change
+  - Include sequence diagrams
+  - **Dependencies**: Implementation complete
+
+---
+
+## Task Summary (Including Phase 9)
+
+**Total Tasks**: 212 (202 original + 10 new for disconnect flow)
+
+**New Phase 9 Tasks**:
+- Backend API: 3 tasks (T200-T202)
+- Webhook: 1 task (T203)
+- Server Action: 1 task (T204)
+- Frontend: 2 tasks (T205-T206)
+- Testing: 4 tasks (T207-T210)
+- Documentation: 2 tasks (T211-T212)
+
+**Estimated Effort for Phase 9**: 4-6 hours
+- Backend (T200-T204): 2 hours
+- Frontend (T205-T206): 2 hours
+- Testing (T207-T210): 1-2 hours
+- Documentation (T211-T212): 30 minutes
+
+**Priority**: P2 (Important but not blocking core functionality)
+
+**Dependencies**:
+- Requires Phase 3 (webhook handler) complete
+- Requires Phase 4 (server actions) complete
+- Requires Phase 6 (connection management UI) complete
+- Reuses existing `deleteSourceControlConnection()` from Prisma layer
+- No schema migrations needed (cascade deletes already configured)
+
+---
+
+## Final Summary
+
+**Format Validation**: ✅ All tasks follow checklist format  
+**Dependency Analysis**: ✅ Story completion order defined  
+**Parallel Opportunities**: ✅ 24+ tasks can run in parallel  
+**MVP Defined**: ✅ User Story 1 (Phase 1-3)  
+**Estimated Timeline**: 15-21 days for full feature (including disconnect flow)  
+**Update**: December 3, 2025 - Added Phase 9 for improved GitHub disconnect flow
+
+**Changes Made**:
+1. ❌ **Removed T005** (token-encryption.ts) - not needed for GitHub App
+2. ✅ **Added T010b** (installation-token-cache.ts) - memory cache for tokens
+3. ✅ **Added T012b** (setup route) - complete installation setup
+4. ✅ **Added T012c** (webhook handler) - handle installation events
+5. ✅ **Updated all tasks** to use GitHub App terminology (installation, not OAuth)
+6. 📝 **Added DELETE section** - 5 OAuth files to remove
+7. 🔒 **Updated security checklist** - removed OAuth token encryption references
+8. 📦 **Updated deployment checklist** - GitHub App setup instead of OAuth App
+9. 🆕 **Added Phase 9** - Improved GitHub disconnect flow (T200-T212)
+
+**Files to DELETE** (OAuth no longer needed):
+- src/lib/server/github-oauth-service.ts
+- src/lib/server/token-encryption.ts
+- src/app/actions/github-oauth-actions.ts
+- src/components/github/github-oauth-dialog.tsx
+- src/lib/server/__tests__/token-encryption.test.ts (if exists)
+
 **Next Step**: 
 1. Delete OAuth files listed above
-2. Begin Phase 1 (Setup) → T001-T004 (GitHub App registration, private key setup, webhook configuration)
-3. Implement Phase 2 (Core Services) focusing on GitHub App services
+2. Implement Phase 9 (Disconnect Flow) → T200-T212 (3 new endpoints, webhook modification, UI updates)
+3. Or continue with remaining phases if not yet complete
 

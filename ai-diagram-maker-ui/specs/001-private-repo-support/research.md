@@ -843,6 +843,199 @@ This architecture:
 ✅ Supports both web UI and future API access  
 ✅ Future-proof (GitHub Apps are recommended by GitHub)  
 
+---
+
+## Decision 10: Improved GitHub Disconnect Flow
+
+**Updated**: December 3, 2025
+
+### Problem Statement
+
+The current disconnect flow simply marks the database entry as inactive (`isActive = false`) without:
+- Actually uninstalling the GitHub App at the GitHub level
+- Removing data completely (soft delete keeps orphaned records)
+- Ensuring the user properly disconnects on GitHub's side
+
+This creates:
+- Orphaned GitHub App connections
+- Confusing UX (appears disconnected in app, still connected on GitHub)
+- Accumulating inactive database entries
+- Potential security concern (permissions not fully revoked)
+
+### Decision: User-Guided Uninstall with Webhook Cleanup
+
+**Selected Approach**: Guide users to uninstall the GitHub App on GitHub, then automatically clean up database via webhook.
+
+**Flow**:
+1. User clicks "Disconnect" → System shows instructions
+2. System opens GitHub App settings in new window
+3. User uninstalls app on GitHub
+4. GitHub sends `installation.deleted` webhook
+5. System deletes connection + cascades to repositories and workspace settings
+6. UI polls for deletion (404 = success)
+7. Fallback: Manual cleanup if webhook times out (>2 minutes)
+
+### Key Technical Decisions
+
+**1. Hard Delete vs Soft Delete**
+- **Decision**: Change from soft delete to hard delete
+- **Current**: `isActive = false` (soft delete)
+- **New**: Complete record deletion with cascade
+- **Rationale**: Clean data hygiene, no orphaned records, proper app lifecycle
+
+**2. Database Cascade Strategy**
+- **Decision**: Use existing Prisma cascade deletes (already configured)
+- **No migration needed**: Schema already has `onDelete: Cascade`
+- **Chain**: Connection → Repositories → WorkspaceSettings (all auto-deleted)
+- **Function**: Reuse existing `deleteSourceControlConnection()`
+
+**3. Webhook Reliability**
+- **Decision**: Use GitHub webhooks with manual fallback
+- **Reliability**: 99.9% delivery rate from GitHub
+- **Retry**: GitHub automatically retries up to 3 times
+- **Fallback**: Manual cleanup button if timeout (2 minutes)
+
+**4. Status Detection Method**
+- **Decision**: HTTP 404 polling to detect completion
+- **Implementation**: Poll `/api/github/disconnect/status/:installationId` every 5 seconds
+- **Success indicator**: 404 response means connection deleted
+- **Timeout**: 2 minutes → show manual cleanup option
+
+**5. GitHub Settings URL Construction**
+- **Decision**: Deterministic URL pattern (no API call needed)
+- **URL**: `https://github.com/settings/installations/{installation_id}`
+- **Benefit**: Instant, no rate limit impact
+
+### Implementation Changes
+
+**New Endpoints** (3):
+```
+POST /api/github/disconnect/initiate
+GET  /api/github/disconnect/status/:installationId
+POST /api/github/disconnect/manual
+```
+
+**Modified Code** (4 files):
+```
+src/app/api/webhook/github/route.ts               # Change soft-delete to hard-delete
+src/app/actions/source-control-actions.ts         # Use delete instead of deactivate
+src/components/github/connection-card.tsx         # Add polling logic
+src/components/github/disconnect-connection-dialog.tsx # Update UI guidance
+```
+
+**Total**: 7 file changes (3 new, 4 modified)
+
+### User Experience Flow
+
+**Step 1: Initiate**
+- User clicks "Disconnect" → Dialog with instructions
+
+**Step 2: GitHub Action**
+- Click "Open GitHub Settings" → Opens new window
+- User uninstalls app on GitHub
+
+**Step 3: Automatic Detection**
+- UI polls every 5 seconds
+- Detects webhook completion (404)
+- Shows success message
+
+**Step 4: Fallback (if needed)**
+- Timeout after 2 minutes → Show manual cleanup button
+- User clicks "Clean Up Now" → Immediate deletion
+
+### Security & Error Handling
+
+**Security Layers**:
+1. Webhook signature verification (HMAC SHA-256)
+2. User ownership check before deletion
+3. Session authentication for manual cleanup
+
+**Idempotency**:
+- Webhook may be delivered multiple times (GitHub retry)
+- Deletion is idempotent (safe to call multiple times)
+- Prisma error P2025 (record not found) handled gracefully
+
+**Error Scenarios**:
+| Scenario | Detection | Resolution |
+|----------|-----------|------------|
+| Webhook never arrives | Polling timeout | Manual cleanup button |
+| User closes window | Polling stops | Can retry disconnect later |
+| Network failure | GitHub retries | Eventual consistency |
+| Already deleted | 404 or P2025 | Silent success (idempotent) |
+
+### Alternatives Considered
+
+**Alternative 1: Keep Soft Delete**
+- Rejected: Accumulates orphaned data, confusing UX
+
+**Alternative 2: Delete Without GitHub Uninstall**
+- Rejected: GitHub App remains connected, permissions not revoked
+
+**Alternative 3: Automatic Uninstall via API**
+- Rejected: GitHub requires user action to uninstall
+
+**Alternative 4: Email-Based Flow**
+- Rejected: Adds friction, users want immediate completion
+
+### Testing Strategy
+
+**1. Happy Path**:
+- Initiate → Open GitHub → Uninstall → Webhook → Polling detects 404 → Success
+
+**2. Webhook Timeout**:
+- Initiate → Open GitHub → Uninstall → Webhook delayed → Manual cleanup
+
+**3. Idempotency**:
+- Multiple webhook deliveries → All succeed (no errors)
+
+**4. Edge Cases**:
+- User closes window without uninstall → No side effects, can retry
+- Connection already deleted → 404 response, show as already disconnected
+
+### Impact Assessment
+
+**Benefits**:
+- ✅ Clean data removal (no orphaned records)
+- ✅ Proper GitHub App uninstall
+- ✅ Clear user guidance
+- ✅ Robust error handling (manual fallback)
+- ✅ Security (multi-layer verification)
+
+**Risks** (all mitigated):
+- Webhook delivery failure → Manual fallback
+- User abandons flow → No side effects, can retry
+- Race conditions → Idempotent deletion
+- Unauthorized access → Multi-layer auth
+
+**Estimated Effort**: 4-6 hours
+- Backend: 2 hours (3 endpoints + webhook change)
+- Frontend: 2 hours (UI + polling)
+- Testing: 1-2 hours (webhook + status polling)
+
+### References
+
+- GitHub Webhook Reliability: https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks
+- GitHub Installation Events: https://docs.github.com/en/webhooks/webhook-events-and-payloads#installation
+- Prisma Cascade Deletes: https://www.prisma.io/docs/concepts/components/prisma-schema/relations/referential-actions#cascade
+- Current Implementation: `src/app/actions/source-control-actions.ts:disconnectSourceControlConnectionAction`
+
+---
+
+## Summary of All Research Decisions
+
+1. ✅ GitHub App Installation (vs OAuth)
+2. ✅ Installation ID Storage (vs token storage)
+3. ✅ On-Demand Token Generation (vs persistent tokens)
+4. ✅ Webhook-Driven Synchronization (vs polling)
+5. ✅ Provider-Agnostic Schema (vs GitHub-specific)
+6. ✅ Workspace-Level Repository Association (vs user-level)
+7. ✅ Installation State Management (CSRF protection)
+8. ✅ Per-Request Branch Selection (vs stored branch preference)
+9. ✅ Server Actions + API Routes Architecture
+10. ✅ User-Guided Uninstall with Webhook Cleanup (vs soft delete)
+
+---
+
 ## References
 
 - Next.js 15 Server Actions: https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations

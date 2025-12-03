@@ -336,9 +336,81 @@ prisma/
 
 ---
 
+### Phase 8: Improved GitHub Disconnect Flow
+
+**Deliverables**:
+1. User-guided uninstall flow:
+   - Instructions dialog with step-by-step guidance
+   - "Open GitHub Settings" button with installation-specific URL
+   - Status polling UI (every 5 seconds)
+   - Success detection via 404 response
+2. Disconnect initiate endpoint (`/api/github/disconnect/initiate`):
+   - Verify user ownership of connection
+   - Generate GitHub settings URL
+   - Return metadata for polling (installationId, displayName)
+3. Status polling endpoint (`/api/github/disconnect/status/:installationId`):
+   - Check if connection still exists
+   - Return 404 when deleted (success indicator)
+   - Verify user authorization
+4. Manual cleanup endpoint (`/api/github/disconnect/manual`):
+   - Fallback for webhook timeout (>2 minutes)
+   - User-confirmed deletion
+   - Same deletion logic as webhook
+5. Webhook handler modification:
+   - Change `installation.deleted` case from soft-delete to hard-delete
+   - Call `deleteSourceControlConnection()` instead of update
+   - Idempotent handling (P2025 error = already deleted)
+6. UI component updates:
+   - Update `DisconnectConnectionDialog` with GitHub guidance
+   - Add polling logic to `ConnectionCard`
+   - Show manual cleanup button on timeout
+   - Toast notifications for status updates
+7. Testing:
+   - Real GitHub App uninstall testing
+   - Webhook processing verification
+   - Status polling validation
+   - Cascade deletion verification (repositories + workspace settings)
+   - Manual cleanup fallback testing
+   - Idempotency testing (duplicate webhooks)
+
+**Key Benefits**:
+- Clean data removal (hard delete vs soft delete)
+- Proper GitHub App uninstall (not just database update)
+- Zero orphaned records (cascade deletes)
+- Clear user guidance (step-by-step instructions)
+- Robust error handling (manual fallback)
+- Idempotent operations (safe for retries)
+
+**Implementation Details**:
+- Reuse existing `deleteSourceControlConnection()` from Prisma functions
+- No schema migration needed (cascade deletes already configured)
+- 3 new API endpoints, 4 modified files
+- Status polling with 5-second interval, 2-minute timeout
+- GitHub webhook signature validation already implemented
+
+**Dependencies**: Phase 3 (Webhook handler), Phase 4 (Server Actions), Phase 6 (Connection Management UI)
+
+**Estimated Effort**: 1 day (4-6 hours)
+
+**Testing Checklist**:
+- [ ] User initiates disconnect → Instructions shown
+- [ ] GitHub settings open in new window with correct installation ID
+- [ ] User uninstalls app → Webhook received and processed
+- [ ] Connection deleted completely (verified in database)
+- [ ] Repositories cascade deleted (verified in database)
+- [ ] Workspace settings cascade deleted (verified in database)
+- [ ] UI polling detects 404 → Success message shown
+- [ ] Webhook timeout → Manual cleanup button appears
+- [ ] Manual cleanup → Connection deleted immediately
+- [ ] Duplicate webhook deliveries → Handled gracefully (idempotent)
+- [ ] Invalid signature → Webhook rejected
+- [ ] User ownership verified before deletion
+
+---
+
 ## Timeline Summary
 
-**Total Estimated Effort**: 14-21 days (3-4 weeks)
+**Total Estimated Effort**: 15-22 days (3-4.5 weeks)
 
 **Critical Path**:
 1. Phase 1 (Infrastructure) → Phase 2 (Database) → Phase 3 (API) → Phase 4 (Actions) → Phase 5 (UI) → Phase 6 (Testing) → Phase 7 (Deploy)

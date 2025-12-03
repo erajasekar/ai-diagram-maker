@@ -79,9 +79,30 @@ A user wants to view and manage all their GitHub connections and see which repos
 
 1. **Given** user is logged in, **When** user navigates to Profile → Source Control Settings, **Then** system displays list of all GitHub App installations with provider name, display name (GitHub account/organization), and installation status
 2. **Given** user views installation list, **When** user expands an installation, **Then** system shows all workspaces associated with repositories from that installation
-3. **Given** user views installation details, **When** user clicks "Uninstall" on an installation, **Then** system confirms action and removes installation (affecting all associated workspaces)
+3. **Given** user views installation details, **When** user clicks "Disconnect" on an installation, **Then** system guides user through proper GitHub App uninstallation and removes all data
 4. **Given** user uninstalled an installation, **When** user clicks "Install GitHub App", **Then** system initiates GitHub App installation flow to establish new connection
 5. **Given** user views workspace associations, **When** user clicks "Change Repository" for a workspace, **Then** system allows repository reassociation from any installed account/organization
+
+---
+
+### User Story 6 - Improved GitHub Disconnect Flow (Priority: P2)
+
+A user wants to properly disconnect their GitHub account by uninstalling the GitHub App and ensuring all data is cleaned up. The system guides them through the GitHub App uninstall process and automatically cleans up database entries when the uninstall is detected.
+
+**Why this priority**: Important for data hygiene and proper app lifecycle management. Prevents orphaned database entries and ensures users actually disconnect at the GitHub level, not just the application level.
+
+**Independent Test**: Can be tested by clicking disconnect on a GitHub connection, following the guided uninstall flow on GitHub, and verifying complete data removal. Delivers value by ensuring clean disconnection.
+
+**Acceptance Scenarios**:
+
+1. **Given** user has a GitHub connection, **When** user clicks "Disconnect" on the connection, **Then** system displays instructions to uninstall the app from GitHub's settings page
+2. **Given** user sees disconnect instructions, **When** user clicks "Open GitHub Settings", **Then** system opens GitHub App installation settings in a new window
+3. **Given** GitHub settings are open, **When** user uninstalls the app from GitHub, **Then** GitHub sends webhook to application
+4. **Given** webhook is received, **When** system processes installation.deleted event, **Then** system completely deletes the connection and all related data (repositories, workspace associations)
+5. **Given** user is waiting for disconnect, **When** webhook completes data deletion, **Then** system detects completion via status polling and shows success message
+6. **Given** webhook delivery fails or times out (>2 minutes), **When** user is still waiting, **Then** system displays manual cleanup option
+7. **Given** manual cleanup option is shown, **When** user clicks "Clean Up Now", **Then** system deletes connection immediately after user confirmation
+8. **Given** connection is deleted, **When** user views connections page, **Then** deleted connection no longer appears in the list
 
 ---
 
@@ -156,9 +177,23 @@ A user creating or editing a workspace wants to proactively connect a GitHub rep
 - **FR-023**: System MUST provide Source Control Settings page accessible from user profile menu
 - **FR-024**: System MUST display all GitHub connections with provider name, display name (username), and connection status
 - **FR-025**: System MUST show workspace-repository associations for each connection
-- **FR-026**: System MUST allow users to disconnect GitHub accounts with confirmation dialog
+- **FR-026**: System MUST allow users to disconnect GitHub accounts with proper uninstall guidance
 - **FR-027**: System MUST allow users to initiate new GitHub connection from settings page
 - **FR-028**: System MUST allow users to change repository associations from settings page
+
+#### GitHub Disconnect Flow
+
+- **FR-040**: System MUST guide users to GitHub App settings page when disconnect is initiated
+- **FR-041**: System MUST open GitHub App installation settings in new window with correct installation ID
+- **FR-042**: System MUST provide clear step-by-step instructions for uninstalling the app on GitHub
+- **FR-043**: System MUST receive and process installation.deleted webhook events from GitHub
+- **FR-044**: System MUST completely delete SourceControlConnection records when app is uninstalled (not mark as inactive)
+- **FR-045**: System MUST cascade delete all related records (SourceControlRepository, WorkspaceSourceControlSettings) when connection is deleted
+- **FR-046**: System MUST provide status polling endpoint that returns 404 when connection is successfully deleted
+- **FR-047**: System MUST display success message when disconnect completion is detected
+- **FR-048**: System MUST provide manual cleanup option if webhook delivery times out (>2 minutes)
+- **FR-049**: System MUST verify user ownership before allowing manual cleanup
+- **FR-050**: System MUST handle idempotent deletion (multiple webhook deliveries or manual cleanup after webhook)
 
 #### Reusable Connection Flow
 
@@ -210,4 +245,9 @@ The following entities (already defined in database schema) are used to support 
 - **SC-008**: Error messages result in successful user recovery actions (retry, reinstall) in 80% of error scenarios
 - **SC-009**: Repository connection flow can be reused in at least 2 different interfaces (chat and workspace settings) without code duplication
 - **SC-010**: System architecture supports adding new source control providers (GitLab, Bitbucket) without modifying core connection or diagram generation logic
+- **SC-011**: Users can complete GitHub disconnect flow in under 60 seconds from clicking disconnect to completion
+- **SC-012**: GitHub App uninstall webhook delivery success rate exceeds 99%
+- **SC-013**: Zero orphaned database records after disconnect (no SourceControlConnection, SourceControlRepository, or WorkspaceSourceControlSettings remain)
+- **SC-014**: Manual cleanup fallback is used in less than 5% of disconnect attempts
+- **SC-015**: Disconnect flow provides clear user feedback at each step with no confusion about status
 
