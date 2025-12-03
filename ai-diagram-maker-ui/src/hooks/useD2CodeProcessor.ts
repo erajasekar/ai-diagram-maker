@@ -38,7 +38,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   processD2Code: (d2Code: string, source: D2CodeSource) => void;
   compileD2Code: (d2Code: string, isFromLLM?: boolean) => Promise<string | null>; // Returns compilationError or null
   handleCodeChange: (newCode: string) => void;
-  saveD2Code: () => Promise<void>;
+  saveD2Code: (codeOverride?: string) => Promise<void>;
   copyD2Code: (viewMode: "chat" | "code") => Promise<void>;
   exportSvg: () => void;
   exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
@@ -492,17 +492,21 @@ export const useD2CodeProcessor = ({
     setHasUnsavedChanges(newCode !== currentD2Code);
   }, [currentD2Code]);
 
-  const saveD2Code = useCallback(async () => {
-    if (!hasUnsavedChanges) return;
+  const saveD2Code = useCallback(async (codeOverride?: string) => {
+    const codeToSave = codeOverride ?? editableD2Code;
+
+    // If using override, we always save. Otherwise check hasUnsavedChanges
+    if (!codeOverride && !hasUnsavedChanges) return;
 
     setIsSaving(true);
     try {
       // Update current code state
-      setCurrentD2Code(editableD2Code);
+      setCurrentD2Code(codeToSave);
+      setEditableD2Code(codeToSave);
       setHasUnsavedChanges(false);
 
       // Compile the code first to get any compilation error
-      const compilationError = await compileD2Code(editableD2Code, false);
+      const compilationError = await compileD2Code(codeToSave, false);
 
       // Save user-edited code to database with compilation result
       const mockMessage: CustomUIMessage = {
@@ -521,7 +525,7 @@ export const useD2CodeProcessor = ({
 
       // Save with compilation error if any
       await saveDiagramToDatabase(
-        editableD2Code,
+        codeToSave,
         mockMessage,
         userPrompt,
         D2CodeSource.USER_EDIT,

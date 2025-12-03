@@ -750,11 +750,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               selectedDiagramId={d2Processor.selectedDiagramId}
               isTextSelection={d2Processor.isTextSelection}
               onCodeUpdate={(newCode) => {
-                // Update the code and trigger save
+                // Update the code in state
                 d2Processor.setEditableD2Code(newCode);
                 d2Processor.setHasUnsavedChanges(true);
-                // Auto-save after widget update
-                handleSaveCode();
+                // Immediately save and compile with the new code
+                d2Processor.saveD2Code(newCode);
               }}
               onClose={() => {
                 // Clear the selection when widget is closed
