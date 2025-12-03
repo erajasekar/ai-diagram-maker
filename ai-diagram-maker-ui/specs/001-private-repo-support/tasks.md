@@ -23,7 +23,7 @@ This document provides a dependency-ordered, actionable task list for implementi
 
 ---
 
-## Implementation Status (Updated: November 22, 2025)
+## Implementation Status (Updated: December 3, 2025)
 
 ### ✅ Completed Features (Phases 1-5)
 
@@ -53,29 +53,45 @@ This document provides a dependency-ordered, actionable task list for implementi
 - docs/private-repo-ux-improvements.md
 - User guide updated at https://www.aidiagrammaker.com/user-guide#code-to-diagram
 
-### ✅ Complete: Phase 6 - Connection Management
+### 🔄 Needs Reimplementation: Phase 6 - Improved Connection Management
 
-**Goal**: Build UI for users to view and manage their connected GitHub accounts
+**Goal**: Replace soft-delete disconnect with proper GitHub App uninstall flow and complete data cleanup
 
-**What Exists**:
-- ✅ Server action: `disconnectSourceControlConnectionAction()` (fully functional)
-- ✅ Server action: `getSourceControlConnectionsAction()` (fully functional)
-- ✅ Server action: `getConnectionWithRepositoriesAndWorkspacesAction()` (fully functional)
-- ✅ Data model: Complete schema for connections, repositories, workspaces
+**Problem with Current Implementation**:
+- ❌ Uses soft-delete (set `isActive = false`) instead of proper deletion
+- ❌ Doesn't guide users to actually uninstall GitHub App
+- ❌ Can leave orphaned database records
+- ❌ No verification that app was uninstalled at GitHub level
+- ❌ Simple confirmation dialog doesn't reflect proper disconnect process
+
+**What Will Be Replaced**:
+- ❌ Old `DisconnectConnectionDialog` component (soft-delete approach)
+- ❌ `disconnectSourceControlConnectionAction()` using `deactivateSourceControlConnection()`
+- ❌ Webhook handler using soft-delete for `installation.deleted` event
+- ❌ Connection status display showing "Active/Inactive" states
+
+**New Design (To Be Implemented)**:
+- ✅ User-guided GitHub App uninstall with step-by-step instructions
+- ✅ Hard delete (complete removal) when app is uninstalled
+- ✅ Status polling (5-second interval) to detect webhook completion
+- ✅ Manual cleanup fallback if webhook times out (>2 minutes)
+- ✅ Cascade deletion of connection + repositories + workspace settings
+- ✅ Zero orphaned records guarantee
+- ✅ Idempotent operations (safe for duplicate webhooks)
+
+**What Stays (Good Parts from Old Implementation)**:
 - ✅ Connections page at `/account/connections`
-- ✅ ConnectionCard component to display each GitHub account
-- ✅ ConnectionDetails component to show repositories
-- ✅ WorkspaceAssociations component to show usage
-- ✅ DisconnectConnectionDialog for confirmation
-- ✅ EmptyConnectionsState for no connections
-- ✅ Error handling and loading states throughout
+- ✅ ConnectionCard component (will be updated, not replaced)
+- ✅ ConnectionDetails component (showing repositories)
+- ✅ WorkspaceAssociations component (showing usage)
+- ✅ EmptyConnectionsState component
 - ✅ Navigation link in account menu
-- ✅ Toast notifications for all actions
-- ✅ Responsive design (mobile, tablet, desktop)
+- ✅ getSourceControlConnectionsAction() (works fine)
+- ✅ getConnectionWithRepositoriesAndWorkspacesAction() (works fine)
 
-**Status**: ✅ Complete (November 22, 2025)
+**Status**: 🔄 Needs Reimplementation (December 3, 2025)
 
-**Implementation Summary**: Users can now view all their GitHub connections in a dedicated page at `/account/connections`, see which repositories and workspaces use each connection, disconnect connections with confirmation, and connect additional accounts. The UI includes proper loading states, error handling, and toast notifications for all actions.
+**Estimated Effort**: 4-6 hours (16 tasks: 3 cleanup + 6 backend + 2 frontend + 3 testing + 2 polish)
 
 ### ⏸️ Deferred: Phase 7 - Workspace Settings Integration
 
@@ -105,13 +121,17 @@ This document provides a dependency-ordered, actionable task list for implementi
 | Phase 3 | US1 - First Connection & Diagram | 17 | 17/17 | 8 tasks | ✅ Complete + UX enhancements |
 | Phase 4 | US2 - Repository Reuse | 4 | 4/4 | 2 tasks | ✅ Complete |
 | Phase 5 | US3 - Change Repository | 4 | 4/4 | 2 tasks | ✅ Complete |
-| Phase 6 | US4 - Connection Management | 16 | 16/16 | 8 tasks | ✅ Complete |
+| Phase 6 | US4 & US6 - Improved Connection Mgmt | 16 | 0/16 | 11 tasks | 🔄 Needs Reimplementation |
 | Phase 7 | US5 - Workspace Integration | 3 | 0/3 | 2 tasks | ⏸️ Deferred (low priority) |
 | Phase 8 | Polish & Cross-Cutting | 8 | 3/8 | 3 tasks | 🔨 Partial (basic done) |
-| **Total** | | **63** | **55/63** | **33** | **87% complete** |
+| **Total** | | **63** | **39/63** | **34** | **62% complete (needs Phase 6 rewrite)** |
+
+**IMPORTANT UPDATE (December 3, 2025)**:
+Phase 6 needs to be reimplemented with improved disconnect flow. Old soft-delete implementation must be replaced.
 
 **Key Updates from Original Plan**:
-- ✅ Phases 1-6 complete (55 tasks) - Core private repo feature fully functional with connection management
+- ✅ Phases 1-5 complete (39 tasks) - Core diagram generation working
+- 🔄 Phase 6 needs reimplementation - Old design replaced with proper GitHub App uninstall flow
 - ⏸️ Phase 7 deferred - Connection in chat works well, workspace settings can wait
 - 🔨 Phase 8 partially done - Basic error handling done, advanced monitoring remains
 
@@ -122,14 +142,15 @@ This document provides a dependency-ordered, actionable task list for implementi
 - ✅ Users can change repositories via dropdown
 - ✅ Multiple GitHub accounts supported
 - ✅ Streamlined UX with contextual messaging
-- ✅ Connection management page at `/account/connections`
-- ✅ View all connections with repositories and workspace associations
-- ✅ Disconnect connections with confirmation dialog
-- ✅ Connect additional GitHub accounts
-- ✅ Comprehensive error handling and loading states
 
-**Next Priority: Phase 8 - Polish & Monitoring (Optional)**
-Focus on advanced error handling, rate limiting, and operational monitoring (remaining 5 tasks).
+**What Needs Replacement (Phase 6)**:
+- ❌ Old soft-delete disconnect flow (set isActive = false)
+- ❌ DisconnectConnectionDialog with simple confirmation
+- ❌ No verification of GitHub App uninstall
+- ✅ Will be replaced with: User-guided GitHub uninstall, webhook-driven deletion, status polling, manual fallback
+
+**Next Priority: Phase 6 Reimplementation**
+Replace old connection management with proper GitHub App uninstall flow (16 tasks: cleanup + new endpoints + UI updates + testing).
 
 ---
 
@@ -332,166 +353,210 @@ Focus on advanced error handling, rate limiting, and operational monitoring (rem
 
 ---
 
-## Phase 6: User Story 4 - Connection Management (Priority: P2)
+## Phase 6: User Story 4 & 6 - Improved Connection Management with Proper Disconnect (Priority: P2)
 
-**Goal**: Users can view and manage all GitHub connections and see which repositories/workspaces are associated
+**Goal**: Users can view and manage GitHub connections with proper GitHub App uninstall flow and complete data cleanup
 
-**Why Priority P2**: Important for account transparency and control but not required for core diagram generation
+**Why Priority P2**: Important for account transparency, control, and data hygiene but not required for core diagram generation
+
+**IMPORTANT**: This phase replaces the old soft-delete implementation with a proper GitHub App uninstall flow
 
 **Independent Test**:
-1. Navigate to Profile → Connections (or Account → Connections)
-2. Verify all GitHub connections displayed with repository count
-3. View details of a connection including repositories
-4. See which workspaces use repositories from each connection
-5. Disconnect a connection with confirmation
-6. Verify disconnection doesn't delete workspace associations (only marks connection inactive)
-7. Connect another GitHub account via "Connect GitHub" button
+1. Navigate to Account → Connections page
+2. View all GitHub connections with repositories and workspace associations
+3. Click "Disconnect" on a connection
+4. Follow GitHub App uninstall instructions
+5. Verify webhook triggers complete deletion
+6. Verify no orphaned records remain (connection, repositories, workspace settings all deleted)
+7. Test manual cleanup fallback if webhook times out
 
-**Delivers Value**: Complete visibility and control over GitHub integrations
+**Delivers Value**: Complete visibility, control, and proper data cleanup for GitHub integrations
 
-**Status**: 🔨 **IN PROGRESS** - Server actions exist, UI needs implementation
+**Status**: 🔄 **NEEDS REIMPLEMENTATION** - Old design exists but needs replacement
 
 ### Tasks
 
-#### Core Page and Layout
+#### Part A: Cleanup Old Implementation (Remove Soft-Delete Approach)
 
-- [x] T030 [P] [US4] Create Source Control Connections page at src/app/account/connections/page.tsx with layout using shadcn Card components for each connection
-- [x] T031 [US4] Add navigation link to Connections in account page sidebar or user profile dropdown in src/app/account/AccountContent.tsx or src/components/layout/navigation
+- [ ] T030 [P] [US4] Remove old DisconnectConnectionDialog soft-delete implementation:
+  - Delete src/components/github/disconnect-connection-dialog.tsx (entire file)
+  - This component implements soft-delete which is incorrect
+  - Will be replaced with new guided uninstall dialog
 
-#### Connection Display Components
+- [ ] T031 [P] [US4] Update disconnectSourceControlConnectionAction() to use hard delete in src/app/actions/source-control-actions.ts:
+  - Replace `deactivateSourceControlConnection(connectionId, userId)` with `deleteSourceControlConnection(connectionId, userId)`
+  - Update import statement to use deleteSourceControlConnection
+  - Keep existing ownership verification and workspace counting
+  - Update return message to reflect deletion (not deactivation)
+  - Add proper revalidatePath() calls
 
-- [x] T032 [P] [US4] Create ConnectionCard component to display individual GitHub connection with the following:
-  - GitHub provider icon and connection display name (GitHub account/org)
-  - Connection status indicator (active/inactive) with color coding
-  - Repository count badge showing number of repos
-  - Last connected/updated timestamp
-  - Expand/collapse for details view
-  - "Disconnect" button (danger variant)
-  - Component path: src/components/github/connection-card.tsx
+- [ ] T032 [US4] Update ConnectionCard component in src/components/github/connection-card.tsx:
+  - Remove import of old DisconnectConnectionDialog
+  - Remove isActive status display logic (no longer using soft delete)
+  - Prepare for integration with new disconnect flow (Part B)
+  - Keep existing connection display, repositories list, workspace associations
 
-- [x] T033 [P] [US4] Create ConnectionDetails component (expanded view of ConnectionCard) showing:
-  - List of repositories accessible via this connection
-  - Repository privacy indicators (private/public icons)
-  - Repository URLs as clickable links
-  - Option to refresh repositories from GitHub API
-  - Component path: src/components/github/connection-details.tsx
+#### Part B: Backend - Disconnect API Endpoints
 
-- [x] T034 [US4] Create WorkspaceAssociations component to show:
-  - Which workspaces use repositories from this connection
-  - Workspace name with link to workspace
-  - Associated repository name for each workspace
-  - "Change Repository" option per workspace
-  - Component path: src/components/github/workspace-associations.tsx
+- [ ] T033 [P] [US4] Create disconnect initiate endpoint at src/app/api/github/disconnect/initiate/route.ts:
+  - POST handler with connectionId parameter
+  - Verify user authentication via getUser()
+  - Verify user owns connection via getSourceControlConnection()
+  - Generate GitHub settings URL: `https://github.com/settings/installations/${installationId}`
+  - Count affected workspaces (repositories → workspace settings)
+  - Return: `{ githubSettingsUrl, installationId, displayName, affectedWorkspaces }`
+  - Error handling: 401 (not authenticated), 404 (connection not found), 400 (not GitHub App)
 
-#### Actions and Functionality
+- [ ] T034 [P] [US4] Create status polling endpoint at src/app/api/github/disconnect/status/[installationId]/route.ts:
+  - GET handler with installationId path parameter
+  - Verify user authentication via getUser()
+  - Look up connection via findSourceControlConnectionByInstallationId()
+  - Return 404 if not found (success indicator for polling)
+  - Return 200 with `{ exists: true, isActive, displayName }` if found
+  - Verify user ownership (403 if mismatch)
 
-- [x] T035 [US4] Verify disconnectSourceControlConnectionAction() is complete in src/app/actions/source-control-actions.ts with:
-  - User authorization check (userId validation)
-  - Mark connection as inactive (isActive = false)
-  - Return count of affected workspaces
-  - Proper revalidatePath() calls
-  - Error handling for failed disconnection
-  - Note: Action already exists, verify completeness
+- [ ] T035 [P] [US4] Create manual cleanup endpoint at src/app/api/github/disconnect/manual/route.ts:
+  - POST handler with connectionId parameter
+  - Verify user authentication via getUser()
+  - Verify user owns connection via getSourceControlConnection()
+  - Count repositories and workspace settings (for logging/feedback)
+  - Call deleteSourceControlConnection(connectionId, userId)
+  - Return: `{ success: true, message, deletedRecords: { repositories, workspaceSettings } }`
+  - Error handling: 401 (not authenticated), 404 (connection not found)
 
-- [x] T036 [P] [US4] Create getConnectionWithRepositoriesAndWorkspacesAction() in src/app/actions/source-control-actions.ts to:
-  - Fetch connection details by connectionId
-  - Include all repositories for the connection
-  - Include workspace associations for each repository
-  - Return rich connection data for UI display
-  - Enforce userId authorization
+#### Part C: Backend - Webhook Handler Modification
 
-- [x] T037 [US4] Implement connection disconnection confirmation dialog using shadcn AlertDialog:
-  - Show warning about affected workspaces
-  - Display count of workspaces that will lose repository access
-  - Require explicit confirmation before disconnecting
-  - Show loading state during disconnection
-  - Display success/error toast after action
-  - Component path: src/components/github/disconnect-connection-dialog.tsx
+- [ ] T036 [US4] Modify webhook installation.deleted case in src/app/api/webhook/github/route.ts:
+  - Change from soft-delete to hard-delete
+  - Replace `await prisma.sourceControlConnection.update({ where: { id }, data: { isActive: false } })` with `await deleteSourceControlConnection(connection.id, connection.userId)`
+  - Add try-catch for idempotency (Prisma P2025 error = already deleted, continue silently)
+  - Add logging: `console.log('RAJA: GitHub App uninstalled, connection deleted', { installationId, connectionId, userId })`
+  - Import deleteSourceControlConnection from @/prisma/sourceControlFunctions
 
-#### Empty States and Actions
+#### Part D: Frontend - New Disconnect UI Components
 
-- [x] T038 [US4] Create EmptyConnectionsState component for users with no connections:
-  - Friendly message explaining what connections are
-  - Benefits of connecting GitHub (access private repos, automatic sync)
-  - Large "Connect GitHub" button triggering GitHubAppInstallDialog
-  - Visual illustration or icon
-  - Component path: src/components/github/empty-connections-state.tsx
+- [ ] T037 [P] [US4] Create new DisconnectConnectionDialog with GitHub uninstall guidance at src/components/github/disconnect-connection-dialog.tsx:
+  - Props: `connectionId`, `displayName`, `affectedWorkspaces`, `onSuccess`, `onCancel`
+  - Display 3-step uninstall instructions with clear formatting
+  - Show affected workspaces warning (yellow callout with AlertCircle icon)
+  - "Open GitHub Settings" button (primary) that calls initiate endpoint and opens new window
+  - Status polling UI (every 5 seconds, max 2 minutes)
+  - Show "Manual Cleanup" button on timeout with explanation
+  - Use shadcn Dialog, AlertDialog, Button, Badge components
+  - Add ExternalLink icon to GitHub settings button
 
-- [x] T039 [US4] Add "Connect Another GitHub Account" button at top of connections page:
-  - Uses primary button styling
-  - Triggers GitHubAppInstallDialog component
-  - Shows proper loading state during installation flow
-  - Positioned prominently above connection list
+- [ ] T038 [P] [US4] Update ConnectionCard with new disconnect flow in src/components/github/connection-card.tsx:
+  - Add state: `isPolling`, `pollingTimeout`, `githubSettingsUrl`, `installationId`
+  - Update handleDisconnect function to call POST /api/github/disconnect/initiate
+  - Implement startStatusPolling() that polls GET /api/github/disconnect/status/:installationId every 5 seconds
+  - On 404 response: Show success toast, close dialog, refresh connections list
+  - On timeout (24 attempts = 2 minutes): Set `pollingTimeout = true`, show manual cleanup option
+  - Implement handleManualCleanup() that calls POST /api/github/disconnect/manual
+  - Pass new props to DisconnectConnectionDialog component
+  - Add window.open() call to open GitHub settings URL
 
-#### Error Handling and Edge Cases
+#### Part E: Page and Navigation (Keep Existing, Minor Updates)
 
-- [x] T040 [US4] Handle connection status indicators properly:
-  - Active: Green indicator with "Connected" status
-  - Inactive: Gray indicator with "Disconnected" status
-  - Installation revoked: Yellow warning with "Reinstall Required"
-  - Add status explanations in tooltips
+- [ ] T039 [US4] Verify connections page at src/app/account/connections/page.tsx works with new disconnect flow:
+  - Ensure page fetches connections using getSourceControlConnectionsAction()
+  - Verify ConnectionCard integration with new disconnect dialog
+  - Keep existing layout, "Connect GitHub" button, empty state
+  - Test connection refresh after successful disconnect
 
-- [x] T041 [US4] Handle failed repository fetch scenarios:
-  - Show error message if GitHub API returns 401/403/404
-  - Provide "Reconnect Account" option for expired installations
-  - Display actionable error messages (not technical jargon)
-  - Gracefully handle rate limits with retry information
+- [ ] T040 [US4] Verify navigation link exists in account menu:
+  - Check src/app/account/AccountContent.tsx or src/components/layout/navigation for Connections link
+  - Ensure link points to /account/connections
+  - Link should already exist from old implementation
 
-- [x] T042 [US4] Add loading states throughout:
-  - Skeleton loaders while fetching connections
-  - Spinner during disconnection action
-  - Loading indicator while refreshing repositories
-  - Prevent duplicate actions during loading
+#### Part F: Testing & Validation
 
-#### User Experience Polish
+- [ ] T041 [US4] Test happy path (webhook success):
+  - Create test GitHub App installation
+  - Initiate disconnect via UI
+  - Uninstall app from GitHub settings
+  - Verify webhook received and processed
+  - Verify connection deleted from database
+  - Verify repositories cascade deleted
+  - Verify workspace settings cascade deleted
+  - Verify UI polling detects 404 and shows success
+  - Expected: Complete disconnect in <30 seconds
 
-- [x] T043 [US4] Add toast notifications for all actions:
-  - Success: "GitHub account connected successfully"
-  - Success: "Connection disconnected. X workspaces affected."
-  - Error: "Failed to disconnect: [reason]"
-  - Use shadcn Toast/Sonner component
+- [ ] T042 [US4] Test manual cleanup fallback:
+  - Initiate disconnect via UI
+  - Do NOT uninstall app (simulate webhook failure)
+  - Wait for polling timeout (2 minutes)
+  - Verify manual cleanup button appears
+  - Click manual cleanup
+  - Verify connection deleted
+  - Verify success message shown
+  - Expected: Manual cleanup completes successfully
 
-- [x] T044 [US4] Add helpful documentation/info:
-  - Info banner explaining what connections are
-  - Link to user guide for managing connections
-  - Tooltip explaining what happens when disconnecting
-  - Help text about workspace associations
+- [ ] T043 [US4] Test idempotency and error scenarios:
+  - Test: Trigger webhook multiple times for same installation → No errors
+  - Test: Manual cleanup after webhook already processed → Graceful handling
+  - Test: Invalid webhook signature → 401 error
+  - Test: User doesn't own connection → 403 error
+  - Test: Connection already deleted → 404 (success)
+  - Expected: All errors handled with clear messages
 
-- [x] T045 [US4] Implement responsive design:
-  - Mobile: Stack connection cards vertically
-  - Tablet: 2-column grid
-  - Desktop: 2-3 column grid
-  - Ensure all actions accessible on mobile
+#### Part G: Documentation & Polish
+
+- [ ] T044 [US4] Update user-facing messaging:
+  - Update toast notifications for disconnect actions
+  - Update connection status indicators (remove "Inactive" since we use hard delete)
+  - Add helpful tooltips explaining the uninstall process
+  - Ensure error messages are user-friendly
+
+- [ ] T045 [US4] Add operational logging:
+  - Log disconnect initiation (RAJA prefix for easy cleanup)
+  - Log webhook processing for installation.deleted
+  - Log manual cleanup operations
+  - Log status polling results (success/timeout)
+  - Ensure no sensitive data (tokens) logged
 
 **Completion Criteria**:
-- [x] All GitHub connections displayed in dedicated Connections page
-- [x] Connection cards show provider, account name, repo count, and status
-- [x] Users can expand connection to see repository list
-- [x] Users can see which workspaces use each connection's repositories
-- [x] Users can disconnect a connection with confirmation dialog
-- [x] Warning shows count of affected workspaces before disconnect
-- [x] Empty state guides users to connect their first account
-- [x] "Connect Another Account" allows adding multiple GitHub accounts
-- [x] All actions have proper loading and error states
-- [x] Toast notifications provide feedback for all actions
-- [x] Page is accessible from account navigation
-- [x] Responsive design works on mobile, tablet, and desktop
+- [ ] Old soft-delete implementation removed (DisconnectConnectionDialog deleted)
+- [ ] disconnectSourceControlConnectionAction() uses hard delete (deleteSourceControlConnection)
+- [ ] Disconnect initiate endpoint created and working
+- [ ] Status polling endpoint created and returns 404 when deleted
+- [ ] Manual cleanup endpoint created for fallback
+- [ ] Webhook handler uses hard delete on installation.deleted event
+- [ ] New DisconnectConnectionDialog guides users to GitHub uninstall
+- [ ] ConnectionCard implements status polling with 5-second interval
+- [ ] Manual cleanup button appears after 2-minute timeout
+- [ ] Successful disconnect deletes connection, repositories, and workspace settings (cascade)
+- [ ] No orphaned records remain after disconnect
+- [ ] Idempotent operations (duplicate webhooks handled gracefully)
+- [ ] All error scenarios handled with clear user messages
+- [ ] Connections page refreshes after successful disconnect
+- [ ] Toast notifications for all disconnect states (initiated, success, error, timeout)
+- [ ] Operational logging added with RAJA prefix
 
-**Parallel Execution**: T030, T032-T034, T036-T038 can run in parallel (different components)
+**Parallel Execution**: 
+- Part A (Cleanup): T030-T032 can run in parallel
+- Part B (Backend Endpoints): T033-T035 can run in parallel
+- Part D (Frontend): T037-T038 can run in parallel
+- Part E (Verification): T039-T040 can run in parallel
+- Part F (Testing): T041-T043 can run in parallel
 
 **Dependencies**:
-- disconnectSourceControlConnectionAction() already exists (T035 verification only)
-- getSourceControlConnectionsAction() already exists
-- GitHubAppInstallDialog component already exists (reuse for connecting additional accounts)
-- shadcn components: Card, AlertDialog, Badge, Button, Skeleton, Toast
+- deleteSourceControlConnection() exists in Prisma layer (used by webhook and manual cleanup)
+- getSourceControlConnectionsAction() exists (for listing connections)
+- findSourceControlConnectionByInstallationId() exists (for status polling)
+- GitHubAppInstallDialog exists (for connecting additional accounts)
+- shadcn components: Dialog, AlertDialog, Badge, Button, Alert, Toast
+- Webhook signature validation exists (from Phase 3)
+- No schema migrations needed (cascade deletes already configured)
 
-**Design Considerations**:
-- Follow existing account page patterns (see src/app/account/page.tsx)
-- Use theme colors consistently (text-primary, bg-muted, border-border)
-- Match styling of existing settings pages
-- Keep information hierarchy clear (connection → repositories → workspaces)
-- Make dangerous actions (disconnect) require explicit confirmation
-- Provide clear feedback for all state changes
+**Key Design Changes from Old Implementation**:
+- **Before**: Soft delete (set isActive = false), connection remains in database
+- **After**: Hard delete (completely remove connection + cascade delete related records)
+- **Before**: Simple confirmation dialog, instant database update
+- **After**: User-guided GitHub uninstall, webhook-driven deletion, status polling
+- **Before**: No verification that app was actually uninstalled
+- **After**: Requires GitHub uninstall, with manual fallback for webhook failures
+- **Before**: Orphaned records possible (connection inactive but data remains)
+- **After**: Complete cleanup (connection + repositories + workspace settings all deleted)
 
 ---
 
@@ -594,78 +659,130 @@ Focus on advanced error handling, rate limiting, and operational monitoring (rem
 
 ---
 
-## Quick Start: Implementing Phase 6 (Connection Management)
+## Quick Start: Implementing Phase 6 (Improved Connection Management)
 
-**For developers starting Phase 6, follow this order:**
+**For developers starting Phase 6 reimplementation, follow this order:**
 
-### 1. Start with the Page (T030-T031)
+### Part A: Cleanup Old Implementation (T030-T032)
+
 ```bash
-# Create the page structure first
-touch src/app/account/connections/page.tsx
-# Add navigation link
-# Edit src/app/account/AccountContent.tsx
-```
+# Step 1: Remove old soft-delete dialog
+rm src/components/github/disconnect-connection-dialog.tsx
 
-**What to build**: Basic page layout with header, "Connect GitHub" button, and connection list container.
-
-### 2. Build Core Components (T032-T034) - Can parallelize
-```bash
-# Create these components in parallel
-touch src/components/github/connection-card.tsx
-touch src/components/github/connection-details.tsx
-touch src/components/github/workspace-associations.tsx
-```
-
-**What to build**: 
-- ConnectionCard: Display individual connection with expand/collapse
-- ConnectionDetails: Show repositories when expanded
-- WorkspaceAssociations: Show which workspaces use repos from this connection
-
-### 3. Add Server Actions (T035-T036)
-```bash
-# Verify existing action works, create new one
+# Step 2: Update server action to use hard delete
 # Edit src/app/actions/source-control-actions.ts
+# Replace deactivateSourceControlConnection with deleteSourceControlConnection
+
+# Step 3: Update ConnectionCard to prepare for new flow
+# Edit src/components/github/connection-card.tsx
+# Remove old DisconnectConnectionDialog import
 ```
 
-**What to build**: 
-- Verify `disconnectSourceControlConnectionAction()` (T035)
-- Create `getConnectionWithRepositoriesAndWorkspacesAction()` (T036)
+**What to do**: Clean up incorrect soft-delete implementation before building new design.
 
-### 4. Build Dialogs and States (T037-T039)
+---
+
+### Part B: Backend Disconnect Endpoints (T033-T035) - Can parallelize
+
 ```bash
-# Create disconnect dialog and empty state
-touch src/components/github/disconnect-connection-dialog.tsx
-touch src/components/github/empty-connections-state.tsx
+# Create three new API endpoints
+mkdir -p src/app/api/github/disconnect/{initiate,status,manual}
+touch src/app/api/github/disconnect/initiate/route.ts
+touch src/app/api/github/disconnect/status/[installationId]/route.ts
+touch src/app/api/github/disconnect/manual/route.ts
 ```
 
 **What to build**: 
-- Confirmation dialog for disconnection
-- Friendly empty state for first-time users
+- **Initiate endpoint** (T033): Generate GitHub settings URL, return metadata for polling
+- **Status endpoint** (T034): Check if connection exists (404 = successfully deleted)
+- **Manual endpoint** (T035): Fallback for webhook timeout, immediate deletion
 
-### 5. Add Polish (T040-T045)
-**What to build**: Error handling, loading states, toasts, responsive design
+---
 
-**Testing Checklist for Phase 6**:
-- [ ] Page loads and shows all connections
-- [ ] Can expand/collapse connection details
-- [ ] Repositories display correctly
-- [ ] Workspace associations are accurate
-- [ ] Disconnect shows confirmation dialog
-- [ ] Disconnect works and shows success message
-- [ ] "Connect GitHub" button works
-- [ ] Empty state shows for no connections
-- [ ] Mobile responsive design works
-- [ ] All error states handled gracefully
+### Part C: Webhook Modification (T036)
 
-**Reusable Components** (Already exist, use them):
-- `GitHubAppInstallDialog` - For "Connect GitHub" button
-- `RepositorySelector` - Reference for styling repositories
-- Shadcn: Card, AlertDialog, Badge, Button, Skeleton, Toast
+```bash
+# Update webhook handler
+# Edit src/app/api/webhook/github/route.ts
+```
 
-**Server Actions to Use** (Already exist):
-- `getSourceControlConnectionsAction()` - Get user's connections
-- `disconnectSourceControlConnectionAction()` - Disconnect a connection
-- `initiateGitHubAppInstallAction()` - Connect new account
+**What to do**: Change `installation.deleted` case from soft-delete to hard-delete using `deleteSourceControlConnection()`.
+
+---
+
+### Part D: Frontend Disconnect UI (T037-T038) - Can parallelize
+
+```bash
+# Recreate disconnect dialog with new design
+touch src/components/github/disconnect-connection-dialog.tsx
+
+# Update ConnectionCard with polling logic
+# Edit src/components/github/connection-card.tsx
+```
+
+**What to build**:
+- **New dialog** (T037): GitHub uninstall instructions, "Open GitHub Settings" button, manual cleanup option
+- **Polling logic** (T038): Status polling every 5 seconds, 2-minute timeout, success/error handling
+
+---
+
+### Part E: Verification (T039-T040)
+
+```bash
+# Verify existing components work with new flow
+# Check src/app/account/connections/page.tsx
+# Check navigation links exist
+```
+
+**What to do**: Ensure connections page integrates properly with new disconnect flow.
+
+---
+
+### Part F: Testing (T041-T043)
+
+**Testing Checklist**:
+- [ ] **Happy path**: Initiate disconnect → uninstall on GitHub → webhook received → connection deleted → UI shows success
+- [ ] **Manual fallback**: Initiate disconnect → don't uninstall → wait 2 minutes → manual cleanup button appears → click → connection deleted
+- [ ] **Idempotency**: Send duplicate webhooks → no errors, graceful handling
+- [ ] **Error scenarios**: Invalid signature → 401, wrong user → 403, already deleted → 404
+- [ ] **Database verification**: Confirm cascade deletion (connection + repositories + workspace settings all gone)
+
+---
+
+### Part G: Documentation & Polish (T044-T045)
+
+**What to do**:
+- Update toast notifications and error messages
+- Add operational logging with RAJA prefix
+- Verify responsive design works
+- Update user-facing help text
+
+---
+
+**Key Dependencies**:
+- `deleteSourceControlConnection()` - Exists in src/prisma/sourceControlFunctions.ts
+- `getSourceControlConnection()` - Exists, used for ownership verification
+- `findSourceControlConnectionByInstallationId()` - Exists, used for status polling
+- Webhook signature validation - Already implemented in Phase 3
+- shadcn components: Dialog, AlertDialog, Button, Badge, Alert, Toast
+
+**What Already Exists (Don't Rebuild)**:
+- ✅ Connections page at `/account/connections`
+- ✅ ConnectionCard component (update, don't replace)
+- ✅ ConnectionDetails component (keep as-is)
+- ✅ WorkspaceAssociations component (keep as-is)
+- ✅ EmptyConnectionsState component (keep as-is)
+- ✅ getSourceControlConnectionsAction() (keep as-is)
+- ✅ Navigation links (keep as-is)
+
+**Estimated Time**: 4-6 hours total
+- Part A (Cleanup): 30 minutes
+- Part B (Backend): 2 hours
+- Part C (Webhook): 30 minutes
+- Part D (Frontend): 2 hours
+- Part E (Verification): 15 minutes
+- Part F (Testing): 1-2 hours
+- Part G (Polish): 30 minutes
 
 ---
 
@@ -917,6 +1034,7 @@ Sequential: T041, T042 (refinement tasks)
 
 ## Success Metrics (from spec.md)
 
+### Core Functionality
 - [ ] **SC-001**: GitHub App installation flow completes in <60 seconds
 - [ ] **SC-002**: Zero re-installation after initial connection
 - [ ] **SC-003**: Repository switching in <30 seconds
@@ -927,6 +1045,13 @@ Sequential: T041, T042 (refinement tasks)
 - [ ] **SC-008**: 80% error recovery success rate
 - [ ] **SC-009**: Reusable installation flow in 2+ interfaces
 - [ ] **SC-010**: Architecture supports adding new providers if needed in future (GitLab, Bitbucket could use similar patterns)
+
+### Disconnect Flow (Phase 6)
+- [ ] **SC-011**: Users can complete GitHub disconnect flow in <60 seconds from clicking disconnect to completion
+- [ ] **SC-012**: GitHub App uninstall webhook delivery success rate exceeds 99%
+- [ ] **SC-013**: Zero orphaned database records after disconnect (no SourceControlConnection, SourceControlRepository, or WorkspaceSourceControlSettings remain)
+- [ ] **SC-014**: Manual cleanup fallback is used in less than 5% of disconnect attempts
+- [ ] **SC-015**: Disconnect flow provides clear user feedback at each step with no confusion about status
 
 ---
 
@@ -976,225 +1101,38 @@ Sequential: T041, T042 (refinement tasks)
 
 ---
 
-**Tasks Status**: ✅ Updated for GitHub App installation approach (OAuth removed)  
-**Format Validation**: ✅ All tasks follow checklist format  
-**Dependency Analysis**: ✅ Story completion order defined  
-**Parallel Opportunities**: ✅ 24+ tasks can run in parallel  
-**MVP Defined**: ✅ User Story 1 (Phase 1-3)  
-**Estimated Timeline**: 14-20 days for full feature  
-**Update**: November 17, 2025 - Changed from OAuth to GitHub App, removed OAuth-related tasks
-
-**Changes Made**:
-1. ❌ **Removed T005** (token-encryption.ts) - not needed for GitHub App
-2. ✅ **Added T010b** (installation-token-cache.ts) - memory cache for tokens
-3. ✅ **Added T012b** (setup route) - complete installation setup
-4. ✅ **Added T012c** (webhook handler) - handle installation events
-5. ✅ **Updated all tasks** to use GitHub App terminology (installation, not OAuth)
-6. 📝 **Added DELETE section** - 5 OAuth files to remove
-7. 🔒 **Updated security checklist** - removed OAuth token encryption references
-8. 📦 **Updated deployment checklist** - GitHub App setup instead of OAuth App
-
-**Files to DELETE** (OAuth no longer needed):
-- src/lib/server/github-oauth-service.ts
-- src/lib/server/token-encryption.ts
-- src/app/actions/github-oauth-actions.ts
-- src/components/github/github-oauth-dialog.tsx
-- src/lib/server/__tests__/token-encryption.test.ts (if exists)
-
----
-
-## Phase 9: Improved GitHub Disconnect Flow *(December 3, 2025)*
-
-**Goal**: Replace soft-delete disconnect flow with user-guided GitHub App uninstall and complete data cleanup
-
-**Status**: 🆕 Ready for Implementation  
-**Priority**: P2 (Important for data hygiene and proper lifecycle management)  
-**Estimated Effort**: 4-6 hours
-
-### Backend: Disconnect API Endpoints (3 new endpoints)
-
-- [ ] **T200** [P2] Create disconnect initiate endpoint (`src/app/api/github/disconnect/initiate/route.ts`):
-  - POST handler with connectionId parameter
-  - Verify user authentication via `getUser()`
-  - Verify user owns connection via `getSourceControlConnection()`
-  - Generate GitHub settings URL: `https://github.com/settings/installations/${installationId}`
-  - Count affected workspaces (repositories → workspace settings)
-  - Return: `{ githubSettingsUrl, installationId, displayName, affectedWorkspaces }`
-  - Error handling: 401 (not authenticated), 404 (connection not found), 400 (not GitHub App)
-  - **Dependencies**: Existing `getSourceControlConnection()`
-  - **Testing**: Create connection → call endpoint → verify URL format
-
-- [ ] **T201** [P2] Create status polling endpoint (`src/app/api/github/disconnect/status/[installationId]/route.ts`):
-  - GET handler with installationId path parameter
-  - Verify user authentication via `getUser()`
-  - Look up connection via `findSourceControlConnectionByInstallationId()`
-  - Return 404 if not found (success indicator)
-  - Return 200 with `{ exists: true, isActive, displayName }` if found
-  - Verify user ownership (403 if mismatch)
-  - **Dependencies**: Existing `findSourceControlConnectionByInstallationId()`
-  - **Testing**: Poll existing connection → 200, poll after deletion → 404
-
-- [ ] **T202** [P2] Create manual cleanup endpoint (`src/app/api/github/disconnect/manual/route.ts`):
-  - POST handler with connectionId parameter
-  - Verify user authentication via `getUser()`
-  - Verify user owns connection via `getSourceControlConnection()`
-  - Count repositories and workspace settings (for logging/feedback)
-  - Call `deleteSourceControlConnection(connectionId, userId)`
-  - Return: `{ success: true, message, deletedRecords: { repositories, workspaceSettings } }`
-  - Error handling: 401 (not authenticated), 404 (connection not found)
-  - **Dependencies**: Existing `deleteSourceControlConnection()`
-  - **Testing**: Create connection → call endpoint → verify deletion cascade
-
-### Backend: Webhook Handler Modification (1 file change)
-
-- [ ] **T203** [P2] Modify webhook `installation.deleted` case (`src/app/api/webhook/github/route.ts`):
-  - Change from soft-delete to hard-delete
-  - **Before**: `await prisma.sourceControlConnection.update({ where: { id }, data: { isActive: false } })`
-  - **After**: `await deleteSourceControlConnection(connection.id, connection.userId)`
-  - Add try-catch for idempotency (Prisma P2025 error = already deleted, continue silently)
-  - Add logging: `console.log('RAJA: GitHub App uninstalled, connection deleted', { installationId, connectionId, userId })`
-  - Import `deleteSourceControlConnection` from `@/prisma/sourceControlFunctions`
-  - **Dependencies**: Existing webhook handler, `deleteSourceControlConnection()`
-  - **Testing**: Send test webhook → verify connection deleted in database
-
-### Backend: Server Action Update (1 file change)
-
-- [ ] **T204** [P2] Update disconnect server action (`src/app/actions/source-control-actions.ts`):
-  - Change `disconnectSourceControlConnectionAction()` to use hard delete
-  - Replace `await deactivateSourceControlConnection(connectionId, userId)` with `await deleteSourceControlConnection(connectionId, userId)`
-  - Update import: remove `deactivateSourceControlConnection`, add `deleteSourceControlConnection`
-  - Keep existing ownership verification and workspace counting logic
-  - Update return message to reflect deletion (not deactivation)
-  - **Dependencies**: Existing `deleteSourceControlConnection()`
-  - **Testing**: Call action → verify deletion cascade in database
-
-### Frontend: UI Components (2 file changes)
-
-- [ ] **T205** [P2] Update DisconnectConnectionDialog (`src/components/github/disconnect-connection-dialog.tsx`):
-  - Add props: `githubSettingsUrl?: string`, `onManualCleanup?: () => void`
-  - Update dialog content with GitHub uninstall instructions:
-    - "To properly disconnect, uninstall the app from GitHub"
-    - Step-by-step instructions (3 steps)
-    - Visual callout with border and background
-  - Update button text to "Open GitHub Settings"
-  - Add ExternalLink icon to button
-  - Show affected workspaces warning (yellow callout)
-  - Add manual cleanup section (conditionally shown)
-  - **Dependencies**: shadcn AlertDialog, AlertCircle, ExternalLink icons
-  - **Testing**: Open dialog → verify instructions clear, button opens GitHub
-
-- [ ] **T206** [P2] Add disconnect polling logic to ConnectionCard (`src/components/github/connection-card.tsx`):
-  - Add state: `isPolling`, `pollingTimeout`, `githubSettingsUrl`, `installationId`
-  - Update `handleDisconnect` function:
-    - Call `POST /api/github/disconnect/initiate`
-    - Open GitHub settings in new window via `window.open()`
-    - Start status polling with `startStatusPolling()`
-  - Implement `startStatusPolling()`:
-    - Poll `GET /api/github/disconnect/status/:installationId` every 5 seconds
-    - Max 24 attempts (2 minutes)
-    - On 404: Show success toast, close dialog, refresh parent
-    - On timeout: Set `pollingTimeout = true`, show manual cleanup option
-  - Implement `handleManualCleanup()`:
-    - Call `POST /api/github/disconnect/manual`
-    - Show success/error toast
-    - Close dialog, refresh parent
-  - Update dialog usage to pass new props
-  - **Dependencies**: T205 (updated dialog component), fetch API
-  - **Testing**: Initiate disconnect → verify polling, verify manual fallback
-
-### Testing & Validation
-
-- [ ] **T207** [P2] Test happy path (webhook success):
-  - Create test GitHub App installation
-  - Initiate disconnect via UI
-  - Uninstall app from GitHub settings
-  - Verify webhook received and processed
-  - Verify connection deleted from database
-  - Verify repositories cascade deleted
-  - Verify workspace settings cascade deleted
-  - Verify UI polling detects 404 and shows success
-  - **Expected**: Complete disconnect in <30 seconds
-
-- [ ] **T208** [P2] Test manual cleanup fallback:
-  - Initiate disconnect via UI
-  - Do NOT uninstall app (simulate webhook failure)
-  - Wait for polling timeout (2 minutes)
-  - Verify manual cleanup button appears
-  - Click manual cleanup
-  - Verify connection deleted
-  - Verify success message shown
-  - **Expected**: Manual cleanup completes successfully
-
-- [ ] **T209** [P2] Test idempotency:
-  - Trigger webhook multiple times for same installation
-  - Verify no errors on subsequent deliveries
-  - Verify Prisma P2025 error handled gracefully
-  - Test manual cleanup after webhook already processed
-  - **Expected**: No errors, graceful handling
-
-- [ ] **T210** [P2] Test error scenarios:
-  - Invalid webhook signature → 401 error
-  - User doesn't own connection → 403 error
-  - Connection already deleted → 404 (success)
-  - Network error during polling → Continue polling
-  - **Expected**: All errors handled with clear messages
-
-### Documentation Updates
-
-- [ ] **T211** [P2] Update quickstart.md with disconnect flow section:
-  - Add "Phase 9: Improved Disconnect Flow" section
-  - Document new endpoints and webhook changes
-  - Include testing instructions
-  - Add database verification queries
-  - **Dependencies**: Implementation complete
-
-- [ ] **T212** [P2] Update API documentation:
-  - Add disconnect endpoints to API contracts
-  - Document webhook behavior change
-  - Include sequence diagrams
-  - **Dependencies**: Implementation complete
-
----
-
-## Task Summary (Including Phase 9)
-
-**Total Tasks**: 212 (202 original + 10 new for disconnect flow)
-
-**New Phase 9 Tasks**:
-- Backend API: 3 tasks (T200-T202)
-- Webhook: 1 task (T203)
-- Server Action: 1 task (T204)
-- Frontend: 2 tasks (T205-T206)
-- Testing: 4 tasks (T207-T210)
-- Documentation: 2 tasks (T211-T212)
-
-**Estimated Effort for Phase 9**: 4-6 hours
-- Backend (T200-T204): 2 hours
-- Frontend (T205-T206): 2 hours
-- Testing (T207-T210): 1-2 hours
-- Documentation (T211-T212): 30 minutes
-
-**Priority**: P2 (Important but not blocking core functionality)
-
-**Dependencies**:
-- Requires Phase 3 (webhook handler) complete
-- Requires Phase 4 (server actions) complete
-- Requires Phase 6 (connection management UI) complete
-- Reuses existing `deleteSourceControlConnection()` from Prisma layer
-- No schema migrations needed (cascade deletes already configured)
-
----
-
 ## Final Summary
 
+**Tasks Status**: 🔄 Phase 6 reorganized with improved disconnect flow (December 3, 2025)  
 **Format Validation**: ✅ All tasks follow checklist format  
 **Dependency Analysis**: ✅ Story completion order defined  
-**Parallel Opportunities**: ✅ 24+ tasks can run in parallel  
+**Parallel Opportunities**: ✅ 34 tasks can run in parallel (including new Phase 6)  
 **MVP Defined**: ✅ User Story 1 (Phase 1-3)  
-**Estimated Timeline**: 15-21 days for full feature (including disconnect flow)  
-**Update**: December 3, 2025 - Added Phase 9 for improved GitHub disconnect flow
+**Current Status**: 62% complete (Phases 1-5 done, Phase 6 needs reimplementation)  
+**Estimated Timeline**: 4-6 hours for Phase 6 reimplementation
 
-**Changes Made**:
+**Latest Update**: December 3, 2025 - Phase 6 reorganized to replace soft-delete with proper GitHub App uninstall flow
+
+**Changes Made (December 3, 2025)**:
+1. 🔄 **Reorganized Phase 6** - Replaced soft-delete with improved disconnect flow
+2. ❌ **Removed Phase 9** - Merged into Phase 6 as the correct implementation
+3. 📝 **Updated Phase 6 Tasks** (T030-T045):
+   - Part A: Cleanup old soft-delete implementation (3 tasks)
+   - Part B: Backend disconnect endpoints (3 tasks)
+   - Part C: Webhook handler modification (1 task)
+   - Part D: Frontend disconnect UI (2 tasks)
+   - Part E: Page verification (2 tasks)
+   - Part F: Testing (3 tasks)
+   - Part G: Documentation & polish (2 tasks)
+4. ✅ **New Features in Phase 6**:
+   - User-guided GitHub App uninstall with instructions
+   - Status polling (5-second interval, 2-minute timeout)
+   - Manual cleanup fallback for webhook failures
+   - Hard delete with cascade (connection + repos + workspace settings)
+   - Idempotent operations (safe for duplicate webhooks)
+5. 📊 **Updated Task Summary** - 63 total tasks, 39 complete, 24 remaining
+
+**Previous Changes (November 17, 2025)**:
 1. ❌ **Removed T005** (token-encryption.ts) - not needed for GitHub App
 2. ✅ **Added T010b** (installation-token-cache.ts) - memory cache for tokens
 3. ✅ **Added T012b** (setup route) - complete installation setup
@@ -1203,17 +1141,27 @@ Sequential: T041, T042 (refinement tasks)
 6. 📝 **Added DELETE section** - 5 OAuth files to remove
 7. 🔒 **Updated security checklist** - removed OAuth token encryption references
 8. 📦 **Updated deployment checklist** - GitHub App setup instead of OAuth App
-9. 🆕 **Added Phase 9** - Improved GitHub disconnect flow (T200-T212)
 
-**Files to DELETE** (OAuth no longer needed):
+**Files to DELETE (OAuth no longer needed)**:
 - src/lib/server/github-oauth-service.ts
 - src/lib/server/token-encryption.ts
 - src/app/actions/github-oauth-actions.ts
 - src/components/github/github-oauth-dialog.tsx
 - src/lib/server/__tests__/token-encryption.test.ts (if exists)
 
-**Next Step**: 
-1. Delete OAuth files listed above
-2. Implement Phase 9 (Disconnect Flow) → T200-T212 (3 new endpoints, webhook modification, UI updates)
-3. Or continue with remaining phases if not yet complete
+**Files to Remove/Replace in Phase 6 (Old Implementation)**:
+- src/components/github/disconnect-connection-dialog.tsx (delete and recreate with new design)
+- src/app/actions/source-control-actions.ts (update disconnectSourceControlConnectionAction to use hard delete)
+- src/app/api/webhook/github/route.ts (update installation.deleted case to use hard delete)
+- src/components/github/connection-card.tsx (update with polling logic)
+
+**New Files to Create in Phase 6**:
+- src/app/api/github/disconnect/initiate/route.ts (new endpoint)
+- src/app/api/github/disconnect/status/[installationId]/route.ts (new endpoint)
+- src/app/api/github/disconnect/manual/route.ts (new endpoint)
+
+**Next Step**: Implement Phase 6 reimplementation (T030-T045) - Start with Part A (cleanup old code)
+
+---
+
 
