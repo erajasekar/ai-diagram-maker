@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from "sonner";
 import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
+import { D2WidgetPanel } from './editor/D2WidgetPanel';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { FullscreenDiagramViewer } from './canvas/FullscreenDiagramViewer';
 import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
@@ -741,6 +742,26 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               }}
             />
           </div>
+
+          {/* Widget Panel - Shows on right side when element is selected in code mode */}
+          {viewMode === 'code' && d2Processor.selectedDiagramId && (
+            <D2WidgetPanel
+              d2Code={d2Processor.editableD2Code}
+              selectedDiagramId={d2Processor.selectedDiagramId}
+              isTextSelection={d2Processor.isTextSelection}
+              onCodeUpdate={(newCode) => {
+                // Update the code and trigger save
+                d2Processor.setEditableD2Code(newCode);
+                d2Processor.setHasUnsavedChanges(true);
+                // Auto-save after widget update
+                handleSaveCode();
+              }}
+              onClose={() => {
+                // Clear the selection when widget is closed
+                d2Processor.setSelectedDiagramId(null, false);
+              }}
+            />
+          )}
         </div>
       </div>
 

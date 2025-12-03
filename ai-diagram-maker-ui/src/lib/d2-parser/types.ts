@@ -1,0 +1,76 @@
+/**
+ * Type definitions for D2 parser
+ */
+
+export type D2ElementType = 'field' | 'node' | 'edge' | 'markdown' | 'unknown';
+
+export interface D2Position {
+    line: number;
+    column: number;
+}
+
+export interface D2Range {
+    start: D2Position;
+    end: D2Position;
+}
+
+export interface D2Style {
+    fill?: string;
+    stroke?: string;
+    'stroke-width'?: number | string;
+    'stroke-dash'?: number | string;
+    opacity?: number | string;
+    'font-size'?: number | string;
+    'font-color'?: string;
+    bold?: boolean;
+    italic?: boolean;
+    underline?: boolean;
+    [key: string]: string | number | boolean | undefined;
+}
+
+export interface D2Field {
+    name: string;
+    type?: string;
+    constraint?: string;
+    style?: D2Style;
+    range: D2Range;
+}
+
+export interface D2Node {
+    id: string;
+    label?: string;
+    shape?: string;
+    style?: D2Style;
+    fields?: D2Field[];
+    near?: string;
+    range: D2Range;
+}
+
+export interface D2Connection {
+    source: string;
+    target: string;
+    label?: string;
+    style?: D2Style;
+    connectionType: '--' | '->' | '<-' | '<->';
+    range: D2Range;
+}
+
+export interface D2MarkdownBlock {
+    id: string;
+    content: string;
+    near?: string;
+    style?: D2Style;
+    range: D2Range;
+}
+
+export interface D2Element {
+    type: D2ElementType;
+    id: string;
+    range: D2Range;
+    data: D2Field | D2Node | D2Connection | D2MarkdownBlock;
+}
+
+export interface D2ParseResult {
+    element: D2Element | null;
+    error?: string;
+}
