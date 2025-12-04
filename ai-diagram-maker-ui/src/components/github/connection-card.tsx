@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useEffect, useRef } from 'react'
 import { Github, ChevronDown, ChevronUp, CheckCircle, AlertCircle, Clock, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,6 @@ import { DisconnectConnectionDialog } from './disconnect-connection-dialog'
 import {
   getConnectionWithRepositoriesAndWorkspacesAction,
   listRepositoriesForConnectionAction,
-  disconnectSourceControlConnectionAction,
 } from '@/app/actions/source-control-actions'
 import { toast } from 'sonner'
 import type { Connection, Repository } from '@/types/source-control'
@@ -45,9 +44,18 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
   const [isExpanded, setIsExpanded] = useState(false)
   const [isLoadingDetails, setIsLoadingDetails] = useState(false)
   const [repositories, setRepositories] = useState<RepositoryWithWorkspaces[]>([])
-  const [showDisconnectDialog, setShowDisconnectDialog] = useState(false)
-  const [isDisconnecting, startDisconnecting] = useTransition()
   const [isRefreshing, startRefreshing] = useTransition()
+  
+  // Disconnect flow state
+  const [showDisconnectDialog, setShowDisconnectDialog] = useState(false)
+  const [githubSettingsUrl, setGithubSettingsUrl] = useState<string>()
+  const [installationId, setInstallationId] = useState<string>()
+  const [affectedWorkspaces, setAffectedWorkspaces] = useState(0)
+  const [isPolling, setIsPolling] = useState(false)
+  const [pollingTimeout, setPollingTimeout] = useState(false)
+  const [isManualCleanupLoading, setIsManualCleanupLoading] = useState(false)
+  const pollingIntervalRef = useRef<NodeJS.Timeout>()
+  const pollingAttemptsRef = useRef(0)
 
   // Load connection details when expanding
   const handleExpand = async () => {
@@ -108,17 +116,85 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
     })
   }
 
-  // Handle disconnection
-  const handleDisconnect = () => {
-    startDisconnecting(async () => {
+  // Cleanup polling interval on unmount
+  useEffect(() => {
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current)
+      }
+    }
+  }, [])
+
+  // Initiate disconnect flow
+  const handleDisconnect = async () => {
+    try {
+      const response = await fetch('/api/github/disconnect/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connectionId: connection.id }),
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        toast.error('Failed to initiate disconnect', {
+          description: error.error || 'An error occurred',
+        })
+        return
+      }
+
+      const data = await response.json()
+      
+      setGithubSettingsUrl(data.githubSettingsUrl)
+      setInstallationId(data.installationId)
+      setAffectedWorkspaces(data.affectedWorkspaces)
+      setShowDisconnectDialog(true)
+      
+      console.log('RAJA: Disconnect initiated', {
+        connectionId: connection.id,
+        installationId: data.installationId,
+      })
+    } catch (error) {
+      console.error('RAJA: Error initiating disconnect:', error)
+      toast.error('Failed to initiate disconnect', {
+        description: 'An unexpected error occurred',
+      })
+    }
+  }
+
+  // Open GitHub settings and start polling
+  const handleOpenGitHubSettings = () => {
+    if (githubSettingsUrl) {
+      // Open GitHub settings in new tab
+      window.open(githubSettingsUrl, '_blank', 'noopener,noreferrer')
+      
+      // Start status polling
+      startStatusPolling()
+    }
+  }
+
+  // Status polling (every 5 seconds, max 2 minutes = 24 attempts)
+  const startStatusPolling = () => {
+    if (!installationId) return
+
+    setIsPolling(true)
+    pollingAttemptsRef.current = 0
+
+    pollingIntervalRef.current = setInterval(async () => {
+      pollingAttemptsRef.current += 1
+
       try {
-        const result = await disconnectSourceControlConnectionAction(connection.id)
-        
-        if (result.success) {
-          toast.success('Connection disconnected', {
-            description: `${result.data.affectedWorkspaces} ${
-              result.data.affectedWorkspaces === 1 ? 'workspace' : 'workspaces'
-            } affected`,
+        const response = await fetch(
+          `/api/github/disconnect/status/${installationId}`,
+          { method: 'GET' }
+        )
+
+        // 404 = connection successfully deleted
+        if (response.status === 404) {
+          clearInterval(pollingIntervalRef.current)
+          setIsPolling(false)
+          
+          toast.success('GitHub connection disconnected', {
+            description: 'All data has been removed successfully',
           })
           
           setShowDisconnectDialog(false)
@@ -127,33 +203,81 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           if (onDisconnected) {
             onDisconnected()
           }
-        } else {
-          toast.error('Failed to disconnect', {
-            description: result.error,
+          
+          console.log('RAJA: Disconnect completed via webhook', {
+            installationId,
+            attempts: pollingAttemptsRef.current,
+          })
+          
+          return
+        }
+
+        // Check timeout (24 attempts * 5 seconds = 2 minutes)
+        if (pollingAttemptsRef.current >= 24) {
+          clearInterval(pollingIntervalRef.current)
+          setIsPolling(false)
+          setPollingTimeout(true)
+          
+          console.log('RAJA: Disconnect polling timeout', {
+            installationId,
+            attempts: pollingAttemptsRef.current,
           })
         }
       } catch (error) {
-        console.error('RAJA: Error disconnecting connection:', error)
-        toast.error('Failed to disconnect', {
-          description: 'An unexpected error occurred',
-        })
+        console.error('RAJA: Error polling disconnect status:', error)
       }
-    })
+    }, 5000) // Poll every 5 seconds
   }
 
-  // Status configuration
-  const getStatusConfig = () => {
-    if (!connection.isActive) {
-      return {
-        icon: AlertCircle,
-        label: 'Disconnected',
-        color: 'text-muted-foreground',
-        bgColor: 'bg-muted',
-        variant: 'secondary' as const,
-      }
-    }
+  // Manual cleanup fallback
+  const handleManualCleanup = async () => {
+    setIsManualCleanupLoading(true)
 
-    // Check if installation is potentially revoked (could add more checks here)
+    try {
+      const response = await fetch('/api/github/disconnect/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connectionId: connection.id }),
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        toast.error('Failed to complete cleanup', {
+          description: error.error || 'An error occurred',
+        })
+        return
+      }
+
+      const data = await response.json()
+      
+      toast.success('Connection deleted', {
+        description: `Removed ${data.deletedRecords.repositories} repositories and ${data.deletedRecords.workspaceSettings} workspace associations`,
+      })
+      
+      setShowDisconnectDialog(false)
+      
+      // Notify parent to refresh
+      if (onDisconnected) {
+        onDisconnected()
+      }
+      
+      console.log('RAJA: Manual cleanup completed', {
+        connectionId: connection.id,
+        deletedRecords: data.deletedRecords,
+      })
+    } catch (error) {
+      console.error('RAJA: Error during manual cleanup:', error)
+      toast.error('Failed to complete cleanup', {
+        description: 'An unexpected error occurred',
+      })
+    } finally {
+      setIsManualCleanupLoading(false)
+    }
+  }
+
+  // Status configuration (simplified - no longer using isActive since we use hard delete)
+  const getStatusConfig = () => {
+    // Check if installation is potentially revoked
     if (!connection.githubInstallationId) {
       return {
         icon: AlertCircle,
@@ -241,8 +365,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
             <Button
               variant="destructive"
               size="sm"
-              onClick={() => setShowDisconnectDialog(true)}
-              disabled={!connection.isActive}
+              onClick={handleDisconnect}
             >
               Disconnect
             </Button>
@@ -265,10 +388,14 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
       <DisconnectConnectionDialog
         open={showDisconnectDialog}
         onOpenChange={setShowDisconnectDialog}
-        onConfirm={handleDisconnect}
-        isLoading={isDisconnecting}
         connectionName={connection.displayName}
-        affectedWorkspacesCount={connection.repositoryCount || 0}
+        affectedWorkspaces={affectedWorkspaces}
+        githubSettingsUrl={githubSettingsUrl}
+        isPolling={isPolling}
+        pollingTimeout={pollingTimeout}
+        onOpenGitHubSettings={handleOpenGitHubSettings}
+        onManualCleanup={handleManualCleanup}
+        isManualCleanupLoading={isManualCleanupLoading}
       />
     </>
   )

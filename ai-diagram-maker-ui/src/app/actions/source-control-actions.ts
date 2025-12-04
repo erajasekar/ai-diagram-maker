@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 import {
   getSourceControlConnections,
   getSourceControlConnection,
-  deactivateSourceControlConnection,
+  deleteSourceControlConnection,
   getRepositoriesForConnection,
   getRepository,
   getWorkspaceSourceControlSettings as getWorkspaceSettings,
@@ -78,7 +78,8 @@ export async function getSourceControlConnectionsAction(
 }
 
 /**
- * Disconnect (deactivate) a source control connection
+ * Disconnect (delete) a source control connection
+ * Performs hard delete - completely removes connection and all related data
  * 
  * @param connectionId - ID of the connection to disconnect
  * @returns ActionResult with disconnected status and affected workspaces count
@@ -104,16 +105,18 @@ export async function disconnectSourceControlConnectionAction(
       }
     }
 
-    // Get repositories to count affected workspaces
+    // Get repositories to count affected workspaces (before deletion)
     const repositories = await getRepositoriesForConnection(connectionId)
     // Count workspaces using each repository
-    // Note: This is a simplified count - in production you might want to get actual workspace names
     const affectedWorkspaces = repositories.length
 
-    // Deactivate the connection
-    await deactivateSourceControlConnection(connectionId, userId)
+    // Delete the connection (cascade deletes repositories and workspace settings)
+    await deleteSourceControlConnection(connectionId, userId)
+
+    console.log('RAJA: GitHub connection deleted', { connectionId, userId, affectedWorkspaces })
 
     // Revalidate relevant paths
+    revalidatePath('/account/connections')
     revalidatePath('/account/source-control')
     revalidatePath('/diagram/new')
     revalidatePath('/workspace')
@@ -126,7 +129,7 @@ export async function disconnectSourceControlConnectionAction(
       },
     }
   } catch (error) {
-    console.error('Error disconnecting source control connection:', error)
+    console.error('RAJA: Error disconnecting source control connection:', error)
     
     return {
       success: false,

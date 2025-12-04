@@ -24,6 +24,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateWebhookSignature } from '@/lib/server/github-app-service'
 import {
   findSourceControlConnectionByInstallationId,
+  deleteSourceControlConnection,
 } from '@/prisma/sourceControlFunctions'
 import { prismaClient as prisma } from '@/prisma/db'
 
@@ -163,11 +164,32 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
 
     case 'deleted':
       // Installation deleted (app uninstalled)
+      // Use hard delete to completely remove connection and all related data
       if (connection) {
-        await prisma.sourceControlConnection.update({
-          where: { id: connection.id },
-          data: { isActive: false, updatedAt: new Date() },
-        })
+        try {
+          console.log('RAJA: GitHub App uninstalled, deleting connection', {
+            installationId,
+            connectionId: connection.id,
+            userId: connection.userId,
+          })
+          
+          await deleteSourceControlConnection(connection.id, connection.userId)
+          
+          console.log('RAJA: Connection deleted successfully via webhook', {
+            installationId,
+            connectionId: connection.id,
+          })
+        } catch (error) {
+          // Handle idempotency - if connection already deleted, continue silently
+          if (error instanceof Error && error.message.includes('not found')) {
+            console.log('RAJA: Connection already deleted (idempotent webhook)', {
+              installationId,
+            })
+          } else {
+            console.error('RAJA: Error deleting connection via webhook:', error)
+            throw error
+          }
+        }
       }
       break
 
