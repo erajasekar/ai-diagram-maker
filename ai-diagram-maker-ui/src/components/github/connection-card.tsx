@@ -54,8 +54,8 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
   const [isPolling, setIsPolling] = useState(false)
   const [pollingTimeout, setPollingTimeout] = useState(false)
   const [isManualCleanupLoading, setIsManualCleanupLoading] = useState(false)
-  const pollingIntervalRef = useRef<NodeJS.Timeout>()
-  const pollingAttemptsRef = useRef(0)
+  const pollingIntervalRef = useRef<NodeJS.Timeout | undefined>(undefined)
+  const pollingAttemptsRef = useRef<number>(0)
 
   // Load connection details when expanding
   const handleExpand = async () => {
