@@ -39,7 +39,9 @@ export const D2_SHAPES = [
 export const D2_CONNECTION_TYPES = [
     '--',
     '->',
+    '-->',
     '<-',
+    '<--',
     '<->',
 ] as const;
 

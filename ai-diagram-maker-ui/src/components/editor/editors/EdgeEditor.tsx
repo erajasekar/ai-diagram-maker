@@ -70,7 +70,9 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                             <SelectItem key={type} value={type} className="font-mono">
                                 {type === '--' && '-- (Undirected)'}
                                 {type === '->' && '-> (Forward)'}
+                                {type === '-->' && '--> (Double Forward)'}
                                 {type === '<-' && '<- (Backward)'}
+                                {type === '<--' && '<-- (Double Backward)'}
                                 {type === '<->' && '<-> (Bidirectional)'}
                             </SelectItem>
                         ))}

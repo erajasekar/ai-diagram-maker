@@ -51,7 +51,7 @@ export interface D2Connection {
     target: string;
     label?: string;
     style?: D2Style;
-    connectionType: '--' | '->' | '<-' | '<->';
+    connectionType: import('./constants').D2ConnectionType;
     range: D2Range;
 }
 

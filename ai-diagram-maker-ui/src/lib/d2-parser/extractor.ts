@@ -238,11 +238,18 @@ export function extractHighlightedBlock(
  * This is a simplified version - uses basic pattern matching
  */
 function findMatchingLineIndex(lines: string[], selectedDiagramId: string): number {
+    // Detect and capture an occurrence index suffix like '[n]' (1-based)
+    let occurrence: number | null = null;
+    const occMatch = selectedDiagramId.match(/\[(\d+)\]$/);
+    if (occMatch) {
+        occurrence = parseInt(occMatch[1], 10);
+    }
+
     // Clean up edge IDs with parentheses and array notation
     // e.g., '(users -> posts)[0]' becomes 'users -> posts'
-    let cleanId = selectedDiagramId;
+    let cleanId = selectedDiagramId.replace(/\[\d+\]$/, '');
     if (cleanId.startsWith('(') && cleanId.includes(')')) {
-        cleanId = cleanId.replace(/^\((.+?)\)(\[\d+\])?$/, '$1');
+        cleanId = cleanId.replace(/^\((.+?)\)$/, '$1');
         console.log('🔄 Cleaned edge ID from', selectedDiagramId, 'to', cleanId);
     }
 
@@ -254,6 +261,7 @@ function findMatchingLineIndex(lines: string[], selectedDiagramId: string): numb
 
         // First find the parent block
         let parentLine = -1;
+        const foundIndices: number[] = [];
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
             if (line.startsWith(`${parentId}:`) || line === `${parentId}: {`) {
@@ -414,6 +422,8 @@ function findMatchingLineIndex(lines: string[], selectedDiagramId: string): numb
 
         console.log('🔍 Searching for edge from:', sourceNode, 'to:', targetNode);
 
+        const foundIndices: number[] = [];
+
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
 
@@ -432,14 +442,30 @@ function findMatchingLineIndex(lines: string[], selectedDiagramId: string): numb
 
                     // Match if base node names match
                     if (codeSource === sourceNode && codeTarget === targetNode) {
-                        console.log('✅ Found edge at line:', i);
-                        return i;
+                        console.log('✅ Candidate edge match at line:', i);
+                        foundIndices.push(i);
                     }
                 }
             }
         }
-        console.warn('⚠️ Edge not found in code');
-        return -1;
+        if (foundIndices.length === 0) {
+            console.warn('⚠️ Edge not found in code');
+            return -1;
+        }
+
+        // If an occurrence was specified, use it (1-based). Otherwise return first match.
+        if (occurrence !== null) {
+            const idx = occurrence - 1;
+            if (idx >= 0 && idx < foundIndices.length) {
+                console.log('🔎 Selecting occurrence', occurrence, 'at line', foundIndices[idx]);
+                return foundIndices[idx];
+            }
+            console.warn('⚠️ Occurrence', occurrence, 'out of range for matches (found', foundIndices.length, ')');
+            // Fall back to first match if out of range
+        }
+
+        console.log('🔎 Selecting first matching edge at line', foundIndices[0]);
+        return foundIndices[0];
     }
 
     // Handle regular nodes

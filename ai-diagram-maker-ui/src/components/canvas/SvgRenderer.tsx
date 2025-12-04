@@ -47,22 +47,28 @@ export const SvgRenderer = ({
 
     const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper);
 
-    // When text is clicked inside a parent, we need both:
-    // - id: the parent container (e.g., "User" or "Post")
-    // - textContent: the actual text clicked (e.g., "id" or "username")
-    // We'll encode both pieces of info: "ParentId::textContent"
-    if (isTextClick && id && textContent) {
-      const compositeId = `${id}::${textContent}`;
-      if (debugMode) {
-        console.log('✅ Text click - passing composite ID:', compositeId);
+    // Always try to pass label text for edge blocks if available
+    if (id) {
+      let compositeId = id;
+      // If this is an edge block click and label text is available, append it
+      if (!isTextClick && textContent && textContent.length > 0) {
+        compositeId = `${id}::${textContent}`;
+        if (debugMode) {
+          console.log('✅ Block click - passing composite ID:', compositeId);
+        }
+        onElementClick(compositeId, false);
+      } else if (isTextClick && textContent) {
+        compositeId = `${id}::${textContent}`;
+        if (debugMode) {
+          console.log('✅ Text click - passing composite ID:', compositeId);
+        }
+        onElementClick(compositeId, isTextClick);
+      } else {
+        if (debugMode) {
+          console.log('✅ Block click - passing ID:', id);
+        }
+        onElementClick(id, false);
       }
-      onElementClick(compositeId, isTextClick);
-    } else if (id) {
-      // Block-level selection - pass the ID
-      if (debugMode) {
-        console.log('✅ Block click - passing ID:', id);
-      }
-      onElementClick(id, false);
     } else {
       if (debugMode) console.log('⚠️ No ID found - click ignored');
     }

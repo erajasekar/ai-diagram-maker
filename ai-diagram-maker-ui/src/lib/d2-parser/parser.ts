@@ -239,13 +239,14 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
     const firstLine = lines[0].trim();
 
     // Parse edge: source -> target: "label" { ... }
-    const edgeMatch = firstLine.match(/^([\w.]+)\s*(-->|->|<-|<->|--)\s*([\w.]+)(?::\s*"([^"]*)")?/);
+    // Support: --, ->, -->, <-, <--, <->
+    const edgeMatch = firstLine.match(/^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"([^"]*)")?/);
     if (!edgeMatch) {
         return null;
     }
 
     const source = edgeMatch[1];
-    const connectionType = edgeMatch[2] as '--' | '->' | '<-' | '<->';
+    const connectionType = edgeMatch[2] as import('./constants').D2ConnectionType;
     const target = edgeMatch[3];
     const label = edgeMatch[4];
 
@@ -289,7 +290,7 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
 
     return {
         type: 'edge',
-        id: selectedDiagramId,
+        id: `${source} ${connectionType} ${target}`,
         range: connection.range,
         data: connection
     };

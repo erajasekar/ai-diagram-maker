@@ -64,5 +64,32 @@ export const findElementIdInDomTree = (
     }
 
 
+    // Patch: For edge block clicks, try to extract label text from child <text> or <tspan> elements
+    if (isClickingOnEdge && !isTextClick && target) {
+        let labelText = null;
+        // Search for <text> or <tspan> within the clicked edge group
+        const labelElements = target.querySelectorAll('text, tspan');
+        for (const el of Array.from(labelElements)) {
+            const txt = el.textContent?.trim();
+            if (txt && txt.length > 0) {
+                labelText = txt;
+                break;
+            }
+        }
+        // If not found, try parent group
+        if (!labelText && target.parentElement) {
+            const parentLabels = target.parentElement.querySelectorAll('text, tspan');
+            for (const el of Array.from(parentLabels)) {
+                const txt = el.textContent?.trim();
+                if (txt && txt.length > 0) {
+                    labelText = txt;
+                    break;
+                }
+            }
+        }
+        if (labelText) {
+            textContent = labelText;
+        }
+    }
     return { id, textContent, isTextClick };
 };
