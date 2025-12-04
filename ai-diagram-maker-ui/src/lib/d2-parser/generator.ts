@@ -200,35 +200,3 @@ function formatValue(value: string | number | boolean | undefined): string {
 
     return String(value);
 }
-
-/**
- * Deletes a D2 element from the code
- */
-export function deleteD2Element(
-    originalCode: string,
-    startLine: number,
-    endLine: number
-): string {
-    const lines = originalCode.split('\n');
-
-    // Remove the element lines
-    const before = lines.slice(0, startLine);
-    const after = lines.slice(endLine + 1);
-
-    // Clean up: remove empty lines if they result from deletion
-    const result = [...before, ...after];
-
-    // Remove duplicate empty lines
-    const cleaned: string[] = [];
-    let lastWasEmpty = false;
-
-    for (const line of result) {
-        const isEmpty = line.trim() === '';
-        if (!isEmpty || !lastWasEmpty) {
-            cleaned.push(line);
-        }
-        lastWasEmpty = isEmpty;
-    }
-
-    return cleaned.join('\n');
-}

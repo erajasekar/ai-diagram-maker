@@ -5,10 +5,10 @@
 "use client";
 
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { D2Element, D2Field } from '@/lib/d2-parser/types';
 import { D2_CONSTRAINTS } from '@/lib/d2-parser/constants';
+import { FormField } from './components/FormFields';
 
 interface FieldEditorProps {
     element: D2Element;
@@ -30,34 +30,21 @@ export function FieldEditor({ element, onChange }: FieldEditorProps) {
 
     return (
         <div className="space-y-4">
-            {/* Field Name */}
-            <div className="space-y-2">
-                <Label htmlFor="field-name" className="text-xs font-medium">
-                    Field Name
-                </Label>
-                <Input
-                    id="field-name"
-                    value={field.name}
-                    onChange={(e) => updateField({ name: e.target.value })}
-                    className="text-sm"
-                />
-            </div>
+            <FormField
+                id="field-name"
+                label="Field Name"
+                value={field.name}
+                onChange={(value) => updateField({ name: value })}
+            />
 
-            {/* Field Type */}
-            <div className="space-y-2">
-                <Label htmlFor="field-type" className="text-xs font-medium">
-                    Type
-                </Label>
-                <Input
-                    id="field-type"
-                    value={field.type || ''}
-                    onChange={(e) => updateField({ type: e.target.value })}
-                    placeholder="e.g., int, varchar(50), text"
-                    className="text-sm"
-                />
-            </div>
+            <FormField
+                id="field-type"
+                label="Type"
+                value={field.type || ''}
+                onChange={(value) => updateField({ type: value })}
+                placeholder="e.g., int, varchar(50), text"
+            />
 
-            {/* Constraint */}
             <div className="space-y-2">
                 <Label htmlFor="field-constraint" className="text-xs font-medium">
                     Constraint
@@ -80,7 +67,6 @@ export function FieldEditor({ element, onChange }: FieldEditorProps) {
                 </Select>
             </div>
 
-            {/* Style Properties */}
             <div className="space-y-2">
                 <Label className="text-xs font-medium">Style</Label>
                 <div className="text-xs text-muted-foreground">

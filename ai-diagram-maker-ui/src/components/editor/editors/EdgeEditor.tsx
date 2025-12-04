@@ -4,12 +4,12 @@
 
 "use client";
 
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import { D2_CONNECTION_TYPES } from '@/lib/d2-parser/constants';
+import { FormField, StyleSection, SimpleInputField } from './components/FormFields';
+import { CONNECTION_TYPE_LABELS, STROKE_DASH_HINTS } from './constants';
 
 interface EdgeEditorProps {
     element: D2Element;
@@ -40,24 +40,18 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
 
     return (
         <div className="space-y-4">
-            {/* Source */}
-            <div className="space-y-2">
-                <Label htmlFor="edge-source" className="text-xs font-medium">
-                    Source
-                </Label>
-                <Input
-                    id="edge-source"
-                    value={edge.source}
-                    onChange={(e) => updateEdge({ source: e.target.value })}
-                    className="text-sm font-mono"
-                />
-            </div>
+            <FormField
+                id="edge-source"
+                label="Source"
+                value={edge.source}
+                onChange={(value) => updateEdge({ source: value })}
+                className="text-sm font-mono"
+            />
 
-            {/* Connection Type */}
             <div className="space-y-2">
-                <Label htmlFor="edge-type" className="text-xs font-medium">
+                <label htmlFor="edge-type" className="text-xs font-medium block">
                     Connection Type
-                </Label>
+                </label>
                 <Select
                     value={edge.connectionType}
                     onValueChange={(value) => updateEdge({ connectionType: value as typeof edge.connectionType })}
@@ -68,102 +62,62 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                     <SelectContent>
                         {D2_CONNECTION_TYPES.map((type) => (
                             <SelectItem key={type} value={type} className="font-mono">
-                                {type === '--' && '-- (Undirected)'}
-                                {type === '->' && '-> (Forward)'}
-                                {type === '-->' && '--> (Double Forward)'}
-                                {type === '<-' && '<- (Backward)'}
-                                {type === '<--' && '<-- (Double Backward)'}
-                                {type === '<->' && '<-> (Bidirectional)'}
+                                {CONNECTION_TYPE_LABELS[type] || type}
                             </SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
             </div>
 
-            {/* Target */}
-            <div className="space-y-2">
-                <Label htmlFor="edge-target" className="text-xs font-medium">
-                    Target
-                </Label>
-                <Input
-                    id="edge-target"
-                    value={edge.target}
-                    onChange={(e) => updateEdge({ target: e.target.value })}
-                    className="text-sm font-mono"
-                />
-            </div>
+            <FormField
+                id="edge-target"
+                label="Target"
+                value={edge.target}
+                onChange={(value) => updateEdge({ target: value })}
+                className="text-sm font-mono"
+            />
 
-            {/* Label */}
-            <div className="space-y-2">
-                <Label htmlFor="edge-label" className="text-xs font-medium">
-                    Label
-                </Label>
-                <Input
-                    id="edge-label"
-                    value={edge.label || ''}
-                    onChange={(e) => updateEdge({ label: e.target.value })}
-                    placeholder="e.g., 1:N, uses, contains"
-                    className="text-sm"
-                />
-            </div>
+            <FormField
+                id="edge-label"
+                label="Label"
+                value={edge.label || ''}
+                onChange={(value) => updateEdge({ label: value })}
+                placeholder="e.g., 1:N, uses, contains"
+            />
 
             <Separator />
 
-            {/* Styles */}
-            <div className="space-y-3">
-                <Label className="text-xs font-medium">Connection Styles</Label>
+            <StyleSection title="Connection Styles">
+                <SimpleInputField
+                    id="edge-stroke"
+                    label="Line Color"
+                    value={edge.style?.stroke || ''}
+                    onChange={(value) => updateStyle('stroke', value)}
+                    placeholder="#000000"
+                />
 
-                {/* Stroke Color */}
-                <div className="space-y-2">
-                    <Label htmlFor="edge-stroke" className="text-xs text-muted-foreground">
-                        Line Color
-                    </Label>
-                    <Input
-                        id="edge-stroke"
-                        value={edge.style?.stroke || ''}
-                        onChange={(e) => updateStyle('stroke', e.target.value)}
-                        placeholder="#000000"
-                        className="text-sm font-mono"
-                    />
-                </div>
+                <SimpleInputField
+                    id="edge-stroke-width"
+                    label="Line Width"
+                    type="number"
+                    value={String(edge.style?.['stroke-width'] || '')}
+                    onChange={(value) => updateStyle('stroke-width', value)}
+                    placeholder="1"
+                    min="1"
+                    max="10"
+                />
 
-                {/* Stroke Width */}
-                <div className="space-y-2">
-                    <Label htmlFor="edge-stroke-width" className="text-xs text-muted-foreground">
-                        Line Width
-                    </Label>
-                    <Input
-                        id="edge-stroke-width"
-                        type="number"
-                        value={edge.style?.['stroke-width'] || ''}
-                        onChange={(e) => updateStyle('stroke-width', e.target.value)}
-                        placeholder="1"
-                        min="1"
-                        max="10"
-                        className="text-sm"
-                    />
-                </div>
+                <SimpleInputField
+                    id="edge-stroke-dash"
+                    label="Line Style (dash)"
+                    type="number"
+                    value={String(edge.style?.['stroke-dash'] || '')}
+                    onChange={(value) => updateStyle('stroke-dash', value)}
+                    placeholder="0 (solid)"
+                    helpText={`${STROKE_DASH_HINTS.solid} = solid, ${STROKE_DASH_HINTS.dashed} = dashed, ${STROKE_DASH_HINTS.dotted} = dotted`}
+                />
+            </StyleSection>
 
-                {/* Stroke Dash */}
-                <div className="space-y-2">
-                    <Label htmlFor="edge-stroke-dash" className="text-xs text-muted-foreground">
-                        Line Style (dash)
-                    </Label>
-                    <Input
-                        id="edge-stroke-dash"
-                        type="number"
-                        value={edge.style?.['stroke-dash'] || ''}
-                        onChange={(e) => updateStyle('stroke-dash', e.target.value)}
-                        placeholder="0 (solid)"
-                        className="text-sm"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                        0 = solid, 5 = dashed, 3 = dotted
-                    </p>
-                </div>
-            </div>
-
-            {/* Connection Info */}
             <div className="p-3 bg-muted/50 rounded-md">
                 <p className="text-xs text-muted-foreground">
                     <strong>Current Connection:</strong>

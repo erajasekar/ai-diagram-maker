@@ -5,11 +5,11 @@
 "use client";
 
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import type { D2Element, D2MarkdownBlock } from '@/lib/d2-parser/types';
+import { FormField, SelectField, StyleSection, SimpleInputField } from './components/FormFields';
+import { POSITION_OPTIONS } from './constants';
 
 interface MarkdownEditorProps {
     element: D2Element;
@@ -40,20 +40,14 @@ export function MarkdownEditor({ element, onChange }: MarkdownEditorProps) {
 
     return (
         <div className="space-y-4">
-            {/* Block ID */}
-            <div className="space-y-2">
-                <Label htmlFor="markdown-id" className="text-xs font-medium">
-                    Block ID
-                </Label>
-                <Input
-                    id="markdown-id"
-                    value={markdown.id}
-                    onChange={(e) => updateMarkdown({ id: e.target.value })}
-                    className="text-sm font-mono"
-                />
-            </div>
+            <FormField
+                id="markdown-id"
+                label="Block ID"
+                value={markdown.id}
+                onChange={(value) => updateMarkdown({ id: value })}
+                className="text-sm font-mono"
+            />
 
-            {/* Markdown Content */}
             <div className="space-y-2">
                 <Label htmlFor="markdown-content" className="text-xs font-medium">
                     Markdown Content
@@ -70,97 +64,52 @@ export function MarkdownEditor({ element, onChange }: MarkdownEditorProps) {
                 </p>
             </div>
 
-            {/* Position (near) */}
-            <div className="space-y-2">
-                <Label htmlFor="markdown-near" className="text-xs font-medium">
-                    Position (near)
-                </Label>
-                <Select
-                    value={markdown.near || 'none'}
-                    onValueChange={(value) => updateMarkdown({ near: value === 'none' ? undefined : value })}
-                >
-                    <SelectTrigger id="markdown-near" className="text-sm">
-                        <SelectValue placeholder="Select position" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="none">Default</SelectItem>
-                        <SelectItem value="top-left">Top Left</SelectItem>
-                        <SelectItem value="top-center">Top Center</SelectItem>
-                        <SelectItem value="top-right">Top Right</SelectItem>
-                        <SelectItem value="center-left">Center Left</SelectItem>
-                        <SelectItem value="center-right">Center Right</SelectItem>
-                        <SelectItem value="bottom-left">Bottom Left</SelectItem>
-                        <SelectItem value="bottom-center">Bottom Center</SelectItem>
-                        <SelectItem value="bottom-right">Bottom Right</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
+            <SelectField
+                id="markdown-near"
+                label="Position (near)"
+                value={markdown.near || 'none'}
+                onChange={(value) => updateMarkdown({ near: value === 'none' ? undefined : value })}
+                options={POSITION_OPTIONS}
+                placeholder="Select position"
+            />
 
             <Separator />
 
-            {/* Styles */}
-            <div className="space-y-3">
-                <Label className="text-xs font-medium">Styles</Label>
+            <StyleSection>
+                <SimpleInputField
+                    id="markdown-fill"
+                    label="Background Color"
+                    value={markdown.style?.fill || ''}
+                    onChange={(value) => updateStyle('fill', value)}
+                    placeholder="#FFFFFF"
+                />
 
-                {/* Fill Color */}
-                <div className="space-y-2">
-                    <Label htmlFor="markdown-fill" className="text-xs text-muted-foreground">
-                        Background Color
-                    </Label>
-                    <Input
-                        id="markdown-fill"
-                        value={markdown.style?.fill || ''}
-                        onChange={(e) => updateStyle('fill', e.target.value)}
-                        placeholder="#FFFFFF"
-                        className="text-sm font-mono"
-                    />
-                </div>
+                <SimpleInputField
+                    id="markdown-stroke"
+                    label="Border Color"
+                    value={markdown.style?.stroke || ''}
+                    onChange={(value) => updateStyle('stroke', value)}
+                    placeholder="#000000"
+                />
 
-                {/* Stroke Color */}
-                <div className="space-y-2">
-                    <Label htmlFor="markdown-stroke" className="text-xs text-muted-foreground">
-                        Border Color
-                    </Label>
-                    <Input
-                        id="markdown-stroke"
-                        value={markdown.style?.stroke || ''}
-                        onChange={(e) => updateStyle('stroke', e.target.value)}
-                        placeholder="#000000"
-                        className="text-sm font-mono"
-                    />
-                </div>
+                <SimpleInputField
+                    id="markdown-font-size"
+                    label="Font Size"
+                    type="number"
+                    value={String(markdown.style?.['font-size'] || '')}
+                    onChange={(value) => updateStyle('font-size', value)}
+                    placeholder="14"
+                />
 
-                {/* Font Size */}
-                <div className="space-y-2">
-                    <Label htmlFor="markdown-font-size" className="text-xs text-muted-foreground">
-                        Font Size
-                    </Label>
-                    <Input
-                        id="markdown-font-size"
-                        type="number"
-                        value={markdown.style?.['font-size'] || ''}
-                        onChange={(e) => updateStyle('font-size', e.target.value)}
-                        placeholder="14"
-                        className="text-sm"
-                    />
-                </div>
+                <SimpleInputField
+                    id="markdown-font-color"
+                    label="Text Color"
+                    value={markdown.style?.['font-color'] || ''}
+                    onChange={(value) => updateStyle('font-color', value)}
+                    placeholder="#000000"
+                />
+            </StyleSection>
 
-                {/* Font Color */}
-                <div className="space-y-2">
-                    <Label htmlFor="markdown-font-color" className="text-xs text-muted-foreground">
-                        Text Color
-                    </Label>
-                    <Input
-                        id="markdown-font-color"
-                        value={markdown.style?.['font-color'] || ''}
-                        onChange={(e) => updateStyle('font-color', e.target.value)}
-                        placeholder="#000000"
-                        className="text-sm font-mono"
-                    />
-                </div>
-            </div>
-
-            {/* Preview Info */}
             <div className="p-3 bg-muted/50 rounded-md">
                 <p className="text-xs text-muted-foreground">
                     <strong>Preview:</strong>
