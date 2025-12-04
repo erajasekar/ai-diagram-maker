@@ -101,8 +101,14 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                     </SelectTrigger>
                     <SelectContent className="max-h-[300px]">
                         {D2_SHAPES.map((shape) => (
-                            <SelectItem key={shape} value={shape}>
-                                {shape}
+                            <SelectItem key={shape} value={shape} className="flex items-center gap-2">
+                                <img
+                                    src={`/shapes/${shape}.svg`}
+                                    alt={shape}
+                                    style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
+                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                />
+                                <span>{shape}</span>
                             </SelectItem>
                         ))}
                     </SelectContent>
