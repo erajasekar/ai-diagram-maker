@@ -42,12 +42,17 @@ export function parseD2Element(
  * Determines the type of D2 element based on code structure
  */
 function determineElementType(code: string, selectedDiagramId: string): D2ElementType | null {
+    // If the selected diagram id itself contains an edge indicator, prefer edge
+    if (selectedDiagramId.includes('->') || selectedDiagramId.includes('<-') || selectedDiagramId.includes('<->') || selectedDiagramId.includes('--')) {
+        return 'edge';
+    }
+
     // Check if it's a field (contains ::)
     if (selectedDiagramId.includes('::')) {
         return 'field';
     }
 
-    // Check if it's an edge (contains ->)
+    // Check if it's an edge within the code (fallback)
     if (code.includes('->') || code.includes('<-') || code.includes('<->') || code.includes('--')) {
         return 'edge';
     }
