@@ -104,6 +104,15 @@ export async function POST(request: NextRequest) {
     // Parse payload
     const payload: WebhookPayload = JSON.parse(body)
 
+    // Log webhook received (RAJA prefix for easy cleanup)
+    console.log('RAJA: GitHub webhook received', {
+      event,
+      action: payload.action,
+      installationId: payload.installation?.id,
+      account: payload.installation?.account?.login,
+      accountType: payload.installation?.account?.type,
+    })
+
     // Handle different webhook events
     switch (event) {
       case 'installation':
@@ -116,6 +125,7 @@ export async function POST(request: NextRequest) {
 
       default:
         // Unhandled webhook event - ignore
+        console.log('RAJA: Unhandled webhook event', { event, action: payload.action })
         break
     }
 
@@ -147,7 +157,23 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
   const installationId = String(payload.installation.id)
   const action = payload.action
 
+  // Log installation event received
+  console.log('RAJA: Installation event received', {
+    action,
+    installationId,
+    account: payload.installation.account.login,
+    accountType: payload.installation.account.type,
+  })
+
   const connection = await findSourceControlConnectionByInstallationId(installationId)
+
+  if (!connection) {
+    console.log('RAJA: No connection found for installation', {
+      installationId,
+      action,
+      note: 'This is normal if app was uninstalled before connection was created',
+    })
+  }
 
   switch (action) {
     case 'created':
@@ -165,12 +191,18 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
     case 'deleted':
       // Installation deleted (app uninstalled)
       // Use hard delete to completely remove connection and all related data
+      console.log('RAJA: installation.deleted event processing', {
+        installationId,
+        hasConnection: !!connection,
+      })
+
       if (connection) {
         try {
           console.log('RAJA: GitHub App uninstalled, deleting connection', {
             installationId,
             connectionId: connection.id,
             userId: connection.userId,
+            displayName: connection.displayName,
           })
           
           await deleteSourceControlConnection(connection.id, connection.userId)
@@ -178,18 +210,25 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
           console.log('RAJA: Connection deleted successfully via webhook', {
             installationId,
             connectionId: connection.id,
+            userId: connection.userId,
           })
         } catch (error) {
           // Handle idempotency - if connection already deleted, continue silently
           if (error instanceof Error && error.message.includes('not found')) {
             console.log('RAJA: Connection already deleted (idempotent webhook)', {
               installationId,
+              connectionId: connection.id,
             })
           } else {
             console.error('RAJA: Error deleting connection via webhook:', error)
             throw error
           }
         }
+      } else {
+        console.log('RAJA: installation.deleted received but no connection found', {
+          installationId,
+          note: 'Connection may have been manually deleted or never created',
+        })
       }
       break
 
