@@ -12,15 +12,14 @@ export function generateUpdatedD2Code(
     element: D2Element,
     startLine: number,
     endLine: number
-): string {
-    const lines = originalCode.split('\n');
-
+) {
     let newCode: string;
     switch (element.type) {
         case 'field':
             newCode = generateFieldCode(element.data as D2Field);
             break;
         case 'node':
+            // Only replace the block, do not duplicate node id
             newCode = generateNodeCode(element.data as D2Node);
             break;
         case 'edge':
@@ -33,27 +32,12 @@ export function generateUpdatedD2Code(
             return originalCode;
     }
 
-    // Get the indentation from the original first line
-    const originalFirstLine = lines[startLine];
-    const indentMatch = originalFirstLine.match(/^(\s*)/);
-    const indent = indentMatch ? indentMatch[1] : '';
-
-    // Apply indentation to new code
-    const indentedNewCode = newCode.split('\n')
-        .map((line, idx) => {
-            if (idx === 0) {
-                return indent + line;
-            }
-            // For subsequent lines, preserve their relative indentation
-            return line ? indent + line : line;
-        })
-        .join('\n');
-
-    // Replace the old code with new code
+    // Replace the old block (startLine to endLine) with the new block
+    const lines = originalCode.split('\n');
     const before = lines.slice(0, startLine);
     const after = lines.slice(endLine + 1);
-
-    return [...before, indentedNewCode, ...after].join('\n');
+    // newCode is already a full block, so just insert it as-is
+    return [...before, newCode, ...after].join('\n');
 }
 
 /**
@@ -67,11 +51,14 @@ function generateFieldCode(field: D2Field): string {
     }
 
     if (field.style && Object.keys(field.style).length > 0) {
-        // If style exists, we need to expand to block format
+        // Only include style lines with non-empty values
         const styleLines = Object.entries(field.style)
+            .filter(([_, value]) => value !== undefined && value !== null && value !== '')
             .map(([key, value]) => `  style.${key}: ${formatValue(value)}`)
             .join('\n');
-        code = `${field.name}: {\n${styleLines}\n}`;
+        if (styleLines.length > 0) {
+            code = `${field.name}: {\n${styleLines}\n}`;
+        }
     }
 
     return code;
@@ -87,35 +74,39 @@ function generateNodeCode(node: D2Node): string {
     lines.push(`${node.id}: {`);
 
     // Add shape if exists
-    if (node.shape) {
+    if (node.shape && node.shape !== node.id) {
         lines.push(`  shape: ${node.shape}`);
     }
 
     // Add label if exists
-    if (node.label) {
+    if (node.label && node.label !== node.id) {
         lines.push(`  label: "${node.label}"`);
     }
 
     // Add near if exists
-    if (node.near) {
+    if (node.near && node.near !== node.id) {
         lines.push(`  near: ${node.near}`);
     }
 
     // Add styles
     if (node.style) {
         Object.entries(node.style).forEach(([key, value]) => {
-            lines.push(`  style.${key}: ${formatValue(value)}`);
+            if (value !== undefined && value !== null && value !== '' && key !== 'id' && key !== node.id) {
+                lines.push(`  style.${key}: ${formatValue(value)}`);
+            }
         });
     }
 
     // Add fields (for sql_table)
     if (node.fields && node.fields.length > 0) {
         node.fields.forEach(field => {
-            let fieldLine = `  ${field.name}: ${field.type || ''}`;
-            if (field.constraint) {
-                fieldLine += ` {constraint: ${field.constraint}}`;
+            if (field.name !== node.id) {
+                let fieldLine = `  ${field.name}: ${field.type || ''}`;
+                if (field.constraint) {
+                    fieldLine += ` {constraint: ${field.constraint}}`;
+                }
+                lines.push(fieldLine);
             }
-            lines.push(fieldLine);
         });
     }
 
@@ -138,11 +129,16 @@ function generateEdgeCode(connection: D2Connection): string {
 
     // If there are styles, add them in a block
     if (connection.style && Object.keys(connection.style).length > 0) {
-        lines.push(`${connLine} {`);
-        Object.entries(connection.style).forEach(([key, value]) => {
-            lines.push(`  style.${key}: ${formatValue(value)}`);
-        });
-        lines.push('}');
+        const styleLines = Object.entries(connection.style)
+            .filter(([_, value]) => value !== undefined && value !== null && value !== '')
+            .map(([key, value]) => `  style.${key}: ${formatValue(value)}`);
+        if (styleLines.length > 0) {
+            lines.push(`${connLine} {`);
+            lines.push(...styleLines);
+            lines.push('}');
+        } else {
+            lines.push(connLine);
+        }
     } else {
         lines.push(connLine);
     }
@@ -175,7 +171,9 @@ function generateMarkdownCode(markdown: D2MarkdownBlock): string {
     // Add styles
     if (markdown.style) {
         Object.entries(markdown.style).forEach(([key, value]) => {
-            lines.push(`  style.${key}: ${formatValue(value)}`);
+            if (value !== undefined && value !== null && value !== '') {
+                lines.push(`  style.${key}: ${formatValue(value)}`);
+            }
         });
     }
 

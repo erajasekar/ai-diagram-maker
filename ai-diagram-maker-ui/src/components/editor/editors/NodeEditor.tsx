@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { ColorPicker } from '@/components/ui/ColorPicker';
 import type { D2Element, D2Node, D2Field } from '@/lib/d2-parser/types';
 import { D2_SHAPES, D2_CONSTRAINTS } from '@/lib/d2-parser/constants';
 
@@ -162,17 +163,25 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                 <Label className="text-xs font-medium">Styles</Label>
 
                 {/* Fill Color */}
+
                 <div className="space-y-2">
                     <Label htmlFor="style-fill" className="text-xs text-muted-foreground">
                         Fill Color
                     </Label>
-                    <Input
-                        id="style-fill"
-                        value={node.style?.fill || ''}
-                        onChange={(e) => updateStyle('fill', e.target.value)}
-                        placeholder="#FFFFFF"
-                        className="text-sm font-mono"
-                    />
+                    <div className="flex items-center gap-2">
+                        <ColorPicker
+                            id="style-fill-colorpicker"
+                            value={node.style?.fill || ''}
+                            onChange={val => updateStyle('fill', val)}
+                        />
+                        <Input
+                            id="style-fill"
+                            value={node.style?.fill || ''}
+                            onChange={(e) => updateStyle('fill', e.target.value)}
+                            placeholder="#FFFFFF"
+                            className="text-sm font-mono w-28"
+                        />
+                    </div>
                 </div>
 
                 {/* Stroke Color */}
@@ -180,13 +189,20 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                     <Label htmlFor="style-stroke" className="text-xs text-muted-foreground">
                         Stroke Color
                     </Label>
-                    <Input
-                        id="style-stroke"
-                        value={node.style?.stroke || ''}
-                        onChange={(e) => updateStyle('stroke', e.target.value)}
-                        placeholder="#000000"
-                        className="text-sm font-mono"
-                    />
+                    <div className="flex items-center gap-2">
+                        <ColorPicker
+                            id="style-stroke-colorpicker"
+                            value={node.style?.stroke || ''}
+                            onChange={val => updateStyle('stroke', val)}
+                        />
+                        <Input
+                            id="style-stroke"
+                            value={node.style?.stroke || ''}
+                            onChange={(e) => updateStyle('stroke', e.target.value)}
+                            placeholder="#000000"
+                            className="text-sm font-mono w-28"
+                        />
+                    </div>
                 </div>
 
                 {/* Stroke Width */}
