@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { Github, HelpCircle, RefreshCw } from 'lucide-react'
+import { Github, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -94,19 +94,6 @@ export function ConnectionsClient() {
             )}
           </div>
         </div>
-
-        {/* Info Banner */}
-        <Alert>
-          <HelpCircle className="h-4 w-4" />
-          <AlertDescription>
-            <p className="font-medium text-sm mb-1">About GitHub Connections</p>
-            <p className="text-xs text-muted-foreground">
-              Connect your GitHub account to generate diagrams from private repositories. 
-              Installation tokens are generated on-demand and never stored permanently. 
-              You can connect multiple accounts and switch between them at any time.
-            </p>
-          </AlertDescription>
-        </Alert>
 
         {/* Loading State */}
         {isLoading && (

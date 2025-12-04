@@ -164,8 +164,13 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
   // Open GitHub settings and start polling
   const handleOpenGitHubSettings = () => {
     if (githubSettingsUrl) {
-      // Open GitHub settings in new tab
-      window.open(githubSettingsUrl, '_blank', 'noopener,noreferrer')
+      // Open GitHub settings in popup window (same as GitHub app installation)
+      const newWindow = window.open(githubSettingsUrl, '_blank', 'width=800,height=800')
+      
+      if (!newWindow) {
+        // Popup was blocked, fallback to same window
+        window.location.href = githubSettingsUrl
+      }
       
       // Start status polling
       startStatusPolling()
