@@ -8,7 +8,7 @@
 
 ## Summary
 
-Phase 6 (Connection Management) has been completely reorganized to replace the flawed soft-delete implementation with a proper GitHub App uninstall flow. The improved design from Phase 9 has been merged into Phase 6, and Phase 9 has been removed.
+Phase 6 (Connection Management) has been completely reorganized to replace the flawed soft-delete implementation with a proper GitHub App uninstall flow. The improved design gsfrom Phase 9 has been merged into Phase 6, and Phase 9 has been removed.
 
 ---
 
