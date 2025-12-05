@@ -56,6 +56,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
   const [isManualCleanupLoading, setIsManualCleanupLoading] = useState(false)
   const pollingIntervalRef = useRef<NodeJS.Timeout | undefined>(undefined)
   const pollingAttemptsRef = useRef<number>(0)
+  const githubPopupRef = useRef<Window | null>(null)
 
   // Load connection details when expanding
   const handleExpand = async () => {
@@ -116,12 +117,14 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
     })
   }
 
-  // Cleanup polling interval on unmount
+  // Cleanup polling interval and popup reference on unmount
   useEffect(() => {
     return () => {
       if (pollingIntervalRef.current) {
         clearInterval(pollingIntervalRef.current)
       }
+      // Clean up popup reference (but don't force close it)
+      githubPopupRef.current = null
     }
   }, [])
 
@@ -170,6 +173,9 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
       if (!newWindow) {
         // Popup was blocked, fallback to same window
         window.location.href = githubSettingsUrl
+      } else {
+        // Store reference to popup for auto-close on success
+        githubPopupRef.current = newWindow
       }
       
       // Start status polling
@@ -198,6 +204,17 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           clearInterval(pollingIntervalRef.current)
           setIsPolling(false)
           
+          // Close the GitHub popup window if it's still open
+          if (githubPopupRef.current && !githubPopupRef.current.closed) {
+            try {
+              githubPopupRef.current.close()
+              console.log('RAJA: Closed GitHub popup window')
+            } catch (error) {
+              console.error('RAJA: Error closing popup:', error)
+            }
+          }
+          githubPopupRef.current = null
+          
           toast.success('GitHub connection disconnected', {
             description: 'All data has been removed successfully',
           })
@@ -222,6 +239,9 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           clearInterval(pollingIntervalRef.current)
           setIsPolling(false)
           setPollingTimeout(true)
+          
+          // Don't force close popup on timeout - user might still be on GitHub
+          githubPopupRef.current = null
           
           console.log('RAJA: Disconnect polling timeout', {
             installationId,
@@ -254,6 +274,17 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
       }
 
       const data = await response.json()
+      
+      // Close the GitHub popup window if it's still open
+      if (githubPopupRef.current && !githubPopupRef.current.closed) {
+        try {
+          githubPopupRef.current.close()
+          console.log('RAJA: Closed GitHub popup window after manual cleanup')
+        } catch (error) {
+          console.error('RAJA: Error closing popup:', error)
+        }
+      }
+      githubPopupRef.current = null
       
       toast.success('Connection deleted', {
         description: `Removed ${data.deletedRecords.repositories} repositories and ${data.deletedRecords.workspaceSettings} workspace associations`,
