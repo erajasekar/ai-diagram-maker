@@ -12,6 +12,7 @@ import { handleSaveElement } from './utils/d2ElementHandlers';
 import { D2WidgetPanelHeader } from './panel/D2WidgetPanelHeader';
 import { D2WidgetPanelContent } from './panel/D2WidgetPanelContent';
 import { D2WidgetPanelFooter } from './panel/D2WidgetPanelFooter';
+import { isStructuredDiagram } from '@/lib/d2-parser/diagram-type-detector';
 
 interface D2WidgetPanelProps {
     d2Code: string;
@@ -31,6 +32,7 @@ export function D2WidgetPanel({
     const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection);
     const [modifiedElement, setModifiedElement] = useState<D2Element | null>(null);
     const [hasChanges, setHasChanges] = useState(false);
+    const isStructured = isStructuredDiagram(d2Code);
 
     useEffect(() => {
         if (element) {
@@ -65,8 +67,8 @@ export function D2WidgetPanel({
     return (
         <div className="w-80 border-l border-border bg-background flex flex-col h-full">
             <D2WidgetPanelHeader element={element} onClose={onClose} />
-            <D2WidgetPanelContent element={modifiedElement} onChange={handleElementUpdate} />
-            <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSave} />
+            <D2WidgetPanelContent element={modifiedElement} onChange={handleElementUpdate} isStructuredDiagram={isStructured} />
+            <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSave} isStructuredDiagram={isStructured} />
         </div>
     );
 }

@@ -14,9 +14,10 @@ import { POSITION_OPTIONS } from './constants';
 interface MarkdownEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
+    isStructuredDiagram?: boolean;
 }
 
-export function MarkdownEditor({ element, onChange }: MarkdownEditorProps) {
+export function MarkdownEditor({ element, onChange, isStructuredDiagram = false }: MarkdownEditorProps) {
     const markdown = element.data as D2MarkdownBlock;
 
     const updateMarkdown = (updates: Partial<D2MarkdownBlock>) => {
@@ -46,6 +47,7 @@ export function MarkdownEditor({ element, onChange }: MarkdownEditorProps) {
                 value={markdown.id}
                 onChange={(value) => updateMarkdown({ id: value })}
                 className="text-sm font-mono"
+                disabled={isStructuredDiagram}
             />
 
             <div className="space-y-2">
@@ -58,6 +60,7 @@ export function MarkdownEditor({ element, onChange }: MarkdownEditorProps) {
                     onChange={(e) => updateMarkdown({ content: e.target.value })}
                     placeholder="Enter markdown content..."
                     className="text-sm font-mono min-h-[200px]"
+                    disabled={isStructuredDiagram}
                 />
                 <p className="text-xs text-muted-foreground">
                     Supports standard markdown: # headings, **bold**, *italic*, etc.
@@ -71,6 +74,7 @@ export function MarkdownEditor({ element, onChange }: MarkdownEditorProps) {
                 onChange={(value) => updateMarkdown({ near: value === 'none' ? undefined : value })}
                 options={POSITION_OPTIONS}
                 placeholder="Select position"
+                disabled={isStructuredDiagram}
             />
 
             <Separator />
@@ -99,6 +103,7 @@ export function MarkdownEditor({ element, onChange }: MarkdownEditorProps) {
                     value={String(markdown.style?.['font-size'] || '')}
                     onChange={(value) => updateStyle('font-size', value)}
                     placeholder="14"
+                    disabled={isStructuredDiagram}
                 />
 
                 <SimpleInputField

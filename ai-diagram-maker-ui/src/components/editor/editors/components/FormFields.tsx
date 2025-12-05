@@ -19,6 +19,7 @@ interface FormFieldProps {
   className?: string;
   min?: string;
   max?: string;
+  disabled?: boolean;
 }
 
 export function FormField({
@@ -31,6 +32,7 @@ export function FormField({
   className = 'text-sm',
   min,
   max,
+  disabled = false,
 }: FormFieldProps) {
   return (
     <div className="space-y-2">
@@ -46,6 +48,7 @@ export function FormField({
         className={className}
         min={min}
         max={max}
+        disabled={disabled}
       />
     </div>
   );
@@ -97,6 +100,7 @@ interface SelectFieldProps {
   options: readonly { value: string; label: string }[];
   placeholder?: string;
   className?: string;
+  disabled?: boolean;
 }
 
 export function SelectField({
@@ -107,13 +111,14 @@ export function SelectField({
   options,
   placeholder = 'Select option',
   className = 'text-sm',
+  disabled = false,
 }: SelectFieldProps) {
   return (
     <div className="space-y-2">
       <Label htmlFor={id} className="text-xs font-medium">
         {label}
       </Label>
-      <Select value={value} onValueChange={onChange}>
+      <Select value={value} onValueChange={onChange} disabled={disabled}>
         <SelectTrigger id={id} className={className}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
@@ -153,6 +158,7 @@ interface SimpleInputFieldProps {
   type?: string;
   min?: string;
   max?: string;
+  disabled?: boolean;
 }
 
 export function SimpleInputField({
@@ -165,6 +171,7 @@ export function SimpleInputField({
   type = 'text',
   min,
   max,
+  disabled = false,
 }: SimpleInputFieldProps) {
   return (
     <div className="space-y-2">
@@ -180,6 +187,7 @@ export function SimpleInputField({
         className="text-sm"
         min={min}
         max={max}
+        disabled={disabled}
       />
       {helpText && (
         <p className="text-xs text-muted-foreground">{helpText}</p>

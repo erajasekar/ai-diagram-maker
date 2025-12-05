@@ -14,9 +14,10 @@ import { CONNECTION_TYPE_LABELS, STROKE_DASH_HINTS } from './constants';
 interface EdgeEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
+    isStructuredDiagram?: boolean;
 }
 
-export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
+export function EdgeEditor({ element, onChange, isStructuredDiagram = false }: EdgeEditorProps) {
     const edge = element.data as D2Connection;
 
     const updateEdge = (updates: Partial<D2Connection>) => {
@@ -46,6 +47,7 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                 value={edge.source}
                 onChange={(value) => updateEdge({ source: value })}
                 className="text-sm font-mono"
+                disabled={isStructuredDiagram}
             />
 
             <div className="space-y-2">
@@ -55,6 +57,7 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                 <Select
                     value={edge.connectionType}
                     onValueChange={(value) => updateEdge({ connectionType: value as typeof edge.connectionType })}
+                    disabled={isStructuredDiagram}
                 >
                     <SelectTrigger id="edge-type" className="text-sm font-mono">
                         <SelectValue />
@@ -75,6 +78,7 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                 value={edge.target}
                 onChange={(value) => updateEdge({ target: value })}
                 className="text-sm font-mono"
+                disabled={isStructuredDiagram}
             />
 
             <FormField
@@ -83,6 +87,7 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                 value={edge.label || ''}
                 onChange={(value) => updateEdge({ label: value })}
                 placeholder="e.g., 1:N, uses, contains"
+                disabled={isStructuredDiagram}
             />
 
             <Separator />
@@ -105,6 +110,7 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                     placeholder="1"
                     min="1"
                     max="10"
+                    disabled={isStructuredDiagram}
                 />
 
                 <SimpleInputField
@@ -115,6 +121,7 @@ export function EdgeEditor({ element, onChange }: EdgeEditorProps) {
                     onChange={(value) => updateStyle('stroke-dash', value)}
                     placeholder="0 (solid)"
                     helpText={`${STROKE_DASH_HINTS.solid} = solid, ${STROKE_DASH_HINTS.dashed} = dashed, ${STROKE_DASH_HINTS.dotted} = dotted`}
+                    disabled={isStructuredDiagram}
                 />
             </StyleSection>
 

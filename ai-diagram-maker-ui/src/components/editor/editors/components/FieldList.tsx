@@ -17,9 +17,10 @@ import { D2_CONSTRAINTS } from '@/lib/d2-parser/constants';
 interface FieldListProps {
   fields: D2Field[];
   onFieldsChange: (fields: D2Field[]) => void;
+  isStructuredDiagram?: boolean;
 }
 
-export function FieldList({ fields, onFieldsChange }: FieldListProps) {
+export function FieldList({ fields, onFieldsChange, isStructuredDiagram = false }: FieldListProps) {
   const [newFieldName, setNewFieldName] = useState('');
   const [newFieldType, setNewFieldType] = useState('');
 
@@ -66,6 +67,7 @@ export function FieldList({ fields, onFieldsChange }: FieldListProps) {
                   size="icon"
                   className="h-6 w-6"
                   onClick={() => removeField(index)}
+                  disabled={isStructuredDiagram}
                 >
                   <Trash2 className="h-3 w-3" />
                 </Button>
@@ -75,12 +77,14 @@ export function FieldList({ fields, onFieldsChange }: FieldListProps) {
                 onChange={(e) => updateField(index, { type: e.target.value })}
                 placeholder="Field type"
                 className="text-xs"
+                disabled={isStructuredDiagram}
               />
               <Select
                 value={field.constraint || 'none'}
                 onValueChange={(value) =>
                   updateField(index, { constraint: value === 'none' ? undefined : value })
                 }
+                disabled={isStructuredDiagram}
               >
                 <SelectTrigger className="text-xs">
                   <SelectValue placeholder="Constraint" />
@@ -106,18 +110,20 @@ export function FieldList({ fields, onFieldsChange }: FieldListProps) {
             onChange={(e) => setNewFieldName(e.target.value)}
             placeholder="Field name"
             className="text-xs"
+            disabled={isStructuredDiagram}
           />
           <Input
             value={newFieldType}
             onChange={(e) => setNewFieldType(e.target.value)}
             placeholder="Field type"
             className="text-xs"
+            disabled={isStructuredDiagram}
           />
           <Button
             variant="outline"
             size="sm"
             onClick={addField}
-            disabled={!newFieldName}
+            disabled={!newFieldName || isStructuredDiagram}
             className="w-full text-xs"
           >
             <Plus className="h-3 w-3 mr-1" />

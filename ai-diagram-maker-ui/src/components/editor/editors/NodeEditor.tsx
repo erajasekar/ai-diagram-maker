@@ -15,9 +15,10 @@ import { POSITION_OPTIONS } from './constants';
 interface NodeEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
+    isStructuredDiagram: boolean;
 }
 
-export function NodeEditor({ element, onChange }: NodeEditorProps) {
+export function NodeEditor({ element, onChange, isStructuredDiagram }: NodeEditorProps) {
     const node = element.data as D2Node;
 
     const updateNode = (updates: Partial<D2Node>) => {
@@ -46,6 +47,7 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                 label="Node ID"
                 value={node.id}
                 onChange={(value) => updateNode({ id: value })}
+                disabled={isStructuredDiagram}
             />
 
             <div className="space-y-2">
@@ -55,6 +57,7 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                 <Select
                     value={node.shape || 'rectangle'}
                     onValueChange={(value) => updateNode({ shape: value })}
+                    disabled={isStructuredDiagram}
                 >
                     <SelectTrigger id="node-shape" className="text-sm">
                         <SelectValue placeholder="Select shape" />
@@ -81,6 +84,7 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                 value={node.label || ''}
                 onChange={(value) => updateNode({ label: value })}
                 placeholder="Optional label text"
+                disabled={isStructuredDiagram}
             />
 
             <SelectField
@@ -90,6 +94,7 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                 onChange={(value) => updateNode({ near: value === 'none' ? undefined : value })}
                 options={POSITION_OPTIONS}
                 placeholder="Select position"
+                disabled={isStructuredDiagram}
             />
 
             <Separator />
@@ -117,6 +122,7 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                     value={String(node.style?.['stroke-width'] || '')}
                     onChange={(value) => updateStyle('stroke-width', value)}
                     placeholder="1"
+                    disabled={isStructuredDiagram}
                 />
             </StyleSection>
 
@@ -124,6 +130,7 @@ export function NodeEditor({ element, onChange }: NodeEditorProps) {
                 <FieldList
                     fields={node.fields || []}
                     onFieldsChange={(fields) => updateNode({ fields })}
+                    isStructuredDiagram={isStructuredDiagram}
                 />
             )}
         </div>

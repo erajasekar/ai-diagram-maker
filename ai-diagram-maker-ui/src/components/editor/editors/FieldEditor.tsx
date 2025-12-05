@@ -13,9 +13,10 @@ import { FormField } from './components/FormFields';
 interface FieldEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
+    isStructuredDiagram: boolean;
 }
 
-export function FieldEditor({ element, onChange }: FieldEditorProps) {
+export function FieldEditor({ element, onChange, isStructuredDiagram }: FieldEditorProps) {
     const field = element.data as D2Field;
 
     const updateField = (updates: Partial<D2Field>) => {
@@ -35,6 +36,7 @@ export function FieldEditor({ element, onChange }: FieldEditorProps) {
                 label="Field Name"
                 value={field.name}
                 onChange={(value) => updateField({ name: value })}
+                disabled={isStructuredDiagram}
             />
 
             <FormField
@@ -43,6 +45,7 @@ export function FieldEditor({ element, onChange }: FieldEditorProps) {
                 value={field.type || ''}
                 onChange={(value) => updateField({ type: value })}
                 placeholder="e.g., int, varchar(50), text"
+                disabled={isStructuredDiagram}
             />
 
             <div className="space-y-2">
@@ -52,6 +55,7 @@ export function FieldEditor({ element, onChange }: FieldEditorProps) {
                 <Select
                     value={field.constraint || 'none'}
                     onValueChange={(value) => updateField({ constraint: value === 'none' ? undefined : value })}
+                    disabled={isStructuredDiagram}
                 >
                     <SelectTrigger id="field-constraint" className="text-sm">
                         <SelectValue placeholder="Select constraint" />
