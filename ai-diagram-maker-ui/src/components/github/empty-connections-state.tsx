@@ -19,45 +19,45 @@ interface EmptyConnectionsStateProps {
 export function EmptyConnectionsState({ onConnect }: EmptyConnectionsStateProps) {
   return (
     <Card className="border-2 border-dashed">
-      <CardContent className="flex flex-col items-center justify-center py-12 px-6 text-center">
+      <CardContent className="flex flex-col items-center justify-center py-8 px-6 text-center">
         {/* Icon */}
-        <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Github className="h-8 w-8 text-primary" />
+        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+          <Github className="h-6 w-6 text-primary" />
         </div>
 
         {/* Heading */}
-        <h3 className="text-2xl font-semibold mb-2">Connect GitHub Account</h3>
-        <p className="text-muted-foreground mb-8 text-base">
+        <h3 className="text-xl font-semibold mb-2">Connect GitHub Account</h3>
+        <p className="text-muted-foreground mb-6 text-sm">
           Access your private repositories
         </p>
 
         {/* Benefits List */}
-        <div className="rounded-lg border bg-card p-6 space-y-4 mb-8 w-full max-w-md">
-          <div className="flex items-start gap-3 text-left">
-            <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+        <div className="rounded-lg border bg-card p-4 space-y-3 mb-6 w-full max-w-md">
+          <div className="flex items-start gap-2.5 text-left">
+            <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
             <div>
-              <p className="font-medium mb-1">Secure & Private</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-medium text-sm mb-0.5">Secure & Private</p>
+              <p className="text-xs text-muted-foreground">
                 Tokens are never stored permanently
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 text-left">
-            <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+          <div className="flex items-start gap-2.5 text-left">
+            <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
             <div>
-              <p className="font-medium mb-1">Full Control</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-medium text-sm mb-0.5">Full Control</p>
+              <p className="text-xs text-muted-foreground">
                 Choose which repositories to grant access
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 text-left">
-            <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+          <div className="flex items-start gap-2.5 text-left">
+            <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
             <div>
-              <p className="font-medium mb-1">Easy Setup</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-medium text-sm mb-0.5">Easy Setup</p>
+              <p className="text-xs text-muted-foreground">
                 One-time installation per account or organization
               </p>
             </div>
@@ -65,9 +65,9 @@ export function EmptyConnectionsState({ onConnect }: EmptyConnectionsStateProps)
         </div>
 
         {/* Installation Steps */}
-        <div className="rounded-lg bg-muted/50 p-6 mb-8 w-full max-w-md">
-          <p className="text-sm font-semibold mb-3 text-left">Installation Steps</p>
-          <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside marker:font-medium text-left">
+        <div className="rounded-lg bg-muted/50 p-4 mb-6 w-full max-w-md">
+          <p className="text-sm font-semibold mb-2 text-left">Installation Steps</p>
+          <ol className="text-xs text-muted-foreground space-y-1.5 list-decimal list-inside marker:font-medium text-left">
             <li>GitHub opens in a new tab</li>
             <li>Select account or organization</li>
             <li>Choose repositories to access</li>
@@ -76,13 +76,13 @@ export function EmptyConnectionsState({ onConnect }: EmptyConnectionsStateProps)
         </div>
 
         {/* CTA Button */}
-        <Button onClick={onConnect} size="lg" className="gap-2 mb-6">
-          <Github className="h-5 w-5" />
+        <Button onClick={onConnect} className="gap-2 mb-4">
+          <Github className="h-4 w-4" />
           Connect Account
         </Button>
 
         {/* Help Text */}
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           You can connect multiple GitHub accounts and switch between them at any time
         </p>
       </CardContent>
