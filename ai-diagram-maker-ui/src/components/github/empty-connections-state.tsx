@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Github, Lock, RefreshCw, Zap } from 'lucide-react'
+import { Github, CheckCircle } from 'lucide-react'
 
 interface EmptyConnectionsStateProps {
   onConnect: () => void
@@ -26,52 +26,63 @@ export function EmptyConnectionsState({ onConnect }: EmptyConnectionsStateProps)
         </div>
 
         {/* Heading */}
-        <h3 className="text-xl font-semibold mb-2">No GitHub Connections</h3>
-        <p className="text-muted-foreground mb-8 max-w-md">
-          Connect your GitHub account to generate diagrams from private repositories
+        <h3 className="text-2xl font-semibold mb-2">Connect GitHub Account</h3>
+        <p className="text-muted-foreground mb-8 text-base">
+          Access your private repositories
         </p>
 
         {/* Benefits List */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 w-full max-w-2xl">
-          <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/50">
-            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-              <Lock className="h-5 w-5 text-primary" />
+        <div className="rounded-lg border bg-card p-6 space-y-4 mb-8 w-full max-w-md">
+          <div className="flex items-start gap-3 text-left">
+            <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-medium mb-1">Secure & Private</p>
+              <p className="text-sm text-muted-foreground">
+                Tokens are never stored permanently
+              </p>
             </div>
-            <h4 className="font-medium mb-1 text-sm">Secure Access</h4>
-            <p className="text-xs text-muted-foreground">
-              Tokens generated on-demand, never stored permanently
-            </p>
           </div>
 
-          <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/50">
-            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-              <RefreshCw className="h-5 w-5 text-primary" />
+          <div className="flex items-start gap-3 text-left">
+            <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-medium mb-1">Full Control</p>
+              <p className="text-sm text-muted-foreground">
+                Choose which repositories to grant access
+              </p>
             </div>
-            <h4 className="font-medium mb-1 text-sm">Automatic Sync</h4>
-            <p className="text-xs text-muted-foreground">
-              Repository access updates automatically via webhooks
-            </p>
           </div>
 
-          <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/50">
-            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-              <Zap className="h-5 w-5 text-primary" />
+          <div className="flex items-start gap-3 text-left">
+            <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-medium mb-1">Easy Setup</p>
+              <p className="text-sm text-muted-foreground">
+                One-time installation per account or organization
+              </p>
             </div>
-            <h4 className="font-medium mb-1 text-sm">Easy Setup</h4>
-            <p className="text-xs text-muted-foreground">
-              One-time installation per GitHub account or organization
-            </p>
           </div>
         </div>
 
+        {/* Installation Steps */}
+        <div className="rounded-lg bg-muted/50 p-6 mb-8 w-full max-w-md">
+          <p className="text-sm font-semibold mb-3 text-left">Installation Steps</p>
+          <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside marker:font-medium text-left">
+            <li>GitHub opens in a new tab</li>
+            <li>Select account or organization</li>
+            <li>Choose repositories to access</li>
+            <li>Return here to continue</li>
+          </ol>
+        </div>
+
         {/* CTA Button */}
-        <Button onClick={onConnect} size="lg" className="gap-2">
+        <Button onClick={onConnect} size="lg" className="gap-2 mb-6">
           <Github className="h-5 w-5" />
-          Connect GitHub Account
+          Connect Account
         </Button>
 
         {/* Help Text */}
-        <p className="text-xs text-muted-foreground mt-6">
+        <p className="text-sm text-muted-foreground">
           You can connect multiple GitHub accounts and switch between them at any time
         </p>
       </CardContent>

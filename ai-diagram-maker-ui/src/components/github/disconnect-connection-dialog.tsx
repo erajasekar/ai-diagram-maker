@@ -117,7 +117,7 @@ export function DisconnectConnectionDialog({
               <p className="text-sm font-medium mb-3">How to Disconnect:</p>
               <ol className="text-sm space-y-2 list-decimal list-inside marker:font-medium marker:text-primary">
                 <li>Click &quot;Open GitHub Settings&quot; below</li>
-                <li>Find the AI Diagram Maker app in the list</li>
+                <li>Scroll down to danger zone to uninstall app</li>
                 <li>Click &quot;Uninstall&quot; or &quot;Configure&quot; → &quot;Uninstall&quot;</li>
               </ol>
               <p className="text-xs text-muted-foreground mt-3">

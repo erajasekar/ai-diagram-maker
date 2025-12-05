@@ -7,8 +7,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConnectionCard } from '@/components/github/connection-card'
 import { EmptyConnectionsState } from '@/components/github/empty-connections-state'
-import { GitHubAppInstallDialog } from '@/components/github/github-app-install-dialog'
 import { getSourceControlConnectionsAction } from '@/app/actions/source-control-actions'
+import { initiateGitHubAppInstallAction } from '@/app/actions/github-app-actions'
 import { toast } from 'sonner'
 import type { Connection } from '@/types/source-control'
 
@@ -21,7 +21,7 @@ export function ConnectionsClient() {
   const [connections, setConnections] = useState<Connection[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | undefined>()
-  const [showConnectDialog, setShowConnectDialog] = useState(false)
+  const [isConnecting, startConnecting] = useTransition()
   const [isRefreshing, startRefreshing] = useTransition()
 
   // Load connections on mount
@@ -55,11 +55,47 @@ export function ConnectionsClient() {
     })
   }
 
-  // Handle successful connection
-  const handleConnectionSuccess = () => {
-    toast.success('GitHub account connected successfully')
-    loadConnections()
+  // Handle connect GitHub account
+  const handleConnect = () => {
+    startConnecting(async () => {
+      try {
+        const result = await initiateGitHubAppInstallAction(undefined, '/account/connections')
+
+        if (result.success) {
+          // Open GitHub App installation page in new tab
+          const newWindow = window.open(result.data.installUrl, '_blank', 'width=800,height=800')
+          
+          if (!newWindow) {
+            // Popup was blocked, fallback to same window
+            window.location.href = result.data.installUrl
+          }
+        } else {
+          toast.error(result.error || 'Failed to initiate GitHub App installation')
+        }
+      } catch (err) {
+        console.error('RAJA: Error connecting GitHub:', err)
+        toast.error('An unexpected error occurred. Please try again.')
+      }
+    })
   }
+
+  // Handle successful connection (via window message)
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Verify the message is from our app
+      if (event.origin !== window.location.origin) {
+        return
+      }
+
+      if (event.data?.type === 'github-installation-complete') {
+        toast.success('GitHub account connected successfully')
+        loadConnections()
+      }
+    }
+
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [])
 
   // Handle disconnection
   const handleDisconnected = () => {
@@ -136,7 +172,7 @@ export function ConnectionsClient() {
 
         {/* Empty State */}
         {!isLoading && !error && connections.length === 0 && (
-          <EmptyConnectionsState onConnect={() => setShowConnectDialog(true)} />
+          <EmptyConnectionsState onConnect={handleConnect} />
         )}
 
         {/* Connections List */}
@@ -148,7 +184,8 @@ export function ConnectionsClient() {
                 {connections.length} {connections.length === 1 ? 'connection' : 'connections'} found
               </p>
               <Button
-                onClick={() => setShowConnectDialog(true)}
+                onClick={handleConnect}
+                disabled={isConnecting}
                 className="gap-2"
               >
                 <Github className="h-4 w-4" />
@@ -184,14 +221,6 @@ export function ConnectionsClient() {
           </div>
         )}
       </div>
-
-      {/* GitHub App Install Dialog */}
-      <GitHubAppInstallDialog
-        open={showConnectDialog}
-        onOpenChange={setShowConnectDialog}
-        onSuccess={handleConnectionSuccess}
-        returnUrl="/account/connections"
-      />
     </div>
   )
 }
