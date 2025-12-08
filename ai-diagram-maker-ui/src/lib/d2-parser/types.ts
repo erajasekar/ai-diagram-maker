@@ -39,6 +39,8 @@ export interface D2Field {
 export interface D2Node {
     id: string;
     label?: string;
+    // Whether the label was explicitly provided in the source (inline or label:)
+    labelExplicit?: boolean;
     shape?: string;
     style?: D2Style;
     fields?: D2Field[];

@@ -8,16 +8,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import { D2_CONNECTION_TYPES } from '@/lib/d2-parser/constants';
-import { FormField, StyleSection, SimpleInputField } from './components/FormFields';
-import { CONNECTION_TYPE_LABELS, STROKE_DASH_HINTS } from './constants';
+import { FormField, StyleSection, SimpleInputField, SelectField } from './components/FormFields';
+import { CONNECTION_TYPE_LABELS, LINE_STYLE_OPTIONS } from './constants';
 
 interface EdgeEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
     isStructuredDiagram?: boolean;
+    isSequenceDiagram?: boolean;
 }
 
-export function EdgeEditor({ element, onChange, isStructuredDiagram = false }: EdgeEditorProps) {
+export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false }: EdgeEditorProps) {
     const edge = element.data as D2Connection;
 
     const updateEdge = (updates: Partial<D2Connection>) => {
@@ -47,7 +48,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false }: E
                 value={edge.source}
                 onChange={(value) => updateEdge({ source: value })}
                 className="text-sm font-mono"
-                disabled={isStructuredDiagram}
+                disabled={true}
             />
 
             <div className="space-y-2">
@@ -78,7 +79,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false }: E
                 value={edge.target}
                 onChange={(value) => updateEdge({ target: value })}
                 className="text-sm font-mono"
-                disabled={isStructuredDiagram}
+                disabled={true}
             />
 
             <FormField
@@ -90,50 +91,45 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false }: E
                 disabled={isStructuredDiagram}
             />
 
-            <Separator />
+            {!isSequenceDiagram && (
+                <>
+                    <Separator />
 
-            <StyleSection title="Connection Styles">
-                <SimpleInputField
-                    id="edge-stroke"
-                    label="Line Color"
-                    value={edge.style?.stroke || ''}
-                    onChange={(value) => updateStyle('stroke', value)}
-                    placeholder="#000000"
-                />
+                    <StyleSection title="Connection Styles">
+                        <SimpleInputField
+                            id="edge-stroke"
+                            label="Line Color"
+                            value={edge.style?.stroke || '#000000'}
+                            onChange={(value) => updateStyle('stroke', value)}
+                            placeholder="#000000"
+                        />
 
-                <SimpleInputField
-                    id="edge-stroke-width"
-                    label="Line Width"
-                    type="number"
-                    value={String(edge.style?.['stroke-width'] || '')}
-                    onChange={(value) => updateStyle('stroke-width', value)}
-                    placeholder="1"
-                    min="1"
-                    max="10"
-                    disabled={isStructuredDiagram}
-                />
+                        <SimpleInputField
+                            id="edge-stroke-width"
+                            label="Line Width"
+                            type="number"
+                            value={String(edge.style?.['stroke-width'] ?? '1')}
+                            onChange={(value) => updateStyle('stroke-width', value)}
+                            placeholder="1"
+                            min="1"
+                            max="10"
+                            disabled={isStructuredDiagram}
+                        />
 
-                <SimpleInputField
-                    id="edge-stroke-dash"
-                    label="Line Style (dash)"
-                    type="number"
-                    value={String(edge.style?.['stroke-dash'] || '')}
-                    onChange={(value) => updateStyle('stroke-dash', value)}
-                    placeholder="0 (solid)"
-                    helpText={`${STROKE_DASH_HINTS.solid} = solid, ${STROKE_DASH_HINTS.dashed} = dashed, ${STROKE_DASH_HINTS.dotted} = dotted`}
-                    disabled={isStructuredDiagram}
-                />
-            </StyleSection>
+                        <SelectField
+                            id="edge-stroke-dash"
+                            label="Line Style"
+                            value={String(edge.style?.['stroke-dash'] || '0')}
+                            onChange={(value) => updateStyle('stroke-dash', value)}
+                            options={LINE_STYLE_OPTIONS}
+                            placeholder="Select line style"
+                            disabled={isStructuredDiagram}
+                        />
+                    </StyleSection>
+                </>
+            )}
 
-            <div className="p-3 bg-muted/50 rounded-md">
-                <p className="text-xs text-muted-foreground">
-                    <strong>Current Connection:</strong>
-                    <br />
-                    <code className="text-xs bg-background px-1 py-0.5 rounded">
-                        {edge.source} {edge.connectionType} {edge.target}
-                    </code>
-                </p>
-            </div>
+            {/* Current Connection preview removed per UX request */}
         </div>
     );
 }

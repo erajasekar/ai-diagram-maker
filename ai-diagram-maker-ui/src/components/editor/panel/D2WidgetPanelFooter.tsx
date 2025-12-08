@@ -11,6 +11,7 @@ interface D2WidgetPanelFooterProps {
     hasChanges: boolean;
     onSave: () => void;
     isStructuredDiagram?: boolean;
+    isSequenceDiagram?: boolean;
 }
 
 export function D2WidgetPanelFooter({ hasChanges, onSave, isStructuredDiagram = false }: D2WidgetPanelFooterProps) {

@@ -17,9 +17,7 @@ export const POSITION_OPTIONS = [
 export const CONNECTION_TYPE_LABELS: Record<string, string> = {
     '--': '-- (Undirected)',
     '->': '-> (Forward)',
-    '-->': '--> (Double Forward)',
     '<-': '<- (Backward)',
-    '<--': '<-- (Double Backward)',
     '<->': '<-> (Bidirectional)',
 } as const;
 
@@ -28,3 +26,9 @@ export const STROKE_DASH_HINTS = {
     dashed: 5,
     dotted: 3,
 } as const;
+
+export const LINE_STYLE_OPTIONS = [
+    { value: '0', label: 'Solid' },
+    { value: '5', label: 'Dashed' },
+    { value: '3', label: 'Dotted' },
+] as const;

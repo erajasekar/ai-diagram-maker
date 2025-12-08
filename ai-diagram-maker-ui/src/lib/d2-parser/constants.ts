@@ -29,9 +29,6 @@ export const D2_SHAPES = [
     'code',
     'image',
 
-    // Cloud/Architecture shapes
-    'cloud',
-
     // C4 shapes
     'c4-person',
 ] as const;
@@ -39,9 +36,7 @@ export const D2_SHAPES = [
 export const D2_CONNECTION_TYPES = [
     '--',
     '->',
-    '-->',
     '<-',
-    '<--',
     '<->',
 ] as const;
 

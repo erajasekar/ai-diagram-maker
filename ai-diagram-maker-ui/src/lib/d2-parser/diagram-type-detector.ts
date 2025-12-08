@@ -26,3 +26,11 @@ export function isUMLClassDiagram(d2Code: string): boolean {
 export function isStructuredDiagram(d2Code: string): boolean {
     return isERDiagram(d2Code) || isUMLClassDiagram(d2Code);
 }
+
+/**
+ * Checks if the D2 code declares a sequence diagram.
+ * We detect a sequence diagram by looking for `shape: sequence_diagram`.
+ */
+export function isSequenceDiagram(d2Code: string): boolean {
+    return /shape:\s*sequence_diagram/i.test(d2Code);
+}

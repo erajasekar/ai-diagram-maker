@@ -70,6 +70,19 @@ function generateFieldCode(field: D2Field): string {
 function generateNodeCode(node: D2Node): string {
     const lines: string[] = [];
 
+    // Check if we can use inline label syntax (label only, no other properties)
+    const hasOnlyLabel = node.label &&
+        !node.shape &&
+        (!node.style || Object.keys(node.style).length === 0) &&
+        (!node.fields || node.fields.length === 0);
+
+    if (hasOnlyLabel) {
+        // Use inline syntax: Start: label {
+        lines.push(`${node.id}: ${node.label} {`);
+        lines.push('}');
+        return lines.join('\n');
+    }
+
     // Start with node declaration
     lines.push(`${node.id}: {`);
 
@@ -78,14 +91,10 @@ function generateNodeCode(node: D2Node): string {
         lines.push(`  shape: ${node.shape}`);
     }
 
-    // Add label if exists
+    // Add label only if it exists AND is different from the node ID
+    // If label equals node ID, omit it (D2 will display the node ID by default)
     if (node.label && node.label !== node.id) {
         lines.push(`  label: "${node.label}"`);
-    }
-
-    // Add near if exists
-    if (node.near && node.near !== node.id) {
-        lines.push(`  near: ${node.near}`);
     }
 
     // Add styles

@@ -124,13 +124,16 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    // Extract node ID
-    const nodeIdMatch = firstLine.match(/^([\w-]+):\s*(\{|.*)/);
+    // Extract node ID and inline label
+    // Matches: "Start: {" or "Start: label {" or "Start: label"
+    const nodeIdMatch = firstLine.match(/^([\w-]+):\s*([^{]+)?\s*(\{|$)/);
     if (!nodeIdMatch) {
         return null;
     }
 
     const nodeId = nodeIdMatch[1];
+    const inlineLabel = nodeIdMatch[2]?.trim();
+
     const node: D2Node = {
         id: nodeId,
         range: {
@@ -138,6 +141,12 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
             end: { line: endLine, column: lines[lines.length - 1].length }
         }
     };
+
+    // Set inline label if found (e.g., "Start: new {")
+    if (inlineLabel && inlineLabel !== nodeId) {
+        node.label = inlineLabel;
+            node.labelExplicit = true;
+    }
 
     // Parse node properties
     const style: D2Style = {};
@@ -154,6 +163,7 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
         // Parse label
         else if (line.startsWith('label:') && !line.includes('|md')) {
             node.label = line.replace('label:', '').trim().replace(/^["']|["']$/g, '');
+                node.labelExplicit = true;
         }
 
         // Parse near
@@ -223,6 +233,13 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
         node.fields = fields;
     }
 
+    // If no label was set (neither inline nor explicit), use the node ID as the label
+    // This matches D2 behavior where the node ID is displayed when no label is provided
+    if (!node.label) {
+        node.label = nodeId;
+            node.labelExplicit = false;
+    }
+
     return {
         type: 'node',
         id: nodeId,
@@ -246,14 +263,19 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
     }
 
     const source = edgeMatch[1];
-    const connectionType = edgeMatch[2] as import('./constants').D2ConnectionType;
+    let connectionType = edgeMatch[2];
     const target = edgeMatch[3];
     const label = edgeMatch[4];
+
+    // Normalize double forward/backward to forward
+    if (connectionType === '-->' || connectionType === '<--') {
+        connectionType = '->';
+    }
 
     const connection: D2Connection = {
         source,
         target,
-        connectionType,
+        connectionType: connectionType as import('./constants').D2ConnectionType,
         range: {
             start: { line: startLine, column: 0 },
             end: { line: endLine, column: lines[lines.length - 1].length }
@@ -351,9 +373,27 @@ function parseMarkdown(code: string, startLine: number, endLine: number, selecte
         }
     }
 
+    // Normalize indentation in markdown content: remove common leading spaces
+    function dedent(text: string) {
+        const lines = text.replace(/\t/g, '    ').split('\n');
+        // Remove empty leading/trailing lines
+        while (lines.length && lines[0].trim() === '') lines.shift();
+        while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+        const indents = lines
+            .filter(l => l.trim() !== '')
+            .map(l => l.match(/^\s*/)?.[0].length || 0);
+        const minIndent = indents.length ? Math.min(...indents) : 0;
+        if (minIndent > 0) {
+            return lines.map(l => l.slice(minIndent)).join('\n');
+        }
+        return lines.join('\n');
+    }
+
+    const normalizedContent = dedent(markdownContent);
+
     const markdown: D2MarkdownBlock = {
         id: blockId,
-        content: markdownContent.trim(),
+        content: normalizedContent.trim(),
         range: {
             start: { line: startLine, column: 0 },
             end: { line: endLine, column: lines[lines.length - 1].length }

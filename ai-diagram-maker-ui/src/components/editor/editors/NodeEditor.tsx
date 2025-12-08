@@ -8,17 +8,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import type { D2Element, D2Node } from '@/lib/d2-parser/types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
-import { FormField, ColorPickerField, SelectField, StyleSection, SimpleInputField } from './components/FormFields';
-import { FieldList } from './components/FieldList';
-import { POSITION_OPTIONS } from './constants';
+import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 
 interface NodeEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
     isStructuredDiagram: boolean;
+    isSequenceDiagram?: boolean;
 }
 
-export function NodeEditor({ element, onChange, isStructuredDiagram }: NodeEditorProps) {
+export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram }: NodeEditorProps) {
     const node = element.data as D2Node;
 
     const updateNode = (updates: Partial<D2Node>) => {
@@ -47,58 +46,53 @@ export function NodeEditor({ element, onChange, isStructuredDiagram }: NodeEdito
                 label="Node ID"
                 value={node.id}
                 onChange={(value) => updateNode({ id: value })}
-                disabled={isStructuredDiagram}
+                disabled={true}
             />
 
-            <div className="space-y-2">
-                <label htmlFor="node-shape" className="text-xs font-medium block">
-                    Shape
-                </label>
-                <Select
-                    value={node.shape || 'rectangle'}
-                    onValueChange={(value) => updateNode({ shape: value })}
+            {node.shape && (
+                <div className="space-y-2">
+                    <label htmlFor="node-shape" className="text-xs font-medium block">
+                        Shape
+                    </label>
+                    <Select
+                        value={node.shape}
+                        onValueChange={(value) => updateNode({ shape: value })}
+                        disabled={isStructuredDiagram}
+                    >
+                        <SelectTrigger id="node-shape" className="text-sm">
+                            <SelectValue placeholder="Select shape" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-[300px]">
+                            {D2_SHAPES.map((shape) => (
+                                <SelectItem key={shape} value={shape} className="flex items-center gap-2">
+                                    <img
+                                        src={`/shapes/${shape}.svg`}
+                                        alt={shape}
+                                        style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
+                                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                    />
+                                    <span>{shape}</span>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+
+            {node.labelExplicit && (
+                <FormField
+                    id="node-label"
+                    label="Label"
+                    value={node.label || ''}
+                    onChange={(value) => updateNode({ label: value })}
+                    placeholder="Optional label text"
                     disabled={isStructuredDiagram}
-                >
-                    <SelectTrigger id="node-shape" className="text-sm">
-                        <SelectValue placeholder="Select shape" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[300px]">
-                        {D2_SHAPES.map((shape) => (
-                            <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                <img
-                                    src={`/shapes/${shape}.svg`}
-                                    alt={shape}
-                                    style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
-                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                                />
-                                <span>{shape}</span>
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-
-            <FormField
-                id="node-label"
-                label="Label"
-                value={node.label || ''}
-                onChange={(value) => updateNode({ label: value })}
-                placeholder="Optional label text"
-                disabled={isStructuredDiagram}
-            />
-
-            <SelectField
-                id="node-near"
-                label="Position (near)"
-                value={node.near || 'none'}
-                onChange={(value) => updateNode({ near: value === 'none' ? undefined : value })}
-                options={POSITION_OPTIONS}
-                placeholder="Select position"
-                disabled={isStructuredDiagram}
-            />
+                />
+            )}
 
             <Separator />
 
+            {node.style && Object.keys(node.style).length > 0 && (
             <StyleSection>
                 <ColorPickerField
                     id="style-fill"
@@ -110,7 +104,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram }: NodeEdito
                 <ColorPickerField
                     id="style-stroke"
                     label="Stroke Color"
-                    value={node.style?.stroke || ''}
+                    value={node.style?.stroke || '#000000'}
                     onChange={(value) => updateStyle('stroke', value)}
                     placeholder="#000000"
                 />
@@ -119,19 +113,12 @@ export function NodeEditor({ element, onChange, isStructuredDiagram }: NodeEdito
                     id="style-stroke-width"
                     label="Stroke Width"
                     type="number"
-                    value={String(node.style?.['stroke-width'] || '')}
+                    value={String(node.style?.['stroke-width'] ?? '1')}
                     onChange={(value) => updateStyle('stroke-width', value)}
                     placeholder="1"
                     disabled={isStructuredDiagram}
                 />
             </StyleSection>
-
-            {(node.shape === 'sql_table' || node.shape === 'class' || (node.fields && node.fields.length > 0)) && (
-                <FieldList
-                    fields={node.fields || []}
-                    onFieldsChange={(fields) => updateNode({ fields })}
-                    isStructuredDiagram={isStructuredDiagram}
-                />
             )}
         </div>
     );

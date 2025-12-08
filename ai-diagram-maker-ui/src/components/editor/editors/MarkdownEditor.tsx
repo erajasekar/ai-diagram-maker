@@ -8,16 +8,16 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import type { D2Element, D2MarkdownBlock } from '@/lib/d2-parser/types';
-import { FormField, SelectField, StyleSection, SimpleInputField } from './components/FormFields';
-import { POSITION_OPTIONS } from './constants';
+import { FormField, StyleSection, SimpleInputField, ColorPickerField } from './components/FormFields';
 
 interface MarkdownEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
     isStructuredDiagram?: boolean;
+    isSequenceDiagram?: boolean;
 }
 
-export function MarkdownEditor({ element, onChange, isStructuredDiagram = false }: MarkdownEditorProps) {
+export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false }: MarkdownEditorProps) {
     const markdown = element.data as D2MarkdownBlock;
 
     const updateMarkdown = (updates: Partial<D2MarkdownBlock>) => {
@@ -47,7 +47,7 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false 
                 value={markdown.id}
                 onChange={(value) => updateMarkdown({ id: value })}
                 className="text-sm font-mono"
-                disabled={isStructuredDiagram}
+                disabled={true}
             />
 
             <div className="space-y-2">
@@ -67,63 +67,49 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false 
                 </p>
             </div>
 
-            <SelectField
-                id="markdown-near"
-                label="Position (near)"
-                value={markdown.near || 'none'}
-                onChange={(value) => updateMarkdown({ near: value === 'none' ? undefined : value })}
-                options={POSITION_OPTIONS}
-                placeholder="Select position"
-                disabled={isStructuredDiagram}
-            />
-
             <Separator />
 
             <StyleSection>
-                <SimpleInputField
+                <ColorPickerField
                     id="markdown-fill"
                     label="Background Color"
-                    value={markdown.style?.fill || ''}
+                    value={markdown.style?.fill || '#FFFFFF'}
                     onChange={(value) => updateStyle('fill', value)}
                     placeholder="#FFFFFF"
                 />
 
-                <SimpleInputField
-                    id="markdown-stroke"
-                    label="Border Color"
-                    value={markdown.style?.stroke || ''}
-                    onChange={(value) => updateStyle('stroke', value)}
-                    placeholder="#000000"
-                />
+                {(!markdown.content || markdown.content.trim() === '') && (
+                    <>
+                        <SimpleInputField
+                            id="markdown-stroke"
+                            label="Border Color"
+                            value={markdown.style?.stroke || '#000000'}
+                            onChange={(value) => updateStyle('stroke', value)}
+                            placeholder="#000000"
+                        />
 
-                <SimpleInputField
-                    id="markdown-font-size"
-                    label="Font Size"
-                    type="number"
-                    value={String(markdown.style?.['font-size'] || '')}
-                    onChange={(value) => updateStyle('font-size', value)}
-                    placeholder="14"
-                    disabled={isStructuredDiagram}
-                />
+                        <SimpleInputField
+                            id="markdown-font-size"
+                            label="Font Size"
+                            type="number"
+                            value={String(markdown.style?.['font-size'] || '14')}
+                            onChange={(value) => updateStyle('font-size', value)}
+                            placeholder="14"
+                            disabled={isStructuredDiagram}
+                        />
 
-                <SimpleInputField
-                    id="markdown-font-color"
-                    label="Text Color"
-                    value={markdown.style?.['font-color'] || ''}
-                    onChange={(value) => updateStyle('font-color', value)}
-                    placeholder="#000000"
-                />
+                        <SimpleInputField
+                            id="markdown-font-color"
+                            label="Text Color"
+                            value={markdown.style?.['font-color'] || '#000000'}
+                            onChange={(value) => updateStyle('font-color', value)}
+                            placeholder="#000000"
+                        />
+                    </>
+                )}
             </StyleSection>
 
-            <div className="p-3 bg-muted/50 rounded-md">
-                <p className="text-xs text-muted-foreground">
-                    <strong>Preview:</strong>
-                </p>
-                <div className="mt-2 text-xs whitespace-pre-wrap">
-                    {markdown.content.split('\n').slice(0, 3).join('\n')}
-                    {markdown.content.split('\n').length > 3 && '\n...'}
-                </div>
-            </div>
+            {/* Preview removed per UX request */}
         </div>
     );
 }
