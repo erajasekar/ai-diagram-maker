@@ -13,9 +13,9 @@ interface FieldEditorProps {
     onChange: (element: D2Element) => void;
     isStructuredDiagram: boolean;
     isSequenceDiagram?: boolean;
+    isLayerDiagram?: boolean;
 }
-
-export function FieldEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram }: FieldEditorProps) {
+export function FieldEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram }: FieldEditorProps) {
     const field = element.data as D2Field;
 
     const updateField = (updates: Partial<D2Field>) => {

@@ -15,9 +15,9 @@ interface MarkdownEditorProps {
     onChange: (element: D2Element) => void;
     isStructuredDiagram?: boolean;
     isSequenceDiagram?: boolean;
+    isLayerDiagram?: boolean;
 }
-
-export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false }: MarkdownEditorProps) {
+export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false }: MarkdownEditorProps) {
     const markdown = element.data as D2MarkdownBlock;
 
     const updateMarkdown = (updates: Partial<D2MarkdownBlock>) => {

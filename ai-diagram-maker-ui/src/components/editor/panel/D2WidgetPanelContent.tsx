@@ -15,22 +15,23 @@ interface D2WidgetPanelContentProps {
     onChange: (element: D2Element) => void;
     isStructuredDiagram: boolean;
     isSequenceDiagram?: boolean;
+    isLayerDiagram?: boolean;
 }
 
-export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram }: D2WidgetPanelContentProps) {
+export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram }: D2WidgetPanelContentProps) {
     return (
         <div className="flex-1 overflow-y-auto px-4 py-4">
             {element.type === 'field' && (
-                <FieldEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} />
+                <FieldEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
             )}
             {element.type === 'node' && (
-                <NodeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} />
+                <NodeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
             )}
             {element.type === 'edge' && (
-                <EdgeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} />
+                <EdgeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
             )}
             {element.type === 'markdown' && (
-                <MarkdownEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} />
+                <MarkdownEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
             )}
         </div>
     );

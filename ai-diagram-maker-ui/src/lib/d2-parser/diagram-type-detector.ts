@@ -34,3 +34,12 @@ export function isStructuredDiagram(d2Code: string): boolean {
 export function isSequenceDiagram(d2Code: string): boolean {
     return /shape:\s*sequence_diagram/i.test(d2Code);
 }
+
+/**
+ * Detects a simple layered architecture by looking for node labels that
+ * contain the word "layer" (e.g. "Presentation Layer", "Data Layer").
+ * This is a heuristic used to simplify the widget UI for layer diagrams.
+ */
+export function isLayerDiagram(d2Code: string): boolean {
+    return /:\s*[^\n]*\blayer\b/i.test(d2Code);
+}

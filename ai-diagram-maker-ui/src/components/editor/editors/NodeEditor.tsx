@@ -15,9 +15,9 @@ interface NodeEditorProps {
     onChange: (element: D2Element) => void;
     isStructuredDiagram: boolean;
     isSequenceDiagram?: boolean;
+    isLayerDiagram?: boolean;
 }
-
-export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram }: NodeEditorProps) {
+export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram }: NodeEditorProps) {
     const node = element.data as D2Node;
 
     const updateNode = (updates: Partial<D2Node>) => {

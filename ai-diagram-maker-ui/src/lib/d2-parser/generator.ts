@@ -3,6 +3,7 @@
  */
 
 import type { D2Element, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style } from './types';
+import { findCompleteBlock } from '../code-highlighting';
 
 /**
  * Generates updated D2 code for a modified element
@@ -13,6 +14,46 @@ export function generateUpdatedD2Code(
     startLine: number,
     endLine: number
 ) {
+    // Replace the old block (startLine to endLine) with the new block
+    const lines = originalCode.split('\n');
+
+    // By default replace the provided range. We'll attempt to narrow it to the
+    // actual declaration for node/markdown elements found inside that range.
+    let replaceStart = startLine;
+    let replaceEnd = endLine;
+    let declaredId: string | null = null;
+
+    try {
+        if (element.type === 'node' || element.type === 'markdown') {
+            const elemId = element.id;
+            const lastSegment = String(elemId).split('.').pop() || elemId;
+
+            for (let i = startLine; i <= endLine && i < lines.length; i++) {
+                const line = lines[i].trim();
+                const declMatch = line.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);
+                if (!declMatch) continue;
+
+                const candidateId = declMatch[1];
+                // If the file declares the full id or the short id (last segment), use it
+                if (candidateId === elemId || candidateId === lastSegment) {
+                    declaredId = candidateId;
+                    const blockRange = findCompleteBlock(lines, i);
+                    if (blockRange) {
+                        replaceStart = blockRange.startLine;
+                        replaceEnd = blockRange.endLine;
+                    } else {
+                        replaceStart = i;
+                        replaceEnd = i;
+                    }
+                    break;
+                }
+            }
+        }
+    } catch (e) {
+        // silent fallback to original range
+    }
+
+    // Generate new code now that we may know the declaredId/local id to use
     let newCode: string;
     switch (element.type) {
         case 'field':
@@ -32,11 +73,20 @@ export function generateUpdatedD2Code(
             return originalCode;
     }
 
-    // Replace the old block (startLine to endLine) with the new block
-    const lines = originalCode.split('\n');
-    const before = lines.slice(0, startLine);
-    const after = lines.slice(endLine + 1);
-    // newCode is already a full block, so just insert it as-is
+    // If the source file declares the element with a local id (e.g. 'ui:' inside
+    // a parent) but the element.id provided is dotted ('presentation.ui'),
+    // adjust the generated block's leading id to match the declared short id.
+    if (declaredId && declaredId !== element.id) {
+        // Escape for regex
+        const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const leadingPattern = new RegExp('^' + esc(String(element.id)) + '\\s*:');
+        if (leadingPattern.test(newCode)) {
+            newCode = newCode.replace(leadingPattern, `${declaredId}:`);
+        }
+    }
+
+    const before = lines.slice(0, replaceStart);
+    const after = lines.slice(replaceEnd + 1);
     return [...before, newCode, ...after].join('\n');
 }
 

@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import { D2_CONNECTION_TYPES } from '@/lib/d2-parser/constants';
-import { FormField, StyleSection, SimpleInputField, SelectField } from './components/FormFields';
+import { FormField, StyleSection, SimpleInputField, SelectField, ColorPickerField } from './components/FormFields';
 import { CONNECTION_TYPE_LABELS, LINE_STYLE_OPTIONS } from './constants';
 
 interface EdgeEditorProps {
@@ -16,9 +16,10 @@ interface EdgeEditorProps {
     onChange: (element: D2Element) => void;
     isStructuredDiagram?: boolean;
     isSequenceDiagram?: boolean;
+    isLayerDiagram?: boolean;
 }
 
-export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false }: EdgeEditorProps) {
+export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false }: EdgeEditorProps) {
     const edge = element.data as D2Connection;
 
     const updateEdge = (updates: Partial<D2Connection>) => {
@@ -32,10 +33,15 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
     };
 
     const updateStyle = (key: string, value: string) => {
+        // Coerce numeric stroke-related properties to numbers so parser/generator
+        // remain consistent (parser converts numeric strings to numbers).
+        const numericKeys = ['stroke-width', 'stroke-dash'];
+        const coercedValue: any = numericKeys.includes(key) && !isNaN(Number(value)) ? Number(value) : value;
+
         updateEdge({
             style: {
                 ...edge.style,
-                [key]: value
+                [key]: coercedValue
             }
         });
     };
@@ -96,35 +102,29 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                     <Separator />
 
                     <StyleSection title="Connection Styles">
-                        <SimpleInputField
-                            id="edge-stroke"
-                            label="Line Color"
-                            value={edge.style?.stroke || '#000000'}
-                            onChange={(value) => updateStyle('stroke', value)}
-                            placeholder="#000000"
-                        />
+                        {!isLayerDiagram && (
+                            <ColorPickerField
+                                id="edge-stroke"
+                                label="Line Color"
+                                value={edge.style?.stroke || '#000000'}
+                                onChange={(value) => updateStyle('stroke', value)}
+                                placeholder="#000000"
+                            />
+                        )}
 
-                        <SimpleInputField
-                            id="edge-stroke-width"
-                            label="Line Width"
-                            type="number"
-                            value={String(edge.style?.['stroke-width'] ?? '1')}
-                            onChange={(value) => updateStyle('stroke-width', value)}
-                            placeholder="1"
-                            min="1"
-                            max="10"
-                            disabled={isStructuredDiagram}
-                        />
+                        {/* Line width removed per UX decision */}
 
-                        <SelectField
-                            id="edge-stroke-dash"
-                            label="Line Style"
-                            value={String(edge.style?.['stroke-dash'] || '0')}
-                            onChange={(value) => updateStyle('stroke-dash', value)}
-                            options={LINE_STYLE_OPTIONS}
-                            placeholder="Select line style"
-                            disabled={isStructuredDiagram}
-                        />
+                        {!isLayerDiagram && (
+                            <SelectField
+                                id="edge-stroke-dash"
+                                label="Line Style"
+                                value={String(edge.style?.['stroke-dash'] || '0')}
+                                onChange={(value) => updateStyle('stroke-dash', value)}
+                                options={LINE_STYLE_OPTIONS}
+                                placeholder="Select line style"
+                                disabled={isStructuredDiagram}
+                            />
+                        )}
                     </StyleSection>
                 </>
             )}
