@@ -145,7 +145,7 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
     // Set inline label if found (e.g., "Start: new {")
     if (inlineLabel && inlineLabel !== nodeId) {
         node.label = inlineLabel;
-            node.labelExplicit = true;
+        node.labelExplicit = true;
     }
 
     // Parse node properties
@@ -163,7 +163,7 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
         // Parse label
         else if (line.startsWith('label:') && !line.includes('|md')) {
             node.label = line.replace('label:', '').trim().replace(/^["']|["']$/g, '');
-                node.labelExplicit = true;
+            node.labelExplicit = true;
         }
 
         // Parse near
@@ -237,7 +237,7 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
     // This matches D2 behavior where the node ID is displayed when no label is provided
     if (!node.label) {
         node.label = nodeId;
-            node.labelExplicit = false;
+        node.labelExplicit = false;
     }
 
     return {

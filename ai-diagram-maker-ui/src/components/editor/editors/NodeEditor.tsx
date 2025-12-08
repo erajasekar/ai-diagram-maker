@@ -93,32 +93,32 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
             <Separator />
 
             {node.style && Object.keys(node.style).length > 0 && (
-            <StyleSection>
-                <ColorPickerField
-                    id="style-fill"
-                    label="Fill Color"
-                    value={node.style?.fill || ''}
-                    onChange={(value) => updateStyle('fill', value)}
-                />
+                <StyleSection>
+                    <ColorPickerField
+                        id="style-fill"
+                        label="Fill Color"
+                        value={node.style?.fill || ''}
+                        onChange={(value) => updateStyle('fill', value)}
+                    />
 
-                <ColorPickerField
-                    id="style-stroke"
-                    label="Stroke Color"
-                    value={node.style?.stroke || '#000000'}
-                    onChange={(value) => updateStyle('stroke', value)}
-                    placeholder="#000000"
-                />
+                    <ColorPickerField
+                        id="style-stroke"
+                        label="Stroke Color"
+                        value={node.style?.stroke || '#000000'}
+                        onChange={(value) => updateStyle('stroke', value)}
+                        placeholder="#000000"
+                    />
 
-                <SimpleInputField
-                    id="style-stroke-width"
-                    label="Stroke Width"
-                    type="number"
-                    value={String(node.style?.['stroke-width'] ?? '1')}
-                    onChange={(value) => updateStyle('stroke-width', value)}
-                    placeholder="1"
-                    disabled={isStructuredDiagram}
-                />
-            </StyleSection>
+                    <SimpleInputField
+                        id="style-stroke-width"
+                        label="Stroke Width"
+                        type="number"
+                        value={String(node.style?.['stroke-width'] ?? '1')}
+                        onChange={(value) => updateStyle('stroke-width', value)}
+                        placeholder="1"
+                        disabled={isStructuredDiagram}
+                    />
+                </StyleSection>
             )}
         </div>
     );
