@@ -107,7 +107,7 @@ export function D2WidgetPanel({
         <div className="w-80 border-l border-border bg-background flex flex-col h-full">
             <D2WidgetPanelHeader element={element} onClose={onClose} />
             <D2WidgetPanelContent element={modifiedElement} onChange={handleElementUpdate} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} />
-            <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSave} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} />
+            <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSave} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} />
         </div>
     );
 }
