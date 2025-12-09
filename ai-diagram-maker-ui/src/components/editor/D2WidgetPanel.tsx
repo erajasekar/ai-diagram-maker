@@ -14,7 +14,7 @@ import { handleSaveElement } from './utils/d2ElementHandlers';
 import { D2WidgetPanelHeader } from './panel/D2WidgetPanelHeader';
 import { D2WidgetPanelContent } from './panel/D2WidgetPanelContent';
 import { D2WidgetPanelFooter } from './panel/D2WidgetPanelFooter';
-import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram } from '@/lib/d2-parser/diagram-type-detector';
+import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram, isFlowchartDiagram } from '@/lib/d2-parser/diagram-type-detector';
 
 interface D2WidgetPanelProps {
     d2Code: string;
@@ -98,9 +98,10 @@ export function D2WidgetPanel({
         return null;
     }
 
-    // Detect diagram type string (e.g. 'erd', 'uml', etc.)
+    // Detect diagram type string (e.g. 'erd', 'uml', 'flowchart', etc.)
     let diagramType: string | undefined = undefined;
     if (d2Code.includes('sql_table')) diagramType = 'erd';
+    else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
     // Add more heuristics as needed for other types
 
     return (

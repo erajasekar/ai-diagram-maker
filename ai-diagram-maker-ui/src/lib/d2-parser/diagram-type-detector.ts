@@ -43,3 +43,12 @@ export function isSequenceDiagram(d2Code: string): boolean {
 export function isLayerDiagram(d2Code: string): boolean {
     return /:\s*[^\n]*\blayer\b/i.test(d2Code);
 }
+
+/**
+ * Detects a simple flowchart by looking for common flowchart shape declarations
+ * such as `oval`, `rectangle`, `diamond`, etc. This is a heuristic and may
+ * produce false positives for other diagram types that declare these shapes.
+ */
+export function isFlowchartDiagram(d2Code: string): boolean {
+    return /shape:\s*(oval|rectangle|diamond|hexagon|parallelogram|triangle)/i.test(d2Code);
+}
