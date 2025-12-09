@@ -27,7 +27,8 @@ interface UseD2ElementParserResult {
 export function useD2ElementParser(
     d2Code: string,
     selectedDiagramId: string | null,
-    isTextSelection: boolean
+    isTextSelection: boolean,
+    diagramType?: string
 ): UseD2ElementParserResult {
     const [element, setElement] = useState<D2Element | null>(null);
     const [blockInfo, setBlockInfo] = useState<BlockInfo | null>(null);
@@ -73,7 +74,8 @@ export function useD2ElementParser(
             d2Code,
             finalExtract.startLine,
             finalExtract.endLine,
-            selectedDiagramId
+            selectedDiagramId || '',
+            diagramType
         );
 
         if (parsed) {

@@ -11,7 +11,9 @@ export function parseD2Element(
     code: string,
     startLine: number,
     endLine: number,
-    selectedDiagramId: string
+    selectedDiagramId: string,
+    // optional diagram type hint (e.g. 'erd') - may be used by parsers in future
+    diagramType?: string
 ): D2Element | null {
     const lines = code.split('\n');
     const elementLines = lines.slice(startLine, endLine + 1);
@@ -286,26 +288,32 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
         connection.label = label;
     }
 
-    // Parse styles
+    // Parse styles (ensure only one style block per edge, and extract stroke-width)
     const style: D2Style = {};
+    let insideBlock = false;
     for (const line of lines) {
         const trimmed = line.trim();
+        if (trimmed.endsWith('{')) {
+            insideBlock = true;
+            continue;
+        }
+        if (insideBlock && trimmed === '}') {
+            insideBlock = false;
+            continue;
+        }
         if (trimmed.startsWith('style.')) {
             const styleMatch = trimmed.match(/^style\.([\w-]+):\s*(.+)/);
             if (styleMatch) {
                 const key = styleMatch[1];
-                let value: string | number = styleMatch[2].trim().replace(/^["']|["']$/g, '');
-
+                let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
                 // Convert numeric values
                 if (!isNaN(Number(value))) {
                     value = Number(value);
                 }
-
                 style[key] = value;
             }
         }
     }
-
     if (Object.keys(style).length > 0) {
         connection.style = style;
     }

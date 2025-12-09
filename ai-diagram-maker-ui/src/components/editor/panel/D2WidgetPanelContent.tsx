@@ -16,9 +16,10 @@ interface D2WidgetPanelContentProps {
     isStructuredDiagram: boolean;
     isSequenceDiagram?: boolean;
     isLayerDiagram?: boolean;
+    diagramType?: string;
 }
 
-export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram }: D2WidgetPanelContentProps) {
+export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram, diagramType }: D2WidgetPanelContentProps) {
     return (
         <div className="flex-1 overflow-y-auto px-4 py-4">
             {element.type === 'field' && (
@@ -28,7 +29,7 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
                 <NodeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
             )}
             {element.type === 'edge' && (
-                <EdgeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
+                <EdgeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} />
             )}
             {element.type === 'markdown' && (
                 <MarkdownEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />

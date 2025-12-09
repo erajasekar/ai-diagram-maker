@@ -17,9 +17,12 @@ interface EdgeEditorProps {
     isStructuredDiagram?: boolean;
     isSequenceDiagram?: boolean;
     isLayerDiagram?: boolean;
+    diagramType?: string;
 }
 
 export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false }: EdgeEditorProps) {
+    // Add diagramType to destructuring
+    const { diagramType } = arguments[0];
     const edge = element.data as D2Connection;
 
     const updateEdge = (updates: Partial<D2Connection>) => {
@@ -46,6 +49,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
         });
     };
 
+    const isERDDiagram = diagramType === 'erd';
     return (
         <div className="space-y-4">
             <FormField
@@ -97,7 +101,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                 disabled={isStructuredDiagram}
             />
 
-            {!isSequenceDiagram && (
+            {!isSequenceDiagram && !isERDDiagram && (
                 <>
                     <Separator />
 
@@ -111,8 +115,6 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                                 placeholder="#000000"
                             />
                         )}
-
-                        {/* Line width removed per UX decision */}
 
                         {!isLayerDiagram && (
                             <SelectField
@@ -128,8 +130,6 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                     </StyleSection>
                 </>
             )}
-
-            {/* Current Connection preview removed per UX request */}
         </div>
     );
 }

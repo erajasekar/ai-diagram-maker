@@ -24,19 +24,46 @@ export function generateUpdatedD2Code(
     let declaredId: string | null = null;
 
     try {
-        if (element.type === 'node' || element.type === 'markdown') {
+        if (element.type === 'node' || element.type === 'markdown' || element.type === 'edge') {
             const elemId = element.id;
             const lastSegment = String(elemId).split('.').pop() || elemId;
 
             for (let i = startLine; i <= endLine && i < lines.length; i++) {
                 const line = lines[i].trim();
-                const declMatch = line.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);
+                // For edges, match the edge declaration (source -> target)
+                let declMatch;
+                let isEdgeMatch = false;
+                if (element.type === 'edge') {
+                    // Match full edge pattern: source -> target
+                    const edgePattern = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"[^"]*")?\s*(\{|$)/;
+                    declMatch = line.match(edgePattern);
+                    if (declMatch) {
+                        const source = declMatch[1];
+                        const arrow = declMatch[2];
+                        const target = declMatch[3];
+                        // element.id is like "users.id -> posts.user_id"
+                        // Normalize arrow types (convert --> to ->, <-- to ->)
+                        const normalizedArrow = (arrow === '-->' || arrow === '<--') ? '->' : arrow;
+                        const normalizedElemId = elemId.replace(/-->/g, '->').replace(/<--/g, '->');
+                        // Check if this line matches the full edge pattern
+                        const lineEdgeId = `${source} ${normalizedArrow} ${target}`;
+                        isEdgeMatch = lineEdgeId === normalizedElemId ||
+                            lineEdgeId === elemId ||
+                            (source === elemId.split(' ')[0] && target === elemId.split(' ').pop());
+                    }
+                } else {
+                    declMatch = line.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);
+                }
                 if (!declMatch) continue;
 
                 const candidateId = declMatch[1];
-                // If the file declares the full id or the short id (last segment), use it
-                if (candidateId === elemId || candidateId === lastSegment) {
-                    declaredId = candidateId;
+                // For edges, verify the full edge matches; for others, check id match
+                if ((element.type === 'edge' && isEdgeMatch) ||
+                    (element.type !== 'edge' && (candidateId === elemId || candidateId === lastSegment))) {
+                    // For edges, don't set declaredId (we never rewrite edge patterns)
+                    if (element.type !== 'edge') {
+                        declaredId = candidateId;
+                    }
                     const blockRange = findCompleteBlock(lines, i);
                     if (blockRange) {
                         replaceStart = blockRange.startLine;
@@ -55,6 +82,59 @@ export function generateUpdatedD2Code(
 
     // Generate new code now that we may know the declaredId/local id to use
     let newCode: string;
+    // For edges we should merge existing style lines from the original block
+    // with the modified element.style so that unspecified style keys are preserved.
+    if (element.type === 'edge') {
+        try {
+            const existingLines = lines.slice(replaceStart, replaceEnd + 1);
+            const existingStyle: Record<string, string | number> = {};
+            let inBlock = false;
+            for (const l of existingLines) {
+                const t = l.trim();
+                if (t.endsWith('{')) {
+                    inBlock = true;
+                    continue;
+                }
+                if (inBlock && t === '}') {
+                    inBlock = false;
+                    continue;
+                }
+                if (t.startsWith('style.')) {
+                    const m = t.match(/^style\.([\w-]+):\s*(.+)/);
+                    if (m) {
+                        let key = m[1];
+                        let val: string | number = m[2].trim().replace(/^['"]|['"]$/g, '');
+                        if (!isNaN(Number(val))) val = Number(val);
+                        existingStyle[key] = val;
+                    }
+                }
+            }
+
+            if ((element.data as D2Connection).style) {
+                // Merge: user-updated keys override existing ones
+                const merged: Record<string, string | number> = { ...existingStyle, ...((element.data as D2Connection).style as Record<string, any> || {}) };
+                // Create a shallow copy of element with merged style for generation
+                element = {
+                    ...element,
+                    data: {
+                        ...(element.data as D2Connection),
+                        style: merged as any
+                    }
+                } as D2Element;
+            } else if (Object.keys(existingStyle).length > 0) {
+                // If element has no style but original had styles, preserve them
+                element = {
+                    ...element,
+                    data: {
+                        ...(element.data as D2Connection),
+                        style: existingStyle as any
+                    }
+                } as D2Element;
+            }
+        } catch (e) {
+            // silent fallback - proceed without merging
+        }
+    }
     switch (element.type) {
         case 'field':
             newCode = generateFieldCode(element.data as D2Field);
@@ -186,22 +266,18 @@ function generateEdgeCode(connection: D2Connection): string {
         connLine += `: "${connection.label}"`;
     }
 
-    // If there are styles, add them in a block
+    // For ERD edges, ensure only one style block inside the edge, and no style fields outside
     if (connection.style && Object.keys(connection.style).length > 0) {
         const styleLines = Object.entries(connection.style)
             .filter(([_, value]) => value !== undefined && value !== null && value !== '')
             .map(([key, value]) => `  style.${key}: ${formatValue(value)}`);
-        if (styleLines.length > 0) {
-            lines.push(`${connLine} {`);
-            lines.push(...styleLines);
-            lines.push('}');
-        } else {
-            lines.push(connLine);
-        }
+        lines.push(`${connLine} {`);
+        lines.push(...styleLines);
+        lines.push('}');
     } else {
         lines.push(connLine);
     }
-
+    // Remove any duplicate style fields outside the block (handled by only generating inside)
     return lines.join('\n');
 }
 
