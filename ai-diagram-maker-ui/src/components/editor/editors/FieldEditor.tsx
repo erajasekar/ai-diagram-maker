@@ -38,12 +38,14 @@ export function FieldEditor({ element, onChange, isStructuredDiagram, isSequence
                 disabled={true}
             />
 
-            <div className="space-y-2">
-                <Label className="text-xs font-medium">Style</Label>
-                <div className="text-xs text-muted-foreground">
-                    Field-level styles are applied to the field itself.
+            {field.style && Object.keys(field.style).length > 0 && (
+                <div className="space-y-2">
+                    <Label className="text-xs font-medium">Style</Label>
+                    <div className="text-xs text-muted-foreground">
+                        Field-level styles are applied to the field itself.
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 }

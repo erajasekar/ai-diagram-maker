@@ -79,16 +79,14 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                 </div>
             )}
 
-            {node.labelExplicit && (
-                <FormField
-                    id="node-label"
-                    label="Label"
-                    value={node.label || ''}
-                    onChange={(value) => updateNode({ label: value })}
-                    placeholder="Optional label text"
-                    disabled={isStructuredDiagram}
-                />
-            )}
+            <FormField
+                id="node-label"
+                label="Label"
+                value={node.label || ''}
+                onChange={(value) => updateNode({ label: value, labelExplicit: true })}
+                placeholder="Optional label text"
+                disabled={isStructuredDiagram}
+            />
 
             <Separator />
 

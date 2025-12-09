@@ -80,6 +80,31 @@ export function generateUpdatedD2Code(
         // silent fallback to original range
     }
 
+    // If the element id is a dotted path (e.g. 'presentation.ui') and we found
+    // a parent block above, attempt to narrow the replacement to the inner
+    // declared child block so we don't overwrite the entire parent container.
+    try {
+        if ((element.type === 'node' || element.type === 'markdown') && element.id.includes('.') && replaceEnd > replaceStart) {
+            const lastSeg = String(element.id).split('.').pop() as string;
+            for (let i = replaceStart + 1; i <= replaceEnd; i++) {
+                const trimmed = lines[i].trim();
+                if (trimmed.startsWith(`${lastSeg}:`) || trimmed === `${lastSeg}: {`) {
+                    const innerRange = findCompleteBlock(lines, i);
+                    if (innerRange) {
+                        replaceStart = innerRange.startLine;
+                        replaceEnd = innerRange.endLine;
+                    } else {
+                        replaceStart = i;
+                        replaceEnd = i;
+                    }
+                    break;
+                }
+            }
+        }
+    } catch (e) {
+        // ignore narrowing failures
+    }
+
     // Generate new code now that we may know the declaredId/local id to use
     let newCode: string;
     // For edges we should merge existing style lines from the original block
