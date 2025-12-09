@@ -20,9 +20,7 @@ interface EdgeEditorProps {
     diagramType?: string;
 }
 
-export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false }: EdgeEditorProps) {
-    // Add diagramType to destructuring
-    const { diagramType } = arguments[0];
+export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false, diagramType }: EdgeEditorProps) {
     const edge = element.data as D2Connection;
 
     const updateEdge = (updates: Partial<D2Connection>) => {
@@ -49,7 +47,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
         });
     };
 
-    const isERDDiagram = diagramType === 'erd';
+    const isStructured = isStructuredDiagram || diagramType === 'erd' || diagramType === 'class';
     return (
         <div className="space-y-4">
             <FormField
@@ -68,7 +66,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                 <Select
                     value={edge.connectionType}
                     onValueChange={(value) => updateEdge({ connectionType: value as typeof edge.connectionType })}
-                    disabled={isStructuredDiagram}
+                    disabled={isStructured}
                 >
                     <SelectTrigger id="edge-type" className="text-sm font-mono">
                         <SelectValue />
@@ -98,10 +96,10 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                 value={edge.label || ''}
                 onChange={(value) => updateEdge({ label: value })}
                 placeholder="e.g., 1:N, uses, contains"
-                disabled={isStructuredDiagram}
+                disabled={isStructured}
             />
 
-            {!isSequenceDiagram && !isERDDiagram && (
+            {!isSequenceDiagram && !isStructured && (
                 <>
                     <Separator />
 
@@ -124,7 +122,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                                 onChange={(value) => updateStyle('stroke-dash', value)}
                                 options={LINE_STYLE_OPTIONS}
                                 placeholder="Select line style"
-                                disabled={isStructuredDiagram}
+                                disabled={isStructured}
                             />
                         )}
                     </StyleSection>
