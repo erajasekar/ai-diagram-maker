@@ -1,7 +1,3 @@
-/**
- * Main element parser for D2 code
- */
-
 import type { D2Element } from '../types';
 import { determineElementType } from './helpers';
 import { parseField, parseNode, parseEdge, parseMarkdown } from './type-parsers';

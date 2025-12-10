@@ -57,8 +57,9 @@ export function findSyntheticElement(
                 data: {
                     id: candidate,
                     label: candidate,
+                    labelExplicit: true,
                     range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: 0 } }
-                } as any
+                }
             };
 
             return {
@@ -66,7 +67,7 @@ export function findSyntheticElement(
                 blockInfo: { startLine: -1, endLine: -1, synthetic: true, insertAtLine: foundLine }
             };
         }
-    } catch (e) {
+    } catch {
         // Silently fail
     }
 

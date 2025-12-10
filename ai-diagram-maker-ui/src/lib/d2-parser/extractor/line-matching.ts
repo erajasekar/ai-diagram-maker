@@ -1,12 +1,6 @@
-/**
- * Line matching functions for finding specific elements in D2 code
- */
 
 import { normalizeWhitespace, sanitizeForCompare } from './utilities';
 
-/**
- * Finds the line index matching the selected diagram ID
- */
 export function findMatchingLineIndex(lines: string[], selectedDiagramId: string): number {
     let occurrence: number | null = null;
     const occMatch = selectedDiagramId.match(/\[(\d+)\]$/);
@@ -86,7 +80,6 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
     const childDbg = partsDbg[partsDbg.length - 1];
     console.log('🔍 Dotted-ID lookup:', { cleanId, parentDbg, childDbg });
 
-    // Try direct node match
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         if (line.startsWith(`${cleanId}:`) || line === `${cleanId}: {`) {
@@ -117,7 +110,6 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
             }
         }
 
-        // Try direct child declaration
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
             if (line.startsWith(`${childId}:`) || line === `${childId}: {`) {
@@ -126,7 +118,6 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
             }
         }
 
-        // Try label match
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
             const declMatch = line.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);

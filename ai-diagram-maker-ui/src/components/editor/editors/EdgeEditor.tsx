@@ -31,7 +31,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
 
     const updateStyle = (key: string, value: string) => {
         const numericKeys = ['stroke-width', 'stroke-dash'];
-        const coercedValue: any = numericKeys.includes(key) && !isNaN(Number(value)) ? Number(value) : value;
+        const coercedValue: string | number = numericKeys.includes(key) && !isNaN(Number(value)) ? Number(value) : value;
 
         updateEdge({
             style: {

@@ -1,5 +1,5 @@
 import { generateUpdatedD2Code } from '@/lib/d2-parser/generator';
-import type { D2Element } from '@/lib/d2-parser/types';
+import type { D2Element, D2Node } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';
 
 export function handleSaveElement(
@@ -9,8 +9,12 @@ export function handleSaveElement(
     onCodeUpdate: (code: string) => void
 ): void {
     if (blockInfo.synthetic && blockInfo.insertAtLine !== undefined) {
-        const name = (modifiedElement.data as any).id || modifiedElement.id;
-        const label = (modifiedElement.data as any).label || name;
+        const name = modifiedElement.id;
+        let label = name;
+        if (modifiedElement.type === 'node') {
+            const node = modifiedElement.data as D2Node;
+            label = node.label || name;
+        }
         const lines = d2Code.split(/\r?\n/);
         const insertIdx = Math.max(0, blockInfo.insertAtLine);
         const newNodeLine = label !== name ? `${name}: "${label}"` : `${name}`;

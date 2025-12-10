@@ -1,7 +1,3 @@
-/**
- * Re-exports for generator module
- */
-
 export { generateUpdatedD2Code } from './code-generator';
 export {
     generateFieldCode,

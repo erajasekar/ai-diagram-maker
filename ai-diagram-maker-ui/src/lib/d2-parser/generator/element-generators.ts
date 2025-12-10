@@ -1,7 +1,3 @@
-/**
- * Individual element code generators
- */
-
 import type { D2Field, D2Node, D2Connection, D2MarkdownBlock } from '../types';
 import { formatValue } from './formatting';
 
@@ -56,8 +52,6 @@ export function generateNodeCode(node: D2Node): string {
         lines.push(`  shape: ${node.shape}`);
     }
 
-    // Add label only if it exists AND is different from the node ID
-    // If label equals node ID, omit it (D2 will display the node ID by default)
     if (node.label && node.label !== node.id) {
         lines.push(`  label: "${node.label}"`);
     }
@@ -71,7 +65,6 @@ export function generateNodeCode(node: D2Node): string {
         });
     }
 
-    // Add fields (for sql_table)
     if (node.fields && node.fields.length > 0) {
         node.fields.forEach(field => {
             if (field.name !== node.id) {
@@ -112,7 +105,6 @@ export function generateEdgeCode(connection: D2Connection): string {
     } else {
         lines.push(connLine);
     }
-    // Remove any duplicate style fields outside the block (handled by only generating inside)
     return lines.join('\n');
 }
 

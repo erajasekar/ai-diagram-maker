@@ -1,8 +1,4 @@
-/**
- * Main code generator for D2 elements
- */
-
-import type { D2Element, D2Connection } from '../types';
+import type { D2Element, D2Connection, D2Field, D2Node, D2MarkdownBlock, D2Style } from '../types';
 import { findCompleteBlock } from '../../code-highlighting';
 import {
     generateFieldCode,
@@ -11,9 +7,6 @@ import {
     generateMarkdownCode
 } from './element-generators';
 
-/**
- * Generates updated D2 code for a modified element
- */
 export function generateUpdatedD2Code(
     originalCode: string,
     element: D2Element,
@@ -73,18 +66,11 @@ export function generateUpdatedD2Code(
                 }
             }
         }
-    } catch (e) {
+    } catch {
         // silent fallback to original range
     }
 
-    // If the element id is a dotted path (e.g. 'presentation.ui') and we found
-    // a parent block above, attempt to narrow the replacement to the inner
-    // declared child block so we don't overwrite the entire parent container.
     try {
-        // If the element id is a dotted path (e.g. 'presentation.ui'), attempt
-        // to traverse the nested segments and locate the exact inner block to
-        // replace. This is more robust than only searching for the last segment
-        // because parent blocks may have labels and different formatting.
         if ((element.type === 'node' || element.type === 'markdown') && element.id.includes('.') && replaceEnd > replaceStart) {
             const segments = String(element.id).split('.');
 
@@ -138,38 +124,33 @@ export function generateUpdatedD2Code(
                 replaceEnd = foundInnerRange.endLine;
             }
         }
-    } catch (e) {
+    } catch {
         // ignore narrowing failures
     }
 
     let newCode: string;
 
-    // For edges we should merge existing style lines from the original block
-    // with the modified element.style so that unspecified style keys are preserved.
     if (element.type === 'edge') {
         element = mergeEdgeStyles(lines, replaceStart, replaceEnd, element);
     }
 
     switch (element.type) {
         case 'field':
-            newCode = generateFieldCode(element.data as any);
+            newCode = generateFieldCode(element.data as D2Field);
             break;
         case 'node':
-            newCode = generateNodeCode(element.data as any);
+            newCode = generateNodeCode(element.data as D2Node);
             break;
         case 'edge':
             newCode = generateEdgeCode(element.data as D2Connection);
             break;
         case 'markdown':
-            newCode = generateMarkdownCode(element.data as any);
+            newCode = generateMarkdownCode(element.data as D2MarkdownBlock);
             break;
         default:
             return originalCode;
     }
 
-    // If the source file declares the element with a local id (e.g. 'ui:' inside
-    // a parent) but the element.id provided is dotted ('presentation.ui'),
-    // adjust the generated block's leading id to match the declared short id.
     if (declaredId && declaredId !== element.id) {
         const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const leadingPattern = new RegExp('^' + esc(String(element.id)) + '\\s*:');
@@ -210,7 +191,7 @@ function mergeEdgeStyles(
             if (t.startsWith('style.')) {
                 const m = t.match(/^style\.([\w-]+):\s*(.+)/);
                 if (m) {
-                    let key = m[1];
+                    const key = m[1];
                     let val: string | number = m[2].trim().replace(/^['"]|['"]$/g, '');
                     if (!isNaN(Number(val))) val = Number(val);
                     existingStyle[key] = val;
@@ -218,31 +199,29 @@ function mergeEdgeStyles(
             }
         }
 
-        if ((element.data as D2Connection).style) {
-            // Merge: user-updated keys override existing ones
-            const merged: Record<string, string | number> = {
+        const conn = element.data as D2Connection;
+        if (conn.style) {
+            const merged: D2Style = {
                 ...existingStyle,
-                ...((element.data as D2Connection).style as Record<string, any> || {})
+                ...(conn.style as D2Style)
             };
-            // Create a shallow copy of element with merged style for generation
             element = {
                 ...element,
                 data: {
-                    ...(element.data as D2Connection),
-                    style: merged as any
+                    ...conn,
+                    style: merged
                 }
             } as D2Element;
         } else if (Object.keys(existingStyle).length > 0) {
-            // If element has no style but original had styles, preserve them
             element = {
                 ...element,
                 data: {
-                    ...(element.data as D2Connection),
-                    style: existingStyle as any
+                    ...conn,
+                    style: existingStyle as D2Style
                 }
             } as D2Element;
         }
-    } catch (e) {
+    } catch {
         // silent fallback - proceed without merging
     }
 

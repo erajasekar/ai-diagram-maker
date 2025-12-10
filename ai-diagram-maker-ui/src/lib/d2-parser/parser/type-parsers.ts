@@ -1,13 +1,7 @@
-/**
- * Type-specific parsers for D2 elements
- */
 
 import type { D2Element, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style } from '../types';
 import { dedent } from './helpers';
 
-/**
- * Parses a D2 field element
- */
 export function parseField(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const parts = selectedDiagramId.split('::');
     const parentId = parts[0];
@@ -164,9 +158,6 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
     };
 }
 
-/**
- * Parses a D2 edge/connection element
- */
 export function parseEdge(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
@@ -235,9 +226,7 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
     };
 }
 
-/**
- * Parses a D2 markdown block element
- */
+
 export function parseMarkdown(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();

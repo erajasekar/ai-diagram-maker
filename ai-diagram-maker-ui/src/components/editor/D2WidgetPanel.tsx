@@ -52,8 +52,12 @@ export function D2WidgetPanel({
 
         const updatedCode = blockInfo.synthetic && blockInfo.insertAtLine !== undefined
             ? (() => {
-                const name = (modifiedElement.data as any).id || modifiedElement.id;
-                const label = (modifiedElement.data as any).label || name;
+                const name = modifiedElement.id;
+                let label = name;
+                if (modifiedElement.type === 'node') {
+                    const node = modifiedElement.data as import('@/lib/d2-parser/types').D2Node;
+                    label = node.label || name;
+                }
                 const lines = d2Code.split(/\r?\n/);
                 const insertIdx = Math.max(0, blockInfo.insertAtLine);
                 const newNodeLine = label !== name ? `${name}: "${label}"` : `${name}`;
@@ -75,7 +79,7 @@ export function D2WidgetPanel({
             if (parsed) {
                 setModifiedElement(JSON.parse(JSON.stringify(parsed)));
             }
-        } catch (e) {
+        } catch {
         }
 
         if (blockInfo.synthetic) {

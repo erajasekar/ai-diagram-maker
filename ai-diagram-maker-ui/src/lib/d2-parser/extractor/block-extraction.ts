@@ -1,7 +1,3 @@
-/**
- * Block extraction for D2 code
- */
-
 import { findCompleteBlock, findSingleLine } from '../../code-highlighting';
 import { findMatchingLineIndex } from './line-matching';
 import { normalizeWhitespace, sanitizeForCompare } from './utilities';
@@ -12,9 +8,6 @@ export interface ExtractedBlock {
     endLine: number;
 }
 
-/**
- * Extracts the highlighted D2 code block for a selected element
- */
 export function extractHighlightedBlock(
     d2Code: string,
     selectedDiagramId: string,

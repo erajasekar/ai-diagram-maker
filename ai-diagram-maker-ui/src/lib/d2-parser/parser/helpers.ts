@@ -1,12 +1,5 @@
-/**
- * Helper utilities for parsing D2 elements
- */
-
 import type { D2ElementType } from '../types';
 
-/**
- * Determines the type of D2 element from code and ID
- */
 export function determineElementType(code: string, selectedDiagramId: string): D2ElementType | null {
     if (selectedDiagramId.includes('->') || selectedDiagramId.includes('<-') || selectedDiagramId.includes('<->') || selectedDiagramId.includes('--')) {
         return 'edge';
@@ -31,9 +24,6 @@ export function determineElementType(code: string, selectedDiagramId: string): D
     return 'unknown';
 }
 
-/**
- * Removes leading indentation from text while preserving relative indentation
- */
 export function dedent(text: string): string {
     const lines = text.replace(/\t/g, '    ').split('\n');
     while (lines.length && lines[0].trim() === '') lines.shift();
