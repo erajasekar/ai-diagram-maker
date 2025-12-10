@@ -1,7 +1,3 @@
-/**
- * D2 Widget Panel Header Component
- */
-
 "use client";
 
 import { X } from 'lucide-react';

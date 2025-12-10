@@ -1,7 +1,3 @@
-/**
- * Reusable form field components for D2 element editors
- */
-
 "use client";
 
 import { Label } from '@/components/ui/label';

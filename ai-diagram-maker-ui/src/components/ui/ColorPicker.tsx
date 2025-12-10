@@ -15,7 +15,6 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
     className = "",
     style = {},
 }) => {
-    // Only allow valid 6-digit hex or fallback
     const colorValue = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#ffffff";
     return (
         <input

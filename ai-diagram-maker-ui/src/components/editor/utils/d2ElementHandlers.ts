@@ -1,7 +1,3 @@
-/**
- * D2 Element Save Handler
- */
-
 import { generateUpdatedD2Code } from '@/lib/d2-parser/generator';
 import type { D2Element } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';

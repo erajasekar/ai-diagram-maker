@@ -1,7 +1,3 @@
-/**
- * Type definitions for D2 parser
- */
-
 export type D2ElementType = 'field' | 'node' | 'edge' | 'markdown' | 'unknown';
 
 export interface D2Position {
@@ -39,7 +35,6 @@ export interface D2Field {
 export interface D2Node {
     id: string;
     label?: string;
-    // Whether the label was explicitly provided in the source (inline or label:)
     labelExplicit?: boolean;
     shape?: string;
     style?: D2Style;

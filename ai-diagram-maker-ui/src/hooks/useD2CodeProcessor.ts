@@ -39,7 +39,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   compileD2Code: (d2Code: string, isFromLLM?: boolean) => Promise<string | null>; // Returns compilationError or null
   handleCodeChange: (newCode: string) => void;
   saveD2Code: (codeOverride?: string) => Promise<void>;
-  copyD2Code: (viewMode: "chat" | "code") => Promise<void>;
+  copyD2Code: (cMode: "chat" | "code") => Promise<void>;
   exportSvg: () => void;
   exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   renderD2WithTerrastruct: (d2Code: string) => Promise<void>;

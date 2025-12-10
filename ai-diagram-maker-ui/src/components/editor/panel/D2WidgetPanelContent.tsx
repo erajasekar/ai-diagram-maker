@@ -1,7 +1,3 @@
-/**
- * D2 Widget Panel Content Component
- */
-
 "use client";
 
 import type { D2Element } from '@/lib/d2-parser/types';

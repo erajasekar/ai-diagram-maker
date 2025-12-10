@@ -1,9 +1,4 @@
-/**
- * D2 Constants - Available shapes and connection types
- */
-
 export const D2_SHAPES = [
-    // Basic shapes
     'rectangle',
     'square',
     'page',
@@ -21,15 +16,11 @@ export const D2_SHAPES = [
     'circle',
     'hexagon',
     'cloud',
-
-    // Special shapes
     'sql_table',
     'class',
     'text',
     'code',
     'image',
-
-    // C4 shapes
     'c4-person',
 ] as const;
 

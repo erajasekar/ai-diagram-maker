@@ -1,7 +1,3 @@
-/**
- * Field Editor - Edit D2 table fields
- */
-
 "use client";
 
 import { Label } from '@/components/ui/label';

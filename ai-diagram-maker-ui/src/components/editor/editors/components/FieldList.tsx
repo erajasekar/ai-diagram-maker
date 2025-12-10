@@ -1,7 +1,3 @@
-/**
- * FieldList component for managing node fields and methods
- */
-
 "use client";
 
 import { useState } from 'react';

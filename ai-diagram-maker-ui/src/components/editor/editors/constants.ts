@@ -1,7 +1,3 @@
-/**
- * Shared constants for D2 element editors
- */
-
 export const POSITION_OPTIONS = [
     { value: 'none', label: 'Default' },
     { value: 'top-left', label: 'Top Left' },

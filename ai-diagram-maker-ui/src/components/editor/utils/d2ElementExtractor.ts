@@ -1,7 +1,3 @@
-/**
- * Utility functions for extracting D2 elements from code
- */
-
 import type { D2Element } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';
 

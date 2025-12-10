@@ -1,25 +1,18 @@
-/**
- * D2 Parser - Extracts element information from highlighted D2 code
- */
 
 import type { D2Element, D2ElementType, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style } from './types';
 
-/**
- * Parses a highlighted D2 code block and determines its type
- */
+
 export function parseD2Element(
     code: string,
     startLine: number,
     endLine: number,
     selectedDiagramId: string,
-    // optional diagram type hint (e.g. 'erd') - may be used by parsers in future
     diagramType?: string
 ): D2Element | null {
     const lines = code.split('\n');
     const elementLines = lines.slice(startLine, endLine + 1);
     const elementCode = elementLines.join('\n');
 
-    // Determine element type based on selectedDiagramId and code structure
     const elementType = determineElementType(elementCode, selectedDiagramId);
 
     if (!elementType) {
@@ -40,31 +33,24 @@ export function parseD2Element(
     }
 }
 
-/**
- * Determines the type of D2 element based on code structure
- */
+
 function determineElementType(code: string, selectedDiagramId: string): D2ElementType | null {
-    // If the selected diagram id itself contains an edge indicator, prefer edge
     if (selectedDiagramId.includes('->') || selectedDiagramId.includes('<-') || selectedDiagramId.includes('<->') || selectedDiagramId.includes('--')) {
         return 'edge';
     }
 
-    // Check if it's a field (contains ::)
     if (selectedDiagramId.includes('::')) {
         return 'field';
     }
 
-    // Check if it's an edge within the code (fallback)
     if (code.includes('->') || code.includes('<-') || code.includes('<->') || code.includes('--')) {
         return 'edge';
     }
 
-    // Check if it's markdown (contains |md)
     if (code.includes('|md')) {
         return 'markdown';
     }
 
-    // Check if it's a node (has braces or is a simple declaration)
     if (code.includes('{') || code.trim().match(/^[\w-]+:\s*\w+/)) {
         return 'node';
     }
@@ -72,16 +58,11 @@ function determineElementType(code: string, selectedDiagramId: string): D2Elemen
     return 'unknown';
 }
 
-/**
- * Parses a field element
- */
 function parseField(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const parts = selectedDiagramId.split('::');
     const parentId = parts[0];
     const fieldName = parts[1];
 
-    // Parse field line: +fieldName: type  OR  +method(): returnType
-    // Support visibility prefixes: +, -, # and optional method parentheses
     const fieldMatch = code.match(/^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^{]+)(?:\s*\{([^}]+)\})?/);
     if (!fieldMatch) {
         console.warn('⚠️ Parser: Failed to parse field:', code);
@@ -103,7 +84,6 @@ function parseField(code: string, startLine: number, endLine: number, selectedDi
         }
     };
 
-    // Parse constraint
     if (constraintStr) {
         const constraintMatch = constraintStr.match(/constraint:\s*(\w+)/);
         if (constraintMatch) {
@@ -119,15 +99,10 @@ function parseField(code: string, startLine: number, endLine: number, selectedDi
     };
 }
 
-/**
- * Parses a node element
- */
 function parseNode(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    // Extract node ID and inline label
-    // Matches: "Start: {" or "Start: label {" or "Start: label"
     const nodeIdMatch = firstLine.match(/^([\w-]+):\s*([^{]+)?\s*(\{|$)/);
     if (!nodeIdMatch) {
         return null;
@@ -144,43 +119,36 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
         }
     };
 
-    // Set inline label if found (e.g., "Start: new {")
     if (inlineLabel && inlineLabel !== nodeId) {
         node.label = inlineLabel;
         node.labelExplicit = true;
     }
 
-    // Parse node properties
     const style: D2Style = {};
     const fields: D2Field[] = [];
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
 
-        // Parse shape
         if (line.startsWith('shape:')) {
             node.shape = line.replace('shape:', '').trim();
         }
 
-        // Parse label
         else if (line.startsWith('label:') && !line.includes('|md')) {
             node.label = line.replace('label:', '').trim().replace(/^["']|["']$/g, '');
             node.labelExplicit = true;
         }
 
-        // Parse near
         else if (line.startsWith('near:')) {
             node.near = line.replace('near:', '').trim();
         }
 
-        // Parse styles
         else if (line.startsWith('style.')) {
             const styleMatch = line.match(/^style\.([\w-]+):\s*(.+)/);
             if (styleMatch) {
                 const key = styleMatch[1];
                 let value: string | number = styleMatch[2].trim().replace(/^["']|["']$/g, '');
 
-                // Convert numeric values
                 if (!isNaN(Number(value))) {
                     value = Number(value);
                 }
@@ -188,16 +156,11 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
                 style[key] = value;
             }
         }
-
-        // Parse fields (for sql_table and class diagrams with +/- prefixes)
-        // Match: fieldName: type OR +fieldName: type OR +method(): returnType
         else if (line.match(/^[+\-#]?[\w-]+[:()]/)) {
-            // Skip comment lines and section headers
             if (line.startsWith('#') || line.startsWith('//')) {
                 continue;
             }
 
-            // Match field/method patterns: +userId: string OR +login(): bool
             const fieldMatch = line.match(/^([+\-#])?([\w-]+)(\(\))?:\s*([^{]+)(?:\s*\{([^}]+)\})?/);
             if (fieldMatch && !line.includes('shape:') && !line.includes('label:') && !line.includes('near:')) {
                 const visibility = fieldMatch[1] || '';
@@ -235,8 +198,6 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
         node.fields = fields;
     }
 
-    // If no label was set (neither inline nor explicit), use the node ID as the label
-    // This matches D2 behavior where the node ID is displayed when no label is provided
     if (!node.label) {
         node.label = nodeId;
         node.labelExplicit = false;
@@ -250,15 +211,11 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
     };
 }
 
-/**
- * Parses an edge/connection element
- */
+
 function parseEdge(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    // Parse edge: source -> target: "label" { ... }
-    // Support: --, ->, -->, <-, <--, <->
     const edgeMatch = firstLine.match(/^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"([^"]*)")?/);
     if (!edgeMatch) {
         return null;
@@ -269,7 +226,6 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
     const target = edgeMatch[3];
     const label = edgeMatch[4];
 
-    // Normalize double forward/backward to forward
     if (connectionType === '-->' || connectionType === '<--') {
         connectionType = '->';
     }
@@ -288,7 +244,6 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
         connection.label = label;
     }
 
-    // Parse styles (ensure only one style block per edge, and extract stroke-width)
     const style: D2Style = {};
     let insideBlock = false;
     for (const line of lines) {
@@ -306,7 +261,6 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
             if (styleMatch) {
                 const key = styleMatch[1];
                 let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
-                // Convert numeric values
                 if (!isNaN(Number(value))) {
                     value = Number(value);
                 }
@@ -326,18 +280,14 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
     };
 }
 
-/**
- * Parses a markdown block element
- */
+
 function parseMarkdown(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    // Extract markdown block ID
     const blockIdMatch = firstLine.match(/^([\w-]+):\s*\{/);
     const blockId = blockIdMatch ? blockIdMatch[1] : selectedDiagramId;
 
-    // Extract markdown content between |md and |
     let markdownContent = '';
     let inMarkdown = false;
     let nearValue: string | undefined;
@@ -381,10 +331,8 @@ function parseMarkdown(code: string, startLine: number, endLine: number, selecte
         }
     }
 
-    // Normalize indentation in markdown content: remove common leading spaces
     function dedent(text: string) {
         const lines = text.replace(/\t/g, '    ').split('\n');
-        // Remove empty leading/trailing lines
         while (lines.length && lines[0].trim() === '') lines.shift();
         while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
         const indents = lines

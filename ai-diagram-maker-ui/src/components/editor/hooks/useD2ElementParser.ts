@@ -1,7 +1,3 @@
-/**
- * Custom hook for parsing D2 elements from code
- */
-
 import { useEffect, useState } from 'react';
 import { parseD2Element } from '@/lib/d2-parser/parser';
 import { extractHighlightedBlock } from '@/lib/d2-parser/extractor';

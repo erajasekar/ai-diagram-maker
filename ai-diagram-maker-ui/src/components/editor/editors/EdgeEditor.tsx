@@ -1,7 +1,3 @@
-/**
- * Edge Editor - Edit D2 connections/edges
- */
-
 "use client";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -34,8 +30,6 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
     };
 
     const updateStyle = (key: string, value: string) => {
-        // Coerce numeric stroke-related properties to numbers so parser/generator
-        // remain consistent (parser converts numeric strings to numbers).
         const numericKeys = ['stroke-width', 'stroke-dash'];
         const coercedValue: any = numericKeys.includes(key) && !isNaN(Number(value)) ? Number(value) : value;
 

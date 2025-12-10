@@ -1,7 +1,3 @@
-/**
- * D2 Widget Panel Footer Component
- */
-
 "use client";
 
 import { Button } from '@/components/ui/button';

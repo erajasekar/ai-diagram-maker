@@ -1,7 +1,3 @@
-/**
- * Markdown Editor - Edit D2 markdown blocks
- */
-
 "use client";
 
 import { Label } from '@/components/ui/label';
