@@ -1,0 +1,301 @@
+/**
+ * Block extraction for D2 code
+ */
+
+import { findCompleteBlock, findSingleLine } from '../../code-highlighting';
+import { findMatchingLineIndex } from './line-matching';
+import { normalizeWhitespace, sanitizeForCompare } from './utilities';
+
+export interface ExtractedBlock {
+    code: string;
+    startLine: number;
+    endLine: number;
+}
+
+/**
+ * Extracts the highlighted D2 code block for a selected element
+ */
+export function extractHighlightedBlock(
+    d2Code: string,
+    selectedDiagramId: string,
+    isTextSelection: boolean = false
+): ExtractedBlock | null {
+    const lines = d2Code.split('\n');
+    let normalizedId = selectedDiagramId;
+    let adjustedIsTextSelection = isTextSelection;
+
+    // Handle composite IDs
+    if (selectedDiagramId.includes('::')) {
+        const result = handleCompositeId(lines, selectedDiagramId);
+        if (result) {
+            normalizedId = result.normalizedId;
+            adjustedIsTextSelection = result.adjustedIsTextSelection;
+
+            // Early return if we found an edge
+            if (result.extractedBlock) {
+                return result.extractedBlock;
+            }
+        }
+    }
+
+    console.log('🔍 Extractor: Looking for ID:', normalizedId, 'isText:', adjustedIsTextSelection);
+
+    const matchIndex = findMatchingLineIndex(lines, normalizedId);
+    if (matchIndex === -1) {
+        console.warn('⚠️ Extractor: No match found for:', normalizedId);
+        return null;
+    }
+
+    console.log('✅ Extractor: Found match at line:', matchIndex);
+
+    const { startLine, endLine } = adjustedIsTextSelection
+        ? findSingleLine(matchIndex)
+        : findCompleteBlock(lines, matchIndex);
+
+    const code = lines.slice(startLine, endLine + 1).join('\n');
+
+    console.log('✅ Extractor: Extracted lines', startLine, '-', endLine, ':', code);
+
+    return {
+        code,
+        startLine,
+        endLine
+    };
+}
+
+/**
+ * Handles composite IDs (parent::field)
+ */
+function handleCompositeId(lines: string[], selectedDiagramId: string): {
+    normalizedId: string;
+    adjustedIsTextSelection: boolean;
+    extractedBlock?: ExtractedBlock;
+} | null {
+    const parts = selectedDiagramId.split('::');
+
+    if (parts[0] === parts[1]) {
+        // Duplicate like 'users::users' - treat as clicking the node itself
+        console.log('🔄 Normalized duplicate ID to:', parts[0]);
+        return {
+            normalizedId: parts[0],
+            adjustedIsTextSelection: false
+        };
+    }
+
+    const parent = parts[0];
+    const rhs = parts[1];
+
+    let parentLine = findMatchingLineIndex(lines, parent);
+    let discoveredDeclaredId: string | null = null;
+
+    // Handle nested dotted paths
+    if (parentLine === -1 && parent.includes('.')) {
+        const result = findNestedNode(lines, parent);
+        if (result) {
+            parentLine = result.parentLine;
+            discoveredDeclaredId = result.discoveredDeclaredId;
+        }
+    }
+
+    // Fallback: match RHS to label
+    if (parentLine === -1) {
+        const rhsSan = sanitizeForCompare(rhs);
+        for (let i = 0; i < lines.length; i++) {
+            const candidate = lines[i].trim();
+            const declMatch = candidate.match(/^([\w.\-_]+):\s*(.+?)\s*(\{|$)/);
+            if (declMatch) {
+                const declaredLabel = declMatch[2].trim();
+                if (sanitizeForCompare(declaredLabel) === rhsSan) {
+                    parentLine = i;
+                    discoveredDeclaredId = declMatch[1];
+                    console.log('🔄 Fallback: matched RHS to declaration label at line', i, 'id:', declMatch[1]);
+                    break;
+                }
+            }
+        }
+    }
+
+    if (parentLine !== -1) {
+        const parentDecl = lines[parentLine].trim();
+
+        // Handle inner edge expressions
+        if (parent.includes('(') && parent.includes('->')) {
+            const edgeResult = handleInnerEdge(lines, parent);
+            if (edgeResult) {
+                return {
+                    normalizedId: parent,
+                    adjustedIsTextSelection: true,
+                    extractedBlock: edgeResult
+                };
+            }
+        }
+
+        // Handle edge labels
+        if (parent.includes('->') || parent.includes('<-') || parent.includes('--')) {
+            return handleEdgeLabel(parentDecl, parent, rhs);
+        }
+
+        // Handle node labels
+        return handleNodeLabel(parentDecl, parent, rhs, discoveredDeclaredId);
+    }
+
+    return {
+        normalizedId: selectedDiagramId,
+        adjustedIsTextSelection: true
+    };
+}
+
+/**
+ * Finds a nested node within container hierarchy
+ */
+function findNestedNode(lines: string[], parent: string): {
+    parentLine: number;
+    discoveredDeclaredId: string;
+} | null {
+    const pathParts = parent.split('.');
+    let containerLine = -1;
+
+    for (let ci = 0; ci < pathParts.length - 1; ci++) {
+        const containerName = pathParts[ci];
+        let foundContainer = -1;
+        const searchStart = containerLine === -1 ? 0 : containerLine + 1;
+
+        for (let i = searchStart; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (line.startsWith(`${containerName}:`) || line === `${containerName}: {`) {
+                foundContainer = i;
+                break;
+            }
+        }
+
+        if (foundContainer === -1) {
+            return null;
+        }
+        containerLine = foundContainer;
+    }
+
+    if (containerLine !== -1) {
+        const leafId = pathParts[pathParts.length - 1];
+        for (let i = containerLine + 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (line.startsWith('}')) break;
+            if (line.startsWith(`${leafId}:`) || line === `${leafId}: {`) {
+                console.log('🔄 Found nested node', leafId, 'at line', i, 'inside container at', containerLine);
+                return {
+                    parentLine: i,
+                    discoveredDeclaredId: leafId
+                };
+            }
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Handles inner edge expressions in composite IDs
+ */
+function handleInnerEdge(lines: string[], parent: string): ExtractedBlock | null {
+    try {
+        const innerMatch = parent.match(/\(([^)]+)\)/);
+        if (innerMatch) {
+            const inner = innerMatch[1];
+            const parts = inner.split('->').map(s => s.trim());
+            if (parts.length === 2) {
+                const src = parts[0];
+                const tgt = parts[1];
+
+                for (let li = 0; li < lines.length; li++) {
+                    const line = lines[li].trim();
+                    if (!(line.includes('->') || line.includes('<-') || line.includes('<->') || line.includes('--'))) continue;
+
+                    const edgePart = line.split(':')[0].trim();
+                    const codeEdgeMatch = edgePart.match(/(.+?)\s*-[->]+\s*(.+)/);
+                    if (!codeEdgeMatch) continue;
+
+                    const codeSource = codeEdgeMatch[1].trim();
+                    const codeTarget = codeEdgeMatch[2].trim();
+                    const srcMatches = codeSource === src || codeSource.endsWith('.' + src) || codeSource.endsWith(src);
+                    const tgtMatches = codeTarget === tgt || codeTarget.endsWith('.' + tgt) || codeTarget.endsWith(tgt);
+
+                    if (srcMatches && tgtMatches) {
+                        const code = lines.slice(li, li + 1).join('\n');
+                        console.log('✅ Extractor: Found edge-line for composite parent at line', li, ':', code);
+                        return {
+                            code,
+                            startLine: li,
+                            endLine: li
+                        };
+                    }
+                }
+            }
+        }
+    } catch (e) {
+        console.warn('⚠️ Extractor: error handling composite inner-edge', e);
+    }
+
+    console.log('🔄 Composite ID with inner edge detected, forcing single-line extraction');
+    return null;
+}
+
+/**
+ * Handles edge label matching
+ */
+function handleEdgeLabel(parentDecl: string, parent: string, rhs: string): {
+    normalizedId: string;
+    adjustedIsTextSelection: boolean;
+} {
+    const colonIndex = parentDecl.indexOf(':');
+    if (colonIndex !== -1) {
+        const edgeLabel = normalizeWhitespace(parentDecl.slice(colonIndex + 1).replace(/\{.*$/, '').trim());
+        const rhsNormalized = normalizeWhitespace(rhs);
+
+        if (edgeLabel === rhsNormalized || sanitizeForCompare(edgeLabel) === sanitizeForCompare(rhs)) {
+            console.log('🔄 Composite ID RHS matches edge label; treating as edge label selection for:', parent);
+            return {
+                normalizedId: parent,
+                adjustedIsTextSelection: true
+            };
+        }
+    }
+
+    console.log('🔄 Composite ID detected on edge, forcing single-line extraction');
+    return {
+        normalizedId: parent,
+        adjustedIsTextSelection: true
+    };
+}
+
+/**
+ * Handles node label matching
+ */
+function handleNodeLabel(
+    parentDecl: string,
+    parent: string,
+    rhs: string,
+    discoveredDeclaredId: string | null
+): {
+    normalizedId: string;
+    adjustedIsTextSelection: boolean;
+} {
+    const declMatch = parentDecl.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);
+    if (declMatch) {
+        const declaredLabel = normalizeWhitespace(declMatch[2].trim());
+        const rhsNormalized = normalizeWhitespace(rhs);
+
+        if (declaredLabel === rhsNormalized || sanitizeForCompare(declaredLabel) === sanitizeForCompare(rhs)) {
+            const normalizedId = discoveredDeclaredId || parent;
+            console.log('🔄 Composite ID RHS matches node label; treating as node label selection for:', normalizedId);
+            return {
+                normalizedId,
+                adjustedIsTextSelection: true
+            };
+        }
+    }
+
+    console.log('🔄 Composite ID detected, forcing single-line extraction');
+    return {
+        normalizedId: parent,
+        adjustedIsTextSelection: true
+    };
+}

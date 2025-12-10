@@ -1,64 +1,14 @@
+/**
+ * Type-specific parsers for D2 elements
+ */
 
-import type { D2Element, D2ElementType, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style } from './types';
+import type { D2Element, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style } from '../types';
+import { dedent } from './helpers';
 
-
-export function parseD2Element(
-    code: string,
-    startLine: number,
-    endLine: number,
-    selectedDiagramId: string,
-    diagramType?: string
-): D2Element | null {
-    const lines = code.split('\n');
-    const elementLines = lines.slice(startLine, endLine + 1);
-    const elementCode = elementLines.join('\n');
-
-    const elementType = determineElementType(elementCode, selectedDiagramId);
-
-    if (!elementType) {
-        return null;
-    }
-
-    switch (elementType) {
-        case 'field':
-            return parseField(elementCode, startLine, endLine, selectedDiagramId);
-        case 'node':
-            return parseNode(elementCode, startLine, endLine, selectedDiagramId);
-        case 'edge':
-            return parseEdge(elementCode, startLine, endLine, selectedDiagramId);
-        case 'markdown':
-            return parseMarkdown(elementCode, startLine, endLine, selectedDiagramId);
-        default:
-            return null;
-    }
-}
-
-
-function determineElementType(code: string, selectedDiagramId: string): D2ElementType | null {
-    if (selectedDiagramId.includes('->') || selectedDiagramId.includes('<-') || selectedDiagramId.includes('<->') || selectedDiagramId.includes('--')) {
-        return 'edge';
-    }
-
-    if (selectedDiagramId.includes('::')) {
-        return 'field';
-    }
-
-    if (code.includes('->') || code.includes('<-') || code.includes('<->') || code.includes('--')) {
-        return 'edge';
-    }
-
-    if (code.includes('|md')) {
-        return 'markdown';
-    }
-
-    if (code.includes('{') || code.trim().match(/^[\w-]+:\s*\w+/)) {
-        return 'node';
-    }
-
-    return 'unknown';
-}
-
-function parseField(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
+/**
+ * Parses a D2 field element
+ */
+export function parseField(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const parts = selectedDiagramId.split('::');
     const parentId = parts[0];
     const fieldName = parts[1];
@@ -99,7 +49,10 @@ function parseField(code: string, startLine: number, endLine: number, selectedDi
     };
 }
 
-function parseNode(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
+/**
+ * Parses a D2 node element
+ */
+export function parseNode(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
@@ -211,8 +164,10 @@ function parseNode(code: string, startLine: number, endLine: number, selectedDia
     };
 }
 
-
-function parseEdge(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
+/**
+ * Parses a D2 edge/connection element
+ */
+export function parseEdge(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
@@ -233,7 +188,7 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
     const connection: D2Connection = {
         source,
         target,
-        connectionType: connectionType as import('./constants').D2ConnectionType,
+        connectionType: connectionType as import('../constants').D2ConnectionType,
         range: {
             start: { line: startLine, column: 0 },
             end: { line: endLine, column: lines[lines.length - 1].length }
@@ -280,8 +235,10 @@ function parseEdge(code: string, startLine: number, endLine: number, selectedDia
     };
 }
 
-
-function parseMarkdown(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
+/**
+ * Parses a D2 markdown block element
+ */
+export function parseMarkdown(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
@@ -329,20 +286,6 @@ function parseMarkdown(code: string, startLine: number, endLine: number, selecte
                 style[key] = value;
             }
         }
-    }
-
-    function dedent(text: string) {
-        const lines = text.replace(/\t/g, '    ').split('\n');
-        while (lines.length && lines[0].trim() === '') lines.shift();
-        while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
-        const indents = lines
-            .filter(l => l.trim() !== '')
-            .map(l => l.match(/^\s*/)?.[0].length || 0);
-        const minIndent = indents.length ? Math.min(...indents) : 0;
-        if (minIndent > 0) {
-            return lines.map(l => l.slice(minIndent)).join('\n');
-        }
-        return lines.join('\n');
     }
 
     const normalizedContent = dedent(markdownContent);
