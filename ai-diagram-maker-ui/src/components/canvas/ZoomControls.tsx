@@ -20,7 +20,7 @@ export const ZoomControls = ({
   onResetZoom
 }: ZoomControlsProps) => {
   return (
-    <div className="absolute bottom-4 right-4 flex flex-col gap-2 bg-background rounded-lg shadow-lg border border-border p-2">
+    <div className="absolute bottom-4 left-4 flex flex-col gap-2 bg-background rounded-lg shadow-lg border border-border p-2">
       <Button
         onClick={onZoomIn}
         disabled={zoomScale >= ZOOM_CONFIG.MAX_SCALE}
