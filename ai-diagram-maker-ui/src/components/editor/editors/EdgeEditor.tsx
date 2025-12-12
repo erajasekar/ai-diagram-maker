@@ -6,7 +6,7 @@ import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import { D2_CONNECTION_TYPES } from '@/lib/d2-parser/constants';
 import { FormField, StyleSection, SimpleInputField, SelectField, ColorPickerField } from './components/FormFields';
 import { CONNECTION_TYPE_LABELS, LINE_STYLE_OPTIONS } from './constants';
-import { useState,useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 interface EdgeEditorProps {
     element: D2Element;
