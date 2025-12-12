@@ -315,4 +315,30 @@ The "Add More Repositories" feature has been successfully implemented, providing
 
 **Estimated Total Time**: 4-6 hours  
 **Actual Implementation Time**: ~3 hours  
+
+---
+
+## Bug Fix (December 12, 2025)
+
+### Issue Discovered
+After initial implementation, user reported that new repositories were not appearing in the database or dropdown after adding them on GitHub, even after clicking "Refresh".
+
+### Root Cause
+The webhook handler for `installation_repositories.added` event was not implemented - it only had a comment and empty `break` statement. This meant GitHub webhooks were received but no action was taken to sync repositories.
+
+### Fix Applied
+**File**: `src/app/api/webhook/github/route.ts`
+
+Implemented the webhook handler to:
+1. Generate installation token when repositories are added
+2. Fetch all repositories from GitHub API
+3. Sync to database using `syncRepositoriesToDatabase()`
+4. Add comprehensive logging for debugging
+
+**Result**: Repositories now sync automatically via webhook (1-2 seconds) AND manual refresh button works as backup.
+
+See detailed bug fix documentation: `/docs/BUGFIX-webhook-repository-sync.md`
+
+---
+
 **Next Steps**: Manual testing in staging environment (Phase 6 testing tasks T041-T043)

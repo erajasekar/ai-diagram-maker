@@ -21,11 +21,12 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { validateWebhookSignature } from '@/lib/server/github-app-service'
+import { validateWebhookSignature, generateInstallationToken } from '@/lib/server/github-app-service'
 import {
   findSourceControlConnectionByInstallationId,
   deleteSourceControlConnection,
 } from '@/prisma/sourceControlFunctions'
+import { listUserRepositories, syncRepositoriesToDatabase } from '@/lib/server/github-api-service'
 import { prismaClient as prisma } from '@/prisma/db'
 
 type WebhookAction =
@@ -279,7 +280,39 @@ async function handleInstallationRepositoriesEvent(
   switch (action) {
     case 'added':
       // Repositories added to installation
-      // They'll be synced on next repository refresh
+      // Sync them immediately to database
+      console.log('RAJA: Repositories added to installation', {
+        installationId,
+        connectionId: connection.id,
+        repositoriesCount: payload.repositories_added?.length || 0,
+      })
+      
+      if (payload.repositories_added && payload.repositories_added.length > 0) {
+        try {
+          // Generate installation token to fetch full repository details
+          const accessToken = await generateInstallationToken(installationId)
+          
+          // Fetch all repositories from GitHub API (includes the new ones)
+          const { repositories: githubRepos } = await listUserRepositories(accessToken, {
+            type: 'all',
+            sort: 'updated',
+            perPage: 100,
+          })
+          
+          // Sync all repositories to database (upsert will handle new ones)
+          const syncedRepos = await syncRepositoriesToDatabase(connection.id, githubRepos)
+          
+          console.log('RAJA: New repositories synced to database', {
+            installationId,
+            connectionId: connection.id,
+            syncedCount: syncedRepos.length,
+            addedRepos: payload.repositories_added.map(r => r.full_name),
+          })
+        } catch (error) {
+          console.error('RAJA: Failed to sync new repositories:', error)
+          // Don't throw - webhook should still return success
+        }
+      }
       break
 
     case 'removed':
