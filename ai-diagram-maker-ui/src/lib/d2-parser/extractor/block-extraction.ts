@@ -78,6 +78,19 @@ function handleCompositeId(lines: string[], selectedDiagramId: string): {
     const parent = parts[0];
     const rhs = parts[1];
 
+    // Treat cases like 'Start::Start' (or minor whitespace/case variants) as clicking the node itself
+    try {
+        if (sanitizeForCompare(parent) === sanitizeForCompare(rhs)) {
+            console.log('🔄 Normalized duplicate-like composite ID to parent:', parent, rhs);
+            return {
+                normalizedId: parent,
+                adjustedIsTextSelection: false
+            };
+        }
+    } catch (e) {
+        // ignore compare errors
+    }
+
     let parentLine = findMatchingLineIndex(lines, parent);
     let discoveredDeclaredId: string | null = null;
 
@@ -125,7 +138,7 @@ function handleCompositeId(lines: string[], selectedDiagramId: string): {
 
         // Handle edge labels
         if (parent.includes('->') || parent.includes('<-') || parent.includes('--')) {
-            return handleEdgeLabel(parentDecl, parent, rhs);
+            return handleEdgeLabel(lines, parentLine, parentDecl, parent, rhs);
         }
 
         // Handle node labels
@@ -212,12 +225,13 @@ function handleInnerEdge(lines: string[], parent: string): ExtractedBlock | null
                     const tgtMatches = codeTarget === tgt || codeTarget.endsWith('.' + tgt) || codeTarget.endsWith(tgt);
 
                     if (srcMatches && tgtMatches) {
-                        const code = lines.slice(li, li + 1).join('\n');
-                        console.log('✅ Extractor: Found edge-line for composite parent at line', li, ':', code);
+                        const { startLine, endLine } = findCompleteBlock(lines, li);
+                        const code = lines.slice(startLine, endLine + 1).join('\n');
+                        console.log('✅ Extractor: Found edge-line for composite parent at line', li, 'block:', startLine, '-', endLine);
                         return {
                             code,
-                            startLine: li,
-                            endLine: li
+                            startLine,
+                            endLine
                         };
                     }
                 }
@@ -234,7 +248,13 @@ function handleInnerEdge(lines: string[], parent: string): ExtractedBlock | null
 /**
  * Handles edge label matching
  */
-function handleEdgeLabel(parentDecl: string, parent: string, rhs: string): {
+function handleEdgeLabel(
+    lines: string[],
+    parentLine: number,
+    parentDecl: string,
+    parent: string,
+    rhs: string
+): {
     normalizedId: string;
     adjustedIsTextSelection: boolean;
 } {
@@ -244,18 +264,24 @@ function handleEdgeLabel(parentDecl: string, parent: string, rhs: string): {
         const rhsNormalized = normalizeWhitespace(rhs);
 
         if (edgeLabel === rhsNormalized || sanitizeForCompare(edgeLabel) === sanitizeForCompare(rhs)) {
-            console.log('🔄 Composite ID RHS matches edge label; treating as edge label selection for:', parent);
+            // If the edge declaration contains a brace-delimited block, prefer extracting the complete block
+            const { startLine, endLine } = findCompleteBlock(lines, parentLine);
+            const hasBlock = endLine > parentLine;
+            console.log('🔄 Composite ID RHS matches edge label; treating as edge label selection for:', parent, 'hasBlock:', hasBlock);
             return {
                 normalizedId: parent,
-                adjustedIsTextSelection: true
+                adjustedIsTextSelection: !hasBlock
             };
         }
     }
 
-    console.log('🔄 Composite ID detected on edge, forcing single-line extraction');
+    // If declaration doesn't match RHS explicitly, still check if there's a block for this edge and prefer full block
+    const { startLine: sLine, endLine: eLine } = findCompleteBlock(lines, parentLine);
+    const foundBlock = eLine > parentLine;
+    console.log('🔄 Composite ID detected on edge, forcing single-line extraction? foundBlock:', foundBlock);
     return {
         normalizedId: parent,
-        adjustedIsTextSelection: true
+        adjustedIsTextSelection: !foundBlock
     };
 }
 

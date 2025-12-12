@@ -17,6 +17,7 @@ import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
+import { isFlowchartDiagram } from '@/lib/d2-parser/diagram-type-detector';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
 import { type ViewMode } from '@/lib/diagram-types';
@@ -731,6 +732,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 handleCanvasInteractionStart();
                 zoomControls.resetZoom();
               }}
+              isFlowchart={isFlowchartDiagram(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);

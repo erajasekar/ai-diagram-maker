@@ -6,6 +6,11 @@ export function findMatchingLineIndex(lines: string[], selectedDiagramId: string
     const occMatch = selectedDiagramId.match(/\[(\d+)\]$/);
     if (occMatch) {
         occurrence = parseInt(occMatch[1], 10);
+        // Support zero-based occurrence indices produced by some SVG selections
+        if (occurrence === 0) {
+            occurrence = 1;
+            console.log('🔄 Normalized zero-based occurrence to 1 for selected id');
+        }
     }
 
     let cleanId = selectedDiagramId.replace(/\[\d+\]$/, '');

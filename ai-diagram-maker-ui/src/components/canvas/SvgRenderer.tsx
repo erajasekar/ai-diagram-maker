@@ -12,6 +12,7 @@ interface SvgRendererProps {
   onElementClick?: (id: string, isTextClick?: boolean) => void;
   className?: string;
   viewMode?: 'chat' | 'code';
+  isFlowchart?: boolean;
 }
 
 /**
@@ -31,6 +32,7 @@ export const SvgRenderer = ({
   onElementClick,
   className = "bg-muted/30",
   viewMode = 'chat'
+  , isFlowchart = false
 }: SvgRendererProps) => {
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     // Don't trigger element selection if user was dragging
@@ -46,6 +48,58 @@ export const SvgRenderer = ({
     const debugMode = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true';
 
     const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper);
+    if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true') {
+      try {
+        // Log basic click context for debugging
+        // eslint-disable-next-line no-console
+        console.debug('SVG_CLICK_DEBUG:', {
+          isFlowchart,
+          resolvedId: id,
+          textContent,
+          isTextClick,
+          targetTag: target?.tagName,
+          targetClass: target?.className
+        });
+      } catch (err) {
+        // ignore logging errors
+      }
+    }
+
+    // For flowchart diagrams, prefer the parent shape when clicking on label text
+    // Attempt a parent lookup if no id was resolved for a text click
+    if (isTextClick && !id && isFlowchart) {
+      try {
+        // Lazy require utilities from svg-element-selection to avoid circular deps
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { extractIdsFromClasses, isEdgePattern } = require('@/lib/svg-element-selection');
+
+        let el: HTMLElement | null = target as HTMLElement;
+        let parentId: string | null = null;
+        while (el && el !== wrapper) {
+          const ids: string[] = extractIdsFromClasses(el as HTMLElement) || [];
+          for (const cid of ids) {
+            if (!isEdgePattern(cid)) {
+              parentId = cid;
+              break;
+            }
+          }
+          if (parentId) break;
+          el = el.parentElement;
+        }
+
+        if (parentId) {
+          const composite = textContent ? `${parentId}::${textContent}` : parentId;
+          if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true') {
+            // eslint-disable-next-line no-console
+            console.debug('SVG_CLICK_DEBUG: fallback parentId found', { parentId, composite });
+          }
+          onElementClick?.(composite, true);
+          return;
+        }
+      } catch (err) {
+        // ignore - fallback to default behavior below
+      }
+    }
 
     // Always try to pass label text for edge blocks if available
     if (id) {

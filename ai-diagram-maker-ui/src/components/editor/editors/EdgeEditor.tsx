@@ -6,6 +6,7 @@ import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import { D2_CONNECTION_TYPES } from '@/lib/d2-parser/constants';
 import { FormField, StyleSection, SimpleInputField, SelectField, ColorPickerField } from './components/FormFields';
 import { CONNECTION_TYPE_LABELS, LINE_STYLE_OPTIONS } from './constants';
+import { useState,useEffect } from 'react';
 
 interface EdgeEditorProps {
     element: D2Element;
@@ -19,13 +20,26 @@ interface EdgeEditorProps {
 export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false, diagramType }: EdgeEditorProps) {
     const edge = element.data as D2Connection;
 
+    // Local state to ensure UI reflects external updates to `element` (e.g., after saving code)
+    const [localEdge, setLocalEdge] = useState<D2Connection>(() => ({ ...edge, style: { ...(edge.style || {}) } }));
+
+    useEffect(() => {
+        setLocalEdge({ ...edge, style: { ...(edge.style || {}) } });
+    }, [edge]);
+
     const updateEdge = (updates: Partial<D2Connection>) => {
+        const updated: D2Connection = {
+            ...localEdge,
+            ...updates,
+            style: {
+                ...(localEdge.style || {}),
+                ...(updates.style || {})
+            }
+        };
+        setLocalEdge(updated);
         onChange({
             ...element,
-            data: {
-                ...edge,
-                ...updates
-            }
+            data: updated
         });
     };
 
@@ -35,7 +49,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
 
         updateEdge({
             style: {
-                ...edge.style,
+                ...localEdge.style,
                 [key]: coercedValue
             }
         });
@@ -93,7 +107,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                 disabled={isStructured}
             />
 
-            {!isSequenceDiagram && !isStructured && diagramType !== 'flowchart' && (
+            {!isSequenceDiagram && !isStructured && (
                 <>
                     <Separator />
 

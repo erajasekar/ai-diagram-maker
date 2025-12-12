@@ -578,9 +578,28 @@ export const useD2CodeProcessor = ({
 
   // Wrapper function to set both selectedDiagramId and isTextSelection
   const setSelectedDiagramIdWithTextFlag = useCallback((id: string | null, isTextClick: boolean = false) => {
+    // Normalize duplicate composite IDs like 'Start::Start' for flowchart diagrams
+    try {
+      // Lazy import detector to avoid top-level cycles
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { isFlowchartDiagram } = require('@/lib/d2-parser/diagram-type-detector');
+      const codeToCheck = editableD2Code || currentD2CodeRef.current || '';
+      if (id && isFlowchartDiagram(codeToCheck) && id.includes('::')) {
+        const parts = id.split('::');
+        if (parts.length >= 2 && parts[0] === parts[1]) {
+          // Treat as node click rather than text selection
+          setSelectedDiagramId(parts[0]);
+          setIsTextSelection(false);
+          return;
+        }
+      }
+    } catch (e) {
+      // ignore errors and fall back to passed values
+    }
+
     setSelectedDiagramId(id);
     setIsTextSelection(isTextClick);
-  }, []);
+  }, [editableD2Code]);
 
   return {
     // Diagram state
