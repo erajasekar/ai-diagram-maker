@@ -17,7 +17,7 @@ import {
   generateInstallationToken,
 } from '@/lib/server/github-app-service'
 import {
-  listUserRepositories,
+  listInstallationRepositories,
   listBranches,
   syncRepositoriesToDatabase,
   parseRepositoryFullName,
@@ -188,10 +188,8 @@ export async function listRepositoriesForConnectionAction(
           connection.githubInstallationId
         )
 
-        // Fetch repositories from GitHub API
-        const { repositories: githubRepos } = await listUserRepositories(accessToken, {
-          type: 'all',
-          sort: 'updated',
+        // Fetch repositories from GitHub API using installation repositories endpoint
+        const { repositories: githubRepos } = await listInstallationRepositories(accessToken, {
           perPage: 100,
         })
 
@@ -217,9 +215,7 @@ export async function listRepositoriesForConnectionAction(
             const accessToken = await generateInstallationToken(
               connection.githubInstallationId
             )
-            const { repositories: githubRepos } = await listUserRepositories(accessToken, {
-              type: 'all',
-              sort: 'updated',
+            const { repositories: githubRepos } = await listInstallationRepositories(accessToken, {
               perPage: 100,
             })
             repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)

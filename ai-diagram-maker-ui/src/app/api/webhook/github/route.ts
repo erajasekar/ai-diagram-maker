@@ -26,7 +26,7 @@ import {
   findSourceControlConnectionByInstallationId,
   deleteSourceControlConnection,
 } from '@/prisma/sourceControlFunctions'
-import { listUserRepositories, syncRepositoriesToDatabase } from '@/lib/server/github-api-service'
+import { listInstallationRepositories, syncRepositoriesToDatabase } from '@/lib/server/github-api-service'
 import { prismaClient as prisma } from '@/prisma/db'
 
 type WebhookAction =
@@ -293,9 +293,8 @@ async function handleInstallationRepositoriesEvent(
           const accessToken = await generateInstallationToken(installationId)
           
           // Fetch all repositories from GitHub API (includes the new ones)
-          const { repositories: githubRepos } = await listUserRepositories(accessToken, {
-            type: 'all',
-            sort: 'updated',
+          // Use installation repositories endpoint for GitHub App tokens
+          const { repositories: githubRepos } = await listInstallationRepositories(accessToken, {
             perPage: 100,
           })
           
