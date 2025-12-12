@@ -250,6 +250,8 @@ prisma/
    - Dropdown with repo search
    - Grouped by account/organization
    - Shows private/public badge
+   - **"Add More Repositories" link** - Opens GitHub installation settings
+   - **"Refresh" button** - Syncs latest repos from GitHub API
 3. Branch selector (`branch-selector.tsx`):
    - Branch dropdown with default preselected
    - Refresh branches button
@@ -261,10 +263,19 @@ prisma/
    - Add branch selector
    - Integrate repository selector
    - Update chat interface code icon dropdown
+   - **Add "Add More Repositories" action** in RepoSelectionStep
 6. Source Control Settings page (`account/source-control/page.tsx`):
    - List all connections
    - Workspace associations view
    - Add/remove connections
+
+**Key Feature: Add More Repositories from Existing Connection**:
+- User clicks "Add More Repositories" link in repository selector
+- System opens `https://github.com/settings/installations/{installationId}` in new window
+- User selects additional repositories on GitHub and clicks "Save"
+- User returns to app and clicks "Refresh" button
+- System fetches latest repositories from GitHub API via `listRepositoriesForConnectionAction(connectionId, true)`
+- New repositories sync to database and appear in dropdown immediately
 
 **Dependencies**: Phase 4 (Server Actions)
 

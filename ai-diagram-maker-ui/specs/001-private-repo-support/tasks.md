@@ -117,13 +117,13 @@ This document provides a dependency-ordered, actionable task list for implementi
 |-------|------------|------------|-----------|-----------------|--------|
 | Phase 1 | Setup | 4 | 4/4 | No | ✅ Complete |
 | Phase 2 | Foundational | 7 | 7/7 | 6 tasks | ✅ Complete |
-| Phase 3 | US1 - First Connection & Diagram | 17 | 17/17 | 8 tasks | ✅ Complete + UX enhancements |
+| Phase 3 | US1 - First Connection & Diagram | 23 | 17/23 | 12 tasks | 🔨 In Progress (Add More Repos feature) |
 | Phase 4 | US2 - Repository Reuse | 4 | 4/4 | 2 tasks | ✅ Complete |
 | Phase 5 | US3 - Change Repository | 4 | 4/4 | 2 tasks | ✅ Complete |
 | Phase 6 | US4 & US6 - Improved Connection Mgmt | 16 | 13/16 | 11 tasks | ✅ Complete (testing pending) |
 | Phase 7 | US5 - Workspace Integration | 3 | 0/3 | 2 tasks | ⏸️ Deferred (low priority) |
 | Phase 8 | Polish & Cross-Cutting | 8 | 3/8 | 3 tasks | 🔨 Partial (basic done) |
-| **Total** | | **63** | **52/63** | **34** | **83% complete (Phase 6 done, testing pending)** |
+| **Total** | | **69** | **52/69** | **38** | **75% complete (Phase 3 enhancement + Phase 6 testing pending)** |
 
 **IMPORTANT UPDATE (December 4, 2025)**:
 Phase 6 reimplementation complete! Proper GitHub App uninstall flow with hard delete, status polling, and manual fallback. Testing tasks (T041-T043) remain pending for validation.
@@ -141,6 +141,12 @@ Phase 6 reimplementation complete! Proper GitHub App uninstall flow with hard de
 - ✅ Users can change repositories via dropdown
 - ✅ Multiple GitHub accounts supported
 - ✅ Streamlined UX with contextual messaging
+- ✅ Refresh button syncs repositories from GitHub API
+
+**What Needs Implementation**:
+- ⏳ "Add More Repositories" link to open GitHub installation settings
+- ⏳ Clear user guidance for adding repos from existing connection
+- ⏳ Installation ID retrieval for generating GitHub settings URL
 
 **Latest Completion (December 4, 2025)**:
 - ✅ Phase 6 reimplementation complete
@@ -149,7 +155,10 @@ Phase 6 reimplementation complete! Proper GitHub App uninstall flow with hard de
 - ✅ All operational logging and user-friendly messaging added
 - ⏸️ Testing tasks (T041-T043) pending for end-to-end validation
 
-**Next Priority: Manual Testing**
+**Next Priority: Add More Repositories Feature**
+Implement "Add More Repositories" link and user guidance in repository selection step (6 new tasks in Phase 3: T022f-T022k).
+
+**Following Priority: Manual Testing**
 Validate Phase 6 implementation with happy path testing, manual cleanup fallback, and error scenarios (3 testing tasks).
 
 ---
@@ -260,6 +269,15 @@ Validate Phase 6 implementation with happy path testing, manual cleanup fallback
 - [x] T022d [US1] Add contextual messaging based on connection state (first-time vs. adding another account)
 - [x] T022e [US1] Implement workspace repository pre-selection in code upload dialog
 
+#### Add More Repositories Feature (New Enhancement)
+
+- [ ] T022f [P] [US1] Add "Add More Repositories" link in RepositorySelector component next to repository dropdown in src/components/github/repository-selector.tsx
+- [ ] T022g [P] [US1] Implement handler to open GitHub installation settings URL (https://github.com/settings/installations/{installationId}) in new window when "Add More Repositories" is clicked
+- [ ] T022h [US1] Add visual indicator in RepoSelectionStep explaining the "Add More Repositories" flow: "Opens GitHub → Select repos → Save → Click Refresh"
+- [ ] T022i [US1] Enhance existing "Refresh" button with tooltip: "Sync newly added repositories from GitHub" in src/components/github/repository-selector.tsx
+- [ ] T022j [US1] Update RepositorySelector to store installationId for current connection to generate correct GitHub settings URL
+- [ ] T022k [US1] Add loading state for refresh operation with clear feedback "Syncing repositories from GitHub..."
+
 **Completion Criteria**:
 - [x] User can complete GitHub App installation flow and see repository list
 - [x] User can select repository and associate with workspace
@@ -271,8 +289,11 @@ Validate Phase 6 implementation with happy path testing, manual cleanup fallback
 - [x] State parameter prevents CSRF attacks
 - [x] Flow is streamlined with no redundant steps
 - [x] Contextual messaging helps users understand the process
+- [ ] **NEW**: User can click "Add More Repositories" to open GitHub installation settings
+- [ ] **NEW**: User can select additional repositories on GitHub and save changes
+- [ ] **NEW**: User can click "Refresh" to sync new repositories and see them in dropdown immediately
 
-**Parallel Execution**: T012-T013, T015-T017, T019-T020 can run in parallel
+**Parallel Execution**: T012-T013, T015-T017, T019-T020, T022f-T022g, T022i-T022j can run in parallel
 
 **Documentation**:
 - docs/implementation-summary-t12-t21.md - Initial implementation summary
