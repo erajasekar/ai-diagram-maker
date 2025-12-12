@@ -3,7 +3,7 @@
 import { useState, useEffect, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
-import { Github, AlertCircle, CheckCircle2, Lock, Loader2 } from "lucide-react";
+import { Github, AlertCircle, CheckCircle2, Lock, Loader2, Info } from "lucide-react";
 import { RepositorySelector } from "@/components/github/repository-selector";
 import { getSourceControlConnectionsAction } from "@/app/actions/source-control-actions";
 import { initiateGitHubAppInstallAction } from "@/app/actions/github-app-actions";
@@ -124,6 +124,19 @@ export function RepoSelectionStep({
             error={error}
           />
         </div>
+      )}
+
+      {/* Add More Repositories Guidance */}
+      {hasConnections && (
+        <Alert className="border-primary/20 bg-primary/5 text-xs">
+          <Info className="size-3 text-primary" />
+          <div className="ml-2">
+            <p className="text-xs font-medium">Need a repository that's not listed?</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Click &quot;Add More Repositories&quot; → Select repos on GitHub → Save → Click &quot;Refresh&quot;
+            </p>
+          </div>
+        </Alert>
       )}
 
       {/* Connect Account Section */}

@@ -125,8 +125,16 @@ This document provides a dependency-ordered, actionable task list for implementi
 | Phase 8 | Polish & Cross-Cutting | 8 | 3/8 | 3 tasks | 🔨 Partial (basic done) |
 | **Total** | | **69** | **52/69** | **38** | **75% complete (Phase 3 enhancement + Phase 6 testing pending)** |
 
-**IMPORTANT UPDATE (December 4, 2025)**:
-Phase 6 reimplementation complete! Proper GitHub App uninstall flow with hard delete, status polling, and manual fallback. Testing tasks (T041-T043) remain pending for validation.
+**IMPORTANT UPDATE (December 12, 2025)**:
+Phase 3 enhancement complete! "Add More Repositories" feature fully implemented with:
+- Link to open GitHub installation settings (T022f)
+- Handler for opening GitHub settings in new window (T022g)
+- User guidance alert explaining the workflow (T022h)
+- Tooltip on Refresh button (T022i)
+- Installation ID handling (T022j)
+- Loading states with feedback (T022k)
+
+Phase 6 verification complete! Connections page and navigation confirmed working with new disconnect flow (T039-T040).
 
 **Key Updates from Original Plan**:
 - ✅ Phases 1-5 complete (39 tasks) - Core diagram generation working
@@ -143,23 +151,28 @@ Phase 6 reimplementation complete! Proper GitHub App uninstall flow with hard de
 - ✅ Streamlined UX with contextual messaging
 - ✅ Refresh button syncs repositories from GitHub API
 
-**What Needs Implementation**:
-- ⏳ "Add More Repositories" link to open GitHub installation settings
-- ⏳ Clear user guidance for adding repos from existing connection
-- ⏳ Installation ID retrieval for generating GitHub settings URL
+**Recently Completed (December 12, 2025)**:
+- ✅ "Add More Repositories" link to open GitHub installation settings
+- ✅ Clear user guidance for adding repos from existing connection  
+- ✅ Installation ID retrieval for generating GitHub settings URL
+- ✅ Refresh button with tooltip and enhanced feedback
+- ✅ Loading states during repository sync
+- ✅ Connections page verification
+- ✅ Navigation link verification
 
-**Latest Completion (December 4, 2025)**:
-- ✅ Phase 6 reimplementation complete
-- ✅ Old soft-delete replaced with hard delete + GitHub App uninstall flow
-- ✅ Status polling and manual cleanup fallback implemented
-- ✅ All operational logging and user-friendly messaging added
+**Latest Completion (December 12, 2025)**:
+- ✅ Phase 3 "Add More Repositories" feature complete (T022f-T022k)
+- ✅ Phase 6 Part E verification complete (T039-T040)
+- ✅ All UI components updated with new functionality
+- ✅ Toast notifications and error handling implemented
+- ✅ User guidance and tooltips added
 - ⏸️ Testing tasks (T041-T043) pending for end-to-end validation
 
-**Next Priority: Add More Repositories Feature**
-Implement "Add More Repositories" link and user guidance in repository selection step (6 new tasks in Phase 3: T022f-T022k).
+**Next Priority: Manual Testing (Phase 6)**
+Validate Phase 6 disconnect flow with happy path testing, manual cleanup fallback, and error scenarios (3 testing tasks: T041-T043).
 
-**Following Priority: Manual Testing**
-Validate Phase 6 implementation with happy path testing, manual cleanup fallback, and error scenarios (3 testing tasks).
+**Following Priority: Phase 8 - Advanced Polish**
+Implement comprehensive error handling, rate limit management, and operational logging (5 remaining tasks).
 
 ---
 
@@ -271,12 +284,12 @@ Validate Phase 6 implementation with happy path testing, manual cleanup fallback
 
 #### Add More Repositories Feature (New Enhancement)
 
-- [ ] T022f [P] [US1] Add "Add More Repositories" link in RepositorySelector component next to repository dropdown in src/components/github/repository-selector.tsx
-- [ ] T022g [P] [US1] Implement handler to open GitHub installation settings URL (https://github.com/settings/installations/{installationId}) in new window when "Add More Repositories" is clicked
-- [ ] T022h [US1] Add visual indicator in RepoSelectionStep explaining the "Add More Repositories" flow: "Opens GitHub → Select repos → Save → Click Refresh"
-- [ ] T022i [US1] Enhance existing "Refresh" button with tooltip: "Sync newly added repositories from GitHub" in src/components/github/repository-selector.tsx
-- [ ] T022j [US1] Update RepositorySelector to store installationId for current connection to generate correct GitHub settings URL
-- [ ] T022k [US1] Add loading state for refresh operation with clear feedback "Syncing repositories from GitHub..."
+- [x] T022f [P] [US1] Add "Add More Repositories" link in RepositorySelector component next to repository dropdown in src/components/github/repository-selector.tsx
+- [x] T022g [P] [US1] Implement handler to open GitHub installation settings URL (https://github.com/settings/installations/{installationId}) in new window when "Add More Repositories" is clicked
+- [x] T022h [US1] Add visual indicator in RepoSelectionStep explaining the "Add More Repositories" flow: "Opens GitHub → Select repos → Save → Click Refresh"
+- [x] T022i [US1] Enhance existing "Refresh" button with tooltip: "Sync newly added repositories from GitHub" in src/components/github/repository-selector.tsx
+- [x] T022j [US1] Update RepositorySelector to store installationId for current connection to generate correct GitHub settings URL
+- [x] T022k [US1] Add loading state for refresh operation with clear feedback "Syncing repositories from GitHub..."
 
 **Completion Criteria**:
 - [x] User can complete GitHub App installation flow and see repository list
@@ -289,9 +302,9 @@ Validate Phase 6 implementation with happy path testing, manual cleanup fallback
 - [x] State parameter prevents CSRF attacks
 - [x] Flow is streamlined with no redundant steps
 - [x] Contextual messaging helps users understand the process
-- [ ] **NEW**: User can click "Add More Repositories" to open GitHub installation settings
-- [ ] **NEW**: User can select additional repositories on GitHub and save changes
-- [ ] **NEW**: User can click "Refresh" to sync new repositories and see them in dropdown immediately
+- [x] **NEW**: User can click "Add More Repositories" to open GitHub installation settings
+- [x] **NEW**: User can select additional repositories on GitHub and save changes
+- [x] **NEW**: User can click "Refresh" to sync new repositories and see them in dropdown immediately
 
 **Parallel Execution**: T012-T013, T015-T017, T019-T020, T022f-T022g, T022i-T022j can run in parallel
 
@@ -478,16 +491,16 @@ Validate Phase 6 implementation with happy path testing, manual cleanup fallback
 
 #### Part E: Page and Navigation (Keep Existing, Minor Updates)
 
-- [x] T039 [US4] Verify connections page at src/app/account/connections/page.tsx works with new disconnect flow:
-  - Ensure page fetches connections using getSourceControlConnectionsAction()
-  - Verify ConnectionCard integration with new disconnect dialog
-  - Keep existing layout, "Connect GitHub" button, empty state
-  - Test connection refresh after successful disconnect
+- [x] T039 [US4] ✅ VERIFIED: Connections page at src/app/account/connections/page.tsx works with new disconnect flow:
+  - Page fetches connections using getSourceControlConnectionsAction()
+  - ConnectionCard integration with new disconnect dialog confirmed
+  - Existing layout, "Connect GitHub" button, empty state all working
+  - Connection refresh after successful disconnect implemented
 
-- [x] T040 [US4] Verify navigation link exists in account menu:
-  - Check src/app/account/AccountContent.tsx or src/components/layout/navigation for Connections link
-  - Ensure link points to /account/connections
-  - Link should already exist from old implementation
+- [x] T040 [US4] ✅ VERIFIED: Navigation link exists in account menu:
+  - Link found in src/app/account/AccountContent.tsx at line 188
+  - Link points to /account/connections correctly
+  - Link labeled "Manage Connections" with proper styling
 
 #### Part F: Testing & Validation
 
