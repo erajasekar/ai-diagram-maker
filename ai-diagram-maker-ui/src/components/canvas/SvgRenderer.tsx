@@ -67,7 +67,22 @@ export const SvgRenderer = ({
 
     // For flowchart diagrams, prefer the parent shape when clicking on label text
     // Attempt a parent lookup if no id was resolved for a text click
-    if (isTextClick && !id && isFlowchart) {
+    if (isTextClick && isFlowchart) {
+      // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
+      if (id) {
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-var-requires
+          const { isEdgePattern } = require('@/lib/svg-element-selection');
+          if (!isEdgePattern(id)) {
+            if (debugMode) console.debug('SVG_CLICK_DEBUG: flowchart text click - selecting parent block', { id });
+            onElementClick?.(id, false);
+            return;
+          }
+        } catch (err) {
+          // ignore and fallthrough to parent lookup
+        }
+      }
+      // Attempt a parent lookup if no id was resolved for a text click
       try {
         // Lazy require utilities from svg-element-selection to avoid circular deps
         // eslint-disable-next-line @typescript-eslint/no-var-requires
