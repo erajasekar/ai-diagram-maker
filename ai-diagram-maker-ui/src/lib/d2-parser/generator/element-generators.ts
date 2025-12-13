@@ -26,9 +26,140 @@ export function generateFieldCode(field: D2Field): string {
 }
 
 /**
+ * Generates D2 code for a layer diagram node with nested structure
+ */
+export function generateLayerNodeCode(node: D2Node): string {
+    const lines: string[] = [];
+
+    // Start with outer container
+    if (node.label && node.label !== node.id) {
+        lines.push(`${node.id}: ${node.label} {`);
+    } else {
+        lines.push(`${node.id}: {`);
+    }
+
+    // Add outer shape if exists
+    if (node.shape && node.shape !== node.id) {
+        lines.push(`  shape: ${node.shape}`);
+    }
+
+    // Add outer styles
+    if (node.style) {
+        Object.entries(node.style).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '' && key !== 'id' && key !== node.id) {
+                lines.push(`  style.${key}: ${formatValue(value)}`);
+            }
+        });
+    }
+
+    // Add inner nested blocks. If parser provided `nestedChildren`, emit each
+    if (Array.isArray(node.nestedChildren) && node.nestedChildren.length > 0) {
+        node.nestedChildren.forEach((child, idx) => {
+            const childId = child.id || `${node.id}.child.${idx}`;
+            const childLabel = (child.label && child.label !== childId) ? child.label : (child.markdownContent ? extractTitleFromMarkdown(child.markdownContent) : childId);
+
+            lines.push('');
+            lines.push(`  ${childId}: ${childLabel} {`);
+
+            // child shape
+            if (child.shape) {
+                lines.push(`    shape: ${child.shape}`);
+            }
+
+            // child styles
+            if (child.style) {
+                Object.entries(child.style).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        lines.push(`    style.${key}: ${formatValue(value)}`);
+                    }
+                });
+            }
+
+            // child markdown content (support both markdownContent or label containing |md)
+            const mdContent = (child.markdownContent && child.markdownContent.trim()) || (() => {
+                if (typeof child.label === 'string' && child.label.includes('|md')) {
+                    const m = (child.label as string).match(/\|md\s*([\s\S]*)\|$/);
+                    return m ? m[1].trim() : '';
+                }
+                return '';
+            })();
+
+            if (mdContent) {
+                lines.push('    label: |md');
+                const contentLines = mdContent.split('\n');
+                contentLines.forEach(line => {
+                    lines.push(`      ${line}`);
+                });
+                lines.push('    |');
+            }
+
+            lines.push('  }');
+        });
+    } else {
+        // Backwards-compatible single inner block emission
+        const innerName = node.innerId || 'ui';
+        const innerLabel = node.markdownContent ? extractTitleFromMarkdown(node.markdownContent) : 'Inner Element';
+
+        lines.push('');
+        lines.push(`  ${innerName}: ${innerLabel} {`);
+
+        // Add inner shape
+        if (node.innerShape) {
+            lines.push(`    shape: ${node.innerShape}`);
+        }
+
+        // Add inner styles
+        if (node.innerStyle) {
+            Object.entries(node.innerStyle).forEach(([key, value]) => {
+                if (value !== undefined && value !== null && value !== '') {
+                    lines.push(`    style.${key}: ${formatValue(value)}`);
+                }
+            });
+        }
+
+        // Add markdown content if exists
+        if (node.markdownContent && node.markdownContent.trim()) {
+            lines.push('    label: |md');
+            const contentLines = node.markdownContent.split('\n');
+            contentLines.forEach(line => {
+                lines.push(`      ${line}`);
+            });
+            lines.push('    |');
+        }
+
+        lines.push('  }');
+    }
+    lines.push('}');
+
+    return lines.join('\n');
+}
+
+/**
+ * Helper to extract title from markdown content
+ */
+function extractTitleFromMarkdown(markdown: string): string {
+    const lines = markdown.split('\n');
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('**') && trimmed.endsWith('**')) {
+            return trimmed.replace(/^\*\*|\*\*$/g, '');
+        }
+        if (trimmed.startsWith('#')) {
+            return trimmed.replace(/^#+\s*/, '');
+        }
+    }
+    return 'Inner Element';
+}
+
+/**
  * Generates D2 code for a node
  */
 export function generateNodeCode(node: D2Node): string {
+    // Check if this is a layer node
+    if (node.isLayerNode) {
+        return generateLayerNodeCode(node);
+    }
+
     const lines: string[] = [];
 
     // Check if we can use inline label syntax (label only, no other properties)

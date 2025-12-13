@@ -35,6 +35,10 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false,
         });
     };
 
+    // For layer diagrams, use "Fill Color" instead of "Background Color"
+    const fillColorLabel = isLayerDiagram ? "Fill Color" : "Background Color";
+    const strokeColorLabel = isLayerDiagram ? "Stroke Color" : "Border Color";
+
     return (
         <div className="space-y-4">
             <FormField
@@ -68,22 +72,22 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false,
             <StyleSection>
                 <ColorPickerField
                     id="markdown-fill"
-                    label="Background Color"
+                    label={fillColorLabel}
                     value={markdown.style?.fill || '#FFFFFF'}
                     onChange={(value) => updateStyle('fill', value)}
                     placeholder="#FFFFFF"
                 />
 
+                <ColorPickerField
+                    id="markdown-stroke"
+                    label={strokeColorLabel}
+                    value={markdown.style?.stroke || '#000000'}
+                    onChange={(value) => updateStyle('stroke', value)}
+                    placeholder="#000000"
+                />
+
                 {(!markdown.content || markdown.content.trim() === '') && (
                     <>
-                        <SimpleInputField
-                            id="markdown-stroke"
-                            label="Border Color"
-                            value={markdown.style?.stroke || '#000000'}
-                            onChange={(value) => updateStyle('stroke', value)}
-                            placeholder="#000000"
-                        />
-
                         <SimpleInputField
                             id="markdown-font-size"
                             label="Font Size"

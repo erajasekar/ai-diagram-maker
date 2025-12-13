@@ -107,32 +107,28 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                 disabled={isStructured}
             />
 
-            {!isStructured && !isLayerDiagram && (
+            {!isStructured && (
                 <>
                     <Separator />
 
                     <StyleSection title="Connection Styles">
-                        {!isLayerDiagram && (
-                            <ColorPickerField
-                                id="edge-stroke"
-                                label="Line Color"
-                                value={edge.style?.stroke || '#000000'}
-                                onChange={(value) => updateStyle('stroke', value)}
-                                placeholder="#000000"
-                            />
-                        )}
+                        <ColorPickerField
+                            id="edge-stroke"
+                            label="Line Color"
+                            value={edge.style?.stroke || '#000000'}
+                            onChange={(value) => updateStyle('stroke', value)}
+                            placeholder="#000000"
+                        />
 
-                        {!isLayerDiagram && (
-                            <SelectField
-                                id="edge-stroke-dash"
-                                label="Line Style"
-                                value={String(edge.style?.['stroke-dash'] || '0')}
-                                onChange={(value) => updateStyle('stroke-dash', value)}
-                                options={LINE_STYLE_OPTIONS}
-                                placeholder="Select line style"
-                                disabled={isStructured}
-                            />
-                        )}
+                        <SelectField
+                            id="edge-stroke-dash"
+                            label="Line Style"
+                            value={String(edge.style?.['stroke-dash'] || '0')}
+                            onChange={(value) => updateStyle('stroke-dash', value)}
+                            options={LINE_STYLE_OPTIONS}
+                            placeholder="Select line style"
+                            disabled={isStructured}
+                        />
                     </StyleSection>
                 </>
             )}

@@ -13,8 +13,18 @@ export function determineElementType(code: string, selectedDiagramId: string): D
         return 'edge';
     }
 
-    if (code.includes('|md')) {
-        return 'markdown';
+    // Only treat as a top-level markdown block when a top-level `label: |md` exists.
+    // Avoid classifying the whole extracted block as markdown when nested children contain `|md`.
+    const lines = code.split('\n');
+    let depth = 0;
+    for (const raw of lines) {
+        const line = raw.trim();
+        if (line.includes('{')) depth++;
+        if (line.includes('}')) depth = Math.max(0, depth - 1);
+        // We're looking for `label: |md` at depth 1 (inside the declared block)
+        if (depth === 1 && /label:\s*\|+\w*/.test(line)) {
+            return 'markdown';
+        }
     }
 
     if (code.includes('{') || code.trim().match(/^[\w-]+:\s*\w+/)) {

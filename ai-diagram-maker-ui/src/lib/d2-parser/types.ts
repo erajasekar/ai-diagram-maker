@@ -41,6 +41,13 @@ export interface D2Node {
     fields?: D2Field[];
     near?: string;
     range: D2Range;
+    // Layer diagram specific properties
+    isLayerNode?: boolean;
+    innerShape?: string;
+    innerId?: string;
+    innerStyle?: D2Style;
+    nestedChildren?: D2Node[];
+    markdownContent?: string;
 }
 
 export interface D2Connection {

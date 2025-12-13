@@ -40,6 +40,7 @@ export function D2WidgetPanel({
     if (d2Code.includes('sql_table')) diagramType = 'erd';
     else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
     else if (isSequenceDiagram(d2Code)) diagramType = 'sequence';
+    else if (isLayer) diagramType = 'layer';
 
     const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection, diagramType);
 
