@@ -26,7 +26,7 @@ export function parseD2Element(
         case 'field':
             return parseField(elementCode, startLine, endLine, selectedDiagramId);
         case 'node':
-            return parseNode(elementCode, startLine, endLine, selectedDiagramId);
+            return parseNode(elementCode, startLine, endLine, selectedDiagramId, diagramType);
         case 'edge':
             return parseEdge(elementCode, startLine, endLine, selectedDiagramId);
         case 'markdown':

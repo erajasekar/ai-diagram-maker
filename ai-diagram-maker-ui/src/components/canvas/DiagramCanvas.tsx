@@ -81,6 +81,7 @@ interface DiagramCanvasProps {
   onResetZoom: () => void;
   onElementClick?: (id: string, isTextClick?: boolean) => void;
   isFlowchart?: boolean;
+  isSequence?: boolean;
 }
 
 export const DiagramCanvas = ({
@@ -102,7 +103,7 @@ export const DiagramCanvas = ({
   onZoomOut,
   onResetZoom,
   onElementClick
-  , isFlowchart = false
+  , isFlowchart = false, isSequence = false
 }: DiagramCanvasProps) => {
   // Disable dragging when in code mode to allow reliable element clicking
   const isDragEnabled = viewMode === 'chat';
@@ -172,6 +173,7 @@ export const DiagramCanvas = ({
             onDoubleClick={onFitToPage}
             onElementClick={onElementClick}
             isFlowchart={isFlowchart}
+            isSequence={isSequence}
             viewMode={viewMode}
           />
 

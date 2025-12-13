@@ -25,12 +25,23 @@ export function D2WidgetPanel({
     onCodeUpdate,
     onClose
 }: D2WidgetPanelProps) {
-    const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection);
     const [modifiedElement, setModifiedElement] = useState<D2Element | null>(null);
     const [hasChanges, setHasChanges] = useState(false);
+
     const isStructured = isStructuredDiagram(d2Code);
     const isSequence = isSequenceDiagram(d2Code);
     const isLayer = isLayerDiagram(d2Code);
+
+
+
+    // Determine diagram type early so the element parser and synthetic finder
+    // can tailor behavior (e.g., sequence diagrams need synthetic node defaults)
+    let diagramType: string | undefined = undefined;
+    if (d2Code.includes('sql_table')) diagramType = 'erd';
+    else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
+    else if (isSequenceDiagram(d2Code)) diagramType = 'sequence';
+
+    const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection, diagramType);
 
     useEffect(() => {
         if (element) {
@@ -50,21 +61,41 @@ export function D2WidgetPanel({
     const handleSave = () => {
         if (!modifiedElement || !blockInfo) return;
 
+        // Always ensure shape: 'rectangle' for sequence diagram nodes
+        let elementToSave = modifiedElement;
+        if (diagramType === 'sequence' && modifiedElement.type === 'node') {
+            const node = { ...(modifiedElement.data as any) };
+            if (!node.shape) node.shape = 'rectangle';
+            elementToSave = { ...modifiedElement, data: node };
+        }
         const updatedCode = blockInfo.synthetic && blockInfo.insertAtLine !== undefined
             ? (() => {
-                const name = modifiedElement.id;
+                const name = elementToSave.id;
                 let label = name;
-                if (modifiedElement.type === 'node') {
-                    const node = modifiedElement.data as import('@/lib/d2-parser/types').D2Node;
+                let shape = '';
+                let style = {};
+                if (elementToSave.type === 'node') {
+                    const node = elementToSave.data as import('@/lib/d2-parser/types').D2Node;
                     label = node.label || name;
+                    shape = node.shape || '';
+                    style = node.style || {};
                 }
                 const lines = d2Code.split(/\r?\n/);
                 const insertIdx = Math.max(0, blockInfo.insertAtLine);
-                const newNodeLine = label !== name ? `${name}: "${label}"` : `${name}`;
-                const newLines = [...lines.slice(0, insertIdx), newNodeLine, ...lines.slice(insertIdx)];
+                // Build a full block for the node
+                const blockLines = [`${name}: {`];
+                if (label && label !== name) blockLines.push(`  label: "${label}"`);
+                if (shape) blockLines.push(`  shape: ${shape}`);
+                Object.entries(style).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        blockLines.push(`  style.${key}: ${typeof value === 'string' ? '"' + value + '"' : value}`);
+                    }
+                });
+                blockLines.push('}');
+                const newLines = [...lines.slice(0, insertIdx), ...blockLines, ...lines.slice(insertIdx)];
                 return newLines.join('\n');
             })()
-            : generateUpdatedD2Code(d2Code, modifiedElement, blockInfo.startLine, blockInfo.endLine);
+            : generateUpdatedD2Code(d2Code, elementToSave, blockInfo.startLine, blockInfo.endLine);
 
         onCodeUpdate(updatedCode);
         setHasChanges(false);
@@ -91,9 +122,6 @@ export function D2WidgetPanel({
         return null;
     }
 
-    let diagramType: string | undefined = undefined;
-    if (d2Code.includes('sql_table')) diagramType = 'erd';
-    else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
 
     return (
         <div className="w-80 border-l border-border bg-background flex flex-col h-full">

@@ -39,9 +39,10 @@ export function useD2ElementParser(
         const extracted = extractHighlightedBlock(d2Code, selectedDiagramId, isTextSelection);
 
         if (!extracted) {
-            const syntheticResult = findSyntheticElement(d2Code, selectedDiagramId);
+            const syntheticResult = findSyntheticElement(d2Code, selectedDiagramId, diagramType);
             if (syntheticResult) {
-                setElement(syntheticResult.element);
+                // Deep clone to avoid reference issues
+                setElement(JSON.parse(JSON.stringify(syntheticResult.element)));
                 setBlockInfo(syntheticResult.blockInfo);
                 return;
             }
@@ -75,7 +76,17 @@ export function useD2ElementParser(
         );
 
         if (parsed) {
-            setElement(parsed);
+            // For sequence diagrams, always ensure shape: 'rectangle' is present for nodes
+            let patched = JSON.parse(JSON.stringify(parsed));
+            if (
+                diagramType === 'sequence' &&
+                patched.type === 'node' &&
+                patched.data &&
+                (!patched.data.shape || patched.data.shape === '')
+            ) {
+                patched.data.shape = 'rectangle';
+            }
+            setElement(patched);
         } else {
             setElement(null);
             setBlockInfo(null);

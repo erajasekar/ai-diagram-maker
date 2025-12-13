@@ -15,6 +15,10 @@ interface NodeEditorProps {
 }
 export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram }: NodeEditorProps) {
     const node = element.data as D2Node;
+    // Always use default style for synthetic sequence nodes if style is missing or empty
+    const isSyntheticSequence = isSequenceDiagram && (!node.style || Object.keys(node.style).length === 0);
+    const defaultStyle = { fill: '#FFFFFF', stroke: '#000000', 'stroke-width': 1 };
+    const style = isSyntheticSequence ? defaultStyle : (node.style || {});
 
     const updateNode = (updates: Partial<D2Node>) => {
         onChange({
@@ -86,34 +90,33 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
 
             <Separator />
 
-            {node.style && Object.keys(node.style).length > 0 && (
-                <StyleSection>
-                    <ColorPickerField
-                        id="style-fill"
-                        label="Fill Color"
-                        value={node.style?.fill || ''}
-                        onChange={(value) => updateStyle('fill', value)}
-                    />
+            <StyleSection>
+                <ColorPickerField
+                    id="style-fill"
+                    label="Fill Color"
+                    value={style.fill || ''}
+                    onChange={(value) => updateStyle('fill', value)}
+                    placeholder="#FFFFFF"
+                />
 
-                    <ColorPickerField
-                        id="style-stroke"
-                        label="Stroke Color"
-                        value={node.style?.stroke || '#000000'}
-                        onChange={(value) => updateStyle('stroke', value)}
-                        placeholder="#000000"
-                    />
+                <ColorPickerField
+                    id="style-stroke"
+                    label="Stroke Color"
+                    value={style.stroke || ''}
+                    onChange={(value) => updateStyle('stroke', value)}
+                    placeholder="#000000"
+                />
 
-                    <SimpleInputField
-                        id="style-stroke-width"
-                        label="Stroke Width"
-                        type="number"
-                        value={String(node.style?.['stroke-width'] ?? '1')}
-                        onChange={(value) => updateStyle('stroke-width', value)}
-                        placeholder="1"
-                        disabled={isStructuredDiagram}
-                    />
-                </StyleSection>
-            )}
+                <SimpleInputField
+                    id="style-stroke-width"
+                    label="Stroke Width"
+                    type="number"
+                    value={String(style['stroke-width'] ?? '1')}
+                    onChange={(value) => updateStyle('stroke-width', value)}
+                    placeholder="1"
+                    disabled={isStructuredDiagram}
+                />
+            </StyleSection>
         </div>
     );
 }

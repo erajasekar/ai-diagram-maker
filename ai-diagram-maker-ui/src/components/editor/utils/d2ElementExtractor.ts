@@ -14,7 +14,8 @@ interface SyntheticResult {
 
 export function findSyntheticElement(
     d2Code: string,
-    selectedDiagramId: string
+    selectedDiagramId: string,
+    diagramType?: string
 ): SyntheticResult | null {
     try {
         const raw = String(selectedDiagramId || '');
@@ -50,6 +51,17 @@ export function findSyntheticElement(
         }
 
         if (foundLine >= 0) {
+            // For sequence diagrams, extract diagram-level style defaults if present
+            let defaultStyle: Record<string, any> = {};
+            if (diagramType === 'sequence') {
+                // Always use white fill, black stroke, and stroke width 1 for synthetic sequence nodes
+                defaultStyle = {
+                    fill: '#FFFFFF',
+                    stroke: '#000000',
+                    'stroke-width': 1
+                };
+            }
+
             const syntheticElement: D2Element = {
                 type: 'node',
                 id: candidate,
@@ -58,7 +70,8 @@ export function findSyntheticElement(
                     id: candidate,
                     label: candidate,
                     labelExplicit: true,
-                    range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: 0 } }
+                    range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: 0 } },
+                    ...(diagramType === 'sequence' ? { shape: 'rectangle', style: defaultStyle } : {})
                 }
             };
 

@@ -107,7 +107,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                 disabled={isStructured}
             />
 
-            {!isSequenceDiagram && !isStructured && (
+            {!isStructured && !isLayerDiagram && (
                 <>
                     <Separator />
 

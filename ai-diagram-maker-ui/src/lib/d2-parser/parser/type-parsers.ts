@@ -46,7 +46,7 @@ export function parseField(code: string, startLine: number, endLine: number, sel
 /**
  * Parses a D2 node element
  */
-export function parseNode(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
+export function parseNode(code: string, startLine: number, endLine: number, selectedDiagramId: string, diagramType?: string): D2Element | null {
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
@@ -148,6 +148,13 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
     if (!node.label) {
         node.label = nodeId;
         node.labelExplicit = false;
+    }
+
+    // For sequence diagram nodes, default shape to 'rectangle' only when
+    // the shape was not explicitly provided in the node block. Do not
+    // override explicit shape values (e.g., 'square').
+    if (diagramType === 'sequence' && (!node.shape || node.shape === '')) {
+        node.shape = 'rectangle';
     }
 
     return {

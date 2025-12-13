@@ -13,6 +13,7 @@ interface SvgRendererProps {
   className?: string;
   viewMode?: 'chat' | 'code';
   isFlowchart?: boolean;
+  isSequence?: boolean;
 }
 
 /**
@@ -32,7 +33,7 @@ export const SvgRenderer = ({
   onElementClick,
   className = "bg-muted/30",
   viewMode = 'chat'
-  , isFlowchart = false
+  , isFlowchart = false, isSequence = false
 }: SvgRendererProps) => {
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     // Don't trigger element selection if user was dragging
@@ -65,9 +66,25 @@ export const SvgRenderer = ({
       }
     }
 
-    // For flowchart diagrams, prefer the parent shape when clicking on label text
+    // For flowchart and sequence diagrams, prefer the parent shape when clicking on label text
     // Attempt a parent lookup if no id was resolved for a text click
-    if (isTextClick && isFlowchart) {
+    if (isTextClick && (isFlowchart || isSequence)) {
+      // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
+      if (id) {
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-var-requires
+          const { isEdgePattern } = require('@/lib/svg-element-selection');
+          if (!isEdgePattern(id)) {
+            if (debugMode) console.debug('SVG_CLICK_DEBUG: sequence/flowchart text click - selecting parent block', { id });
+            onElementClick?.(id, false);
+            return;
+          }
+        } catch (err) {
+          // ignore and fallthrough to parent lookup
+        }
+      }
+      // Attempt a parent lookup if no id was resolved for a text click
+
       // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
       if (id) {
         try {

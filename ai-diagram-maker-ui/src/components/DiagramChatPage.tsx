@@ -17,7 +17,7 @@ import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
-import { isFlowchartDiagram } from '@/lib/d2-parser/diagram-type-detector';
+import { isFlowchartDiagram, isSequenceDiagram } from '@/lib/d2-parser/diagram-type-detector';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
 import { type ViewMode } from '@/lib/diagram-types';
@@ -733,6 +733,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 zoomControls.resetZoom();
               }}
               isFlowchart={isFlowchartDiagram(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
+              isSequence={isSequenceDiagram(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);
@@ -752,10 +753,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 d2Code={d2Processor.editableD2Code}
                 selectedDiagramId={d2Processor.selectedDiagramId}
                 isTextSelection={d2Processor.isTextSelection}
-                onCodeUpdate={(newCode) => {
+                onCodeUpdate={async (newCode) => {
                   d2Processor.setEditableD2Code(newCode);
                   d2Processor.setHasUnsavedChanges(true);
-                  d2Processor.saveD2Code(newCode);
+                  try {
+                    await d2Processor.saveD2Code(newCode);
+                  } finally {
+                    // Re-apply the current selection after save so the CodeEditor
+                    // re-runs its highlight logic against the updated code.
+                    d2Processor.setSelectedDiagramId(d2Processor.selectedDiagramId, d2Processor.isTextSelection);
+                  }
                 }}
                 onClose={() => {
                   d2Processor.setSelectedDiagramId(null, false);
