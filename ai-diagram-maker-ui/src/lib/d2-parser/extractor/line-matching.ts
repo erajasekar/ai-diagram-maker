@@ -162,7 +162,8 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
 function findEdgeLine(lines: string[], cleanId: string, occurrence: number | null): number {
     console.log('🔍 Extractor: Searching for edge:', cleanId);
 
-    const edgeMatch = cleanId.match(/(.+?)\s*-[->]+\s*(.+)/);
+    // Match any of ->, <-, <->, or -- between node names
+    const edgeMatch = cleanId.match(/(.+?)\s*(?:<->|->|<-|--)\s*(.+)/);
     if (!edgeMatch) {
         console.warn('⚠️ Invalid edge format:', cleanId);
         return -1;
@@ -181,7 +182,7 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
         if (line.includes('->') || line.includes('<-') || line.includes('<->') || line.includes('--')) {
             const edgePart = line.split(':')[0].trim();
 
-            const codeEdgeMatch = edgePart.match(/(.+?)\s*-[->]+\s*(.+)/);
+            const codeEdgeMatch = edgePart.match(/(.+?)\s*(?:<->|->|<-|--)\s*(.+)/);
             if (codeEdgeMatch) {
                 const codeSource = codeEdgeMatch[1].trim().split('.')[0];
                 const codeTarget = codeEdgeMatch[2].trim().split('.')[0];
