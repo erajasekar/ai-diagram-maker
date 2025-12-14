@@ -44,7 +44,7 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
                 <EdgeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} />
             )}
             {element.type === 'markdown' && (
-                <MarkdownEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
+                <MarkdownEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} />
             )}
         </div>
     );

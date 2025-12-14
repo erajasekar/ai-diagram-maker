@@ -39,7 +39,7 @@ export function parseD2Element(
                 return null;
             }
         case 'edge':
-            return parseEdge(elementCode, startLine, endLine, selectedDiagramId);
+            return parseEdge(elementCode, startLine, endLine, selectedDiagramId, diagramType);
         case 'markdown':
             return parseMarkdown(elementCode, startLine, endLine, selectedDiagramId);
         default:

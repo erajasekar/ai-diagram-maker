@@ -10,16 +10,15 @@ export function generateFieldCode(field: D2Field): string {
     if (field.constraint) {
         code += ` {constraint: ${field.constraint}}`;
     }
+    // Only emit style lines if the field originally had style in the source
+    // or if the style object contains non-default user-provided entries.
+    const hadStyleFlag = !!((field as any).__hadStyle);
+    const effectiveStyle = field.style || {};
+    const nonEmptyStyleEntries = Object.entries(effectiveStyle).filter(([_, value]) => value !== undefined && value !== null && value !== '');
 
-    if (field.style && Object.keys(field.style).length > 0) {
-        // Only include style lines with non-empty values
-        const styleLines = Object.entries(field.style)
-            .filter(([_, value]) => value !== undefined && value !== null && value !== '')
-            .map(([key, value]) => `  style.${key}: ${formatValue(value)}`)
-            .join('\n');
-        if (styleLines.length > 0) {
-            code = `${field.name}: {\n${styleLines}\n}`;
-        }
+    if (hadStyleFlag && nonEmptyStyleEntries.length > 0) {
+        const styleLines = nonEmptyStyleEntries.map(([key, value]) => `  style.${key}: ${formatValue(value)}`).join('\n');
+        code = `${field.name}: {\n${styleLines}\n}`;
     }
 
     return code;
@@ -54,47 +53,61 @@ export function generateLayerNodeCode(node: D2Node): string {
 
     // Add inner nested blocks. If parser provided `nestedChildren`, emit each
     if (Array.isArray(node.nestedChildren) && node.nestedChildren.length > 0) {
-        node.nestedChildren.forEach((child, idx) => {
-            const childId = child.id || `${node.id}.child.${idx}`;
-            const childLabel = (child.label && child.label !== childId) ? child.label : (child.markdownContent ? extractTitleFromMarkdown(child.markdownContent) : childId);
-
-            lines.push('');
-            lines.push(`  ${childId}: ${childLabel} {`);
-
-            // child shape
-            if (child.shape) {
-                lines.push(`    shape: ${child.shape}`);
-            }
-
-            // child styles
-            if (child.style) {
-                Object.entries(child.style).forEach(([key, value]) => {
-                    if (value !== undefined && value !== null && value !== '') {
-                        lines.push(`    style.${key}: ${formatValue(value)}`);
-                    }
-                });
-            }
-
-            // child markdown content (support both markdownContent or label containing |md)
-            const mdContent = (child.markdownContent && child.markdownContent.trim()) || (() => {
-                if (typeof child.label === 'string' && child.label.includes('|md')) {
-                    const m = (child.label as string).match(/\|md\s*([\s\S]*)\|$/);
-                    return m ? m[1].trim() : '';
+        // Special-case SQL table (ER diagrams): emit simple single-line field entries
+        if (node.shape === 'sql_table') {
+            node.nestedChildren.forEach((child, idx) => {
+                const fieldName = child.id || `${node.id}.child.${idx}`;
+                const fieldType = (child as any).fieldType || '';
+                const constraint = (child as any).constraint;
+                let line = `  ${fieldName}: ${fieldType}`;
+                if (constraint) {
+                    line += ` {constraint: ${constraint}}`;
                 }
-                return '';
-            })();
+                lines.push(line);
+            });
+        } else {
+            node.nestedChildren.forEach((child, idx) => {
+                const childId = child.id || `${node.id}.child.${idx}`;
+                const childLabel = (child.label && child.label !== childId) ? child.label : (child.markdownContent ? extractTitleFromMarkdown(child.markdownContent) : childId);
 
-            if (mdContent) {
-                lines.push('    label: |md');
-                const contentLines = mdContent.split('\n');
-                contentLines.forEach(line => {
-                    lines.push(`      ${line}`);
-                });
-                lines.push('    |');
-            }
+                lines.push('');
+                lines.push(`  ${childId}: ${childLabel} {`);
 
-            lines.push('  }');
-        });
+                // child shape
+                if (child.shape) {
+                    lines.push(`    shape: ${child.shape}`);
+                }
+
+                // child styles
+                if (child.style) {
+                    Object.entries(child.style).forEach(([key, value]) => {
+                        if (value !== undefined && value !== null && value !== '') {
+                            lines.push(`    style.${key}: ${formatValue(value)}`);
+                        }
+                    });
+                }
+
+                // child markdown content (support both markdownContent or label containing |md)
+                const mdContent = (child.markdownContent && child.markdownContent.trim()) || (() => {
+                    if (typeof child.label === 'string' && child.label.includes('|md')) {
+                        const m = (child.label as string).match(/\|md\s*([\s\S]*)\|$/);
+                        return m ? m[1].trim() : '';
+                    }
+                    return '';
+                })();
+
+                if (mdContent) {
+                    lines.push('    label: |md');
+                    const contentLines = mdContent.split('\n');
+                    contentLines.forEach(line => {
+                        lines.push(`      ${line}`);
+                    });
+                    lines.push('    |');
+                }
+
+                lines.push('  }');
+            });
+        }
     } else {
         // Backwards-compatible single inner block emission
         const innerName = node.innerId || 'ui';

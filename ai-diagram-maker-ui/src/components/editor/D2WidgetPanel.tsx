@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import type { D2Element } from '@/lib/d2-parser/types';
 import { useD2ElementParser } from './hooks/useD2ElementParser';
 import { parseD2Element } from '@/lib/d2-parser/parser';
-import { generateUpdatedD2Code } from '@/lib/d2-parser/generator';
+import { generateUpdatedD2Code, generateMarkdownCode } from '@/lib/d2-parser/generator';
 import { D2WidgetPanelHeader } from './panel/D2WidgetPanelHeader';
 import { D2WidgetPanelContent } from './panel/D2WidgetPanelContent';
 import { D2WidgetPanelFooter } from './panel/D2WidgetPanelFooter';
@@ -71,6 +71,17 @@ export function D2WidgetPanel({
         }
         const updatedCode = blockInfo.synthetic && blockInfo.insertAtLine !== undefined
             ? (() => {
+                const insertIdx = Math.max(0, blockInfo.insertAtLine);
+                const lines = d2Code.split(/\r?\n/);
+
+                if (elementToSave.type === 'markdown') {
+                    const md = elementToSave.data as import('@/lib/d2-parser/types').D2MarkdownBlock;
+                    const mdCode = generateMarkdownCode(md);
+                    const newLines = [...lines.slice(0, insertIdx), mdCode, ...lines.slice(insertIdx)];
+                    return newLines.join('\n');
+                }
+
+                // Default: build node block
                 const name = elementToSave.id;
                 let label = name;
                 let shape = '';
@@ -81,9 +92,7 @@ export function D2WidgetPanel({
                     shape = node.shape || '';
                     style = node.style || {};
                 }
-                const lines = d2Code.split(/\r?\n/);
-                const insertIdx = Math.max(0, blockInfo.insertAtLine);
-                // Build a full block for the node
+
                 const blockLines = [`${name}: {`];
                 if (label && label !== name) blockLines.push(`  label: "${label}"`);
                 if (shape) blockLines.push(`  shape: ${shape}`);
@@ -106,7 +115,8 @@ export function D2WidgetPanel({
                 updatedCode,
                 blockInfo.startLine,
                 blockInfo.endLine,
-                selectedDiagramId || ''
+                selectedDiagramId || '',
+                diagramType
             );
             if (parsed) {
                 setModifiedElement(JSON.parse(JSON.stringify(parsed)));

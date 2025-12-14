@@ -31,6 +31,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
 
     // Get nested children (if any)
     const children = node.nestedChildren || [];
+    const isER = node.shape === 'sql_table';
 
     const getChildDefaultStyle = (childIndex: number) => {
         const child = children[childIndex] || ({} as any);
@@ -109,6 +110,16 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                 disabled={true}
             />
 
+            <SimpleInputField
+                id="node-label"
+                label="Label"
+                type="text"
+                value={node.label || node.id}
+                onChange={(value) => updateNode({ label: value, labelExplicit: true })}
+                placeholder={node.id}
+                disabled={false}
+            />
+
             {children.length > 0 && (
                 <div className="py-2">
                     <label className="text-xs font-medium">Inner Children ({children.length})</label>
@@ -145,9 +156,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
             )}
 
             <div className="space-y-2">
-                <label htmlFor="node-shape" className="text-xs font-medium block">
-                    Shape
-                </label>
+                <label htmlFor="node-shape" className="text-xs font-medium block">Shape</label>
                 <Select
                     value={node.shape || 'rectangle'}
                     onValueChange={(value: string) => updateNode({ shape: value })}
@@ -158,12 +167,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                     <SelectContent className="max-h-[300px]">
                         {D2_SHAPES.map((shape: string) => (
                             <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                <img
-                                    src={`/shapes/${shape}.svg`}
-                                    alt={shape}
-                                    style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
-                                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }}
-                                />
+                                <img src={`/shapes/${shape}.svg`} alt={shape} style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }} onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }} />
                                 <span>{shape}</span>
                             </SelectItem>
                         ))}
@@ -176,31 +180,11 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
             <div className="space-y-3">
                 <h3 className="text-xs font-semibold text-muted-foreground">Outer Styles (Parent Container)</h3>
                 <StyleSection>
-                    <ColorPickerField
-                        id="outer-fill"
-                        label="Outer Fill Color"
-                        value={defaultOuterStyle.fill}
-                        onChange={(value) => updateOuterStyle('fill', value)}
-                        placeholder="#FFFFFF"
-                    />
+                    <ColorPickerField id="outer-fill" label="Outer Fill Color" value={defaultOuterStyle.fill} onChange={(value) => updateOuterStyle('fill', value)} placeholder="#FFFFFF" />
 
-                    <ColorPickerField
-                        id="outer-stroke"
-                        label="Outer Stroke Color"
-                        value={defaultOuterStyle.stroke}
-                        onChange={(value) => updateOuterStyle('stroke', value)}
-                        placeholder="#000000"
-                    />
+                    <ColorPickerField id="outer-stroke" label="Outer Stroke Color" value={defaultOuterStyle.stroke} onChange={(value) => updateOuterStyle('stroke', value)} placeholder="#000000" />
 
-                    <SimpleInputField
-                        id="outer-stroke-width"
-                        label="Outer Stroke Width"
-                        type="number"
-                        value={String(defaultOuterStyle['stroke-width'])}
-                        onChange={(value) => updateOuterStyle('stroke-width', value)}
-                        placeholder="1"
-                        disabled={false}
-                    />
+                    <SimpleInputField id="outer-stroke-width" label="Outer Stroke Width" type="number" value={String(defaultOuterStyle['stroke-width'])} onChange={(value) => updateOuterStyle('stroke-width', value)} placeholder="1" disabled={false} />
                 </StyleSection>
             </div>
 
@@ -218,62 +202,34 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                                         <h4 className="text-xs font-medium">Child {idx + 1} — {childId}</h4>
                                     </div>
                                     <StyleSection>
-                                        <div className="space-y-2">
-                                            <label htmlFor={`child-${idx}-shape`} className="text-xs font-medium block">
-                                                Inner Shape
-                                            </label>
-                                            <Select
-                                                value={(child.shape as string) || 'rectangle'}
-                                                onValueChange={(value: string) => {
-                                                    const updated = [...children];
-                                                    updated[idx] = { ...updated[idx], shape: value } as any;
-                                                    updateNode({ nestedChildren: updated });
-                                                }}
-                                            >
-                                                <SelectTrigger id={`child-${idx}-shape`} className="text-sm">
-                                                    <SelectValue placeholder="Select shape" />
-                                                </SelectTrigger>
-                                                <SelectContent className="max-h-[300px]">
-                                                    {D2_SHAPES.map((shape: string) => (
-                                                        <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                                            <img
-                                                                src={`/shapes/${shape}.svg`}
-                                                                alt={shape}
-                                                                style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
-                                                                onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }}
-                                                            />
-                                                            <span>{shape}</span>
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
+                                        <SimpleInputField id={`child-${idx}-label`} label={`Label for ${childId}`} type="text" value={child.label || childId} onChange={(value) => {
+                                            const updated = [...children];
+                                            if (isER) {
+                                                // For ER tables, treat this input as the actual field identifier/name
+                                                updated[idx] = { ...updated[idx], id: value, label: value, labelExplicit: true } as any;
+                                            } else {
+                                                updated[idx] = { ...updated[idx], label: value, labelExplicit: true } as any;
+                                            }
+                                            updateNode({ nestedChildren: updated });
+                                        }} placeholder={childId} disabled={false} />
 
-                                        <ColorPickerField
-                                            id={`inner-fill-${idx}`}
-                                            label={`Inner Fill Color ${idx + 1}`}
-                                            value={defaults.fill}
-                                            onChange={(value) => updateInnerStyle(idx, 'fill', value)}
-                                            placeholder="#FFFFFF"
-                                        />
+                                        {!isER && (
+                                            <>
+                                                <div className="space-y-2">
+                                                    <label htmlFor={`child-${idx}-shape`} className="text-xs font-medium block">Inner Shape</label>
+                                                    <Select value={(child.shape as string) || 'rectangle'} onValueChange={(value: string) => { const updated = [...children]; updated[idx] = { ...updated[idx], shape: value } as any; updateNode({ nestedChildren: updated }); }}>
+                                                        <SelectTrigger id={`child-${idx}-shape`} className="text-sm"><SelectValue placeholder="Select shape" /></SelectTrigger>
+                                                        <SelectContent className="max-h-[300px]">{D2_SHAPES.map((shape: string) => (<SelectItem key={shape} value={shape} className="flex items-center gap-2"><img src={`/shapes/${shape}.svg`} alt={shape} style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }} onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }} /><span>{shape}</span></SelectItem>))}</SelectContent>
+                                                    </Select>
+                                                </div>
 
-                                        <ColorPickerField
-                                            id={`inner-stroke-${idx}`}
-                                            label={`Inner Stroke Color ${idx + 1}`}
-                                            value={defaults.stroke}
-                                            onChange={(value) => updateInnerStyle(idx, 'stroke', value)}
-                                            placeholder="#000000"
-                                        />
+                                                <ColorPickerField id={`inner-fill-${idx}`} label={`Inner Fill Color ${idx + 1}`} value={defaults.fill} onChange={(value) => updateInnerStyle(idx, 'fill', value)} placeholder="#FFFFFF" />
 
-                                        <SimpleInputField
-                                            id={`inner-stroke-width-${idx}`}
-                                            label="Inner Stroke Width"
-                                            type="number"
-                                            value={String(defaults['stroke-width'])}
-                                            onChange={(value) => updateInnerStyle(idx, 'stroke-width', value)}
-                                            placeholder="1"
-                                            disabled={false}
-                                        />
+                                                <ColorPickerField id={`inner-stroke-${idx}`} label={`Inner Stroke Color ${idx + 1}`} value={defaults.stroke} onChange={(value) => updateInnerStyle(idx, 'stroke', value)} placeholder="#000000" />
+
+                                                <SimpleInputField id={`inner-stroke-width-${idx}`} label="Inner Stroke Width" type="number" value={String(defaults['stroke-width'])} onChange={(value) => updateInnerStyle(idx, 'stroke-width', value)} placeholder="1" disabled={false} />
+                                            </>
+                                        )}
                                     </StyleSection>
                                 </div>
                             );

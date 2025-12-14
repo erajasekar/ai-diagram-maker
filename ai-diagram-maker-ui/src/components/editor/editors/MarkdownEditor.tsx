@@ -12,8 +12,9 @@ interface MarkdownEditorProps {
     isStructuredDiagram?: boolean;
     isSequenceDiagram?: boolean;
     isLayerDiagram?: boolean;
+    diagramType?: string;
 }
-export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false }: MarkdownEditorProps) {
+export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false, diagramType }: MarkdownEditorProps) {
     const markdown = element.data as D2MarkdownBlock;
 
     const updateMarkdown = (updates: Partial<D2MarkdownBlock>) => {
@@ -60,7 +61,8 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false,
                     onChange={(e) => updateMarkdown({ content: e.target.value })}
                     placeholder="Enter markdown content..."
                     className="text-sm font-mono min-h-[200px]"
-                    disabled={isStructuredDiagram}
+                    // Allow editing markdown for ER diagrams (title blocks) even if diagram is structured
+                    disabled={isStructuredDiagram && !(diagramType === 'erd')}
                 />
                 <p className="text-xs text-muted-foreground">
                     Supports standard markdown: # headings, **bold**, *italic*, etc.

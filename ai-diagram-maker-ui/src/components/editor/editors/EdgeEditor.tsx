@@ -55,7 +55,9 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
         });
     };
 
-    const isStructured = isStructuredDiagram || diagramType === 'erd' || diagramType === 'class';
+    const isER = diagramType === 'erd';
+    const isStructured = isStructuredDiagram || diagramType === 'class';
+    const structuredExceptER = isStructured && !isER;
     return (
         <div className="space-y-4">
             <FormField
@@ -72,9 +74,9 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                     Connection Type
                 </label>
                 <Select
-                    value={edge.connectionType}
+                    value={localEdge.connectionType}
                     onValueChange={(value) => updateEdge({ connectionType: value as typeof edge.connectionType })}
-                    disabled={isStructured}
+                    disabled={structuredExceptER}
                 >
                     <SelectTrigger id="edge-type" className="text-sm font-mono">
                         <SelectValue />
@@ -101,13 +103,13 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
             <FormField
                 id="edge-label"
                 label="Label"
-                value={edge.label || ''}
+                value={localEdge.label || ''}
                 onChange={(value) => updateEdge({ label: value })}
                 placeholder="e.g., 1:N, uses, contains"
-                disabled={isStructured}
+                disabled={structuredExceptER}
             />
 
-            {!isStructured && (
+            {(isER || !isStructured) && (
                 <>
                     <Separator />
 
@@ -115,7 +117,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                         <ColorPickerField
                             id="edge-stroke"
                             label="Line Color"
-                            value={edge.style?.stroke || '#000000'}
+                            value={localEdge.style?.stroke || '#000000'}
                             onChange={(value) => updateStyle('stroke', value)}
                             placeholder="#000000"
                         />
@@ -123,11 +125,21 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                         <SelectField
                             id="edge-stroke-dash"
                             label="Line Style"
-                            value={String(edge.style?.['stroke-dash'] || '0')}
+                            value={String(localEdge.style?.['stroke-dash'] || '0')}
                             onChange={(value) => updateStyle('stroke-dash', value)}
                             options={LINE_STYLE_OPTIONS}
                             placeholder="Select line style"
-                            disabled={isStructured}
+                            disabled={structuredExceptER}
+                        />
+
+                        <SimpleInputField
+                            id="edge-stroke-width"
+                            label="Line Stroke Width"
+                            type="number"
+                            value={String(localEdge.style?.['stroke-width'] ?? 1)}
+                            onChange={(value) => updateStyle('stroke-width', value)}
+                            placeholder="1"
+                            disabled={false}
                         />
                     </StyleSection>
                 </>

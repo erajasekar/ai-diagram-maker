@@ -131,8 +131,16 @@ export function useD2ElementParser(
             console.debug('PARSER_DEBUG: finalExtract range ->', { startLine: finalExtract.startLine, endLine: finalExtract.endLine });
         }
 
-        // If we determined above to prefer a parent parse, use that id; otherwise use the original
-        const idForParse = typeof (globalThis as any).rawSelectedForParse !== 'undefined' ? (globalThis as any).rawSelectedForParse : (typeof rawSelectedForParse !== 'undefined' ? rawSelectedForParse : (selectedDiagramId || ''));
+
+        // --- ERD fix: If extracted block contains shape: sql_table, always parse as node ---
+        let idForParse = typeof (globalThis as any).rawSelectedForParse !== 'undefined' ? (globalThis as any).rawSelectedForParse : (typeof rawSelectedForParse !== 'undefined' ? rawSelectedForParse : (selectedDiagramId || ''));
+        let parseAsNode = false;
+        const extractedCode = d2Code.split('\n').slice(finalExtract.startLine, finalExtract.endLine + 1).join('\n');
+        if (diagramType === 'erd' && extractedCode.includes('shape: sql_table')) {
+            // Use only the parent id for parsing
+            idForParse = idForParse.split('::')[0];
+            parseAsNode = true;
+        }
 
         const parsed = parseD2Element(
             d2Code,

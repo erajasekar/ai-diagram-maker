@@ -141,6 +141,62 @@ function handleCompositeId(lines: string[], selectedDiagramId: string): {
             return handleEdgeLabel(lines, parentLine, parentDecl, parent, rhs);
         }
 
+        // Handle node labels or specific parent::field selections
+        // If RHS looks like a field (parent::field), try to find the specific field line
+        if (selectedDiagramId.includes('::')) {
+            const fieldName = rhs;
+            // Find the full node block around parentLine
+            const { startLine: nodeStart, endLine: nodeEnd } = findCompleteBlock(lines, parentLine);
+
+            // Check if this is a sql_table (ER diagram)
+            let isSqlTable = false;
+            for (let li = nodeStart; li <= nodeEnd; li++) {
+                const trimmed = lines[li].trim();
+                if (trimmed.includes('shape:') && trimmed.includes('sql_table')) {
+                    isSqlTable = true;
+                    break;
+                }
+            }
+
+            // For ER diagrams (sql_table), ALWAYS extract the full parent block
+            if (isSqlTable) {
+                const code = lines.slice(nodeStart, nodeEnd + 1).join('\n');
+                console.log('🔍 Extractor: ER diagram detected - extracting full parent node for', parent);
+                return {
+                    normalizedId: parent,
+                    adjustedIsTextSelection: false,
+                    extractedBlock: {
+                        code,
+                        startLine: nodeStart,
+                        endLine: nodeEnd
+                    }
+                };
+            }
+
+            // For non-ER diagrams, extract specific field
+            for (let li = nodeStart; li <= nodeEnd; li++) {
+                const trimmed = lines[li].trim();
+                // match field lines like 'id: int {..}' or '+id: int'
+                const fieldMatch = trimmed.match(/^([+\-#])?([\w-]+)(\(\))?:\s*/);
+                if (fieldMatch) {
+                    const candidate = fieldMatch[2];
+                    if (sanitizeForCompare(candidate) === sanitizeForCompare(fieldName)) {
+                        const code = lines.slice(li, li + 1).join('\n');
+                        console.log('🔍 Extractor: Found inner field', candidate, 'at line', li);
+                        return {
+                            normalizedId: `${parent}::${candidate}`,
+                            adjustedIsTextSelection: true,
+                            extractedBlock: {
+                                code,
+                                startLine: li,
+                                endLine: li
+                            }
+                        };
+                    }
+                }
+            }
+        }
+
         // Handle node labels
         return handleNodeLabel(parentDecl, parent, rhs, discoveredDeclaredId);
     }
