@@ -18,7 +18,7 @@ function parseInlineConstraint(str: string | undefined): { constraint?: string; 
         const value = (m[2] || m[3] || m[4] || '').trim();
         if (value !== '') {
             const num = Number(value);
-            (style as any)[key] = isNaN(num) ? value : num;
+            (style as Record<string, string | number>)[key] = isNaN(num) ? value : num;
         }
     }
     if (Object.keys(style).length > 0) out.style = style;
@@ -32,14 +32,12 @@ export function parseField(code: string, startLine: number, endLine: number, sel
 
     // If code contains multiple lines, try to find the specific field line inside the block
     const lines = code.split('\n');
-    let matchedLineIndex = -1;
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i].trim();
         const m = trimmed.match(/^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/);
         if (m) {
             const name = m[2];
             if (sanitizeForCompare(name) === sanitizeForCompare(fieldName)) {
-                matchedLineIndex = i;
                 // use this match to build field
                 const visibility = m[1] || '';
                 const baseName = name.trim();
@@ -64,9 +62,9 @@ export function parseField(code: string, startLine: number, endLine: number, sel
                 // Preserve whether the original source included a style block for this field.
                 if (parsed.style) {
                     field.style = parsed.style;
-                    (field as any).__hadStyle = true;
+                    (field as unknown as Record<string, unknown>).__hadStyle = true;
                 } else {
-                    (field as any).__hadStyle = false;
+                    (field as unknown as Record<string, unknown>).__hadStyle = false;
                 }
 
                 return {
@@ -180,21 +178,16 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
             };
 
             // Mark whether this field originally had a style block in the source.
-            (fieldNode as any).__hadStyle = hadInlineStyle;
+            (fieldNode as unknown as Record<string, unknown>).__hadStyle = hadInlineStyle;
 
             // Store field metadata (type and constraint) in a way compatible with D2Node
             // We'll use a custom property for this
-            (fieldNode as any).fieldType = fieldType;
+            (fieldNode as unknown as Record<string, unknown>).fieldType = fieldType;
             if (constraint) {
-                (fieldNode as any).constraint = constraint;
+                (fieldNode as unknown as Record<string, unknown>).constraint = constraint;
             }
 
             children.push(fieldNode);
-
-            if (process.env.NODE_ENV === 'development') {
-                // eslint-disable-next-line no-console
-                console.debug('PARSER_DEBUG: extractNestedChildren extracted field', fieldName, 'type:', fieldType, 'constraint:', constraint, 'style:', style);
-            }
             continue;
         }
 
@@ -204,10 +197,6 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
 
         const childId = startMatch[1];
         const inlineLabel = startMatch[2]?.trim();
-        if (process.env.NODE_ENV === 'development') {
-            // eslint-disable-next-line no-console
-            console.debug('PARSER_DEBUG: extractNestedChildren found start at', i, 'line:', trimmed, 'childId:', childId, 'inlineLabel:', inlineLabel);
-        }
 
         // Find end of this child block by tracking brace depth (use separate childDepth variable)
         let childDepth = 1;
@@ -219,10 +208,6 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
                 childDepth--;
                 if (childDepth === 0) break;
             }
-        }
-        if (process.env.NODE_ENV === 'development') {
-            // eslint-disable-next-line no-console
-            console.debug('PARSER_DEBUG: extractNestedChildren child', childId, 'endIndex:', j, 'childLinesCount:', j - i + 1);
         }
 
         const childStartLine = parentStartLine + i;
@@ -289,10 +274,6 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
 
         children.push(childNode);
 
-        if (process.env.NODE_ENV === 'development') {
-            // eslint-disable-next-line no-console
-            console.debug('PARSER_DEBUG: extractNestedChildren pushed child', childNode.id, 'range:', childNode.range, 'shape:', childNode.shape, 'style:', childNode.style ? Object.keys(childNode.style) : undefined);
-        }
         // advance index to end of child block
         i = j;
     }
@@ -441,17 +422,11 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
         // Extract all nested child blocks into `nestedChildren` for richer editing
         try {
             const nested = extractNestedChildren(code, startLine);
-            if (process.env.NODE_ENV === 'development') {
-                // eslint-disable-next-line no-console
-                console.debug('PARSER_DEBUG: extractNestedChildren result for', nodeId, '-> count:', nested.length, 'children:', nested);
-            }
             if (nested.length > 0) {
                 node.nestedChildren = nested;
             }
-        } catch (e) {
+        } catch {
             // don't block parsing on nested extraction errors
-            // eslint-disable-next-line no-console
-            console.debug('PARSER_DEBUG: extractNestedChildren failed', e);
         }
     }
 

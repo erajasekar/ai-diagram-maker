@@ -1,6 +1,6 @@
 "use client";
 
-import type { D2Element } from '@/lib/d2-parser/types';
+import type { D2Element, D2Node } from '@/lib/d2-parser/types';
 import { FieldEditor } from '../editors/FieldEditor';
 import { NodeEditor } from '../editors/NodeEditor';
 import { EdgeEditor } from '../editors/EdgeEditor';
@@ -22,7 +22,7 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
     // parser explicitly marked this node as a layer node (i.e., it contains
     // nested child blocks). Avoid using the global `isLayerDiagram` flag
     // alone to prevent misclassifying flowchart or sequence nodes as layered.
-    const parsedNodeIsLayer = element.type === 'node' && Boolean((element.data as any).isLayerNode);
+    const parsedNodeIsLayer = element.type === 'node' && Boolean((element.data as D2Node).isLayerNode);
     // Force node editor for class diagrams. Use layered editor only when
     // the parser detected a layer node for this specific element.
     const isLayerNode = element.type === 'node' && (diagramType === 'class' ? false : parsedNodeIsLayer);
@@ -33,7 +33,7 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
                 <FieldEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
             )}
             {element.type === 'node' && isLayerNode && (() => {
-                const nodeData: any = (element.data as any) || {};
+                const nodeData: D2Node = (element.data as D2Node) || {} as D2Node;
                 // If parser detected nested children, prefer the layered editor
                 if (Array.isArray(nodeData.nestedChildren) && nodeData.nestedChildren.length > 0) {
                     return <LayeredNodeEditor element={element} onChange={onChange} />;

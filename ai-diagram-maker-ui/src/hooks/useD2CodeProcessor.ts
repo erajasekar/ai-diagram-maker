@@ -577,12 +577,12 @@ export const useD2CodeProcessor = ({
   }, [compiledSvg, currentDiagramTitle]);
 
   // Wrapper function to set both selectedDiagramId and isTextSelection
-  const setSelectedDiagramIdWithTextFlag = useCallback((id: string | null, isTextClick: boolean = false) => {
+  const setSelectedDiagramIdWithTextFlag = useCallback(async (id: string | null, isTextClick: boolean = false) => {
     // Normalize duplicate composite IDs like 'Start::Start' for flowchart diagrams
     try {
       // Lazy import detector to avoid top-level cycles
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const { isFlowchartDiagram } = require('@/lib/d2-parser/diagram-type-detector');
+      const detectorModule = await import('@/lib/d2-parser/diagram-type-detector');
+      const { isFlowchartDiagram } = detectorModule;
       const codeToCheck = editableD2Code || currentD2CodeRef.current || '';
       if (id && isFlowchartDiagram(codeToCheck) && id.includes('::')) {
         const parts = id.split('::');
@@ -593,7 +593,7 @@ export const useD2CodeProcessor = ({
           return;
         }
       }
-    } catch (e) {
+    } catch {
       // ignore errors and fall back to passed values
     }
 

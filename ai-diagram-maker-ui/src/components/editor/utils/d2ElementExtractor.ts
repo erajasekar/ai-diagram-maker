@@ -72,7 +72,7 @@ export function findSyntheticElement(
                 const connection: D2Connection = {
                     source: src,
                     target: tgt,
-                    connectionType: conn as any,
+                    connectionType: conn as import('@/lib/d2-parser/constants').D2ConnectionType,
                     range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: ln.length } }
                 };
                 if (lbl) connection.label = lbl;
@@ -92,7 +92,7 @@ export function findSyntheticElement(
 
             // Fallback: return a synthetic node when an exact edge wasn't parsed
             // or when the raw selection did not specifically indicate an edge.
-            let defaultStyle: Record<string, any> = {};
+            let defaultStyle: Record<string, string | number> = {};
             if (diagramType === 'sequence') {
                 defaultStyle = { fill: '#FFFFFF', stroke: '#000000', 'stroke-width': 1 };
             }

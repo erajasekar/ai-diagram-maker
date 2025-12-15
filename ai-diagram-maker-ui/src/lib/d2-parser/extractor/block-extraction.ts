@@ -87,7 +87,7 @@ function handleCompositeId(lines: string[], selectedDiagramId: string): {
                 adjustedIsTextSelection: false
             };
         }
-    } catch (e) {
+    } catch {
         // ignore compare errors
     }
 
@@ -321,7 +321,7 @@ function handleEdgeLabel(
 
         if (edgeLabel === rhsNormalized || sanitizeForCompare(edgeLabel) === sanitizeForCompare(rhs)) {
             // If the edge declaration contains a brace-delimited block, prefer extracting the complete block
-            const { startLine, endLine } = findCompleteBlock(lines, parentLine);
+            const { endLine } = findCompleteBlock(lines, parentLine);
             const hasBlock = endLine > parentLine;
             console.log('🔄 Composite ID RHS matches edge label; treating as edge label selection for:', parent, 'hasBlock:', hasBlock);
             return {
@@ -332,7 +332,7 @@ function handleEdgeLabel(
     }
 
     // If declaration doesn't match RHS explicitly, still check if there's a block for this edge and prefer full block
-    const { startLine: sLine, endLine: eLine } = findCompleteBlock(lines, parentLine);
+    const { endLine: eLine } = findCompleteBlock(lines, parentLine);
     const foundBlock = eLine > parentLine;
     console.log('🔄 Composite ID detected on edge, forcing single-line extraction? foundBlock:', foundBlock);
     return {

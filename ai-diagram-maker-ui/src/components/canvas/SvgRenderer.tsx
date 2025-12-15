@@ -1,6 +1,6 @@
 "use client";
 
-import { findElementIdInDomTree } from '@/lib/svg-element-selection';
+import { findElementIdInDomTree, isEdgePattern, extractIdsFromClasses } from '@/lib/svg-element-selection';
 
 interface SvgRendererProps {
   compiledSvg: string;
@@ -52,7 +52,6 @@ export const SvgRenderer = ({
     if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true') {
       try {
         // Log basic click context for debugging
-        // eslint-disable-next-line no-console
         console.debug('SVG_CLICK_DEBUG:', {
           isFlowchart,
           resolvedId: id,
@@ -61,7 +60,7 @@ export const SvgRenderer = ({
           targetTag: target?.tagName,
           targetClass: target?.className
         });
-      } catch (err) {
+      } catch {
         // ignore logging errors
       }
     }
@@ -72,14 +71,12 @@ export const SvgRenderer = ({
       // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
       if (id) {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-var-requires
-          const { isEdgePattern } = require('@/lib/svg-element-selection');
           if (!isEdgePattern(id)) {
             if (debugMode) console.debug('SVG_CLICK_DEBUG: sequence/flowchart text click - selecting parent block', { id });
             onElementClick?.(id, false);
             return;
           }
-        } catch (err) {
+        } catch {
           // ignore and fallthrough to parent lookup
         }
       }
@@ -88,23 +85,18 @@ export const SvgRenderer = ({
       // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
       if (id) {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-var-requires
-          const { isEdgePattern } = require('@/lib/svg-element-selection');
           if (!isEdgePattern(id)) {
             if (debugMode) console.debug('SVG_CLICK_DEBUG: flowchart text click - selecting parent block', { id });
             onElementClick?.(id, false);
             return;
           }
-        } catch (err) {
+        } catch {
           // ignore and fallthrough to parent lookup
         }
       }
       // Attempt a parent lookup if no id was resolved for a text click
       try {
-        // Lazy require utilities from svg-element-selection to avoid circular deps
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const { extractIdsFromClasses, isEdgePattern } = require('@/lib/svg-element-selection');
-
+        // Use utilities from svg-element-selection (imported at top)
         let el: HTMLElement | null = target as HTMLElement;
         let parentId: string | null = null;
         while (el && el !== wrapper) {
@@ -122,13 +114,12 @@ export const SvgRenderer = ({
         if (parentId) {
           const composite = textContent ? `${parentId}::${textContent}` : parentId;
           if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true') {
-            // eslint-disable-next-line no-console
             console.debug('SVG_CLICK_DEBUG: fallback parentId found', { parentId, composite });
           }
           onElementClick?.(composite, true);
           return;
         }
-      } catch (err) {
+      } catch {
         // ignore - fallback to default behavior below
       }
     }

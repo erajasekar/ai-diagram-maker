@@ -28,13 +28,8 @@ export function parseD2Element(
         case 'node':
             try {
                 const node = parseNode(elementCode, startLine, endLine, selectedDiagramId, diagramType);
-                if (process.env.NODE_ENV === 'development') {
-                    // eslint-disable-next-line no-console
-                    console.debug('PARSER_DEBUG: parseNode result for', selectedDiagramId, { node, startLine, endLine, diagramType });
-                }
                 return node;
             } catch (e) {
-                // eslint-disable-next-line no-console
                 console.error('PARSER_ERROR: parseNode threw', e);
                 return null;
             }

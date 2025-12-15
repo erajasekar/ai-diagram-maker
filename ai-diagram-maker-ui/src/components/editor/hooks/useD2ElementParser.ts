@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parseD2Element } from '@/lib/d2-parser/parser';
 import { extractHighlightedBlock } from '@/lib/d2-parser/extractor';
-import type { D2Element } from '@/lib/d2-parser/types';
+import type { D2Element, D2Node } from '@/lib/d2-parser/types';
 import {
     findSyntheticElement,
     findClickedLabelExtract,
@@ -37,10 +37,6 @@ export function useD2ElementParser(
         }
 
         const extracted = extractHighlightedBlock(d2Code, selectedDiagramId, isTextSelection);
-        if (process.env.NODE_ENV === 'development') {
-            // eslint-disable-next-line no-console
-            console.debug('PARSER_DEBUG: extractHighlightedBlock ->', { selectedDiagramId, isTextSelection, extracted });
-        }
 
         if (!extracted) {
             const syntheticResult = findSyntheticElement(d2Code, selectedDiagramId, diagramType);
@@ -61,6 +57,7 @@ export function useD2ElementParser(
         // prefer extracting the parent block so the widget shows outer+inner properties
         // (for composite text clicks we want the parent node to be edited for class/uml diagrams).
         let preferParent = false;
+        let rawSelectedForParse: string | undefined;
         if (rawSel.includes('.') || rawSel.includes('::')) {
             const parentId = rawSel.includes('::') ? rawSel.split('::')[0] : rawSel.split('.')[0];
             try {
@@ -70,39 +67,15 @@ export function useD2ElementParser(
                     // Prefer the parent when it's a node. For dotted layer ids only prefer when
                     // the parent is a layer node; for composite '::' text clicks prefer parent
                     // when the parent is a node (this makes clicking inner text open the parent node).
-                    if (parentParsed && parentParsed.type === 'node' && (((parentParsed.data as any).isLayerNode) || rawSel.includes('::'))) {
-                        // prefer parent extraction
-                        if (process.env.NODE_ENV === 'development') {
-                            // eslint-disable-next-line no-console
-                            console.debug('PARSER_DEBUG: preferring parent extract for dotted id', { rawSel, parentId, parentExtract });
-                        }
-                        // replace extracted and selectedDiagramId for subsequent parsing
-                        // @ts-ignore - we will set finalExtract later from this value
-                        // but for now override extracted variable
-                        // eslint-disable-next-line no-param-reassign
-                        // @ts-ignore
-                        // set a marker on extracted so later logic will use it
-                        // We'll set a local variable to hold this selection
-                        // (finalExtract will be set below from clickedLabelExtract/occurrenceExtract) 
-                        // For simplicity, if parentParsed.isLayerNode, use parentExtract as finalExtract now
-                        // so that parseD2Element will parse the parent block.
-                        // eslint-disable-next-line no-param-reassign
-                        // @ts-ignore
+                    if (parentParsed && parentParsed.type === 'node' && (((parentParsed.data as D2Node).isLayerNode) || rawSel.includes('::'))) {
+                        // prefer parent extraction - override extracted range
                         extracted.startLine = parentExtract.startLine;
-                        // @ts-ignore
                         extracted.endLine = parentExtract.endLine;
-                        // Also override selectedDiagramId variable for parse call below
-                        // Note: we cannot reassign the function arg; store locally
-                        // use a local override variable below when invoking parseD2Element
-                        // We'll capture it via a new const
-                        // (handled below by using rawSelectedForParse)
-                        // Create a new variable to indicate we should parse parent
-                        // eslint-disable-next-line prefer-const
-                        var rawSelectedForParse = parentId; // intentionally var to be function-scoped
+                        rawSelectedForParse = parentId;
                         preferParent = true;
                     }
                 }
-            } catch (e) {
+            } catch {
                 // ignore and continue
             }
         }
@@ -113,37 +86,22 @@ export function useD2ElementParser(
             clickedLabelExtract = findClickedLabelExtract(d2Code, rawSel, extracted);
             if (clickedLabelExtract) {
                 finalExtract = clickedLabelExtract;
-                if (process.env.NODE_ENV === 'development') {
-                    // eslint-disable-next-line no-console
-                    console.debug('PARSER_DEBUG: clickedLabelExtract ->', { clickedLabelExtract });
-                }
             }
 
             const occurrenceExtract = findOccurrenceExtract(d2Code, rawSel);
             if (occurrenceExtract) {
                 finalExtract = occurrenceExtract;
-                if (process.env.NODE_ENV === 'development') {
-                    // eslint-disable-next-line no-console
-                    console.debug('PARSER_DEBUG: occurrenceExtract ->', { occurrenceExtract });
-                }
             }
         }
 
         setBlockInfo({ startLine: finalExtract.startLine, endLine: finalExtract.endLine });
-        if (process.env.NODE_ENV === 'development') {
-            // eslint-disable-next-line no-console
-            console.debug('PARSER_DEBUG: finalExtract range ->', { startLine: finalExtract.startLine, endLine: finalExtract.endLine });
-        }
-
 
         // --- ERD fix: If extracted block contains shape: sql_table, always parse as node ---
-        let idForParse = typeof (globalThis as any).rawSelectedForParse !== 'undefined' ? (globalThis as any).rawSelectedForParse : (typeof rawSelectedForParse !== 'undefined' ? rawSelectedForParse : (selectedDiagramId || ''));
-        let parseAsNode = false;
+        let idForParse = rawSelectedForParse || selectedDiagramId || '';
         const extractedCode = d2Code.split('\n').slice(finalExtract.startLine, finalExtract.endLine + 1).join('\n');
         if (diagramType === 'erd' && extractedCode.includes('shape: sql_table')) {
             // Use only the parent id for parsing
             idForParse = idForParse.split('::')[0];
-            parseAsNode = true;
         }
 
         const parsed = parseD2Element(
@@ -155,16 +113,8 @@ export function useD2ElementParser(
         );
 
         if (parsed) {
-            if (process.env.NODE_ENV === 'development') {
-                // eslint-disable-next-line no-console
-                console.debug('PARSER_DEBUG: parsed element ->', parsed);
-            }
             // For sequence diagrams, always ensure shape: 'rectangle' is present for nodes
-            let patched = JSON.parse(JSON.stringify(parsed));
-            if (process.env.NODE_ENV === 'development') {
-                // eslint-disable-next-line no-console
-                console.debug('PARSER_DEBUG: patched (before adjustments) ->', patched);
-            }
+            const patched = JSON.parse(JSON.stringify(parsed));
             if (
                 diagramType === 'sequence' &&
                 patched.type === 'node' &&
@@ -178,7 +128,7 @@ export function useD2ElementParser(
             setElement(null);
             setBlockInfo(null);
         }
-    }, [d2Code, selectedDiagramId, isTextSelection]);
+    }, [d2Code, selectedDiagramId, isTextSelection, diagramType]);
 
     return { element, blockInfo };
 }

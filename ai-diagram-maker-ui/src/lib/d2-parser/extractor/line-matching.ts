@@ -1,5 +1,5 @@
 
-import { normalizeWhitespace, sanitizeForCompare } from './utilities';
+import { normalizeWhitespace } from './utilities';
 
 export function findMatchingLineIndex(lines: string[], selectedDiagramId: string): number {
     let occurrence: number | null = null;

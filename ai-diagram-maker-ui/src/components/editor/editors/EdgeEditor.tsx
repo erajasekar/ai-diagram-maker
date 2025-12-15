@@ -17,7 +17,7 @@ interface EdgeEditorProps {
     diagramType?: string;
 }
 
-export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false, diagramType }: EdgeEditorProps) {
+export function EdgeEditor({ element, onChange, isStructuredDiagram = false, diagramType }: EdgeEditorProps) {
     const edge = element.data as D2Connection;
 
     // Local state to ensure UI reflects external updates to `element` (e.g., after saving code)

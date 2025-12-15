@@ -14,10 +14,6 @@ interface LayerNodeEditorProps {
 
 export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
     const node = element.data as D2Node;
-    if (process.env.NODE_ENV === 'development') {
-        // eslint-disable-next-line no-console
-        console.debug('LAYER_EDITOR_DEBUG: rendering LayerNodeEditor with node:', node);
-    }
 
     // Default values
     const outerStyle = node.style || {};

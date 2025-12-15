@@ -14,7 +14,7 @@ interface NodeEditorProps {
     isLayerDiagram?: boolean;
     diagramType?: string;
 }
-export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram, diagramType }: NodeEditorProps) {
+export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, diagramType }: NodeEditorProps) {
     const node = element.data as D2Node;
     // Always use default style for synthetic sequence nodes if style is missing or empty
     const isSyntheticSequence = isSequenceDiagram && (!node.style || Object.keys(node.style).length === 0);
@@ -51,7 +51,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
 
     const updateField = (index: number, updates: Partial<import('@/lib/d2-parser/types').D2Field>) => {
         const updatedFields = [...(node.fields || [])];
-        updatedFields[index] = { ...updatedFields[index], ...updates } as any;
+        updatedFields[index] = { ...updatedFields[index], ...updates };
         updateNode({ fields: updatedFields });
     };
 

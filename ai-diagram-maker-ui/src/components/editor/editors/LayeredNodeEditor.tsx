@@ -14,12 +14,6 @@ interface LayeredNodeEditorProps {
 
 export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps) {
     const node = element.data as D2Node;
-    if (process.env.NODE_ENV === 'development') {
-        // eslint-disable-next-line no-console
-        console.debug('LAYER_EDITOR_DEBUG: rendering LayerNodeEditor with node:', node);
-        // eslint-disable-next-line no-console
-        console.debug('LAYER_EDITOR_DEBUG: nestedChildren count:', node.nestedChildren?.length || 0, 'children:', node.nestedChildren);
-    }
 
     // Apply defaults if not set
     const outerStyle = node.style || {};
@@ -34,7 +28,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
     const isER = node.shape === 'sql_table';
 
     const getChildDefaultStyle = (childIndex: number) => {
-        const child = children[childIndex] || ({} as any);
+        const child = children[childIndex] || ({} as D2Node);
         const innerStyle = child.style || {};
         return {
             fill: innerStyle.fill || '#FFFFFF',
@@ -66,9 +60,9 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
         if (!children || children.length === 0) return;
 
         const updatedChildren = [...children];
-        const target = { ...(updatedChildren[childIndex] || {} as any) };
+        const target = { ...(updatedChildren[childIndex] || {} as D2Node) };
         target.style = { ...(target.style || {}), [key]: value };
-        updatedChildren[childIndex] = target as any;
+        updatedChildren[childIndex] = target;
 
         updateNode({ nestedChildren: updatedChildren });
     };
@@ -76,7 +70,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
     // Extract markdown content from nested child (support multiple children).
     // Prefer `markdownContent` (set by parser), fall back to label containing `|md`.
     const getChildMarkdown = (childIndex: number) => {
-        const child = children[childIndex] || ({} as any);
+        const child = children[childIndex] || ({} as D2Node);
         if (child.markdownContent && String(child.markdownContent).trim()) return String(child.markdownContent).trim();
         const childLabel = (child.label as string) || '';
         const markdownMatch = childLabel.match(/\|md\s*([\s\S]*?)\s*\|$/);
@@ -87,7 +81,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
 
     const updateChildMarkdown = (childIndex: number, content: string) => {
         const updatedChildren = [...children];
-        const existing = { ...(updatedChildren[childIndex] || {} as any) };
+        const existing = { ...(updatedChildren[childIndex] || {} as D2Node) };
         // Store markdown in `markdownContent` for generator compatibility
         existing.markdownContent = content;
         // Keep label present for backward compatibility (optional)
@@ -96,7 +90,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
         } else {
             existing.label = `|md\n    ${content}\n  |`;
         }
-        updatedChildren[childIndex] = existing as any;
+        updatedChildren[childIndex] = existing;
         updateNode({ nestedChildren: updatedChildren });
     };
 
@@ -206,9 +200,9 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                                             const updated = [...children];
                                             if (isER) {
                                                 // For ER tables, treat this input as the actual field identifier/name
-                                                updated[idx] = { ...updated[idx], id: value, label: value, labelExplicit: true } as any;
+                                                updated[idx] = { ...updated[idx], id: value, label: value, labelExplicit: true };
                                             } else {
-                                                updated[idx] = { ...updated[idx], label: value, labelExplicit: true } as any;
+                                                updated[idx] = { ...updated[idx], label: value, labelExplicit: true };
                                             }
                                             updateNode({ nestedChildren: updated });
                                         }} placeholder={childId} disabled={false} />
@@ -217,7 +211,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                                             <>
                                                 <div className="space-y-2">
                                                     <label htmlFor={`child-${idx}-shape`} className="text-xs font-medium block">Inner Shape</label>
-                                                    <Select value={(child.shape as string) || 'rectangle'} onValueChange={(value: string) => { const updated = [...children]; updated[idx] = { ...updated[idx], shape: value } as any; updateNode({ nestedChildren: updated }); }}>
+                                                    <Select value={(child.shape as string) || 'rectangle'} onValueChange={(value: string) => { const updated = [...children]; updated[idx] = { ...updated[idx], shape: value }; updateNode({ nestedChildren: updated }); }}>
                                                         <SelectTrigger id={`child-${idx}-shape`} className="text-sm"><SelectValue placeholder="Select shape" /></SelectTrigger>
                                                         <SelectContent className="max-h-[300px]">{D2_SHAPES.map((shape: string) => (<SelectItem key={shape} value={shape} className="flex items-center gap-2"><img src={`/shapes/${shape}.svg`} alt={shape} style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }} onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }} /><span>{shape}</span></SelectItem>))}</SelectContent>
                                                     </Select>

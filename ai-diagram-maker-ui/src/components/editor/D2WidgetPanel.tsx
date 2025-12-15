@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import type { D2Element } from '@/lib/d2-parser/types';
+import type { D2Element, D2Node } from '@/lib/d2-parser/types';
 import { useD2ElementParser } from './hooks/useD2ElementParser';
 import { parseD2Element } from '@/lib/d2-parser/parser';
 import { generateUpdatedD2Code, generateMarkdownCode } from '@/lib/d2-parser/generator';
@@ -72,7 +72,7 @@ export function D2WidgetPanel({
         // Always ensure shape: 'rectangle' for sequence diagram nodes
         let elementToSave = modifiedElement;
         if (diagramType === 'sequence' && modifiedElement.type === 'node') {
-            const node = { ...(modifiedElement.data as any) };
+            const node = { ...(modifiedElement.data as D2Node) };
             if (!node.shape) node.shape = 'rectangle';
             elementToSave = { ...modifiedElement, data: node };
         }

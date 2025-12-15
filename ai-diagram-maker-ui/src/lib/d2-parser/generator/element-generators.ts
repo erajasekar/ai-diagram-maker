@@ -12,9 +12,9 @@ export function generateFieldCode(field: D2Field): string {
     }
     // Only emit style lines if the field originally had style in the source
     // or if the style object contains non-default user-provided entries.
-    const hadStyleFlag = !!((field as any).__hadStyle);
+    const hadStyleFlag = !!((field as unknown as Record<string, unknown>).__hadStyle);
     const effectiveStyle = field.style || {};
-    const nonEmptyStyleEntries = Object.entries(effectiveStyle).filter(([_, value]) => value !== undefined && value !== null && value !== '');
+    const nonEmptyStyleEntries = Object.entries(effectiveStyle).filter(([, value]) => value !== undefined && value !== null && value !== '');
 
     if (hadStyleFlag && nonEmptyStyleEntries.length > 0) {
         const styleLines = nonEmptyStyleEntries.map(([key, value]) => `  style.${key}: ${formatValue(value)}`).join('\n');
@@ -57,8 +57,8 @@ export function generateLayerNodeCode(node: D2Node): string {
         if (node.shape === 'sql_table') {
             node.nestedChildren.forEach((child, idx) => {
                 const fieldName = child.id || `${node.id}.child.${idx}`;
-                const fieldType = (child as any).fieldType || '';
-                const constraint = (child as any).constraint;
+                const fieldType = (child as unknown as Record<string, unknown>).fieldType as string || '';
+                const constraint = (child as unknown as Record<string, unknown>).constraint as string | undefined;
                 let line = `  ${fieldName}: ${fieldType}`;
                 if (constraint) {
                     line += ` {constraint: ${constraint}}`;
@@ -241,7 +241,7 @@ export function generateEdgeCode(connection: D2Connection): string {
     // For ERD edges, ensure only one style block inside the edge, and no style fields outside
     if (connection.style && Object.keys(connection.style).length > 0) {
         const styleLines = Object.entries(connection.style)
-            .filter(([_, value]) => value !== undefined && value !== null && value !== '')
+            .filter(([, value]) => value !== undefined && value !== null && value !== '')
             .map(([key, value]) => `  style.${key}: ${formatValue(value)}`);
         lines.push(`${connLine} {`);
         lines.push(...styleLines);
