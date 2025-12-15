@@ -1,4 +1,4 @@
-import type { D2Element } from '@/lib/d2-parser/types';
+import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';
 
 interface ExtractedBlock {
@@ -52,14 +52,49 @@ export function findSyntheticElement(
 
         if (foundLine >= 0) {
             // For sequence diagrams, extract diagram-level style defaults if present
+            const ln = lines[foundLine].trim();
+
+            // Only return a synthetic edge when the raw selection explicitly
+            // indicates an edge (e.g., contains an arrow token). This prevents
+            // actor/shape clicks (which often only appear on edge lines) from
+            // incorrectly opening the Edge editor instead of the Node editor.
+            const raw = String(selectedDiagramId || '');
+            const rawIndicatesEdge = /-->|->|<--|<-|<->|--/.test(raw);
+
+            const edgeMatch = ln.match(/^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/);
+            if (edgeMatch && rawIndicatesEdge) {
+                const src = edgeMatch[1];
+                let conn = edgeMatch[2];
+                const tgt = edgeMatch[3];
+                const lbl = edgeMatch[4];
+                if (conn === '-->' || conn === '<--') conn = '->';
+
+                const connection: D2Connection = {
+                    source: src,
+                    target: tgt,
+                    connectionType: conn as any,
+                    range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: ln.length } }
+                };
+                if (lbl) connection.label = lbl;
+
+                const syntheticEdge: D2Element = {
+                    type: 'edge',
+                    id: `${src} ${conn} ${tgt}`,
+                    range: connection.range,
+                    data: connection
+                };
+
+                return {
+                    element: syntheticEdge,
+                    blockInfo: { startLine: foundLine, endLine: foundLine, synthetic: true, insertAtLine: foundLine }
+                };
+            }
+
+            // Fallback: return a synthetic node when an exact edge wasn't parsed
+            // or when the raw selection did not specifically indicate an edge.
             let defaultStyle: Record<string, any> = {};
             if (diagramType === 'sequence') {
-                // Always use white fill, black stroke, and stroke width 1 for synthetic sequence nodes
-                defaultStyle = {
-                    fill: '#FFFFFF',
-                    stroke: '#000000',
-                    'stroke-width': 1
-                };
+                defaultStyle = { fill: '#FFFFFF', stroke: '#000000', 'stroke-width': 1 };
             }
 
             const syntheticElement: D2Element = {

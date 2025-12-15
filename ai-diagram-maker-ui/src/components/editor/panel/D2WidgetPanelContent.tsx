@@ -18,12 +18,14 @@ interface D2WidgetPanelContentProps {
 }
 
 export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram, diagramType }: D2WidgetPanelContentProps) {
-    // Check if this is a layer node. Show layer editor when either
-    // the diagram is detected as a layer OR the parsed node itself
-    // has been marked as a layer node by the parser.
-    const parsedNodeIsLayer = element.type === 'node' && !!(element.data as any).isLayerNode;
-    // Do not treat class/uml diagrams as layer diagrams — force node editor for class diagrams
-    const isLayerNode = element.type === 'node' && (diagramType === 'class' ? false : (isLayerDiagram || parsedNodeIsLayer));
+    // Check if this is a layer node. Only use the layered editor when the
+    // parser explicitly marked this node as a layer node (i.e., it contains
+    // nested child blocks). Avoid using the global `isLayerDiagram` flag
+    // alone to prevent misclassifying flowchart or sequence nodes as layered.
+    const parsedNodeIsLayer = element.type === 'node' && Boolean((element.data as any).isLayerNode);
+    // Force node editor for class diagrams. Use layered editor only when
+    // the parser detected a layer node for this specific element.
+    const isLayerNode = element.type === 'node' && (diagramType === 'class' ? false : parsedNodeIsLayer);
 
     return (
         <div className="flex-1 overflow-y-auto px-4 py-4">

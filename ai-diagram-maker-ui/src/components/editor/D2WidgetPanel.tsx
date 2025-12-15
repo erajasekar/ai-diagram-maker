@@ -38,10 +38,16 @@ export function D2WidgetPanel({
     // can tailor behavior (e.g., sequence diagrams need synthetic node defaults)
     let diagramType: string | undefined = undefined;
     if (d2Code.includes('sql_table')) diagramType = 'erd';
-    else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
+    // Prefer layer detection when appropriate, but avoid classifying a
+    // diagram as 'layer' when it appears to be a flowchart. Flowchart
+    // diagrams should use the simple Node editor for parent boxes.
+    // Also avoid treating structured diagrams (ER / UML class) as layer.
+    else if (isLayer && !isStructured) diagramType = 'layer';
+    // Sequence diagrams should be detected before flowchart detection to avoid
+    // misclassification when diagram contains basic shape keywords.
     else if (isSequenceDiagram(d2Code)) diagramType = 'sequence';
+    else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
     else if (isUMLClassDiagram(d2Code)) diagramType = 'class';
-    else if (isLayer) diagramType = 'layer';
 
     const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection, diagramType);
 
