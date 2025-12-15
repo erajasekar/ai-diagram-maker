@@ -16,30 +16,30 @@ function getInfoMessage(opts: { isStructured?: boolean; isSequence?: boolean; is
     const { isStructured, isSequence, isLayer, diagramType } = opts;
 
     if (isStructured) {
-        return 'For ERD and UML diagrams, only color properties can be edited through the widget panel.';
+        return 'For ERD and UML diagrams the panel edits labels, colors and entity visibility. Schema, relationships or other structural changes must be made in the diagram source.';
     }
 
     if (isSequence || diagramType === 'sequence') {
-        return 'For Sequence diagrams, the widget panel edits labels and simple visual attributes only. Ordering and interaction structure should be changed in the diagram source.';
+        return 'For Sequence diagrams you can edit actor/lifeline names, message labels and basic visual styling (colors, fonts). Ordering and interaction structure must be edited in the diagram source.';
     }
 
     if (isLayer) {
-        return 'For layered diagrams, the panel supports editing layer labels, visibility and basic style (colors). Structural layer changes should be done in the diagram code.';
+        return 'For layered diagrams the panel edits layer labels, visibility and basic styles (colors, icons). Adding, removing or reordering layers requires editing the diagram source.';
     }
 
     if (diagramType === 'flowchart') {
-        return 'For Flowchart diagrams, you can edit node/edge labels and basic visual properties here. To change connectors, layout or flow structure, edit the diagram source.';
+        return 'For Flowchart diagrams edit node and connector labels, basic styles and visibility here. To change layout, connectors or the flow structure, edit the diagram source.';
     }
 
     if (diagramType === 'erd' || diagramType === 'uml') {
-        return 'For ERD and UML diagrams, only color properties can be edited through the widget panel.';
+        return 'For ERD and UML diagrams the panel edits labels, colors and visibility. Structural schema or relationship edits require changes to the diagram source.';
     }
 
     if (diagramType === 'network-architecture' || diagramType === 'system-architecture') {
-        return 'For architecture diagrams, the widget panel edits visual properties like labels, icons and colors. Topology or topology-level structural changes require editing the diagram source.';
+        return 'For architecture diagrams edit labels, icons, colors and simple annotations here. Topology, connectivity or major structural edits must be done in the diagram source.';
     }
 
-    return null;
+    return 'Use the panel to edit labels, visibility, colors and simple visual properties. Structural changes (layout, topology, ordering, connectors, relationships) must be made in the diagram source.';
 }
 
 export function D2WidgetPanelFooter({ hasChanges, onSave, isStructuredDiagram = false, isSequenceDiagram = false, isLayerDiagram = false, diagramType }: D2WidgetPanelFooterProps) {
