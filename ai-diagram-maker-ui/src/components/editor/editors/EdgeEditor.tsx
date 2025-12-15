@@ -57,7 +57,8 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
 
     const isER = diagramType === 'erd';
     const isStructured = isStructuredDiagram || diagramType === 'class';
-    const structuredExceptER = isStructured && !isER;
+    // For class diagrams, allow editing connection type/label and styles.
+    const structuredExceptER = isStructured && !isER && diagramType !== 'class';
     return (
         <div className="space-y-4">
             <FormField
@@ -109,7 +110,7 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, isS
                 disabled={structuredExceptER}
             />
 
-            {(isER || !isStructured) && (
+            {(isER || !isStructured || diagramType === 'class') && (
                 <>
                     <Separator />
 

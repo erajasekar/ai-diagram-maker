@@ -57,16 +57,20 @@ export function useD2ElementParser(
         }
 
         const rawSel = String(selectedDiagramId || '');
-        // If the selected id is a dotted id (parent.child) and the parent is a layer node,
-        // prefer extracting the parent block so the widget shows outer+inner properties.
+        // If the selected id is a dotted id (parent.child) or a composite id (parent::child),
+        // prefer extracting the parent block so the widget shows outer+inner properties
+        // (for composite text clicks we want the parent node to be edited for class/uml diagrams).
         let preferParent = false;
-        if (rawSel.includes('.')) {
-            const parentId = rawSel.split('.')[0];
+        if (rawSel.includes('.') || rawSel.includes('::')) {
+            const parentId = rawSel.includes('::') ? rawSel.split('::')[0] : rawSel.split('.')[0];
             try {
                 const parentExtract = extractHighlightedBlock(d2Code, parentId, false);
                 if (parentExtract) {
                     const parentParsed = parseD2Element(d2Code, parentExtract.startLine, parentExtract.endLine, parentId, diagramType);
-                    if (parentParsed && parentParsed.type === 'node' && (parentParsed.data as any).isLayerNode) {
+                    // Prefer the parent when it's a node. For dotted layer ids only prefer when
+                    // the parent is a layer node; for composite '::' text clicks prefer parent
+                    // when the parent is a node (this makes clicking inner text open the parent node).
+                    if (parentParsed && parentParsed.type === 'node' && (((parentParsed.data as any).isLayerNode) || rawSel.includes('::'))) {
                         // prefer parent extraction
                         if (process.env.NODE_ENV === 'development') {
                             // eslint-disable-next-line no-console

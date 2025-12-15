@@ -62,7 +62,7 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false,
                     placeholder="Enter markdown content..."
                     className="text-sm font-mono min-h-[200px]"
                     // Allow editing markdown for ER diagrams (title blocks) even if diagram is structured
-                    disabled={isStructuredDiagram && !(diagramType === 'erd')}
+                    disabled={isStructuredDiagram && !(diagramType === 'erd' || diagramType === 'class')}
                 />
                 <p className="text-xs text-muted-foreground">
                     Supports standard markdown: # headings, **bold**, *italic*, etc.

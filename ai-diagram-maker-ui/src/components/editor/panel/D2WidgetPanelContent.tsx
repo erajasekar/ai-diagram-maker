@@ -22,7 +22,8 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
     // the diagram is detected as a layer OR the parsed node itself
     // has been marked as a layer node by the parser.
     const parsedNodeIsLayer = element.type === 'node' && !!(element.data as any).isLayerNode;
-    const isLayerNode = element.type === 'node' && (isLayerDiagram || parsedNodeIsLayer);
+    // Do not treat class/uml diagrams as layer diagrams — force node editor for class diagrams
+    const isLayerNode = element.type === 'node' && (diagramType === 'class' ? false : (isLayerDiagram || parsedNodeIsLayer));
 
     return (
         <div className="flex-1 overflow-y-auto px-4 py-4">
@@ -38,7 +39,7 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
                 return <LayerNodeEditor element={element} onChange={onChange} />;
             })()}
             {element.type === 'node' && !isLayerNode && (
-                <NodeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} />
+                <NodeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} />
             )}
             {element.type === 'edge' && (
                 <EdgeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} />
