@@ -22,11 +22,11 @@ export const useRevisionViewer = ({
   const [isReverting, setIsReverting] = useState(false);
   const [revisionSvg, setRevisionSvg] = useState<string>('');
   const [isCompilingRevision, setIsCompilingRevision] = useState(false);
-  
+
   // Track the latest revision version
   const latestVersion = revisions.length > 0 ? revisions[0].version : 0;
   const isViewingLatest = currentViewingVersion === null || currentViewingVersion === latestVersion;
-  
+
   // Ref to track the current compilation
   const compilationAbortController = useRef<AbortController | null>(null);
 
@@ -49,7 +49,7 @@ export const useRevisionViewer = ({
           setCurrentViewingVersion(null);
         }
       } catch (error) {
-        console.error('Error loading revisions:', error);
+        // Error loading revisions
       } finally {
         setIsLoadingRevisions(false);
       }
@@ -71,7 +71,7 @@ export const useRevisionViewer = ({
     setIsCompilingRevision(true);
     try {
       const result = await compileD2ClientSide(d2Code, false);
-      
+
       // Check if compilation was cancelled
       if (controller.signal.aborted) {
         return;
@@ -80,13 +80,11 @@ export const useRevisionViewer = ({
       if (result.svg) {
         setRevisionSvg(result.svg);
         onRevisionCompiled?.(result.svg, d2Code);
-      } else if (result.error) {
-        console.error('Error compiling revision D2 code:', result.error);
+      } else {
         setRevisionSvg('');
       }
     } catch (error) {
       if (!controller.signal.aborted) {
-        console.error('Error compiling revision:', error);
         setRevisionSvg('');
       }
     } finally {
@@ -103,7 +101,7 @@ export const useRevisionViewer = ({
 
     const currentVersion = currentViewingVersion ?? latestVersion;
     const currentIndex = revisions.findIndex(r => r.version === currentVersion);
-    
+
     if (currentIndex < revisions.length - 1) {
       const previousRevision = revisions[currentIndex + 1];
       setCurrentViewingVersion(previousRevision.version);
@@ -118,7 +116,7 @@ export const useRevisionViewer = ({
 
     const currentVersion = currentViewingVersion ?? latestVersion;
     const currentIndex = revisions.findIndex(r => r.version === currentVersion);
-    
+
     if (currentIndex > 0) {
       const nextRevision = revisions[currentIndex - 1];
       setCurrentViewingVersion(nextRevision.version);
@@ -134,13 +132,11 @@ export const useRevisionViewer = ({
   // Revert to the currently viewed revision
   const revertToRevision = useCallback(async () => {
     if (!diagramId || !currentViewingVersion || !currentWorkspaceId) {
-      console.error('Cannot revert: missing diagram ID, version, or workspace ID');
       return;
     }
 
     const revision = revisions.find(r => r.version === currentViewingVersion);
     if (!revision) {
-      console.error('Cannot find revision to revert to');
       return;
     }
 
@@ -148,7 +144,7 @@ export const useRevisionViewer = ({
     try {
       // Handle null diagramCode (source control stored diagrams)
       const d2Code = revision.diagramCode || '';
-      
+
       // Save the old code as a new revision
       const result = await saveDiagramRevisionOnlyAction({
         diagramId,
@@ -170,11 +166,9 @@ export const useRevisionViewer = ({
 
         // Notify parent that revert is complete
         onRevertComplete?.(d2Code);
-      } else {
-        console.error('Error reverting to revision:', result.error);
       }
     } catch (error) {
-      console.error('Error reverting to revision:', error);
+      // Error reverting
     } finally {
       setIsReverting(false);
     }
@@ -204,7 +198,7 @@ export const useRevisionViewer = ({
         setRevisions(result.data);
       }
     } catch (error) {
-      console.error('Error refreshing revisions:', error);
+      // Error refreshing
     }
   }, [diagramId]);
 

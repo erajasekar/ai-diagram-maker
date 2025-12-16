@@ -3,17 +3,9 @@
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
-import type { D2Element, D2MarkdownBlock } from '@/lib/d2-parser/types';
+import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
+import type { MarkdownEditorProps } from '../types/editor-types';
 import { FormField, StyleSection, SimpleInputField, ColorPickerField } from './components/FormFields';
-
-interface MarkdownEditorProps {
-    element: D2Element;
-    onChange: (element: D2Element) => void;
-    isStructuredDiagram?: boolean;
-    isSequenceDiagram?: boolean;
-    isLayerDiagram?: boolean;
-    diagramType?: string;
-}
 export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, diagramType }: MarkdownEditorProps) {
     const markdown = element.data as D2MarkdownBlock;
     const isLayerDiagram = diagramType === 'layer';

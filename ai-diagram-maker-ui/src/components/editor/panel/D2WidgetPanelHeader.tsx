@@ -2,12 +2,7 @@
 
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { D2Element } from '@/lib/d2-parser/types';
-
-interface D2WidgetPanelHeaderProps {
-    element: D2Element;
-    onClose: () => void;
-}
+import type { D2WidgetPanelHeaderProps } from '../types/panel-types';
 
 const ELEMENT_TYPE_LABELS: Record<string, string> = {
     field: 'Edit Field',

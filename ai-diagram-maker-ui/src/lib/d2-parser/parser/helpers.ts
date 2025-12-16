@@ -1,21 +1,18 @@
 import type { D2ElementType } from '../types';
+import { isEdgePattern, isFieldPattern } from './arrow-detection-utils';
 
 export function determineElementType(code: string, selectedDiagramId: string): D2ElementType | null {
-    if (selectedDiagramId.includes('->') || selectedDiagramId.includes('<-') || selectedDiagramId.includes('<->') || selectedDiagramId.includes('--')) {
+    if (isEdgePattern(selectedDiagramId)) {
         return 'edge';
     }
 
-    if (selectedDiagramId.includes('::')) {
+    if (isFieldPattern(selectedDiagramId)) {
         return 'field';
     }
 
-    if (code.includes('->') || code.includes('<-') || code.includes('<->') || code.includes('--')) {
+    if (isEdgePattern(code)) {
         return 'edge';
     }
-
-    // Only treat as a top-level markdown block when a top-level `label: |md` exists
-    // and the block is not a node declaration. Avoid classifying node blocks
-    // that have `label: |md` as pure markdown so node-level markdown remains editable.
     const lines = code.split('\n');
     let depth = 0;
     for (const raw of lines) {
@@ -29,12 +26,9 @@ export function determineElementType(code: string, selectedDiagramId: string): D
             const declMatch = firstLine.match(/^([\w-]+):\s*([^{]+)?\s*(\{|$)/);
             if (declMatch) {
                 const declaredId = declMatch[1];
-                // Special-case: treat `title` blocks as top-level markdown so their
-                // markdown content is preserved and editable (ER diagrams use this).
                 if (declaredId.toLowerCase() === 'title') {
                     return 'markdown';
                 }
-                // Otherwise it's a node with a markdown label; don't classify as top-level markdown
                 break;
             }
             return 'markdown';

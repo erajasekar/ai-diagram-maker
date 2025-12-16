@@ -166,7 +166,7 @@ export const useD2CodeProcessor = ({
 
       // Ensure workspaceId is provided - this should never happen with proper UI flow
       if (!currentWorkspaceId) {
-        console.error('❌ No workspaceId provided for diagram save operation');
+
         return;
       }
 
@@ -208,7 +208,6 @@ export const useD2CodeProcessor = ({
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
 
-          console.log(`✅ DiagramRevision saved: ${latestRevision.id} (diagram: ${diagram.id})`);
 
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
@@ -216,15 +215,10 @@ export const useD2CodeProcessor = ({
           diagramIdRef.current = diagram.id;
           diagramRevisionIdRef.current = latestRevision.id;
           latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
-        } else {
-          console.error('❌ Failed to save diagram revision:', result.error);
+
         }
       } else {
-        // Save diagram revision with conversation tracking
-        // Note: Code2prompt tokens are now tracked separately (not combined here)
-        // This prevents double-counting since code2prompt saves its own conversation record
-
-        // Check if this diagram came from code2prompt
+        
         const code2PromptMetadata = code2PromptMetadataRef?.current;
 
         // Use only diagram generation token usage (no combining with code2prompt)
@@ -292,7 +286,6 @@ export const useD2CodeProcessor = ({
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0];
 
-          console.log(`✅ Diagram saved: ${diagram.id} (revision: ${latestRevision.id})`);
 
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
@@ -308,12 +301,10 @@ export const useD2CodeProcessor = ({
               await CreditSyncService.syncAfterCreditConsumption(result.data.conversation.creditsConsumed);
             }
           }
-        } else {
-          console.error('❌ Failed to save diagram:', result.error);
         }
       }
     } catch (error) {
-      console.error('❌ Error saving diagram to database:', error);
+      // Error saving diagram
     }
   }, [currentWorkspaceIdRef, code2PromptMetadataRef]);
 
@@ -455,15 +446,11 @@ export const useD2CodeProcessor = ({
         diagramRevisionIdRef.current = latestRevision.id;
         latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
 
-        // Load D2 code and compile it
-        // Note: diagramCode can be null if stored in source control
         const d2Code = latestRevision.diagramCode || "";
         setCurrentD2Code(d2Code);
         setEditableD2Code(d2Code);
         setHasUnsavedChanges(false);
 
-        // Compile the D2 code to show the diagram
-        // Also call renderD2WithTerrastruct to ensure streamingD2Html is set
         compileD2Code(d2Code, false);
         // renderD2WithTerrastruct(d2Code);
 
@@ -471,15 +458,7 @@ export const useD2CodeProcessor = ({
     }
   }, [initialDiagram, initialDiagramId, compileD2Code]);
 
-  // Helper function to process extracted D2 code
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const processD2Code = useCallback((d2Code: string, _source: D2CodeSource) => {
-    // Note: source parameter is required by interface but not currently used in implementation
-    // It's kept for API consistency and potential future use for source-specific processing
-
-    // Don't clear diagram ID - we want to update existing diagrams, not create new ones
-    // The diagram ID should only be cleared when explicitly creating a new diagram
-    // (e.g., when user clicks "New Diagram" button or navigates to /diagram/new)
 
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);

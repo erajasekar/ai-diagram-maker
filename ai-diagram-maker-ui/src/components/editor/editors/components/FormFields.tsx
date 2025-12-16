@@ -4,19 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ColorPicker } from '@/components/ui/ColorPicker';
-
-interface FormFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  type?: string;
-  className?: string;
-  min?: string;
-  max?: string;
-  disabled?: boolean;
-}
+import type { FormFieldProps, ColorPickerFieldProps, SelectFieldProps, StyleSectionProps, SimpleInputFieldProps } from '../../types/form-field-types';
 
 export function FormField({
   id,
@@ -49,15 +37,6 @@ export function FormField({
     </div>
   );
 }
-
-interface ColorPickerFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-}
-
 export function ColorPickerField({
   id,
   label,
@@ -86,17 +65,6 @@ export function ColorPickerField({
       </div>
     </div>
   );
-}
-
-interface SelectFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: readonly { value: string; label: string }[];
-  placeholder?: string;
-  className?: string;
-  disabled?: boolean;
 }
 
 export function SelectField({
@@ -130,11 +98,6 @@ export function SelectField({
   );
 }
 
-interface StyleSectionProps {
-  children: React.ReactNode;
-  title?: string;
-}
-
 export function StyleSection({ children, title = 'Styles' }: StyleSectionProps) {
   return (
     <div className="space-y-3">
@@ -144,29 +107,13 @@ export function StyleSection({ children, title = 'Styles' }: StyleSectionProps) 
   );
 }
 
-interface SimpleInputFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  helpText?: string;
-  type?: string;
-  min?: string;
-  max?: string;
-  disabled?: boolean;
-}
-
 export function SimpleInputField({
   id,
   label,
   value,
   onChange,
   placeholder,
-  helpText,
   type = 'text',
-  min,
-  max,
   disabled = false,
 }: SimpleInputFieldProps) {
   return (
@@ -181,13 +128,8 @@ export function SimpleInputField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className="text-sm"
-        min={min}
-        max={max}
         disabled={disabled}
       />
-      {helpText && (
-        <p className="text-xs text-muted-foreground">{helpText}</p>
-      )}
     </div>
   );
 }

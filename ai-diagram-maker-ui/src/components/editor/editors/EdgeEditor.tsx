@@ -2,20 +2,12 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
+import type { D2Connection } from '@/lib/d2-parser/types';
+import type { EdgeEditorProps } from '../types/editor-types';
 import { D2_CONNECTION_TYPES } from '@/lib/d2-parser/constants';
 import { FormField, StyleSection, SimpleInputField, SelectField, ColorPickerField } from './components/FormFields';
 import { CONNECTION_TYPE_LABELS, LINE_STYLE_OPTIONS } from './constants';
 import { useState, useEffect } from 'react';
-
-interface EdgeEditorProps {
-    element: D2Element;
-    onChange: (element: D2Element) => void;
-    isStructuredDiagram?: boolean;
-    isSequenceDiagram?: boolean;
-    isLayerDiagram?: boolean;
-    diagramType?: string;
-}
 
 export function EdgeEditor({ element, onChange, isStructuredDiagram = false, diagramType }: EdgeEditorProps) {
     const edge = element.data as D2Connection;

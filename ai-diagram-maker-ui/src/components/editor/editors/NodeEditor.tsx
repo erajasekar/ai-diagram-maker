@@ -2,18 +2,10 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import type { D2Element, D2Node } from '@/lib/d2-parser/types';
+import type { D2Node, D2Field } from '@/lib/d2-parser/types';
+import type { NodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
-
-interface NodeEditorProps {
-    element: D2Element;
-    onChange: (element: D2Element) => void;
-    isStructuredDiagram: boolean;
-    isSequenceDiagram?: boolean;
-    isLayerDiagram?: boolean;
-    diagramType?: string;
-}
 export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, diagramType }: NodeEditorProps) {
     const node = element.data as D2Node;
     // Always use default style for synthetic sequence nodes if style is missing or empty
@@ -49,7 +41,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
     // Fallback: also treat structured diagrams as potential class diagrams when fields exist
     const hasFields = Array.isArray(node.fields) && node.fields.length > 0;
 
-    const updateField = (index: number, updates: Partial<import('@/lib/d2-parser/types').D2Field>) => {
+    const updateField = (index: number, updates: Partial<D2Field>) => {
         const updatedFields = [...(node.fields || [])];
         updatedFields[index] = { ...updatedFields[index], ...updates };
         updateNode({ fields: updatedFields });

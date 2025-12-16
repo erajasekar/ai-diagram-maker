@@ -3,14 +3,7 @@
 import { ZoomIn, ZoomOut, Maximize, RotateCw } from "lucide-react";
 import { ZOOM_CONFIG } from '@/lib/diagram-types';
 import { Button } from '@/components/ui/button';
-
-interface ZoomControlsProps {
-  zoomScale: number;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onFitToPage: () => void;
-  onResetZoom: () => void;
-}
+import type { ZoomControlsProps } from './types';
 
 export const ZoomControls = ({
   zoomScale,

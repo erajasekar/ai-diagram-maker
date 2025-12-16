@@ -1,5 +1,7 @@
 import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';
+import { ARROW_PATTERN_REGEX, normalizeArrowPattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
+import type { D2ConnectionType } from '@/lib/d2-parser/constants';
 
 interface ExtractedBlock {
     code: string;
@@ -10,6 +12,15 @@ interface ExtractedBlock {
 interface SyntheticResult {
     element: D2Element;
     blockInfo: BlockInfo;
+}
+
+/**
+ * Checks if a line contains an edge/arrow pattern
+ * @param line - The line to check
+ * @returns true if the line contains an arrow pattern
+ */
+function isEdgeLine(line: string): boolean {
+    return ARROW_PATTERN_REGEX.test(line);
 }
 
 export function findSyntheticElement(
@@ -52,34 +63,36 @@ export function findSyntheticElement(
 
         if (foundLine >= 0) {
             // For sequence diagrams, extract diagram-level style defaults if present
-            const ln = lines[foundLine].trim();
+            const line = lines[foundLine].trim();
 
             // Only return a synthetic edge when the raw selection explicitly
             // indicates an edge (e.g., contains an arrow token). This prevents
             // actor/shape clicks (which often only appear on edge lines) from
             // incorrectly opening the Edge editor instead of the Node editor.
-            const raw = String(selectedDiagramId || '');
-            const rawIndicatesEdge = /-->|->|<--|<-|<->|--/.test(raw);
+            const rawSelection = String(selectedDiagramId || '');
+            const rawIndicatesEdge = ARROW_PATTERN_REGEX.test(rawSelection);
 
-            const edgeMatch = ln.match(/^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/);
+            const edgeMatch = line.match(/^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/);
             if (edgeMatch && rawIndicatesEdge) {
-                const src = edgeMatch[1];
-                let conn = edgeMatch[2];
-                const tgt = edgeMatch[3];
-                const lbl = edgeMatch[4];
-                if (conn === '-->' || conn === '<--') conn = '->';
+                const source = edgeMatch[1];
+                let connector = edgeMatch[2];
+                const target = edgeMatch[3];
+                const label = edgeMatch[4];
+
+                // Normalize arrow patterns
+                connector = normalizeArrowPattern(connector);
 
                 const connection: D2Connection = {
-                    source: src,
-                    target: tgt,
-                    connectionType: conn as import('@/lib/d2-parser/constants').D2ConnectionType,
-                    range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: ln.length } }
+                    source,
+                    target,
+                    connectionType: connector as D2ConnectionType,
+                    range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: line.length } }
                 };
-                if (lbl) connection.label = lbl;
+                if (label) connection.label = label;
 
                 const syntheticEdge: D2Element = {
                     type: 'edge',
-                    id: `${src} ${conn} ${tgt}`,
+                    id: `${source} ${connector} ${target}`,
                     range: connection.range,
                     data: connection
                 };
@@ -122,38 +135,72 @@ export function findSyntheticElement(
     return null;
 }
 
+/**
+ * Extracts the label text from a quoted string
+ * @param text - The text potentially containing a quoted label
+ * @returns The extracted label or empty string
+ */
+function extractQuotedLabel(text: string): string {
+    const quotedMatch = text.match(/"([^"]+)"/);
+    return quotedMatch ? quotedMatch[1].trim() : '';
+}
+
+/**
+ * Extracts the label from the part after '::' separator
+ * @param text - The raw selection text
+ * @returns The extracted label or empty string
+ */
+function extractLabelAfterSeparator(text: string): string {
+    const afterParts = text.split('::');
+    if (afterParts.length > 1) {
+        let label = afterParts.slice(1).join('::').trim();
+        // Remove occurrence markers like [0]
+        label = label.replace(/\[\d+\]\s*$/, '').trim();
+        // Remove surrounding parentheses and quotes
+        label = label.replace(/^\(|\)$/g, '').replace(/^['"]|['"]$/g, '').trim();
+        return label;
+    }
+    return '';
+}
+
+/**
+ * Checks if a line contains the given label (either raw or quoted)
+ * @param line - The line to check
+ * @param label - The label to find
+ * @returns true if the line contains the label
+ */
+function lineContainsLabel(line: string, label: string): boolean {
+    const hasRawLabel = line.includes(label);
+    const hasQuotedLabel = line.includes(`"${label}"`) || line.includes(`'${label}'`);
+    return hasRawLabel || hasQuotedLabel;
+}
+
 export function findClickedLabelExtract(
     d2Code: string,
     rawSelection: string,
     extracted: ExtractedBlock
 ): ExtractedBlock | null {
-    let clickedLabel = '';
-    const quotedMatch = rawSelection.match(/"([^"]+)"/);
+    // Try to extract the clicked label from quoted text first
+    let clickedLabel = extractQuotedLabel(rawSelection);
 
-    if (quotedMatch) {
-        clickedLabel = quotedMatch[1].trim();
-    } else {
-        const afterParts = rawSelection.split('::');
-        if (afterParts.length > 1) {
-            clickedLabel = afterParts.slice(1).join('::').trim().replace(/\[\d+\]\s*$/, '').trim();
-            clickedLabel = clickedLabel.replace(/^\(|\)$/g, '').replace(/^['"]|['"]$/g, '').trim();
-        }
+    // If not found in quotes, try extracting from after '::' separator
+    if (!clickedLabel) {
+        clickedLabel = extractLabelAfterSeparator(rawSelection);
     }
 
+    // If no label found or it's already in the extracted code, return null
     if (!clickedLabel || extracted.code.includes(clickedLabel)) {
         return null;
     }
 
+    // Search for the label in edge lines
     const allLines = d2Code.split(/\r?\n/);
     for (let i = 0; i < allLines.length; i++) {
-        const ln = allLines[i];
-        if (!isEdgeLine(ln)) continue;
+        const line = allLines[i];
+        if (!isEdgeLine(line)) continue;
 
-        const hasRaw = ln.includes(clickedLabel);
-        const hasQuoted = ln.includes(`"${clickedLabel}"`) || ln.includes(`'${clickedLabel}'`);
-
-        if (hasRaw || hasQuoted) {
-            return { code: ln.trim(), startLine: i, endLine: i };
+        if (lineContainsLabel(line, clickedLabel)) {
+            return { code: line.trim(), startLine: i, endLine: i };
         }
     }
 
@@ -191,8 +238,4 @@ export function findOccurrenceExtract(
     }
 
     return null;
-}
-
-function isEdgeLine(line: string): boolean {
-    return line.includes('->') || line.includes('-->') || line.includes('<-') || line.includes('<--');
 }

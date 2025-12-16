@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from 'next/navigation';
 import { toast } from "sonner";
+import type { DiagramChatPageProps } from './types';
 import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
 import { D2WidgetPanel } from './editor/D2WidgetPanel';
@@ -17,12 +18,11 @@ import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
-import { isFlowchartDiagram, isSequenceDiagram } from '@/lib/d2-parser/diagram-type-detector';
+import { getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
 import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
-import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { Button } from './ui/button';
@@ -36,11 +36,6 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-
-interface DiagramChatPageProps {
-  diagramId?: string; // "new" for new diagram, actual ID for existing
-  initialDiagram?: DiagramWithLatestRevision; // Pre-loaded diagram data
-}
 
 export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
@@ -732,8 +727,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 handleCanvasInteractionStart();
                 zoomControls.resetZoom();
               }}
-              isFlowchart={isFlowchartDiagram(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
-              isSequence={isSequenceDiagram(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
+              diagramType={getDiagramType(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);

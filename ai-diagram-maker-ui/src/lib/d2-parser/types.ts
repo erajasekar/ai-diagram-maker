@@ -1,3 +1,5 @@
+import type { D2ConnectionType } from './constants';
+
 export type D2ElementType = 'field' | 'node' | 'edge' | 'markdown' | 'unknown';
 
 export interface D2Position {
@@ -55,7 +57,7 @@ export interface D2Connection {
     target: string;
     label?: string;
     style?: D2Style;
-    connectionType: import('./constants').D2ConnectionType;
+    connectionType: D2ConnectionType;
     range: D2Range;
 }
 

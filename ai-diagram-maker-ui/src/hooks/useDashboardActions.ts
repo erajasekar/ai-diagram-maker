@@ -2,11 +2,11 @@
 
 import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { 
-  deleteDiagramAction, 
-  moveDiagramAction, 
+import {
+  deleteDiagramAction,
+  moveDiagramAction,
   renameDiagramAction,
-  deleteWorkspaceAction 
+  deleteWorkspaceAction
 } from '@/app/actions/dashboard-actions'
 import { workspaceCacheUtils } from '@/lib/workspace-cache-utils'
 import type { Workspace, Diagram, WorkspaceSelection } from '@/types/dashboard'
@@ -27,7 +27,6 @@ export function useDashboardActions(
         await deleteDiagramAction(diagram.id)
         router.refresh()
       } catch (error) {
-        console.error('Failed to delete diagram:', error)
         // TODO: Add proper error handling/toast notification
       }
     })
@@ -37,16 +36,15 @@ export function useDashboardActions(
     startTransition(async () => {
       try {
         await deleteWorkspaceAction(workspace.id)
-        
+
         // Invalidate workspace cache
         workspaceCacheUtils.removeWorkspaceOptimistically(workspace.id)
-        
+
         if (selectedWorkspace === workspace.id) {
           setSelectedWorkspace('recent')
         }
         router.refresh()
       } catch (error) {
-        console.error('Failed to delete workspace:', error)
         // TODO: Add proper error handling/toast notification
       }
     })
@@ -58,7 +56,6 @@ export function useDashboardActions(
         await moveDiagramAction(diagramId, newWorkspaceId)
         router.refresh()
       } catch (error) {
-        console.error('Failed to move diagram:', error)
         // TODO: Add proper error handling/toast notification
       }
     })
@@ -70,7 +67,6 @@ export function useDashboardActions(
         await renameDiagramAction(diagramId, newTitle)
         router.refresh()
       } catch (error) {
-        console.error('Failed to rename diagram:', error)
         // TODO: Add proper error handling/toast notification
       }
     })

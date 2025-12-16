@@ -1,5 +1,6 @@
 
 import type { D2Element, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style } from '../types';
+import type { D2ConnectionType } from '../constants';
 import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
 
@@ -78,9 +79,8 @@ export function parseField(code: string, startLine: number, endLine: number, sel
     }
 
     // Fallback: try to parse first matching field-like line
-    const fallbackMatch = code.match(/^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/m);
+    const fallbackMatch = code.match(/^\s*([+\-#])([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/m);
     if (!fallbackMatch) {
-        console.warn('⚠️ Parser: Failed to parse field:', code);
         return null;
     }
     const visibility = fallbackMatch[1] || '';
@@ -546,22 +546,11 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
     if (fields.length > 0) {
         node.fields = fields;
     }
-
-    // Apply ER diagram defaults when requested: ensure sensible fill/stroke/stroke-width defaults
-    // Note: do NOT create an outer `node.style` object when it did not exist in the source.
-    // This prevents the generator from emitting default outer style lines when the user
-    // only edits inner fields. Instead, apply defaults only to inner field styles and
-    // to existing outer styles.
     if (diagramType === 'erd') {
         const defaultFill = '#FFFFFF';
         const defaultStroke = '#000000';
         const defaultStrokeWidth = 1;
 
-        // IMPORTANT: Do NOT mutate `node.style` here. Keep `node.style` exactly
-        // as parsed from the source so the generator only emits keys that were
-        // originally present (or explicitly changed by the user). Instead, when
-        // computing defaults for fields below, consult `node.style` without
-        // modifying it.
 
         if (node.fields && node.fields.length > 0) {
             for (const f of node.fields) {
@@ -584,9 +573,6 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
         node.labelExplicit = false;
     }
 
-    // For sequence diagram nodes, default shape to 'rectangle' only when
-    // the shape was not explicitly provided in the node block. Do not
-    // override explicit shape values (e.g., 'square').
     if (diagramType === 'sequence' && (!node.shape || node.shape === '')) {
         node.shape = 'rectangle';
     }
@@ -620,7 +606,7 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
     const connection: D2Connection = {
         source,
         target,
-        connectionType: connectionType as import('../constants').D2ConnectionType,
+        connectionType: connectionType as D2ConnectionType,
         range: {
             start: { line: startLine, column: 0 },
             end: { line: endLine, column: lines[lines.length - 1].length }

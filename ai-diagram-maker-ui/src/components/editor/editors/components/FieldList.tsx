@@ -8,41 +8,35 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import type { D2Field } from '@/lib/d2-parser/types';
+import type { FieldListProps } from '../../types/editor-types';
 import { D2_CONSTRAINTS } from '@/lib/d2-parser/constants';
-
-interface FieldListProps {
-  fields: D2Field[];
-  onFieldsChange: (fields: D2Field[]) => void;
-  isStructuredDiagram?: boolean;
-}
+import {
+  addFieldToList,
+  removeFieldFromList,
+  updateFieldInList,
+  isValidFieldName
+} from '@/lib/d2-parser/utils/field-operations';
 
 export function FieldList({ fields, onFieldsChange, isStructuredDiagram = false }: FieldListProps) {
   const [newFieldName, setNewFieldName] = useState('');
   const [newFieldType, setNewFieldType] = useState('');
 
   const addField = () => {
-    if (!newFieldName) return;
+    if (!isValidFieldName(newFieldName)) return;
 
-    const newField: D2Field = {
-      name: newFieldName,
-      type: newFieldType,
-      range: { start: { line: 0, column: 0 }, end: { line: 0, column: 0 } },
-    };
-
-    onFieldsChange([...fields, newField]);
+    const updatedFields = addFieldToList(fields, newFieldName, newFieldType);
+    onFieldsChange(updatedFields);
     setNewFieldName('');
     setNewFieldType('');
   };
 
   const removeField = (index: number) => {
-    const updatedFields = [...fields];
-    updatedFields.splice(index, 1);
+    const updatedFields = removeFieldFromList(fields, index);
     onFieldsChange(updatedFields);
   };
 
   const updateField = (index: number, updates: Partial<D2Field>) => {
-    const updatedFields = [...fields];
-    updatedFields[index] = { ...updatedFields[index], ...updates };
+    const updatedFields = updateFieldInList(fields, index, updates);
     onFieldsChange(updatedFields);
   };
 

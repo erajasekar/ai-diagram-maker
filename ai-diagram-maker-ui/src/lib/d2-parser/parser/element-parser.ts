@@ -30,7 +30,6 @@ export function parseD2Element(
                 const node = parseNode(elementCode, startLine, endLine, selectedDiagramId, diagramType);
                 return node;
             } catch (e) {
-                console.error('PARSER_ERROR: parseNode threw', e);
                 return null;
             }
         case 'edge':

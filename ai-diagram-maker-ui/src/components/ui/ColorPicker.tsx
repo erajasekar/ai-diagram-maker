@@ -1,12 +1,5 @@
 import React from "react";
-
-interface ColorPickerProps {
-    id?: string;
-    value: string;
-    onChange: (value: string) => void;
-    className?: string;
-    style?: React.CSSProperties;
-}
+import type { ColorPickerProps } from './types';
 
 export const ColorPicker: React.FC<ColorPickerProps> = ({
     id,

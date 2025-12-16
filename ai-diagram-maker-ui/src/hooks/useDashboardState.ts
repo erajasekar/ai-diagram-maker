@@ -2,16 +2,13 @@
 
 import { useState, useMemo } from 'react'
 import { searchDiagramsAction } from '@/app/actions/dashboard-actions'
-import type { 
-  Diagram, 
-  DashboardData, 
+import type {
+  Diagram,
+  DashboardData,
   WorkspaceSelection,
-  DashboardFilterState 
+  DashboardFilterState
 } from '@/types/dashboard'
 
-/**
- * Custom hook for managing dashboard state including search, filtering, and workspace selection
- */
 export function useDashboardState(initialData: DashboardData) {
   // Filter state
   const [selectedWorkspace, setSelectedWorkspace] = useState<WorkspaceSelection>('recent')
@@ -24,36 +21,35 @@ export function useDashboardState(initialData: DashboardData) {
     if (searchTerm && searchResults.length > 0) {
       return searchResults
     }
-    
+
     if (selectedWorkspace === 'recent') {
       return initialData.recentDiagrams
     }
-    
+
     if (selectedWorkspace) {
       return initialData.allDiagrams.filter(
         d => d.workspace?.id === selectedWorkspace || d.workspaceId === selectedWorkspace
       )
     }
-    
+
     return initialData.recentDiagrams
   }, [selectedWorkspace, searchTerm, searchResults, initialData])
 
   // Search handler
   const handleSearch = async (term: string) => {
     setSearchTerm(term)
-    
+
     if (!term.trim()) {
       setSearchResults([])
       setIsSearching(false)
       return
     }
-    
+
     setIsSearching(true)
     try {
       const results = await searchDiagramsAction(term)
       setSearchResults(results)
     } catch (error) {
-      console.error('Search failed:', error)
       setSearchResults([])
     } finally {
       setIsSearching(false)

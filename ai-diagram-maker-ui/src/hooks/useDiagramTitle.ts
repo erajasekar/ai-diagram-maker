@@ -13,9 +13,9 @@ interface UseDiagramTitleReturn {
   setTitle: (title: string) => void;
 }
 
-export const useDiagramTitle = ({ 
-  diagramId, 
-  initialTitle = "New Diagram" 
+export const useDiagramTitle = ({
+  diagramId,
+  initialTitle = "New Diagram"
 }: UseDiagramTitleProps): UseDiagramTitleReturn => {
   const [title, setTitle] = useState<string>(initialTitle);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
@@ -35,25 +35,25 @@ export const useDiagramTitle = ({
     }
 
     const trimmedTitle = newTitle.trim();
-    
+
     // Don't make server action call if title hasn't changed
     if (trimmedTitle === title) {
       return;
     }
 
     setIsUpdating(true);
-    
+
     try {
       const result = await updateDiagramTitleAction(diagramId, trimmedTitle);
-      
+
       if (result.success && result.data) {
         setTitle(result.data.title);
-        console.log('✅ Diagram title updated successfully:', result.data.title);
+
       } else {
         throw new Error(result.error || 'Failed to update title');
       }
     } catch (error) {
-      console.error('❌ Failed to update diagram title:', error);
+
       throw error;
     } finally {
       setIsUpdating(false);

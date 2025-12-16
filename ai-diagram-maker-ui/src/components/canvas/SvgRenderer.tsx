@@ -1,28 +1,7 @@
 "use client";
 
 import { findElementIdInDomTree, isEdgePattern, extractIdsFromClasses } from '@/lib/svg-element-selection';
-
-interface SvgRendererProps {
-  compiledSvg: string;
-  diagramContainerRef: React.RefObject<HTMLDivElement | null>;
-  svgWrapperRef: React.RefObject<HTMLDivElement | null>;
-  hasDragged?: boolean;
-  onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
-  onDoubleClick?: () => void;
-  onElementClick?: (id: string, isTextClick?: boolean) => void;
-  className?: string;
-  viewMode?: 'chat' | 'code';
-  isFlowchart?: boolean;
-  isSequence?: boolean;
-}
-
-/**
- * Shared SVG rendering component used by both DiagramCanvas and FullscreenDiagramViewer
- * Handles SVG display with proper sizing and aspect ratio
- * 
- * Debug Mode: Set NEXT_PUBLIC_DEBUG_SVG_SELECTION=true in .env.local to enable
- * console logging for SVG element selection debugging
- */
+import type { SvgRendererProps } from './types';
 export const SvgRenderer = ({
   compiledSvg,
   diagramContainerRef,
@@ -32,11 +11,10 @@ export const SvgRenderer = ({
   onDoubleClick,
   onElementClick,
   className = "bg-muted/30",
-  viewMode = 'chat'
-  , isFlowchart = false, isSequence = false
+  viewMode = 'chat',
+  diagramType
 }: SvgRendererProps) => {
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    // Don't trigger element selection if user was dragging
     if (!onElementClick || hasDragged) {
       return;
     }
@@ -45,34 +23,16 @@ export const SvgRenderer = ({
     if (!target) return;
 
     const wrapper = event.currentTarget;
-    // Enable debug mode in development or when explicitly set
-    const debugMode = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true';
 
     const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper);
-    if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true') {
-      try {
-        // Log basic click context for debugging
-        console.debug('SVG_CLICK_DEBUG:', {
-          isFlowchart,
-          resolvedId: id,
-          textContent,
-          isTextClick,
-          targetTag: target?.tagName,
-          targetClass: target?.className
-        });
-      } catch {
-        // ignore logging errors
-      }
-    }
 
     // For flowchart and sequence diagrams, prefer the parent shape when clicking on label text
-    // Attempt a parent lookup if no id was resolved for a text click
-    if (isTextClick && (isFlowchart || isSequence)) {
+    const isFlowchartOrSequence = diagramType === 'flowchart' || diagramType === 'sequence';
+    if (isTextClick && isFlowchartOrSequence) {
       // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
       if (id) {
         try {
           if (!isEdgePattern(id)) {
-            if (debugMode) console.debug('SVG_CLICK_DEBUG: sequence/flowchart text click - selecting parent block', { id });
             onElementClick?.(id, false);
             return;
           }
@@ -80,21 +40,7 @@ export const SvgRenderer = ({
           // ignore and fallthrough to parent lookup
         }
       }
-      // Attempt a parent lookup if no id was resolved for a text click
 
-      // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
-      if (id) {
-        try {
-          if (!isEdgePattern(id)) {
-            if (debugMode) console.debug('SVG_CLICK_DEBUG: flowchart text click - selecting parent block', { id });
-            onElementClick?.(id, false);
-            return;
-          }
-        } catch {
-          // ignore and fallthrough to parent lookup
-        }
-      }
-      // Attempt a parent lookup if no id was resolved for a text click
       try {
         // Use utilities from svg-element-selection (imported at top)
         let el: HTMLElement | null = target as HTMLElement;
@@ -113,9 +59,6 @@ export const SvgRenderer = ({
 
         if (parentId) {
           const composite = textContent ? `${parentId}::${textContent}` : parentId;
-          if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEBUG_SVG_SELECTION === 'true') {
-            console.debug('SVG_CLICK_DEBUG: fallback parentId found', { parentId, composite });
-          }
           onElementClick?.(composite, true);
           return;
         }
@@ -130,26 +73,16 @@ export const SvgRenderer = ({
       // If this is an edge block click and label text is available, append it
       if (!isTextClick && textContent && textContent.length > 0) {
         compositeId = `${id}::${textContent}`;
-        if (debugMode) {
-          console.log('✅ Block click - passing composite ID:', compositeId);
-        }
+
         onElementClick(compositeId, false);
       } else if (isTextClick && textContent) {
         compositeId = `${id}::${textContent}`;
-        if (debugMode) {
-          console.log('✅ Text click - passing composite ID:', compositeId);
-        }
+
         onElementClick(compositeId, isTextClick);
       } else {
-        if (debugMode) {
-          console.log('✅ Block click - passing ID:', id);
-        }
         onElementClick(id, false);
       }
-    } else {
-      if (debugMode) console.log('⚠️ No ID found - click ignored');
     }
-    if (debugMode) console.log('=== SVG RENDERER: Click Handler Ended ===\n');
   }; return (
     <div
       ref={diagramContainerRef}

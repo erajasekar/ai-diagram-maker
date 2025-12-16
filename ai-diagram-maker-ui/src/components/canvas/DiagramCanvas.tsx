@@ -1,88 +1,15 @@
 "use client";
 
 import { Copy, Maximize2 } from "lucide-react";
-import { type AspectRatio } from '@/lib/diagram-export';
-import { type ViewMode } from '@/lib/diagram-types';
+import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
+import { ViewEditToggle } from './ViewEditToggle';
 import { Button } from '@/components/ui/button';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
-import { Eye, Pencil } from 'lucide-react';
-
-// Constants
-const TOGGLE_CONTAINER_CLASSES = "flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border";
-const INACTIVE_BUTTON_CLASSES = "text-muted-foreground hover:text-foreground hover:bg-background/50";
-
-// Reusable View/Edit Toggle Component
-interface ViewEditToggleProps {
-  viewMode: ViewMode;
-  onViewModeChange: (mode: ViewMode) => void;
-  size?: 'mobile' | 'desktop';
-}
-
-const ViewEditToggle = ({ viewMode, onViewModeChange, size = 'desktop' }: ViewEditToggleProps) => {
-  const isViewMode = viewMode === 'chat';
-  const isEditMode = viewMode === 'code';
-  const isMobile = size === 'mobile';
-
-  const buttonHeight = isMobile ? 'h-7' : 'h-8';
-  const buttonPadding = 'px-3';
-  const textSize = isMobile ? 'text-xs' : 'text-sm';
-  const iconSize = isMobile ? 'w-3 h-3' : 'w-3.5 h-3.5';
-
-  return (
-    <div className={TOGGLE_CONTAINER_CLASSES}>
-      <Button
-        onClick={() => onViewModeChange('chat')}
-        variant={isViewMode ? "default" : "ghost"}
-        size="sm"
-        className={`${buttonHeight} ${buttonPadding} ${textSize} font-medium transition-all ${isViewMode ? '' : INACTIVE_BUTTON_CLASSES
-          }`}
-      >
-        <Eye className={`${iconSize} mr-1.5`} />
-        View
-      </Button>
-      <Button
-        onClick={() => onViewModeChange('code')}
-        variant={isEditMode ? "default" : "ghost"}
-        size="sm"
-        className={`${buttonHeight} ${buttonPadding} ${textSize} font-medium transition-all ${isEditMode ? '' : INACTIVE_BUTTON_CLASSES
-          }`}
-      >
-        <Pencil className={`${iconSize} mr-1.5`} />
-        Edit
-      </Button>
-    </div>
-  );
-};
-
-interface DiagramCanvasProps {
-  compiledSvg: string;
-  streamingD2Html: string;
-  isStreamingD2: boolean;
-  isAutoFixingError: boolean;
-  compilationError: string;
-  isErrorFromLLM: boolean;
-  copySuccess: boolean;
-  diagramContainerRef: React.RefObject<HTMLDivElement | null>;
-  svgWrapperRef: React.RefObject<HTMLDivElement | null>;
-  canvasRef: React.RefObject<HTMLDivElement | null>;
-  zoomScale: number;
-  hasDragged?: boolean;
-  viewMode?: ViewMode;
-  onCopy: () => void;
-  onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
-  onFitToPage: () => void;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onResetZoom: () => void;
-  onElementClick?: (id: string, isTextClick?: boolean) => void;
-  isFlowchart?: boolean;
-  isSequence?: boolean;
-}
 
 export const DiagramCanvas = ({
   compiledSvg,
@@ -102,8 +29,8 @@ export const DiagramCanvas = ({
   onZoomIn,
   onZoomOut,
   onResetZoom,
-  onElementClick
-  , isFlowchart = false, isSequence = false
+  onElementClick,
+  diagramType
 }: DiagramCanvasProps) => {
   // Disable dragging when in code mode to allow reliable element clicking
   const isDragEnabled = viewMode === 'chat';
@@ -114,9 +41,6 @@ export const DiagramCanvas = ({
     }
 
     if (compilationError) {
-      // Parse the error message into structured details
-      // For auto-fix failures, the compilationError contains the full message
-      // For regular errors, it contains the detailed error from D2 compiler
       const autoFixContext = createAutoFixContext(compilationError, isErrorFromLLM);
 
       let errorDetails;
@@ -171,10 +95,9 @@ export const DiagramCanvas = ({
             hasDragged={hasDragged}
             onStartDrag={isDragEnabled ? onStartDrag : () => { }}
             onDoubleClick={onFitToPage}
-            onElementClick={onElementClick}
-            isFlowchart={isFlowchart}
-            isSequence={isSequence}
-            viewMode={viewMode}
+                onElementClick={onElementClick}
+                viewMode={viewMode}
+            diagramType={diagramType}
           />
 
           {/* Zoom Controls positioned at bottom-right of canvas */}
@@ -211,29 +134,6 @@ export const DiagramCanvas = ({
     </div>
   );
 };
-
-interface DiagramCanvasHeaderProps {
-  currentD2Code: string;
-  compiledSvg: string;
-  copySuccess: boolean;
-  onCopy: () => void;
-  onExportSvg: () => void;
-  onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
-  onFullscreen?: () => void;
-  // View/Edit mode toggle
-  viewMode?: ViewMode;
-  onViewModeChange?: (mode: ViewMode) => void;
-  // Revision viewer props
-  showRevisionNavigator?: boolean;
-  currentRevisionVersion?: number;
-  latestRevisionVersion?: number;
-  totalRevisions?: number;
-  isViewingLatest?: boolean;
-  onPreviousRevision?: () => void;
-  onNextRevision?: () => void;
-  onRevertRevision?: () => void;
-  isReverting?: boolean;
-}
 
 export const DiagramCanvasHeader = ({
   currentD2Code,

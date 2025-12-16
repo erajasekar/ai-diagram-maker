@@ -1,16 +1,9 @@
 "use client";
 
 import { Label } from '@/components/ui/label';
-import type { D2Element, D2Field } from '@/lib/d2-parser/types';
+import type { D2Field } from '@/lib/d2-parser/types';
+import type { FieldEditorProps } from '../types/editor-types';
 import { FormField } from './components/FormFields';
-
-interface FieldEditorProps {
-    element: D2Element;
-    onChange: (element: D2Element) => void;
-    isStructuredDiagram: boolean;
-    isSequenceDiagram?: boolean;
-    isLayerDiagram?: boolean;
-}
 export function FieldEditor({ element, onChange }: FieldEditorProps) {
     const field = element.data as D2Field;
 

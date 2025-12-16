@@ -55,7 +55,7 @@ export function InlineEditableTitle({
 
   const handleSave = async () => {
     const trimmedValue = editValue.trim();
-    
+
     // Don't save if value hasn't changed or is empty
     if (trimmedValue === value || !trimmedValue) {
       handleCancel();
@@ -67,7 +67,6 @@ export function InlineEditableTitle({
       await onSave(trimmedValue);
       setIsEditing(false);
     } catch (error) {
-      console.error("Failed to save title:", error);
       // Keep editing mode open on error
     } finally {
       setIsSaving(false);
@@ -130,7 +129,7 @@ export function InlineEditableTitle({
   }
 
   return (
-    <div 
+    <div
       className={cn(
         "group flex items-center gap-2 cursor-pointer rounded-md px-2 py-1 hover:bg-accent/50 transition-colors",
         disabled && "cursor-not-allowed opacity-50",

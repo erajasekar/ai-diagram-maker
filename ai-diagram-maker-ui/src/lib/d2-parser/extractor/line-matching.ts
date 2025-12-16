@@ -9,14 +9,12 @@ export function findMatchingLineIndex(lines: string[], selectedDiagramId: string
         // Support zero-based occurrence indices produced by some SVG selections
         if (occurrence === 0) {
             occurrence = 1;
-            console.log('🔄 Normalized zero-based occurrence to 1 for selected id');
         }
     }
 
     let cleanId = selectedDiagramId.replace(/\[\d+\]$/, '');
     if (cleanId.startsWith('(') && cleanId.includes(')')) {
         cleanId = cleanId.replace(/^\((.+?)\)$/, '$1');
-        console.log('🔄 Cleaned edge ID from', selectedDiagramId, 'to', cleanId);
     }
 
     if (cleanId.includes('::')) {
@@ -55,7 +53,6 @@ function findFieldLine(lines: string[], cleanId: string): number {
         return -1;
     }
 
-    console.log('🔍 Searching for field:', fieldName, 'in parent:', parentId);
     for (let i = parentLine + 1; i < lines.length; i++) {
         const line = lines[i].trim();
         if (line.startsWith('}')) {
@@ -67,12 +64,10 @@ function findFieldLine(lines: string[], cleanId: string): number {
             line.startsWith(`-${fieldName}:`) ||
             line.startsWith(`#${fieldName}:`)
         ) {
-            console.log('✅ Found field at line:', i);
             return i;
         }
     }
 
-    console.warn('⚠️ Field not found:', fieldName);
     return -1;
 }
 
@@ -83,7 +78,6 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
     const partsDbg = cleanId.split('.');
     const parentDbg = partsDbg.slice(0, -1).join('.');
     const childDbg = partsDbg[partsDbg.length - 1];
-    console.log('🔍 Dotted-ID lookup:', { cleanId, parentDbg, childDbg });
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
@@ -106,19 +100,9 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
     }
 
     if (parentLine === -1) {
-        console.log('🔍 Parent not found for dotted id, parentId:', parentId);
-        console.log('🔎 Scanning up to first 200 lines for parent/child occurrences:');
-        for (let i = 0; i < Math.min(lines.length, 200); i++) {
-            const txt = lines[i];
-            if (txt.includes(parentId) || txt.includes(childId)) {
-                console.log(`🔎 [${i}] ${txt.replace(/\t/g, '    ').substring(0, 300)}`);
-            }
-        }
-
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
             if (line.startsWith(`${childId}:`) || line === `${childId}: {`) {
-                console.log('🔍 Found direct child declaration for', childId, 'at line', i, ':', line.substring(0, 120));
                 return i;
             }
         }
@@ -129,7 +113,6 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
             if (declMatch) {
                 const declaredLabel = normalizeWhitespace(declMatch[2].trim());
                 if (declaredLabel === normalizeWhitespace(childId)) {
-                    console.log('🔍 Found label match for', childId, 'at line', i, ':', line.substring(0, 120));
                     return i;
                 }
             }
@@ -139,7 +122,6 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
     }
 
     const parentEnd = findBlockEndForIndex(lines, parentLine);
-    console.log('🔍 parentLine after scan:', parentLine, 'for parentId:', parentId, 'parentEnd:', parentEnd);
 
     for (let i = parentLine + 1; i <= parentEnd; i++) {
         const line = lines[i].trim();
@@ -160,19 +142,14 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
  * Finds an edge line
  */
 function findEdgeLine(lines: string[], cleanId: string, occurrence: number | null): number {
-    console.log('🔍 Extractor: Searching for edge:', cleanId);
-
     // Match any of ->, <-, <->, or -- between node names
     const edgeMatch = cleanId.match(/(.+?)\s*(?:<->|->|<-|--)\s*(.+)/);
     if (!edgeMatch) {
-        console.warn('⚠️ Invalid edge format:', cleanId);
         return -1;
     }
 
     const sourceNode = edgeMatch[1].trim().split('.')[0];
     const targetNode = edgeMatch[2].trim().split('.')[0];
-
-    console.log('🔍 Searching for edge from:', sourceNode, 'to:', targetNode);
 
     const foundIndices: number[] = [];
 
@@ -187,10 +164,7 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
                 const codeSource = codeEdgeMatch[1].trim().split('.')[0];
                 const codeTarget = codeEdgeMatch[2].trim().split('.')[0];
 
-                console.log('🔍 Comparing code edge:', codeSource, '->', codeTarget, 'with search:', sourceNode, '->', targetNode);
-
                 if (codeSource === sourceNode && codeTarget === targetNode) {
-                    console.log('✅ Candidate edge match at line:', i);
                     foundIndices.push(i);
                 }
             }
@@ -198,20 +172,16 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
     }
 
     if (foundIndices.length === 0) {
-        console.warn('⚠️ Edge not found in code');
         return -1;
     }
 
     if (occurrence !== null) {
         const idx = occurrence - 1;
         if (idx >= 0 && idx < foundIndices.length) {
-            console.log('🔎 Selecting occurrence', occurrence, 'at line', foundIndices[idx]);
             return foundIndices[idx];
         }
-        console.warn('⚠️ Occurrence', occurrence, 'out of range for matches (found', foundIndices.length, ')');
     }
 
-    console.log('🔎 Selecting first matching edge at line', foundIndices[0]);
     return foundIndices[0];
 }
 

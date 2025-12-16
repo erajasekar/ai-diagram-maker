@@ -3,14 +3,10 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-import type { D2Element, D2Node } from '@/lib/d2-parser/types';
+import type { D2Node } from '@/lib/d2-parser/types';
+import type { LayerNodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
-
-interface LayerNodeEditorProps {
-    element: D2Element;
-    onChange: (element: D2Element) => void;
-}
 
 export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
     const node = element.data as D2Node;

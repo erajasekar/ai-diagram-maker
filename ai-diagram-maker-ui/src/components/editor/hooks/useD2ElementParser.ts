@@ -53,9 +53,6 @@ export function useD2ElementParser(
         }
 
         const rawSel = String(selectedDiagramId || '');
-        // If the selected id is a dotted id (parent.child) or a composite id (parent::child),
-        // prefer extracting the parent block so the widget shows outer+inner properties
-        // (for composite text clicks we want the parent node to be edited for class/uml diagrams).
         let preferParent = false;
         let rawSelectedForParse: string | undefined;
         if (rawSel.includes('.') || rawSel.includes('::')) {
@@ -64,9 +61,7 @@ export function useD2ElementParser(
                 const parentExtract = extractHighlightedBlock(d2Code, parentId, false);
                 if (parentExtract) {
                     const parentParsed = parseD2Element(d2Code, parentExtract.startLine, parentExtract.endLine, parentId, diagramType);
-                    // Prefer the parent when it's a node. For dotted layer ids only prefer when
-                    // the parent is a layer node; for composite '::' text clicks prefer parent
-                    // when the parent is a node (this makes clicking inner text open the parent node).
+                   
                     if (parentParsed && parentParsed.type === 'node' && (((parentParsed.data as D2Node).isLayerNode) || rawSel.includes('::'))) {
                         // prefer parent extraction - override extracted range
                         extracted.startLine = parentExtract.startLine;

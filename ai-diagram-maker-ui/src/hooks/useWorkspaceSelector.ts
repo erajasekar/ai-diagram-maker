@@ -16,7 +16,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
   const [currentWorkspace, setCurrentWorkspace] = useState<BasicWorkspace | null>(null)
   const [isLoadingCurrent, setIsLoadingCurrent] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
+
   const searchParams = useSearchParams()
   const workspaceParam = searchParams.get('workspace')
   const isNewDiagram = diagramId === "new" || !diagramId
@@ -35,7 +35,6 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       const currentWorkspace = await getCurrentWorkspaceAction()
       return currentWorkspace
     } catch (err) {
-      console.error('Failed to fetch current workspace:', err)
       return null
     } finally {
       setIsLoadingCurrent(false)
@@ -46,10 +45,10 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
   const initializeWorkspaceSelection = useCallback(async () => {
     try {
       setError(null)
-      
+
       // Determine current workspace based on context
       let selectedWorkspace: BasicWorkspace | null = null
-      
+
       if (initialDiagram?.workspace) {
         // For existing diagrams, use the diagram's workspace (fastest path!)
         selectedWorkspace = initialDiagram.workspace
@@ -65,7 +64,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
         const defaultCurrentWorkspace = await fetchCurrentWorkspace()
         selectedWorkspace = defaultCurrentWorkspace
       }
-      
+
       setCurrentWorkspace(selectedWorkspace)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load workspaces')
@@ -77,7 +76,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
     const selectedWorkspace = workspaces.find(w => w.id === workspaceId)
     if (selectedWorkspace) {
       setCurrentWorkspace(selectedWorkspace)
-      
+
       // For new diagrams, update URL with workspace parameter
       if (isNewDiagram) {
         const url = new URL(window.location.href)
@@ -100,11 +99,11 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
           if (exists) return prevWorkspaces
           return [...prevWorkspaces, newWorkspace]
         }, { revalidate: false }) // Don't revalidate, we have the fresh data
-        
+
         // 2. Set as current workspace after cache is updated
         setCurrentWorkspace(newWorkspace)
       })
-      
+
       // 3. Update URL for new diagrams
       if (isNewDiagram) {
         const url = new URL(window.location.href)

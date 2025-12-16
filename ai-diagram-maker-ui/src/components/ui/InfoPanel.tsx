@@ -1,11 +1,7 @@
 "use client";
 
 import { Info } from 'lucide-react';
-
-interface InfoPanelProps {
-    message: string | null | undefined;
-    className?: string;
-}
+import type { InfoPanelProps } from './types';
 
 export function InfoPanel({ message, className = '' }: InfoPanelProps) {
     if (!message) return null;
