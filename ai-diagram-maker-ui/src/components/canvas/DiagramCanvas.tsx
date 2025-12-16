@@ -95,8 +95,8 @@ export const DiagramCanvas = ({
             hasDragged={hasDragged}
             onStartDrag={isDragEnabled ? onStartDrag : () => { }}
             onDoubleClick={onFitToPage}
-                onElementClick={onElementClick}
-                viewMode={viewMode}
+            onElementClick={onElementClick}
+            viewMode={viewMode}
             diagramType={diagramType}
           />
 

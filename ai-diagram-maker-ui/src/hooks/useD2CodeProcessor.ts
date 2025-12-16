@@ -218,7 +218,7 @@ export const useD2CodeProcessor = ({
 
         }
       } else {
-        
+
         const code2PromptMetadata = code2PromptMetadataRef?.current;
 
         // Use only diagram generation token usage (no combining with code2prompt)
