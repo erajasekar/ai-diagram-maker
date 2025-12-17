@@ -107,7 +107,7 @@ export function findSyntheticElement(
             // or when the raw selection did not specifically indicate an edge.
             let defaultStyle: Record<string, string | number> = {};
             if (diagramType === 'sequence') {
-                defaultStyle = { fill: '#FFFFFF', stroke: '#000000', 'stroke-width': 1 };
+                defaultStyle = { fill: '#d2dbfd', stroke: '#000000', 'stroke-width': 1 };
             }
 
             const syntheticElement: D2Element = {

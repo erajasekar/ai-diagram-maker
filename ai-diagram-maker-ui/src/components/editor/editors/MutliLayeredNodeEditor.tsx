@@ -16,7 +16,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
     const outerStyle = node.style || {};
     const defaultOuterStyle = {
         fill: outerStyle.fill || '#FFFFFF',
-        stroke: outerStyle.stroke || '#000000',
+        stroke: outerStyle.stroke || (node.shape === 'sql_table' ? '#FFFFFF' : '#000000'),
         'stroke-width': (outerStyle['stroke-width'] ?? 1)
     };
 
@@ -112,6 +112,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                 <Select
                     value={node.shape || 'rectangle'}
                     onValueChange={(value: string) => updateNode({ shape: value })}
+                    disabled={node.shape === 'sql_table'}
                 >
                     <SelectTrigger id="node-shape" className="text-sm">
                         <SelectValue placeholder="Select shape" />
@@ -132,9 +133,9 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
             <div className="space-y-3">
                 <h3 className="text-xs font-semibold text-muted-foreground">Outer Styles (Parent Container)</h3>
                 <StyleSection>
-                    <ColorPickerField id="outer-fill" label="Outer Fill Color" value={defaultOuterStyle.fill} onChange={(value) => updateOuterStyle('fill', value)} placeholder="#FFFFFF" />
+                    <ColorPickerField id="outer-fill" label="Heading Color" value={defaultOuterStyle.fill} onChange={(value) => updateOuterStyle('fill', value)} placeholder="#FFFFFF" />
 
-                    <ColorPickerField id="outer-stroke" label="Outer Stroke Color" value={defaultOuterStyle.stroke} onChange={(value) => updateOuterStyle('stroke', value)} placeholder="#000000" />
+                    <ColorPickerField id="outer-stroke" label="Row Color" value={defaultOuterStyle.stroke} onChange={(value) => updateOuterStyle('stroke', value)} placeholder={node.shape === 'sql_table' ? '#FFFFFF' : '#000000'} />
 
                     <SimpleInputField id="outer-stroke-width" label="Outer Stroke Width" type="number" value={String(defaultOuterStyle['stroke-width'])} onChange={(value) => updateOuterStyle('stroke-width', value)} placeholder="1" disabled={false} />
                 </StyleSection>

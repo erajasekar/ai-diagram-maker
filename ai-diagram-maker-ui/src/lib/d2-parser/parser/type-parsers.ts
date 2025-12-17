@@ -548,7 +548,7 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
     }
     if (diagramType === 'erd') {
         const defaultFill = '#FFFFFF';
-        const defaultStroke = '#000000';
+        const defaultStroke = '#FFFFFF';
         const defaultStrokeWidth = 1;
 
 

@@ -10,7 +10,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
     const node = element.data as D2Node;
     // Always use default style for synthetic sequence nodes if style is missing or empty
     const isSyntheticSequence = isSequenceDiagram && (!node.style || Object.keys(node.style).length === 0);
-    const defaultStyle = { fill: '#FFFFFF', stroke: '#000000', 'stroke-width': 1 };
+    const defaultStyle = { fill: '#d2dbfd', stroke: '#000000', 'stroke-width': 1 };
     const style = isSyntheticSequence ? defaultStyle : (node.style || {});
     // Field editors for class/uml diagrams
     const diagramIsClass = diagramType === 'class';
@@ -78,8 +78,8 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                     <Select
                         value={node.shape}
                         onValueChange={(value) => updateNode({ shape: value })}
-                        // Allow editing shape for class/uml diagrams even when diagram is structured
-                        disabled={isStructuredDiagram && diagramType !== 'class'}
+                        // Disable shape editing for structured diagrams, class diagrams, and ER diagrams
+                        disabled={Boolean(isStructuredDiagram) || diagramType === 'class' || diagramType === 'erd'}
                     >
                         <SelectTrigger id="node-shape" className="text-sm">
                             <SelectValue placeholder="Select shape" />

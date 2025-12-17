@@ -14,8 +14,9 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
     // Default values
     const outerStyle = node.style || {};
     const innerStyle = node.innerStyle || {};
+    const isER = node.shape === 'sql_table';
     const outerFill = outerStyle.fill || '#FFFFFF';
-    const outerStroke = outerStyle.stroke || '#000000';
+    const outerStroke = outerStyle.stroke || (isER ? '#FFFFFF' : '#000000');
     const outerStrokeWidth = outerStyle['stroke-width'] ?? 1;
     const innerFill = innerStyle.fill || '#FFFFFF';
     const innerStroke = innerStyle.stroke || '#000000';
@@ -87,6 +88,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                         <Select
                             value={node.shape || 'rectangle'}
                             onValueChange={(value) => updateNode({ shape: value })}
+                            disabled={isER}
                         >
                             <SelectTrigger id="outer-shape" className="text-sm">
                                 <SelectValue placeholder="Select shape" />
@@ -111,7 +113,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                 <StyleSection>
                     <ColorPickerField
                         id="outer-fill"
-                        label="Outer Fill Color"
+                        label="Heading Color"
                         value={String(outerFill)}
                         onChange={(value) => updateOuterStyle('fill', value)}
                         placeholder="#FFFFFF"
@@ -119,10 +121,10 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
 
                     <ColorPickerField
                         id="outer-stroke"
-                        label="Outer Stroke Color"
+                        label="Row Color"
                         value={String(outerStroke)}
                         onChange={(value) => updateOuterStyle('stroke', value)}
-                        placeholder="#000000"
+                        placeholder={isER ? '#FFFFFF' : '#000000'}
                     />
 
                     <SimpleInputField
