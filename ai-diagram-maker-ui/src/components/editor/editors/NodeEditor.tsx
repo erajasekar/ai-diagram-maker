@@ -2,7 +2,7 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import type { D2Node, D2Field } from '@/lib/d2-parser/types';
+import type { D2Node } from '@/lib/d2-parser/types';
 import type { NodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
@@ -38,37 +38,9 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
         });
     };
 
-    // Fallback: also treat structured diagrams as potential class diagrams when fields exist
-    const hasFields = Array.isArray(node.fields) && node.fields.length > 0;
-
-    const updateField = (index: number, updates: Partial<D2Field>) => {
-        const updatedFields = [...(node.fields || [])];
-        updatedFields[index] = { ...updatedFields[index], ...updates };
-        updateNode({ fields: updatedFields });
-    };
-
-    const allFields = node.fields || [];
-    const fieldsWithIndex = allFields.map((f, i) => ({ f, i }));
-    const attributes = fieldsWithIndex
-        .filter(({ f }) => !String(f.name).trim().endsWith('()'))
-        // Exclude fields that are actually the label or id (some sources emit label as a pseudo-field)
-        .filter(({ f }) => {
-            const raw = String(f.name || '');
-            const stripped = raw.replace(/^[+\-#]/, '').replace(/\(\)$/, '').trim();
-            return stripped !== (node.label || '') && stripped !== node.id;
-        });
-
-    const methods = fieldsWithIndex.filter(({ f }) => String(f.name).trim().endsWith('()'));
-
     return (
         <div className="space-y-4">
-            <FormField
-                id="node-id"
-                label="Node ID"
-                value={node.id}
-                onChange={(value) => updateNode({ id: value })}
-                disabled={true}
-            />
+
 
             {node.shape && (
                 <div className="space-y-2">
@@ -132,7 +104,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
 
                 <SimpleInputField
                     id="style-stroke-width"
-                    label={diagramIsClass ? 'Body Stroke Width' : 'Stroke Width'}
+                    label={diagramIsClass ? 'Stroke Width' : 'Stroke Width'}
                     type="number"
                     value={String(style['stroke-width'] ?? '1')}
                     onChange={(value) => updateStyle('stroke-width', value)}
@@ -142,26 +114,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                 />
             </StyleSection>
 
-            {/* Class/UML fields (attributes & methods) */}
-            {(diagramIsClass || (isStructuredDiagram && hasFields)) && (
-                <div className="mt-4 space-y-3">
-                    <h3 className="text-sm font-semibold text-foreground/80">Attributes</h3>
-                    {attributes.length === 0 && (<p className="text-xs text-muted-foreground">No attributes found.</p>)}
-                    {attributes.map(({ f, i }, idx) => (
-                        <div key={`attr-${idx}`} className="space-y-2 border rounded p-2">
-                            <FormField id={`attr-name-${idx}`} label={`Attribute ${idx + 1}`} value={String(f.name || '')} onChange={(v) => updateField(i, { name: v })} />
-                        </div>
-                    ))}
 
-                    <h3 className="text-sm font-semibold text-foreground/80">Methods</h3>
-                    {methods.length === 0 && (<p className="text-xs text-muted-foreground">No methods found.</p>)}
-                    {methods.map(({ f, i }, idx) => (
-                        <div key={`mth-${idx}`} className="space-y-2 border rounded p-2">
-                            <FormField id={`method-name-${idx}`} label={`Method ${idx + 1}`} value={String(f.name || '')} onChange={(v) => updateField(i, { name: v })} />
-                        </div>
-                    ))}
-                </div>
-            )}
         </div>
     );
 }

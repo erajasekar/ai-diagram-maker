@@ -36,7 +36,27 @@ export function useD2ElementParser(
             return;
         }
 
-        const extracted = extractHighlightedBlock(d2Code, selectedDiagramId, isTextSelection);
+        // If this was a text selection inside a composite id (parent::child), extract the grandparent container
+        // For example, 'business.auth::Authentication' should extract 'business', not 'business.auth'
+        // NOTE: Do NOT treat inner-edge selections (e.g., 'business.(auth -> rules)[0]::Validate') as composite-grandparent selections.
+        let selForExtract = selectedDiagramId;
+        let adjustedForTextComposite = false;
+        const isInnerEdgeForComposite = isTextSelection && String(selectedDiagramId).includes('(') && String(selectedDiagramId).includes('->');
+        if (isTextSelection && String(selectedDiagramId).includes('::') && !isInnerEdgeForComposite) {
+            const leftPart = String(selectedDiagramId).split('::')[0];
+            // If leftPart has dots (e.g., 'business.auth'), take the part before the last dot
+            if (leftPart.includes('.')) {
+                const parts = leftPart.split('.');
+                selForExtract = parts.slice(0, -1).join('.') || parts[0];
+                adjustedForTextComposite = true;
+            } else {
+                selForExtract = leftPart;
+            }
+        }
+
+        // If we adjusted the selection for a text composite (grandparent), request full-block extraction
+        const extracted = extractHighlightedBlock(d2Code, selForExtract, adjustedForTextComposite ? false : isTextSelection);
+
 
         if (!extracted) {
             const syntheticResult = findSyntheticElement(d2Code, selectedDiagramId, diagramType);
@@ -55,13 +75,16 @@ export function useD2ElementParser(
         const rawSel = String(selectedDiagramId || '');
         let preferParent = false;
         let rawSelectedForParse: string | undefined;
-        if (rawSel.includes('.') || rawSel.includes('::')) {
+        // Skip parent override if we already adjusted for text composite (to prevent re-extracting child)
+        // Also skip for inner edges (e.g., 'business.(auth -> rules)[0]::Validate')
+        const isInnerEdge = rawSel.includes('(') && rawSel.includes('->');
+        if (!adjustedForTextComposite && !isInnerEdge && (rawSel.includes('.') || rawSel.includes('::'))) {
             const parentId = rawSel.includes('::') ? rawSel.split('::')[0] : rawSel.split('.')[0];
             try {
                 const parentExtract = extractHighlightedBlock(d2Code, parentId, false);
                 if (parentExtract) {
                     const parentParsed = parseD2Element(d2Code, parentExtract.startLine, parentExtract.endLine, parentId, diagramType);
-                   
+
                     if (parentParsed && parentParsed.type === 'node' && (((parentParsed.data as D2Node).isLayerNode) || rawSel.includes('::'))) {
                         // prefer parent extraction - override extracted range
                         extracted.startLine = parentExtract.startLine;
@@ -73,6 +96,10 @@ export function useD2ElementParser(
             } catch {
                 // ignore and continue
             }
+        } else if (adjustedForTextComposite) {
+            // Use the adjusted selection for parsing
+            rawSelectedForParse = selForExtract;
+            preferParent = true;
         }
         let finalExtract = extracted;
 
@@ -91,6 +118,8 @@ export function useD2ElementParser(
 
         setBlockInfo({ startLine: finalExtract.startLine, endLine: finalExtract.endLine });
 
+
+
         // --- ERD fix: If extracted block contains shape: sql_table, always parse as node ---
         let idForParse = rawSelectedForParse || selectedDiagramId || '';
         const extractedCode = d2Code.split('\n').slice(finalExtract.startLine, finalExtract.endLine + 1).join('\n');
@@ -106,6 +135,8 @@ export function useD2ElementParser(
             idForParse,
             diagramType
         );
+
+
 
         if (parsed) {
             // For sequence diagrams, always ensure shape: 'rectangle' is present for nodes

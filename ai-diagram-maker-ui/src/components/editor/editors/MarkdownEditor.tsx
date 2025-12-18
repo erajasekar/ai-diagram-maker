@@ -35,15 +35,6 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false,
 
     return (
         <div className="space-y-4">
-            <FormField
-                id="markdown-id"
-                label="Block ID"
-                value={markdown.id}
-                onChange={(value) => updateMarkdown({ id: value })}
-                className="text-sm font-mono"
-                disabled={true}
-            />
-
             <div className="space-y-2">
                 <Label htmlFor="markdown-content" className="text-xs font-medium">
                     Markdown Content

@@ -25,6 +25,8 @@ export interface D2WidgetPanelContentProps {
     isSequenceDiagram?: boolean;
     isLayerDiagram?: boolean;
     diagramType?: DiagramType;
+    selectedDiagramId?: string | null;
+    isTextSelection?: boolean;
 }
 
 export interface D2WidgetPanelFooterProps {

@@ -10,7 +10,7 @@ import { LayerNodeEditor } from '../editors/LayerNodeEditor';
 import { LayeredNodeEditor } from '../editors/MutliLayeredNodeEditor';
 
 export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram, diagramType }: D2WidgetPanelContentProps) {
-    
+
     const parsedNodeIsLayer = element.type === 'node' && Boolean((element.data as D2Node).isLayerNode);
 
     const isLayerNode = element.type === 'node' && (diagramType === 'class' ? false : parsedNodeIsLayer);
@@ -22,8 +22,9 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
             )}
             {element.type === 'node' && isLayerNode && (() => {
                 const nodeData: D2Node = (element.data as D2Node) || {} as D2Node;
-                // If parser detected nested children, prefer the layered editor
-                if (Array.isArray(nodeData.nestedChildren) && nodeData.nestedChildren.length > 0) {
+                // For ERD diagrams (sql_table), use the LayeredNodeEditor (simplified ERD editor)
+                // For all other layer diagrams, use LayerNodeEditor (with accordion for nested children)
+                if (nodeData.shape === 'sql_table') {
                     return <LayeredNodeEditor element={element} onChange={onChange} />;
                 }
                 return <LayerNodeEditor element={element} onChange={onChange} />;

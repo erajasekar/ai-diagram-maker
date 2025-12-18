@@ -37,6 +37,43 @@ export function isSqlTableBlock(lines: string[], startLine: number, endLine: num
 }
 
 /**
+ * Checks if a block is a layer diagram node with nested children (but not sql_table)
+ * @param lines - All lines in the code
+ * @param startLine - Start line of the block
+ * @param endLine - End line of the block
+ * @returns true if it's a layer node with nested children
+ */
+export function isLayerNodeBlock(lines: string[], startLine: number, endLine: number): boolean {
+  // First check it's NOT a sql_table
+  if (isSqlTableBlock(lines, startLine, endLine)) {
+    return false;
+  }
+
+  // Check for nested children blocks (e.g., "child_id: Child Label {")
+  let braceLevel = 0;
+  let hasNestedBlock = false;
+
+  for (let li = startLine; li <= endLine; li++) {
+    const trimmed = lines[li].trim();
+
+    // Count braces to track nesting
+    if (trimmed.includes('{')) {
+      braceLevel++;
+      // If we're already inside the parent block (braceLevel > 1), we found a nested child
+      if (braceLevel > 1) {
+        hasNestedBlock = true;
+        break;
+      }
+    }
+    if (trimmed.includes('}')) {
+      braceLevel--;
+    }
+  }
+
+  return hasNestedBlock;
+}
+
+/**
  * Extracts the field name from a field line
  * @param line - The line to parse
  * @returns The field name or null if not a field line

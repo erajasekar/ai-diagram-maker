@@ -9,6 +9,7 @@ import { sanitizeForCompare, normalizeWhitespace } from './utilities';
 import {
     isDuplicateCompositeId,
     isSqlTableBlock,
+    isLayerNodeBlock,
     findFieldInBlock,
     isEdgeId,
     findLineByLabel
@@ -35,6 +36,19 @@ export function handleCompositeId(lines: string[], selectedDiagramId: string): {
 
     const parent = parts[0];
     const rhs = parts[1];
+
+    // Check for inner edge patterns FIRST (e.g., 'business.(auth -> rules)[0]::Validate')
+    // This must happen before finding parentLine to avoid incorrectly matching the container
+    if (parent.includes('(') && parent.includes('->')) {
+        const edgeResult = handleInnerEdge(lines, parent);
+        if (edgeResult) {
+            return {
+                normalizedId: parent,
+                adjustedIsTextSelection: true,
+                extractedBlock: edgeResult
+            };
+        }
+    }
 
     // Treat cases like 'Start::Start' (or minor whitespace/case variants) as clicking the node itself
     if (isDuplicateCompositeId(parent, rhs)) {
@@ -69,30 +83,21 @@ export function handleCompositeId(lines: string[], selectedDiagramId: string): {
     if (parentLine !== -1) {
         const parentDecl = lines[parentLine].trim();
 
-        // Handle inner edge expressions
-        if (parent.includes('(') && parent.includes('->')) {
-            const edgeResult = handleInnerEdge(lines, parent);
-            if (edgeResult) {
-                return {
-                    normalizedId: parent,
-                    adjustedIsTextSelection: true,
-                    extractedBlock: edgeResult
-                };
-            }
-        }
-
-        // Handle edge labels  
+        // Handle edge labels (for top-level edges like 'a -> b::label text')
         if (isEdgeId(parent)) {
             const result = handleEdgeLabel(lines, parentLine, parentDecl, parent, rhs);
             return result;
         }
 
         // Handle node processing
+
+        // Get the complete block range
         const { startLine: nodeStart, endLine: nodeEnd } = findCompleteBlock(lines, parentLine);
         const isSqlTable = isSqlTableBlock(lines, nodeStart, nodeEnd);
+        const isLayerNode = isLayerNodeBlock(lines, nodeStart, nodeEnd);
 
-        // For ER diagrams (sql_table), ALWAYS extract the full parent block
-        if (isSqlTable) {
+        // For layer diagrams, ALWAYS extract the full parent block (don't extract individual nested children)
+        if (isLayerNode) {
             const code = lines.slice(nodeStart, nodeEnd + 1).join('\n');
             return {
                 normalizedId: parent,
@@ -105,7 +110,7 @@ export function handleCompositeId(lines: string[], selectedDiagramId: string): {
             };
         }
 
-        // For composite IDs with field names, extract specific field
+        // For composite IDs with field names in ER tables, try extract specific field first
         const fieldName = rhs;
         const fieldLine = findFieldInBlock(lines, nodeStart, nodeEnd, fieldName);
         if (fieldLine !== -1) {
@@ -117,6 +122,20 @@ export function handleCompositeId(lines: string[], selectedDiagramId: string): {
                     code,
                     startLine: fieldLine,
                     endLine: fieldLine
+                }
+            };
+        }
+
+        // For ER diagrams (sql_table), if no specific field matched, fall back to extracting the full parent block
+        if (isSqlTable) {
+            const code = lines.slice(nodeStart, nodeEnd + 1).join('\n');
+            return {
+                normalizedId: parent,
+                adjustedIsTextSelection: false,
+                extractedBlock: {
+                    code,
+                    startLine: nodeStart,
+                    endLine: nodeEnd
                 }
             };
         }
