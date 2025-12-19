@@ -3,6 +3,7 @@ import type { BlockInfo } from '../hooks/useD2ElementParser';
 import { findCompleteBlock } from '@/lib/code-highlighting';
 import { ARROW_PATTERN_REGEX, normalizeArrowPattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import type { D2ConnectionType } from '@/lib/d2-parser/constants';
+import { DEFAULT_D2_STYLES } from '@/lib/d2-parser/constants';
 
 // Regex patterns for D2 element extraction
 const EDGE_PATTERN_REGEX = /^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/;
@@ -117,7 +118,7 @@ export function findSyntheticElement(
             // or when the raw selection did not specifically indicate an edge.
             let defaultStyle: Record<string, string | number> = {};
             if (diagramType === 'sequence') {
-                defaultStyle = { fill: '#d2dbfd', stroke: '#000000', 'stroke-width': 1 };
+                defaultStyle = { fill: DEFAULT_D2_STYLES.sequenceFill, stroke: DEFAULT_D2_STYLES.sequenceStroke, 'stroke-width': DEFAULT_D2_STYLES.sequenceStrokeWidth };
             }
 
             const syntheticElement: D2Element = {

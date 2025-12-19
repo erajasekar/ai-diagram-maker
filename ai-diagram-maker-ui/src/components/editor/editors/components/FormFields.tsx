@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ColorPicker } from '@/components/ui/ColorPicker';
 import type { FormFieldProps, ColorPickerFieldProps, SelectFieldProps, StyleSectionProps, SimpleInputFieldProps } from '../../types/form-field-types';
+import { DEFAULT_STYLES } from '../style-defaults';
 
 export function FormField({
   id,
@@ -42,7 +43,7 @@ export function ColorPickerField({
   label,
   value,
   onChange,
-  placeholder = '#FFFFFF',
+  placeholder = DEFAULT_STYLES.fill,
 }: ColorPickerFieldProps) {
   return (
     <div className="space-y-2">

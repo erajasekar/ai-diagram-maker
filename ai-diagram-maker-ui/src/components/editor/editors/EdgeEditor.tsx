@@ -7,6 +7,7 @@ import type { EdgeEditorProps } from '../types/editor-types';
 import { D2_CONNECTION_TYPES } from '@/lib/d2-parser/constants';
 import { FormField, StyleSection, SimpleInputField, SelectField, ColorPickerField } from './components/FormFields';
 import { CONNECTION_TYPE_LABELS, LINE_STYLE_OPTIONS } from './constants';
+import { DEFAULT_STYLES } from './style-defaults';
 import { useState, useEffect } from 'react';
 
 export function EdgeEditor({ element, onChange, isStructuredDiagram = false, diagramType }: EdgeEditorProps) {
@@ -110,9 +111,9 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, dia
                         <ColorPickerField
                             id="edge-stroke"
                             label="Line Color"
-                            value={localEdge.style?.stroke || '#000000'}
+                            value={localEdge.style?.stroke || DEFAULT_STYLES.stroke}
                             onChange={(value) => updateStyle('stroke', value)}
-                            placeholder="#000000"
+                            placeholder={DEFAULT_STYLES.stroke}
                         />
 
                         <SelectField
@@ -129,9 +130,9 @@ export function EdgeEditor({ element, onChange, isStructuredDiagram = false, dia
                             id="edge-stroke-width"
                             label="Line Stroke Width"
                             type="number"
-                            value={String(localEdge.style?.['stroke-width'] ?? 1)}
+                            value={String(localEdge.style?.['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)}
                             onChange={(value) => updateStyle('stroke-width', value)}
-                            placeholder="1"
+                            placeholder={String(DEFAULT_STYLES.strokeWidth)}
                             disabled={false}
                         />
                     </StyleSection>

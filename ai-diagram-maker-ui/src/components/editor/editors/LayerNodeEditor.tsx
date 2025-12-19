@@ -7,6 +7,7 @@ import type { LayerNodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { LayerChildAccordion } from './components/LayerChildAccordion';
+import { DEFAULT_STYLES } from './style-defaults';
 
 export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
     const node = element.data as D2Node;
@@ -17,9 +18,9 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
     // Default values
     const outerStyle = node.style || {};
     const isER = node.shape === 'sql_table';
-    const outerFill = outerStyle.fill || '#FFFFFF';
-    const outerStroke = outerStyle.stroke || (isER ? '#FFFFFF' : '#000000');
-    const outerStrokeWidth = outerStyle['stroke-width'] ?? 1;
+    const outerFill = outerStyle.fill || DEFAULT_STYLES.fill;
+    const outerStroke = outerStyle.stroke || (isER ? DEFAULT_STYLES.fill : DEFAULT_STYLES.stroke);
+    const outerStrokeWidth = outerStyle['stroke-width'] ?? DEFAULT_STYLES.strokeWidth;
 
     const updateNode = (updates: Partial<D2Node>) => {
         onChange({
@@ -117,7 +118,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                         label="Fill Color"
                         value={String(outerFill)}
                         onChange={(value) => updateOuterStyle('fill', value)}
-                        placeholder="#FFFFFF"
+                        placeholder={DEFAULT_STYLES.fill}
                     />
 
                     <ColorPickerField
@@ -125,7 +126,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                         label="Stroke Color"
                         value={String(outerStroke)}
                         onChange={(value) => updateOuterStyle('stroke', value)}
-                        placeholder={isER ? '#FFFFFF' : '#000000'}
+                        placeholder={isER ? DEFAULT_STYLES.fill : DEFAULT_STYLES.stroke}
                     />
 
                     <SimpleInputField
@@ -134,7 +135,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                         type="number"
                         value={String(outerStrokeWidth)}
                         onChange={(value) => updateOuterStyle('stroke-width', value)}
-                        placeholder="1"
+                        placeholder={String(DEFAULT_STYLES.strokeWidth)}
                     />
                 </StyleSection>
             </div>

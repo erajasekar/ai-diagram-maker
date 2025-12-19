@@ -6,17 +6,18 @@ import type { D2Node } from '@/lib/d2-parser/types';
 import type { NodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
+import { DEFAULT_STYLES } from './style-defaults';
 export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, diagramType }: NodeEditorProps) {
     const node = element.data as D2Node;
     // Always use default style for synthetic sequence nodes if style is missing or empty
     const isSyntheticSequence = isSequenceDiagram && (!node.style || Object.keys(node.style).length === 0);
-    const defaultStyle = { fill: '#d2dbfd', stroke: '#000000', 'stroke-width': 1 };
+    const defaultStyle = { fill: DEFAULT_STYLES.sequence.fill, stroke: DEFAULT_STYLES.sequence.stroke, 'stroke-width': DEFAULT_STYLES.sequence.strokeWidth };
     const style = isSyntheticSequence ? defaultStyle : (node.style || {});
     // Field editors for class/uml diagrams
     const diagramIsClass = diagramType === 'class';
     // For class/uml diagrams, default heading fill to black and body (stroke) to white unless explicitly set
     const displayStyle = diagramIsClass
-        ? { ...style, fill: style.fill ?? '#000000', stroke: style.stroke ?? '#FFFFFF' }
+        ? { ...style, fill: style.fill ?? DEFAULT_STYLES.fontColor, stroke: style.stroke ?? DEFAULT_STYLES.fill }
         : style;
 
     // For sequence diagrams, ensure shape is always set to rectangle if missing
@@ -65,8 +66,8 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                                     <img
                                         src={`/shapes/${shape}.svg`}
                                         alt={shape}
-                                        style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
-                                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                        className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
+                                        onError={(e) => { e.currentTarget.classList.add('hidden'); }}
                                     />
                                     <span>{shape}</span>
                                 </SelectItem>
@@ -94,7 +95,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                     label={diagramIsClass ? 'Heading Color' : 'Fill Color'}
                     value={displayStyle.fill || ''}
                     onChange={(value) => updateStyle('fill', value)}
-                    placeholder={diagramIsClass ? '#000000' : '#FFFFFF'}
+                    placeholder={diagramIsClass ? DEFAULT_STYLES.fontColor : DEFAULT_STYLES.fill}
                 />
 
                 <ColorPickerField
@@ -102,16 +103,16 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                     label={diagramIsClass ? 'Body Color' : 'Stroke Color'}
                     value={displayStyle.stroke || ''}
                     onChange={(value) => updateStyle('stroke', value)}
-                    placeholder={diagramIsClass ? '#FFFFFF' : '#000000'}
+                    placeholder={diagramIsClass ? DEFAULT_STYLES.fill : DEFAULT_STYLES.stroke}
                 />
 
                 <SimpleInputField
                     id="style-stroke-width"
                     label={diagramIsClass ? 'Stroke Width' : 'Stroke Width'}
                     type="number"
-                    value={String(style['stroke-width'] ?? '1')}
+                    value={String(style['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)}
                     onChange={(value) => updateStyle('stroke-width', value)}
-                    placeholder="1"
+                    placeholder={String(DEFAULT_STYLES.strokeWidth)}
                     // enable stroke width for class/uml diagrams
                     disabled={isStructuredDiagram && diagramType !== 'class'}
                 />

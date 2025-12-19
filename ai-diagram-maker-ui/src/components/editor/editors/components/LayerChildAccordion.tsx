@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { LayerChildAccordionProps } from '../../types/editor-types';
+import { DEFAULT_STYLES } from '../style-defaults';
 import { ColorPickerField, StyleSection, SimpleInputField } from './FormFields';
 
 
@@ -44,9 +45,9 @@ export function LayerChildAccordion({
         const childId = child.id || `${parentNodeId}.child.${idx}`;
         const childStyle = child.style || {};
         const defaultStyle = {
-          fill: childStyle.fill || '#FFFFFF',
-          stroke: childStyle.stroke || '#000000',
-          'stroke-width': (childStyle['stroke-width'] ?? 1)
+          fill: childStyle.fill || DEFAULT_STYLES.fill,
+          stroke: childStyle.stroke || DEFAULT_STYLES.stroke,
+          'stroke-width': (childStyle['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)
         };
         const markdownContent = getChildMarkdown(child);
 
@@ -135,7 +136,7 @@ export function LayerChildAccordion({
                     label={`Fill Color ${idx + 1}`}
                     value={defaultStyle.fill}
                     onChange={(value) => onStyleUpdate(idx, 'fill', value)}
-                    placeholder="#FFFFFF"
+                    placeholder={DEFAULT_STYLES.fill}
                   />
 
                   <ColorPickerField
@@ -143,7 +144,7 @@ export function LayerChildAccordion({
                     label={`Stroke Color ${idx + 1}`}
                     value={defaultStyle.stroke}
                     onChange={(value) => onStyleUpdate(idx, 'stroke', value)}
-                    placeholder="#000000"
+                    placeholder={DEFAULT_STYLES.stroke}
                   />
 
                   <SimpleInputField
@@ -152,7 +153,7 @@ export function LayerChildAccordion({
                     type="number"
                     value={String(defaultStyle['stroke-width'])}
                     onChange={(value) => onStyleUpdate(idx, 'stroke-width', value)}
-                    placeholder="1"
+                    placeholder={String(DEFAULT_STYLES.strokeWidth)}
                     disabled={false}
                   />
                 </StyleSection>

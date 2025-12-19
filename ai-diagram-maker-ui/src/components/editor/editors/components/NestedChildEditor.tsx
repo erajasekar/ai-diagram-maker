@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { NestedChildEditorProps } from '../../types/editor-types';
+import { DEFAULT_STYLES } from '../style-defaults';
 import { ColorPickerField, StyleSection, SimpleInputField } from './FormFields';
 
 export function NestedChildEditor({
@@ -18,9 +19,9 @@ export function NestedChildEditor({
   const childId = child.id || `${parentNodeId}.child.${childIndex}`;
   const childStyle = child.style || {};
   const defaultStyle = {
-    fill: childStyle.fill || '#FFFFFF',
-    stroke: childStyle.stroke || '#000000',
-    'stroke-width': (childStyle['stroke-width'] ?? 1)
+    fill: childStyle.fill || DEFAULT_STYLES.fill,
+    stroke: childStyle.stroke || DEFAULT_STYLES.stroke,
+    'stroke-width': (childStyle['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)
   };
 
   return (
@@ -84,7 +85,7 @@ export function NestedChildEditor({
               label={`Inner Fill Color ${childIndex + 1}`}
               value={defaultStyle.fill}
               onChange={(value) => onStyleUpdate(childIndex, 'fill', value)}
-              placeholder="#FFFFFF"
+              placeholder={DEFAULT_STYLES.fill}
             />
 
             <ColorPickerField
@@ -92,7 +93,7 @@ export function NestedChildEditor({
               label={`Inner Stroke Color ${childIndex + 1}`}
               value={defaultStyle.stroke}
               onChange={(value) => onStyleUpdate(childIndex, 'stroke', value)}
-              placeholder="#000000"
+              placeholder={DEFAULT_STYLES.stroke}
             />
 
             <SimpleInputField
@@ -101,7 +102,7 @@ export function NestedChildEditor({
               type="number"
               value={String(defaultStyle['stroke-width'])}
               onChange={(value) => onStyleUpdate(childIndex, 'stroke-width', value)}
-              placeholder="1"
+              placeholder={String(DEFAULT_STYLES.strokeWidth)}
               disabled={false}
             />
           </>

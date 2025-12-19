@@ -33,3 +33,6 @@ export const D2_CONNECTION_TYPES = [
 
 export type D2Shape = typeof D2_SHAPES[number];
 export type D2ConnectionType = typeof D2_CONNECTION_TYPES[number];
+
+// Re-export shared defaults from centralized file
+export { DEFAULT_D2_STYLES } from './default-styles';

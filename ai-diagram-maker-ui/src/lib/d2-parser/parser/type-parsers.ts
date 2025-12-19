@@ -3,6 +3,7 @@ import type { D2Element, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style
 import type { D2ConnectionType } from '../constants';
 import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
+import { DEFAULT_D2_STYLES } from '@/lib/d2-parser/constants';
 
 // Regex patterns for parsing D2 elements
 const FIELD_PATTERN_REGEX = /^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/;
@@ -108,9 +109,9 @@ export function parseField(code: string, startLine: number, endLine: number, sel
     if (parsed.constraint) field.constraint = parsed.constraint;
     if (parsed.style) field.style = parsed.style;
     if (!field.style) field.style = {};
-    if (!field.style.fill) field.style.fill = '#FFFFFF';
-    if (!field.style.stroke) field.style.stroke = '#000000';
-    if (!field.style['stroke-width']) field.style['stroke-width'] = 1;
+    if (!field.style.fill) field.style.fill = DEFAULT_D2_STYLES.fill;
+    if (!field.style.stroke) field.style.stroke = DEFAULT_D2_STYLES.stroke;
+    if (!field.style['stroke-width']) field.style['stroke-width'] = DEFAULT_D2_STYLES.strokeWidth;
 
     return {
         type: 'field',
@@ -400,7 +401,7 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
                 label: selectedDiagramId,
                 labelExplicit: true,
                 shape: 'rectangle',
-                style: { fill: '#d2dbfd', stroke: '#000000', 'stroke-width': 1 },
+                style: { fill: DEFAULT_D2_STYLES.fill, stroke: DEFAULT_D2_STYLES.stroke, 'stroke-width': DEFAULT_D2_STYLES.strokeWidth },
                 range: {
                     start: { line: startLine, column: 0 },
                     end: { line: endLine, column: lines[lines.length - 1].length }
@@ -574,7 +575,7 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
     // For flowchart diagrams, set default stroke color to black if not set
     if (diagramType === 'flowchart') {
         if (!style.stroke || style.stroke === '') {
-            style.stroke = '#000000';
+            style.stroke = DEFAULT_D2_STYLES.stroke;
         }
     }
     if (Object.keys(style).length > 0) {
@@ -585,9 +586,9 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
         node.fields = fields;
     }
     if (diagramType === 'erd') {
-        const defaultFill = '#FFFFFF';
-        const defaultStroke = '#FFFFFF';
-        const defaultStrokeWidth = 1;
+        const defaultFill = DEFAULT_D2_STYLES.fill;
+        const defaultStroke = DEFAULT_D2_STYLES.stroke;
+        const defaultStrokeWidth = DEFAULT_D2_STYLES.strokeWidth;
 
 
         if (node.fields && node.fields.length > 0) {
@@ -693,8 +694,8 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
     // Apply ERD defaults for edges
     if (!connection.style) connection.style = {};
     if (diagramType === 'erd') {
-        if (!connection.style.stroke) connection.style.stroke = 'black';
-        if (!connection.style['stroke-width']) connection.style['stroke-width'] = 1;
+        if (!connection.style.stroke) connection.style.stroke = DEFAULT_D2_STYLES.stroke;
+        if (!connection.style['stroke-width']) connection.style['stroke-width'] = DEFAULT_D2_STYLES.strokeWidth;
     }
 
     return {
