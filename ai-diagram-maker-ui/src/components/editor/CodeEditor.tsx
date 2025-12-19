@@ -18,6 +18,7 @@ import {
   DARK_THEME_COLORS,
   EDITOR_OPTIONS,
   EDITOR_FEATURES,
+  EDITOR_THEME_NAMES,
   UI_COLORS,
   getEditorBackgroundColor,
   getMonacoThemeName,
@@ -84,14 +85,57 @@ export const CodeEditor = ({
     editorRef.current = editor;
     monacoRef.current = monaco;
 
+    // Define custom D2 dark theme (for dark mode)
+    monaco.editor.defineTheme(EDITOR_THEME_NAMES.dark, {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: '', foreground: DARK_THEME_COLORS.foreground.replace('#', '') },
+      ],
+      colors: {
+        'editor.background': DARK_THEME_COLORS.background,
+        'editor.foreground': DARK_THEME_COLORS.foreground,
+        'editor.lineHighlightBackground': DARK_THEME_COLORS.lineHighlight,
+        'editor.lineHighlightBorder': DARK_THEME_COLORS.lineHighlightBorder,
+        'editor.selectionBackground': DARK_THEME_COLORS.selection,
+        'editor.selectionHighlightBackground': DARK_THEME_COLORS.selectionHighlight,
+        'editor.inactiveSelectionBackground': DARK_THEME_COLORS.inactiveSelection,
+        'editorCursor.foreground': DARK_THEME_COLORS.cursor,
+        'editorLineNumber.foreground': DARK_THEME_COLORS.lineNumber,
+        'editorLineNumber.activeForeground': DARK_THEME_COLORS.activeLineNumber,
+        'scrollbarSlider.background': DARK_THEME_COLORS.scrollbar,
+        'scrollbarSlider.hoverBackground': DARK_THEME_COLORS.scrollbarHover,
+      },
+    });
+
+    // Define custom D2 light theme (for light mode)
+    monaco.editor.defineTheme(EDITOR_THEME_NAMES.light, {
+      base: 'vs',
+      inherit: true,
+      rules: [
+        { token: '', foreground: LIGHT_THEME_COLORS.foreground.replace('#', '') },
+      ],
+      colors: {
+        'editor.background': LIGHT_THEME_COLORS.background,
+        'editor.foreground': LIGHT_THEME_COLORS.foreground,
+        'editor.lineHighlightBackground': LIGHT_THEME_COLORS.lineHighlight,
+        'editor.lineHighlightBorder': LIGHT_THEME_COLORS.lineHighlightBorder,
+        'editor.selectionBackground': LIGHT_THEME_COLORS.selection,
+        'editor.selectionHighlightBackground': LIGHT_THEME_COLORS.selectionHighlight,
+        'editor.inactiveSelectionBackground': LIGHT_THEME_COLORS.inactiveSelection,
+        'editorCursor.foreground': LIGHT_THEME_COLORS.cursor,
+        'editorLineNumber.foreground': LIGHT_THEME_COLORS.lineNumber,
+        'editorLineNumber.activeForeground': LIGHT_THEME_COLORS.activeLineNumber,
+        'scrollbarSlider.background': LIGHT_THEME_COLORS.scrollbar,
+        'scrollbarSlider.hoverBackground': LIGHT_THEME_COLORS.scrollbarHover,
+      },
+    });
+
+    // Apply the appropriate theme
+    monaco.editor.setTheme(getMonacoThemeName((theme) as 'light' | 'dark'));
+
     // Setup user interaction listeners for highlighting
     setupUserInteractionListeners();
-
-    // Setup custom themes
-    setupThemes(monaco);
-
-    // Apply theme to editor
-    applyTheme(editor);
 
     // Disable hover tooltips
     disableMonacoHover(editor);
@@ -136,6 +180,7 @@ export const CodeEditor = ({
       <EditorDecorationStyles
         borderColor={borderColor}
         rangeBackgroundColor={rangeBackgroundColor}
+        selectionColor={(currentTheme || theme) === 'light' ? LIGHT_THEME_COLORS.selection : DARK_THEME_COLORS.selection}
       />
       <div
         className="rounded-lg h-full overflow-hidden relative flex flex-col"
@@ -226,7 +271,7 @@ export const CodeEditor = ({
                 parseIncompleteMarkdown={true}
                 className="text-sm font-mono"
               >
-                {`\`\`\`d2\n${streamingD2Code}`}
+                {`\`\`\`d2\n${streamingD2Code}\n\`\`\``}
               </Streamdown>
             </div>
           ) : (
