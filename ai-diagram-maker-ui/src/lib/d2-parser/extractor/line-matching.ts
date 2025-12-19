@@ -190,10 +190,46 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
  */
 function findNodeLine(lines: string[], cleanId: string): number {
     const normalizedNodeId = cleanId.replace(/\[(\d+)\]$/, '');
+
+    // First, check for explicit node declarations
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         if (line.startsWith(`${normalizedNodeId}:`) || line === `${normalizedNodeId}: {`) {
             return i;
+        }
+    }
+
+    // For sequence diagrams, if no explicit declaration found, look for the node in edges
+    const isSequenceDiagram = lines.some(line => line.trim() === 'shape: sequence_diagram');
+    if (isSequenceDiagram) {
+        // Look for edges where this node appears as a sender
+        const senderPatterns = [
+            normalizedNodeId + ' ->',
+            normalizedNodeId + ' -->',
+            normalizedNodeId + ' --',
+            normalizedNodeId + ' <-',
+            normalizedNodeId + ' <--',
+        ];
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (senderPatterns.some(pattern => line.startsWith(pattern))) {
+                return i;
+            }
+        }
+
+        // Look for edges where this node appears as a target
+        const targetPatterns = [
+            '-> ' + normalizedNodeId,
+            '--> ' + normalizedNodeId,
+            '-- ' + normalizedNodeId,
+            '<- ' + normalizedNodeId,
+            '<-- ' + normalizedNodeId,
+        ];
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (targetPatterns.some(pattern => line.includes(pattern))) {
+                return i;
+            }
         }
     }
 

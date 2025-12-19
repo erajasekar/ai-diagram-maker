@@ -1,5 +1,6 @@
 import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';
+import { findCompleteBlock } from '@/lib/code-highlighting';
 import { ARROW_PATTERN_REGEX, normalizeArrowPattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import type { D2ConnectionType } from '@/lib/d2-parser/constants';
 
@@ -97,9 +98,12 @@ export function findSyntheticElement(
                     data: connection
                 };
 
+                // Prefer inserting synthetic declarations after top-level diagram metadata
+                // (title block or shape declaration) instead of directly before the matched edge.
+                const insertAt = computePreferredInsertLine(lines);
                 return {
                     element: syntheticEdge,
-                    blockInfo: { startLine: foundLine, endLine: foundLine, synthetic: true, insertAtLine: foundLine }
+                    blockInfo: { startLine: foundLine, endLine: foundLine, synthetic: true, insertAtLine: insertAt }
                 };
             }
 
@@ -123,9 +127,10 @@ export function findSyntheticElement(
                 }
             };
 
+            const insertAt = computePreferredInsertLine(lines);
             return {
                 element: syntheticElement,
-                blockInfo: { startLine: -1, endLine: -1, synthetic: true, insertAtLine: foundLine }
+                blockInfo: { startLine: -1, endLine: -1, synthetic: true, insertAtLine: insertAt }
             };
         }
     } catch {
@@ -133,6 +138,40 @@ export function findSyntheticElement(
     }
 
     return null;
+}
+
+/**
+ * Determine a preferred insertion line for synthetic declarations.
+ * Prefer placing after the `title` block if present, then after a `shape:` line,
+ * otherwise fall back to top of file (0).
+ */
+function computePreferredInsertLine(lines: string[]): number {
+    try {
+        for (let i = 0; i < lines.length; i++) {
+            const t = lines[i].trim();
+            if (t.startsWith('title:')) {
+                const block = findCompleteBlock(lines, i);
+                const insertLine = Math.min(lines.length, block.endLine + 1);
+                console.log('🎯 computePreferredInsertLine: found title at', i, 'block ends at', block.endLine, 'returning insertLine:', insertLine);
+                return insertLine;
+            }
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+            const t = lines[i].trim();
+            if (t.startsWith('shape:')) {
+                const insertLine = Math.min(lines.length, i + 1);
+                console.log('🎯 computePreferredInsertLine: found shape at', i, 'returning insertLine:', insertLine);
+                return insertLine;
+            }
+        }
+
+        console.log('🎯 computePreferredInsertLine: no title/shape found, returning 0');
+        return 0;
+    } catch (e) {
+        console.log('🎯 computePreferredInsertLine: error', e, 'returning 0');
+        return 0;
+    }
 }
 
 /**

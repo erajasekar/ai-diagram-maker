@@ -17,16 +17,70 @@ export const findMatchingLine = (
 
     const isEdge = normalizedId.includes('->') || normalizedId.includes('<-') || normalizedId.includes('--');
 
-    if (isSequenceDiagram && !isEdge) {
-        const senderPatterns = [
-            normalizedId + ' ->',
-            normalizedId + ' -->',
-            normalizedId + ' --',
-        ];
-        for (let i = 0; i < lines.length; i++) {
-            const trimmed = lines[i].trimStart();
-            if (senderPatterns.some(pattern => trimmed.startsWith(pattern))) {
-                return i;
+    if (isSequenceDiagram) {
+        if (isEdge) {
+            // Handle edge patterns in sequence diagrams (e.g., "Alice -> Bob")
+            const edgeMatch = normalizedId.match(/(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+)/);
+            if (edgeMatch) {
+                const sourceNode = edgeMatch[1].trim();
+                const targetNode = edgeMatch[2].trim();
+
+                for (let i = 0; i < lines.length; i++) {
+                    const trimmed = lines[i].trimStart();
+                    // Match the edge pattern with any arrow type
+                    if (trimmed.includes('->') || trimmed.includes('<-') || trimmed.includes('--')) {
+                        const lineEdgeMatch = trimmed.match(/^(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+?)(?::|$)/);
+                        if (lineEdgeMatch) {
+                            const lineSource = lineEdgeMatch[1].trim();
+                            const lineTarget = lineEdgeMatch[2].trim().replace(/:\s*.*$/, '');
+
+                            if (lineSource === sourceNode && lineTarget === targetNode) {
+                                return i;
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            // Handle node patterns in sequence diagrams (e.g., "Alice")
+            // First, check if the node has an explicit block declaration
+            for (let i = 0; i < lines.length; i++) {
+                const trimmed = lines[i].trimStart();
+                // Match explicit node declarations like "Alice: {" or "Alice: label {"
+                if ((trimmed.startsWith(normalizedId + ':') || trimmed.startsWith(normalizedId + ' {')) &&
+                    !trimmed.includes('->') && !trimmed.includes('<-') && !trimmed.includes('--')) {
+                    return i;
+                }
+            }
+
+            // If no explicit declaration found, look for the node appearing in edges
+            const senderPatterns = [
+                normalizedId + ' ->',
+                normalizedId + ' -->',
+                normalizedId + ' --',
+                normalizedId + ' <-',
+                normalizedId + ' <--',
+            ];
+            for (let i = 0; i < lines.length; i++) {
+                const trimmed = lines[i].trimStart();
+                if (senderPatterns.some(pattern => trimmed.startsWith(pattern))) {
+                    return i;
+                }
+            }
+
+            // If still not found, check if the node appears as a target in edges
+            const targetPatterns = [
+                '-> ' + normalizedId,
+                '--> ' + normalizedId,
+                '-- ' + normalizedId,
+                '<- ' + normalizedId,
+                '<-- ' + normalizedId,
+            ];
+            for (let i = 0; i < lines.length; i++) {
+                const trimmed = lines[i].trimStart();
+                if (targetPatterns.some(pattern => trimmed.includes(pattern))) {
+                    return i;
+                }
             }
         }
         return -1;

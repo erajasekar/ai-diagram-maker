@@ -27,10 +27,10 @@ export function D2WidgetPanel({
     const isLayer = isLayerDiagram(d2Code);
     let diagramType: DiagramType = undefined;
     if (d2Code.includes('sql_table')) diagramType = 'erd';
-    else if (isLayer && !isStructured) diagramType = 'layer';
     else if (isSequenceDiagram(d2Code)) diagramType = 'sequence';
     else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
     else if (isUMLClassDiagram(d2Code)) diagramType = 'class';
+    else if (isLayer && !isStructured) diagramType = 'layer';
 
     const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection, diagramType);
 
@@ -62,11 +62,13 @@ export function D2WidgetPanel({
             ? (() => {
                 const insertIdx = Math.max(0, blockInfo.insertAtLine);
                 const lines = d2Code.split(/\r?\n/);
+                console.log('💾 Synthetic insert: insertAtLine =', blockInfo.insertAtLine, ', insertIdx =', insertIdx, ', total lines =', lines.length);
 
                 if (elementToSave.type === 'markdown') {
                     const md = elementToSave.data as D2MarkdownBlock;
                     const mdCode = generateMarkdownCode(md);
                     const newLines = [...lines.slice(0, insertIdx), mdCode, ...lines.slice(insertIdx)];
+                    console.log('💾 Inserting markdown at index', insertIdx);
                     return newLines.join('\n');
                 }
 
@@ -91,7 +93,11 @@ export function D2WidgetPanel({
                     }
                 });
                 blockLines.push('}');
+                console.log('💾 Inserting node block at index', insertIdx, 'block:', blockLines);
+                console.log('💾 Before insert - lines[insertIdx-1]:', lines[insertIdx - 1]);
+                console.log('💾 Before insert - lines[insertIdx]:', lines[insertIdx]);
                 const newLines = [...lines.slice(0, insertIdx), ...blockLines, ...lines.slice(insertIdx)];
+                console.log('💾 After insert - newLines.length:', newLines.length, 'vs original:', lines.length);
                 return newLines.join('\n');
             })()
             : generateUpdatedD2Code(d2Code, elementToSave, blockInfo.startLine, blockInfo.endLine);

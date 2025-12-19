@@ -1,18 +1,21 @@
 import type { D2ElementType } from '../types';
 import { isEdgePattern, isFieldPattern } from './arrow-detection-utils';
 
-export function determineElementType(code: string, selectedDiagramId: string): D2ElementType | null {
+export function determineElementType(code: string, selectedDiagramId: string, diagramType?: string, fullD2Code?: string): D2ElementType | null {
+    console.log('🔍 determineElementType called:', { selectedDiagramId, diagramType, code: code.substring(0, 100) });
+
+    // First, check if the selectedDiagramId itself indicates the element type
     if (isEdgePattern(selectedDiagramId)) {
+        console.log('✅ selectedDiagramId is edge pattern, returning edge');
         return 'edge';
     }
 
     if (isFieldPattern(selectedDiagramId)) {
+        console.log('✅ selectedDiagramId is field pattern, returning field');
         return 'field';
     }
 
-    if (isEdgePattern(code)) {
-        return 'edge';
-    }
+    // Check for markdown content BEFORE checking sequence diagram nodes
     const lines = code.split('\n');
     let depth = 0;
     for (const raw of lines) {
@@ -27,18 +30,46 @@ export function determineElementType(code: string, selectedDiagramId: string): D
             if (declMatch) {
                 const declaredId = declMatch[1];
                 if (declaredId.toLowerCase() === 'title') {
+                    console.log('✅ Title with markdown, returning markdown');
                     return 'markdown';
                 }
                 break;
             }
+            console.log('✅ Label with markdown block, returning markdown');
             return 'markdown';
         }
     }
 
-    if (code.includes('{') || code.trim().match(/^[\w-]+:\s*\w+/)) {
+    // For sequence diagrams, if the selected ID is a simple node name (not an edge pattern),
+    // treat it as a node even if the extracted code is an edge line
+    // Check diagramType first, then fall back to checking the full d2Code
+    let isSequenceDiagram = diagramType === 'sequence';
+    if (!isSequenceDiagram && fullD2Code) {
+        isSequenceDiagram = fullD2Code.includes('shape: sequence_diagram') ||
+            fullD2Code.split('\n').some(line => line.trim() === 'shape: sequence_diagram');
+    }
+    const isSimpleNodeId = !isEdgePattern(selectedDiagramId) && !isFieldPattern(selectedDiagramId);
+
+    console.log('📊 Sequence diagram check:', { isSequenceDiagram, isSimpleNodeId, codeIsEdge: isEdgePattern(code), diagramType, hasFullCode: !!fullD2Code });
+
+    // For sequence diagrams with simple node IDs, always return 'node'
+    if (isSequenceDiagram && isSimpleNodeId) {
+        console.log('✅ Sequence diagram with simple node ID, returning node');
         return 'node';
     }
 
+    // Only check if code is an edge when not a sequence diagram with simple node ID
+    if (isEdgePattern(code)) {
+        console.log('✅ Code is edge, returning edge');
+        return 'edge';
+    }
+
+    if (code.includes('{') || code.trim().match(/^[\w-]+:\s*\w+/)) {
+        console.log('✅ Code has braces or node pattern, returning node');
+        return 'node';
+    }
+
+    console.log('❌ Could not determine type, returning unknown');
     return 'unknown';
 }
 

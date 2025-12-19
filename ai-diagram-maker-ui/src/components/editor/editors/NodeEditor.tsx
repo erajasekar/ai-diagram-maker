@@ -19,6 +19,9 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
         ? { ...style, fill: style.fill ?? '#000000', stroke: style.stroke ?? '#FFFFFF' }
         : style;
 
+    // For sequence diagrams, ensure shape is always set to rectangle if missing
+    const effectiveShape = isSequenceDiagram && !node.shape ? 'rectangle' : node.shape;
+
     const updateNode = (updates: Partial<D2Node>) => {
         onChange({
             ...element,
@@ -42,13 +45,13 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
         <div className="space-y-4">
 
 
-            {node.shape && (
+            {(effectiveShape || isSequenceDiagram) && (
                 <div className="space-y-2">
                     <label htmlFor="node-shape" className="text-xs font-medium block">
                         Shape
                     </label>
                     <Select
-                        value={node.shape}
+                        value={effectiveShape || 'rectangle'}
                         onValueChange={(value) => updateNode({ shape: value })}
                         // Disable shape editing for structured diagrams, class diagrams, and ER diagrams
                         disabled={Boolean(isStructuredDiagram) || diagramType === 'class' || diagramType === 'erd'}

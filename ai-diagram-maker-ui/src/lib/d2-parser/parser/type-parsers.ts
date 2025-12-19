@@ -383,6 +383,29 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
 
     const nodeIdMatch = firstLine.match(/^([\w-]+):\s*([^{]+)?\s*(\{|$)/);
     if (!nodeIdMatch) {
+        // For sequence diagrams, if the code is an edge line but we're trying to parse a node,
+        // create a synthetic node (this happens when clicking on a node that only appears in edges)
+        if (diagramType === 'sequence') {
+            console.log('🔧 Creating synthetic node for sequence diagram:', selectedDiagramId);
+            const syntheticNode: D2Node = {
+                id: selectedDiagramId,
+                label: selectedDiagramId,
+                labelExplicit: true,
+                shape: 'rectangle',
+                style: { fill: '#d2dbfd', stroke: '#000000', 'stroke-width': 1 },
+                range: {
+                    start: { line: startLine, column: 0 },
+                    end: { line: endLine, column: lines[lines.length - 1].length }
+                }
+            };
+
+            return {
+                type: 'node',
+                id: selectedDiagramId,
+                range: syntheticNode.range,
+                data: syntheticNode
+            };
+        }
         return null;
     }
 
@@ -539,6 +562,13 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
         }
     }
 
+
+    // For flowchart diagrams, set default stroke color to black if not set
+    if (diagramType === 'flowchart') {
+        if (!style.stroke || style.stroke === '') {
+            style.stroke = '#000000';
+        }
+    }
     if (Object.keys(style).length > 0) {
         node.style = style;
     }
@@ -589,7 +619,10 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    const edgeMatch = firstLine.match(/^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"([^"]*)")?/);
+    // Enhanced regex to handle both quoted and unquoted labels in sequence diagrams
+    // Matches: source (arrow) target: "label" OR source (arrow) target: label
+    // Updated to exclude trailing { from the label
+    const edgeMatch = firstLine.match(/^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^{]+?)))?(?:\s*\{)?/);
     if (!edgeMatch) {
         return null;
     }
@@ -597,7 +630,12 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
     const source = edgeMatch[1];
     let connectionType = edgeMatch[2];
     const target = edgeMatch[3];
-    const label = edgeMatch[4];
+    // Try to get label from quoted string first (group 4 or 5), then fall back to unquoted (group 6)
+    let label = edgeMatch[4] || edgeMatch[5] || edgeMatch[6];
+    // Trim the label and remove any trailing whitespace or {
+    if (label) {
+        label = label.trim().replace(/\s*\{?\s*$/, '');
+    }
 
     if (connectionType === '-->' || connectionType === '<--') {
         connectionType = '->';

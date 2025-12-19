@@ -32,7 +32,28 @@ export function isLayerDiagram(d2Code: string): boolean {
 }
 
 export function isFlowchartDiagram(d2Code: string): boolean {
-    return /shape:\s*(oval|rectangle|diamond|hexagon|parallelogram|triangle)/i.test(d2Code);
+    // Check for explicit flowchart shape marker
+    if (/shape:\s*flowchart/i.test(d2Code)) {
+        return true;
+    }
+
+    // Check for flowchart-specific shapes (oval, diamond, hexagon, etc.)
+    // These shapes are strong indicators of flowcharts
+    const hasFlowchartShapes = /shape:\s*(oval|diamond|hexagon|parallelogram|trapezoid|cylinder|step|document|stored_data|callout)/i.test(d2Code);
+
+    if (hasFlowchartShapes) {
+        return true;
+    }
+
+    // Additional heuristic: if we have rectangle shapes AND arrow edges, likely a flowchart
+    const hasRectangles = /shape:\s*rectangle/i.test(d2Code);
+    const hasArrows = /\s*(->|-->)\s*\w+:/i.test(d2Code);
+
+    if (hasRectangles && hasArrows) {
+        return true;
+    }
+
+    return false;
 }
 
 /**
@@ -44,8 +65,9 @@ export function getDiagramType(d2Code: string): DiagramType {
     if (isERDiagram(d2Code)) return 'erd';
     if (isUMLClassDiagram(d2Code)) return 'class';
     if (isSequenceDiagram(d2Code)) return 'sequence';
-    if (isLayerDiagram(d2Code) && !isStructuredDiagram(d2Code)) return 'layer';
+    // Check flowchart BEFORE layer to avoid false positives
     if (isFlowchartDiagram(d2Code)) return 'flowchart';
+    if (isLayerDiagram(d2Code) && !isStructuredDiagram(d2Code)) return 'layer';
     if (isStructuredDiagram(d2Code)) return 'structured';
 
     return undefined;

@@ -116,10 +116,6 @@ export function useD2ElementParser(
             }
         }
 
-        setBlockInfo({ startLine: finalExtract.startLine, endLine: finalExtract.endLine });
-
-
-
         // --- ERD fix: If extracted block contains shape: sql_table, always parse as node ---
         let idForParse = rawSelectedForParse || selectedDiagramId || '';
         const extractedCode = d2Code.split('\n').slice(finalExtract.startLine, finalExtract.endLine + 1).join('\n');
@@ -139,6 +135,30 @@ export function useD2ElementParser(
 
 
         if (parsed) {
+            // Detect if we extracted an edge line but parseD2Element returned a node.
+            // This indicates parseNode created a synthetic node (node only appears in edges).
+            // In this case, mark blockInfo as synthetic and compute insertAtLine.
+            const extractedIsEdge = /->|<-|<->|--/.test(extractedCode);
+            const parsedIsNode = parsed.type === 'node';
+            const isSyntheticNode = extractedIsEdge && parsedIsNode;
+
+            if (isSyntheticNode && diagramType === 'sequence') {
+                // Compute insertion point after title/shape
+                const lines = d2Code.split('\n');
+                let insertAtLine = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    const t = lines[i].trim();
+                    if (t.startsWith('shape:')) {
+                        insertAtLine = i + 1;
+                        break;
+                    }
+                }
+                console.log('🔧 Detected synthetic node creation, setting blockInfo.synthetic=true, insertAtLine=', insertAtLine);
+                setBlockInfo({ startLine: -1, endLine: -1, synthetic: true, insertAtLine });
+            } else {
+                setBlockInfo({ startLine: finalExtract.startLine, endLine: finalExtract.endLine });
+            }
+
             // For sequence diagrams, always ensure shape: 'rectangle' is present for nodes
             const patched = JSON.parse(JSON.stringify(parsed));
             if (
