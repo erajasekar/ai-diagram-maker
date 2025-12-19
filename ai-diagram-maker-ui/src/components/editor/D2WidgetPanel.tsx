@@ -10,7 +10,7 @@ import { generateUpdatedD2Code, generateMarkdownCode } from '@/lib/d2-parser/gen
 import { D2WidgetPanelHeader } from './panel/D2WidgetPanelHeader';
 import { D2WidgetPanelContent } from './panel/D2WidgetPanelContent';
 import { D2WidgetPanelFooter } from './panel/D2WidgetPanelFooter';
-import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram, isFlowchartDiagram, isUMLClassDiagram } from '@/lib/d2-parser/diagram-type-detector';
+import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram, isFlowchartDiagram, isUMLClassDiagram, getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 
 export function D2WidgetPanel({
     d2Code,
@@ -25,12 +25,10 @@ export function D2WidgetPanel({
     const isStructured = isStructuredDiagram(d2Code);
     const isSequence = isSequenceDiagram(d2Code);
     const isLayer = isLayerDiagram(d2Code);
-    let diagramType: DiagramType = undefined;
-    if (d2Code.includes('sql_table')) diagramType = 'erd';
-    else if (isSequenceDiagram(d2Code)) diagramType = 'sequence';
-    else if (isFlowchartDiagram(d2Code)) diagramType = 'flowchart';
-    else if (isUMLClassDiagram(d2Code)) diagramType = 'class';
-    else if (isLayer && !isStructured) diagramType = 'layer';
+
+    // Use centralized diagram type detection
+    const diagramType = getDiagramType(d2Code);
+    console.log('🎯 D2WidgetPanel diagram type:', { diagramType, isStructured, isSequence, isLayer, selectedDiagramId });
 
     const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection, diagramType);
 

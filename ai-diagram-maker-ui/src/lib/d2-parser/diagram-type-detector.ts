@@ -26,9 +26,43 @@ export function isLayerDiagram(d2Code: string): boolean {
     }
 
     // Check for pattern of container blocks with nested blocks inside
-    // Pattern: identifier: Label { ... nested_id: { ... } ... }
-    const containerPattern = /\w+:\s*[^{]*\{[^}]*\w+:\s*[^{]*\{/;
-    return containerPattern.test(d2Code);
+    // Must have: outer_id: Label { ... nested_id: { ... some_content ... } ... }
+    // The key is that there must be actual content inside the nested block
+    const lines = d2Code.split('\n');
+    let openBraceCount = 0;
+    let inOuterContainer = false;
+    let hasNestedContainer = false;
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+
+        // Skip comments and empty lines
+        if (!line || line.startsWith('#')) continue;
+
+        // Track opening braces
+        const openBraces = (line.match(/\{/g) || []).length;
+        const closeBraces = (line.match(/\}/g) || []).length;
+
+        openBraceCount += openBraces - closeBraces;
+
+        // If we're at depth 1 and see an identifier with {, we're entering outer container
+        if (openBraceCount === 1 && openBraces > 0 && /^\w+:/.test(line)) {
+            inOuterContainer = true;
+        }
+
+        // If we're inside outer container (depth >= 1) and see another identifier with {, that's a nested container
+        if (inOuterContainer && openBraceCount >= 2 && /^\w+:/.test(line) && openBraces > 0) {
+            hasNestedContainer = true;
+            break;
+        }
+
+        // Reset if we close all braces
+        if (openBraceCount === 0) {
+            inOuterContainer = false;
+        }
+    }
+
+    return hasNestedContainer;
 }
 
 export function isFlowchartDiagram(d2Code: string): boolean {
@@ -37,10 +71,8 @@ export function isFlowchartDiagram(d2Code: string): boolean {
         return true;
     }
 
-    // Exclude layer diagrams first - if the diagram has nested container structure, it's a layer diagram not a flowchart
-    // Check for pattern: identifier: Label { ... nested_id: { ... } ... }
-    const hasNestedContainers = /\w+:\s*[^{]*\{[^}]*\w+:\s*[^{]*\{/.test(d2Code);
-    if (hasNestedContainers) {
+    // Exclude layer diagrams first - use the robust isLayerDiagram check
+    if (isLayerDiagram(d2Code)) {
         return false; // This is a layer diagram, not a flowchart
     }
 
@@ -70,13 +102,24 @@ export function isFlowchartDiagram(d2Code: string): boolean {
  * @returns The diagram type or undefined if not determinable
  */
 export function getDiagramType(d2Code: string): DiagramType {
-    if (isERDiagram(d2Code)) return 'erd';
-    if (isUMLClassDiagram(d2Code)) return 'class';
-    if (isSequenceDiagram(d2Code)) return 'sequence';
+    const checks = {
+        isERD: isERDiagram(d2Code),
+        isClass: isUMLClassDiagram(d2Code),
+        isSequence: isSequenceDiagram(d2Code),
+        isFlowchart: isFlowchartDiagram(d2Code),
+        isLayer: isLayerDiagram(d2Code),
+        isStructured: isStructuredDiagram(d2Code)
+    };
+
+    console.log('🔍 getDiagramType checks:', checks);
+
+    if (checks.isERD) return 'erd';
+    if (checks.isClass) return 'class';
+    if (checks.isSequence) return 'sequence';
     // Check flowchart BEFORE layer to avoid false positives
-    if (isFlowchartDiagram(d2Code)) return 'flowchart';
-    if (isLayerDiagram(d2Code) && !isStructuredDiagram(d2Code)) return 'layer';
-    if (isStructuredDiagram(d2Code)) return 'structured';
+    if (checks.isFlowchart) return 'flowchart';
+    if (checks.isLayer && !checks.isStructured) return 'layer';
+    if (checks.isStructured) return 'structured';
 
     return undefined;
 }
