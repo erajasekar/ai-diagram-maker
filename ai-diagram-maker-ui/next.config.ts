@@ -23,6 +23,16 @@ const nextConfig: NextConfig = {
     ],
   },
   
+  // Turbopack configuration (Next.js 16+ default)
+  turbopack: {
+    rules: {
+      '*.wasm': {
+        loaders: ['file-loader'],
+        as: '*.wasm',
+      },
+    },
+  },
+
   webpack: (config, { isServer }) => {
     if (isServer) {
       // Add rule for WASM files to be treated as assets
