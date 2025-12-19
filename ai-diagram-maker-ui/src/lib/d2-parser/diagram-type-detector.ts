@@ -37,6 +37,13 @@ export function isFlowchartDiagram(d2Code: string): boolean {
         return true;
     }
 
+    // Exclude layer diagrams first - if the diagram has nested container structure, it's a layer diagram not a flowchart
+    // Check for pattern: identifier: Label { ... nested_id: { ... } ... }
+    const hasNestedContainers = /\w+:\s*[^{]*\{[^}]*\w+:\s*[^{]*\{/.test(d2Code);
+    if (hasNestedContainers) {
+        return false; // This is a layer diagram, not a flowchart
+    }
+
     // Check for flowchart-specific shapes (oval, diamond, hexagon, etc.)
     // These shapes are strong indicators of flowcharts
     const hasFlowchartShapes = /shape:\s*(oval|diamond|hexagon|parallelogram|trapezoid|cylinder|step|document|stored_data|callout)/i.test(d2Code);
@@ -46,6 +53,7 @@ export function isFlowchartDiagram(d2Code: string): boolean {
     }
 
     // Additional heuristic: if we have rectangle shapes AND arrow edges, likely a flowchart
+    // But only if there are NO nested containers (already checked above)
     const hasRectangles = /shape:\s*rectangle/i.test(d2Code);
     const hasArrows = /\s*(->|-->)\s*\w+:/i.test(d2Code);
 

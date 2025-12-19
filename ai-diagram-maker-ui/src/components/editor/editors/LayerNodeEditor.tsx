@@ -59,7 +59,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
         const updatedChildren = [...children];
         const existing = { ...(updatedChildren[childIndex] || {} as D2Node) };
         existing.markdownContent = content;
-        existing.label = `|md\n    ${content}\n  |`;
+        // Don't update the label when markdown changes - they should be independent
         updatedChildren[childIndex] = existing;
         updateNode({ nestedChildren: updatedChildren });
     };
@@ -114,7 +114,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                 <StyleSection>
                     <ColorPickerField
                         id="outer-fill"
-                        label="Heading Color"
+                        label="Fill Color"
                         value={String(outerFill)}
                         onChange={(value) => updateOuterStyle('fill', value)}
                         placeholder="#FFFFFF"
@@ -122,7 +122,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
 
                     <ColorPickerField
                         id="outer-stroke"
-                        label="Row Color"
+                        label="Stroke Color"
                         value={String(outerStroke)}
                         onChange={(value) => updateOuterStyle('stroke', value)}
                         placeholder={isER ? '#FFFFFF' : '#000000'}

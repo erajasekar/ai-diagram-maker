@@ -71,7 +71,7 @@ export function LayerChildAccordion({
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 )}
                 <span className="text-[13px] font-medium">
-                Element {idx + 1} — {childId}
+                  {child.label || childId}
                 </span>
               </div>
             </button>

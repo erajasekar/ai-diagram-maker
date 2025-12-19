@@ -81,9 +81,9 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
 
             <div className="space-y-3">
                 <StyleSection>
-                    <ColorPickerField id="outer-fill" label="Heading Color" value={defaultOuterStyle.fill} onChange={(value) => updateOuterStyle('fill', value)} placeholder="#FFFFFF" />
+                    <ColorPickerField id="outer-fill" label={node.shape === 'sql_table' ? 'Heading Color' : 'Fill Color'} value={defaultOuterStyle.fill} onChange={(value) => updateOuterStyle('fill', value)} placeholder="#FFFFFF" />
 
-                    <ColorPickerField id="outer-stroke" label="Row Color" value={defaultOuterStyle.stroke} onChange={(value) => updateOuterStyle('stroke', value)} placeholder={node.shape === 'sql_table' ? '#FFFFFF' : '#000000'} />
+                    <ColorPickerField id="outer-stroke" label={node.shape === 'sql_table' ? 'Row Color' : 'Stroke Color'} value={defaultOuterStyle.stroke} onChange={(value) => updateOuterStyle('stroke', value)} placeholder={node.shape === 'sql_table' ? '#FFFFFF' : '#000000'} />
 
                     <SimpleInputField id="outer-stroke-width" label="Stroke Width" type="number" value={String(defaultOuterStyle['stroke-width'])} onChange={(value) => updateOuterStyle('stroke-width', value)} placeholder="1" disabled={false} />
                 </StyleSection>
