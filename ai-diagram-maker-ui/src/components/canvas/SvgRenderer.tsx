@@ -1,6 +1,7 @@
 "use client";
 
 import { findElementIdInDomTree, isEdgePattern, extractIdsFromClasses } from '@/lib/svg-element-selection';
+import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import type { SvgRendererProps } from './types';
 export const SvgRenderer = ({
   compiledSvg,
@@ -125,30 +126,30 @@ export const SvgRenderer = ({
               }
 
               let modifiedSvg = compiledSvg
-                .replace(/preserveAspectRatio="[^"]*"/g, '');
+                .replace(PRESERVE_ASPECT_RATIO_REGEX, '');
 
               const cursorStyle = viewMode === 'chat' ? 'grab' : 'default';
 
               // Extract viewBox dimensions and set explicit width/height
-              const viewBoxMatch = modifiedSvg.match(/viewBox="([^"]*)"/);
+              const viewBoxMatch = modifiedSvg.match(VIEWBOX_REGEX);
               if (viewBoxMatch) {
                 const viewBoxValues = viewBoxMatch[1].split(' ');
                 const width = viewBoxValues[2];
                 const height = viewBoxValues[3];
                 modifiedSvg = modifiedSvg.replace(
-                  /<svg([^>]*)>/,
+                  SVG_TAG_REGEX,
                   `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
                 );
               } else {
                 modifiedSvg = modifiedSvg.replace(
-                  /<svg([^>]*)>/,
+                  SVG_TAG_REGEX,
                   `<svg$1 style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
                 );
               }
 
               // Add cursor style to all SVG elements
               modifiedSvg = modifiedSvg.replace(
-                /<style>/,
+                STYLE_TAG_REGEX,
                 `<style>* { cursor: ${cursorStyle} !important; }`
               );
 

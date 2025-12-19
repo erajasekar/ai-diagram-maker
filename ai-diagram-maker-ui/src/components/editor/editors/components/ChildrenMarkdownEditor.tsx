@@ -7,6 +7,7 @@
 import { Textarea } from '@/components/ui/textarea';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { ChildrenMarkdownEditorProps } from '../../types/editor-types';
+import { MD_BLOCK_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Extracts markdown content from a child node
@@ -17,7 +18,7 @@ function getChildMarkdown(child: D2Node): string {
   }
 
   const childLabel = (child.label as string) || '';
-  const markdownMatch = childLabel.match(/\|md\s*([\s\S]*?)\s*\|$/);
+  const markdownMatch = childLabel.match(MD_BLOCK_REGEX);
   return markdownMatch ? markdownMatch[1].trim() : '';
 }
 

@@ -1,5 +1,6 @@
 import type { D2ElementType } from '../types';
 import { isEdgePattern, isFieldPattern } from './arrow-detection-utils';
+import { LABEL_PIPE_INLINE_REGEX, DECLARATION_REGEX, IDENTIFIER_COLON_REGEX, NODE_DECLARATION_SIMPLE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 export function determineElementType(code: string, selectedDiagramId: string, diagramType?: string, fullD2Code?: string): D2ElementType | null {
     console.log('🔍 determineElementType called:', { selectedDiagramId, diagramType, code: code.substring(0, 100) });
@@ -23,10 +24,10 @@ export function determineElementType(code: string, selectedDiagramId: string, di
         if (line.includes('{')) depth++;
         if (line.includes('}')) depth = Math.max(0, depth - 1);
         // We're looking for `label: |md` at depth 1 (inside the declared block)
-        if (depth === 1 && /label:\s*\|+\w*/.test(line)) {
+        if (depth === 1 && LABEL_PIPE_INLINE_REGEX.test(line)) {
             // If the very first non-empty line matches a declaration, inspect the id
             const firstLine = lines.find(l => l.trim() !== '')?.trim() || '';
-            const declMatch = firstLine.match(/^([\w-]+):\s*([^{]+)?\s*(\{|$)/);
+            const declMatch = firstLine.match(DECLARATION_REGEX);
             if (declMatch) {
                 const declaredId = declMatch[1];
                 if (declaredId.toLowerCase() === 'title') {
@@ -64,7 +65,7 @@ export function determineElementType(code: string, selectedDiagramId: string, di
         return 'edge';
     }
 
-    if (code.includes('{') || code.trim().match(/^[\w-]+:\s*\w+/)) {
+    if (code.includes('{') || code.trim().match(NODE_DECLARATION_SIMPLE_REGEX)) {
         console.log('✅ Code has braces or node pattern, returning node');
         return 'node';
     }

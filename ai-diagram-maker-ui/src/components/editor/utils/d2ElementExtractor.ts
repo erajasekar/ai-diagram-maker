@@ -2,14 +2,11 @@ import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';
 import { findCompleteBlock } from '@/lib/code-highlighting';
 import { ARROW_PATTERN_REGEX, normalizeArrowPattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
+import { QUOTE_CHAR_REGEX, NEWLINE_SPLIT_REGEX, ARROW_SPLIT_REGEX, QUOTED_TEXT_REGEX, OCCURRENCE_MARKER_REGEX, PARENTHESES_QUOTES_REGEX, EDGE_PATTERN_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import type { D2ConnectionType } from '@/lib/d2-parser/constants';
 import { DEFAULT_D2_STYLES } from '@/lib/d2-parser/constants';
 
-// Regex patterns for D2 element extraction
-const EDGE_PATTERN_REGEX = /^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/;
-const QUOTED_TEXT_REGEX = /"([^"]+)"/;
-const OCCURRENCE_MARKER_REGEX = /\[(\d+)\]\s*$/;
-const PARENTHESES_QUOTES_REGEX = /^\(|\)$|^['"]|['"]$/g;
+// Regex constants are imported from shared regex-constants
 
 interface ExtractedBlock {
     code: string;
@@ -39,12 +36,12 @@ export function findSyntheticElement(
     try {
         const raw = String(selectedDiagramId || '');
         const parts = raw.split('::').filter(Boolean);
-        const candidate = parts.length ? parts[parts.length - 1].replace(/"/g, '').trim() : '';
+        const candidate = parts.length ? parts[parts.length - 1].replace(QUOTE_CHAR_REGEX, '').trim() : '';
 
         if (!candidate) return null;
 
-        const lines = d2Code.split(/\r?\n/);
-        const labelMatch = raw.match(/"([^"]+)"/);
+        const lines = d2Code.split(NEWLINE_SPLIT_REGEX);
+        const labelMatch = raw.match(QUOTED_TEXT_REGEX);
         const labelCandidate = labelMatch ? labelMatch[1].trim() : '';
 
         let foundLine = -1;
@@ -240,7 +237,7 @@ export function findClickedLabelExtract(
     }
 
     // Search for the label in edge lines
-    const allLines = d2Code.split(/\r?\n/);
+    const allLines = d2Code.split(NEWLINE_SPLIT_REGEX);
     for (let i = 0; i < allLines.length; i++) {
         const line = allLines[i];
         if (!isEdgeLine(line)) continue;
@@ -264,7 +261,7 @@ export function findOccurrenceExtract(
     if (isNaN(occIndex) || occIndex <= 0) return null;
 
     const simple = rawSelection.replace(OCCURRENCE_MARKER_REGEX, '').replace(PARENTHESES_QUOTES_REGEX, '').split('::')[0].trim();
-    const parts = simple.split(/->|<-|<->|-->|--/).map(s => s.trim()).filter(Boolean);
+    const parts = simple.split(ARROW_SPLIT_REGEX).map(s => s.trim()).filter(Boolean);
 
     if (parts.length !== 2) return null;
 

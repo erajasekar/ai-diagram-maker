@@ -1,0 +1,83 @@
+/**
+ * Shared regex constants used by parser and editor components
+ */
+export const MD_BLOCK_REGEX = /\|md\s*([\s\S]*?)\s*\|$/;
+
+// Common small helpers
+export const QUOTE_CHAR_REGEX = /"/g;
+export const QUOTED_TEXT_REGEX = /"([^"]+)"/;
+export const NEWLINE_SPLIT_REGEX = /\r?\n/;
+export const OCCURRENCE_MARKER_REGEX = /\[(\d+)\]\s*$/;
+export const PARENTHESES_QUOTES_REGEX = /^\(|\)$|^['"]|['"]$/g;
+
+// Arrow/edge helpers
+export const ARROW_SPLIT_REGEX = /->|<-|<->|-->|--/;
+export const EDGE_PATTERN_REGEX = /^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/;
+
+// D2-specific parsing helpers
+export const PIPE_BLOCK_START_REGEX = /:\s*(\|+)(\w+)?\s*$/;
+export const LABEL_PIPE_REGEX = /^\s*label:\s*(\|+)(\w+)?\s*$/;
+export const HEADING_REGEX = /^[#\s]+(.*?)$/m;
+
+// Declaration / identifier helpers
+export const IDENTIFIER_COLON_REGEX = /^\w+:/;
+export const DECLARATION_REGEX = /^([\w-]+):\s*([^\{]+)?\s*(\{|$)/;
+export const NODE_DECLARATION_SIMPLE_REGEX = /^[\w-]+:\s*\w+/;
+// Relaxed inline label pipe detection (used when scanning lines rather than full-line matching)
+export const LABEL_PIPE_INLINE_REGEX = /label:\s*\|+\w*/;
+
+// Markdown cleanup regexes
+export const MD_BOLD_STAR = /\*\*([^*]+)\*\*/g;
+export const MD_ITALIC_STAR = /\*([^*]+)\*/g;
+export const MD_BOLD_UNDER = /__([^_]+)__/g;
+export const MD_ITALIC_UNDER = /_([^_]+)_/g;
+export const MD_STRIKE = /~~([^~]+)~~/g;
+export const MD_CODE = /`([^`]+)`/g;
+export const MD_LINK = /\[([^\]]+)\]\([^)]+\)/g;
+
+// SVG manipulation helpers
+export const PRESERVE_ASPECT_RATIO_REGEX = /preserveAspectRatio="[^"]*"/g;
+export const VIEWBOX_REGEX = /viewBox="([^"]*)"/;
+export const SVG_TAG_REGEX = /<svg([^>]*)>/;
+export const STYLE_TAG_REGEX = /<style>/;
+
+// Sequence diagram helpers (more permissive for free-form participant names)
+export const SEQUENCE_EDGE_REGEX = /(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+)/;
+export const SEQUENCE_LINE_EDGE_REGEX = /^(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+?)(?::|$)/;
+
+// Error parsing helpers
+export const ORIGINAL_ERROR_REGEX = /Original error: (.+)$/i;
+export const ERROR_LOCATION_REGEX = /\w+:\d+:\d+:\s*(.+)/;
+export const AFTER_ATTEMPTS_REGEX = /after (\d+) attempts/i;
+export const ATTEMPT_SLASH_REGEX = /attempt (\d+)\/(\d+)/i;
+
+// Parenthesized content helper
+export const PARENTHESIZED_WRAP_REGEX = /^\((.+?)\)$/;
+
+// Inner-edge / edge arrow helpers used in extraction
+export const INNER_EDGE_PATTERN_REGEX = /\(([^)]+)\)/;
+export const EDGE_ARROW_PATTERN_REGEX = /(.+?)\s*(?:<->|->|<-|--)\s*(.+)/;
+
+// Node label / declaration helpers (more permissive label capture)
+export const NODE_LABEL_PATTERN_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
+
+// Field / member line regex (for ER table fields and similar)
+export const FIELD_LINE_REGEX = /^([+\-#])?([\w-]+)(\(\))?:\s*/;
+// Complex field pattern capturing type and optional inline block
+export const FIELD_PATTERN_REGEX = /^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/;
+export const CONSTRAINT_PATTERN_REGEX = /constraint:\s*([\w-]+)/;
+export const STYLE_PROPERTY_REGEX = /style\.([\w-]+):\s*(?:"([^"]+)"|'([^']+)'|([^,}\n]+))/g;
+export const STYLE_MATCH_REGEX = /^style\.([\w-]+):\s*(.+)/;
+export const NODE_ID_PATTERN_REGEX = /^([\w-]+):\s*([^\{]+)?\s*(\{|$)/;
+export const NESTED_BLOCK_PATTERN_REGEX = /\w+:\s*[^\{]*\{[^}]*\w+:\s*[^\{]*\{/;
+
+// Edge / node declaration regexes used by generators/parsers
+export const EDGE_DECLARATION_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"[^"]*")?\s*(\{|$)/;
+export const NODE_DECLARATION_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
+
+// Field extraction regex used in nested child detection
+export const FIELD_MATCH_FULL_REGEX = /^([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?$/;
+
+// Complex edge match for parseEdge (quoted/unquoted labels, optional trailing {)
+export const EDGE_MATCH_COMPLEX_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^\{]+?)))?(?:\s*\{)?/;
+

@@ -21,36 +21,38 @@ export interface D2ParseResult {
  * @param d2Code - The D2 code string to validate
  * @returns boolean - true if code is complete and ready for compilation
  */
+import { NEWLINE_SPLIT_REGEX, PIPE_BLOCK_START_REGEX } from './d2-parser/parser/regex-constants';
+
 export function isD2CodeComplete(d2Code: string): boolean {
   let braceCount = 0;
   let inPipeBlock = false;
   let pipeBlockDelimiter = '';
-  
-  const lines = d2Code.split('\n');
-  
+
+  const lines = d2Code.split(NEWLINE_SPLIT_REGEX);
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    
+
     // Check for pipe block start (|+lang format, supporting multiple pipes)
-    const pipeStartMatch = line.match(/:\s*(\|+)(\w+)?\s*$/);
+    const pipeStartMatch = line.match(PIPE_BLOCK_START_REGEX);
     if (pipeStartMatch && !inPipeBlock) {
       inPipeBlock = true;
       pipeBlockDelimiter = pipeStartMatch[1]; // Store the exact pipe sequence (|, ||, |||, etc.)
       continue;
     }
-    
+
     // Check for pipe block end (matching delimiter)
     if (inPipeBlock && line.trim() === pipeBlockDelimiter) {
       inPipeBlock = false;
       pipeBlockDelimiter = '';
       continue;
     }
-    
+
     // Skip processing if we're inside a pipe block
     if (inPipeBlock) {
       continue;
     }
-    
+
     // Count braces outside of pipe blocks
     for (const char of line) {
       if (char === '{') {
@@ -60,7 +62,7 @@ export function isD2CodeComplete(d2Code: string): boolean {
       }
     }
   }
-  
+
   return braceCount === 0 && !inPipeBlock;
 }
 
@@ -68,36 +70,37 @@ export function isD2CodeComplete(d2Code: string): boolean {
  * Extended version that returns detailed parsing information
  * Useful for debugging and testing
  */
+
 export function parseD2Code(d2Code: string): D2ParseResult {
   let braceCount = 0;
   let inPipeBlock = false;
   let pipeBlockDelimiter = '';
-  
-  const lines = d2Code.split('\n');
-  
+
+  const lines = d2Code.split(NEWLINE_SPLIT_REGEX);
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    
+
     // Check for pipe block start (|+lang format, supporting multiple pipes)
-    const pipeStartMatch = line.match(/:\s*(\|+)(\w+)?\s*$/);
+    const pipeStartMatch = line.match(PIPE_BLOCK_START_REGEX);
     if (pipeStartMatch && !inPipeBlock) {
       inPipeBlock = true;
       pipeBlockDelimiter = pipeStartMatch[1];
       continue;
     }
-    
+
     // Check for pipe block end (matching delimiter)
     if (inPipeBlock && line.trim() === pipeBlockDelimiter) {
       inPipeBlock = false;
       pipeBlockDelimiter = '';
       continue;
     }
-    
+
     // Skip processing if we're inside a pipe block
     if (inPipeBlock) {
       continue;
     }
-    
+
     // Count braces outside of pipe blocks
     for (const char of line) {
       if (char === '{') {
@@ -107,7 +110,7 @@ export function parseD2Code(d2Code: string): D2ParseResult {
       }
     }
   }
-  
+
   return {
     isComplete: braceCount === 0 && !inPipeBlock,
     braceCount,
@@ -132,13 +135,25 @@ export function parseD2Code(d2Code: string): D2ParseResult {
  * @param d2Code - The D2 code string to parse
  * @returns The extracted title or null if not found
  */
+import {
+  LABEL_PIPE_REGEX,
+  HEADING_REGEX,
+  MD_BOLD_STAR,
+  MD_ITALIC_STAR,
+  MD_BOLD_UNDER,
+  MD_ITALIC_UNDER,
+  MD_STRIKE,
+  MD_CODE,
+  MD_LINK
+} from './d2-parser/parser/regex-constants';
+
 export function extractTitleFromD2Code(d2Code: string): string | null {
   if (!d2Code || !d2Code.trim()) {
     return null;
   }
 
   try {
-    const lines = d2Code.split('\n');
+    const lines = d2Code.split(NEWLINE_SPLIT_REGEX);
     let inTitleBlock = false;
     let inLabelPipeBlock = false;
     let pipeDelimiter = '';
@@ -157,7 +172,7 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
       // If we're in the title block
       if (inTitleBlock) {
         // Check if we're starting the label pipe block
-        const labelPipeMatch = line.match(/^\s*label:\s*(\|+)(\w+)?\s*$/);
+        const labelPipeMatch = line.match(LABEL_PIPE_REGEX);
         if (labelPipeMatch && !inLabelPipeBlock) {
           inLabelPipeBlock = true;
           pipeDelimiter = labelPipeMatch[1];
@@ -188,21 +203,21 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
     if (titleLines.length > 0) {
       // Join all lines and extract meaningful text
       const fullTitle = titleLines.join('\n');
-      
+
       // Extract markdown heading (# Title) or first non-empty line
       // First, remove leading # and whitespace
-      const headingMatch = fullTitle.match(/^[#\s]+(.*?)$/m);
+      const headingMatch = fullTitle.match(HEADING_REGEX);
       if (headingMatch) {
         const title = headingMatch[1].trim();
         // Remove any remaining markdown formatting
         return title
-          .replace(/\*\*([^*]+)\*\*/g, '$1') // Remove bold **text**
-          .replace(/\*([^*]+)\*/g, '$1') // Remove italic *text*
-          .replace(/__([^_]+)__/g, '$1') // Remove bold __text__
-          .replace(/_([^_]+)_/g, '$1') // Remove italic _text_
-          .replace(/~~([^~]+)~~/g, '$1') // Remove strikethrough ~~text~~
-          .replace(/`([^`]+)`/g, '$1') // Remove code `text`
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert links to text
+          .replace(MD_BOLD_STAR, '$1')
+          .replace(MD_ITALIC_STAR, '$1')
+          .replace(MD_BOLD_UNDER, '$1')
+          .replace(MD_ITALIC_UNDER, '$1')
+          .replace(MD_STRIKE, '$1')
+          .replace(MD_CODE, '$1')
+          .replace(MD_LINK, '$1')
           .trim();
       }
 
@@ -211,12 +226,12 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
       if (firstNonEmpty) {
         return firstNonEmpty.trim()
           .replace(/^[#\s]+/, '') // Remove leading markdown
-          .replace(/\*\*([^*]+)\*\*/g, '$1')
-          .replace(/\*([^*]+)\*/g, '$1')
-          .replace(/__([^_]+)__/g, '$1')
-          .replace(/_([^_]+)_/g, '$1')
-          .replace(/~~([^~]+)~~/g, '$1')
-          .replace(/`([^`]+)`/g, '$1')
+          .replace(MD_BOLD_STAR, '$1')
+          .replace(MD_ITALIC_STAR, '$1')
+          .replace(MD_BOLD_UNDER, '$1')
+          .replace(MD_ITALIC_UNDER, '$1')
+          .replace(MD_STRIKE, '$1')
+          .replace(MD_CODE, '$1')
           .trim();
       }
     }

@@ -1,5 +1,6 @@
 import type { D2Field, D2Node, D2Connection, D2MarkdownBlock } from '../types';
 import { formatD2StyleValue } from './formatting';
+import { MD_BLOCK_REGEX, MD_BOLD_STAR, HEADING_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Generates D2 code for a field
@@ -90,7 +91,7 @@ export function generateLayerNodeCode(node: D2Node): string {
                 // child markdown content (support both markdownContent or label containing |md)
                 const mdContent = (child.markdownContent && child.markdownContent.trim()) || (() => {
                     if (typeof child.label === 'string' && child.label.includes('|md')) {
-                        const m = (child.label as string).match(/\|md\s*([\s\S]*)\|$/);
+                        const m = (child.label as string).match(MD_BLOCK_REGEX);
                         return m ? m[1].trim() : '';
                     }
                     return '';
@@ -154,11 +155,13 @@ function extractTitleFromMarkdown(markdown: string): string {
     const lines = markdown.split('\n');
     for (const line of lines) {
         const trimmed = line.trim();
-        if (trimmed.startsWith('**') && trimmed.endsWith('**')) {
-            return trimmed.replace(/^\*\*|\*\*$/g, '');
+        const boldMatch = trimmed.match(MD_BOLD_STAR);
+        if (boldMatch) {
+            return trimmed.replace(MD_BOLD_STAR, '$1');
         }
-        if (trimmed.startsWith('#')) {
-            return trimmed.replace(/^#+\s*/, '');
+        const headingMatch = trimmed.match(HEADING_REGEX);
+        if (headingMatch) {
+            return headingMatch[1].trim();
         }
     }
     return 'Inner Element';

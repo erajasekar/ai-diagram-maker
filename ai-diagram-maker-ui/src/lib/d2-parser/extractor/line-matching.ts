@@ -1,9 +1,10 @@
 
 import { normalizeWhitespace } from './utilities';
+import { OCCURRENCE_MARKER_REGEX, PARENTHESIZED_WRAP_REGEX, SEQUENCE_EDGE_REGEX, NODE_LABEL_PATTERN_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 export function findMatchingLineIndex(lines: string[], selectedDiagramId: string): number {
     let occurrence: number | null = null;
-    const occMatch = selectedDiagramId.match(/\[(\d+)\]$/);
+    const occMatch = selectedDiagramId.match(OCCURRENCE_MARKER_REGEX);
     if (occMatch) {
         occurrence = parseInt(occMatch[1], 10);
         // Support zero-based occurrence indices produced by some SVG selections
@@ -12,9 +13,9 @@ export function findMatchingLineIndex(lines: string[], selectedDiagramId: string
         }
     }
 
-    let cleanId = selectedDiagramId.replace(/\[\d+\]$/, '');
+    let cleanId = selectedDiagramId.replace(OCCURRENCE_MARKER_REGEX, '');
     if (cleanId.startsWith('(') && cleanId.includes(')')) {
-        cleanId = cleanId.replace(/^\((.+?)\)$/, '$1');
+        cleanId = cleanId.replace(PARENTHESIZED_WRAP_REGEX, '$1');
     }
 
     if (cleanId.includes('::')) {
@@ -109,7 +110,7 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
 
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
-            const declMatch = line.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);
+            const declMatch = line.match(NODE_LABEL_PATTERN_REGEX);
             if (declMatch) {
                 const declaredLabel = normalizeWhitespace(declMatch[2].trim());
                 if (declaredLabel === normalizeWhitespace(childId)) {
@@ -143,7 +144,7 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
  */
 function findEdgeLine(lines: string[], cleanId: string, occurrence: number | null): number {
     // Match any of ->, <-, <->, or -- between node names
-    const edgeMatch = cleanId.match(/(.+?)\s*(?:<->|->|<-|--)\s*(.+)/);
+    const edgeMatch = cleanId.match(SEQUENCE_EDGE_REGEX);
     if (!edgeMatch) {
         return -1;
     }
@@ -159,7 +160,7 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
         if (line.includes('->') || line.includes('<-') || line.includes('<->') || line.includes('--')) {
             const edgePart = line.split(':')[0].trim();
 
-            const codeEdgeMatch = edgePart.match(/(.+?)\s*(?:<->|->|<-|--)\s*(.+)/);
+            const codeEdgeMatch = edgePart.match(SEQUENCE_EDGE_REGEX);
             if (codeEdgeMatch) {
                 const codeSource = codeEdgeMatch[1].trim().split('.')[0];
                 const codeTarget = codeEdgeMatch[2].trim().split('.')[0];

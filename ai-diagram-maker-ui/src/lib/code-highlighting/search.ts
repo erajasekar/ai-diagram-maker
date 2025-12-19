@@ -1,5 +1,6 @@
 import { isNodeMatch, isEdgeMatch, isLabelMatch } from './matchers';
 import { searchWithinParentContext } from './parentBlock';
+import { SEQUENCE_EDGE_REGEX, SEQUENCE_LINE_EDGE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 export const findMatchingLine = (
     lines: string[],
@@ -20,7 +21,7 @@ export const findMatchingLine = (
     if (isSequenceDiagram) {
         if (isEdge) {
             // Handle edge patterns in sequence diagrams (e.g., "Alice -> Bob")
-            const edgeMatch = normalizedId.match(/(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+)/);
+            const edgeMatch = normalizedId.match(SEQUENCE_EDGE_REGEX);
             if (edgeMatch) {
                 const sourceNode = edgeMatch[1].trim();
                 const targetNode = edgeMatch[2].trim();
@@ -29,7 +30,7 @@ export const findMatchingLine = (
                     const trimmed = lines[i].trimStart();
                     // Match the edge pattern with any arrow type
                     if (trimmed.includes('->') || trimmed.includes('<-') || trimmed.includes('--')) {
-                        const lineEdgeMatch = trimmed.match(/^(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+?)(?::|$)/);
+                        const lineEdgeMatch = trimmed.match(SEQUENCE_LINE_EDGE_REGEX);
                         if (lineEdgeMatch) {
                             const lineSource = lineEdgeMatch[1].trim();
                             const lineTarget = lineEdgeMatch[2].trim().replace(/:\s*.*$/, '');

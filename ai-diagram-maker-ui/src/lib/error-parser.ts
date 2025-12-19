@@ -3,6 +3,7 @@
  */
 
 import { CompilationErrorDetails, AutoFixContext } from '@/types/compilation-error'
+import { ORIGINAL_ERROR_REGEX, ERROR_LOCATION_REGEX, AFTER_ATTEMPTS_REGEX, ATTEMPT_SLASH_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Check if an error message indicates an auto-fix failure
@@ -18,7 +19,7 @@ export function isAutoFixFailure(errorMessage: string): boolean {
  * Extract original error from auto-fix failure message
  */
 export function extractOriginalError(errorMessage: string): string {
-  const originalErrorMatch = errorMessage.match(/Original error: (.+)$/i)
+  const originalErrorMatch = errorMessage.match(ORIGINAL_ERROR_REGEX)
   if (originalErrorMatch) {
     return originalErrorMatch[1].trim()
   }
@@ -47,7 +48,7 @@ function extractSimpleMessage(errorString: string): string {
       const firstError = errors[0];
       if (firstError.errmsg) {
         // Extract just the error message part after the location
-        const match = firstError.errmsg.match(/\w+:\d+:\d+:\s*(.+)/);
+        const match = firstError.errmsg.match(ERROR_LOCATION_REGEX);
         return match ? match[1].trim() : firstError.errmsg;
       }
     }
@@ -91,7 +92,7 @@ export function parseCompilationError(errorMessage: string, errorDetails?: strin
  */
 export function extractRetryCount(errorMessage: string): { retryCount?: number; maxRetries?: number } {
   // Look for patterns like "after 3 attempts" or "attempt 3/3"
-  const afterAttemptsMatch = errorMessage.match(/after (\d+) attempts/i)
+  const afterAttemptsMatch = errorMessage.match(AFTER_ATTEMPTS_REGEX)
   if (afterAttemptsMatch) {
     const attempts = parseInt(afterAttemptsMatch[1], 10)
     return {
@@ -100,7 +101,7 @@ export function extractRetryCount(errorMessage: string): { retryCount?: number; 
     }
   }
 
-  const attemptMatch = errorMessage.match(/attempt (\d+)\/(\d+)/i)
+  const attemptMatch = errorMessage.match(ATTEMPT_SLASH_REGEX)
   if (attemptMatch) {
     return {
       retryCount: parseInt(attemptMatch[1], 10),

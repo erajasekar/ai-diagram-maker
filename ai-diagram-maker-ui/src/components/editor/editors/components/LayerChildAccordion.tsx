@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { LayerChildAccordionProps } from '../../types/editor-types';
+import { MD_BLOCK_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { DEFAULT_STYLES } from '../style-defaults';
 import { ColorPickerField, StyleSection, SimpleInputField } from './FormFields';
 
@@ -20,7 +21,7 @@ function getChildMarkdown(child: D2Node): string {
   }
 
   const childLabel = (child.label as string) || '';
-  const markdownMatch = childLabel.match(/\|md\s*([\s\S]*?)\s*\|$/);
+  const markdownMatch = childLabel.match(MD_BLOCK_REGEX);
   return markdownMatch ? markdownMatch[1].trim() : '';
 }
 

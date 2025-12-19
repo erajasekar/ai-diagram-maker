@@ -6,10 +6,7 @@ import {
     generateEdgeCode,
     generateMarkdownCode
 } from './element-generators';
-
-// Regex patterns
-const EDGE_DECLARATION_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"[^"]*")?\s*(\{|$)/;
-const NODE_DECLARATION_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
+import { EDGE_DECLARATION_REGEX, NODE_DECLARATION_REGEX, STYLE_MATCH_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Finds the declaration line and block range for an element
@@ -231,7 +228,7 @@ function mergeEdgeStyles(
                 continue;
             }
             if (t.startsWith('style.')) {
-                const m = t.match(/^style\.([\w-]+):\s*(.+)/);
+                const m = t.match(STYLE_MATCH_REGEX);
                 if (m) {
                     const key = m[1];
                     let val: string | number = m[2].trim().replace(/^['"]|['"]$/g, '');

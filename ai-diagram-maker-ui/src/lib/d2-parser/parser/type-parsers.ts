@@ -5,13 +5,8 @@ import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
 import { DEFAULT_D2_STYLES } from '@/lib/d2-parser/constants';
 
-// Regex patterns for parsing D2 elements
-const FIELD_PATTERN_REGEX = /^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/;
-const CONSTRAINT_PATTERN_REGEX = /constraint:\s*([\w-]+)/;
-const STYLE_PROPERTY_REGEX = /style\.([\w-]+):\s*(?:"([^"]+)"|'([^']+)'|([^,}\n]+))/g;
-const NODE_ID_PATTERN_REGEX = /^([\w-]+):\s*([^{]+)?\s*(\{|$)/;
-const NESTED_BLOCK_PATTERN_REGEX = /\w+:\s*[^{]*\{[^}]*\w+:\s*[^{]*\{/;
-const STYLE_MATCH_REGEX = /^style\.([\w-]+):\s*(.+)/;
+// Regex patterns for parsing D2 elements (centralized in regex-constants)
+import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, STYLE_MATCH_REGEX, EDGE_MATCH_COMPLEX_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 // Helper to parse inline style/constraint block content
 function parseInlineConstraint(str: string | undefined): { constraint?: string; style?: D2Style } {
@@ -151,7 +146,7 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
         }
 
         // Detect simple field declarations (e.g., `id: int {constraint: primary_key}`)
-        const fieldMatch = trimmed.match(/^([+\-#])?([\w-]+)(\(\))?:\s*([^{]+)(?:\s*\{([^}]+)\})?$/);
+        const fieldMatch = trimmed.match(FIELD_MATCH_FULL_REGEX);
         if (fieldMatch && depth === 1) {
             const visibility = fieldMatch[1] || '';
             const fieldName = fieldMatch[2].trim();
@@ -396,12 +391,24 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
         // create a synthetic node (this happens when clicking on a node that only appears in edges)
         if (diagramType === 'sequence') {
             console.log('🔧 Creating synthetic node for sequence diagram:', selectedDiagramId);
+            const syntheticStyle: Record<string, string | number> = diagramType === 'sequence'
+                ? {
+                    fill: DEFAULT_D2_STYLES.sequenceFill,
+                    stroke: DEFAULT_D2_STYLES.sequenceStroke,
+                    'stroke-width': DEFAULT_D2_STYLES.sequenceStrokeWidth
+                }
+                : {
+                    fill: DEFAULT_D2_STYLES.fill,
+                    stroke: DEFAULT_D2_STYLES.stroke,
+                    'stroke-width': DEFAULT_D2_STYLES.strokeWidth
+                };
+
             const syntheticNode: D2Node = {
                 id: selectedDiagramId,
                 label: selectedDiagramId,
                 labelExplicit: true,
                 shape: 'rectangle',
-                style: { fill: DEFAULT_D2_STYLES.fill, stroke: DEFAULT_D2_STYLES.stroke, 'stroke-width': DEFAULT_D2_STYLES.strokeWidth },
+                style: syntheticStyle,
                 range: {
                     start: { line: startLine, column: 0 },
                     end: { line: endLine, column: lines[lines.length - 1].length }
@@ -525,10 +532,10 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
         }
 
         else if (line.startsWith('style.')) {
-            const styleMatch = line.match(/^style\.([\w-]+):\s*(.+)/);
+            const styleMatch = line.match(STYLE_MATCH_REGEX);
             if (styleMatch) {
                 const key = styleMatch[1];
-                let value: string | number = styleMatch[2].trim().replace(/^["']|["']$/g, '');
+                let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
 
                 if (!isNaN(Number(value))) {
                     value = Number(value);
@@ -537,12 +544,11 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
                 style[key] = value;
             }
         }
-        else if (line.match(/^[+\-#]?[\w-]+[:()]/)) {
+        else if (FIELD_LINE_REGEX.test(line)) {
             if (line.startsWith('#') || line.startsWith('//')) {
                 continue;
             }
-
-            const fieldMatch = line.match(/^([+\-#])?([\w-]+)(\(\))?:\s*([^{]+)(?:\s*\{([^}]+)\})?/);
+            const fieldMatch = line.match(FIELD_MATCH_FULL_REGEX);
             if (fieldMatch && !line.includes('shape:') && !line.includes('label:') && !line.includes('near:')) {
                 const visibility = fieldMatch[1] || '';
                 const fieldName = fieldMatch[2].trim();
@@ -560,7 +566,7 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
                 };
 
                 if (constraintStr) {
-                    const constraintMatch = constraintStr.match(/constraint:\s*(\w+)/);
+                    const constraintMatch = constraintStr.match(CONSTRAINT_PATTERN_REGEX);
                     if (constraintMatch) {
                         field.constraint = constraintMatch[1];
                     }
@@ -628,10 +634,8 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    // Enhanced regex to handle both quoted and unquoted labels in sequence diagrams
-    // Matches: source (arrow) target: "label" OR source (arrow) target: label
-    // Updated to exclude trailing { from the label
-    const edgeMatch = firstLine.match(/^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^{]+?)))?(?:\s*\{)?/);
+    // Use centralized complex edge regex
+    const edgeMatch = firstLine.match(EDGE_MATCH_COMPLEX_REGEX);
     if (!edgeMatch) {
         return null;
     }
@@ -677,7 +681,7 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
             continue;
         }
         if (trimmed.startsWith('style.')) {
-            const styleMatch = trimmed.match(/^style\.([\w-]+):\s*(.+)/);
+            const styleMatch = trimmed.match(STYLE_MATCH_REGEX);
             if (styleMatch) {
                 const key = styleMatch[1];
                 let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
@@ -742,10 +746,10 @@ export function parseMarkdown(code: string, startLine: number, endLine: number, 
 
         // Parse styles
         if (trimmed.startsWith('style.')) {
-            const styleMatch = trimmed.match(/^style\.([\w-]+):\s*(.+)/);
+            const styleMatch = trimmed.match(STYLE_MATCH_REGEX);
             if (styleMatch) {
                 const key = styleMatch[1];
-                let value: string | number = styleMatch[2].trim().replace(/^["']|["']$/g, '');
+                let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
 
                 // Convert numeric values
                 if (!isNaN(Number(value))) {

@@ -15,11 +15,7 @@ import {
     findLineByLabel
 } from './block-extraction-helpers';
 import type { ExtractedBlock } from './block-extraction';
-
-// Regex patterns for block extraction
-const INNER_EDGE_PATTERN_REGEX = /\(([^)]+)\)/;
-const EDGE_ARROW_PATTERN_REGEX = /(.+?)\s*-[->]+\s*(.+)/;
-const NODE_LABEL_PATTERN_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
+import { INNER_EDGE_PATTERN_REGEX, EDGE_ARROW_PATTERN_REGEX, NODE_LABEL_PATTERN_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Handles composite IDs (parent::field)

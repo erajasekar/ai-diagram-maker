@@ -1,5 +1,6 @@
 
 import { sanitizeForCompare } from './utilities';
+import { NODE_LABEL_PATTERN_REGEX, FIELD_LINE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Checks if a composite ID represents a duplicate (e.g., 'users::users')
@@ -80,7 +81,7 @@ export function isLayerNodeBlock(lines: string[], startLine: number, endLine: nu
  */
 export function extractFieldNameFromLine(line: string): string | null {
   // Match field lines like 'id: int {..}' or '+id: int'
-  const fieldMatch = line.trim().match(/^([+\-#])?([\w-]+)(\(\))?:\s*/);
+  const fieldMatch = line.trim().match(FIELD_LINE_REGEX);
   if (fieldMatch) {
     return fieldMatch[2];
   }
@@ -137,7 +138,7 @@ export function isEdgeId(id: string): boolean {
  * @returns The match result with declared ID and label, or null
  */
 export function matchLabelDeclaration(line: string): { declaredId: string; label: string } | null {
-  const declMatch = line.trim().match(/^([\w.\-_]+):\s*(.+?)\s*(\{|$)/);
+  const declMatch = line.trim().match(NODE_LABEL_PATTERN_REGEX);
   if (declMatch) {
     return {
       declaredId: declMatch[1],
