@@ -63,12 +63,7 @@ export const CodeEditor = ({
   const monacoRef = useRef<typeof Monaco | null>(null);
   const [isEditorReady, setIsEditorReady] = useState(false);
   const { theme } = useTheme();
-
-  // Use Monaco theme management hook
-  const { currentTheme, setupThemes, applyTheme } = useMonacoTheme({
-    theme: theme as 'light' | 'dark',
-    isEditorReady,
-  });
+  const [currentTheme, setCurrentTheme] = useState(theme);
 
   // Use code highlighting hook
   const { setupUserInteractionListeners } = useCodeHighlighting({
@@ -142,6 +137,35 @@ export const CodeEditor = ({
 
     setIsEditorReady(true);
   };
+
+  // Listen for theme changes from ThemeToggle button
+  useEffect(() => {
+    const handleThemeChange = (e: Event) => {
+      const customEvent = e as CustomEvent<'light' | 'dark'>;
+      setCurrentTheme(customEvent.detail);
+    };
+
+    window.addEventListener('theme-changed', handleThemeChange);
+    return () => {
+      window.removeEventListener('theme-changed', handleThemeChange);
+    };
+  }, []);
+
+  // Update Monaco theme when theme changes
+  useEffect(() => {
+    const themeToApply = currentTheme || theme;
+
+    if (monacoRef.current && editorRef.current && isEditorReady) {
+      const targetTheme = getMonacoThemeName(themeToApply as 'light' | 'dark');
+      monacoRef.current.editor.setTheme(targetTheme);
+
+      // Force Monaco to repaint background
+      editorRef.current.layout();
+
+      // Force update the editor options to ensure background color is applied
+      editorRef.current.updateOptions({});
+    }
+  }, [theme, currentTheme, isEditorReady]);
 
   // Auto-scroll to bottom when D2 code is streaming
   useEffect(() => {
