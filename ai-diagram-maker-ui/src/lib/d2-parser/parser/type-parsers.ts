@@ -4,15 +4,23 @@ import type { D2ConnectionType } from '../constants';
 import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
 
+// Regex patterns for parsing D2 elements
+const FIELD_PATTERN_REGEX = /^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/;
+const CONSTRAINT_PATTERN_REGEX = /constraint:\s*([\w-]+)/;
+const STYLE_PROPERTY_REGEX = /style\.([\w-]+):\s*(?:"([^"]+)"|'([^']+)'|([^,}\n]+))/g;
+const NODE_ID_PATTERN_REGEX = /^([\w-]+):\s*([^{]+)?\s*(\{|$)/;
+const NESTED_BLOCK_PATTERN_REGEX = /\w+:\s*[^{]*\{[^}]*\w+:\s*[^{]*\{/;
+const STYLE_MATCH_REGEX = /^style\.([\w-]+):\s*(.+)/;
+
 // Helper to parse inline style/constraint block content
 function parseInlineConstraint(str: string | undefined): { constraint?: string; style?: D2Style } {
     const out: { constraint?: string; style?: D2Style } = {};
     if (!str) return out;
     const s = str;
-    const cMatch = s.match(/constraint:\s*([\w-]+)/);
+    const cMatch = s.match(CONSTRAINT_PATTERN_REGEX);
     if (cMatch) out.constraint = cMatch[1];
     const style: D2Style = {};
-    const styleRegex = /style\.([\w-]+):\s*(?:"([^"]+)"|'([^']+)'|([^,}\n]+))/g;
+    const styleRegex = STYLE_PROPERTY_REGEX;
     let m: RegExpExecArray | null;
     while ((m = styleRegex.exec(s)) !== null) {
         const key = m[1];
@@ -35,7 +43,7 @@ export function parseField(code: string, startLine: number, endLine: number, sel
     const lines = code.split('\n');
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i].trim();
-        const m = trimmed.match(/^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/);
+        const m = trimmed.match(FIELD_PATTERN_REGEX);
         if (m) {
             const name = m[2];
             if (sanitizeForCompare(name) === sanitizeForCompare(fieldName)) {
@@ -79,7 +87,7 @@ export function parseField(code: string, startLine: number, endLine: number, sel
     }
 
     // Fallback: try to parse first matching field-like line
-    const fallbackMatch = code.match(/^\s*([+\-#])([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/m);
+    const fallbackMatch = code.match(FIELD_PATTERN_REGEX);
     if (!fallbackMatch) {
         return null;
     }
@@ -192,7 +200,7 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
         }
 
         // Detect start of a nested child block (e.g., `ui: User Interface {` or `account_ops: {`)
-        const startMatch = trimmed.match(/^([\w-]+):\s*([^\{]+)?\s*\{/);
+        const startMatch = trimmed.match(NODE_ID_PATTERN_REGEX);
         if (!startMatch) continue;
 
         const childId = startMatch[1];
@@ -254,7 +262,7 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
                 childNode.labelExplicit = true;
             }
             if (t.startsWith('style.')) {
-                const styleMatch = t.match(/^style\.([\w-]+):\s*(.+)/);
+                const styleMatch = t.match(STYLE_MATCH_REGEX);
                 if (styleMatch) {
                     const key = styleMatch[1];
                     let value: string | number = styleMatch[2].trim().replace(/^['\"]|['\"]$/g, '');
@@ -288,7 +296,7 @@ function isLayerNode(code: string): boolean {
     // Look for nested blocks with their own properties
     // Use replace to handle newlines instead of the 's' flag
     const singleLineCode = code.replace(/\n/g, ' ');
-    const hasNestedBlock = /\w+:\s*[^{]*\{[^}]*\w+:\s*[^{]*\{/.test(singleLineCode);
+    const hasNestedBlock = NESTED_BLOCK_PATTERN_REGEX.test(singleLineCode);
     return hasNestedBlock;
 }
 
@@ -321,7 +329,7 @@ function extractInnerLayerProperties(code: string): { innerId?: string; innerSha
         if (inNestedBlock) {
             // Capture nested block id (e.g., `ui: User Interface {`)
             if (!innerId) {
-                const idMatch = trimmed.match(/^([\w-]+):\s*([^\{]+)?\s*(\{|$)/);
+                const idMatch = trimmed.match(NODE_ID_PATTERN_REGEX);
                 if (idMatch) {
                     innerId = idMatch[1];
                 }
@@ -347,7 +355,7 @@ function extractInnerLayerProperties(code: string): { innerId?: string; innerSha
 
             // Extract inner styles
             if (trimmed.startsWith('style.')) {
-                const styleMatch = trimmed.match(/^style\.([\w-]+):\s*(.+)/);
+                const styleMatch = trimmed.match(STYLE_MATCH_REGEX);
                 if (styleMatch) {
                     const key = styleMatch[1];
                     let value: string | number = styleMatch[2].trim().replace(/^["']|["']$/g, '');
@@ -381,7 +389,7 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    const nodeIdMatch = firstLine.match(/^([\w-]+):\s*([^{]+)?\s*(\{|$)/);
+    const nodeIdMatch = firstLine.match(NODE_ID_PATTERN_REGEX);
     if (!nodeIdMatch) {
         // For sequence diagrams, if the code is an edge line but we're trying to parse a node,
         // create a synthetic node (this happens when clicking on a node that only appears in edges)

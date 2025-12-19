@@ -17,14 +17,16 @@ export const CONNECTION_TYPE_LABELS: Record<string, string> = {
     '<->': '<-> (Bidirectional)',
 } as const;
 
-export const STROKE_DASH_HINTS = {
+// Line style values mapped to D2 stroke-dash property
+export const LINE_STYLES = {
     solid: 0,
     dashed: 5,
     dotted: 3,
 } as const;
 
+// Line style options for dropdowns, derived from LINE_STYLES
 export const LINE_STYLE_OPTIONS = [
-    { value: '0', label: 'Solid' },
-    { value: '5', label: 'Dashed' },
-    { value: '3', label: 'Dotted' },
+    { value: String(LINE_STYLES.solid), label: 'Solid' },
+    { value: String(LINE_STYLES.dashed), label: 'Dashed' },
+    { value: String(LINE_STYLES.dotted), label: 'Dotted' },
 ] as const;

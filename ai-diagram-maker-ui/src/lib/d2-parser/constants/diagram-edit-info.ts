@@ -3,6 +3,9 @@
  * Contains info messages and help text for different diagram types
  */
 
+import { DiagramType as APIDigramType } from '@/code2prompt-api-client/models/DiagramType';
+
+// Extended diagram type to include additional types not in API
 export type DiagramType =
   | 'erd'
   | 'uml'

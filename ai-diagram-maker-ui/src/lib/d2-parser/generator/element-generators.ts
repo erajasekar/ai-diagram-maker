@@ -1,5 +1,5 @@
 import type { D2Field, D2Node, D2Connection, D2MarkdownBlock } from '../types';
-import { formatValue } from './formatting';
+import { formatD2StyleValue } from './formatting';
 
 /**
  * Generates D2 code for a field
@@ -17,7 +17,7 @@ export function generateFieldCode(field: D2Field): string {
     const nonEmptyStyleEntries = Object.entries(effectiveStyle).filter(([, value]) => value !== undefined && value !== null && value !== '');
 
     if (hadStyleFlag && nonEmptyStyleEntries.length > 0) {
-        const styleLines = nonEmptyStyleEntries.map(([key, value]) => `  style.${key}: ${formatValue(value)}`).join('\n');
+        const styleLines = nonEmptyStyleEntries.map(([key, value]) => `  style.${key}: ${formatD2StyleValue(value)}`).join('\n');
         code = `${field.name}: {\n${styleLines}\n}`;
     }
 
@@ -46,7 +46,7 @@ export function generateLayerNodeCode(node: D2Node): string {
     if (node.style) {
         Object.entries(node.style).forEach(([key, value]) => {
             if (value !== undefined && value !== null && value !== '' && key !== 'id' && key !== node.id) {
-                lines.push(`  style.${key}: ${formatValue(value)}`);
+                lines.push(`  style.${key}: ${formatD2StyleValue(value)}`);
             }
         });
     }
@@ -82,7 +82,7 @@ export function generateLayerNodeCode(node: D2Node): string {
                 if (child.style) {
                     Object.entries(child.style).forEach(([key, value]) => {
                         if (value !== undefined && value !== null && value !== '') {
-                            lines.push(`    style.${key}: ${formatValue(value)}`);
+                            lines.push(`    style.${key}: ${formatD2StyleValue(value)}`);
                         }
                     });
                 }
@@ -125,7 +125,7 @@ export function generateLayerNodeCode(node: D2Node): string {
         if (node.innerStyle) {
             Object.entries(node.innerStyle).forEach(([key, value]) => {
                 if (value !== undefined && value !== null && value !== '') {
-                    lines.push(`    style.${key}: ${formatValue(value)}`);
+                    lines.push(`    style.${key}: ${formatD2StyleValue(value)}`);
                 }
             });
         }
@@ -204,7 +204,7 @@ export function generateNodeCode(node: D2Node): string {
     if (node.style) {
         Object.entries(node.style).forEach(([key, value]) => {
             if (value !== undefined && value !== null && value !== '' && key !== 'id' && key !== node.id) {
-                lines.push(`  style.${key}: ${formatValue(value)}`);
+                lines.push(`  style.${key}: ${formatD2StyleValue(value)}`);
             }
         });
     }
@@ -242,7 +242,7 @@ export function generateEdgeCode(connection: D2Connection): string {
     if (connection.style && Object.keys(connection.style).length > 0) {
         const styleLines = Object.entries(connection.style)
             .filter(([, value]) => value !== undefined && value !== null && value !== '')
-            .map(([key, value]) => `  style.${key}: ${formatValue(value)}`);
+            .map(([key, value]) => `  style.${key}: ${formatD2StyleValue(value)}`);
         lines.push(`${connLine} {`);
         lines.push(...styleLines);
         lines.push('}');
@@ -278,7 +278,7 @@ export function generateMarkdownCode(markdown: D2MarkdownBlock): string {
     if (markdown.style) {
         Object.entries(markdown.style).forEach(([key, value]) => {
             if (value !== undefined && value !== null && value !== '') {
-                lines.push(`  style.${key}: ${formatValue(value)}`);
+                lines.push(`  style.${key}: ${formatD2StyleValue(value)}`);
             }
         });
     }

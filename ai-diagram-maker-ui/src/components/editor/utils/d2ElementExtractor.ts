@@ -4,6 +4,12 @@ import { findCompleteBlock } from '@/lib/code-highlighting';
 import { ARROW_PATTERN_REGEX, normalizeArrowPattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import type { D2ConnectionType } from '@/lib/d2-parser/constants';
 
+// Regex patterns for D2 element extraction
+const EDGE_PATTERN_REGEX = /^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/;
+const QUOTED_TEXT_REGEX = /"([^"]+)"/;
+const OCCURRENCE_MARKER_REGEX = /\[(\d+)\]\s*$/;
+const PARENTHESES_QUOTES_REGEX = /^\(|\)$|^['"]|['"]$/g;
+
 interface ExtractedBlock {
     code: string;
     startLine: number;
@@ -73,7 +79,7 @@ export function findSyntheticElement(
             const rawSelection = String(selectedDiagramId || '');
             const rawIndicatesEdge = ARROW_PATTERN_REGEX.test(rawSelection);
 
-            const edgeMatch = line.match(/^([\w.()\-]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.()\-]+)(?::\s*"([^"]*)")?/);
+            const edgeMatch = line.match(EDGE_PATTERN_REGEX);
             if (edgeMatch && rawIndicatesEdge) {
                 const source = edgeMatch[1];
                 let connector = edgeMatch[2];
@@ -180,7 +186,7 @@ function computePreferredInsertLine(lines: string[]): number {
  * @returns The extracted label or empty string
  */
 function extractQuotedLabel(text: string): string {
-    const quotedMatch = text.match(/"([^"]+)"/);
+    const quotedMatch = text.match(QUOTED_TEXT_REGEX);
     return quotedMatch ? quotedMatch[1].trim() : '';
 }
 
@@ -194,9 +200,9 @@ function extractLabelAfterSeparator(text: string): string {
     if (afterParts.length > 1) {
         let label = afterParts.slice(1).join('::').trim();
         // Remove occurrence markers like [0]
-        label = label.replace(/\[\d+\]\s*$/, '').trim();
+        label = label.replace(OCCURRENCE_MARKER_REGEX, '').trim();
         // Remove surrounding parentheses and quotes
-        label = label.replace(/^\(|\)$/g, '').replace(/^['"]|['"]$/g, '').trim();
+        label = label.replace(PARENTHESES_QUOTES_REGEX, '').trim();
         return label;
     }
     return '';
@@ -250,13 +256,13 @@ export function findOccurrenceExtract(
     d2Code: string,
     rawSelection: string
 ): ExtractedBlock | null {
-    const occMatch = rawSelection.match(/\[(\d+)\]\s*$/);
+    const occMatch = rawSelection.match(OCCURRENCE_MARKER_REGEX);
     if (!occMatch) return null;
 
     const occIndex = parseInt(occMatch[1], 10);
     if (isNaN(occIndex) || occIndex <= 0) return null;
 
-    const simple = rawSelection.replace(/\[\d+\]/g, '').replace(/^\(|\)$/g, '').split('::')[0].trim();
+    const simple = rawSelection.replace(OCCURRENCE_MARKER_REGEX, '').replace(PARENTHESES_QUOTES_REGEX, '').split('::')[0].trim();
     const parts = simple.split(/->|<-|<->|-->|--/).map(s => s.trim()).filter(Boolean);
 
     if (parts.length !== 2) return null;

@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
 import type { MarkdownEditorProps } from '../types/editor-types';
 import { FormField, StyleSection, SimpleInputField, ColorPickerField } from './components/FormFields';
+import { DEFAULT_STYLES } from './style-defaults';
 export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, diagramType }: MarkdownEditorProps) {
     const markdown = element.data as D2MarkdownBlock;
     const isLayerDiagram = diagramType === 'layer';
@@ -59,17 +60,17 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false,
                 <ColorPickerField
                     id="markdown-fill"
                     label={fillColorLabel}
-                    value={markdown.style?.fill || '#FFFFFF'}
+                    value={markdown.style?.fill || DEFAULT_STYLES.fill}
                     onChange={(value) => updateStyle('fill', value)}
-                    placeholder="#FFFFFF"
+                    placeholder={DEFAULT_STYLES.fill}
                 />
 
                 <ColorPickerField
                     id="markdown-stroke"
                     label={strokeColorLabel}
-                    value={markdown.style?.stroke || '#000000'}
+                    value={markdown.style?.stroke || DEFAULT_STYLES.stroke}
                     onChange={(value) => updateStyle('stroke', value)}
-                    placeholder="#000000"
+                    placeholder={DEFAULT_STYLES.stroke}
                 />
 
                 {(!markdown.content || markdown.content.trim() === '') && (
@@ -78,18 +79,18 @@ export function MarkdownEditor({ element, onChange, isStructuredDiagram = false,
                             id="markdown-font-size"
                             label="Font Size"
                             type="number"
-                            value={String(markdown.style?.['font-size'] || '14')}
+                            value={String(markdown.style?.['font-size'] || DEFAULT_STYLES.fontSize)}
                             onChange={(value) => updateStyle('font-size', value)}
-                            placeholder="14"
+                            placeholder={DEFAULT_STYLES.fontSize}
                             disabled={isStructuredDiagram}
                         />
 
                         <SimpleInputField
                             id="markdown-font-color"
                             label="Text Color"
-                            value={markdown.style?.['font-color'] || '#000000'}
+                            value={markdown.style?.['font-color'] || DEFAULT_STYLES.fontColor}
                             onChange={(value) => updateStyle('font-color', value)}
-                            placeholder="#000000"
+                            placeholder={DEFAULT_STYLES.fontColor}
                         />
                     </>
                 )}

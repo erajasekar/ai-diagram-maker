@@ -1,4 +1,5 @@
 import type { DiagramType } from './constants/diagram-edit-info';
+import { DiagramType as APIDigramType } from '@/code2prompt-api-client/models/DiagramType';
 
 export function isERDiagram(d2Code: string): boolean {
     // Check for sql_table shape declarations

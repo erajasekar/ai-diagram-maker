@@ -31,14 +31,5 @@ export const D2_CONNECTION_TYPES = [
     '<->',
 ] as const;
 
-export const D2_CONSTRAINTS = [
-    'primary_key',
-    'foreign_key',
-    'unique',
-    'not_null',
-    'default',
-] as const;
-
 export type D2Shape = typeof D2_SHAPES[number];
 export type D2ConnectionType = typeof D2_CONNECTION_TYPES[number];
-export type D2Constraint = typeof D2_CONSTRAINTS[number];

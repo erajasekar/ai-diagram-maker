@@ -7,6 +7,166 @@ import {
     generateMarkdownCode
 } from './element-generators';
 
+// Regex patterns
+const EDGE_DECLARATION_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"[^"]*")?\s*(\{|$)/;
+const NODE_DECLARATION_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
+
+/**
+ * Finds the declaration line and block range for an element
+ */
+function findElementDeclaration(
+    lines: string[],
+    element: D2Element,
+    startLine: number,
+    endLine: number
+): { replaceStart: number; replaceEnd: number; declaredId: string | null } {
+    let replaceStart = startLine;
+    let replaceEnd = endLine;
+    let declaredId: string | null = null;
+
+    if (!(element.type === 'node' || element.type === 'markdown' || element.type === 'edge')) {
+        return { replaceStart, replaceEnd, declaredId };
+    }
+
+    const elemId = element.id;
+    const lastSegment = String(elemId).split('.').pop() || elemId;
+
+    for (let i = startLine; i <= endLine && i < lines.length; i++) {
+        const line = lines[i].trim();
+        let declMatch;
+        let isEdgeMatch = false;
+
+        if (element.type === 'edge') {
+            declMatch = line.match(EDGE_DECLARATION_REGEX);
+            if (declMatch) {
+                const source = declMatch[1];
+                const arrow = declMatch[2];
+                const target = declMatch[3];
+                const normalizedArrow = (arrow === '-->' || arrow === '<--') ? '->' : arrow;
+                const normalizedElemId = elemId.replace(/-->/g, '->').replace(/<--/g, '->');
+                const lineEdgeId = `${source} ${normalizedArrow} ${target}`;
+                isEdgeMatch = lineEdgeId === normalizedElemId ||
+                    lineEdgeId === elemId ||
+                    (source === elemId.split(' ')[0] && target === elemId.split(' ').pop());
+            }
+        } else {
+            declMatch = line.match(NODE_DECLARATION_REGEX);
+        }
+
+        if (!declMatch) continue;
+
+        const candidateId = declMatch[1];
+        if ((element.type === 'edge' && isEdgeMatch) ||
+            (element.type !== 'edge' && (candidateId === elemId || candidateId === lastSegment))) {
+            if (element.type !== 'edge') {
+                declaredId = candidateId;
+            }
+            const blockRange = findCompleteBlock(lines, i);
+            if (blockRange) {
+                replaceStart = blockRange.startLine;
+                replaceEnd = blockRange.endLine;
+            } else {
+                replaceStart = i;
+                replaceEnd = i;
+            }
+            break;
+        }
+    }
+
+    return { replaceStart, replaceEnd, declaredId };
+}
+
+/**
+ * Narrows the replacement range for dotted/nested IDs
+ */
+function narrowDottedIdRange(
+    lines: string[],
+    element: D2Element,
+    replaceStart: number,
+    replaceEnd: number
+): { replaceStart: number; replaceEnd: number } {
+    if (!((element.type === 'node' || element.type === 'markdown') && element.id.includes('.') && replaceEnd > replaceStart)) {
+        return { replaceStart, replaceEnd };
+    }
+
+    const segments = String(element.id).split('.');
+    let searchStart = replaceStart;
+    let foundInnerRange: { startLine: number; endLine: number } | null = null;
+
+    for (let s = 0; s < segments.length; s++) {
+        const seg = segments[s];
+        let matched = false;
+
+        for (let i = searchStart; i <= replaceEnd && i < lines.length; i++) {
+            const trimmed = lines[i].trim();
+            const segPattern = new RegExp('^' + seg.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&') + '\\s*:\\s*(?:[^\\{\\n]+)?\\s*(\\{|$)');
+
+            if (segPattern.test(trimmed)) {
+                const blockRange = findCompleteBlock(lines, i);
+                if (blockRange) {
+                    if (s === segments.length - 1) {
+                        foundInnerRange = blockRange;
+                    } else {
+                        searchStart = blockRange.startLine + 1;
+                        replaceEnd = blockRange.endLine;
+                    }
+                } else {
+                    if (s === segments.length - 1) {
+                        foundInnerRange = { startLine: i, endLine: i };
+                    } else {
+                        searchStart = i + 1;
+                    }
+                }
+                matched = true;
+                break;
+            }
+        }
+
+        if (!matched) {
+            foundInnerRange = null;
+            break;
+        }
+    }
+
+    if (foundInnerRange) {
+        return { replaceStart: foundInnerRange.startLine, replaceEnd: foundInnerRange.endLine };
+    }
+
+    return { replaceStart, replaceEnd };
+}
+
+/**
+ * Generates the new code based on element type
+ */
+function generateElementCode(element: D2Element): string | null {
+    switch (element.type) {
+        case 'field':
+            return generateFieldCode(element.data as D2Field);
+        case 'node':
+            return generateNodeCode(element.data as D2Node);
+        case 'edge':
+            return generateEdgeCode(element.data as D2Connection);
+        case 'markdown':
+            return generateMarkdownCode(element.data as D2MarkdownBlock);
+        default:
+            return null;
+    }
+}
+
+/**
+ * Adjusts the generated code to use the declared ID if different from element ID
+ */
+function adjustCodeForDeclaredId(newCode: string, elementId: string, declaredId: string | null): string {
+    if (declaredId && declaredId !== elementId) {
+        const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const leadingPattern = new RegExp('^' + esc(String(elementId)) + '\\s*:');
+        if (leadingPattern.test(newCode)) {
+            return newCode.replace(leadingPattern, `${declaredId}:`);
+        }
+    }
+    return newCode;
+}
+
 export function generateUpdatedD2Code(
     originalCode: string,
     element: D2Element,
@@ -14,154 +174,36 @@ export function generateUpdatedD2Code(
     endLine: number
 ) {
     const lines = originalCode.split('\n');
-    let replaceStart = startLine;
-    let replaceEnd = endLine;
-    let declaredId: string | null = null;
 
+    // Find declaration and initial range
+    let { replaceStart, replaceEnd, declaredId } = findElementDeclaration(lines, element, startLine, endLine);
+
+    // Narrow range for dotted IDs
     try {
-        if (element.type === 'node' || element.type === 'markdown' || element.type === 'edge') {
-            const elemId = element.id;
-            const lastSegment = String(elemId).split('.').pop() || elemId;
-
-            for (let i = startLine; i <= endLine && i < lines.length; i++) {
-                const line = lines[i].trim();
-                let declMatch;
-                let isEdgeMatch = false;
-
-                if (element.type === 'edge') {
-                    const edgePattern = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*"[^"]*")?\s*(\{|$)/;
-                    declMatch = line.match(edgePattern);
-                    if (declMatch) {
-                        const source = declMatch[1];
-                        const arrow = declMatch[2];
-                        const target = declMatch[3];
-                        const normalizedArrow = (arrow === '-->' || arrow === '<--') ? '->' : arrow;
-                        const normalizedElemId = elemId.replace(/-->/g, '->').replace(/<--/g, '->');
-                        const lineEdgeId = `${source} ${normalizedArrow} ${target}`;
-                        isEdgeMatch = lineEdgeId === normalizedElemId ||
-                            lineEdgeId === elemId ||
-                            (source === elemId.split(' ')[0] && target === elemId.split(' ').pop());
-                    }
-                } else {
-                    declMatch = line.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);
-                }
-
-                if (!declMatch) continue;
-
-                const candidateId = declMatch[1];
-                if ((element.type === 'edge' && isEdgeMatch) ||
-                    (element.type !== 'edge' && (candidateId === elemId || candidateId === lastSegment))) {
-                    if (element.type !== 'edge') {
-                        declaredId = candidateId;
-                    }
-                    const blockRange = findCompleteBlock(lines, i);
-                    if (blockRange) {
-                        replaceStart = blockRange.startLine;
-                        replaceEnd = blockRange.endLine;
-                    } else {
-                        replaceStart = i;
-                        replaceEnd = i;
-                    }
-                    break;
-                }
-            }
-        }
-    } catch {
-        // silent fallback to original range
-    }
-
-    try {
-        if ((element.type === 'node' || element.type === 'markdown') && element.id.includes('.') && replaceEnd > replaceStart) {
-            const segments = String(element.id).split('.');
-
-            // Start search within the current parent range to avoid global false positives
-            let searchStart = replaceStart;
-            let foundInnerRange: { startLine: number; endLine: number } | null = null;
-
-            for (let s = 0; s < segments.length; s++) {
-                const seg = segments[s];
-                let matched = false;
-
-                for (let i = searchStart; i <= replaceEnd && i < lines.length; i++) {
-                    const trimmed = lines[i].trim();
-
-                    // Match patterns like `id:` or `id: Label {` or `id: {`
-                    const segPattern = new RegExp('^' + seg.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&') + '\\s*:\\s*(?:[^\\{\\n]+)?\\s*(\\{|$)');
-                    if (segPattern.test(trimmed)) {
-                        const blockRange = findCompleteBlock(lines, i);
-                        if (blockRange) {
-                            // If this is the final segment, use its block as the replacement
-                            if (s === segments.length - 1) {
-                                foundInnerRange = blockRange;
-                            } else {
-                                // Narrow the next search to the interior of this block
-                                searchStart = blockRange.startLine + 1;
-                                replaceEnd = blockRange.endLine;
-                            }
-                        } else {
-                            // treat the single line as the block for non-braced declarations
-                            if (s === segments.length - 1) {
-                                foundInnerRange = { startLine: i, endLine: i };
-                            } else {
-                                searchStart = i + 1;
-                            }
-                        }
-
-                        matched = true;
-                        break;
-                    }
-                }
-
-                if (!matched) {
-                    // If any segment is not found within the parent range, abort narrowing
-                    foundInnerRange = null;
-                    break;
-                }
-            }
-
-            if (foundInnerRange) {
-                replaceStart = foundInnerRange.startLine;
-                replaceEnd = foundInnerRange.endLine;
-            }
-        }
+        ({ replaceStart, replaceEnd } = narrowDottedIdRange(lines, element, replaceStart, replaceEnd));
     } catch {
         // ignore narrowing failures
     }
 
-    let newCode: string;
-
+    // Merge edge styles if needed
+    let updatedElement = element;
     if (element.type === 'edge') {
-        element = mergeEdgeStyles(lines, replaceStart, replaceEnd, element);
+        updatedElement = mergeEdgeStyles(lines, replaceStart, replaceEnd, element);
     }
 
-    switch (element.type) {
-        case 'field':
-            newCode = generateFieldCode(element.data as D2Field);
-            break;
-        case 'node':
-            newCode = generateNodeCode(element.data as D2Node);
-            break;
-        case 'edge':
-            newCode = generateEdgeCode(element.data as D2Connection);
-            break;
-        case 'markdown':
-            newCode = generateMarkdownCode(element.data as D2MarkdownBlock);
-            break;
-        default:
-            return originalCode;
+    // Generate new code
+    const newCode = generateElementCode(updatedElement);
+    if (!newCode) {
+        return originalCode;
     }
 
-    if (declaredId && declaredId !== element.id) {
-        const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const leadingPattern = new RegExp('^' + esc(String(element.id)) + '\\s*:');
-        if (leadingPattern.test(newCode)) {
-            newCode = newCode.replace(leadingPattern, `${declaredId}:`);
-        }
-    }
+    // Adjust for declared ID
+    const finalCode = adjustCodeForDeclaredId(newCode, element.id, declaredId);
 
+    // Reconstruct the full code
     const before = lines.slice(0, replaceStart);
     const after = lines.slice(replaceEnd + 1);
-    return [...before, newCode, ...after].join('\n');
+    return [...before, finalCode, ...after].join('\n');
 }
 
 /**

@@ -16,6 +16,11 @@ import {
 } from './block-extraction-helpers';
 import type { ExtractedBlock } from './block-extraction';
 
+// Regex patterns for block extraction
+const INNER_EDGE_PATTERN_REGEX = /\(([^)]+)\)/;
+const EDGE_ARROW_PATTERN_REGEX = /(.+?)\s*-[->]+\s*(.+)/;
+const NODE_LABEL_PATTERN_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
+
 /**
  * Handles composite IDs (parent::field)
  */
@@ -199,7 +204,7 @@ export function findNestedNode(lines: string[], parent: string): {
  */
 export function handleInnerEdge(lines: string[], parent: string): ExtractedBlock | null {
     try {
-        const innerMatch = parent.match(/\(([^)]+)\)/);
+        const innerMatch = parent.match(INNER_EDGE_PATTERN_REGEX);
         if (innerMatch) {
             const inner = innerMatch[1];
             const parts = inner.split('->').map(s => s.trim());
@@ -212,7 +217,7 @@ export function handleInnerEdge(lines: string[], parent: string): ExtractedBlock
                     if (!(line.includes('->') || line.includes('<-') || line.includes('<->') || line.includes('--'))) continue;
 
                     const edgePart = line.split(':')[0].trim();
-                    const codeEdgeMatch = edgePart.match(/(.+?)\s*-[->]+\s*(.+)/);
+                    const codeEdgeMatch = edgePart.match(EDGE_ARROW_PATTERN_REGEX);
                     if (!codeEdgeMatch) continue;
 
                     const codeSource = codeEdgeMatch[1].trim();
@@ -289,7 +294,7 @@ export function handleNodeLabel(
     normalizedId: string;
     adjustedIsTextSelection: boolean;
 } {
-    const declMatch = parentDecl.match(/^([\w.\-]+):\s*(.+?)\s*(\{|$)/);
+    const declMatch = parentDecl.match(NODE_LABEL_PATTERN_REGEX);
     if (declMatch) {
         const declaredLabel = normalizeWhitespace(declMatch[2].trim());
         const rhsNormalized = normalizeWhitespace(rhs);

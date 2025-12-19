@@ -123,7 +123,7 @@ export function LayerChildAccordion({
                           <img
                             src={`/shapes/${shape}.svg`}
                             alt={shape}
-                            style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
+                            className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
                             onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                               e.currentTarget.style.display = 'none';
                             }}
