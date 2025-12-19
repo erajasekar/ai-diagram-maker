@@ -30,6 +30,9 @@ A user wants to generate a diagram from their private GitHub repository code. Th
 3. **Given** user sees repository list, **When** user selects a repository, **Then** system associates repository with current workspace and proceeds to code selection interface
 4. **Given** repository is connected, **When** user specifies files/folders and submits for diagram generation, **Then** system fetches code from private repository and generates diagram using existing code-to-diagram flow
 5. **Given** GitHub App installation fails, **When** user cancels or denies installation, **Then** system returns to code option selection with clear error message
+6. **Given** user has existing GitHub connection, **When** user wants to use a repository not yet accessible, **Then** user can click "Add More Repositories" link next to the repository dropdown
+7. **Given** user clicks "Add More Repositories", **When** GitHub installation settings page opens in new window (https://github.com/settings/installations/{installationId}), **Then** user can select additional repositories and click "Save"
+8. **Given** user saves repository changes on GitHub, **When** user returns to the application and clicks "Refresh" button, **Then** system syncs the new repositories from GitHub API and makes them immediately available in the dropdown for selection
 
 ---
 
@@ -79,9 +82,30 @@ A user wants to view and manage all their GitHub connections and see which repos
 
 1. **Given** user is logged in, **When** user navigates to Profile → Source Control Settings, **Then** system displays list of all GitHub App installations with provider name, display name (GitHub account/organization), and installation status
 2. **Given** user views installation list, **When** user expands an installation, **Then** system shows all workspaces associated with repositories from that installation
-3. **Given** user views installation details, **When** user clicks "Uninstall" on an installation, **Then** system confirms action and removes installation (affecting all associated workspaces)
+3. **Given** user views installation details, **When** user clicks "Disconnect" on an installation, **Then** system guides user through proper GitHub App uninstallation and removes all data
 4. **Given** user uninstalled an installation, **When** user clicks "Install GitHub App", **Then** system initiates GitHub App installation flow to establish new connection
 5. **Given** user views workspace associations, **When** user clicks "Change Repository" for a workspace, **Then** system allows repository reassociation from any installed account/organization
+
+---
+
+### User Story 6 - Improved GitHub Disconnect Flow (Priority: P2)
+
+A user wants to properly disconnect their GitHub account by uninstalling the GitHub App and ensuring all data is cleaned up. The system guides them through the GitHub App uninstall process and automatically cleans up database entries when the uninstall is detected.
+
+**Why this priority**: Important for data hygiene and proper app lifecycle management. Prevents orphaned database entries and ensures users actually disconnect at the GitHub level, not just the application level.
+
+**Independent Test**: Can be tested by clicking disconnect on a GitHub connection, following the guided uninstall flow on GitHub, and verifying complete data removal. Delivers value by ensuring clean disconnection.
+
+**Acceptance Scenarios**:
+
+1. **Given** user has a GitHub connection, **When** user clicks "Disconnect" on the connection, **Then** system displays instructions to uninstall the app from GitHub's settings page
+2. **Given** user sees disconnect instructions, **When** user clicks "Open GitHub Settings", **Then** system opens GitHub App installation settings in a new window
+3. **Given** GitHub settings are open, **When** user uninstalls the app from GitHub, **Then** GitHub sends webhook to application
+4. **Given** webhook is received, **When** system processes installation.deleted event, **Then** system completely deletes the connection and all related data (repositories, workspace associations)
+5. **Given** user is waiting for disconnect, **When** webhook completes data deletion, **Then** system detects completion via status polling and shows success message
+6. **Given** webhook delivery fails or times out (>2 minutes), **When** user is still waiting, **Then** system displays manual cleanup option
+7. **Given** manual cleanup option is shown, **When** user clicks "Clean Up Now", **Then** system deletes connection immediately after user confirmation
+8. **Given** connection is deleted, **When** user views connections page, **Then** deleted connection no longer appears in the list
 
 ---
 
@@ -133,52 +157,71 @@ A user creating or editing a workspace wants to proactively connect a GitHub rep
 - **FR-009**: System MUST persist workspace-repository associations across sessions
 - **FR-010**: System MUST allow users to change repository association for a workspace
 - **FR-011**: System MUST support repository selection from any installed GitHub account/organization when changing associations
+- **FR-012**: System MUST provide "Add More Repositories" link in repository selection interface for existing GitHub connections
+- **FR-012a**: When user clicks "Add More Repositories", system MUST open GitHub App installation settings page (https://github.com/settings/installations/{installationId}) in a new window
+- **FR-012b**: System MUST provide manual "Refresh" button in repository selector to sync newly added repositories from GitHub after user modifies installation permissions
+- **FR-012c**: When user clicks "Refresh", system MUST fetch latest repositories from GitHub API, sync to database, and update the dropdown immediately
+- **FR-012d**: System MUST make newly synced repositories immediately available in the repository dropdown after refresh completes
 
 #### Chat Interface Integration
 
-- **FR-012**: System MUST enable "Private Repo" option in code icon dropdown in chat interface
-- **FR-013**: System MUST detect if user has repository associated with current workspace when "Private Repo" is selected
-- **FR-014**: System MUST automatically use associated repository if available, skipping GitHub App installation flow
-- **FR-015**: System MUST initiate GitHub App installation flow if no repository is associated with workspace
-- **FR-016**: System MUST display repository information (name, connection account) when showing code selection interface
-- **FR-017**: System MUST provide "Change Repository" action when repository is already associated
+- **FR-013**: System MUST enable "Private Repo" option in code icon dropdown in chat interface
+- **FR-014**: System MUST detect if user has repository associated with current workspace when "Private Repo" is selected
+- **FR-015**: System MUST automatically use associated repository if available, skipping GitHub App installation flow
+- **FR-016**: System MUST initiate GitHub App installation flow if no repository is associated with workspace
+- **FR-017**: System MUST display repository information (name, connection account) when showing code selection interface
+- **FR-018**: System MUST provide "Change Repository" action when repository is already associated
 
 #### Code Fetching & Diagram Generation
 
-- **FR-018**: System MUST fetch code contents from private repository using installation access token (generated from stored installation ID) and GitHub API
-- **FR-019**: System MUST use the same code-to-diagram generation flow as public repositories once code is fetched
-- **FR-020**: System MUST handle API rate limits gracefully with appropriate error messages
-- **FR-021**: System MUST validate file paths and repository structure before fetching code
-- **FR-022**: System MUST let users choose the branch for each diagram run (default branch preselected) and fetch code from that branch without supporting commit SHA input
+- **FR-020**: System MUST fetch code contents from private repository using installation access token (generated from stored installation ID) and GitHub API
+- **FR-021**: System MUST use the same code-to-diagram generation flow as public repositories once code is fetched
+- **FR-022**: System MUST handle API rate limits gracefully with appropriate error messages
+- **FR-023**: System MUST validate file paths and repository structure before fetching code
+- **FR-024**: System MUST let users choose the branch for each diagram run (default branch preselected) and fetch code from that branch without supporting commit SHA input
 
 #### Source Control Settings Page
 
-- **FR-023**: System MUST provide Source Control Settings page accessible from user profile menu
-- **FR-024**: System MUST display all GitHub connections with provider name, display name (username), and connection status
-- **FR-025**: System MUST show workspace-repository associations for each connection
-- **FR-026**: System MUST allow users to disconnect GitHub accounts with confirmation dialog
-- **FR-027**: System MUST allow users to initiate new GitHub connection from settings page
-- **FR-028**: System MUST allow users to change repository associations from settings page
+- **FR-025**: System MUST provide Source Control Settings page accessible from user profile menu
+- **FR-026**: System MUST display all GitHub connections with provider name, display name (username), and connection status
+- **FR-027**: System MUST show workspace-repository associations for each connection
+- **FR-028**: System MUST allow users to disconnect GitHub accounts with proper uninstall guidance
+- **FR-029**: System MUST allow users to initiate new GitHub connection from settings page
+- **FR-030**: System MUST allow users to change repository associations from settings page
+
+#### GitHub Disconnect Flow
+
+- **FR-031**: System MUST guide users to GitHub App settings page when disconnect is initiated
+- **FR-032**: System MUST open GitHub App installation settings in new window with correct installation ID
+- **FR-033**: System MUST provide clear step-by-step instructions for uninstalling the app on GitHub
+- **FR-034**: System MUST receive and process installation.deleted webhook events from GitHub
+- **FR-035**: System MUST completely delete SourceControlConnection records when app is uninstalled (not mark as inactive)
+- **FR-036**: System MUST cascade delete all related records (SourceControlRepository, WorkspaceSourceControlSettings) when connection is deleted
+- **FR-037**: System MUST provide status polling endpoint that returns 404 when connection is successfully deleted
+- **FR-038**: System MUST display success message when disconnect completion is detected
+- **FR-039**: System MUST provide manual cleanup option if webhook delivery times out (>2 minutes)
+- **FR-040**: System MUST verify user ownership before allowing manual cleanup
+- **FR-041**: System MUST handle idempotent deletion (multiple webhook deliveries or manual cleanup after webhook)
 
 #### Reusable Connection Flow
 
-- **FR-029**: System MUST provide reusable GitHub connection component that can be embedded in multiple interfaces
-- **FR-030**: System MUST support GitHub connection flow in workspace creation/edit interface
-- **FR-031**: System MUST maintain consistent GitHub App installation flow and repository selection UX across all entry points (chat, workspace settings, source control settings)
+- **FR-042**: System MUST provide reusable GitHub connection component that can be embedded in multiple interfaces
+- **FR-043**: System MUST support GitHub connection flow in workspace creation/edit interface
+- **FR-044**: System MUST maintain consistent GitHub App installation flow and repository selection UX across all entry points (chat, workspace settings, source control settings)
 
 #### Multi-Provider Extensibility
 
-- **FR-032**: System MUST use provider-agnostic data model to support future source control providers (GitLab, Bitbucket, etc.)
-- **FR-033**: System MUST display provider type (currently only "GitHub") in all connection interfaces
-- **FR-034**: System MUST structure code to allow easy addition of new source control providers (GitLab, Bitbucket) with minimal changes to core connection logic
+- **FR-045**: System MUST use provider-agnostic data model to support future source control providers (GitLab, Bitbucket, etc.)
+- **FR-046**: System MUST display provider type (currently only "GitHub") in all connection interfaces
+- **FR-047**: System MUST structure code to allow easy addition of new source control providers (GitLab, Bitbucket) with minimal changes to core connection logic
 
 #### Error Handling
 
-- **FR-035**: System MUST display clear error messages for GitHub App installation failures (denied installation, canceled flow, network errors)
-- **FR-036**: System MUST display clear error messages for repository access failures (deleted repo, revoked installation, network errors)
-- **FR-037**: System MUST provide actionable next steps in error messages (retry, change repository, reinstall app)
-- **FR-038**: System MUST log all GitHub App installation and API errors for troubleshooting while excluding sensitive token data
-- **FR-039**: System MUST handle GitHub App webhook events (installation created, installation deleted, installation suspended) to keep installation status synchronized
+- **FR-048**: System MUST display clear error messages for GitHub App installation failures (denied installation, canceled flow, network errors)
+- **FR-049**: System MUST display clear error messages for repository access failures (deleted repo, revoked installation, network errors)
+- **FR-050**: System MUST provide actionable next steps in error messages (retry, change repository, reinstall app)
+- **FR-051**: System MUST log all GitHub App installation and API errors for troubleshooting while excluding sensitive token data
+- **FR-052**: System MUST handle GitHub App webhook events (installation created, installation deleted, installation suspended) to keep installation status synchronized
 
 ### Key Entities
 
@@ -210,4 +253,9 @@ The following entities (already defined in database schema) are used to support 
 - **SC-008**: Error messages result in successful user recovery actions (retry, reinstall) in 80% of error scenarios
 - **SC-009**: Repository connection flow can be reused in at least 2 different interfaces (chat and workspace settings) without code duplication
 - **SC-010**: System architecture supports adding new source control providers (GitLab, Bitbucket) without modifying core connection or diagram generation logic
+- **SC-011**: Users can complete GitHub disconnect flow in under 60 seconds from clicking disconnect to completion
+- **SC-012**: GitHub App uninstall webhook delivery success rate exceeds 99%
+- **SC-013**: Zero orphaned database records after disconnect (no SourceControlConnection, SourceControlRepository, or WorkspaceSourceControlSettings remain)
+- **SC-014**: Manual cleanup fallback is used in less than 5% of disconnect attempts
+- **SC-015**: Disconnect flow provides clear user feedback at each step with no confusion about status
 

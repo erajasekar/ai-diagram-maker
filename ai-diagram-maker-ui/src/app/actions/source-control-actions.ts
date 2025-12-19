@@ -5,18 +5,19 @@ import { revalidatePath } from 'next/cache'
 import {
   getSourceControlConnections,
   getSourceControlConnection,
-  deactivateSourceControlConnection,
+  deleteSourceControlConnection,
   getRepositoriesForConnection,
   getRepository,
   getWorkspaceSourceControlSettings as getWorkspaceSettings,
   associateRepositoryWithWorkspace,
   getWorkspaceOwner,
+  getRepositoriesWithWorkspaces,
 } from '@/prisma/sourceControlFunctions'
 import {
   generateInstallationToken,
 } from '@/lib/server/github-app-service'
 import {
-  listUserRepositories,
+  listInstallationRepositories,
   listBranches,
   syncRepositoriesToDatabase,
   parseRepositoryFullName,
@@ -77,7 +78,8 @@ export async function getSourceControlConnectionsAction(
 }
 
 /**
- * Disconnect (deactivate) a source control connection
+ * Disconnect (delete) a source control connection
+ * Performs hard delete - completely removes connection and all related data
  * 
  * @param connectionId - ID of the connection to disconnect
  * @returns ActionResult with disconnected status and affected workspaces count
@@ -103,16 +105,16 @@ export async function disconnectSourceControlConnectionAction(
       }
     }
 
-    // Get repositories to count affected workspaces
+    // Get repositories to count affected workspaces (before deletion)
     const repositories = await getRepositoriesForConnection(connectionId)
     // Count workspaces using each repository
-    // Note: This is a simplified count - in production you might want to get actual workspace names
     const affectedWorkspaces = repositories.length
 
-    // Deactivate the connection
-    await deactivateSourceControlConnection(connectionId, userId)
+    // Delete the connection (cascade deletes repositories and workspace settings)
+    await deleteSourceControlConnection(connectionId, userId)
 
     // Revalidate relevant paths
+    revalidatePath('/account/connections')
     revalidatePath('/account/source-control')
     revalidatePath('/diagram/new')
     revalidatePath('/workspace')
@@ -125,7 +127,7 @@ export async function disconnectSourceControlConnectionAction(
       },
     }
   } catch (error) {
-    console.error('Error disconnecting source control connection:', error)
+    console.error('RAJA: Error disconnecting source control connection:', error)
     
     return {
       success: false,
@@ -184,10 +186,8 @@ export async function listRepositoriesForConnectionAction(
           connection.githubInstallationId
         )
 
-        // Fetch repositories from GitHub API
-        const { repositories: githubRepos } = await listUserRepositories(accessToken, {
-          type: 'all',
-          sort: 'updated',
+        // Fetch repositories from GitHub API using installation repositories endpoint
+        const { repositories: githubRepos } = await listInstallationRepositories(accessToken, {
           perPage: 100,
         })
 
@@ -213,9 +213,7 @@ export async function listRepositoriesForConnectionAction(
             const accessToken = await generateInstallationToken(
               connection.githubInstallationId
             )
-            const { repositories: githubRepos } = await listUserRepositories(accessToken, {
-              type: 'all',
-              sort: 'updated',
+            const { repositories: githubRepos } = await listInstallationRepositories(accessToken, {
               perPage: 100,
             })
             repositories = await syncRepositoriesToDatabase(connectionId, githubRepos)
@@ -527,6 +525,67 @@ export async function getWorkspaceSourceControlSettingsAction(
       error: error instanceof Error 
         ? error.message 
         : 'Failed to fetch workspace settings',
+    }
+  }
+}
+
+/**
+ * Get detailed connection information with repositories and workspace associations
+ * Used for displaying connection details in the connections management page
+ * 
+ * @param connectionId - ID of the source control connection
+ * @returns ActionResult with connection details including repositories and workspaces
+ */
+export async function getConnectionWithRepositoriesAndWorkspacesAction(
+  connectionId: string
+): Promise<ActionResult<{
+  connection: Connection;
+  repositories: Array<Repository & {
+    workspaces: Array<{
+      id: string;
+      name: string;
+    }>;
+  }>;
+}>> {
+  try {
+    const userId = await getUserId()
+    if (!userId) {
+      return {
+        success: false,
+        error: 'You must be logged in to view connection details',
+      }
+    }
+
+    // Get connection and verify user owns it
+    const connection = await getSourceControlConnection(connectionId, userId)
+    if (!connection) {
+      return {
+        success: false,
+        error: 'Connection not found or access denied',
+      }
+    }
+
+    // Get repositories with workspace associations (uses Prisma layer)
+    const repositoriesWithWorkspaces = await getRepositoriesWithWorkspaces(connectionId, userId)
+
+    return {
+      success: true,
+      data: {
+        connection: {
+          ...connection,
+          repositoryCount: repositoriesWithWorkspaces.length,
+        },
+        repositories: repositoriesWithWorkspaces,
+      },
+    }
+  } catch (error) {
+    console.error('RAJA: Error fetching connection details:', error)
+    
+    return {
+      success: false,
+      error: error instanceof Error 
+        ? error.message 
+        : 'Failed to fetch connection details',
     }
   }
 }

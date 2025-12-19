@@ -11,12 +11,19 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Alert } from '@/components/ui/alert'
-import { RefreshCw, Lock, Unlock } from 'lucide-react'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { RefreshCw, Lock, Unlock, ExternalLink } from 'lucide-react'
 import {
   listRepositoriesForConnectionAction,
   getSourceControlConnectionsAction,
 } from '@/app/actions/source-control-actions'
 import type { Repository, Connection } from '@/types/source-control'
+import { toast } from 'sonner'
 
 export interface RepositorySelectorProps {
   /**
@@ -142,9 +149,50 @@ export function RepositorySelector({
     })
   }
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     if (selectedConnection) {
-      loadRepositories(selectedConnection, true)
+      setIsRefreshing(true)
+      try {
+        await loadRepositories(selectedConnection, true)
+        
+        // Success toast
+        toast.success('Repositories synced', {
+          description: 'Latest repositories from GitHub are now available',
+        })
+      } catch (error) {
+        // Error toast
+        toast.error('Failed to sync repositories', {
+          description: error instanceof Error ? error.message : 'Please try again',
+        })
+      }
+    }
+  }
+
+  const handleAddMoreRepos = () => {
+    if (!selectedConnection) return
+    
+    // Get the installation ID from the selected connection
+    const connection = connections.find(c => c.id === selectedConnection)
+    if (!connection?.githubInstallationId) {
+      toast.error('Installation ID not found', {
+        description: 'Unable to open GitHub settings. Please try reconnecting your GitHub account.',
+      })
+      return
+    }
+    
+    // Generate GitHub installation settings URL
+    const githubSettingsUrl = `https://github.com/settings/installations/${connection.githubInstallationId}`
+    
+    // Open in new window
+    const newWindow = window.open(
+      githubSettingsUrl,
+      '_blank',
+      'width=900,height=700,scrollbars=yes'
+    )
+    
+    if (!newWindow) {
+      // Popup blocked - fallback to same window
+      window.location.href = githubSettingsUrl
     }
   }
 
@@ -186,18 +234,39 @@ export function RepositorySelector({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label htmlFor="repository-select">{label}</Label>
-          {selectedConnection && repositories.length > 0 && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={disabled || isPending || isRefreshing}
-              className="h-auto py-1 px-2 text-xs"
-            >
-              <RefreshCw className={`size-3 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
+          {selectedConnection && (
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                onClick={handleAddMoreRepos}
+                className="h-auto py-1 px-2 text-xs text-muted-foreground hover:text-primary"
+              >
+                <ExternalLink className="size-3 mr-1" />
+                Add More Repositories
+              </Button>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleRefresh}
+                      disabled={disabled || isPending || isRefreshing}
+                      className="h-auto py-1 px-2 text-xs"
+                    >
+                      <RefreshCw className={`size-3 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+                      Refresh
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs">Sync newly added repositories from GitHub</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           )}
         </div>
 
@@ -237,7 +306,14 @@ export function RepositorySelector({
           </Alert>
         )}
 
-        {repositories.length > 0 && !displayError && (
+        {isRefreshing && (
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
+            <RefreshCw className="size-3 animate-spin" />
+            Syncing repositories from GitHub...
+          </p>
+        )}
+
+        {repositories.length > 0 && !displayError && !isRefreshing && (
           <p className="text-xs text-muted-foreground">
             {repositories.filter(r => r.isPrivate).length} private, {repositories.filter(r => !r.isPrivate).length} public repositories
           </p>

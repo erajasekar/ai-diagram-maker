@@ -1,0 +1,546 @@
+openapi: 3.0.3
+info:
+  title: GitHub Disconnect API
+  description: |
+    API endpoints for improved GitHub App disconnection flow.
+    
+    This API provides:
+    - User-initiated disconnect flow with GitHub guidance
+    - Status polling for disconnect completion
+    - Webhook handling for installation deletion
+    - Manual cleanup fallback
+  version: 1.0.0
+  contact:
+    name: AI Diagram Maker
+    url: https://github.com/ai-diagram-maker
+
+servers:
+  - url: https://{domain}
+    description: Production/Development environment
+    variables:
+      domain:
+        default: app.aidiagrammaker.com
+        description: Application domain
+
+tags:
+  - name: disconnect
+    description: User-initiated disconnect operations
+  - name: webhook
+    description: GitHub webhook handlers (internal)
+
+paths:
+  /api/github/disconnect/initiate:
+    post:
+      tags:
+        - disconnect
+      summary: Initiate GitHub App disconnect flow
+      description: |
+        Opens GitHub App settings in a new window and returns the installation ID
+        for status polling. This endpoint does NOT delete any data - it only
+        generates the GitHub settings URL and returns metadata for polling.
+      operationId: initiateDisconnect
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - connectionId
+              properties:
+                connectionId:
+                  type: string
+                  description: ID of the SourceControlConnection to disconnect
+                  example: clq1234567890abcdef
+      responses:
+        '200':
+          description: Disconnect flow initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    required:
+                      - githubSettingsUrl
+                      - installationId
+                      - displayName
+                      - affectedWorkspaces
+                    properties:
+                      githubSettingsUrl:
+                        type: string
+                        format: uri
+                        description: GitHub App installation settings URL
+                        example: https://github.com/settings/installations/12345678
+                      installationId:
+                        type: string
+                        description: GitHub App installation ID for polling
+                        example: "12345678"
+                      displayName:
+                        type: string
+                        description: Connection display name
+                        example: johndoe
+                      affectedWorkspaces:
+                        type: integer
+                        description: Number of workspaces using this connection
+                        example: 3
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/github/disconnect/status/{installationId}:
+    get:
+      tags:
+        - disconnect
+      summary: Check disconnect status
+      description: |
+        Poll this endpoint to check if the GitHub App has been uninstalled
+        and database cleanup has completed. Returns 404 when connection is
+        fully deleted (success indicator).
+      operationId: checkDisconnectStatus
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: installationId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: GitHub App installation ID
+          example: "12345678"
+      responses:
+        '200':
+          description: Connection still exists (not yet uninstalled)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - exists
+                  - isActive
+                properties:
+                  exists:
+                    type: boolean
+                    example: true
+                  isActive:
+                    type: boolean
+                    description: Whether connection is still active
+                    example: true
+                  displayName:
+                    type: string
+                    description: Connection display name
+                    example: johndoe
+        '404':
+          description: Connection deleted successfully (disconnect complete)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - exists
+                properties:
+                  exists:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: Connection successfully deleted
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/github/disconnect/manual:
+    post:
+      tags:
+        - disconnect
+      summary: Manual disconnect cleanup
+      description: |
+        Fallback endpoint for manual cleanup when webhook delivery fails or
+        times out. Deletes the connection immediately if the user has
+        uninstalled the GitHub App. Requires re-authentication.
+      operationId: manualDisconnect
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - connectionId
+              properties:
+                connectionId:
+                  type: string
+                  description: ID of the SourceControlConnection to delete
+                  example: clq1234567890abcdef
+                confirmUninstalled:
+                  type: boolean
+                  description: User confirms they've uninstalled the app
+                  default: true
+      responses:
+        '200':
+          description: Connection deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - message
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Connection deleted successfully
+                  deletedRecords:
+                    type: object
+                    properties:
+                      repositories:
+                        type: integer
+                        example: 5
+                      workspaceSettings:
+                        type: integer
+                        example: 3
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/webhook/github:
+    post:
+      tags:
+        - webhook
+      summary: GitHub App webhook handler
+      description: |
+        Receives webhook events from GitHub when installation lifecycle events
+        occur. This endpoint is called by GitHub, not by the application.
+        
+        Modified behavior for installation.deleted:
+        - Previously: Set isActive = false (soft delete)
+        - Now: Delete connection and all related records (hard delete)
+      operationId: githubWebhook
+      security:
+        - webhookSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GitHubWebhookPayload'
+      responses:
+        '200':
+          description: Webhook processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Installation deleted successfully
+        '400':
+          description: Invalid webhook payload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Missing webhook signature
+        '401':
+          description: Invalid webhook signature
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Invalid webhook signature
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: sb-access-token
+      description: Supabase session cookie
+
+    webhookSignature:
+      type: apiKey
+      in: header
+      name: X-Hub-Signature-256
+      description: HMAC SHA-256 signature from GitHub
+
+  schemas:
+    GitHubWebhookPayload:
+      type: object
+      required:
+        - action
+        - installation
+        - sender
+      properties:
+        action:
+          type: string
+          enum:
+            - created
+            - deleted
+            - suspend
+            - unsuspend
+            - added
+            - removed
+          description: Webhook action type
+          example: deleted
+        installation:
+          type: object
+          required:
+            - id
+            - account
+          properties:
+            id:
+              type: integer
+              description: GitHub App installation ID
+              example: 12345678
+            account:
+              type: object
+              required:
+                - login
+                - id
+                - type
+              properties:
+                login:
+                  type: string
+                  example: johndoe
+                id:
+                  type: integer
+                  example: 987654
+                type:
+                  type: string
+                  enum: [User, Organization]
+                  example: User
+                avatar_url:
+                  type: string
+                  format: uri
+                  example: https://avatars.githubusercontent.com/u/987654
+        repositories:
+          type: array
+          description: Present for installation_repositories events
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 123456789
+              name:
+                type: string
+                example: my-repo
+              full_name:
+                type: string
+                example: johndoe/my-repo
+              private:
+                type: boolean
+                example: true
+        sender:
+          type: object
+          required:
+            - login
+            - id
+          properties:
+            login:
+              type: string
+              example: johndoe
+            id:
+              type: integer
+              example: 987654
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Error type
+          example: Connection not found
+        message:
+          type: string
+          description: Detailed error message
+          example: The requested source control connection does not exist or you do not have permission to access it
+
+  responses:
+    UnauthorizedError:
+      description: Not authenticated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Unauthorized
+            message: You must be logged in to perform this action
+
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Not Found
+            message: Connection not found or access denied
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Internal Server Error
+            message: An unexpected error occurred
+
+# Behavioral Changes Documentation
+x-behavioral-changes:
+  webhook-installation-deleted:
+    before:
+      description: Set isActive = false (soft delete)
+      code: |
+        await prisma.sourceControlConnection.update({
+          where: { id: connection.id },
+          data: { isActive: false, updatedAt: new Date() },
+        })
+    after:
+      description: Delete connection completely (hard delete)
+      code: |
+        await deleteSourceControlConnection(connection.id, connection.userId)
+    impact:
+      - Repositories cascade deleted
+      - Workspace settings cascade deleted
+      - Connection cannot be reactivated
+      - User must reconnect GitHub App
+
+# Sequence Diagrams
+x-sequence-diagrams:
+  user-initiated-disconnect:
+    description: Happy path for user-initiated disconnect
+    steps:
+      - actor: User
+        action: Clicks "Disconnect" in UI
+        to: Frontend
+
+      - actor: Frontend
+        action: POST /api/github/disconnect/initiate { connectionId }
+        to: API
+
+      - actor: API
+        action: Verify user ownership
+        to: Database
+
+      - actor: API
+        action: Return { githubSettingsUrl, installationId }
+        to: Frontend
+
+      - actor: Frontend
+        action: Open GitHub settings URL in new window
+        to: GitHub
+
+      - actor: Frontend
+        action: Start polling GET /api/github/disconnect/status/{installationId}
+        to: API
+
+      - actor: User
+        action: Click "Uninstall" on GitHub
+        to: GitHub
+
+      - actor: GitHub
+        action: POST /api/webhook/github { action: deleted, installation: {...} }
+        to: Webhook Handler
+
+      - actor: Webhook Handler
+        action: Validate signature
+        to: Self
+
+      - actor: Webhook Handler
+        action: deleteSourceControlConnection(connectionId, userId)
+        to: Database
+
+      - actor: Database
+        action: CASCADE DELETE repositories and workspace settings
+        to: Self
+
+      - actor: Webhook Handler
+        action: Return 200 OK
+        to: GitHub
+
+      - actor: Frontend
+        action: Poll returns 404 (connection deleted)
+        to: API
+
+      - actor: Frontend
+        action: Show success message
+        to: User
+
+  manual-cleanup-fallback:
+    description: Fallback when webhook times out
+    steps:
+      - actor: User
+        action: Initiates disconnect (same as above)
+        to: Frontend
+
+      - actor: Frontend
+        action: Polling timeout after 2 minutes
+        to: Self
+
+      - actor: Frontend
+        action: Show "Manual Cleanup" button
+        to: User
+
+      - actor: User
+        action: Click "Clean Up Now"
+        to: Frontend
+
+      - actor: Frontend
+        action: POST /api/github/disconnect/manual { connectionId }
+        to: API
+
+      - actor: API
+        action: Verify user ownership and re-authenticate
+        to: Database
+
+      - actor: API
+        action: deleteSourceControlConnection(connectionId, userId)
+        to: Database
+
+      - actor: API
+        action: Return success
+        to: Frontend
+
+      - actor: Frontend
+        action: Show success message
+        to: User
+

@@ -21,10 +21,12 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { validateWebhookSignature } from '@/lib/server/github-app-service'
+import { validateWebhookSignature, generateInstallationToken } from '@/lib/server/github-app-service'
 import {
   findSourceControlConnectionByInstallationId,
+  deleteSourceControlConnection,
 } from '@/prisma/sourceControlFunctions'
+import { listInstallationRepositories, syncRepositoriesToDatabase } from '@/lib/server/github-api-service'
 import { prismaClient as prisma } from '@/prisma/db'
 
 type WebhookAction =
@@ -148,6 +150,10 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
 
   const connection = await findSourceControlConnectionByInstallationId(installationId)
 
+  if (!connection) {
+    // No connection found - this is normal if app was uninstalled before connection was created
+  }
+
   switch (action) {
     case 'created':
       // Installation created (app installed)
@@ -163,11 +169,19 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
 
     case 'deleted':
       // Installation deleted (app uninstalled)
+      // Use hard delete to completely remove connection and all related data
       if (connection) {
-        await prisma.sourceControlConnection.update({
-          where: { id: connection.id },
-          data: { isActive: false, updatedAt: new Date() },
-        })
+        try {
+          await deleteSourceControlConnection(connection.id, connection.userId)
+        } catch (error) {
+          // Handle idempotency - if connection already deleted, continue silently
+          if (error instanceof Error && error.message.includes('not found')) {
+            // Connection already deleted (idempotent webhook)
+          } else {
+            console.error('RAJA: Error deleting connection via webhook:', error)
+            throw error
+          }
+        }
       }
       break
 
@@ -218,7 +232,25 @@ async function handleInstallationRepositoriesEvent(
   switch (action) {
     case 'added':
       // Repositories added to installation
-      // They'll be synced on next repository refresh
+      // Sync them immediately to database
+      if (payload.repositories_added && payload.repositories_added.length > 0) {
+        try {
+          // Generate installation token to fetch full repository details
+          const accessToken = await generateInstallationToken(installationId)
+          
+          // Fetch all repositories from GitHub API (includes the new ones)
+          // Use installation repositories endpoint for GitHub App tokens
+          const { repositories: githubRepos } = await listInstallationRepositories(accessToken, {
+            perPage: 100,
+          })
+          
+          // Sync all repositories to database (upsert will handle new ones)
+          await syncRepositoriesToDatabase(connection.id, githubRepos)
+        } catch (error) {
+          console.error('RAJA: Failed to sync new repositories:', error)
+          // Don't throw - webhook should still return success
+        }
+      }
       break
 
     case 'removed':

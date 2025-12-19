@@ -160,17 +160,68 @@ async function githubRequest<T>(
 }
 
 /**
- * List user's repositories
+ * List installation repositories (for GitHub App tokens)
  * 
- * Fetches all repositories (public and private) that the user has access to.
+ * Fetches all repositories that the GitHub App installation has access to.
+ * This is the correct endpoint to use with installation access tokens.
  * 
- * @param accessToken - GitHub access token
+ * @param accessToken - GitHub App installation access token
  * @param options - Listing options
  * @returns List of repositories with pagination info
  * @throws {GitHubAPIError} If request fails
  * 
  * @example
- * const result = await listUserRepositories(token, { 
+ * const result = await listInstallationRepositories(installationToken, { 
+ *   perPage: 100 
+ * })
+ */
+export async function listInstallationRepositories(
+  accessToken: string,
+  options?: {
+    perPage?: number;
+    page?: number;
+  }
+): Promise<{
+  repositories: GitHubRepository[];
+  rateLimit: GitHubRateLimit;
+  hasMore: boolean;
+}> {
+  const params = new URLSearchParams({
+    per_page: (options?.perPage || 100).toString(),
+    page: (options?.page || 1).toString(),
+  });
+
+  const { data, rateLimit } = await githubRequest<{
+    total_count: number;
+    repositories: GitHubRepository[];
+  }>(
+    accessToken,
+    `/installation/repositories?${params.toString()}`
+  );
+
+  const hasMore = data.repositories.length === (options?.perPage || 100);
+
+  return {
+    repositories: data.repositories,
+    rateLimit,
+    hasMore,
+  };
+}
+
+/**
+ * List user's repositories (for OAuth user tokens)
+ * 
+ * Fetches all repositories (public and private) that the user has access to.
+ * Use this with OAuth user access tokens, not GitHub App installation tokens.
+ * For GitHub App installation tokens, use listInstallationRepositories instead.
+ * 
+ * @param accessToken - GitHub OAuth user access token
+ * @param options - Listing options
+ * @returns List of repositories with pagination info
+ * @throws {GitHubAPIError} If request fails
+ * 
+ * @example
+ * const result = await listUserRepositories(userToken, { 
  *   type: 'all',
  *   sort: 'updated',
  *   perPage: 100 
