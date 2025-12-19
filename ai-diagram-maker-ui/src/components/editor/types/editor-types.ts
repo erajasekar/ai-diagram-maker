@@ -69,3 +69,11 @@ export interface ChildrenMarkdownEditorProps {
     childNodes: D2Node[];
     onMarkdownUpdate: (childIndex: number, content: string) => void;
 }
+
+export interface LayerChildAccordionProps {
+    items: D2Node[];
+    parentNodeId: string;
+    onUpdate: (childIndex: number, updates: Partial<D2Node>) => void;
+    onStyleUpdate: (childIndex: number, key: string, value: string | number) => void;
+    onMarkdownUpdate: (childIndex: number, content: string) => void;
+}

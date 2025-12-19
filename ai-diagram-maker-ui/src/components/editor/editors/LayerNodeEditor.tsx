@@ -100,7 +100,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                                         <img
                                             src={`/shapes/${shape}.svg`}
                                             alt={shape}
-                                            style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }}
+                                            className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
                                             onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                         />
                                         <span>{shape}</span>

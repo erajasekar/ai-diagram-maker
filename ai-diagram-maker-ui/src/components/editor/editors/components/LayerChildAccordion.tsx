@@ -6,15 +6,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import type { D2Node } from '@/lib/d2-parser/types';
+import type { LayerChildAccordionProps } from '../../types/editor-types';
 import { ColorPickerField, StyleSection, SimpleInputField } from './FormFields';
 
-interface LayerChildAccordionProps {
-  items: D2Node[];
-  parentNodeId: string;
-  onUpdate: (childIndex: number, updates: Partial<D2Node>) => void;
-  onStyleUpdate: (childIndex: number, key: string, value: string | number) => void;
-  onMarkdownUpdate: (childIndex: number, content: string) => void;
-}
 
 /**
  * Extracts markdown content from a child node

@@ -3,13 +3,9 @@
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { D2WidgetPanelHeaderProps } from '../types/panel-types';
+import { ELEMENT_TYPE_LABELS } from '../editors/constants';
 
-const ELEMENT_TYPE_LABELS: Record<string, string> = {
-    field: 'Edit Field',
-    node: 'Edit Node',
-    edge: 'Edit Connection',
-    markdown: 'Edit Markdown',
-};
+// element type labels are defined in editor constants
 
 export function D2WidgetPanelHeader({ element, onClose }: D2WidgetPanelHeaderProps) {
     return (

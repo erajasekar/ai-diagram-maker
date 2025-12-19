@@ -670,7 +670,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Right Panel - Canvas View */}
-          <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'}`} style={{ position: 'relative' }}>
+          <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'} relative`}>
             <DiagramCanvasHeader
               currentD2Code={d2Processor.currentD2Code}
               compiledSvg={d2Processor.compiledSvg}
@@ -742,7 +742,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
           {/* Widget Panel - Absolutely positioned on right side */}
           {viewMode === 'code' && d2Processor.selectedDiagramId && (
-            <div style={{ position: 'absolute', right: 0, top: 0, height: '100%', width: 320, zIndex: 20 }}>
+            <div className="absolute right-0 top-0 h-full w-80 z-20">
               <D2WidgetPanel
                 d2Code={d2Processor.editableD2Code}
                 selectedDiagramId={d2Processor.selectedDiagramId}

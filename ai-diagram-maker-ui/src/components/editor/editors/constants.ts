@@ -17,6 +17,13 @@ export const CONNECTION_TYPE_LABELS: Record<string, string> = {
     '<->': '<-> (Bidirectional)',
 } as const;
 
+export const ELEMENT_TYPE_LABELS: Record<string, string> = {
+    field: 'Edit Field',
+    node: 'Edit Node',
+    edge: 'Edit Connection',
+    markdown: 'Edit Markdown',
+};
+
 // Line style values mapped to D2 stroke-dash property
 export const LINE_STYLES = {
     solid: 0,

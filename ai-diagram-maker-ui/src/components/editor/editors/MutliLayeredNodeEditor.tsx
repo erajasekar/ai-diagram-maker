@@ -6,16 +6,17 @@ import type { D2Node } from '@/lib/d2-parser/types';
 import type { LayeredNodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
+import { DEFAULT_STYLES } from './style-defaults';
 
 export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps) {
     const node = element.data as D2Node;
 
     // Apply defaults if not set
-    const outerStyle = node.style || {};
-    const defaultOuterStyle = {
-        fill: outerStyle.fill || '#FFFFFF',
-        stroke: outerStyle.stroke || (node.shape === 'sql_table' ? '#FFFFFF' : '#000000'),
-        'stroke-width': (outerStyle['stroke-width'] ?? 1)
+    const nodeStyle = node.style || {};
+    const defaultNodeStyle = {
+        fill: nodeStyle.fill || DEFAULT_STYLES.fill,
+        stroke: nodeStyle.stroke || (node.shape === 'sql_table' ? DEFAULT_STYLES.fill : DEFAULT_STYLES.stroke),
+        'stroke-width': (nodeStyle['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)
     };
 
     // Get nested children (if any)
@@ -31,7 +32,7 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
         });
     };
 
-    const updateOuterStyle = (key: string, value: string | number) => {
+    const updateNodeStyle = (key: string, value: string | number) => {
         updateNode({
             style: {
                 ...node.style,
@@ -69,7 +70,12 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                     <SelectContent className="max-h-[300px]">
                         {D2_SHAPES.map((shape: string) => (
                             <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                <img src={`/shapes/${shape}.svg`} alt={shape} style={{ width: 24, height: 24, objectFit: 'contain', background: '#fff', borderRadius: 4, border: '1px solid #eee' }} onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }} />
+                                <img
+                                    src={`/shapes/${shape}.svg`}
+                                    alt={shape}
+                                    className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
+                                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.classList.add('hidden'); }}
+                                />
                                 <span>{shape}</span>
                             </SelectItem>
                         ))}
@@ -81,11 +87,31 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
 
             <div className="space-y-3">
                 <StyleSection>
-                    <ColorPickerField id="outer-fill" label={node.shape === 'sql_table' ? 'Heading Color' : 'Fill Color'} value={defaultOuterStyle.fill} onChange={(value) => updateOuterStyle('fill', value)} placeholder="#FFFFFF" />
+                    <ColorPickerField
+                        id="outer-fill"
+                        label={node.shape === 'sql_table' ? 'Heading Color' : 'Fill Color'}
+                        value={defaultNodeStyle.fill}
+                        onChange={(value) => updateNodeStyle('fill', value)}
+                        placeholder={DEFAULT_STYLES.fill}
+                    />
 
-                    <ColorPickerField id="outer-stroke" label={node.shape === 'sql_table' ? 'Row Color' : 'Stroke Color'} value={defaultOuterStyle.stroke} onChange={(value) => updateOuterStyle('stroke', value)} placeholder={node.shape === 'sql_table' ? '#FFFFFF' : '#000000'} />
+                    <ColorPickerField
+                        id="outer-stroke"
+                        label={node.shape === 'sql_table' ? 'Row Color' : 'Stroke Color'}
+                        value={defaultNodeStyle.stroke}
+                        onChange={(value) => updateNodeStyle('stroke', value)}
+                        placeholder={node.shape === 'sql_table' ? DEFAULT_STYLES.fill : DEFAULT_STYLES.stroke}
+                    />
 
-                    <SimpleInputField id="outer-stroke-width" label="Stroke Width" type="number" value={String(defaultOuterStyle['stroke-width'])} onChange={(value) => updateOuterStyle('stroke-width', value)} placeholder="1" disabled={false} />
+                    <SimpleInputField
+                        id="outer-stroke-width"
+                        label="Stroke Width"
+                        type="number"
+                        value={String(defaultNodeStyle['stroke-width'])}
+                        onChange={(value) => updateNodeStyle('stroke-width', value)}
+                        placeholder={String(DEFAULT_STYLES.strokeWidth)}
+                        disabled={false}
+                    />
                 </StyleSection>
             </div>
 

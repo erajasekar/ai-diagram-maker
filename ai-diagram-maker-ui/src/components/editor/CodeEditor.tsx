@@ -207,8 +207,7 @@ export const CodeEditor = ({
         selectionColor={(currentTheme || theme) === 'light' ? LIGHT_THEME_COLORS.selection : DARK_THEME_COLORS.selection}
       />
       <div
-        className="rounded-lg h-full overflow-hidden relative flex flex-col"
-        style={{ backgroundColor: getEditorBackgroundColor((currentTheme || theme) as 'light' | 'dark') }}
+        className={`rounded-lg h-full overflow-hidden relative flex flex-col ${(currentTheme || theme) === 'light' ? 'bg-white' : 'bg-slate-900'}`}
       >
         {/* Header with D2 language reference and save button */}
         <div
@@ -264,7 +263,7 @@ export const CodeEditor = ({
 
         {/* Divider line under header (only for light theme) */}
         {(currentTheme || theme) === 'light' && (
-          <div className={`h-px w-full ${UI_COLORS.light.dividerBackground}`} style={{ margin: 0 }} />
+          <div className={`h-px w-full ${UI_COLORS.light.dividerBackground} m-0`} />
         )}
 
         {/* Streaming indicator */}
