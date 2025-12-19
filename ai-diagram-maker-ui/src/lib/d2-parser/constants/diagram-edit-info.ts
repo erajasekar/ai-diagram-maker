@@ -3,18 +3,18 @@
  * Contains info messages and help text for different diagram types
  */
 
-import { DiagramType as APIDigramType } from '@/code2prompt-api-client/models/DiagramType';
+import { DiagramType as ApiDiagramType } from '@/code2prompt-api-client/models/DiagramType';
 
-// Extended diagram type to include additional types not in API
+// Re-export a local DiagramType that uses the generated API type as the base
+// and preserves a few additional local values (legacy hyphenated forms and
+// UI-only types). This keeps a single source of truth for API-backed types
+// while allowing the UI to accept a few extra values without breaking.
 export type DiagramType =
-  | 'erd'
-  | 'uml'
+  | ApiDiagramType
   | 'class'
-  | 'sequence'
   | 'layer'
-  | 'flowchart'
-  | 'network-architecture'
-  | 'system-architecture'
+  | 'network-architecture' // hyphenated legacy form used in UI
+  | 'system-architecture' // hyphenated legacy form used in UI
   | 'structured'
   | undefined;
 
