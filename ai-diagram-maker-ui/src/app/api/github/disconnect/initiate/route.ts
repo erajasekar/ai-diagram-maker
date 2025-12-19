@@ -66,13 +66,6 @@ export async function POST(request: NextRequest) {
       0
     )
 
-    console.log('RAJA: GitHub disconnect initiated', {
-      connectionId,
-      installationId: connection.githubInstallationId,
-      affectedWorkspaces,
-      userId,
-    })
-
     return NextResponse.json({
       githubSettingsUrl,
       installationId: connection.githubInstallationId,

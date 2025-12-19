@@ -60,22 +60,8 @@ export async function POST(request: NextRequest) {
       0
     )
 
-    console.log('RAJA: Manual cleanup initiated', {
-      connectionId,
-      installationId: connection.githubInstallationId,
-      repositories: repositories.length,
-      workspaceSettings: workspaceSettingsCount,
-      userId,
-    })
-
     // Delete the connection (cascade deletes repositories and workspace settings)
     await deleteSourceControlConnection(connectionId, userId)
-
-    console.log('RAJA: Manual cleanup completed', {
-      connectionId,
-      installationId: connection.githubInstallationId,
-      userId,
-    })
 
     return NextResponse.json({
       success: true,

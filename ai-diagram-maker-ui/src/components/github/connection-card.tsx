@@ -151,11 +151,6 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
       setInstallationId(data.installationId)
       setAffectedWorkspaces(data.affectedWorkspaces)
       setShowDisconnectDialog(true)
-      
-      console.log('RAJA: Disconnect initiated', {
-        connectionId: connection.id,
-        installationId: data.installationId,
-      })
     } catch (error) {
       console.error('RAJA: Error initiating disconnect:', error)
       toast.error('Failed to initiate disconnect', {
@@ -208,7 +203,6 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           if (githubPopupRef.current && !githubPopupRef.current.closed) {
             try {
               githubPopupRef.current.close()
-              console.log('RAJA: Closed GitHub popup window')
             } catch (error) {
               console.error('RAJA: Error closing popup:', error)
             }
@@ -226,11 +220,6 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
             onDisconnected()
           }
           
-          console.log('RAJA: Disconnect completed via webhook', {
-            installationId,
-            attempts: pollingAttemptsRef.current,
-          })
-          
           return
         }
 
@@ -242,11 +231,6 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           
           // Don't force close popup on timeout - user might still be on GitHub
           githubPopupRef.current = null
-          
-          console.log('RAJA: Disconnect polling timeout', {
-            installationId,
-            attempts: pollingAttemptsRef.current,
-          })
         }
       } catch (error) {
         console.error('RAJA: Error polling disconnect status:', error)
@@ -279,7 +263,6 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
       if (githubPopupRef.current && !githubPopupRef.current.closed) {
         try {
           githubPopupRef.current.close()
-          console.log('RAJA: Closed GitHub popup window after manual cleanup')
         } catch (error) {
           console.error('RAJA: Error closing popup:', error)
         }
@@ -296,11 +279,6 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
       if (onDisconnected) {
         onDisconnected()
       }
-      
-      console.log('RAJA: Manual cleanup completed', {
-        connectionId: connection.id,
-        deletedRecords: data.deletedRecords,
-      })
     } catch (error) {
       console.error('RAJA: Error during manual cleanup:', error)
       toast.error('Failed to complete cleanup', {

@@ -113,8 +113,6 @@ export async function disconnectSourceControlConnectionAction(
     // Delete the connection (cascade deletes repositories and workspace settings)
     await deleteSourceControlConnection(connectionId, userId)
 
-    console.log('RAJA: GitHub connection deleted', { connectionId, userId, affectedWorkspaces })
-
     // Revalidate relevant paths
     revalidatePath('/account/connections')
     revalidatePath('/account/source-control')
