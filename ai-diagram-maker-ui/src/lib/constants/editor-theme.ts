@@ -12,28 +12,29 @@ export const LIGHT_THEME_COLORS = {
   // Editor background and foreground
   background: '#ffffff',
   foreground: '#166534', // green-700 - original green shade
-  
+
   // Line highlighting - more visible
-  lineHighlight: '#dcfce7', // green-100 for better visibility
-  lineHighlightBorder: '#bbf7d0', // green-200
-  
+  lineHighlight: '#fef3c7', // green-100 for better visibility
+  lineHighlightBorder: '#fef3c7', // green-200
+
   // Selection colors - more prominent
-  selection: '#86efac', // green-300 with good contrast
-  selectionHighlight: '#bbf7d0', // green-200
-  inactiveSelection: '#d1fae5', // green-100
-  
+  // Selection colors - yellowish to contrast with green range highlights
+  selection: '#fef3c7', // amber-100 (light yellow)
+  selectionHighlight: '#fde68a', // amber-200
+  inactiveSelection: '#fffbeb', // amber-50
+
   // Cursor
   cursor: '#16a34a', // green-600
-  
+
   // UI elements
   border: '#e2e8f0', // slate-200
   scrollbar: '#cbd5e1', // slate-300
   scrollbarHover: '#94a3b8', // slate-400
-  
+
   // Range highlighting (for selected diagram elements) - more visible
   rangeHighlight: '#a7f3d0', // green-300 - brighter and more visible
   rangeHighlightBorder: '#6ee7b7', // green-400 - lighter, more visible border
-  
+
   // Active line number
   activeLineNumber: '#15803d', // green-700
   lineNumber: '#94a3b8', // slate-400
@@ -47,28 +48,26 @@ export const DARK_THEME_COLORS = {
   // Editor background and foreground - aligned with app's dark theme
   background: '#0f172a', // slate-900
   foreground: '#4ade80', // green-400 - original green shade
-  
+
   // Line highlighting - bright and clearly visible
   lineHighlight: '#1e4532', // Medium dark green with excellent visibility
   lineHighlightBorder: '#166534', // green-800
-  
   // Selection colors - darker so text remains readable
   selection: '#15803d', // green-700 - text remains visible
   selectionHighlight: '#166534', // green-800
   inactiveSelection: '#1e293b', // slate-800
-  
   // Cursor
   cursor: '#4ade80', // green-400
-  
+
   // UI elements
   border: '#334155', // slate-700
   scrollbar: '#475569', // slate-600
   scrollbarHover: '#64748b', // slate-500
-  
+
   // Range highlighting (for selected diagram elements) - brighter for better visibility
   rangeHighlight: '#166534', // green-800 - much brighter and more visible
   rangeHighlightBorder: '#34d399', // green-400 - lighter, more vibrant border
-  
+
   // Active line number
   activeLineNumber: '#4ade80', // green-400
   lineNumber: '#64748b', // slate-500

@@ -112,7 +112,6 @@ export function getDiagramType(d2Code: string): DiagramType {
         isStructured: isStructuredDiagram(d2Code)
     };
 
-    console.log('🔍 getDiagramType checks:', checks);
 
     if (checks.isERD) return 'erd';
     if (checks.isClass) return 'class';
