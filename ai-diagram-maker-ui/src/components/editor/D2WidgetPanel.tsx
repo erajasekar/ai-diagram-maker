@@ -27,7 +27,7 @@ export function D2WidgetPanel({
 
     // Use centralized diagram type detection
     const diagramType = getDiagramType(d2Code);
-    console.log('🎯 D2WidgetPanel diagram type:', { diagramType, isStructured, isSequence, isLayer, selectedDiagramId });
+
 
     const { element, blockInfo } = useD2ElementParser(d2Code, selectedDiagramId, isTextSelection, diagramType);
 
@@ -59,13 +59,12 @@ export function D2WidgetPanel({
             ? (() => {
                 const insertIdx = Math.max(0, blockInfo.insertAtLine);
                 const lines = d2Code.split(/\r?\n/);
-                console.log('💾 Synthetic insert: insertAtLine =', blockInfo.insertAtLine, ', insertIdx =', insertIdx, ', total lines =', lines.length);
+
 
                 if (elementToSave.type === 'markdown') {
                     const md = elementToSave.data as D2MarkdownBlock;
                     const mdCode = generateMarkdownCode(md);
                     const newLines = [...lines.slice(0, insertIdx), mdCode, ...lines.slice(insertIdx)];
-                    console.log('💾 Inserting markdown at index', insertIdx);
                     return newLines.join('\n');
                 }
 
@@ -90,11 +89,7 @@ export function D2WidgetPanel({
                     }
                 });
                 blockLines.push('}');
-                console.log('💾 Inserting node block at index', insertIdx, 'block:', blockLines);
-                console.log('💾 Before insert - lines[insertIdx-1]:', lines[insertIdx - 1]);
-                console.log('💾 Before insert - lines[insertIdx]:', lines[insertIdx]);
                 const newLines = [...lines.slice(0, insertIdx), ...blockLines, ...lines.slice(insertIdx)];
-                console.log('💾 After insert - newLines.length:', newLines.length, 'vs original:', lines.length);
                 return newLines.join('\n');
             })()
             : generateUpdatedD2Code(d2Code, elementToSave, blockInfo.startLine, blockInfo.endLine);

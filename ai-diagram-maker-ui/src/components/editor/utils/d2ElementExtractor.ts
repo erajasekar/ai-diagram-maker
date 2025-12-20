@@ -170,10 +170,8 @@ function computePreferredInsertLine(lines: string[]): number {
             }
         }
 
-        console.log('🎯 computePreferredInsertLine: no title/shape found, returning 0');
         return 0;
     } catch (e) {
-        console.log('🎯 computePreferredInsertLine: error', e, 'returning 0');
         return 0;
     }
 }

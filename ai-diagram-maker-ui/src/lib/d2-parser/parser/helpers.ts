@@ -3,7 +3,6 @@ import { isEdgePattern, isFieldPattern } from './arrow-detection-utils';
 import { LABEL_PIPE_INLINE_REGEX, DECLARATION_REGEX, NODE_DECLARATION_SIMPLE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 export function determineElementType(code: string, selectedDiagramId: string, diagramType?: string, fullD2Code?: string): D2ElementType | null {
-    console.log('🔍 determineElementType called:', { selectedDiagramId, diagramType, code: code.substring(0, 100) });
 
     // First, check if the selectedDiagramId itself indicates the element type
     if (isEdgePattern(selectedDiagramId)) {
@@ -31,12 +30,10 @@ export function determineElementType(code: string, selectedDiagramId: string, di
             if (declMatch) {
                 const declaredId = declMatch[1];
                 if (declaredId.toLowerCase() === 'title') {
-                    console.log('✅ Title with markdown, returning markdown');
                     return 'markdown';
                 }
                 break;
             }
-            console.log('✅ Label with markdown block, returning markdown');
             return 'markdown';
         }
     }
@@ -51,26 +48,22 @@ export function determineElementType(code: string, selectedDiagramId: string, di
     }
     const isSimpleNodeId = !isEdgePattern(selectedDiagramId) && !isFieldPattern(selectedDiagramId);
 
-    console.log('📊 Sequence diagram check:', { isSequenceDiagram, isSimpleNodeId, codeIsEdge: isEdgePattern(code), diagramType, hasFullCode: !!fullD2Code });
+
 
     // For sequence diagrams with simple node IDs, always return 'node'
     if (isSequenceDiagram && isSimpleNodeId) {
-        console.log('✅ Sequence diagram with simple node ID, returning node');
         return 'node';
     }
 
     // Only check if code is an edge when not a sequence diagram with simple node ID
     if (isEdgePattern(code)) {
-        console.log('✅ Code is edge, returning edge');
         return 'edge';
     }
 
     if (code.includes('{') || code.trim().match(NODE_DECLARATION_SIMPLE_REGEX)) {
-        console.log('✅ Code has braces or node pattern, returning node');
         return 'node';
     }
 
-    console.log('❌ Could not determine type, returning unknown');
     return 'unknown';
 }
 

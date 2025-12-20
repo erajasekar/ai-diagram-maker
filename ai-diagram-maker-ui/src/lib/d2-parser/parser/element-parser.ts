@@ -12,7 +12,7 @@ export function parseD2Element(
     selectedDiagramId: string,
     diagramType?: string
 ): D2Element | null {
-    console.log('🔧 parseD2Element called:', { selectedDiagramId, diagramType, codePreview: code.substring(0, 50) });
+
 
     const lines = code.split('\n');
     const elementLines = lines.slice(startLine, endLine + 1);
@@ -24,7 +24,6 @@ export function parseD2Element(
         // Check if it's actually a sequence diagram
         if (code.includes('shape: sequence_diagram') || code.split('\n').some(line => line.trim() === 'shape: sequence_diagram')) {
             actualDiagramType = 'sequence';
-            console.log('🔄 Corrected diagramType from', diagramType, 'to sequence');
         }
     }
 

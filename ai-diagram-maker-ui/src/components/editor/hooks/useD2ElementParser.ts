@@ -153,7 +153,6 @@ export function useD2ElementParser(
                         break;
                     }
                 }
-                console.log('🔧 Detected synthetic node creation, setting blockInfo.synthetic=true, insertAtLine=', insertAtLine);
                 setBlockInfo({ startLine: -1, endLine: -1, synthetic: true, insertAtLine });
             } else {
                 setBlockInfo({ startLine: finalExtract.startLine, endLine: finalExtract.endLine });

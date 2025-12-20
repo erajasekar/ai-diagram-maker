@@ -13,7 +13,7 @@ export function extractHighlightedBlock(
     selectedDiagramId: string,
     isTextSelection: boolean = false
 ): ExtractedBlock | null {
-    console.log('📦 extractHighlightedBlock called:', { selectedDiagramId, isTextSelection });
+
 
     const lines = d2Code.split('\n');
     let normalizedId = selectedDiagramId;
@@ -35,10 +35,9 @@ export function extractHighlightedBlock(
     }
 
     const matchIndex = findMatchingLineIndex(lines, normalizedId);
-    console.log('🔎 Match index found:', matchIndex, 'for ID:', normalizedId);
+
 
     if (matchIndex === -1) {
-        console.log('❌ No match found');
         return null;
     }
 
@@ -62,7 +61,7 @@ export function extractHighlightedBlock(
         : findCompleteBlock(lines, matchIndex);
 
     const code = lines.slice(startLine, endLine + 1).join('\n');
-    console.log('📝 Extracted code:', { startLine, endLine, code: code.substring(0, 100) });
+
 
     return {
         code,
