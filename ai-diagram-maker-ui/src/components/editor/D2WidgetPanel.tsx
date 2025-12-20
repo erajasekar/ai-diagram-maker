@@ -40,7 +40,7 @@ export function D2WidgetPanel({
             setModifiedElement(null);
             setHasChanges(false);
         }
-    }, [element]);
+    }, [element, selectedDiagramId]);
 
     const handleElementUpdate = (updatedElement: D2Element) => {
         setModifiedElement(updatedElement);

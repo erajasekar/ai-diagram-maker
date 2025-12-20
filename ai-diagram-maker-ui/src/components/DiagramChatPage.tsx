@@ -750,13 +750,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onCodeUpdate={async (newCode) => {
                   d2Processor.setEditableD2Code(newCode);
                   d2Processor.setHasUnsavedChanges(true);
-                  try {
-                    await d2Processor.saveD2Code(newCode);
-                  } finally {
-                    // Re-apply the current selection after save so the CodeEditor
-                    // re-runs its highlight logic against the updated code.
-                    d2Processor.setSelectedDiagramId(d2Processor.selectedDiagramId, d2Processor.isTextSelection);
-                  }
+                  await d2Processor.saveD2Code(newCode);
                 }}
                 onClose={() => {
                   d2Processor.setSelectedDiagramId(null, false);
