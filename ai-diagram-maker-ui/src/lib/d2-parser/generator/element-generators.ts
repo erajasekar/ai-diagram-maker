@@ -52,97 +52,22 @@ export function generateLayerNodeCode(node: D2Node): string {
         });
     }
 
-    // Add inner nested blocks. If parser provided `nestedChildren`, emit each
+    // Add inner nested blocks
     if (Array.isArray(node.nestedChildren) && node.nestedChildren.length > 0) {
         // Special-case SQL table (ER diagrams): emit simple single-line field entries
         if (node.shape === 'sql_table') {
-            node.nestedChildren.forEach((child, idx) => {
-                const fieldName = child.id || `${node.id}.child.${idx}`;
-                const fieldType = (child as unknown as Record<string, unknown>).fieldType as string || '';
-                const constraint = (child as unknown as Record<string, unknown>).constraint as string | undefined;
-                let line = `  ${fieldName}: ${fieldType}`;
-                if (constraint) {
-                    line += ` {constraint: ${constraint}}`;
-                }
-                lines.push(line);
-            });
+            lines.push(...generateSqlTableFields(node));
         } else {
+            // Generate nested child blocks
             node.nestedChildren.forEach((child, idx) => {
-                const childId = child.id || `${node.id}.child.${idx}`;
-                const childLabel = (child.label && child.label !== childId) ? child.label : (child.markdownContent ? extractTitleFromMarkdown(child.markdownContent) : childId);
-
-                lines.push('');
-                lines.push(`  ${childId}: ${childLabel} {`);
-
-                // child shape
-                if (child.shape) {
-                    lines.push(`    shape: ${child.shape}`);
-                }
-
-                // child styles
-                if (child.style) {
-                    Object.entries(child.style).forEach(([key, value]) => {
-                        if (value !== undefined && value !== null && value !== '') {
-                            lines.push(`    style.${key}: ${formatD2StyleValue(value)}`);
-                        }
-                    });
-                }
-
-                // child markdown content (support both markdownContent or label containing |md)
-                const mdContent = (child.markdownContent && child.markdownContent.trim()) || (() => {
-                    if (typeof child.label === 'string' && child.label.includes('|md')) {
-                        const m = (child.label as string).match(MD_BLOCK_REGEX);
-                        return m ? m[1].trim() : '';
-                    }
-                    return '';
-                })();
-
-                if (mdContent) {
-                    lines.push('    label: |md');
-                    const contentLines = mdContent.split('\n');
-                    contentLines.forEach(line => {
-                        lines.push(`      ${line}`);
-                    });
-                    lines.push('    |');
-                }
-
-                lines.push('  }');
+                lines.push(...generateNestedChildBlock(child, node.id, idx));
             });
         }
     } else {
         // Backwards-compatible single inner block emission
-        const innerName = node.innerId || 'ui';
-        const innerLabel = node.markdownContent ? extractTitleFromMarkdown(node.markdownContent) : 'Inner Element';
-
-        lines.push('');
-        lines.push(`  ${innerName}: ${innerLabel} {`);
-
-        // Add inner shape
-        if (node.innerShape) {
-            lines.push(`    shape: ${node.innerShape}`);
-        }
-
-        // Add inner styles
-        if (node.innerStyle) {
-            Object.entries(node.innerStyle).forEach(([key, value]) => {
-                if (value !== undefined && value !== null && value !== '') {
-                    lines.push(`    style.${key}: ${formatD2StyleValue(value)}`);
-                }
-            });
-        }
-
-        // Add markdown content if exists
-        if (node.markdownContent && node.markdownContent.trim()) {
-            lines.push('    label: |md');
-            const contentLines = node.markdownContent.split('\n');
-            contentLines.forEach(line => {
-                lines.push(`      ${line}`);
-            });
-            lines.push('    |');
-        }
-
-        lines.push('  }');
+        lines.push(...generateSingleInnerBlock(node));
     }
+
     lines.push('}');
 
     return lines.join('\n');
@@ -165,6 +90,124 @@ function extractTitleFromMarkdown(markdown: string): string {
         }
     }
     return 'Inner Element';
+}
+
+/**
+ * Generates SQL table field lines for ER diagrams
+ */
+function generateSqlTableFields(node: D2Node): string[] {
+    const lines: string[] = [];
+    if (!node.nestedChildren) return lines;
+
+    node.nestedChildren.forEach((child, idx) => {
+        const fieldName = child.id || `${node.id}.child.${idx}`;
+        const fieldType = (child as unknown as Record<string, unknown>).fieldType as string || '';
+        const constraint = (child as unknown as Record<string, unknown>).constraint as string | undefined;
+        let line = `  ${fieldName}: ${fieldType}`;
+        if (constraint) {
+            line += ` {constraint: ${constraint}}`;
+        }
+        lines.push(line);
+    });
+
+    return lines;
+}
+
+/**
+ * Generates markdown content lines with proper indentation
+ */
+function generateMarkdownContentLines(mdContent: string, indentLevel: number = 2): string[] {
+    const lines: string[] = [];
+    const indent = '  '.repeat(indentLevel);
+
+    lines.push(`${indent}label: |md`);
+    const contentLines = mdContent.split('\n');
+    contentLines.forEach(line => {
+        lines.push(`${indent}  ${line}`);
+    });
+    lines.push(`${indent}|`);
+
+    return lines;
+}
+
+/**
+ * Generates a nested child block for layer diagrams
+ */
+function generateNestedChildBlock(child: D2Node, nodeId: string, idx: number): string[] {
+    const lines: string[] = [];
+    const childId = child.id || `${nodeId}.child.${idx}`;
+    const childLabel = (child.label && child.label !== childId)
+        ? child.label
+        : (child.markdownContent ? extractTitleFromMarkdown(child.markdownContent) : childId);
+
+    lines.push('');
+    lines.push(`  ${childId}: ${childLabel} {`);
+
+    // child shape
+    if (child.shape) {
+        lines.push(`    shape: ${child.shape}`);
+    }
+
+    // child styles
+    if (child.style) {
+        Object.entries(child.style).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                lines.push(`    style.${key}: ${formatD2StyleValue(value)}`);
+            }
+        });
+    }
+
+    // child markdown content
+    const mdContent = (child.markdownContent && child.markdownContent.trim()) || (() => {
+        if (typeof child.label === 'string' && child.label.includes('|md')) {
+            const m = (child.label as string).match(MD_BLOCK_REGEX);
+            return m ? m[1].trim() : '';
+        }
+        return '';
+    })();
+
+    if (mdContent) {
+        lines.push(...generateMarkdownContentLines(mdContent, 2));
+    }
+
+    lines.push('  }');
+
+    return lines;
+}
+
+/**
+ * Generates backwards-compatible single inner block
+ */
+function generateSingleInnerBlock(node: D2Node): string[] {
+    const lines: string[] = [];
+    const innerName = node.innerId || 'ui';
+    const innerLabel = node.markdownContent ? extractTitleFromMarkdown(node.markdownContent) : 'Inner Element';
+
+    lines.push('');
+    lines.push(`  ${innerName}: ${innerLabel} {`);
+
+    // Add inner shape
+    if (node.innerShape) {
+        lines.push(`    shape: ${node.innerShape}`);
+    }
+
+    // Add inner styles
+    if (node.innerStyle) {
+        Object.entries(node.innerStyle).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                lines.push(`    style.${key}: ${formatD2StyleValue(value)}`);
+            }
+        });
+    }
+
+    // Add markdown content if exists
+    if (node.markdownContent && node.markdownContent.trim()) {
+        lines.push(...generateMarkdownContentLines(node.markdownContent, 2));
+    }
+
+    lines.push('  }');
+
+    return lines;
 }
 
 /**

@@ -3,9 +3,7 @@ import type { D2Element, D2Field, D2Node, D2Connection, D2MarkdownBlock, D2Style
 import type { D2ConnectionType } from '../constants';
 import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
-import { DEFAULT_D2_STYLES } from '@/lib/d2-parser/constants';
-
-// Regex patterns for parsing D2 elements (centralized in regex-constants)
+import { DEFAULT_D2_STYLES, STYLE_PREFIX, SHAPE_PREFIX, LABEL_PREFIX, NEAR_PREFIX, MD_TOKEN, MD_END, COMMENT_HASH, COMMENT_SLASH } from '@/lib/d2-parser/constants';
 import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, STYLE_MATCH_REGEX, EDGE_MATCH_COMPLEX_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 // Helper to parse inline style/constraint block content
@@ -30,79 +28,104 @@ function parseInlineConstraint(str: string | undefined): { constraint?: string; 
     return out;
 }
 
+/**
+ * Parse style properties from lines starting with 'style.'
+ */
+function parseStyleFromLine(line: string): { key: string; value: string | number } | null {
+    if (!line.startsWith('style.')) return null;
+    const styleMatch = line.match(STYLE_MATCH_REGEX);
+    if (!styleMatch) return null;
+
+    const key = styleMatch[1];
+    let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
+    if (!isNaN(Number(value))) {
+        value = Number(value);
+    }
+    return { key, value };
+}
+
+/**
+ * Parse markdown content block (|md ... |)
+ */
+function parseMarkdownContent(lines: string[], startIndex: number): { content: string; endIndex: number } | null {
+    const mdLines: string[] = [];
+    let j = startIndex + 1;
+    for (; j < lines.length; j++) {
+        const t = lines[j].trim();
+        if (t === MD_END) {
+            break;
+        }
+        mdLines.push(lines[j]);
+    }
+    if (mdLines.length === 0) return null;
+    return {
+        content: dedent(mdLines.join('\n')).trim(),
+        endIndex: j
+    };
+}
+
+/**
+ * Create a field object from parsed components
+ */
+function createFieldObject(visibility: string, baseName: string, isMethod: boolean, typeStr: string, range: { start: { line: number; column: number }; end: { line: number; column: number } }, constraintStr?: string): D2Field {
+    const parsed = parseInlineConstraint(constraintStr);
+    const field: D2Field = {
+        name: visibility + baseName + (isMethod ? '()' : ''),
+        type: typeStr,
+        range
+    };
+    if (parsed.constraint) field.constraint = parsed.constraint;
+    if (parsed.style) field.style = parsed.style;
+    return field;
+}
+
 export function parseField(code: string, startLine: number, endLine: number, selectedDiagramId: string): D2Element | null {
     const parts = selectedDiagramId.split('::');
     const parentId = parts[0];
     const fieldName = parts[1];
 
-    // If code contains multiple lines, try to find the specific field line inside the block
+    // Try to find the specific field line inside the block
     const lines = code.split('\n');
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i].trim();
         const m = trimmed.match(FIELD_PATTERN_REGEX);
-        if (m) {
-            const name = m[2];
-            if (sanitizeForCompare(name) === sanitizeForCompare(fieldName)) {
-                // use this match to build field
-                const visibility = m[1] || '';
-                const baseName = name.trim();
-                const isMethod = m[3] === '()';
-                const typeStr = m[4].trim();
-                const constraintStr = m[5]?.trim();
+        if (m && sanitizeForCompare(m[2]) === sanitizeForCompare(fieldName)) {
+            const absLine = startLine + i;
+            const field = createFieldObject(
+                m[1] || '',
+                m[2].trim(),
+                m[3] === '()',
+                m[4].trim(),
+                { start: { line: absLine, column: 0 }, end: { line: absLine, column: lines[i].length } },
+                m[5]?.trim()
+            );
 
-                const parsed = parseInlineConstraint(constraintStr);
+            // Preserve whether the original source included a style block
+            (field as unknown as Record<string, unknown>).__hadStyle = !!field.style;
 
-                const absLine = startLine + i;
-                const field: D2Field = {
-                    name: visibility + baseName + (isMethod ? '()' : ''),
-                    type: typeStr,
-                    range: {
-                        start: { line: absLine, column: 0 },
-                        end: { line: absLine, column: lines[i].length }
-                    }
-                };
-
-
-                if (parsed.constraint) field.constraint = parsed.constraint;
-                // Preserve whether the original source included a style block for this field.
-                if (parsed.style) {
-                    field.style = parsed.style;
-                    (field as unknown as Record<string, unknown>).__hadStyle = true;
-                } else {
-                    (field as unknown as Record<string, unknown>).__hadStyle = false;
-                }
-
-                return {
-                    type: 'field',
-                    id: `${parentId}::${fieldName}`,
-                    range: field.range,
-                    data: field
-                };
-            }
+            return {
+                type: 'field',
+                id: `${parentId}::${fieldName}`,
+                range: field.range,
+                data: field
+            };
         }
     }
 
-    // Fallback: try to parse first matching field-like line
+    // Fallback: parse first matching field-like line
     const fallbackMatch = code.match(FIELD_PATTERN_REGEX);
-    if (!fallbackMatch) {
-        return null;
-    }
-    const visibility = fallbackMatch[1] || '';
-    const baseName = fallbackMatch[2].trim();
-    const isMethod = fallbackMatch[3] === '()';
-    const typeStr = fallbackMatch[4].trim();
-    const constraintStr = fallbackMatch[5]?.trim();
-    const parsed = parseInlineConstraint(constraintStr);
-    const field: D2Field = {
-        name: visibility + baseName + (isMethod ? '()' : ''),
-        type: typeStr,
-        range: {
-            start: { line: startLine, column: 0 },
-            end: { line: endLine, column: code.length }
-        }
-    };
-    if (parsed.constraint) field.constraint = parsed.constraint;
-    if (parsed.style) field.style = parsed.style;
+    if (!fallbackMatch) return null;
+
+    const field = createFieldObject(
+        fallbackMatch[1] || '',
+        fallbackMatch[2].trim(),
+        fallbackMatch[3] === '()',
+        fallbackMatch[4].trim(),
+        { start: { line: startLine, column: 0 }, end: { line: endLine, column: code.length } },
+        fallbackMatch[5]?.trim()
+    );
+
+    // Apply default styles
     if (!field.style) field.style = {};
     if (!field.style.fill) field.style.fill = DEFAULT_D2_STYLES.fill;
     if (!field.style.stroke) field.style.stroke = DEFAULT_D2_STYLES.stroke;
@@ -117,92 +140,138 @@ export function parseField(code: string, startLine: number, endLine: number, sel
 }
 
 /**
- * Extract all nested child blocks inside a layer node and return them as minimal D2Node objects
- * For ER diagrams (sql_table shape), also extracts simple field declarations
+ * Create a field node from field match
+ */
+function createFieldNodeFromMatch(fieldMatch: RegExpMatchArray, fieldType: string, line: string, childStartLine: number, constraintStr?: string): D2Node {
+    const visibility = fieldMatch[1] || '';
+    const fieldName = fieldMatch[2].trim();
+    const isMethod = fieldMatch[3] === '()';
+
+    let constraint: string | undefined;
+    let style: D2Style = {};
+    let hadInlineStyle = false;
+
+    if (constraintStr) {
+        const parsed = parseInlineConstraint(constraintStr);
+        constraint = parsed.constraint;
+        if (parsed.style) {
+            Object.assign(style, parsed.style);
+            hadInlineStyle = true;
+        }
+    }
+
+    const fieldNode: D2Node = {
+        id: fieldName,
+        label: visibility + fieldName + (isMethod ? '()' : ''),
+        labelExplicit: true,
+        range: {
+            start: { line: childStartLine, column: 0 },
+            end: { line: childStartLine, column: line.length }
+        },
+        style: style
+    };
+
+    (fieldNode as unknown as Record<string, unknown>).__hadStyle = hadInlineStyle;
+    (fieldNode as unknown as Record<string, unknown>).fieldType = fieldType;
+    if (constraint) {
+        (fieldNode as unknown as Record<string, unknown>).constraint = constraint;
+    }
+
+    return fieldNode;
+}
+
+/**
+ * Parse child node properties from child lines
+ */
+function parseChildNodeProperties(childLines: string[]): { shape?: string; label?: string; labelExplicit?: boolean; style: D2Style; markdownContent?: string } {
+    const result: { shape?: string; label?: string; labelExplicit?: boolean; style: D2Style; markdownContent?: string } = { style: {} };
+    let inMarkdown = false;
+    const mdLines: string[] = [];
+
+    for (const cl of childLines) {
+        const t = cl.trim();
+
+        if (t.includes(MD_TOKEN)) {
+            inMarkdown = true;
+            continue;
+        }
+
+        if (inMarkdown) {
+            if (t === MD_END) {
+                inMarkdown = false;
+                continue;
+            }
+            mdLines.push(cl);
+            continue;
+        }
+
+        if (t.startsWith(SHAPE_PREFIX)) {
+            result.shape = t.replace(SHAPE_PREFIX, '').trim();
+        } else if (t.startsWith(LABEL_PREFIX) && !t.includes(MD_TOKEN)) {
+            result.label = t.replace(LABEL_PREFIX, '').trim().replace(/^['"]|['"]$/g, '');
+            result.labelExplicit = true;
+        } else if (t.startsWith(STYLE_PREFIX)) {
+            const parsed = parseStyleFromLine(t);
+            if (parsed) {
+                result.style[parsed.key] = parsed.value;
+            }
+        }
+    }
+
+    if (mdLines.length > 0) {
+        result.markdownContent = dedent(mdLines.join('\n')).trim();
+    }
+
+    return result;
+}
+
+/**
+ * Extract all nested child blocks inside a layer node
  */
 function extractNestedChildren(code: string, parentStartLine: number): D2Node[] {
     const lines = code.split('\n');
     const children: D2Node[] = [];
-
     let depth = 0;
+
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const trimmed = line.trim();
 
-        // Update depth based on braces in this line first so we only match nested children
+        // Update depth
         const opens = (line.match(/\{/g) || []).length;
         const closes = (line.match(/\}/g) || []).length;
         depth += opens - closes;
 
-        // Skip the top-level declaration line (i === 0) and only consider starts inside the parent block
+        // Skip top-level or outside parent block
         if (i === 0 || depth < 1) continue;
 
-        // Skip comments, shape, style, label declarations
-        if (trimmed.startsWith('#') || trimmed.startsWith('//') ||
-            trimmed.startsWith('shape:') || trimmed.startsWith('style.') ||
-            trimmed.startsWith('label:') || trimmed.startsWith('near:') ||
-            trimmed === '' || trimmed === '|' || trimmed.includes('|md')) {
+        // Skip comments and property declarations
+        if (trimmed.startsWith(COMMENT_HASH) || trimmed.startsWith(COMMENT_SLASH) ||
+            trimmed.startsWith(SHAPE_PREFIX) || trimmed.startsWith(STYLE_PREFIX) ||
+            trimmed.startsWith(LABEL_PREFIX) || trimmed.startsWith(NEAR_PREFIX) ||
+            trimmed === '' || trimmed === MD_END || trimmed.includes(MD_TOKEN)) {
             continue;
         }
 
-        // Detect simple field declarations (e.g., `id: int {constraint: primary_key}`)
+        // Handle field declarations
         const fieldMatch = trimmed.match(FIELD_MATCH_FULL_REGEX);
         if (fieldMatch && depth === 1) {
-            const visibility = fieldMatch[1] || '';
-            const fieldName = fieldMatch[2].trim();
-            const isMethod = fieldMatch[3] === '()';
-            const fieldType = fieldMatch[4].trim();
-            const constraintStr = fieldMatch[5]?.trim();
-
-            const childStartLine = parentStartLine + i;
-
-            const style: D2Style = {};
-            let constraint: string | undefined;
-            let hadInlineStyle = false;
-
-            // Parse constraint and style from inline block
-            if (constraintStr) {
-                const parsed = parseInlineConstraint(constraintStr);
-                constraint = parsed.constraint;
-                if (parsed.style) {
-                    Object.assign(style, parsed.style);
-                    hadInlineStyle = true;
-                }
-            }
-
-            const fieldNode: D2Node = {
-                id: fieldName,
-                label: visibility + fieldName + (isMethod ? '()' : ''),
-                labelExplicit: true,
-                range: {
-                    start: { line: childStartLine, column: 0 },
-                    end: { line: childStartLine, column: line.length }
-                },
-                style: style
-            };
-
-            // Mark whether this field originally had a style block in the source.
-            (fieldNode as unknown as Record<string, unknown>).__hadStyle = hadInlineStyle;
-
-            // Store field metadata (type and constraint) in a way compatible with D2Node
-            // We'll use a custom property for this
-            (fieldNode as unknown as Record<string, unknown>).fieldType = fieldType;
-            if (constraint) {
-                (fieldNode as unknown as Record<string, unknown>).constraint = constraint;
-            }
-
+            const fieldNode = createFieldNodeFromMatch(
+                fieldMatch,
+                fieldMatch[4].trim(),
+                line,
+                parentStartLine + i,
+                fieldMatch[5]?.trim()
+            );
             children.push(fieldNode);
             continue;
         }
 
-        // Detect start of a nested child block (e.g., `ui: User Interface {` or `account_ops: {`)
+        // Handle nested child blocks
         const startMatch = trimmed.match(NODE_ID_PATTERN_REGEX);
         if (!startMatch) continue;
 
-        const childId = startMatch[1];
-        const inlineLabel = startMatch[2]?.trim();
-
-        // Find end of this child block by tracking brace depth (use separate childDepth variable)
+        // Find end of child block
         let childDepth = 1;
         let j = i + 1;
         for (; j < lines.length; j++) {
@@ -214,272 +283,73 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
             }
         }
 
-        const childStartLine = parentStartLine + i;
-        const childEndLine = parentStartLine + j;
         const childLines = lines.slice(i, j + 1);
-
         const childNode: D2Node = {
-            id: childId,
+            id: startMatch[1],
             range: {
-                start: { line: childStartLine, column: 0 },
-                end: { line: childEndLine, column: childLines[childLines.length - 1].length }
+                start: { line: parentStartLine + i, column: 0 },
+                end: { line: parentStartLine + j, column: childLines[childLines.length - 1].length }
             }
         };
 
-        if (inlineLabel && inlineLabel !== childId) {
+        const inlineLabel = startMatch[2]?.trim();
+        if (inlineLabel && inlineLabel !== childNode.id) {
             childNode.label = inlineLabel;
             childNode.labelExplicit = true;
         }
 
-        // parse child's properties
-        let inMarkdown = false;
-        const mdLines: string[] = [];
-        const style: D2Style = {};
-
-        for (const cl of childLines) {
-            const t = cl.trim();
-            if (t.includes('|md')) {
-                inMarkdown = true;
-                continue;
-            }
-            if (inMarkdown) {
-                if (t === '|') {
-                    inMarkdown = false;
-                    continue;
-                }
-                mdLines.push(cl);
-                continue;
-            }
-            if (t.startsWith('shape:')) {
-                childNode.shape = t.replace('shape:', '').trim();
-            }
-            if (t.startsWith('label:') && !t.includes('|md')) {
-                childNode.label = t.replace('label:', '').trim().replace(/^['\"]|['\"]$/g, '');
-                childNode.labelExplicit = true;
-            }
-            if (t.startsWith('style.')) {
-                const styleMatch = t.match(STYLE_MATCH_REGEX);
-                if (styleMatch) {
-                    const key = styleMatch[1];
-                    let value: string | number = styleMatch[2].trim().replace(/^['\"]|['\"]$/g, '');
-                    if (!isNaN(Number(value))) value = Number(value);
-                    style[key] = value;
-                }
-            }
+        // Parse child properties
+        const props = parseChildNodeProperties(childLines);
+        if (props.shape) childNode.shape = props.shape;
+        if (props.label) {
+            childNode.label = props.label;
+            childNode.labelExplicit = props.labelExplicit;
         }
-
-        if (Object.keys(style).length > 0) {
-            childNode.style = style;
-        }
-
-        if (mdLines.length > 0) {
-            childNode.markdownContent = dedent(mdLines.join('\n')).trim();
-        }
+        if (Object.keys(props.style).length > 0) childNode.style = props.style;
+        if (props.markdownContent) childNode.markdownContent = props.markdownContent;
 
         children.push(childNode);
-
-        // advance index to end of child block
-        i = j;
+        i = j; // advance to end of child block
     }
 
     return children;
 }
 
 /**
- * Checks if this is a layer diagram node with nested children
+ * Parse node properties from lines (for non-layer nodes)
  */
-function isLayerNode(code: string): boolean {
-    // Look for nested blocks with their own properties
-    // Use replace to handle newlines instead of the 's' flag
-    const singleLineCode = code.replace(/\n/g, ' ');
-    const hasNestedBlock = NESTED_BLOCK_PATTERN_REGEX.test(singleLineCode);
-    return hasNestedBlock;
-}
-
-/**
- * Extracts inner node properties from a layer diagram node
- */
-function extractInnerLayerProperties(code: string): { innerId?: string; innerShape?: string; innerStyle: D2Style; markdownContent?: string } {
-    const innerStyle: D2Style = {};
-    let innerShape: string | undefined;
-    let markdownContent: string | undefined;
-    let innerId: string | undefined;
-
-    const lines = code.split('\n');
-    let inNestedBlock = false;
-    let nestedLevel = 0;
-    let inMarkdownBlock = false;
-    const markdownLines: string[] = [];
-
-    for (const line of lines) {
-        const trimmed = line.trim();
-
-        // Track nested block level
-        if (trimmed.includes('{')) {
-            nestedLevel++;
-            if (nestedLevel > 1) {
-                inNestedBlock = true;
-            }
-        }
-
-        if (inNestedBlock) {
-            // Capture nested block id (e.g., `ui: User Interface {`)
-            if (!innerId) {
-                const idMatch = trimmed.match(NODE_ID_PATTERN_REGEX);
-                if (idMatch) {
-                    innerId = idMatch[1];
-                }
-            }
-            // Check for markdown content
-            if (trimmed.includes('|md')) {
-                inMarkdownBlock = true;
-                continue;
-            }
-
-            if (inMarkdownBlock) {
-                if (trimmed === '|') {
-                    inMarkdownBlock = false;
-                    continue;
-                }
-                markdownLines.push(line);
-            }
-
-            // Extract inner shape
-            if (trimmed.startsWith('shape:')) {
-                innerShape = trimmed.replace('shape:', '').trim();
-            }
-
-            // Extract inner styles
-            if (trimmed.startsWith('style.')) {
-                const styleMatch = trimmed.match(STYLE_MATCH_REGEX);
-                if (styleMatch) {
-                    const key = styleMatch[1];
-                    let value: string | number = styleMatch[2].trim().replace(/^["']|["']$/g, '');
-                    if (!isNaN(Number(value))) {
-                        value = Number(value);
-                    }
-                    innerStyle[key] = value;
-                }
-            }
-        }
-
-        if (trimmed.includes('}')) {
-            nestedLevel--;
-            if (nestedLevel <= 1) {
-                inNestedBlock = false;
-            }
-        }
-    }
-
-    if (markdownLines.length > 0) {
-        markdownContent = dedent(markdownLines.join('\n')).trim();
-    }
-
-    return { innerId, innerShape, innerStyle, markdownContent };
-}
-
-/**
- * Parses a D2 node element
- */
-export function parseNode(code: string, startLine: number, endLine: number, selectedDiagramId: string, diagramType?: string): D2Element | null {
-    const lines = code.split('\n');
-    const firstLine = lines[0].trim();
-
-    const nodeIdMatch = firstLine.match(NODE_ID_PATTERN_REGEX);
-    if (!nodeIdMatch) {
-        // For sequence diagrams, if the code is an edge line but we're trying to parse a node,
-        // create a synthetic node (this happens when clicking on a node that only appears in edges)
-        if (diagramType === 'sequence') {
-            console.log('🔧 Creating synthetic node for sequence diagram:', selectedDiagramId);
-            const syntheticStyle: Record<string, string | number> = diagramType === 'sequence'
-                ? {
-                    fill: DEFAULT_D2_STYLES.sequenceFill,
-                    stroke: DEFAULT_D2_STYLES.sequenceStroke,
-                    'stroke-width': DEFAULT_D2_STYLES.sequenceStrokeWidth
-                }
-                : {
-                    fill: DEFAULT_D2_STYLES.fill,
-                    stroke: DEFAULT_D2_STYLES.stroke,
-                    'stroke-width': DEFAULT_D2_STYLES.strokeWidth
-                };
-
-            const syntheticNode: D2Node = {
-                id: selectedDiagramId,
-                label: selectedDiagramId,
-                labelExplicit: true,
-                shape: 'rectangle',
-                style: syntheticStyle,
-                range: {
-                    start: { line: startLine, column: 0 },
-                    end: { line: endLine, column: lines[lines.length - 1].length }
-                }
-            };
-
-            return {
-                type: 'node',
-                id: selectedDiagramId,
-                range: syntheticNode.range,
-                data: syntheticNode
-            };
-        }
-        return null;
-    }
-
-    const nodeId = nodeIdMatch[1];
-    const inlineLabel = nodeIdMatch[2]?.trim();
-
-    const node: D2Node = {
-        id: nodeId,
-        range: {
-            start: { line: startLine, column: 0 },
-            end: { line: endLine, column: lines[lines.length - 1].length }
-        }
+function parseNodePropertiesFromLines(lines: string[], startLine: number, isLayer: boolean): {
+    shape?: string;
+    label?: string;
+    labelExplicit?: boolean;
+    near?: string;
+    markdownContent?: string;
+    style: D2Style;
+    fields: D2Field[];
+    lastMdBlockEnd: number;
+} {
+    const result: {
+        shape?: string;
+        label?: string;
+        labelExplicit?: boolean;
+        near?: string;
+        markdownContent?: string;
+        style: D2Style;
+        fields: D2Field[];
+        lastMdBlockEnd: number;
+    } = {
+        style: {} as D2Style,
+        fields: [] as D2Field[],
+        lastMdBlockEnd: -1
     };
 
-    if (inlineLabel && inlineLabel !== nodeId) {
-        node.label = inlineLabel;
-        node.labelExplicit = true;
-    }
-
-    // Check if this is a layer node
-    const isLayer = isLayerNode(code);
-    if (isLayer) {
-        node.isLayerNode = true;
-        const innerProps = extractInnerLayerProperties(code);
-        if (innerProps.innerShape) {
-            node.innerShape = innerProps.innerShape;
-        }
-        if (innerProps.innerId) {
-            node.innerId = innerProps.innerId;
-        }
-        if (Object.keys(innerProps.innerStyle).length > 0) {
-            node.innerStyle = innerProps.innerStyle;
-        }
-        if (innerProps.markdownContent) {
-            node.markdownContent = innerProps.markdownContent;
-        }
-        // Extract all nested child blocks into `nestedChildren` for richer editing
-        try {
-            const nested = extractNestedChildren(code, startLine);
-            if (nested.length > 0) {
-                node.nestedChildren = nested;
-            }
-        } catch {
-            // don't block parsing on nested extraction errors
-        }
-    }
-
-    const style: D2Style = {};
-    const fields: D2Field[] = [];
-
-    // For layer nodes, only parse outer-level styles (before any nested blocks)
     let inNestedBlock = false;
     let nestedDepth = 0;
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
 
-        // Track nesting depth
+        // Track nesting depth for layer nodes
         if (line.includes('{')) {
             nestedDepth++;
             if (isLayer && nestedDepth > 1) {
@@ -499,109 +369,74 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
             continue;
         }
 
-        if (line.startsWith('shape:')) {
-            node.shape = line.replace('shape:', '').trim();
-        }
-
-        else if (line.startsWith('label:') && line.includes('|md')) {
+        if (line.startsWith(SHAPE_PREFIX)) {
+            result.shape = line.replace(SHAPE_PREFIX, '').trim();
+        } else if (line.startsWith(LABEL_PREFIX) && line.includes(MD_TOKEN)) {
             // Collect multiline markdown for label: |md blocks
-            const mdLines: string[] = [];
-            // Move to following lines
-            let j = i + 1;
-            for (; j < lines.length; j++) {
-                const t = lines[j].trim();
-                if (t === '|') {
-                    break;
-                }
-                mdLines.push(lines[j]);
+            const mdResult = parseMarkdownContent(lines, i);
+            if (mdResult) {
+                result.markdownContent = mdResult.content;
+                i = mdResult.endIndex;
+                result.lastMdBlockEnd = i;
             }
-            if (mdLines.length > 0) {
-                node.markdownContent = dedent(mdLines.join('\n')).trim();
+        } else if (line.startsWith(LABEL_PREFIX) && !line.includes(MD_TOKEN)) {
+            result.label = line.replace(LABEL_PREFIX, '').trim().replace(/^['"]|['"]$/g, '');
+            result.labelExplicit = true;
+        } else if (line.startsWith('near:')) {
+            result.near = line.replace(NEAR_PREFIX, '').trim();
+        } else if (line.startsWith('style.')) {
+            const parsed = parseStyleFromLine(line);
+            if (parsed) {
+                result.style[parsed.key] = parsed.value;
             }
-            // Advance iterator to the end of md block
-            if (j > i) i = j;
-        }
-
-        else if (line.startsWith('label:') && !line.includes('|md')) {
-            node.label = line.replace('label:', '').trim().replace(/^['"]|['"]$/g, '');
-            node.labelExplicit = true;
-        }
-
-        else if (line.startsWith('near:')) {
-            node.near = line.replace('near:', '').trim();
-        }
-
-        else if (line.startsWith('style.')) {
-            const styleMatch = line.match(STYLE_MATCH_REGEX);
-            if (styleMatch) {
-                const key = styleMatch[1];
-                let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
-
-                if (!isNaN(Number(value))) {
-                    value = Number(value);
-                }
-
-                style[key] = value;
-            }
-        }
-        else if (FIELD_LINE_REGEX.test(line)) {
+        } else if (FIELD_LINE_REGEX.test(line)) {
             if (line.startsWith('#') || line.startsWith('//')) {
                 continue;
             }
             const fieldMatch = line.match(FIELD_MATCH_FULL_REGEX);
             if (fieldMatch && !line.includes('shape:') && !line.includes('label:') && !line.includes('near:')) {
-                const visibility = fieldMatch[1] || '';
-                const fieldName = fieldMatch[2].trim();
-                const isMethod = fieldMatch[3] === '()';
-                const fieldType = fieldMatch[4].trim();
-                const constraintStr = fieldMatch[5]?.trim();
-
-                const field: D2Field = {
-                    name: visibility + fieldName + (isMethod ? '()' : ''),
-                    type: fieldType,
-                    range: {
+                const field = createFieldObject(
+                    fieldMatch[1] || '',
+                    fieldMatch[2].trim(),
+                    fieldMatch[3] === '()',
+                    fieldMatch[4].trim(),
+                    {
                         start: { line: startLine + i, column: 0 },
                         end: { line: startLine + i, column: line.length }
-                    }
-                };
-
-                if (constraintStr) {
-                    const constraintMatch = constraintStr.match(CONSTRAINT_PATTERN_REGEX);
-                    if (constraintMatch) {
-                        field.constraint = constraintMatch[1];
-                    }
-                }
-
-                fields.push(field);
+                    },
+                    fieldMatch[5]?.trim()
+                );
+                result.fields.push(field);
             }
         }
     }
 
+    return result;
+}
 
-    // For flowchart diagrams, set default stroke color to black if not set
+/**
+ * Apply diagram-type-specific defaults to node
+ */
+function applyDiagramTypeDefaults(node: D2Node, diagramType?: string): void {
+    // Apply flowchart defaults
     if (diagramType === 'flowchart') {
-        if (!style.stroke || style.stroke === '') {
-            style.stroke = DEFAULT_D2_STYLES.stroke;
+        if (!node.style) node.style = {};
+        if (!node.style.stroke || node.style.stroke === '') {
+            node.style.stroke = DEFAULT_D2_STYLES.stroke;
         }
     }
-    if (Object.keys(style).length > 0) {
-        node.style = style;
-    }
 
-    if (fields.length > 0) {
-        node.fields = fields;
-    }
+    // Apply ERD defaults
     if (diagramType === 'erd') {
         const defaultFill = DEFAULT_D2_STYLES.fill;
         const defaultStroke = DEFAULT_D2_STYLES.stroke;
         const defaultStrokeWidth = DEFAULT_D2_STYLES.strokeWidth;
 
-
         if (node.fields && node.fields.length > 0) {
             for (const f of node.fields) {
                 if (!f.style) f.style = {};
-                if (f.style.fill === undefined || f.style.fill === null) f.style.fill = node.style ? node.style.fill : defaultFill;
-                if (f.style.stroke === undefined || f.style.stroke === null) f.style.stroke = node.style ? node.style.stroke : defaultStroke;
+                if (f.style.fill === undefined || f.style.fill === null) f.style.fill = node.style?.fill ?? defaultFill;
+                if (f.style.stroke === undefined || f.style.stroke === null) f.style.stroke = node.style?.stroke ?? defaultStroke;
                 if (f.style['stroke-width'] === undefined || f.style['stroke-width'] === null) f.style['stroke-width'] = defaultStrokeWidth;
             }
         }
@@ -613,14 +448,213 @@ export function parseNode(code: string, startLine: number, endLine: number, sele
         }
     }
 
+    // Apply sequence defaults
+    if (diagramType === 'sequence' && (!node.shape || node.shape === '')) {
+        node.shape = 'rectangle';
+    }
+}
+
+/**
+ * Checks if this is a layer diagram node with nested children
+ */
+function isLayerNode(code: string): boolean {
+    // Look for nested blocks with their own properties
+    // Use replace to handle newlines instead of the 's' flag
+    const singleLineCode = code.replace(/\n/g, ' ');
+    return NESTED_BLOCK_PATTERN_REGEX.test(singleLineCode);
+}
+
+/**
+ * Extracts inner node properties from a layer diagram node
+ */
+function extractInnerLayerProperties(code: string): { innerId?: string; innerShape?: string; innerStyle: D2Style; markdownContent?: string } {
+    const innerStyle: D2Style = {};
+    let innerShape: string | undefined;
+    let innerId: string | undefined;
+    const lines = code.split('\n');
+    let inNestedBlock = false;
+    let nestedLevel = 0;
+    let inMarkdownBlock = false;
+    const markdownLines: string[] = [];
+
+    for (const line of lines) {
+        const trimmed = line.trim();
+
+        // Track nested block level
+        if (trimmed.includes('{')) {
+            nestedLevel++;
+            if (nestedLevel > 1) inNestedBlock = true;
+        }
+
+        if (inNestedBlock) {
+            if (!innerId) {
+                const idMatch = trimmed.match(NODE_ID_PATTERN_REGEX);
+                if (idMatch) innerId = idMatch[1];
+            }
+
+            if (trimmed.includes(MD_TOKEN)) {
+                inMarkdownBlock = true;
+                continue;
+            }
+
+            if (inMarkdownBlock) {
+                if (trimmed === MD_END) {
+                    inMarkdownBlock = false;
+                    continue;
+                }
+                markdownLines.push(line);
+            } else if (trimmed.startsWith('shape:')) {
+                innerShape = trimmed.replace(SHAPE_PREFIX, '').trim();
+            } else if (trimmed.startsWith('style.')) {
+                const parsed = parseStyleFromLine(trimmed);
+                if (parsed) innerStyle[parsed.key] = parsed.value;
+            }
+        }
+
+        if (trimmed.includes('}')) {
+            nestedLevel--;
+            if (nestedLevel <= 1) inNestedBlock = false;
+        }
+    }
+
+    return {
+        innerId,
+        innerShape,
+        innerStyle,
+        markdownContent: markdownLines.length > 0 ? dedent(markdownLines.join('\n')).trim() : undefined
+    };
+}
+
+/**
+ * Parse the node header (id and optional inline label) and build base D2Node
+ */
+function parseNodeHeader(lines: string[], startLine: number, endLine: number): { nodeId: string; node: D2Node } | null {
+    const firstLine = lines[0].trim();
+    const nodeIdMatch = firstLine.match(NODE_ID_PATTERN_REGEX);
+    if (!nodeIdMatch) return null;
+
+    const nodeId = nodeIdMatch[1];
+    const inlineLabel = nodeIdMatch[2]?.trim();
+
+    const node: D2Node = {
+        id: nodeId,
+        range: {
+            start: { line: startLine, column: 0 },
+            end: { line: endLine, column: lines[lines.length - 1].length }
+        }
+    };
+
+    if (inlineLabel && inlineLabel !== nodeId) {
+        node.label = inlineLabel;
+        node.labelExplicit = true;
+    }
+
+    return { nodeId, node };
+}
+
+/**
+ * Handle layer-specific extraction (inner properties and nested children)
+ */
+function handleLayerNodeExtras(node: D2Node, code: string, startLine: number): void {
+    node.isLayerNode = true;
+    const innerProps = extractInnerLayerProperties(code);
+    if (innerProps.innerShape) node.innerShape = innerProps.innerShape;
+    if (innerProps.innerId) node.innerId = innerProps.innerId;
+    if (Object.keys(innerProps.innerStyle).length > 0) node.innerStyle = innerProps.innerStyle;
+    if (innerProps.markdownContent) node.markdownContent = innerProps.markdownContent;
+
+    try {
+        const nested = extractNestedChildren(code, startLine);
+        if (nested.length > 0) node.nestedChildren = nested;
+    } catch {
+        // don't block parsing on nested extraction errors
+    }
+}
+
+/**
+ * Apply parsed properties from `parseNodePropertiesFromLines` onto the node
+ */
+function applyNodeProps(node: D2Node, props: ReturnType<typeof parseNodePropertiesFromLines>): void {
+    if (props.shape) node.shape = props.shape;
+    if (props.label) {
+        node.label = props.label;
+        node.labelExplicit = props.labelExplicit;
+    }
+    if (props.near) node.near = props.near;
+    if (props.markdownContent) node.markdownContent = props.markdownContent;
+    if (Object.keys(props.style).length > 0) node.style = props.style;
+    if (props.fields.length > 0) node.fields = props.fields;
+}
+
+/**
+ * Finalize node defaults and ensure label exists
+ */
+function finalizeNode(node: D2Node, nodeId: string, diagramType?: string): void {
+    applyDiagramTypeDefaults(node, diagramType);
     if (!node.label) {
         node.label = nodeId;
         node.labelExplicit = false;
     }
+}
 
-    if (diagramType === 'sequence' && (!node.shape || node.shape === '')) {
-        node.shape = 'rectangle';
+/**
+ * Parses a D2 node element
+ */
+export function parseNode(code: string, startLine: number, endLine: number, selectedDiagramId: string, diagramType?: string): D2Element | null {
+    const lines = code.split('\n');
+
+    // Try to parse header; if missing handle synthetic node for sequence diagrams
+    const header = parseNodeHeader(lines, startLine, endLine);
+    if (!header) {
+        if (diagramType === 'sequence') {
+            // create synthetic node for sequence diagrams
+            const syntheticStyle: Record<string, string | number> = diagramType === 'sequence'
+                ? {
+                    fill: DEFAULT_D2_STYLES.sequenceFill,
+                    stroke: DEFAULT_D2_STYLES.sequenceStroke,
+                    'stroke-width': DEFAULT_D2_STYLES.sequenceStrokeWidth
+                }
+                : {
+                    fill: DEFAULT_D2_STYLES.fill,
+                    stroke: DEFAULT_D2_STYLES.stroke,
+                    'stroke-width': DEFAULT_D2_STYLES.strokeWidth
+                };
+
+            return {
+                type: 'node',
+                id: selectedDiagramId,
+                range: {
+                    start: { line: startLine, column: 0 },
+                    end: { line: endLine, column: lines[lines.length - 1].length }
+                },
+                data: {
+                    id: selectedDiagramId,
+                    label: selectedDiagramId,
+                    labelExplicit: true,
+                    shape: 'rectangle',
+                    style: syntheticStyle,
+                    range: {
+                        start: { line: startLine, column: 0 },
+                        end: { line: endLine, column: lines[lines.length - 1].length }
+                    }
+                }
+            };
+        }
+        return null;
     }
+
+    const { nodeId, node } = header;
+
+    // Layer-specific extras
+    const isLayer = isLayerNode(code);
+    if (isLayer) handleLayerNodeExtras(node, code, startLine);
+
+    // Parse node properties and apply
+    const props = parseNodePropertiesFromLines(lines, startLine, isLayer);
+    applyNodeProps(node, props);
+
+    // Finalize defaults and label
+    finalizeNode(node, nodeId, diagramType);
 
     return {
         type: 'node',
@@ -680,15 +714,10 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
             insideBlock = false;
             continue;
         }
-        if (trimmed.startsWith('style.')) {
-            const styleMatch = trimmed.match(STYLE_MATCH_REGEX);
-            if (styleMatch) {
-                const key = styleMatch[1];
-                let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
-                if (!isNaN(Number(value))) {
-                    value = Number(value);
-                }
-                style[key] = value;
+        if (trimmed.startsWith(STYLE_PREFIX)) {
+            const parsed = parseStyleFromLine(trimmed);
+            if (parsed) {
+                style[parsed.key] = parsed.value;
             }
         }
     }
@@ -723,41 +752,40 @@ export function parseMarkdown(code: string, startLine: number, endLine: number, 
     let nearValue: string | undefined;
     const style: D2Style = {};
 
-    for (const line of lines) {
-        const trimmed = line.trim();
+    for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
 
-        if (trimmed.includes('|md')) {
-            inMarkdown = true;
+        // Parse markdown blocks using helper
+        if (trimmed.includes(MD_TOKEN)) {
+            const mdResult = parseMarkdownContent(lines, i);
+            if (mdResult) {
+                markdownContent += mdResult.content + '\n';
+                i = mdResult.endIndex;
+                continue;
+            }
+            // fallback to legacy behavior
+            let j = i + 1;
+            for (; j < lines.length; j++) {
+                const t = lines[j].trim();
+                if (t === MD_END) break;
+                markdownContent += lines[j] + '\n';
+            }
+            i = j;
             continue;
         }
 
-        if (inMarkdown) {
-            if (trimmed === '|') {
-                inMarkdown = false;
-                continue;
-            }
-            markdownContent += line + '\n';
-        }
-
         // Parse near
-        if (trimmed.startsWith('near:')) {
-            nearValue = trimmed.replace('near:', '').trim();
+        if (trimmed.startsWith(NEAR_PREFIX)) {
+            nearValue = trimmed.replace(NEAR_PREFIX, '').trim();
+            continue;
         }
 
         // Parse styles
-        if (trimmed.startsWith('style.')) {
-            const styleMatch = trimmed.match(STYLE_MATCH_REGEX);
-            if (styleMatch) {
-                const key = styleMatch[1];
-                let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
-
-                // Convert numeric values
-                if (!isNaN(Number(value))) {
-                    value = Number(value);
-                }
-
-                style[key] = value;
-            }
+        if (trimmed.startsWith(STYLE_PREFIX)) {
+            const parsed = parseStyleFromLine(trimmed);
+            if (parsed) style[parsed.key] = parsed.value;
+            continue;
         }
     }
 

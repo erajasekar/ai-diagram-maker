@@ -36,3 +36,13 @@ export type D2ConnectionType = typeof D2_CONNECTION_TYPES[number];
 
 // Re-export shared defaults from centralized file
 export { DEFAULT_D2_STYLES } from './default-styles';
+
+// Common parser string constants
+export const STYLE_PREFIX = 'style.';
+export const SHAPE_PREFIX = 'shape:';
+export const LABEL_PREFIX = 'label:';
+export const NEAR_PREFIX = 'near:';
+export const MD_TOKEN = '|md';
+export const MD_END = '|';
+export const COMMENT_HASH = '#';
+export const COMMENT_SLASH = '//';
