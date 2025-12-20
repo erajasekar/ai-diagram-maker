@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
 import type { MarkdownEditorProps } from '../types/editor-types';
-import { FormField, StyleSection, SimpleInputField, ColorPickerField } from './components/FormFields';
+import { StyleSection, SimpleInputField, ColorPickerField } from './components/FormFields';
 import { DEFAULT_STYLES } from './style-defaults';
 export function MarkdownEditor({ element, onChange, isStructuredDiagram = false, diagramType }: MarkdownEditorProps) {
     const markdown = element.data as D2MarkdownBlock;

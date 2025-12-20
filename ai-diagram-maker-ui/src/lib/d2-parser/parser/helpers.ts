@@ -1,6 +1,6 @@
 import type { D2ElementType } from '../types';
 import { isEdgePattern, isFieldPattern } from './arrow-detection-utils';
-import { LABEL_PIPE_INLINE_REGEX, DECLARATION_REGEX, IDENTIFIER_COLON_REGEX, NODE_DECLARATION_SIMPLE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { LABEL_PIPE_INLINE_REGEX, DECLARATION_REGEX, NODE_DECLARATION_SIMPLE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 export function determineElementType(code: string, selectedDiagramId: string, diagramType?: string, fullD2Code?: string): D2ElementType | null {
     console.log('🔍 determineElementType called:', { selectedDiagramId, diagramType, code: code.substring(0, 100) });

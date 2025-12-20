@@ -46,3 +46,15 @@ export const MD_TOKEN = '|md';
 export const MD_END = '|';
 export const COMMENT_HASH = '#';
 export const COMMENT_SLASH = '//';
+
+// Common constraint presets used in UI dropdowns
+export const D2_CONSTRAINTS = [
+    'primary key',
+    'unique',
+    'not null',
+    'nullable',
+    'index',
+    'foreign key'
+] as const;
+
+export type D2Constraint = typeof D2_CONSTRAINTS[number];

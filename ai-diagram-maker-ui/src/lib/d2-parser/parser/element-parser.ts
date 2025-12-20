@@ -42,7 +42,7 @@ export function parseD2Element(
             try {
                 const node = parseNode(elementCode, startLine, endLine, selectedDiagramId, actualDiagramType);
                 return node;
-            } catch (e) {
+            } catch {
                 return null;
             }
         case 'edge':

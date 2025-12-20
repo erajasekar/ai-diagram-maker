@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import type { D2Element, D2Node, D2MarkdownBlock } from '@/lib/d2-parser/types';
-import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
 import type { D2WidgetPanelProps } from './types/panel-types';
 import { useD2ElementParser } from './hooks/useD2ElementParser';
 import { parseD2Element } from '@/lib/d2-parser/parser';
@@ -10,7 +9,7 @@ import { generateUpdatedD2Code, generateMarkdownCode } from '@/lib/d2-parser/gen
 import { D2WidgetPanelHeader } from './panel/D2WidgetPanelHeader';
 import { D2WidgetPanelContent } from './panel/D2WidgetPanelContent';
 import { D2WidgetPanelFooter } from './panel/D2WidgetPanelFooter';
-import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram, isFlowchartDiagram, isUMLClassDiagram, getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
+import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram, getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 
 export function D2WidgetPanel({
     d2Code,

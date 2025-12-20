@@ -303,7 +303,7 @@ export const useD2CodeProcessor = ({
           }
         }
       }
-    } catch (error) {
+    } catch {
       // Error saving diagram
     }
   }, [currentWorkspaceIdRef, code2PromptMetadataRef]);
@@ -458,7 +458,7 @@ export const useD2CodeProcessor = ({
     }
   }, [initialDiagram, initialDiagramId, compileD2Code]);
 
-  const processD2Code = useCallback((d2Code: string, _source: D2CodeSource) => {
+  const processD2Code = useCallback((d2Code: string) => {
 
     setCurrentD2Code(d2Code);
     setEditableD2Code(d2Code);

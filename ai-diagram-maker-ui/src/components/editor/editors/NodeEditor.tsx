@@ -5,6 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { NodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
+import Image from 'next/image';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { DEFAULT_STYLES } from './style-defaults';
 export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, diagramType }: NodeEditorProps) {
@@ -63,11 +64,12 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                         <SelectContent className="max-h-[300px]">
                             {D2_SHAPES.map((shape) => (
                                 <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                    <img
+                                    <Image
                                         src={`/shapes/${shape}.svg`}
                                         alt={shape}
+                                        width={24}
+                                        height={24}
                                         className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
-                                        onError={(e) => { e.currentTarget.classList.add('hidden'); }}
                                     />
                                     <span>{shape}</span>
                                 </SelectItem>

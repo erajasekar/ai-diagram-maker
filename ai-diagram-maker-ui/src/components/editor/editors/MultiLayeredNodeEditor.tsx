@@ -5,7 +5,8 @@ import { Separator } from '@/components/ui/separator';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { LayeredNodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
-import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
+import Image from 'next/image';
+import { ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { DEFAULT_STYLES } from './style-defaults';
 
 export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps) {
@@ -18,9 +19,6 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
         stroke: nodeStyle.stroke || (node.shape === 'sql_table' ? DEFAULT_STYLES.fill : DEFAULT_STYLES.stroke),
         'stroke-width': (nodeStyle['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)
     };
-
-    // Get nested children (if any)
-    const children = node.nestedChildren || [];
 
     const updateNode = (updates: Partial<D2Node>) => {
         onChange({
@@ -70,11 +68,12 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                     <SelectContent className="max-h-[300px]">
                         {D2_SHAPES.map((shape: string) => (
                             <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                <img
+                                <Image
                                     src={`/shapes/${shape}.svg`}
                                     alt={shape}
+                                    width={24}
+                                    height={24}
                                     className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
-                                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.classList.add('hidden'); }}
                                 />
                                 <span>{shape}</span>
                             </SelectItem>

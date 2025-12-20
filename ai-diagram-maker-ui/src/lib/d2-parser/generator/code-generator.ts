@@ -173,7 +173,10 @@ export function generateUpdatedD2Code(
     const lines = originalCode.split('\n');
 
     // Find declaration and initial range
-    let { replaceStart, replaceEnd, declaredId } = findElementDeclaration(lines, element, startLine, endLine);
+    const decl = findElementDeclaration(lines, element, startLine, endLine);
+    let replaceStart = decl.replaceStart;
+    let replaceEnd = decl.replaceEnd;
+    const declaredId = decl.declaredId;
 
     // Narrow range for dotted IDs
     try {

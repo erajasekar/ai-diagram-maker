@@ -1,12 +1,10 @@
-import type * as Monaco from 'monaco-editor';
-
-export function useMonacoTheme({ theme, isEditorReady }: { theme: 'light' | 'dark'; isEditorReady: boolean }) {
+export function useMonacoTheme({ theme }: { theme: 'light' | 'dark' }) {
   return {
     currentTheme: theme,
-    setupThemes: (_monaco: typeof Monaco) => {
+    setupThemes: () => {
       // Theme setup logic placeholder
     },
-    applyTheme: (_editor: Monaco.editor.IStandaloneCodeEditor) => {
+    applyTheme: () => {
       // Theme application logic placeholder
     },
   };

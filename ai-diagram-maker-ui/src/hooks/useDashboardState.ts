@@ -49,7 +49,7 @@ export function useDashboardState(initialData: DashboardData) {
     try {
       const results = await searchDiagramsAction(term)
       setSearchResults(results)
-    } catch (error) {
+    } catch {
       setSearchResults([])
     } finally {
       setIsSearching(false)

@@ -52,7 +52,7 @@ export function extractHighlightedBlock(
             if (blockRange && blockRange.endLine > matchIndex) {
                 adjustedIsTextSelection = false;
             }
-        } catch (e) {
+        } catch {
             // ignore and fall back to original behavior
         }
     }

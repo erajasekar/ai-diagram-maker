@@ -11,7 +11,7 @@ interface UseD2ElementSelectionReturn {
     setSelectedDiagramId: (id: string | null, isTextClick?: boolean) => void;
 }
 
-export const useD2ElementSelection = (editableD2Code: string): UseD2ElementSelectionReturn => {
+export const useD2ElementSelection = (): UseD2ElementSelectionReturn => {
     const [selectedDiagramId, setSelectedDiagramIdState] = useState<string | null>(null);
     const [isTextSelection, setIsTextSelection] = useState<boolean>(false);
 

@@ -7,7 +7,7 @@ import { NodeEditor } from '../editors/NodeEditor';
 import { EdgeEditor } from '../editors/EdgeEditor';
 import { MarkdownEditor } from '../editors/MarkdownEditor';
 import { LayerNodeEditor } from '../editors/LayerNodeEditor';
-import { LayeredNodeEditor } from '../editors/MutliLayeredNodeEditor';
+import { LayeredNodeEditor } from '../editors/MultiLayeredNodeEditor';
 
 export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram, diagramType }: D2WidgetPanelContentProps) {
 

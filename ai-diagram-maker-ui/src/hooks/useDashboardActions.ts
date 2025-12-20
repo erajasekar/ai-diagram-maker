@@ -26,7 +26,7 @@ export function useDashboardActions(
       try {
         await deleteDiagramAction(diagram.id)
         router.refresh()
-      } catch (error) {
+      } catch {
         // TODO: Add proper error handling/toast notification
       }
     })
@@ -44,7 +44,7 @@ export function useDashboardActions(
           setSelectedWorkspace('recent')
         }
         router.refresh()
-      } catch (error) {
+      } catch {
         // TODO: Add proper error handling/toast notification
       }
     })
@@ -55,7 +55,7 @@ export function useDashboardActions(
       try {
         await moveDiagramAction(diagramId, newWorkspaceId)
         router.refresh()
-      } catch (error) {
+      } catch {
         // TODO: Add proper error handling/toast notification
       }
     })
@@ -66,7 +66,7 @@ export function useDashboardActions(
       try {
         await renameDiagramAction(diagramId, newTitle)
         router.refresh()
-      } catch (error) {
+      } catch {
         // TODO: Add proper error handling/toast notification
       }
     })

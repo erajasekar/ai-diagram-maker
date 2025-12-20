@@ -66,7 +66,7 @@ export function InlineEditableTitle({
     try {
       await onSave(trimmedValue);
       setIsEditing(false);
-    } catch (error) {
+    } catch {
       // Keep editing mode open on error
     } finally {
       setIsSaving(false);

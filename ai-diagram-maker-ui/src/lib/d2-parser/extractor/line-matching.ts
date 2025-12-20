@@ -76,9 +76,7 @@ function findFieldLine(lines: string[], cleanId: string): number {
  * Finds a dotted ID line (e.g., 'parent.child')
  */
 function findDottedIdLine(lines: string[], cleanId: string): number {
-    const partsDbg = cleanId.split('.');
-    const parentDbg = partsDbg.slice(0, -1).join('.');
-    const childDbg = partsDbg[partsDbg.length - 1];
+    // debug helpers removed: previously partsDbg/parentDbg/childDbg were unused
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();

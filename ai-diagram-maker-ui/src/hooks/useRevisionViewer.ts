@@ -48,7 +48,7 @@ export const useRevisionViewer = ({
           // Reset to latest version when revisions load
           setCurrentViewingVersion(null);
         }
-      } catch (error) {
+      } catch {
         // Error loading revisions
       } finally {
         setIsLoadingRevisions(false);
@@ -83,7 +83,7 @@ export const useRevisionViewer = ({
       } else {
         setRevisionSvg('');
       }
-    } catch (error) {
+    } catch {
       if (!controller.signal.aborted) {
         setRevisionSvg('');
       }
@@ -167,7 +167,7 @@ export const useRevisionViewer = ({
         // Notify parent that revert is complete
         onRevertComplete?.(d2Code);
       }
-    } catch (error) {
+    } catch {
       // Error reverting
     } finally {
       setIsReverting(false);
@@ -197,7 +197,7 @@ export const useRevisionViewer = ({
       if (result.success && result.data) {
         setRevisions(result.data);
       }
-    } catch (error) {
+    } catch {
       // Error refreshing
     }
   }, [diagramId]);

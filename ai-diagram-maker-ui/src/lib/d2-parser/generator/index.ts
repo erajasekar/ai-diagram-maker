@@ -5,4 +5,4 @@ export {
     generateEdgeCode,
     generateMarkdownCode
 } from './element-generators';
-export { formatValue } from './formatting';
+export { formatD2StyleValue as formatValue } from './formatting';

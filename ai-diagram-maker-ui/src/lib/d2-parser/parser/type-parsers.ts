@@ -148,7 +148,7 @@ function createFieldNodeFromMatch(fieldMatch: RegExpMatchArray, fieldType: strin
     const isMethod = fieldMatch[3] === '()';
 
     let constraint: string | undefined;
-    let style: D2Style = {};
+    const style: D2Style = {};
     let hadInlineStyle = false;
 
     if (constraintStr) {
@@ -748,7 +748,6 @@ export function parseMarkdown(code: string, startLine: number, endLine: number, 
     const blockId = blockIdMatch ? blockIdMatch[1] : selectedDiagramId;
 
     let markdownContent = '';
-    let inMarkdown = false;
     let nearValue: string | undefined;
     const style: D2Style = {};
 

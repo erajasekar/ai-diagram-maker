@@ -233,7 +233,7 @@ export function handleInnerEdge(lines: string[], parent: string): ExtractedBlock
                 }
             }
         }
-    } catch (e) {
+    } catch {
         // Ignore error
     }
 

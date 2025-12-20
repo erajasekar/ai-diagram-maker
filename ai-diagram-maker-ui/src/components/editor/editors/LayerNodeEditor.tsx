@@ -5,7 +5,8 @@ import { Separator } from '@/components/ui/separator';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { LayerNodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
-import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
+import Image from 'next/image';
+import { ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { LayerChildAccordion } from './components/LayerChildAccordion';
 import { DEFAULT_STYLES } from './style-defaults';
 
@@ -98,11 +99,12 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                             <SelectContent className="max-h-[300px]">
                                 {D2_SHAPES.map((shape) => (
                                     <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                        <img
+                                        <Image
                                             src={`/shapes/${shape}.svg`}
                                             alt={shape}
+                                            width={24}
+                                            height={24}
                                             className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
-                                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                         />
                                         <span>{shape}</span>
                                     </SelectItem>

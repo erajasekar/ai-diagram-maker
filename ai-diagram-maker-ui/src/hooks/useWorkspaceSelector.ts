@@ -34,7 +34,7 @@ export function useWorkspaceSelector({ diagramId, initialDiagram }: UseWorkspace
       setIsLoadingCurrent(true)
       const currentWorkspace = await getCurrentWorkspaceAction()
       return currentWorkspace
-    } catch (err) {
+    } catch {
       return null
     } finally {
       setIsLoadingCurrent(false)

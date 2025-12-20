@@ -2,7 +2,6 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { useTheme } from '@/hooks/useTheme';
-import { useMonacoTheme } from '@/hooks/useMonacoTheme';
 import { useCodeHighlighting } from '@/hooks/useCodeHighlighting';
 
 import { Code, Save, Copy } from "lucide-react";
@@ -20,7 +19,6 @@ import {
   EDITOR_FEATURES,
   EDITOR_THEME_NAMES,
   UI_COLORS,
-  getEditorBackgroundColor,
   getMonacoThemeName,
 } from '@/lib/constants/editor-theme';
 
