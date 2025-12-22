@@ -198,7 +198,75 @@ export function generateUpdatedD2Code(
     }
 
     // Adjust for declared ID
-    const finalCode = adjustCodeForDeclaredId(newCode, element.id, declaredId);
+    let finalCode = adjustCodeForDeclaredId(newCode, element.id, declaredId);
+
+    // Preserve untyped/enum-like lines from the original block when node fields were not present
+    try {
+        if (element.type === 'node') {
+            const originalBlockLines = lines.slice(replaceStart, replaceEnd + 1);
+            const innerLines = originalBlockLines.slice(1, originalBlockLines.length - 1);
+
+            // Collect preserved candidates as full blocks when possible (to avoid
+            // preserving only an opening line which would leave an unmatched '{').
+            const preservedCandidates: string[] = [];
+            for (let i = 0; i < innerLines.length; i++) {
+                const raw = innerLines[i];
+                const trimmed = raw.trim();
+                if (trimmed.length === 0) continue;
+                if (/^shape:\s*/.test(trimmed) || /^label:\s*/.test(trimmed) || /^near:\s*/.test(trimmed) || /^style\./.test(trimmed)) {
+                    continue;
+                }
+
+                // If this line starts a nested block, capture the whole nested block
+                if (trimmed.endsWith('{')) {
+                    const blockLines = [raw];
+                    let depth = 1;
+                    let j = i + 1;
+                    for (; j < innerLines.length; j++) {
+                        const l = innerLines[j];
+                        blockLines.push(l);
+                        if (l.includes('{')) depth++;
+                        if (l.includes('}')) {
+                            depth--;
+                            if (depth === 0) break;
+                        }
+                    }
+                    preservedCandidates.push(blockLines.join('\n'));
+                    i = j; // skip consumed lines
+                } else {
+                    preservedCandidates.push(trimmed);
+                }
+            }
+
+            if (preservedCandidates.length > 0) {
+                // Determine which candidates are missing from generated code. For
+                // multi-line blocks, check by declaration line to avoid whitespace
+                // mismatches; for single-line candidates, check inclusion directly.
+                const missing: string[] = [];
+                for (const cand of preservedCandidates) {
+                    const firstLine = cand.split('\n')[0].trim();
+                    if (!finalCode.includes(firstLine)) {
+                        missing.push(cand);
+                    }
+                }
+
+                if (missing.length > 0) {
+                    const insertPos = finalCode.lastIndexOf('}');
+                    if (insertPos !== -1) {
+                        // Use the original indentation from preserved blocks when available
+                        const injection = missing.map(m => m).join('\n\n');
+                        const prefix = finalCode[insertPos - 1] === '\n' ? '' : '\n';
+                        const newFinal = finalCode.slice(0, insertPos) + prefix + injection + '\n' + finalCode.slice(insertPos);
+                        // eslint-disable-next-line no-console
+                        console.log('[code-generator] Injecting preserved lines into finalCode', { missing, newFinalSnippet: newFinal.slice(0, 800) });
+                        finalCode = newFinal;
+                    }
+                }
+            }
+        }
+    } catch {
+        // ignore preservation errors
+    }
 
     // Reconstruct the full code
     const before = lines.slice(0, replaceStart);

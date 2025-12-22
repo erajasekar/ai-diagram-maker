@@ -78,7 +78,7 @@ export function LayerChildAccordion({
               <div className="p-3 space-y-3 bg-background">
                 <SimpleInputField
                   id={`child-${idx}-label`}
-                  label={`Label ${idx + 1}`}
+                  label={`Label`}
                   type="text"
                   value={child.label || childId}
                   onChange={(value) => onUpdate(idx, { label: value, labelExplicit: true })}
@@ -89,7 +89,7 @@ export function LayerChildAccordion({
                 {/* Markdown Content */}
                 {markdownContent && (
                   <div className="space-y-2">
-                    <label htmlFor={`markdown-content-${idx}`} className="text-xs font-medium block">
+                    <label htmlFor={`markdown-content`} className="text-xs font-medium block">
                       Markdown Content
                     </label>
                     <Textarea
@@ -105,7 +105,7 @@ export function LayerChildAccordion({
 
                 <div className="space-y-2">
                   <label htmlFor={`child-${idx}-shape`} className="text-xs font-medium block">
-                    Shape {idx + 1}
+                    Shape 
                   </label>
                   <Select
                     value={(child.shape as string) || 'rectangle'}
@@ -134,7 +134,7 @@ export function LayerChildAccordion({
                 <StyleSection>
                   <ColorPickerField
                     id={`child-${idx}-fill`}
-                    label={`Fill Color ${idx + 1}`}
+                    label={`Fill Color`}
                     value={defaultStyle.fill}
                     onChange={(value) => onStyleUpdate(idx, 'fill', value)}
                     placeholder={DEFAULT_STYLES.fill}
@@ -142,7 +142,7 @@ export function LayerChildAccordion({
 
                   <ColorPickerField
                     id={`child-${idx}-stroke`}
-                    label={`Stroke Color ${idx + 1}`}
+                    label={`Stroke Color`}
                     value={defaultStyle.stroke}
                     onChange={(value) => onStyleUpdate(idx, 'stroke', value)}
                     placeholder={DEFAULT_STYLES.stroke}
@@ -150,7 +150,7 @@ export function LayerChildAccordion({
 
                   <SimpleInputField
                     id={`child-${idx}-stroke-width`}
-                    label={`Stroke Width ${idx + 1}`}
+                    label={`Stroke Width`}
                     type="number"
                     value={String(defaultStyle['stroke-width'])}
                     onChange={(value) => onStyleUpdate(idx, 'stroke-width', value)}

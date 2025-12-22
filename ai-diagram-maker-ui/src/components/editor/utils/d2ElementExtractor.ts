@@ -171,7 +171,7 @@ function computePreferredInsertLine(lines: string[]): number {
         }
 
         return 0;
-    } catch (e) {
+    } catch {
         return 0;
     }
 }

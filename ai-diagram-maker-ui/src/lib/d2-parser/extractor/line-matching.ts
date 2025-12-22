@@ -19,18 +19,22 @@ export function findMatchingLineIndex(lines: string[], selectedDiagramId: string
     }
 
     if (cleanId.includes('::')) {
-        return findFieldLine(lines, cleanId);
+        const idx = findFieldLine(lines, cleanId);
+        return idx;
     }
 
     if (cleanId.includes('.')) {
-        return findDottedIdLine(lines, cleanId);
+        const idx = findDottedIdLine(lines, cleanId);
+        return idx;
     }
 
     if (cleanId.includes('->') || cleanId.includes('<-') || cleanId.includes('<->') || cleanId.includes('--')) {
-        return findEdgeLine(lines, cleanId, occurrence);
+        const idx = findEdgeLine(lines, cleanId, occurrence);
+        return idx;
     }
 
-    return findNodeLine(lines, cleanId);
+    const idx = findNodeLine(lines, cleanId);
+    return idx;
 }
 
 /**

@@ -4,7 +4,7 @@ import type { D2ConnectionType } from '../constants';
 import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
 import { DEFAULT_D2_STYLES, STYLE_PREFIX, SHAPE_PREFIX, LABEL_PREFIX, NEAR_PREFIX, MD_TOKEN, MD_END, COMMENT_HASH, COMMENT_SLASH } from '@/lib/d2-parser/constants';
-import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, STYLE_MATCH_REGEX, EDGE_MATCH_COMPLEX_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, EDGE_MATCH_COMPLEX_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 // Helper to parse inline style/constraint block content
 function parseInlineConstraint(str: string | undefined): { constraint?: string; style?: D2Style } {
@@ -33,11 +33,16 @@ function parseInlineConstraint(str: string | undefined): { constraint?: string; 
  */
 function parseStyleFromLine(line: string): { key: string; value: string | number } | null {
     if (!line.startsWith('style.')) return null;
-    const styleMatch = line.match(STYLE_MATCH_REGEX);
-    if (!styleMatch) return null;
 
-    const key = styleMatch[1];
-    let value: string | number = styleMatch[2].trim().replace(/^['"]|['"]$/g, '');
+    // Use a more robust regex to capture quoted values and avoid trailing inline comments.
+    const m = line.match(/^style\.([\w-]+):\s*(?:"([^"]+)"|'([^']+)'|([^,#\n}]+))/);
+    if (!m) return null;
+
+    const key = m[1];
+    let rawValue = (m[2] || m[3] || m[4] || '').trim();
+    // Strip trailing commas/braces/spaces
+    rawValue = rawValue.replace(/[\s,}]+$/g, '');
+    let value: string | number = rawValue;
     if (!isNaN(Number(value))) {
         value = Number(value);
     }
@@ -67,10 +72,11 @@ function parseMarkdownContent(lines: string[], startIndex: number): { content: s
 /**
  * Create a field object from parsed components
  */
-function createFieldObject(visibility: string, baseName: string, isMethod: boolean, typeStr: string, range: { start: { line: number; column: number }; end: { line: number; column: number } }, constraintStr?: string): D2Field {
+function createFieldObject(visibility: string, baseName: string, methodParen: string | undefined, typeStr: string, range: { start: { line: number; column: number }; end: { line: number; column: number } }, constraintStr?: string): D2Field {
     const parsed = parseInlineConstraint(constraintStr);
+    const methodSuffix = methodParen || '';
     const field: D2Field = {
-        name: visibility + baseName + (isMethod ? '()' : ''),
+        name: visibility + baseName + methodSuffix,
         type: typeStr,
         range
     };
@@ -91,10 +97,11 @@ export function parseField(code: string, startLine: number, endLine: number, sel
         const m = trimmed.match(FIELD_PATTERN_REGEX);
         if (m && sanitizeForCompare(m[2]) === sanitizeForCompare(fieldName)) {
             const absLine = startLine + i;
+            const methodParen = m[3] || undefined;
             const field = createFieldObject(
                 m[1] || '',
                 m[2].trim(),
-                m[3] === '()',
+                methodParen,
                 m[4].trim(),
                 { start: { line: absLine, column: 0 }, end: { line: absLine, column: lines[i].length } },
                 m[5]?.trim()
@@ -116,10 +123,11 @@ export function parseField(code: string, startLine: number, endLine: number, sel
     const fallbackMatch = code.match(FIELD_PATTERN_REGEX);
     if (!fallbackMatch) return null;
 
+    const methodParen = fallbackMatch[3] || undefined;
     const field = createFieldObject(
         fallbackMatch[1] || '',
         fallbackMatch[2].trim(),
-        fallbackMatch[3] === '()',
+        methodParen,
         fallbackMatch[4].trim(),
         { start: { line: startLine, column: 0 }, end: { line: endLine, column: code.length } },
         fallbackMatch[5]?.trim()
@@ -145,8 +153,6 @@ export function parseField(code: string, startLine: number, endLine: number, sel
 function createFieldNodeFromMatch(fieldMatch: RegExpMatchArray, fieldType: string, line: string, childStartLine: number, constraintStr?: string): D2Node {
     const visibility = fieldMatch[1] || '';
     const fieldName = fieldMatch[2].trim();
-    const isMethod = fieldMatch[3] === '()';
-
     let constraint: string | undefined;
     const style: D2Style = {};
     let hadInlineStyle = false;
@@ -160,9 +166,10 @@ function createFieldNodeFromMatch(fieldMatch: RegExpMatchArray, fieldType: strin
         }
     }
 
+    const methodParen = fieldMatch[3] || '';
     const fieldNode: D2Node = {
         id: fieldName,
-        label: visibility + fieldName + (isMethod ? '()' : ''),
+        label: visibility + fieldName + methodParen,
         labelExplicit: true,
         range: {
             start: { line: childStartLine, column: 0 },
@@ -395,10 +402,11 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
             }
             const fieldMatch = line.match(FIELD_MATCH_FULL_REGEX);
             if (fieldMatch && !line.includes('shape:') && !line.includes('label:') && !line.includes('near:')) {
+                const methodParen = fieldMatch[3] || undefined;
                 const field = createFieldObject(
                     fieldMatch[1] || '',
                     fieldMatch[2].trim(),
-                    fieldMatch[3] === '()',
+                    methodParen,
                     fieldMatch[4].trim(),
                     {
                         start: { line: startLine + i, column: 0 },

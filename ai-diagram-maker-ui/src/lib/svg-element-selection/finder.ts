@@ -65,25 +65,22 @@ export const findElementIdInDomTree = (
 
 
     if (isClickingOnEdge && !isTextClick && target) {
-        let labelText = null;
-        const labelElements = target.querySelectorAll('text, tspan');
-        for (const el of Array.from(labelElements)) {
-            const txt = el.textContent?.trim();
-            if (txt && txt.length > 0) {
-                labelText = txt;
-                break;
-            }
+        // Collect all text/tspan nodes and join their content — some renderers split labels
+        // across multiple <tspan> elements which can lead to only the first character
+        // being picked up if we break early. Concatenate all pieces.
+        let labelText: string | null = null;
+        const labelElements = Array.from(target.querySelectorAll('text, tspan')) as HTMLElement[];
+        const collected = labelElements.map(el => (el.textContent || '').trim()).filter(s => s.length > 0);
+        if (collected.length > 0) {
+            labelText = collected.join(' ');
         }
+
         if (!labelText && target.parentElement) {
-            const parentLabels = target.parentElement.querySelectorAll('text, tspan');
-            for (const el of Array.from(parentLabels)) {
-                const txt = el.textContent?.trim();
-                if (txt && txt.length > 0) {
-                    labelText = txt;
-                    break;
-                }
-            }
+            const parentLabels = Array.from(target.parentElement.querySelectorAll('text, tspan')) as HTMLElement[];
+            const parentCollected = parentLabels.map(el => (el.textContent || '').trim()).filter(s => s.length > 0);
+            if (parentCollected.length > 0) labelText = parentCollected.join(' ');
         }
+
         if (labelText) {
             textContent = labelText;
         }

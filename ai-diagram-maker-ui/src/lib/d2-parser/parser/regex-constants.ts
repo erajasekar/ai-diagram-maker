@@ -62,9 +62,9 @@ export const EDGE_ARROW_PATTERN_REGEX = /(.+?)\s*(?:<->|->|<-|--)\s*(.+)/;
 export const NODE_LABEL_PATTERN_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
 
 // Field / member line regex (for ER table fields and similar)
-export const FIELD_LINE_REGEX = /^([+\-#])?([\w-]+)(\(\))?:\s*/;
+export const FIELD_LINE_REGEX = /^([+\-#])?([\w-]+)(\([^\)]*\))?:\s*/;
 // Complex field pattern capturing type and optional inline block
-export const FIELD_PATTERN_REGEX = /^\s*([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/;
+export const FIELD_PATTERN_REGEX = /^\s*([+\-#])?([\w-]+)(\([^\)]*\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?/;
 export const CONSTRAINT_PATTERN_REGEX = /constraint:\s*([\w-]+)/;
 export const STYLE_PROPERTY_REGEX = /style\.([\w-]+):\s*(?:"([^"]+)"|'([^']+)'|([^,}\n]+))/g;
 export const STYLE_MATCH_REGEX = /^style\.([\w-]+):\s*(.+)/;
@@ -76,8 +76,9 @@ export const EDGE_DECLARATION_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w
 export const NODE_DECLARATION_REGEX = /^([\w.\-]+):\s*(.+?)\s*(\{|$)/;
 
 // Field extraction regex used in nested child detection
-export const FIELD_MATCH_FULL_REGEX = /^([+\-#])?([\w-]+)(\(\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?$/;
+export const FIELD_MATCH_FULL_REGEX = /^([+\-#])?([\w-]+)(\([^\)]*\))?:\s*([^\{]+)(?:\s*\{([^}]+)\})?$/;
 
 // Complex edge match for parseEdge (quoted/unquoted labels, optional trailing {)
-export const EDGE_MATCH_COMPLEX_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^\{]+?)))?(?:\s*\{)?/;
+// Make the unquoted label capture greedy to ensure full label text is captured
+export const EDGE_MATCH_COMPLEX_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^\{]+)))?(?:\s*\{)?/;
 

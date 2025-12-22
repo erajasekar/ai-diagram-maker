@@ -28,7 +28,7 @@ export const ELEMENT_TYPE_LABELS: Record<string, string> = {
 export const LINE_STYLES = {
     solid: 0,
     dashed: 5,
-    dotted: 3,
+    dotted: 1,
 } as const;
 
 // Line style options for dropdowns, derived from LINE_STYLES
