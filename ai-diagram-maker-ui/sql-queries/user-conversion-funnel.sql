@@ -3,11 +3,11 @@
 -- 
 -- This query provides a complete view of:
 -- - User signups
--- - Paid conversions (excludes free/beta plans)
+-- - Paid conversions (excludes Basic/Beta plans)
 -- - Credit usage patterns
 -- - Conversion rates and trends
 --
--- Note: Paid users are identified as those with plans that do NOT contain 'free' or 'beta' in the plan name
+-- Note: Paid users are identified as those with plans that do NOT contain 'basic' or 'beta' in the plan name
 
 WITH monthly_signups AS (
   SELECT 
@@ -25,8 +25,8 @@ monthly_paid_conversions AS (
     COUNT(DISTINCT CASE WHEN up.status = 'cancelled' THEN up."userId" END) AS cancelled_paid_users
   FROM "UserPlan" up
   JOIN "SubscriptionPlan" sp ON up."planId" = sp.id
-  WHERE LOWER(sp.name) NOT LIKE '%Basic%' 
-    AND LOWER(sp.name) NOT LIKE '%Beta%'
+  WHERE LOWER(sp.name) NOT LIKE '%basic%' 
+    AND LOWER(sp.name) NOT LIKE '%beta%'
   GROUP BY DATE_TRUNC('month', up."createdAt")
 ),
 monthly_engagement AS (

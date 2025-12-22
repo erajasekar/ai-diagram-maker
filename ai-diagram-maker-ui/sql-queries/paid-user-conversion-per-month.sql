@@ -3,12 +3,12 @@
 -- 
 -- This query provides:
 -- - Month and year of conversion
--- - Number of new paid conversions (excludes free/beta plans)
+-- - Number of new paid conversions (excludes Basic/Beta plans)
 -- - Conversion rate compared to new signups in the same month
 -- - Cumulative paid users
 -- - Revenue metrics (if applicable)
 --
--- Note: Paid users are identified as those with plans that do NOT contain 'free' or 'beta' in the plan name
+-- Note: Paid users are identified as those with plans that do NOT contain 'basic' or 'beta' in the plan name
 
 WITH monthly_conversions AS (
   SELECT 
@@ -17,7 +17,7 @@ WITH monthly_conversions AS (
     COUNT(DISTINCT CASE WHEN up.status = 'active' THEN up."userId" END) AS active_paid_users
   FROM "UserPlan" up
   JOIN "SubscriptionPlan" sp ON up."planId" = sp.id
-  WHERE LOWER(sp.name) NOT LIKE '%free%' 
+  WHERE LOWER(sp.name) NOT LIKE '%basic%' 
     AND LOWER(sp.name) NOT LIKE '%beta%'
   GROUP BY DATE_TRUNC('month', up."createdAt")
 ),
@@ -69,7 +69,7 @@ ORDER BY month DESC;
 --   SUM(CAST(up."lemonPlanPrice" AS DECIMAL)) AS total_mrr
 -- FROM "UserPlan" up
 -- JOIN "SubscriptionPlan" sp ON up."planId" = sp.id
--- WHERE LOWER(sp.name) NOT LIKE '%free%' 
+-- WHERE LOWER(sp.name) NOT LIKE '%basic%' 
 --   AND LOWER(sp.name) NOT LIKE '%beta%'
 -- GROUP BY DATE_TRUNC('month', up."createdAt"), sp.name
 -- ORDER BY DATE_TRUNC('month', up."createdAt") DESC, sp.name;
