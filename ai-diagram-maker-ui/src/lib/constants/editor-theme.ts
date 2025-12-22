@@ -34,6 +34,10 @@ export const LIGHT_THEME_COLORS = {
   // Range highlighting (for selected diagram elements) - more visible
   rangeHighlight: '#a7f3d0', // green-300 - brighter and more visible
   rangeHighlightBorder: '#6ee7b7', // green-400 - lighter, more visible border
+  
+  // Selection within highlighted range - darker to be visible over rangeHighlight
+  rangeSelectionBackground: '#6ee7b7', // green-400 - darker than rangeHighlight for visibility
+  rangeSelectionForeground: '#166534', // green-800 - dark text for contrast
 
   // Active line number
   activeLineNumber: '#15803d', // green-700
@@ -67,6 +71,10 @@ export const DARK_THEME_COLORS = {
   // Range highlighting (for selected diagram elements) - brighter for better visibility
   rangeHighlight: '#166534', // green-800 - much brighter and more visible
   rangeHighlightBorder: '#34d399', // green-400 - lighter, more vibrant border
+  
+  // Selection within highlighted range - lighter/brighter to be visible over rangeHighlight
+  rangeSelectionBackground: '#22c55e', // green-500 - brighter than rangeHighlight for visibility
+  rangeSelectionForeground: '#f0fdf4', // green-50 - light text for contrast
 
   // Active line number
   activeLineNumber: '#4ade80', // green-400

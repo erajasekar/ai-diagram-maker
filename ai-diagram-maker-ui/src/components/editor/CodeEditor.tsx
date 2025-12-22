@@ -63,6 +63,15 @@ export const CodeEditor = ({
   const { theme } = useTheme();
   const [currentTheme, setCurrentTheme] = useState(theme);
 
+  // Compute selection colors for highlighted ranges
+  const rangeSelectionBackground = (currentTheme || theme) === 'light'
+    ? LIGHT_THEME_COLORS.rangeSelectionBackground
+    : DARK_THEME_COLORS.rangeSelectionBackground;
+
+  const rangeSelectionForeground = (currentTheme || theme) === 'light'
+    ? LIGHT_THEME_COLORS.rangeSelectionForeground
+    : DARK_THEME_COLORS.rangeSelectionForeground;
+
   // Use code highlighting hook
   const { setupUserInteractionListeners } = useCodeHighlighting({
     selectedDiagramId,
@@ -71,6 +80,8 @@ export const CodeEditor = ({
     isEditorReady,
     monaco: monacoRef.current,
     editor: editorRef.current,
+    rangeSelectionBackground,
+    rangeSelectionForeground,
   });
 
   // Handle Monaco Editor mount
@@ -203,6 +214,8 @@ export const CodeEditor = ({
         borderColor={borderColor}
         rangeBackgroundColor={rangeBackgroundColor}
         selectionColor={(currentTheme || theme) === 'light' ? LIGHT_THEME_COLORS.selection : DARK_THEME_COLORS.selection}
+        rangeSelectionBackground={rangeSelectionBackground}
+        rangeSelectionForeground={rangeSelectionForeground}
       />
       <div
         className={`rounded-lg h-full overflow-hidden relative flex flex-col ${(currentTheme || theme) === 'light' ? 'bg-white' : 'bg-slate-900'}`}

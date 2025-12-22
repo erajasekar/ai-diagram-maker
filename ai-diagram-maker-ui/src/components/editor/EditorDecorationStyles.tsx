@@ -2,10 +2,14 @@ export function EditorDecorationStyles({
   borderColor,
   rangeBackgroundColor,
   selectionColor,
+  rangeSelectionBackground,
+  rangeSelectionForeground,
 }: {
   borderColor: string;
   rangeBackgroundColor: string;
   selectionColor?: string;
+  rangeSelectionBackground?: string;
+  rangeSelectionForeground?: string;
 }) {
   return (
     <style jsx global>{`
@@ -31,6 +35,32 @@ export function EditorDecorationStyles({
 
       .monaco-editor .view-lines ::selection {
         background: ${selectionColor || 'transparent'} !important;
+      }
+
+      /* Special styling for text selection within highlighted ranges - darker/more visible */
+      .monaco-editor .rangeHighlight ::selection {
+        background: ${rangeSelectionBackground || rangeBackgroundColor} !important;
+        color: ${rangeSelectionForeground || 'inherit'} !important;
+      }
+
+      .monaco-editor .view-line .rangeHighlight ::selection {
+        background: ${rangeSelectionBackground || rangeBackgroundColor} !important;
+        color: ${rangeSelectionForeground || 'inherit'} !important;
+      }
+
+      /* Decoration-based selection styling for Monaco's virtual rendering */
+      .monaco-editor .rangeSelection {
+        background-color: ${rangeSelectionBackground || rangeBackgroundColor} !important;
+      }
+
+      .monaco-editor .rangeSelectionInline {
+        color: ${rangeSelectionForeground || 'inherit'} !important;
+        background-color: ${rangeSelectionBackground || rangeBackgroundColor} !important;
+      }
+
+      .monaco-editor .view-line .rangeSelectionInline {
+        color: ${rangeSelectionForeground || 'inherit'} !important;
+        background-color: ${rangeSelectionBackground || rangeBackgroundColor} !important;
       }
     `}</style>
   );
