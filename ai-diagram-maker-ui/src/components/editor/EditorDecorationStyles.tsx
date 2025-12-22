@@ -1,19 +1,17 @@
 export function EditorDecorationStyles({
   borderColor,
   rangeBackgroundColor,
-  selectionColor,
   rangeSelectionBackground,
   rangeSelectionForeground,
 }: {
   borderColor: string;
   rangeBackgroundColor: string;
-  selectionColor?: string;
   rangeSelectionBackground?: string;
   rangeSelectionForeground?: string;
 }) {
   return (
     <style jsx global>{`
-      /* Stronger selectors and !important to override any default/yellow highlights */
+      /* Range highlight styling for canvas element selection */
       .monaco-editor .selected-range-decoration {
         border: 2px solid ${borderColor} !important;
         background-color: ${rangeBackgroundColor} !important;
@@ -23,32 +21,11 @@ export function EditorDecorationStyles({
         background-color: ${rangeBackgroundColor} !important;
       }
 
-      /* Target Monaco view lines to ensure decorations show the expected background */
       .monaco-editor .view-line .rangeHighlight {
         background-color: ${rangeBackgroundColor} !important;
       }
 
-      /* Ensure native text selection inside the editor matches the theme selection color if provided */
-      .monaco-editor ::selection {
-        background: ${selectionColor || 'transparent'} !important;
-      }
-
-      .monaco-editor .view-lines ::selection {
-        background: ${selectionColor || 'transparent'} !important;
-      }
-
-      /* Special styling for text selection within highlighted ranges - darker/more visible */
-      .monaco-editor .rangeHighlight ::selection {
-        background: ${rangeSelectionBackground || rangeBackgroundColor} !important;
-        color: ${rangeSelectionForeground || 'inherit'} !important;
-      }
-
-      .monaco-editor .view-line .rangeHighlight ::selection {
-        background: ${rangeSelectionBackground || rangeBackgroundColor} !important;
-        color: ${rangeSelectionForeground || 'inherit'} !important;
-      }
-
-      /* Decoration-based selection styling for Monaco's virtual rendering */
+      /* Selection styling within highlighted ranges - uses decoration-based approach */
       .monaco-editor .rangeSelection {
         background-color: ${rangeSelectionBackground || rangeBackgroundColor} !important;
       }

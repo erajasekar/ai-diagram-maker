@@ -213,7 +213,6 @@ export const CodeEditor = ({
       <EditorDecorationStyles
         borderColor={borderColor}
         rangeBackgroundColor={rangeBackgroundColor}
-        selectionColor={(currentTheme || theme) === 'light' ? LIGHT_THEME_COLORS.selection : DARK_THEME_COLORS.selection}
         rangeSelectionBackground={rangeSelectionBackground}
         rangeSelectionForeground={rangeSelectionForeground}
       />
