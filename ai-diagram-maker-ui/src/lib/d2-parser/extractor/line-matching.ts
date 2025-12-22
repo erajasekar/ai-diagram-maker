@@ -19,7 +19,7 @@ export function findMatchingLineIndex(lines: string[], selectedDiagramId: string
     }
 
     if (cleanId.includes('::')) {
-        return findFieldLine(lines, cleanId); 
+        return findFieldLine(lines, cleanId);
     }
 
     if (cleanId.includes('.')) {
