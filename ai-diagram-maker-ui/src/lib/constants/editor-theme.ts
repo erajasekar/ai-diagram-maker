@@ -13,15 +13,14 @@ export const LIGHT_THEME_COLORS = {
   background: '#ffffff',
   foreground: '#166534', // green-700 - original green shade
 
-  // Line highlighting - more visible
-  lineHighlight: '#fef3c7', // green-100 for better visibility
-  lineHighlightBorder: '#fef3c7', // green-200
+  // Line highlighting - greenish color
+  lineHighlight: '#d1fae5', // green-200 - matches selection color
+  lineHighlightBorder: '#a7f3d0', // green-300
 
-  // Selection colors - more prominent
-  // Selection colors - yellowish to contrast with green range highlights
-  selection: '#fef3c7', // amber-100 (light yellow)
-  selectionHighlight: '#fde68a', // amber-200
-  inactiveSelection: '#fffbeb', // amber-50
+  // Selection colors - greenish to match range highlights
+  selection: '#d1fae5', // green-200 - lighter greenish
+  selectionHighlight: '#a7f3d0', // green-300 - matches range highlight
+  inactiveSelection: '#f0fdf4', // green-50
 
   // Cursor
   cursor: '#16a34a', // green-600
@@ -56,10 +55,10 @@ export const DARK_THEME_COLORS = {
   // Line highlighting - bright and clearly visible
   lineHighlight: '#1e4532', // Medium dark green with excellent visibility
   lineHighlightBorder: '#166534', // green-800
-  // Selection colors - darker so text remains readable
-  selection: '#15803d', // green-700 - text remains visible
-  selectionHighlight: '#166534', // green-800
-  inactiveSelection: '#1e293b', // slate-800
+  // Selection colors - greenish to match range highlights
+  selection: '#166534', // green-800 - matches range highlight
+  selectionHighlight: '#15803d', // green-700
+  inactiveSelection: '#052e16', // green-950
   // Cursor
   cursor: '#4ade80', // green-400
 
