@@ -51,11 +51,16 @@ function extractSubscriptionUpdateData(
 /**
  * Find user by email address
  * Reuses existing database query pattern from userFunctions.ts
+ * Uses case-insensitive email lookup by normalizing to lowercase
  */
 export async function findUserByEmail(email: string) {
   try {
+    // Normalize email to lowercase for case-insensitive comparison
+    const normalizedEmail = email.toLowerCase()
+  
+    
     const user = await prismaClient.users.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
       include: {
         userPlan: {
           include: {

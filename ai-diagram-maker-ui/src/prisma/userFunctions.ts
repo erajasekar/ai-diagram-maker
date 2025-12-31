@@ -36,8 +36,14 @@ export async function createUser(userData: {
   image?: string | null
   emailVerified?: Date | null
 }) {
+  // Normalize email to lowercase for consistency
+  const normalizedUserData = {
+    ...userData,
+    email: userData.email.toLowerCase()
+  }
+  
   return await prismaClient.users.create({
-    data: userData
+    data: normalizedUserData
   })
 }
 
@@ -70,10 +76,13 @@ export async function findOrCreateUser(supabaseUser: {
 
   if (!existingUser) {
     // Create new user with subscription setup
+    // Normalize email to lowercase for consistency
+    const email = (supabaseUser.email || '').toLowerCase()
+    
     const newUser = await prismaClient.users.create({
       data: {
         id: supabaseUser.id,
-        email: supabaseUser.email || '',
+        email,
         fullName: supabaseUser.user_metadata?.full_name || supabaseUser.user_metadata?.name,
         image: supabaseUser.user_metadata?.avatar_url || supabaseUser.user_metadata?.picture,
         emailVerified: supabaseUser.email_confirmed_at ? new Date(supabaseUser.email_confirmed_at) : null,

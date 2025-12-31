@@ -165,9 +165,12 @@ export async function createApiKeyByEmail(
   email: string,
   name: string
 ) {
-  // Find user by email
+  // Find user by email (case-insensitive)
+  // Normalize email to lowercase for case-insensitive comparison
+  const normalizedEmail = email.toLowerCase()
+  
   const user = await prismaClient.users.findUnique({
-    where: { email },
+    where: { email: normalizedEmail },
     select: { id: true, email: true },
   })
 

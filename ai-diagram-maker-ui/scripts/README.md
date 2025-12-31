@@ -27,6 +27,7 @@ This will display a categorized list of all scripts with their descriptions and 
 - `npm run db:cleanup-diagrams` - Clean up orphaned diagrams
 - `npm run db:export-report -- YYYY-MM-DD` - Export diagram report for a date
 - `npm run db:export-expired-credits -- YYYY-MM-DD` - Export users with expired credits
+- `npx tsx scripts/normalize-user-emails.ts` - Normalize all user emails to lowercase (one-time migration)
 
 ### Configuration
 - `npm run validate-config` - Validate environment variables
