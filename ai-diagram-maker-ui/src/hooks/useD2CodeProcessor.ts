@@ -488,19 +488,23 @@ export const useD2CodeProcessor = ({
       const compilationError = await compileD2Code(codeToSave, false);
 
       // Save user-edited code to database with compilation result
+      // Distinguish edits coming from the code editor vs widget panel
+      const editSourceLabel = codeOverride ? 'widget edited' : 'user edited';
+
       const mockMessage: CustomUIMessage = {
-        id: `user-edit-${Date.now()}`,
+        id: `user-edit-${editSourceLabel}-${Date.now()}`,
         role: 'assistant',
         parts: [],
         metadata: {
           sequenceId: Date.now(),
-          hasD2Code: true
+          hasD2Code: true,
+          finishReason: editSourceLabel
         }
       };
 
       const userPrompt = lastUserPromptRef.current
-        ? lastUserPromptRef.current + ' (user edited)'
-        : ' (user edited)';
+        ? `${lastUserPromptRef.current} (${editSourceLabel})`
+        : `(${editSourceLabel})`;
 
       // Save with compilation error if any
       await saveDiagramToDatabase(
