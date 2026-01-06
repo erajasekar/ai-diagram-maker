@@ -10,16 +10,22 @@ import { D2WidgetPanelHeader } from './panel/D2WidgetPanelHeader';
 import { D2WidgetPanelContent } from './panel/D2WidgetPanelContent';
 import { D2WidgetPanelFooter } from './panel/D2WidgetPanelFooter';
 import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram, getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
+import { FontSizeEditor } from './editors/FontSizeEditor';
+import type { FontSizeSettings } from '@/components/canvas/FontSizeEditor';
+import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
+import { X } from 'lucide-react';
 
 export function D2WidgetPanel({
     d2Code,
     selectedDiagramId,
     isTextSelection,
     onCodeUpdate,
-    onClose
+    onClose,
+    fontSizeMode = false,
 }: D2WidgetPanelProps) {
     const [modifiedElement, setModifiedElement] = useState<D2Element | null>(null);
     const [hasChanges, setHasChanges] = useState(false);
+    const [fontSizeSettings, setFontSizeSettings] = useState<FontSizeSettings | null>(null);
 
     const isStructured = isStructuredDiagram(d2Code);
     const isSequence = isSequenceDiagram(d2Code);
@@ -44,6 +50,23 @@ export function D2WidgetPanel({
     const handleElementUpdate = (updatedElement: D2Element) => {
         setModifiedElement(updatedElement);
         setHasChanges(true);
+    };
+
+    const handleFontSizeSettingsChange = (settings: FontSizeSettings) => {
+        setFontSizeSettings(settings);
+        setHasChanges(true);
+    };
+
+    const handleSaveForFontSize = () => {
+        if (!fontSizeSettings) return;
+        try {
+            const updatedCode = applyFontSizeToD2Code(d2Code, fontSizeSettings);
+            onCodeUpdate(updatedCode);
+            setHasChanges(false);
+        } catch (e) {
+            // swallow errors; parent may show feedback
+            console.error('Failed to apply font size settings', e);
+        }
     };
 
     const handleSave = () => {
@@ -115,6 +138,35 @@ export function D2WidgetPanel({
             onClose();
         }
     };
+
+    // Render font size mode
+    if (fontSizeMode) {
+        return (
+            <div className="w-80 border-l border-border bg-background flex flex-col h-full">
+                {/* Header */}
+                <div className="flex items-center justify-between p-4 border-b border-border">
+                    <h3 className="text-sm font-semibold">Font Size Settings</h3>
+                    <button
+                        onClick={onClose}
+                        className="text-muted-foreground hover:text-foreground"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 overflow-y-auto px-4 py-4">
+                    <FontSizeEditor
+                        d2Code={d2Code}
+                        onSettingsChange={handleFontSizeSettingsChange}
+                    />
+                </div>
+
+                {/* Footer (use same Save flow) */}
+                <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSaveForFontSize} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} />
+            </div>
+        );
+    }
 
     if (!element || !modifiedElement) {
         return null;

@@ -30,7 +30,8 @@ export const DiagramCanvas = ({
   onZoomOut,
   onResetZoom,
   onElementClick,
-  diagramType
+  diagramType,
+  onToggleFontSize
 }: DiagramCanvasProps) => {
   // Disable dragging when in code mode to allow reliable element clicking
   const isDragEnabled = viewMode === 'chat';
@@ -107,6 +108,7 @@ export const DiagramCanvas = ({
             onZoomOut={onZoomOut}
             onFitToPage={onFitToPage}
             onResetZoom={onResetZoom}
+            onToggleFontSize={onToggleFontSize}
           />
         </div>
       );

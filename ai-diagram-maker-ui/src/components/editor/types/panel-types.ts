@@ -11,6 +11,9 @@ export interface D2WidgetPanelProps {
     isTextSelection: boolean;
     onCodeUpdate: (newCode: string) => void;
     onClose: () => void;
+    // Font size mode
+    fontSizeMode?: boolean;
+    // font size is applied via the standard Save flow
 }
 
 export interface D2WidgetPanelHeaderProps {

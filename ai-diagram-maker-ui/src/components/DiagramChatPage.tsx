@@ -25,6 +25,8 @@ import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
+import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
+import type { FontSizeSettings } from './canvas/FontSizeEditor';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -46,6 +48,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [mobileView, setMobileView] = useState<'chat' | 'canvas'>('chat'); // Mobile view toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
+  const [fontSizeEditorOpen, setFontSizeEditorOpen] = useState(false); // Font size editor state
   const router = useRouter();
 
   // Determine if this is a new diagram
@@ -216,6 +219,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleTriggerCodeUpload = useCallback(() => {
     setShowCodeUploadDialog(true);
   }, []);
+
+  // Handle font size toggle
+  const handleToggleFontSize = useCallback(() => {
+    // Switch to code view and open font size in widget panel
+    setViewMode('code');
+    // Clear any selected element so the widget shows font-size UI
+    d2Processor.setSelectedDiagramId(null, false);
+    setFontSizeEditorOpen(prev => !prev);
+  }, []);
+
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -728,9 +741,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 zoomControls.resetZoom();
               }}
               diagramType={getDiagramType(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
+              onToggleFontSize={handleToggleFontSize}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);
+                // If a diagram element is selected, ensure font-size mode is closed
+                setFontSizeEditorOpen(false);
 
                 // On mobile, if in code/edit mode, switch to chat view to show the code editor
                 if (isMobileViewport() && viewMode === 'code') {
@@ -741,7 +757,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Widget Panel - Absolutely positioned on right side */}
-          {viewMode === 'code' && d2Processor.selectedDiagramId && (
+          {viewMode === 'code' && (d2Processor.selectedDiagramId || fontSizeEditorOpen) && (
             <div className="absolute right-0 top-0 h-full w-80 z-20">
               <D2WidgetPanel
                 d2Code={d2Processor.editableD2Code}
@@ -754,7 +770,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 }}
                 onClose={() => {
                   d2Processor.setSelectedDiagramId(null, false);
+                  setFontSizeEditorOpen(false);
                 }}
+                fontSizeMode={fontSizeEditorOpen}
               />
             </div>
           )}

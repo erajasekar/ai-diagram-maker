@@ -5,6 +5,7 @@
 import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
 import type { ViewMode } from '@/lib/diagram-types';
 import type { AspectRatio } from '@/lib/diagram-export';
+import type { FontSizeSettings } from './FontSizeEditor';
 
 export interface SvgRendererProps {
     compiledSvg: string;
@@ -25,6 +26,7 @@ export interface ZoomControlsProps {
     onZoomOut: () => void;
     onFitToPage: () => void;
     onResetZoom?: () => void;
+    onToggleFontSize?: () => void;
     className?: string;
 }
 
@@ -54,6 +56,7 @@ export interface DiagramCanvasProps {
     onZoomIn: () => void;
     onZoomOut: () => void;
     onResetZoom: () => void;
+    onToggleFontSize?: () => void;
     onElementClick?: (id: string, isTextClick?: boolean) => void;
     diagramType?: DiagramType;
 }
