@@ -6,12 +6,29 @@ import type { FontSizeSettings } from '@/components/canvas/FontSizeEditor';
 
 /**
  * Patterns for edge font-size rules based on D2 edge connection syntax
+ * Supports all 4 connection types: -> (forward), -- (undirected), <- (backward), <-> (bidirectional)
  */
 const EDGE_PATTERNS = [
-    '(* -> *)[*]',        // Direct connections: a -> b
-    '(* -> *.*)[*]',      // To nested: a -> container.b
-    '(*.* -> *)[*]',      // From nested: container.a -> b
-    '(*.* -> *.*)[*]',    // Between nested: container1.a -> container2.b
+    // Forward arrows (->)
+    '(* -> *)[*]',
+    '(* -> *.*)[*]',
+    '(*.* -> *)[*]',
+    '(*.* -> *.*)[*]',
+    // Undirected connections (--)
+    '(* -- *)[*]',
+    '(* -- *.*)[*]',
+    '(*.* -- *)[*]',
+    '(*.* -- *.*)[*]',
+    // Backward arrows (<-)
+    '(* <- *)[*]',
+    '(* <- *.*)[*]',
+    '(*.* <- *)[*]',
+    '(*.* <- *.*)[*]',
+    // Bidirectional arrows (<->)
+    '(* <-> *)[*]',
+    '(* <-> *.*)[*]',
+    '(*.* <-> *)[*]',
+    '(*.* <-> *.*)[*]',
 ];
 
 /**
@@ -81,37 +98,51 @@ export function removeFontSizeRules(d2Code: string): string {
 /**
  * Detect which edge selector patterns are present in the D2 code
  * Returns an array of the EDGE_PATTERNS that should be emitted.
+ * Detects all 4 connection types: ->, --, <-, <->
  */
 function detectEdgePatternsInCode(d2Code: string): string[] {
     const found: Set<string> = new Set();
 
-    // Walk through all occurrences of '->' and inspect the nearest identifier
-    // tokens to the left and right. This is intentionally permissive but
-    // focused on detecting whether identifiers contain a dot (nested).
-    let idx = 0;
-    while (true) {
-        const arrowPos = d2Code.indexOf('->', idx);
-        if (arrowPos === -1) break;
+    // Arrow types to detect: -> (forward), -- (undirected), <- (backward), <-> (bidirectional)
+    const arrowTypes = [
+        { pattern: '->', offset: 2, baseIndex: 0 },      // Forward
+        { pattern: '--', offset: 2, baseIndex: 4 },      // Undirected
+        { pattern: '<-', offset: 2, baseIndex: 8 },      // Backward
+        { pattern: '<->', offset: 3, baseIndex: 12 }     // Bidirectional
+    ];
 
-        // Left side: scan backwards to find an identifier token
-        const leftSlice = d2Code.slice(0, arrowPos);
-        const leftMatch = leftSlice.match(/([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)\s*$/);
-        // Right side: scan forwards to find an identifier token
-        const rightSlice = d2Code.slice(arrowPos + 2);
-        const rightMatch = rightSlice.match(/^\s*([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)/);
+    arrowTypes.forEach(({ pattern, offset, baseIndex }) => {
+        let idx = 0;
+        while (true) {
+            const arrowPos = d2Code.indexOf(pattern, idx);
+            if (arrowPos === -1) break;
 
-        const left = leftMatch ? leftMatch[1] : '';
-        const right = rightMatch ? rightMatch[1] : '';
-        const leftNested = left.includes('.');
-        const rightNested = right.includes('.');
+            // Skip if this is part of a longer arrow (e.g., '<-' inside '<->')
+            if (pattern === '<-' && d2Code[arrowPos + 2] === '>') {
+                idx = arrowPos + 1;
+                continue;
+            }
 
-        if (!leftNested && !rightNested) found.add(EDGE_PATTERNS[0]);
-        if (!leftNested && rightNested) found.add(EDGE_PATTERNS[1]);
-        if (leftNested && !rightNested) found.add(EDGE_PATTERNS[2]);
-        if (leftNested && rightNested) found.add(EDGE_PATTERNS[3]);
+            // Left side: scan backwards to find an identifier token
+            const leftSlice = d2Code.slice(0, arrowPos);
+            const leftMatch = leftSlice.match(/([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)\s*$/);
+            // Right side: scan forwards to find an identifier token
+            const rightSlice = d2Code.slice(arrowPos + offset);
+            const rightMatch = rightSlice.match(/^\s*([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)/);
 
-        idx = arrowPos + 2;
-    }
+            const left = leftMatch ? leftMatch[1] : '';
+            const right = rightMatch ? rightMatch[1] : '';
+            const leftNested = left.includes('.');
+            const rightNested = right.includes('.');
+
+            if (!leftNested && !rightNested) found.add(EDGE_PATTERNS[baseIndex]);
+            if (!leftNested && rightNested) found.add(EDGE_PATTERNS[baseIndex + 1]);
+            if (leftNested && !rightNested) found.add(EDGE_PATTERNS[baseIndex + 2]);
+            if (leftNested && rightNested) found.add(EDGE_PATTERNS[baseIndex + 3]);
+
+            idx = arrowPos + offset;
+        }
+    });
 
     return Array.from(found);
 }
