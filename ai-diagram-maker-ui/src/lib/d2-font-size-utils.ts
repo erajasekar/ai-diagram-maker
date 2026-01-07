@@ -3,13 +3,23 @@
  */
 
 import type { FontSizeSettings } from '@/types/font-size';
-import { EDGE_PATTERNS, ARROW_TYPES, D2_REGEX } from './d2-constants';
+import { EDGE_PATTERNS, ARROW_TYPES } from './d2-parser/constants';
+import {
+    NODE_FONT_SIZE_REGEX,
+    EDGE_FONT_SIZE_REGEX,
+    NODE_FONT_SIZE_VALUE_REGEX,
+    EDGE_FONT_SIZE_VALUE_REGEX,
+    REMOVE_NODE_FONT_SIZE_REGEX,
+    REMOVE_EDGE_FONT_SIZE_REGEX,
+    LEFT_IDENTIFIER_REGEX,
+    RIGHT_IDENTIFIER_REGEX,
+} from './d2-parser/parser/regex-constants';
 
 /**
  * Checks if a D2 code contains font-size rules (node or edge)
  */
 export function hasFontSizeRules(d2Code: string): boolean {
-    return D2_REGEX.NODE_FONT_SIZE.test(d2Code) || D2_REGEX.EDGE_FONT_SIZE.test(d2Code);
+    return NODE_FONT_SIZE_REGEX.test(d2Code) || EDGE_FONT_SIZE_REGEX.test(d2Code);
 }
 
 /**
@@ -22,14 +32,14 @@ export function extractFontSizeSettings(d2Code: string): Partial<FontSizeSetting
     };
 
     // Check for node font-size
-    const nodeMatch = d2Code.match(D2_REGEX.NODE_FONT_SIZE_VALUE);
+    const nodeMatch = d2Code.match(NODE_FONT_SIZE_VALUE_REGEX);
     if (nodeMatch) {
         settings.enableNodeFontSize = true;
         settings.nodeFontSize = nodeMatch[1];
     }
 
     // Check for edge font-size (any pattern)
-    const edgeMatch = d2Code.match(D2_REGEX.EDGE_FONT_SIZE_VALUE);
+    const edgeMatch = d2Code.match(EDGE_FONT_SIZE_VALUE_REGEX);
     if (edgeMatch) {
         settings.enableEdgeFontSize = true;
         settings.edgeFontSize = edgeMatch[1];
@@ -45,12 +55,12 @@ export function removeFontSizeRules(d2Code: string): string {
     let result = d2Code;
 
     // Remove node font-size rule blocks like: **: { style.font-size: 20 }
-    result = result.replace(D2_REGEX.REMOVE_NODE_FONT_SIZE, '');
+    result = result.replace(REMOVE_NODE_FONT_SIZE_REGEX, '');
 
     // Remove any edge font-size rule blocks like: (* -> *)[*]: { style.font-size: 12 }
     // This is intentionally permissive to cover formatting differences and
     // multiple selector variants, while only removing blocks that contain a style.font-size property.
-    result = result.replace(D2_REGEX.REMOVE_EDGE_FONT_SIZE, '');
+    result = result.replace(REMOVE_EDGE_FONT_SIZE_REGEX, '');
 
     return result;
 }
@@ -80,10 +90,10 @@ function detectEdgePatternsInCode(d2Code: string): string[] {
 
             // Left side: scan backwards to find an identifier token
             const leftSlice = d2Code.slice(0, arrowPos);
-            const leftMatch = leftSlice.match(D2_REGEX.LEFT_IDENTIFIER);
+            const leftMatch = leftSlice.match(LEFT_IDENTIFIER_REGEX);
             // Right side: scan forwards to find an identifier token
             const rightSlice = d2Code.slice(arrowPos + offset);
-            const rightMatch = rightSlice.match(D2_REGEX.RIGHT_IDENTIFIER);
+            const rightMatch = rightSlice.match(RIGHT_IDENTIFIER_REGEX);
 
             const left = leftMatch ? leftMatch[1] : '';
             const right = rightMatch ? rightMatch[1] : '';

@@ -31,6 +31,39 @@ export const D2_CONNECTION_TYPES = [
     '<->',
 ] as const;
 
+export const EDGE_PATTERNS = [
+    // Forward arrows (->)
+    '(* -> *)[*]',
+    '(* -> *.*)[*]',
+    '(*.* -> *)[*]',
+    '(*.* -> *.*)[*]',
+    // Undirected connections (--)
+    '(* -- *)[*]',
+    '(* -- *.*)[*]',
+    '(*.* -- *)[*]',
+    '(*.* -- *.*)[*]',
+    // Backward arrows (<-)
+    '(* <- *)[*]',
+    '(* <- *.*)[*]',
+    '(*.* <- *)[*]',
+    '(*.* <- *.*)[*]',
+    // Bidirectional arrows (<->)
+    '(* <-> *)[*]',
+    '(* <-> *.*)[*]',
+    '(*.* <-> *)[*]',
+    '(*.* <-> *.*)[*]',
+] as const;
+
+/**
+ * Arrow type configuration for pattern detection
+ */
+export const ARROW_TYPES = [
+    { pattern: '->', offset: 2, baseIndex: 0 },      // Forward
+    { pattern: '--', offset: 2, baseIndex: 4 },      // Undirected
+    { pattern: '<-', offset: 2, baseIndex: 8 },      // Backward
+    { pattern: '<->', offset: 3, baseIndex: 12 }     // Bidirectional
+] as const;
+
 export type D2Shape = typeof D2_SHAPES[number];
 export type D2ConnectionType = typeof D2_CONNECTION_TYPES[number];
 

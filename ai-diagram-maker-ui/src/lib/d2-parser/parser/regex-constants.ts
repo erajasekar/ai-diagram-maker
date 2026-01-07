@@ -81,4 +81,27 @@ export const FIELD_MATCH_FULL_REGEX = /^([+\-#])?([\w-]+)(\([^\)]*\))?:\s*([^\{]
 // Complex edge match for parseEdge (quoted/unquoted labels, optional trailing {)
 // Make the unquoted label capture greedy to ensure full label text is captured
 export const EDGE_MATCH_COMPLEX_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^\{]+)))?(?:\s*\{)?/;
+// D2 font-size detection and manipulation regexes
+/** Detects node font-size rules like **: { style.font-size: 20 } */
+export const NODE_FONT_SIZE_REGEX = /\*\*:\s*\{[^}]*style\.font-size:/;
 
+/** Detects edge font-size rules like (* -> *)[*]: { style.font-size: 12 } */
+export const EDGE_FONT_SIZE_REGEX = /\(\*.*->\s*\*[^)]*\)\[\*\]:\s*\{[^}]*style\.font-size:/;
+
+/** Extracts node font-size value */
+export const NODE_FONT_SIZE_VALUE_REGEX = /\*\*:\s*\{\s*style\.font-size:\s*(\d+)/;
+
+/** Extracts edge font-size value */
+export const EDGE_FONT_SIZE_VALUE_REGEX = /\(\*.*->\s*\*[^)]*\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+
+/** Removes node font-size blocks */
+export const REMOVE_NODE_FONT_SIZE_REGEX = /\*\*:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g;
+
+/** Removes edge font-size blocks */
+export const REMOVE_EDGE_FONT_SIZE_REGEX = /\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g;
+
+/** Matches D2 identifier (left side of arrow) */
+export const LEFT_IDENTIFIER_REGEX = /([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)\s*$/;
+
+/** Matches D2 identifier (right side of arrow) */
+export const RIGHT_IDENTIFIER_REGEX = /^\s*([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)/;

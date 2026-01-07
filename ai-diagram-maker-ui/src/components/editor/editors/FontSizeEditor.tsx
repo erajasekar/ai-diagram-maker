@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import type { FontSizeSettings } from '@/types/font-size';
 import { extractFontSizeSettings } from '@/lib/d2-font-size-utils';
+import { SimpleInputField } from './components/FormFields';
 
 interface FontSizeEditorProps {
     d2Code: string;
@@ -39,39 +38,22 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
 
     return (
         <div className="space-y-4">
-            {/* Node Font Size (single input) */}
-            <div className="space-y-2">
-                <Label htmlFor="node-font-size" className="text-sm font-medium">
-                    Node Font Size
-                </Label>
-                <Input
-                    id="node-font-size"
-                    type="number"
-                    value={nodeFontSize}
-                    onChange={(e) => setNodeFontSize(e.target.value)}
-                    placeholder="16"
-                    min="8"
-                    max="72"
-                    className="h-9 text-sm w-full"
-                />
-            </div>
-
-            {/* Edge Font Size (single input + pattern list) */}
-            <div className="space-y-2">
-                <Label htmlFor="edge-font-size" className="text-sm font-medium">
-                    Edge Font Size
-                </Label>
-                <Input
-                    id="edge-font-size"
-                    type="number"
-                    value={edgeFontSize}
-                    onChange={(e) => setEdgeFontSize(e.target.value)}
-                    placeholder="14"
-                    min="8"
-                    max="72"
-                    className="h-9 text-sm w-full"
-                />
-            </div>
+            <SimpleInputField
+                id="node-font-size"
+                label="Node Font Size"
+                value={nodeFontSize}
+                onChange={setNodeFontSize}
+                placeholder="16"
+                type="number"
+            />
+            <SimpleInputField
+                id="edge-font-size"
+                label="Edge Font Size"
+                value={edgeFontSize}
+                onChange={setEdgeFontSize}
+                placeholder="14"
+                type="number"
+            />
         </div>
     );
 }
