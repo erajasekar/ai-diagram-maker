@@ -257,7 +257,6 @@ export function generateUpdatedD2Code(
                         const injection = missing.map(m => m).join('\n\n');
                         const prefix = finalCode[insertPos - 1] === '\n' ? '' : '\n';
                         const newFinal = finalCode.slice(0, insertPos) + prefix + injection + '\n' + finalCode.slice(insertPos);
-                        // eslint-disable-next-line no-console
                         console.log('[code-generator] Injecting preserved lines into finalCode', { missing, newFinalSnippet: newFinal.slice(0, 800) });
                         finalCode = newFinal;
                     }

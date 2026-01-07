@@ -124,7 +124,15 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
                             id="edge-font-size"
                             type="number"
                             value={edgeFontSize}
-                            onChange={(e) => setEdgeFontSize(e.target.value)}
+                            onChange={(e) => {
+                                setEdgeFontSize(e.target.value);
+                                onSettingsChange({
+                                    nodeFontSize,
+                                    edgeFontSize: e.target.value,
+                                    enableNodeFontSize,
+                                    enableEdgeFontSize,
+                                });
+                            }}
                             placeholder="14"
                             min="8"
                             max="72"

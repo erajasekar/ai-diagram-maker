@@ -25,8 +25,6 @@ import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
-import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
-import type { FontSizeSettings } from './canvas/FontSizeEditor';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -222,12 +220,23 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   // Handle font size toggle
   const handleToggleFontSize = useCallback(() => {
-    // Switch to code view and open font size in widget panel
-    setViewMode('code');
-    // Clear any selected element so the widget shows font-size UI
-    d2Processor.setSelectedDiagramId(null, false);
-    setFontSizeEditorOpen(prev => !prev);
-  }, []);
+    // If not already in code view, switch to code view and open the font-size panel.
+    if (viewMode !== 'code') {
+      setViewMode('code');
+      // Clear selected element so the widget shows font-size UI
+      d2Processor.setSelectedDiagramId(null, false);
+      setFontSizeEditorOpen(true);
+      return;
+    }
+
+    // If already in code view, toggle the font-size panel.
+    setFontSizeEditorOpen(prev => {
+      const next = !prev;
+      // If opening the panel, ensure no element is selected
+      if (next) d2Processor.setSelectedDiagramId(null, false);
+      return next;
+    });
+  }, [viewMode, d2Processor]);
 
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {

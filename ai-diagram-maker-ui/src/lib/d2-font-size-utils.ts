@@ -57,24 +57,20 @@ export function removeFontSizeRules(d2Code: string): string {
     let result = d2Code;
 
     // Remove node font-size rule
-    result = result.replace(/\*\*:\s*\{\s*style\.font-size:\s*\d+\s*\}\s*\n?/g, '');
+    // Remove node font-size rule blocks like:
+    // **: { style.font-size: 20 }
+    result = result.replace(/\*\*:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g, '');
 
-    // Remove all edge font-size patterns
-    EDGE_PATTERNS.forEach(pattern => {
-        const escapedPattern = pattern
-            .replace(/\(/g, '\\(')
-            .replace(/\)/g, '\\)')
-            .replace(/\[/g, '\\[')
-            .replace(/\]/g, '\\]')
-            .replace(/\*/g, '\\*')
-            .replace(/->/g, '->\\s*');
+    // Remove any edge font-size rule blocks like:
+    // (something -> something)[*]: { style.font-size: 12 }
+    // This is intentionally permissive to cover formatting differences and
+    // multiple selector variants, while only removing blocks that contain
+    // a style.font-size property.
+    result = result.replace(/\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g, '');
 
-        const regex = new RegExp(
-            escapedPattern.replace(/\\\*/g, '\\*') + ':\\s*\\{\\s*style\\.font-size:\\s*\\d+\\s*\\}\\s*\\n?',
-            'g'
-        );
-        result = result.replace(regex, '');
-    });
+    // Also remove selectors that may include nested selectors with dots,
+    // e.g. (*.* -> *.*)[*]: { style.font-size: 8 }
+    result = result.replace(/\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g, '');
 
     return result;
 }
@@ -82,7 +78,45 @@ export function removeFontSizeRules(d2Code: string): string {
 /**
  * Generates D2 font-size rules based on settings
  */
-export function generateFontSizeRules(settings: FontSizeSettings): string {
+/**
+ * Detect which edge selector patterns are present in the D2 code
+ * Returns an array of the EDGE_PATTERNS that should be emitted.
+ */
+function detectEdgePatternsInCode(d2Code: string): string[] {
+    const found: Set<string> = new Set();
+
+    // Walk through all occurrences of '->' and inspect the nearest identifier
+    // tokens to the left and right. This is intentionally permissive but
+    // focused on detecting whether identifiers contain a dot (nested).
+    let idx = 0;
+    while (true) {
+        const arrowPos = d2Code.indexOf('->', idx);
+        if (arrowPos === -1) break;
+
+        // Left side: scan backwards to find an identifier token
+        const leftSlice = d2Code.slice(0, arrowPos);
+        const leftMatch = leftSlice.match(/([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)\s*$/);
+        // Right side: scan forwards to find an identifier token
+        const rightSlice = d2Code.slice(arrowPos + 2);
+        const rightMatch = rightSlice.match(/^\s*([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)/);
+
+        const left = leftMatch ? leftMatch[1] : '';
+        const right = rightMatch ? rightMatch[1] : '';
+        const leftNested = left.includes('.');
+        const rightNested = right.includes('.');
+
+        if (!leftNested && !rightNested) found.add(EDGE_PATTERNS[0]);
+        if (!leftNested && rightNested) found.add(EDGE_PATTERNS[1]);
+        if (leftNested && !rightNested) found.add(EDGE_PATTERNS[2]);
+        if (leftNested && rightNested) found.add(EDGE_PATTERNS[3]);
+
+        idx = arrowPos + 2;
+    }
+
+    return Array.from(found);
+}
+
+export function generateFontSizeRules(settings: FontSizeSettings, d2Code?: string): string {
     const rules: string[] = [];
 
     // Add node font-size rule
@@ -92,9 +126,10 @@ export function generateFontSizeRules(settings: FontSizeSettings): string {
 }`);
     }
 
-    // Add edge font-size rules for all patterns
+    // Add edge font-size rules only for patterns that exist in the code
     if (settings.enableEdgeFontSize && settings.edgeFontSize) {
-        EDGE_PATTERNS.forEach(pattern => {
+        const patternsToEmit = d2Code ? detectEdgePatternsInCode(d2Code) : EDGE_PATTERNS;
+        patternsToEmit.forEach(pattern => {
             rules.push(`${pattern}: {
   style.font-size: ${settings.edgeFontSize}
 }`);
@@ -113,7 +148,7 @@ export function applyFontSizeToD2Code(d2Code: string, settings: FontSizeSettings
     let result = removeFontSizeRules(d2Code);
 
     // Generate new font-size rules
-    const newRules = generateFontSizeRules(settings);
+    const newRules = generateFontSizeRules(settings, d2Code);
 
     if (newRules) {
         // Add new rules at the end of the code with proper spacing

@@ -5,7 +5,6 @@
 import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
 import type { ViewMode } from '@/lib/diagram-types';
 import type { AspectRatio } from '@/lib/diagram-export';
-import type { FontSizeSettings } from './FontSizeEditor';
 
 export interface SvgRendererProps {
     compiledSvg: string;
