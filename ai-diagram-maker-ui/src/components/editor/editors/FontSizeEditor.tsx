@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { FontSizeSettings } from '@/components/canvas/FontSizeEditor';
+import type { FontSizeSettings } from '@/types/font-size';
 import { extractFontSizeSettings } from '@/lib/d2-font-size-utils';
 
 interface FontSizeEditorProps {

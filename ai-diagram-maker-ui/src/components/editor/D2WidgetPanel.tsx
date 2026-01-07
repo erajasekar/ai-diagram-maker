@@ -11,7 +11,7 @@ import { D2WidgetPanelContent } from './panel/D2WidgetPanelContent';
 import { D2WidgetPanelFooter } from './panel/D2WidgetPanelFooter';
 import { isStructuredDiagram, isSequenceDiagram, isLayerDiagram, getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 import { FontSizeEditor } from './editors/FontSizeEditor';
-import type { FontSizeSettings } from '@/components/canvas/FontSizeEditor';
+import type { FontSizeSettings } from '@/types/font-size';
 import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
 import { X } from 'lucide-react';
 

@@ -2,43 +2,14 @@
  * Utility functions for managing D2 font size settings
  */
 
-import type { FontSizeSettings } from '@/components/canvas/FontSizeEditor';
-
-/**
- * Patterns for edge font-size rules based on D2 edge connection syntax
- * Supports all 4 connection types: -> (forward), -- (undirected), <- (backward), <-> (bidirectional)
- */
-const EDGE_PATTERNS = [
-    // Forward arrows (->)
-    '(* -> *)[*]',
-    '(* -> *.*)[*]',
-    '(*.* -> *)[*]',
-    '(*.* -> *.*)[*]',
-    // Undirected connections (--)
-    '(* -- *)[*]',
-    '(* -- *.*)[*]',
-    '(*.* -- *)[*]',
-    '(*.* -- *.*)[*]',
-    // Backward arrows (<-)
-    '(* <- *)[*]',
-    '(* <- *.*)[*]',
-    '(*.* <- *)[*]',
-    '(*.* <- *.*)[*]',
-    // Bidirectional arrows (<->)
-    '(* <-> *)[*]',
-    '(* <-> *.*)[*]',
-    '(*.* <-> *)[*]',
-    '(*.* <-> *.*)[*]',
-];
+import type { FontSizeSettings } from '@/types/font-size';
+import { EDGE_PATTERNS, ARROW_TYPES, D2_REGEX } from './d2-constants';
 
 /**
  * Checks if a D2 code contains font-size rules (node or edge)
  */
 export function hasFontSizeRules(d2Code: string): boolean {
-    const nodeFontSizePattern = /\*\*:\s*\{[^}]*style\.font-size:/;
-    const edgeFontSizePattern = /\(\*.*->\s*\*[^)]*\)\[\*\]:\s*\{[^}]*style\.font-size:/;
-
-    return nodeFontSizePattern.test(d2Code) || edgeFontSizePattern.test(d2Code);
+    return D2_REGEX.NODE_FONT_SIZE.test(d2Code) || D2_REGEX.EDGE_FONT_SIZE.test(d2Code);
 }
 
 /**
@@ -51,14 +22,14 @@ export function extractFontSizeSettings(d2Code: string): Partial<FontSizeSetting
     };
 
     // Check for node font-size
-    const nodeMatch = d2Code.match(/\*\*:\s*\{\s*style\.font-size:\s*(\d+)/);
+    const nodeMatch = d2Code.match(D2_REGEX.NODE_FONT_SIZE_VALUE);
     if (nodeMatch) {
         settings.enableNodeFontSize = true;
         settings.nodeFontSize = nodeMatch[1];
     }
 
     // Check for edge font-size (any pattern)
-    const edgeMatch = d2Code.match(/\(\*.*->\s*\*[^)]*\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/);
+    const edgeMatch = d2Code.match(D2_REGEX.EDGE_FONT_SIZE_VALUE);
     if (edgeMatch) {
         settings.enableEdgeFontSize = true;
         settings.edgeFontSize = edgeMatch[1];
@@ -73,21 +44,13 @@ export function extractFontSizeSettings(d2Code: string): Partial<FontSizeSetting
 export function removeFontSizeRules(d2Code: string): string {
     let result = d2Code;
 
-    // Remove node font-size rule
-    // Remove node font-size rule blocks like:
-    // **: { style.font-size: 20 }
-    result = result.replace(/\*\*:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g, '');
+    // Remove node font-size rule blocks like: **: { style.font-size: 20 }
+    result = result.replace(D2_REGEX.REMOVE_NODE_FONT_SIZE, '');
 
-    // Remove any edge font-size rule blocks like:
-    // (something -> something)[*]: { style.font-size: 12 }
+    // Remove any edge font-size rule blocks like: (* -> *)[*]: { style.font-size: 12 }
     // This is intentionally permissive to cover formatting differences and
-    // multiple selector variants, while only removing blocks that contain
-    // a style.font-size property.
-    result = result.replace(/\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g, '');
-
-    // Also remove selectors that may include nested selectors with dots,
-    // e.g. (*.* -> *.*)[*]: { style.font-size: 8 }
-    result = result.replace(/\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\.font-size:[\s\S]*?\}\s*/g, '');
+    // multiple selector variants, while only removing blocks that contain a style.font-size property.
+    result = result.replace(D2_REGEX.REMOVE_EDGE_FONT_SIZE, '');
 
     return result;
 }
@@ -103,15 +66,7 @@ export function removeFontSizeRules(d2Code: string): string {
 function detectEdgePatternsInCode(d2Code: string): string[] {
     const found: Set<string> = new Set();
 
-    // Arrow types to detect: -> (forward), -- (undirected), <- (backward), <-> (bidirectional)
-    const arrowTypes = [
-        { pattern: '->', offset: 2, baseIndex: 0 },      // Forward
-        { pattern: '--', offset: 2, baseIndex: 4 },      // Undirected
-        { pattern: '<-', offset: 2, baseIndex: 8 },      // Backward
-        { pattern: '<->', offset: 3, baseIndex: 12 }     // Bidirectional
-    ];
-
-    arrowTypes.forEach(({ pattern, offset, baseIndex }) => {
+    ARROW_TYPES.forEach(({ pattern, offset, baseIndex }) => {
         let idx = 0;
         while (true) {
             const arrowPos = d2Code.indexOf(pattern, idx);
@@ -125,10 +80,10 @@ function detectEdgePatternsInCode(d2Code: string): string[] {
 
             // Left side: scan backwards to find an identifier token
             const leftSlice = d2Code.slice(0, arrowPos);
-            const leftMatch = leftSlice.match(/([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)\s*$/);
+            const leftMatch = leftSlice.match(D2_REGEX.LEFT_IDENTIFIER);
             // Right side: scan forwards to find an identifier token
             const rightSlice = d2Code.slice(arrowPos + offset);
-            const rightMatch = rightSlice.match(/^\s*([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)/);
+            const rightMatch = rightSlice.match(D2_REGEX.RIGHT_IDENTIFIER);
 
             const left = leftMatch ? leftMatch[1] : '';
             const right = rightMatch ? rightMatch[1] : '';
