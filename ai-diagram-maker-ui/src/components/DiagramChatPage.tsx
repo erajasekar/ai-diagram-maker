@@ -712,6 +712,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onNextRevision={revisionViewer.goToNextRevision}
               onRevertRevision={handleRevertRevision}
               isReverting={revisionViewer.isReverting}
+              onToggleFontSize={handleToggleFontSize}
             />
 
             <DiagramCanvas
@@ -750,7 +751,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 zoomControls.resetZoom();
               }}
               diagramType={getDiagramType(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
-              onToggleFontSize={handleToggleFontSize}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);

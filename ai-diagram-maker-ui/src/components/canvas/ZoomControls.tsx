@@ -1,6 +1,6 @@
 "use client";
 
-import { ZoomIn, ZoomOut, Maximize, RotateCw, Type } from "lucide-react";
+import { ZoomIn, ZoomOut, Maximize, RotateCw } from "lucide-react";
 import { ZOOM_CONFIG } from '@/lib/diagram-types';
 import { Button } from '@/components/ui/button';
 import type { ZoomControlsProps } from './types';
@@ -10,8 +10,7 @@ export const ZoomControls = ({
   onZoomIn,
   onZoomOut,
   onFitToPage,
-  onResetZoom,
-  onToggleFontSize
+  onResetZoom
 }: ZoomControlsProps) => {
   return (
     <div className="absolute bottom-4 left-4 flex flex-col gap-2 bg-background rounded-lg shadow-lg border border-border p-2">
@@ -34,15 +33,6 @@ export const ZoomControls = ({
         title="Zoom Out"
       >
         <ZoomOut className="w-4 h-4" />
-      </Button>
-      <Button
-        onClick={onToggleFontSize}
-        variant="outline"
-        size="icon"
-        className="w-10 h-10"
-        title="Font Size"
-      >
-        <Type className="w-4 h-4" />
       </Button>
       <Button
         onClick={onFitToPage}

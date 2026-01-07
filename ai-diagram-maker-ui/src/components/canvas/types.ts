@@ -25,7 +25,6 @@ export interface ZoomControlsProps {
     onZoomOut: () => void;
     onFitToPage: () => void;
     onResetZoom?: () => void;
-    onToggleFontSize?: () => void;
     className?: string;
 }
 
@@ -55,7 +54,6 @@ export interface DiagramCanvasProps {
     onZoomIn: () => void;
     onZoomOut: () => void;
     onResetZoom: () => void;
-    onToggleFontSize?: () => void;
     onElementClick?: (id: string, isTextClick?: boolean) => void;
     diagramType?: DiagramType;
 }
@@ -71,6 +69,8 @@ export interface DiagramCanvasHeaderProps {
     // View/Edit mode toggle
     viewMode?: ViewMode;
     onViewModeChange?: (mode: ViewMode) => void;
+    // Font size settings
+    onToggleFontSize?: () => void;
     // Revision viewer props
     showRevisionNavigator?: boolean;
     currentRevisionVersion?: number;
