@@ -157,65 +157,6 @@ export const DiagramCanvasHeader = ({
   isReverting = false,
   onToggleFontSize
 }: DiagramCanvasHeaderProps) => {
-
-  function FontSizeIconButton({ viewMode, onToggleFontSize }: { viewMode?: string; onToggleFontSize?: () => void }) {
-    if (viewMode !== 'code' || !onToggleFontSize) return null;
-    return (
-      <Button
-        onClick={onToggleFontSize}
-        variant="outline"
-        size="icon"
-        className="h-9 w-9"
-        title="Font Size"
-      >
-        <ALargeSmallIcon className="size-5" />
-      </Button>
-    );
-  }
-
-  function HeaderActions({ currentD2Code, compiledSvg, copySuccess, onCopy, onExportSvg, onExportPng, onFullscreen }: {
-    currentD2Code: string;
-    compiledSvg: string;
-    copySuccess: boolean;
-    onCopy: () => void;
-    onExportSvg: () => void;
-    onExportPng: (aspectRatio?: any) => Promise<void>;
-    onFullscreen?: () => void;
-  }) {
-    if (!currentD2Code) return null;
-    return (
-      <div className="flex items-center space-x-1">
-        <Button
-          onClick={onCopy}
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8"
-          title="Copy D2 Code"
-        >
-          <Copy className={`w-3.5 h-3.5 ${copySuccess ? 'text-green-600' : ''}`} />
-        </Button>
-        {compiledSvg && (
-          <>
-            <ExportMenu
-              onExportSvg={onExportSvg}
-              onExportPng={onExportPng}
-            />
-            {onFullscreen && (
-              <Button
-                onClick={onFullscreen}
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                title="Fullscreen"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-              </Button>
-            )}
-          </>
-        )}
-      </div>
-    );
-  }
   return (
     <div className="bg-background border-b border-border p-2 lg:p-4">
       {/* Mobile/Tablet: Stack title and buttons vertically */}
@@ -234,7 +175,17 @@ export const DiagramCanvasHeader = ({
           )}
 
           {/* Font Size Icon - Only show in Edit mode */}
-          <FontSizeIconButton viewMode={viewMode} onToggleFontSize={onToggleFontSize} />
+          {viewMode === 'code' && onToggleFontSize && (
+            <Button
+              onClick={onToggleFontSize}
+              variant="outline"
+              size="icon"
+              className="h-9 w-9"
+              title="Font Size"
+            >
+              <ALargeSmallIcon className="size-5" />
+            </Button>
+          )}
 
           {/* Revision Navigator */}
           {showRevisionNavigator && (
@@ -251,15 +202,38 @@ export const DiagramCanvasHeader = ({
           )}
 
           {/* Action Buttons */}
-          <HeaderActions
-            currentD2Code={currentD2Code}
-            compiledSvg={compiledSvg}
-            copySuccess={copySuccess}
-            onCopy={onCopy}
-            onExportSvg={onExportSvg}
-            onExportPng={onExportPng}
-            onFullscreen={onFullscreen}
-          />
+          {currentD2Code && (
+            <div className="flex items-center space-x-1">
+              <Button
+                onClick={onCopy}
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                title="Copy D2 Code"
+              >
+                <Copy className={`w-3.5 h-3.5 ${copySuccess ? 'text-green-600' : ''}`} />
+              </Button>
+              {compiledSvg && (
+                <>
+                  <ExportMenu
+                    onExportSvg={onExportSvg}
+                    onExportPng={onExportPng}
+                  />
+                  {onFullscreen && (
+                    <Button
+                      onClick={onFullscreen}
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      title="Fullscreen"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -280,7 +254,17 @@ export const DiagramCanvasHeader = ({
           )}
 
           {/* Font Size Icon - Only show in Edit mode (icon-only, larger) */}
-          <FontSizeIconButton viewMode={viewMode} onToggleFontSize={onToggleFontSize} />
+          {viewMode === 'code' && onToggleFontSize && (
+            <Button
+              onClick={onToggleFontSize}
+              variant="outline"
+              size="icon"
+              className="h-9 w-9"
+              title="Font Size"
+            >
+              <ALargeSmallIcon className="size-6" />
+            </Button>
+          )}
         </div>
         <div className="flex items-center space-x-2">
           {/* Revision Navigator - Always show for saved diagrams */}
@@ -298,15 +282,36 @@ export const DiagramCanvasHeader = ({
           )}
 
           {/* Action Buttons */}
-          <HeaderActions
-            currentD2Code={currentD2Code}
-            compiledSvg={compiledSvg}
-            copySuccess={copySuccess}
-            onCopy={onCopy}
-            onExportSvg={onExportSvg}
-            onExportPng={onExportPng}
-            onFullscreen={onFullscreen}
-          />
+          {currentD2Code && (
+            <>
+              <Button
+                onClick={onCopy}
+                variant="ghost"
+                size="icon"
+                title="Copy D2 Code"
+              >
+                <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
+              </Button>
+              {compiledSvg && (
+                <>
+                  <ExportMenu
+                    onExportSvg={onExportSvg}
+                    onExportPng={onExportPng}
+                  />
+                  {onFullscreen && (
+                    <Button
+                      onClick={onFullscreen}
+                      variant="ghost"
+                      size="icon"
+                      title="Fullscreen"
+                    >
+                      <Maximize2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>
