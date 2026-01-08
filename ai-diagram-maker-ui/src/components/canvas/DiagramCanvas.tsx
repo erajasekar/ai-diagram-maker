@@ -2,6 +2,7 @@
 
 import { Copy, Maximize2 } from "lucide-react";
 import { ALargeSmallIcon } from 'lucide-react';
+import { FontIcon } from '@/components/ui/FontIcon';
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
@@ -176,15 +177,7 @@ export const DiagramCanvasHeader = ({
 
           {/* Font Size Icon - Only show in Edit mode */}
           {viewMode === 'code' && onToggleFontSize && (
-            <Button
-              onClick={onToggleFontSize}
-              variant="outline"
-              size="icon"
-              className="h-9 w-9"
-              title="Font Size"
-            >
-              <ALargeSmallIcon className="size-5" />
-            </Button>
+            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size="lg" />
           )}
 
           {/* Revision Navigator */}
@@ -255,15 +248,7 @@ export const DiagramCanvasHeader = ({
 
           {/* Font Size Icon - Only show in Edit mode (icon-only, larger) */}
           {viewMode === 'code' && onToggleFontSize && (
-            <Button
-              onClick={onToggleFontSize}
-              variant="outline"
-              size="icon"
-              className="h-9 w-9"
-              title="Font Size"
-            >
-              <ALargeSmallIcon className="size-6" />
-            </Button>
+            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size="lg" />
           )}
         </div>
         <div className="flex items-center space-x-2">
