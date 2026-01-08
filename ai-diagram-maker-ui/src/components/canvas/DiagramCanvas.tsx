@@ -177,7 +177,7 @@ export const DiagramCanvasHeader = ({
 
           {/* Font Size Icon - Only show in Edit mode */}
           {viewMode === 'code' && onToggleFontSize && (
-            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size="lg" />
+            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
 
           {/* Revision Navigator */}
@@ -248,7 +248,7 @@ export const DiagramCanvasHeader = ({
 
           {/* Font Size Icon - Only show in Edit mode (icon-only, larger) */}
           {viewMode === 'code' && onToggleFontSize && (
-            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size="lg" />
+            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
         </div>
         <div className="flex items-center space-x-2">
