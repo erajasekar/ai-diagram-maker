@@ -163,7 +163,7 @@ export function D2WidgetPanel({
                 </div>
 
                 {/* Footer (use same Save flow) */}
-                <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSaveForFontSize} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} />
+                <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSaveForFontSize} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} fontSizeMode={true} />
             </div>
         );
     }
@@ -186,7 +186,7 @@ export function D2WidgetPanel({
                 selectedDiagramId={selectedDiagramId}
                 isTextSelection={isTextSelection}
             />
-            <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSave} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} />
+            <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSave} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} fontSizeMode={false} />
         </div>
     );
 }

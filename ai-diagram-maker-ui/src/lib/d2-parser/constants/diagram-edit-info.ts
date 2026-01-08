@@ -23,6 +23,9 @@ export type DiagramType =
  * These messages explain what can be edited in the panel vs what requires source code changes
  */
 export const DIAGRAM_EDIT_INFO_MESSAGES: Record<string, string> = {
+  // Specialized message shown when the font-size editor panel is open
+  fontSizePanel: 'Increase shape and connection font sizes to improve readability and produce higher-quality exported images. These settings only affect label rendering; structural edits (schema, relationships or topology) must be made in the diagram source. Click \u2018Save Changes\u2019 to apply.',
+
   structured: 'For ERD and UML diagrams the panel edits labels, colors and entity visibility. Schema, relationships or other structural changes must be made in the diagram source.',
 
   sequence: 'For Sequence diagrams you can edit actor/lifeline names, message labels and basic visual styling (colors, fonts). Ordering and interaction structure must be edited in the diagram source.',
@@ -54,8 +57,13 @@ export function getDiagramEditInfoMessage(
   isStructured: boolean = false,
   isSequence: boolean = false,
   isLayer: boolean = false,
-  diagramType?: DiagramType
+  diagramType?: DiagramType,
+  fontPanelOpen: boolean = false
 ): string {
+  if (fontPanelOpen) {
+    return DIAGRAM_EDIT_INFO_MESSAGES.fontSizePanel;
+  }
+
   if (isStructured) {
     return DIAGRAM_EDIT_INFO_MESSAGES.structured;
   }

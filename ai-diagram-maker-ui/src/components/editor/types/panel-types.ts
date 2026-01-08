@@ -39,4 +39,6 @@ export interface D2WidgetPanelFooterProps {
     isSequenceDiagram?: boolean;
     isLayerDiagram?: boolean;
     diagramType?: DiagramType;
+    // true when the font-size editor is being displayed
+    fontSizeMode?: boolean;
 }

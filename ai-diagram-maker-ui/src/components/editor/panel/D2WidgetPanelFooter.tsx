@@ -11,13 +11,15 @@ export function D2WidgetPanelFooter({
     isStructuredDiagram = false,
     isSequenceDiagram = false,
     isLayerDiagram = false,
-    diagramType
+    diagramType,
+    fontSizeMode = false,
 }: D2WidgetPanelFooterProps) {
     const message = getDiagramEditInfoMessage(
         isStructuredDiagram,
         isSequenceDiagram,
         isLayerDiagram,
-        diagramType
+        diagramType,
+        fontSizeMode
     );
 
     return (

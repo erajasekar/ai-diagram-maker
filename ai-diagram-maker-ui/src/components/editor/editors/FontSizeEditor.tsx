@@ -40,7 +40,7 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
         <div className="space-y-4">
             <SimpleInputField
                 id="node-font-size"
-                label="Node Font Size"
+                label="Shape Font Size"
                 value={nodeFontSize}
                 onChange={setNodeFontSize}
                 placeholder="16"
@@ -48,7 +48,7 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
             />
             <SimpleInputField
                 id="edge-font-size"
-                label="Edge Font Size"
+                label="Connection Font Size"
                 value={edgeFontSize}
                 onChange={setEdgeFontSize}
                 placeholder="14"
