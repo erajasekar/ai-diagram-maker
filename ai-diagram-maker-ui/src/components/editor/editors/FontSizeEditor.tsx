@@ -1,14 +1,9 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import type { FontSizeSettings } from '@/types/font-size';
+import type { FontSizeSettings, FontSizeEditorProps } from '@/types/font-size';
 import { extractFontSizeSettings } from '@/lib/d2-font-size-utils';
 import { SimpleInputField } from './components/FormFields';
-
-interface FontSizeEditorProps {
-    d2Code: string;
-    onSettingsChange: (settings: FontSizeSettings) => void;
-}
 
 export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps) {
     const [nodeFontSize, setNodeFontSize] = useState('16');
