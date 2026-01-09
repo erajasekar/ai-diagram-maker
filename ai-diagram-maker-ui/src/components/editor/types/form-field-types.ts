@@ -41,7 +41,7 @@ export interface StyleSectionProps {
 
 export interface SimpleInputFieldProps {
     id: string;
-    label: string;
+    label?: string;
     type?: string;
     value: string;
     onChange: (value: string) => void;

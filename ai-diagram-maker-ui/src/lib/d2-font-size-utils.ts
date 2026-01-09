@@ -8,7 +8,6 @@ import {
     NODE_FONT_SIZE_REGEX,
     EDGE_FONT_SIZE_REGEX,
     NODE_FONT_SIZE_VALUE_REGEX,
-    EDGE_FONT_SIZE_VALUE_REGEX,
     REMOVE_NODE_FONT_SIZE_REGEX,
     REMOVE_EDGE_FONT_SIZE_REGEX,
     LEFT_IDENTIFIER_REGEX,
@@ -28,7 +27,10 @@ export function hasFontSizeRules(d2Code: string): boolean {
 export function extractFontSizeSettings(d2Code: string): Partial<FontSizeSettings> {
     const settings: Partial<FontSizeSettings> = {
         enableNodeFontSize: false,
-        enableEdgeFontSize: false,
+        enableForwardFontSize: false,
+        enableBackwardFontSize: false,
+        enableUndirectedFontSize: false,
+        enableBidirectionalFontSize: false,
     };
 
     // Check for node font-size
@@ -38,11 +40,37 @@ export function extractFontSizeSettings(d2Code: string): Partial<FontSizeSetting
         settings.nodeFontSize = nodeMatch[1];
     }
 
-    // Check for edge font-size (any pattern)
-    const edgeMatch = d2Code.match(EDGE_FONT_SIZE_VALUE_REGEX);
-    if (edgeMatch) {
-        settings.enableEdgeFontSize = true;
-        settings.edgeFontSize = edgeMatch[1];
+    // Extract font-size for each connection type
+    // Forward arrows (->): patterns at indices 0-3
+    const forwardPattern = /\(\*\s*->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+    const forwardMatch = d2Code.match(forwardPattern);
+    if (forwardMatch) {
+        settings.enableForwardFontSize = true;
+        settings.forwardFontSize = forwardMatch[1];
+    }
+
+    // Undirected connections (--): patterns at indices 4-7
+    const undirectedPattern = /\(\*\s*--\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+    const undirectedMatch = d2Code.match(undirectedPattern);
+    if (undirectedMatch) {
+        settings.enableUndirectedFontSize = true;
+        settings.undirectedFontSize = undirectedMatch[1];
+    }
+
+    // Backward arrows (<-): patterns at indices 8-11
+    const backwardPattern = /\(\*\s*<-\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+    const backwardMatch = d2Code.match(backwardPattern);
+    if (backwardMatch) {
+        settings.enableBackwardFontSize = true;
+        settings.backwardFontSize = backwardMatch[1];
+    }
+
+    // Bidirectional arrows (<->): patterns at indices 12-15
+    const bidirectionalPattern = /\(\*\s*<->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+    const bidirectionalMatch = d2Code.match(bidirectionalPattern);
+    if (bidirectionalMatch) {
+        settings.enableBidirectionalFontSize = true;
+        settings.bidirectionalFontSize = bidirectionalMatch[1];
     }
 
     return settings;
@@ -66,15 +94,55 @@ export function removeFontSizeRules(d2Code: string): string {
 }
 
 /**
- * Generates D2 font-size rules based on settings
+ * Detect which arrow types are present in the D2 code
+ * Returns an object indicating which connection types (forward, backward, undirected, bidirectional) exist
  */
+export function detectArrowTypesInCode(d2Code: string): {
+    forward: boolean;
+    backward: boolean;
+    undirected: boolean;
+    bidirectional: boolean;
+} {
+    const result = {
+        forward: false,
+        backward: false,
+        undirected: false,
+        bidirectional: false,
+    };
+
+    ARROW_TYPES.forEach(({ pattern }) => {
+        let idx = 0;
+        while (true) {
+            const arrowPos = d2Code.indexOf(pattern, idx);
+            if (arrowPos === -1) break;
+
+            // Skip if this is part of a longer arrow (e.g., '<-' inside '<->')
+            if (pattern === '<-' && d2Code[arrowPos + 2] === '>') {
+                idx = arrowPos + 1;
+                continue;
+            }
+
+            // Found a valid arrow of this type
+            if (pattern === '->') result.forward = true;
+            else if (pattern === '--') result.undirected = true;
+            else if (pattern === '<-') result.backward = true;
+            else if (pattern === '<->') result.bidirectional = true;
+
+            idx = arrowPos + pattern.length;
+        }
+    });
+
+    return result;
+}
+
 /**
  * Detect which edge selector patterns are present in the D2 code
- * Returns an array of the EDGE_PATTERNS that should be emitted.
+ * Returns an array of the EDGE_PATTERNS with their indices that should be emitted.
  * Detects all 4 connection types: ->, --, <-, <->
  */
-function detectEdgePatternsInCode(d2Code: string): string[] {
-    const found: Set<string> = new Set();
+function detectEdgePatternsInCode(d2Code: string): Array<{ pattern: string; index: number }> {
+    const found: Array<{ pattern: string; index: number }> = [];
+    const foundSet = new Set<string>();
 
     ARROW_TYPES.forEach(({ pattern, offset, baseIndex }) => {
         let idx = 0;
@@ -100,16 +168,25 @@ function detectEdgePatternsInCode(d2Code: string): string[] {
             const leftNested = left.includes('.');
             const rightNested = right.includes('.');
 
-            if (!leftNested && !rightNested) found.add(EDGE_PATTERNS[baseIndex]);
-            if (!leftNested && rightNested) found.add(EDGE_PATTERNS[baseIndex + 1]);
-            if (leftNested && !rightNested) found.add(EDGE_PATTERNS[baseIndex + 2]);
-            if (leftNested && rightNested) found.add(EDGE_PATTERNS[baseIndex + 3]);
+            const addPattern = (relativeIndex: number) => {
+                const absoluteIndex = baseIndex + relativeIndex;
+                const edgePattern = EDGE_PATTERNS[absoluteIndex];
+                if (!foundSet.has(edgePattern)) {
+                    foundSet.add(edgePattern);
+                    found.push({ pattern: edgePattern, index: absoluteIndex });
+                }
+            };
+
+            if (!leftNested && !rightNested) addPattern(0);
+            if (!leftNested && rightNested) addPattern(1);
+            if (leftNested && !rightNested) addPattern(2);
+            if (leftNested && rightNested) addPattern(3);
 
             idx = arrowPos + offset;
         }
     });
 
-    return Array.from(found);
+    return found.sort((a, b) => a.index - b.index);
 }
 
 export function generateFontSizeRules(settings: FontSizeSettings, d2Code?: string): string {
@@ -122,14 +199,53 @@ export function generateFontSizeRules(settings: FontSizeSettings, d2Code?: strin
 }`);
     }
 
-    // Add edge font-size rules only for patterns that exist in the code
-    if (settings.enableEdgeFontSize && settings.edgeFontSize) {
-        const patternsToEmit = d2Code ? detectEdgePatternsInCode(d2Code) : EDGE_PATTERNS;
-        patternsToEmit.forEach(pattern => {
-            rules.push(`${pattern}: {
-  style.font-size: ${settings.edgeFontSize}
+    // Add edge font-size rules for each connection type separately
+    // Only emit patterns for connection types that:
+    // 1. The user has enabled (has a font size value)
+    // 2. Actually exist in the D2 code
+
+    if (d2Code) {
+        const patternsWithIndices = detectEdgePatternsInCode(d2Code);
+
+        // Forward arrows (->): indices 0-3
+        if (settings.enableForwardFontSize && settings.forwardFontSize) {
+            const forwardPatterns = patternsWithIndices.filter(p => p.index >= 0 && p.index < 4);
+            forwardPatterns.forEach(({ pattern }) => {
+                rules.push(`${pattern}: {
+  style.font-size: ${settings.forwardFontSize}
 }`);
-        });
+            });
+        }
+
+        // Undirected (--): indices 4-7
+        if (settings.enableUndirectedFontSize && settings.undirectedFontSize) {
+            const undirectedPatterns = patternsWithIndices.filter(p => p.index >= 4 && p.index < 8);
+            undirectedPatterns.forEach(({ pattern }) => {
+                rules.push(`${pattern}: {
+  style.font-size: ${settings.undirectedFontSize}
+}`);
+            });
+        }
+
+        // Backward (<-): indices 8-11
+        if (settings.enableBackwardFontSize && settings.backwardFontSize) {
+            const backwardPatterns = patternsWithIndices.filter(p => p.index >= 8 && p.index < 12);
+            backwardPatterns.forEach(({ pattern }) => {
+                rules.push(`${pattern}: {
+  style.font-size: ${settings.backwardFontSize}
+}`);
+            });
+        }
+
+        // Bidirectional (<->): indices 12-15
+        if (settings.enableBidirectionalFontSize && settings.bidirectionalFontSize) {
+            const bidirectionalPatterns = patternsWithIndices.filter(p => p.index >= 12 && p.index < 16);
+            bidirectionalPatterns.forEach(({ pattern }) => {
+                rules.push(`${pattern}: {
+  style.font-size: ${settings.bidirectionalFontSize}
+}`);
+            });
+        }
     }
 
     return rules.join('\n\n');

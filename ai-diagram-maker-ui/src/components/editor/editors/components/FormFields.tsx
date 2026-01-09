@@ -119,9 +119,11 @@ export function SimpleInputField({
 }: SimpleInputFieldProps) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
-        {label}
-      </Label>
+      {label ? (
+        <Label htmlFor={id} className="text-xs text-muted-foreground">
+          {label}
+        </Label>
+      ) : null}
       <Input
         id={id}
         type={type}

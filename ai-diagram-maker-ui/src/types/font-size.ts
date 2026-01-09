@@ -2,9 +2,16 @@ import type { ComponentType, SVGProps } from 'react';
 
 export interface FontSizeSettings {
     nodeFontSize: string;
-    edgeFontSize: string;
+    // Separate font sizes for each connection type
+    forwardFontSize: string;        // ->
+    backwardFontSize: string;       // <-
+    undirectedFontSize: string;     // --
+    bidirectionalFontSize: string;  // <->
     enableNodeFontSize: boolean;
-    enableEdgeFontSize: boolean;
+    enableForwardFontSize: boolean;
+    enableBackwardFontSize: boolean;
+    enableUndirectedFontSize: boolean;
+    enableBidirectionalFontSize: boolean;
 }
 
 export interface FontSizeEditorProps {
@@ -18,4 +25,12 @@ export interface FontIconProps {
     title?: string;
     /** size in pixels for the svg icon (width and height) */
     size?: number;
+}
+
+// Connection type metadata for UI rendering
+export interface ConnectionTypeInfo {
+    key: 'forward' | 'backward' | 'undirected' | 'bidirectional';
+    label: string;
+    pattern: string;
+    defaultSize: string;
 }
