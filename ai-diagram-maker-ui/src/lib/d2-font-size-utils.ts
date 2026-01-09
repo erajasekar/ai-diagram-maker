@@ -12,6 +12,10 @@ import {
     REMOVE_EDGE_FONT_SIZE_REGEX,
     LEFT_IDENTIFIER_REGEX,
     RIGHT_IDENTIFIER_REGEX,
+    FORWARD_FONT_SIZE_REGEX,
+    BACKWARD_FONT_SIZE_REGEX,
+    UNDIRECTED_FONT_SIZE_REGEX,
+    BIDIRECTIONAL_FONT_SIZE_REGEX,
 } from './d2-parser/parser/regex-constants';
 
 /**
@@ -42,32 +46,28 @@ export function extractFontSizeSettings(d2Code: string): Partial<FontSizeSetting
 
     // Extract font-size for each connection type
     // Forward arrows (->): patterns at indices 0-3
-    const forwardPattern = /\(\*\s*->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
-    const forwardMatch = d2Code.match(forwardPattern);
+    const forwardMatch = d2Code.match(FORWARD_FONT_SIZE_REGEX);
     if (forwardMatch) {
         settings.enableForwardFontSize = true;
         settings.forwardFontSize = forwardMatch[1];
     }
 
     // Undirected connections (--): patterns at indices 4-7
-    const undirectedPattern = /\(\*\s*--\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
-    const undirectedMatch = d2Code.match(undirectedPattern);
+    const undirectedMatch = d2Code.match(UNDIRECTED_FONT_SIZE_REGEX);
     if (undirectedMatch) {
         settings.enableUndirectedFontSize = true;
         settings.undirectedFontSize = undirectedMatch[1];
     }
 
     // Backward arrows (<-): patterns at indices 8-11
-    const backwardPattern = /\(\*\s*<-\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
-    const backwardMatch = d2Code.match(backwardPattern);
+    const backwardMatch = d2Code.match(BACKWARD_FONT_SIZE_REGEX);
     if (backwardMatch) {
         settings.enableBackwardFontSize = true;
         settings.backwardFontSize = backwardMatch[1];
     }
 
     // Bidirectional arrows (<->): patterns at indices 12-15
-    const bidirectionalPattern = /\(\*\s*<->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
-    const bidirectionalMatch = d2Code.match(bidirectionalPattern);
+    const bidirectionalMatch = d2Code.match(BIDIRECTIONAL_FONT_SIZE_REGEX);
     if (bidirectionalMatch) {
         settings.enableBidirectionalFontSize = true;
         settings.bidirectionalFontSize = bidirectionalMatch[1];
