@@ -5,10 +5,10 @@
 
 // LemonSqueezy variant IDs - extracted from checkout URLs
 export const LEMONSQUEEZY_VARIANT_IDS = {
-    PLUS_MONTHLY: '5a88b43e-8f43-4044-86fb-647131540f9f',
-    PLUS_YEARLY: '600ce2c8-a341-4490-9565-28eec6cad075',
-    MAX_MONTHLY: '15057d46-1e65-4118-b437-8c9568c463d3',
-    MAX_YEARLY: '98e72a5e-d86e-4882-b206-1801c0046fc2',
+    PLUS_MONTHLY: '929cc139-2ff4-485d-8bf7-81aa22e04b51',
+    PLUS_YEARLY: 'b8c942d6-eefa-4e0d-8baf-836a1c1fa84d',
+    MAX_MONTHLY: 'df52bf8c-1e8c-4900-a684-6d13ea6dc560',
+    MAX_YEARLY: '6090c3b1-f48b-42de-8ef9-48becddfbc02',
 } as const;
 
 // LemonSqueezy base checkout URL
