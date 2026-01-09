@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import type { FontSizeEditorProps } from '@/types/font-size';
 import { extractFontSizeSettings, detectArrowTypesInCode } from '@/lib/d2-font-size-utils';
 import { SimpleInputField } from './components/FormFields';
@@ -14,15 +14,6 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
     const [undirectedFontSize, setUndirectedFontSize] = useState('14');
     const [bidirectionalFontSize, setBidirectionalFontSize] = useState('14');
 
-    // Track the last extracted values from code to avoid overwriting user edits
-    const lastExtractedRef = useRef<{
-        nodeFontSize?: string;
-        forwardFontSize?: string;
-        backwardFontSize?: string;
-        undirectedFontSize?: string;
-        bidirectionalFontSize?: string;
-    }>({});
-
     // Detect which connection types exist in the code
     const [visibleTypes, setVisibleTypes] = useState({
         forward: false,
@@ -35,27 +26,22 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
     useEffect(() => {
         const extracted = extractFontSizeSettings(d2Code);
 
-        // Only update state if the extracted value changed from what we last saw in the code
-        // This prevents overwriting user edits when they haven't saved yet
-        if (extracted.nodeFontSize && extracted.nodeFontSize !== lastExtractedRef.current.nodeFontSize) {
+        // Update state with extracted values from saved code
+        // Only update if extracted value exists (to preserve defaults when nothing is saved)
+        if (extracted.nodeFontSize) {
             setNodeFontSize(extracted.nodeFontSize);
-            lastExtractedRef.current.nodeFontSize = extracted.nodeFontSize;
         }
-        if (extracted.forwardFontSize && extracted.forwardFontSize !== lastExtractedRef.current.forwardFontSize) {
+        if (extracted.forwardFontSize) {
             setForwardFontSize(extracted.forwardFontSize);
-            lastExtractedRef.current.forwardFontSize = extracted.forwardFontSize;
         }
-        if (extracted.backwardFontSize && extracted.backwardFontSize !== lastExtractedRef.current.backwardFontSize) {
+        if (extracted.backwardFontSize) {
             setBackwardFontSize(extracted.backwardFontSize);
-            lastExtractedRef.current.backwardFontSize = extracted.backwardFontSize;
         }
-        if (extracted.undirectedFontSize && extracted.undirectedFontSize !== lastExtractedRef.current.undirectedFontSize) {
+        if (extracted.undirectedFontSize) {
             setUndirectedFontSize(extracted.undirectedFontSize);
-            lastExtractedRef.current.undirectedFontSize = extracted.undirectedFontSize;
         }
-        if (extracted.bidirectionalFontSize && extracted.bidirectionalFontSize !== lastExtractedRef.current.bidirectionalFontSize) {
+        if (extracted.bidirectionalFontSize) {
             setBidirectionalFontSize(extracted.bidirectionalFontSize);
-            lastExtractedRef.current.bidirectionalFontSize = extracted.bidirectionalFontSize;
         }
 
         // Detect which arrow types are present in the code

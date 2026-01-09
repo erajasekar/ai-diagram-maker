@@ -106,14 +106,14 @@ export const LEFT_IDENTIFIER_REGEX = /([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+
 /** Matches D2 identifier (right side of arrow) */
 export const RIGHT_IDENTIFIER_REGEX = /^\s*([A-Za-z0-9_@\-.$$]+(?:\.[A-Za-z0-9_@\-.$$]+)*)/;
 
-/** Extracts font-size for forward arrows (->) */
-export const FORWARD_FONT_SIZE_REGEX = /\(\*\s*->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+/** Extracts font-size for forward arrows (->) - matches all variants */
+export const FORWARD_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
 
-/** Extracts font-size for backward arrows (<-) */
-export const BACKWARD_FONT_SIZE_REGEX = /\(\*\s*<-\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+/** Extracts font-size for backward arrows (<-) - matches all variants */
+export const BACKWARD_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*<-\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
 
-/** Extracts font-size for undirected connections (--) */
-export const UNDIRECTED_FONT_SIZE_REGEX = /\(\*\s*--\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+/** Extracts font-size for undirected connections (--) - matches all variants */
+export const UNDIRECTED_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*--\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
 
-/** Extracts font-size for bidirectional arrows (<->) */
-export const BIDIRECTIONAL_FONT_SIZE_REGEX = /\(\*\s*<->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+/** Extracts font-size for bidirectional arrows (<->) - matches all variants */
+export const BIDIRECTIONAL_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*<->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
