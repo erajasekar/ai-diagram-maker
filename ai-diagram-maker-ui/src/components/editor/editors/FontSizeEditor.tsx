@@ -13,7 +13,7 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
     const [backwardFontSize, setBackwardFontSize] = useState('14');
     const [undirectedFontSize, setUndirectedFontSize] = useState('14');
     const [bidirectionalFontSize, setBidirectionalFontSize] = useState('14');
-    
+
     // Track the last extracted values from code to avoid overwriting user edits
     const lastExtractedRef = useRef<{
         nodeFontSize?: string;
@@ -22,7 +22,7 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
         undirectedFontSize?: string;
         bidirectionalFontSize?: string;
     }>({});
-    
+
     // Detect which connection types exist in the code
     const [visibleTypes, setVisibleTypes] = useState({
         forward: false,
@@ -34,7 +34,7 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
     // Extract existing font size settings from D2 code and detect arrow types
     useEffect(() => {
         const extracted = extractFontSizeSettings(d2Code);
-        
+
         // Only update state if the extracted value changed from what we last saw in the code
         // This prevents overwriting user edits when they haven't saved yet
         if (extracted.nodeFontSize && extracted.nodeFontSize !== lastExtractedRef.current.nodeFontSize) {
@@ -98,41 +98,37 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
                     <Separator />
                     <div className="space-y-4">
                         <label className="text-sm font-medium">Connection Font Size</label>
-                        
+
                         {visibleTypes.forward && (
                             <ConnectionTypeFontInput
                                 type="forward"
-                                label="Forward"
                                 value={forwardFontSize}
                                 onChange={setForwardFontSize}
                                 placeholder="14"
                             />
                         )}
-                        
+
                         {visibleTypes.backward && (
                             <ConnectionTypeFontInput
                                 type="backward"
-                                label="Backward"
                                 value={backwardFontSize}
                                 onChange={setBackwardFontSize}
                                 placeholder="14"
                             />
                         )}
-                        
+
                         {visibleTypes.undirected && (
                             <ConnectionTypeFontInput
                                 type="undirected"
-                                label="Undirected"
                                 value={undirectedFontSize}
                                 onChange={setUndirectedFontSize}
                                 placeholder="14"
                             />
                         )}
-                        
+
                         {visibleTypes.bidirectional && (
                             <ConnectionTypeFontInput
                                 type="bidirectional"
-                                label="Bidirectional"
                                 value={bidirectionalFontSize}
                                 onChange={setBidirectionalFontSize}
                                 placeholder="14"

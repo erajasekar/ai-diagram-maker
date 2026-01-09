@@ -34,3 +34,10 @@ export interface ConnectionTypeInfo {
     pattern: string;
     defaultSize: string;
 }
+
+export interface ConnectionTypeFontInputProps {
+    type: 'forward' | 'backward' | 'undirected' | 'bidirectional';
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+}

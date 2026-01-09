@@ -64,8 +64,19 @@ export const ARROW_TYPES = [
     { pattern: '<->', offset: 3, baseIndex: 12 }     // Bidirectional
 ] as const;
 
+/**
+ * Connection type identifiers for font-size UI
+ */
+export const CONNECTION_TYPE_KEYS = {
+    FORWARD: 'forward',
+    BACKWARD: 'backward',
+    UNDIRECTED: 'undirected',
+    BIDIRECTIONAL: 'bidirectional',
+} as const;
+
 export type D2Shape = typeof D2_SHAPES[number];
 export type D2ConnectionType = typeof D2_CONNECTION_TYPES[number];
+export type ConnectionTypeKey = typeof CONNECTION_TYPE_KEYS[keyof typeof CONNECTION_TYPE_KEYS];
 
 // Re-export shared defaults from centralized file
 export { DEFAULT_D2_STYLES } from './default-styles';

@@ -2,14 +2,7 @@
 
 import { SimpleInputField } from './FormFields';
 import { ArrowRight, ArrowLeft, ArrowLeftRight, Minus } from 'lucide-react';
-
-interface ConnectionTypeFontInputProps {
-    type: 'forward' | 'backward' | 'undirected' | 'bidirectional';
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-    placeholder?: string;
-}
+import type { ConnectionTypeFontInputProps } from '@/types/font-size';
 
 const CONNECTION_ICONS = {
     forward: ArrowRight,
