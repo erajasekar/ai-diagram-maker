@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import type { FontSizeEditorProps } from '@/types/font-size';
 import { extractFontSizeSettings, detectArrowTypesInCode } from '@/lib/d2-font-size-utils';
 import { SimpleInputField } from './components/FormFields';
+import { Label } from '@/components/ui/label';
 import { ConnectionTypeFontInput } from './components/ConnectionTypeFontInput';
 import { Separator } from '@/components/ui/separator';
 
@@ -83,7 +84,7 @@ export function FontSizeEditor({ d2Code, onSettingsChange }: FontSizeEditorProps
                 <>
                     <Separator />
                     <div className="space-y-4">
-                        <label className="text-sm font-medium">Connection Font Size</label>
+                        <Label className="text-xs text-foreground">Connection Font Size</Label>
 
                         {visibleTypes.forward && (
                             <ConnectionTypeFontInput
