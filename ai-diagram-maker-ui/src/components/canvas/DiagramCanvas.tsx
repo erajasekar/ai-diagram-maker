@@ -270,7 +270,7 @@ export const DiagramCanvasHeader = ({
                 <>
                   <ExportMenu
                     onExportSvg={onExportSvg}
-                    onExportPng={onExportPng}                    onExportDrawio={onExportDrawio}                  />
+                    onExportPng={onExportPng} onExportDrawio={onExportDrawio} />
                   {onFullscreen && (
                     <Button
                       onClick={onFullscreen}
