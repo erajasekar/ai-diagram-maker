@@ -263,9 +263,9 @@ export function applyFontSizeToD2Code(d2Code: string, settings: FontSizeSettings
     const newRules = generateFontSizeRules(settings, d2Code);
 
     if (newRules) {
-        // Add new rules at the end of the code with proper spacing
-        result = result.trimEnd();
-        result += '\n\n' + newRules + '\n';
+        // Prepend new rules to the beginning of the code with proper spacing
+        result = result.trimStart();
+        result = newRules + '\n\n' + result;
     }
 
     return result;
