@@ -1,5 +1,6 @@
 'use client';
 
+import pako from 'pako';
 import { parseSvgToIntermediateModel } from './svg-parser';
 import { convertToMxGraphModel, generateMxGraphXml } from './mxgraph-generator';
 import { MX_FILE_METADATA } from '@/lib/constants/drawio-constants';
@@ -8,10 +9,8 @@ import { sanitizeFilename } from '@/lib/diagram-export';
 /**
  * Compress and base64 encode XML content for .drawio format
  */
-async function compressAndEncodeXml(xmlContent: string): Promise<string> {
+function compressAndEncodeXml(xmlContent: string): string {
     try {
-        // Dynamic import to avoid issues with bundlers
-        const pako = (await import('pako')).default;
 
         // Convert string to Uint8Array
         const encoder = new TextEncoder();
@@ -113,9 +112,7 @@ export async function exportDrawio(
 
         // Step 4: Compress and encode
         console.log('🗜️ Compressing diagram data...');
-        const compressedData = await compressAndEncodeXml(xmlContent);
-
-        // Step 5: Create .drawio file content
+        const compressedData = compressAndEncodeXml(xmlContent);
         const diagramId = generateDiagramId();
         const diagramName = filename ? sanitizeFilename(filename) : 'Diagram';
         const drawioContent = createDrawioFileContent(compressedData, diagramName, diagramId);
