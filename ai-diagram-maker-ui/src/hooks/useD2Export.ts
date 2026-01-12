@@ -1,5 +1,5 @@
 /**
- * Hook for D2 export functionality (SVG, PNG, clipboard)
+ * Hook for D2 export functionality (SVG, PNG, Draw.io, clipboard)
  * Handles all export and copy operations
  */
 
@@ -18,6 +18,7 @@ interface UseD2ExportReturn {
     copyD2Code: (viewMode: "chat" | "code") => Promise<void>;
     exportSvg: () => void;
     exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+    exportDrawio: () => Promise<void>;
 }
 
 export const useD2Export = ({
@@ -60,10 +61,23 @@ export const useD2Export = ({
         }
     }, [compiledSvg, currentDiagramTitle]);
 
+    const exportDrawio = useCallback(async () => {
+        if (!compiledSvg) return;
+
+        try {
+            // Dynamic import to avoid loading drawio dependencies unless needed
+            const { exportDiagramAsDrawio } = await import('@/lib/drawio');
+            await exportDiagramAsDrawio(compiledSvg, currentDiagramTitle);
+        } catch (error) {
+            console.error("Failed to export Draw.io:", error);
+        }
+    }, [compiledSvg, currentDiagramTitle]);
+
     return {
         copySuccess,
         copyD2Code,
         exportSvg,
-        exportPng
+        exportPng,
+        exportDrawio
     };
 };

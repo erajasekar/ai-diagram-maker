@@ -289,13 +289,13 @@ export const exportPng = async (
  */
 export interface ExportOptions {
   title?: string;
-  format: 'svg' | 'png';
+  format: 'svg' | 'png' | 'drawio';
   customFilename?: string;
   aspectRatio?: AspectRatio;
 }
 
 /**
- * Main export function that handles both SVG and PNG exports
+ * Main export function that handles SVG, PNG, and Draw.io exports
  * All exports are handled client-side for optimal performance
  */
 export const exportDiagram = async (
@@ -308,12 +308,17 @@ export const exportDiagram = async (
     throw new Error('SVG content is required for export');
   }
   
-  const filename = customFilename || generateExportFilename(title, format);
-  
   if (format === 'svg') {
+    const filename = customFilename || generateExportFilename(title, format);
     exportSvg(svgContent, filename);
   } else if (format === 'png') {
+    const filename = customFilename || generateExportFilename(title, format);
     await exportPng(svgContent, filename, aspectRatio);
+  } else if (format === 'drawio') {
+    // Dynamic import to avoid loading drawio dependencies unless needed
+    const { exportDiagramAsDrawio } = await import('@/lib/drawio');
+    const filename = customFilename || sanitizeFilename(title) || 'diagram';
+    await exportDiagramAsDrawio(svgContent, filename);
   } else {
     throw new Error(`Unsupported export format: ${format}`);
   }

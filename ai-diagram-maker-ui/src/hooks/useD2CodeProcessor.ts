@@ -42,6 +42,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   copyD2Code: (cMode: "chat" | "code") => Promise<void>;
   exportSvg: () => void;
   exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+  exportDrawio: () => Promise<void>;
   renderD2WithTerrastruct: (d2Code: string) => Promise<void>;
   saveDiagramToDatabase: (
     d2Code: string,
@@ -559,6 +560,18 @@ export const useD2CodeProcessor = ({
     }
   }, [compiledSvg, currentDiagramTitle]);
 
+  const exportDrawio = useCallback(async () => {
+    if (!compiledSvg) return;
+
+    try {
+      // Dynamic import to avoid loading drawio dependencies unless needed
+      const { exportDiagramAsDrawio } = await import('@/lib/drawio');
+      await exportDiagramAsDrawio(compiledSvg, currentDiagramTitle);
+    } catch (error) {
+      console.error("Draw.io export failed:", error);
+    }
+  }, [compiledSvg, currentDiagramTitle]);
+
   // Wrapper function to set both selectedDiagramId and isTextSelection
   const setSelectedDiagramIdWithTextFlag = useCallback(async (id: string | null, isTextClick: boolean = false) => {
     // Normalize duplicate composite IDs like 'Start::Start' for flowchart diagrams
@@ -621,6 +634,7 @@ export const useD2CodeProcessor = ({
     copyD2Code,
     exportSvg,
     exportPng,
+    exportDrawio,
     renderD2WithTerrastruct,
     saveDiagramToDatabase,
 

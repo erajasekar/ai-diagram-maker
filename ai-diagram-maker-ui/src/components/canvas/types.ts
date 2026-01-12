@@ -65,6 +65,7 @@ export interface DiagramCanvasHeaderProps {
     onCopy: () => void;
     onExportSvg: () => void;
     onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+    onExportDrawio?: () => Promise<void>;
     onFullscreen?: () => void;
     // View/Edit mode toggle
     viewMode?: ViewMode;
