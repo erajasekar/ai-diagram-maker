@@ -75,8 +75,39 @@ export function convertD2ToDrawio(
 }
 
 /**
+ * Convert D2 color to hex color for Draw.io
+ * D2 uses color codes like "B1" or direct hex colors like "#4caf50"
+ */
+function convertD2Color(color: string | undefined, defaultColor: string): string {
+    if (!color) return defaultColor;
+    
+    // If it's already a hex color, return it
+    if (color.startsWith('#')) return color;
+    
+    // D2 color palette mapping (simplified - these are approximations)
+    const d2ColorMap: Record<string, string> = {
+        'B1': '#0d47a1', // Blue
+        'B2': '#1976d2',
+        'B3': '#2196f3',
+        'B4': '#42a5f5',
+        'B5': '#64b5f6',
+        'B6': '#90caf9',
+        'B7': '#bbdefb',
+        'N1': '#212121', // Neutral/Black
+        'N2': '#424242',
+        'N3': '#616161',
+        'N4': '#757575',
+        'N5': '#9e9e9e',
+        'N6': '#bdbdbd',
+        'N7': '#e0e0e0',
+    };
+    
+    return d2ColorMap[color] || defaultColor;
+}
+
+/**
  * Extract shapes and edges from D2 diagram structure
- * D2 can have different structures, so we need to handle various cases
+ * D2 stores shapes in a 'shapes' array and connections in a 'connections' array
  */
 function extractShapesAndEdges(d2Diagram: D2Diagram): {
     shapes: D2Node[];
@@ -85,33 +116,60 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
     const shapes: D2Node[] = [];
     const edges: D2Edge[] = [];
 
-    // Try to extract from root if it exists
-    if (d2Diagram.root) {
-        if (d2Diagram.root.shapes) {
-            shapes.push(...extractNodes(d2Diagram.root.shapes));
-        }
-        if (d2Diagram.root.edges) {
-            edges.push(...extractEdges(d2Diagram.root.edges));
-        }
+    console.log('D2 Diagram structure:', JSON.stringify(d2Diagram, null, 2));
 
-        // Recursively extract from children
-        if (d2Diagram.root.children) {
-            d2Diagram.root.children.forEach((child) => {
-                if (child.shapes) shapes.push(...extractNodes(child.shapes));
-                if (child.edges) edges.push(...extractEdges(child.edges));
-            });
-        }
+    // D2 diagram structure (actual format from @terrastruct/d2):
+    // - shapes: array of shape objects with id, type, pos, width, height, label, fill, stroke, etc.
+    // - connections: array of connection objects with src, dst, label, stroke, etc.
+    
+    const diagramData: any = d2Diagram;
+    
+    // Extract shapes from D2's shapes array
+    if (Array.isArray(diagramData.shapes)) {
+        diagramData.shapes.forEach((shape: any) => {
+            if (shape && shape.id) {
+                const node: D2Node = {
+                    id: shape.id,
+                    label: shape.label || shape.id,
+                    shape: shape.type || 'rectangle', // D2 uses 'type' for shape
+                    style: {
+                        fill: convertD2Color(shape.fill, '#dae8fc'),
+                        stroke: convertD2Color(shape.stroke, '#6c8ebf'),
+                        strokeWidth: shape.strokeWidth || 2,
+                        opacity: shape.opacity || 1,
+                    },
+                    position: shape.pos || { x: 0, y: 0 },
+                    width: shape.width || DEFAULT_DRAWIO_CONFIG.defaultWidth,
+                    height: shape.height || DEFAULT_DRAWIO_CONFIG.defaultHeight,
+                };
+                shapes.push(node);
+            }
+        });
     }
-
-    // Also check top-level shapes and edges
-    if (d2Diagram.shapes) {
-        shapes.push(...extractNodes(d2Diagram.shapes));
-    }
-    if (d2Diagram.edges) {
-        edges.push(...extractEdges(d2Diagram.edges));
+    
+    // Extract connections from D2's connections array
+    if (Array.isArray(diagramData.connections)) {
+        diagramData.connections.forEach((conn: any) => {
+            if (conn && conn.src && conn.dst) {
+                const edge: D2Edge = {
+                    id: conn.id || `${conn.src}-${conn.dst}`,
+                    source: conn.src,
+                    target: conn.dst,
+                    label: conn.label || '',
+                    style: {
+                        stroke: convertD2Color(conn.stroke, '#000000'),
+                        strokeWidth: conn.strokeWidth || 2,
+                        opacity: conn.opacity || 1,
+                    },
+                };
+                edges.push(edge);
+            }
+        });
     }
 
     console.log(`Extracted ${shapes.length} shapes and ${edges.length} edges from D2 diagram`);
+    console.log('Shapes:', shapes);
+    console.log('Edges:', edges);
 
     return { shapes, edges };
 }
@@ -183,8 +241,8 @@ function createEdgeCell(
     sourceCellId: string,
     targetCellId: string
 ): string {
-    // Get edge style
-    const baseStyle = DRAWIO_EDGE_STYLES.default;
+    // Get edge style - use string literal to avoid type issues
+    const baseStyle = 'edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeWidth=2;';
     const finalStyle = generateDrawioStyle(baseStyle, edge.style);
 
     // Escape the label

@@ -70,7 +70,7 @@ class ServerD2Compiler {
       // Return both SVG and the diagram JSON structure
       return {
         svg,
-        diagram: result.diagram as D2Diagram
+        diagram: result.diagram as unknown as D2Diagram
       };
     } catch (compilationError: unknown) {
       console.error(`❌ D2_SERVER_COMPILER Server-side D2 compilation error:`, compilationError);
