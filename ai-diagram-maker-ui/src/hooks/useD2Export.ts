@@ -4,12 +4,12 @@
  */
 
 import { useState, useCallback } from 'react';
-import { 
-    exportSvg as exportSvgUtil, 
-    exportPng as exportPngUtil, 
+import {
+    exportSvg as exportSvgUtil,
+    exportPng as exportPngUtil,
     exportDrawio as exportDrawioUtil,
-    generateExportFilename, 
-    type AspectRatio 
+    generateExportFilename,
+    type AspectRatio
 } from '@/lib/diagram-export';
 import type { D2Diagram } from '@/types/drawio';
 

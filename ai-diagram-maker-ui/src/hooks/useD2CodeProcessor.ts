@@ -17,12 +17,12 @@ import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAct
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
-import { 
-  exportSvg as exportSvgUtil, 
-  exportPng as exportPngUtil, 
+import {
+  exportSvg as exportSvgUtil,
+  exportPng as exportPngUtil,
   exportDrawio as exportDrawioUtil,
-  generateExportFilename, 
-  type AspectRatio 
+  generateExportFilename,
+  type AspectRatio
 } from '@/lib/diagram-export';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
 import type { D2Diagram } from '@/types/drawio';

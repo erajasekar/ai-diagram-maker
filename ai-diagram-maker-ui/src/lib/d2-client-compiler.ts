@@ -31,12 +31,12 @@ export interface D2CompilationResult {
 class ClientD2Compiler {
   private d2Instance: D2 | null = null;
   private initializationPromise: Promise<void> | null = null;
-  
+
   // Debouncing and cancellation for streaming compilations
   private streamingCompilationTimeout: NodeJS.Timeout | null = null;
   private currentCompilationController: AbortController | null = null;
   private lastCompilationId = 0;
-  
+
   // Separate tracking for regular vs streaming compilations
   private isStreamingCompilation = false;
 
@@ -66,7 +66,7 @@ class ClientD2Compiler {
   async compile(d2Code: string, isStreaming: boolean = false): Promise<D2CompilationResult> {
     const compilationId = ++this.lastCompilationId;
     const startTime = performance.now();
-    
+
     if (!d2Code?.trim()) {
       return { error: "D2 code is required" };
     }
@@ -91,10 +91,10 @@ class ClientD2Compiler {
       //TODO : Single D2 instance is not working for editing diagram, so we are creating a new instance for each compilation.
       const d2 = new D2();
       const initTime = performance.now() - startTime;
-      
+
       const compilationType = isStreaming ? 'streaming' : 'regular';
       console.log(`🔧 D2_COMPILER Starting ${compilationType} D2 compilation ${compilationId}... Initialization time: ${initTime.toFixed(2)}ms`);
-      
+
       // Check if compilation was cancelled before compiling
       if (controller.signal.aborted) {
         console.log(`🚫 D2_COMPILER Compilation ${compilationId} cancelled before D2 compile`);
@@ -121,7 +121,7 @@ class ClientD2Compiler {
 
       const duration = performance.now() - startTime;
       console.log(`✅ D2_COMPILER ${compilationType} D2 compilation ${compilationId} successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
-      
+
       // Clear the controller if this compilation completed successfully
       if (this.currentCompilationController === controller) {
         this.currentCompilationController = null;
@@ -129,9 +129,9 @@ class ClientD2Compiler {
           this.isStreamingCompilation = false;
         }
       }
-      
+
       // Return both SVG and the diagram JSON structure
-      return { 
+      return {
         svg,
         diagram: result.diagram as D2Diagram
       };
@@ -143,7 +143,7 @@ class ClientD2Compiler {
       }
 
       console.error(`❌ Client-side D2 compilation ${compilationId} error:`, compilationError);
-      
+
       // Clear the controller on error
       if (this.currentCompilationController === controller) {
         this.currentCompilationController = null;
@@ -151,7 +151,7 @@ class ClientD2Compiler {
           this.isStreamingCompilation = false;
         }
       }
-      
+
       // Extract meaningful error message
       let errorMessage = "Failed to compile D2 code";
       if (compilationError && typeof compilationError === 'object' && 'message' in compilationError) {
@@ -174,7 +174,7 @@ class ClientD2Compiler {
       this.currentCompilationController.abort();
       this.currentCompilationController = null;
     }
-    
+
     // Clear any pending streaming compilation timeout
     if (this.streamingCompilationTimeout) {
       clearTimeout(this.streamingCompilationTimeout);

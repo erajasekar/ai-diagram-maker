@@ -699,7 +699,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               copySuccess={d2Processor.copySuccess}
               onCopy={() => d2Processor.copyD2Code(viewMode)}
               onExportSvg={d2Processor.exportSvg}
-              onExportPng={d2Processor.exportPng}              onExportDrawio={d2Processor.exportDrawio}              onFullscreen={() => setIsFullscreen(true)}
+              onExportPng={d2Processor.exportPng} onExportDrawio={d2Processor.exportDrawio} onFullscreen={() => setIsFullscreen(true)}
               viewMode={viewMode}
               onViewModeChange={d2Processor.compiledSvg ? setViewMode : undefined}
               showRevisionNavigator={d2Processor.currentDiagramId !== ''}

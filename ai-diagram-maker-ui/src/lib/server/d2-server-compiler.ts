@@ -46,14 +46,14 @@ class ServerD2Compiler {
    */
   async compile(d2Code: string): Promise<D2CompilationResult> {
     const startTime = performance.now();
-    
+
     if (!d2Code?.trim()) {
       return { error: "D2 code is required" };
     }
 
     try {
       console.log(`🔧 D2_SERVER_COMPILER Starting server-side D2 compilation...`);
-      
+
       // Create D2 instance - Node.js version handles WASM loading automatically
       const d2 = new D2();
 
@@ -66,15 +66,15 @@ class ServerD2Compiler {
 
       const duration = performance.now() - startTime;
       console.log(`✅ D2_SERVER_COMPILER Server-side D2 compilation successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
-      
+
       // Return both SVG and the diagram JSON structure
-      return { 
+      return {
         svg,
         diagram: result.diagram as D2Diagram
       };
     } catch (compilationError: unknown) {
       console.error(`❌ D2_SERVER_COMPILER Server-side D2 compilation error:`, compilationError);
-      
+
       // Extract meaningful error message
       let errorMessage = "Failed to compile D2 code";
       if (compilationError && typeof compilationError === 'object' && 'message' in compilationError) {

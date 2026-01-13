@@ -41,13 +41,13 @@ export const FullscreenDiagramViewer = ({
     // Save original overflow style and scroll position
     const originalOverflow = document.body.style.overflow;
     const originalScrollY = window.scrollY;
-    
+
     // Scroll to top to ensure header is visible
     window.scrollTo(0, 0);
-    
+
     // Prevent body scroll
     document.body.style.overflow = 'hidden';
-    
+
     // Restore on cleanup
     return () => {
       document.body.style.overflow = originalOverflow;
@@ -85,7 +85,7 @@ export const FullscreenDiagramViewer = ({
         <h2 className="text-lg font-semibold text-foreground absolute left-1/2 -translate-x-1/2">
           Diagram Fullscreen View
         </h2>
-        
+
         <div className="flex items-center gap-2 ml-auto">
           {/* Export Menu */}
           {compiledSvg && (
@@ -95,7 +95,7 @@ export const FullscreenDiagramViewer = ({
               onExportDrawio={onExportDrawio}
             />
           )}
-          
+
           {/* Close Button */}
           <Button
             onClick={onClose}
@@ -119,7 +119,7 @@ export const FullscreenDiagramViewer = ({
             onDoubleClick={zoomControls.fitToPage}
             className="bg-muted/30"
           />
-          
+
           {/* Zoom Controls */}
           <ZoomControls
             zoomScale={zoomControls.zoomScale}

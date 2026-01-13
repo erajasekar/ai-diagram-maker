@@ -53,12 +53,12 @@ export const sanitizeFilename = (filename: string): string => {
 export const generateExportFilename = (title: string, format: 'svg' | 'png' | 'drawio'): string => {
   const sanitizedTitle = sanitizeFilename(title);
   const timestamp = Date.now();
-  
+
   // If title is empty or just whitespace, use timestamp
   if (!sanitizedTitle || sanitizedTitle === 'diagram') {
     return `diagram-${timestamp}.${format}`;
   }
-  
+
   return `${sanitizedTitle}.${format}`;
 };
 
@@ -71,17 +71,17 @@ export const exportSvg = (svgContent: string, filename?: string): void => {
   }
 
   const finalFilename = filename || `diagram-${Date.now()}.svg`;
-  
+
   const blob = new Blob([svgContent], { type: "image/svg+xml" });
   const url = URL.createObjectURL(blob);
-  
+
   const link = document.createElement("a");
   link.href = url;
   link.download = finalFilename;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  
+
   URL.revokeObjectURL(url);
 };
 
@@ -94,7 +94,7 @@ export const exportSvg = (svgContent: string, filename?: string): void => {
  * @param aspectRatio - The aspect ratio for the output (default: 'original')
  */
 export const exportPngClientSide = async (
-  svgContent: string, 
+  svgContent: string,
   filename: string,
   aspectRatio: AspectRatio = 'original'
 ): Promise<void> => {
@@ -217,7 +217,7 @@ export const exportPngClientSide = async (
     // Load and draw the image
     await new Promise<void>((resolve, reject) => {
       const img = new Image();
-      
+
       img.onload = function () {
         try {
           // Calculate positioning to center the SVG in the canvas
@@ -303,26 +303,26 @@ export const exportDrawio = (
   }
 
   console.log('🎨 Converting D2 diagram to Draw.io format...');
-  
+
   try {
     // Convert D2 JSON to Draw.io XML
     const drawioXml = convertD2ToDrawio(d2Diagram);
-    
+
     const finalFilename = filename || `diagram-${Date.now()}.drawio`;
-    
+
     // Create and download the file
     const blob = new Blob([drawioXml], { type: 'application/xml' });
     const url = URL.createObjectURL(blob);
-    
+
     const link = document.createElement('a');
     link.href = url;
     link.download = finalFilename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    
+
     URL.revokeObjectURL(url);
-    
+
     console.log('✅ Draw.io export successful');
   } catch (error) {
     console.error('❌ Draw.io export failed:', error);
@@ -349,13 +349,13 @@ export const exportDiagram = async (
   options: ExportOptions
 ): Promise<void> => {
   const { title = '', format, customFilename, aspectRatio = 'original' } = options;
-  
+
   if (!svgContent) {
     throw new Error('SVG content is required for export');
   }
-  
+
   const filename = customFilename || generateExportFilename(title, format);
-  
+
   if (format === 'svg') {
     exportSvg(svgContent, filename);
   } else if (format === 'png') {
