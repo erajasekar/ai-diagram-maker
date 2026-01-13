@@ -2,8 +2,11 @@
  * Diagram Export Utilities
  * 
  * This module provides utilities for exporting diagrams in various formats,
- * including SVG and PNG with both client-side and server-side implementations.
+ * including SVG, PNG, and Draw.io with both client-side and server-side implementations.
  */
+
+import type { D2Diagram } from '@/types/drawio';
+import { convertD2ToDrawio } from '@/lib/converters/d2-to-drawio';
 
 /**
  * Aspect ratio options for PNG export
@@ -47,7 +50,7 @@ export const sanitizeFilename = (filename: string): string => {
 /**
  * Generates a filename for diagram export based on title and format
  */
-export const generateExportFilename = (title: string, format: 'svg' | 'png'): string => {
+export const generateExportFilename = (title: string, format: 'svg' | 'png' | 'drawio'): string => {
   const sanitizedTitle = sanitizeFilename(title);
   const timestamp = Date.now();
   
@@ -282,6 +285,49 @@ export const exportPng = async (
   console.log('🖼️ Exporting PNG client-side...');
   await exportPngClientSide(svgContent, finalFilename, aspectRatio);
   console.log('✅ PNG export successful');
+};
+
+/**
+ * Draw.io export using D2 compiled diagram JSON
+ * Converts D2 diagram structure to Draw.io XML format (mxGraphModel)
+ * 
+ * @param d2Diagram - The compiled D2 diagram JSON structure
+ * @param filename - Optional filename for the export
+ */
+export const exportDrawio = (
+  d2Diagram: D2Diagram | null | undefined,
+  filename?: string
+): void => {
+  if (!d2Diagram) {
+    throw new Error('D2 diagram data is required for Draw.io export');
+  }
+
+  console.log('🎨 Converting D2 diagram to Draw.io format...');
+  
+  try {
+    // Convert D2 JSON to Draw.io XML
+    const drawioXml = convertD2ToDrawio(d2Diagram);
+    
+    const finalFilename = filename || `diagram-${Date.now()}.drawio`;
+    
+    // Create and download the file
+    const blob = new Blob([drawioXml], { type: 'application/xml' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = finalFilename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    URL.revokeObjectURL(url);
+    
+    console.log('✅ Draw.io export successful');
+  } catch (error) {
+    console.error('❌ Draw.io export failed:', error);
+    throw new Error(`Failed to export Draw.io: ${error instanceof Error ? error.message : String(error)}`);
+  }
 };
 
 /**

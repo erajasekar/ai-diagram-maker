@@ -17,8 +17,15 @@ import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAct
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
-import { exportSvg as exportSvgUtil, exportPng as exportPngUtil, generateExportFilename, type AspectRatio } from '@/lib/diagram-export';
+import { 
+  exportSvg as exportSvgUtil, 
+  exportPng as exportPngUtil, 
+  exportDrawio as exportDrawioUtil,
+  generateExportFilename, 
+  type AspectRatio 
+} from '@/lib/diagram-export';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
+import type { D2Diagram } from '@/types/drawio';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -42,6 +49,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
   copyD2Code: (cMode: "chat" | "code") => Promise<void>;
   exportSvg: () => void;
   exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+  exportDrawio: () => void;
   renderD2WithTerrastruct: (d2Code: string) => Promise<void>;
   saveDiagramToDatabase: (
     d2Code: string,
@@ -98,6 +106,7 @@ export const useD2CodeProcessor = ({
   const [editableD2Code, setEditableD2Code] = useState<string>("");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
   const [compiledSvg, setCompiledSvg] = useState<string>("");
+  const [compiledDiagram, setCompiledDiagram] = useState<D2Diagram | null>(null);
   const [compilationError, setCompilationError] = useState<string>("");
   const [isErrorFromLLM, setIsErrorFromLLM] = useState<boolean>(false);
   const [isAutoFixingError, setIsAutoFixingError] = useState<boolean>(false);
@@ -340,6 +349,10 @@ export const useD2CodeProcessor = ({
 
       if (result.svg) {
         setCompiledSvg(result.svg);
+        // Store the compiled diagram JSON for Draw.io export
+        if (result.diagram) {
+          setCompiledDiagram(result.diagram);
+        }
         setRetryCount(0);
         setIsAutoFixingError(false);
         setIsErrorFromLLM(false); // Clear error source on successful compilation
@@ -558,7 +571,21 @@ export const useD2CodeProcessor = ({
       // You could show a toast notification here if you have one
     }
   }, [compiledSvg, currentDiagramTitle]);
+  const exportDrawio = useCallback(() => {
+    if (!compiledDiagram) {
+      console.warn("No compiled diagram data available for Draw.io export");
+      return;
+    }
 
+    const filename = generateExportFilename(currentDiagramTitle, 'drawio');
+
+    try {
+      exportDrawioUtil(compiledDiagram, filename);
+    } catch (error) {
+      console.error("Draw.io export failed:", error);
+      // Could show toast notification here
+    }
+  }, [compiledDiagram, currentDiagramTitle]);
   // Wrapper function to set both selectedDiagramId and isTextSelection
   const setSelectedDiagramIdWithTextFlag = useCallback(async (id: string | null, isTextClick: boolean = false) => {
     // Normalize duplicate composite IDs like 'Start::Start' for flowchart diagrams
@@ -621,6 +648,7 @@ export const useD2CodeProcessor = ({
     copyD2Code,
     exportSvg,
     exportPng,
+    exportDrawio,
     renderD2WithTerrastruct,
     saveDiagramToDatabase,
 

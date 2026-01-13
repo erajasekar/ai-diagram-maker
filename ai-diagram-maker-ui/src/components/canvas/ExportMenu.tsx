@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ChevronDown, Image as ImageIcon, FileCode } from "lucide-react";
+import { Download, ChevronDown, Image as ImageIcon, FileCode, Network } from "lucide-react";
 import { ASPECT_RATIOS, type AspectRatio } from '@/lib/diagram-export';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
@@ -19,18 +19,20 @@ import { useState, useEffect } from 'react';
 interface ExportMenuProps {
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+  onExportDrawio?: () => void;
   variant?: "ghost" | "default" | "outline";
   size?: "sm" | "default" | "icon";
 }
 
 /**
  * Reusable export menu component for diagram export functionality
- * Provides SVG export and PNG export with multiple aspect ratio options
+ * Provides SVG, PNG, and Draw.io export with multiple aspect ratio options for PNG
  * On mobile, PNG options are shown inline instead of in a submenu for better UX
  */
 export const ExportMenu = ({
   onExportSvg,
   onExportPng,
+  onExportDrawio,
   variant = "ghost",
   size = "sm"
 }: ExportMenuProps) => {
@@ -104,6 +106,17 @@ export const ExportMenu = ({
               ))}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+        )}
+
+        {/* Draw.io export option */}
+        {onExportDrawio && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={onExportDrawio} className="cursor-pointer">
+              <Network className="w-4 h-4 mr-2" />
+              Export as Draw.io
+            </DropdownMenuItem>
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

@@ -8,6 +8,7 @@
 import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
 import { config } from '@/lib/config';
+import type { D2Diagram } from '@/types/drawio';
 
 // D2 configuration - uses centralized config
 const getD2Config = () => {
@@ -28,6 +29,7 @@ const getRenderOptions = () => ({
 
 export interface D2CompilationResult {
   svg?: string;
+  diagram?: D2Diagram; // The compiled diagram JSON structure
   error?: string;
   details?: string;
 }
@@ -65,7 +67,11 @@ class ServerD2Compiler {
       const duration = performance.now() - startTime;
       console.log(`✅ D2_SERVER_COMPILER Server-side D2 compilation successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
       
-      return { svg };
+      // Return both SVG and the diagram JSON structure
+      return { 
+        svg,
+        diagram: result.diagram as D2Diagram
+      };
     } catch (compilationError: unknown) {
       console.error(`❌ D2_SERVER_COMPILER Server-side D2 compilation error:`, compilationError);
       

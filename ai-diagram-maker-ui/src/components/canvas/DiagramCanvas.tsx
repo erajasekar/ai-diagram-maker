@@ -144,6 +144,7 @@ export const DiagramCanvasHeader = ({
   onCopy,
   onExportSvg,
   onExportPng,
+  onExportDrawio,
   onFullscreen,
   viewMode = 'chat',
   onViewModeChange,
@@ -211,6 +212,7 @@ export const DiagramCanvasHeader = ({
                   <ExportMenu
                     onExportSvg={onExportSvg}
                     onExportPng={onExportPng}
+                    onExportDrawio={onExportDrawio}
                   />
                   {onFullscreen && (
                     <Button
@@ -282,6 +284,7 @@ export const DiagramCanvasHeader = ({
                   <ExportMenu
                     onExportSvg={onExportSvg}
                     onExportPng={onExportPng}
+                    onExportDrawio={onExportDrawio}
                   />
                   {onFullscreen && (
                     <Button

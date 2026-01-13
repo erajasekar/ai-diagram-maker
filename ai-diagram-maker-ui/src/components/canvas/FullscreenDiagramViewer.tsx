@@ -14,6 +14,7 @@ interface FullscreenDiagramViewerProps {
   onClose: () => void;
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+  onExportDrawio?: () => void;
 }
 
 /**
@@ -24,7 +25,8 @@ export const FullscreenDiagramViewer = ({
   compiledSvg,
   onClose,
   onExportSvg,
-  onExportPng
+  onExportPng,
+  onExportDrawio
 }: FullscreenDiagramViewerProps) => {
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
@@ -90,6 +92,7 @@ export const FullscreenDiagramViewer = ({
             <ExportMenu
               onExportSvg={onExportSvg}
               onExportPng={onExportPng}
+              onExportDrawio={onExportDrawio}
             />
           )}
           
