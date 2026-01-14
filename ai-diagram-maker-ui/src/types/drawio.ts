@@ -16,6 +16,8 @@ export interface D2Node {
     width?: number;
     height?: number;
     parent?: string;
+    fields?: Array<{ name: string; type: string; constraint?: string }>;
+    columns?: Array<any>;
 }
 
 /**
@@ -29,6 +31,8 @@ export interface D2Edge {
     isCurve?: boolean;
     borderRadius?: number;
     route?: Array<{ x: number; y: number }>;
+    srcArrow?: string;
+    dstArrow?: string;
     style?: D2Style;
     points?: D2Point[];
 }

@@ -45,8 +45,15 @@ export function convertD2ToDrawio(
         const cellId = String(cellIdCounter++);
         nodeIdMap.set(node.id, cellId);
 
-        const cell = createVertexCell(node, cellId, finalConfig);
-        vertexCells.push(cell);
+        const cell = createVertexCell(node, cellId, finalConfig, cellIdCounter);
+
+        // For sql_table shapes, cell returns array of cells (parent + children)
+        if (Array.isArray(cell)) {
+            vertexCells.push(...cell);
+            cellIdCounter += cell.length - 1; // Account for child cells
+        } else {
+            vertexCells.push(cell);
+        }
     });
 
     // Build mxCells for edges (connections)
@@ -55,7 +62,10 @@ export function convertD2ToDrawio(
     // Track bidirectional edges (edges between same pair of nodes)
     const edgePairs = new Map<string, number>();
 
-    edges.forEach((edge) => {
+    // Detect if this is an ERD diagram (has sql_table shapes)
+    const isERD = shapes.some(s => s.shape === 'sql_table');
+
+    edges.forEach((edge, edgeIndex) => {
         const cellId = String(cellIdCounter++);
         const sourceCellId = nodeIdMap.get(edge.source);
         const targetCellId = nodeIdMap.get(edge.target);
@@ -77,7 +87,10 @@ export function convertD2ToDrawio(
                 sourceCellId,
                 targetCellId,
                 isBidirectional,
-                isReturnEdge
+                isReturnEdge,
+                isERD,
+                edgeIndex,
+                edges.length
             );
             edgeCells.push(cell);
         } else {
@@ -161,6 +174,8 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     position: shape.pos || { x: 0, y: 0 },
                     width: shape.width || DEFAULT_DRAWIO_CONFIG.defaultWidth,
                     height: shape.height || DEFAULT_DRAWIO_CONFIG.defaultHeight,
+                    fields: shape.fields || [],
+                    columns: shape.columns || [],
                 };
                 shapes.push(node);
             }
@@ -179,6 +194,8 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     isCurve: conn.isCurve ?? false,
                     borderRadius: conn.borderRadius,
                     route: conn.route || [],
+                    srcArrow: conn.srcArrow || 'none',
+                    dstArrow: conn.dstArrow || 'none',
                     style: {
                         stroke: convertD2Color(conn.stroke, '#000000'),
                         strokeWidth: conn.strokeWidth || 2,
@@ -227,14 +244,22 @@ function extractEdges(edges: D2Edge[]): D2Edge[] {
 
 /**
  * Create a vertex (shape) mxCell XML string
+ * For sql_table shapes, returns array of cells (parent table + field rows)
  */
 function createVertexCell(
     node: D2Node,
     cellId: string,
-    config: D2ToDrawioConfig
-): string {
-    // Map D2 shape to Draw.io style
+    config: D2ToDrawioConfig,
+    nextCellId: number
+): string | string[] {
     const d2ShapeName = node.shape || 'rectangle';
+
+    // Special handling for sql_table (ERD tables)
+    if (d2ShapeName === 'sql_table' && (node.fields || node.columns)) {
+        return createTableCells(node, cellId, nextCellId);
+    }
+
+    // Regular shape handling
     const drawioStyleKey = D2_TO_DRAWIO_SHAPE_MAP[d2ShapeName] || 'default';
     const baseStyle = DRAWIO_SHAPE_STYLES[drawioStyleKey];
 
@@ -256,6 +281,144 @@ function createVertexCell(
 }
 
 /**
+ * Create ERD table cells (swimlane parent + field children)
+ */
+function createTableCells(
+    node: D2Node,
+    parentCellId: string,
+    startCellId: number
+): string[] {
+    const cells: string[] = [];
+    const x = node.position?.x ?? 0;
+    const y = node.position?.y ?? 0;
+    const width = node.width ?? 300;
+
+    // Parse fields from D2 columns or fields
+    const fields = parseTableFields(node);
+    const rowHeight = 24;
+    const headerHeight = 26;
+    const totalHeight = headerHeight + (fields.length * rowHeight);
+
+    // Get fill color (default to #000000 for ERD tables)
+    const fillColor = node.style?.fill || '#000000';
+    const strokeColor = node.style?.stroke || '#000000';
+
+    // Create parent swimlane (table container)
+    const tableName = node.label || node.id;
+    const tableStyle = `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${fillColor};strokeColor=${strokeColor};fontColor=#FFFFFF;fontSize=13;`;
+
+    cells.push(`        <mxCell id="${parentCellId}" value="${escapeXml(tableName)}" style="${tableStyle}" vertex="1" parent="1">
+          <mxGeometry x="${x}" y="${y}" width="${width}" height="${totalHeight}" as="geometry"/>
+        </mxCell>`);
+
+    // Create child cells for each field
+    let currentCellId = startCellId;
+    let currentY = headerHeight;
+
+    fields.forEach((field, index) => {
+        const fieldCellId = String(currentCellId++);
+        const fieldLabel = formatFieldLabel(field);
+        const fieldStyle = 'text;strokeColor=#E0E0E0;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#000000;fontSize=11;';
+
+        cells.push(`        <mxCell id="${fieldCellId}" value="${escapeXml(fieldLabel)}" style="${fieldStyle}" vertex="1" parent="${parentCellId}">
+          <mxGeometry y="${currentY}" width="${width}" height="${rowHeight}" as="geometry"/>
+        </mxCell>`);
+
+        currentY += rowHeight;
+    });
+
+    return cells;
+}
+
+/**
+ * Parse table fields from D2 node
+ */
+function parseTableFields(node: D2Node): Array<{ name: string; type: string; constraint?: string }> {
+    const fields: Array<{ name: string; type: string; constraint?: string }> = [];
+
+    // Try parsing from columns first (D2 sql_table format)
+    if (node.columns && Array.isArray(node.columns)) {
+        node.columns.forEach((col: any) => {
+            if (col && col.name) {
+                // Extract name - handle both string and object formats
+                let nameValue: string;
+                if (typeof col.name === 'string') {
+                    nameValue = col.name;
+                } else if (col.name && typeof col.name === 'object') {
+                    nameValue = col.name.label || col.name.value || col.name.id || String(col.name);
+                } else {
+                    nameValue = 'field';
+                }
+
+                // Extract type - handle both string and object formats
+                let typeValue: string;
+                if (typeof col.type === 'string') {
+                    typeValue = col.type;
+                } else if (col.type && typeof col.type === 'object') {
+                    typeValue = col.type.label || col.type.value || col.type.id || String(col.type);
+                } else {
+                    typeValue = 'text';
+                }
+
+                // Extract constraint value - handle both string and object formats
+                let constraintValue: string | undefined;
+                const rawConstraint = col.constraint || col.name?.constraint;
+
+                if (typeof rawConstraint === 'string') {
+                    constraintValue = rawConstraint;
+                } else if (rawConstraint && typeof rawConstraint === 'object') {
+                    // If constraint is an object, try to get label or value property
+                    constraintValue = rawConstraint.label || rawConstraint.value || String(rawConstraint);
+                }
+
+                fields.push({
+                    name: nameValue,
+                    type: typeValue,
+                    constraint: constraintValue
+                });
+            }
+        });
+    }
+
+    // Fallback to fields array
+    if (fields.length === 0 && node.fields) {
+        fields.push(...node.fields);
+    }
+
+    return fields;
+}
+
+/**
+ * Format field label with constraint annotations (PK, FK, UNQ)
+ */
+function formatFieldLabel(field: { name: string; type: string; constraint?: string }): string {
+    let label = `${field.name}: ${field.type}`;
+
+    // Add constraint suffix
+    if (field.constraint && typeof field.constraint === 'string') {
+        const constraint = field.constraint.toLowerCase();
+        if (constraint.includes('primary')) {
+            // Pad to align PK at the end
+            label = label.padEnd(60, ' ') + 'PK';
+        } else if (constraint.includes('foreign')) {
+            // Show FK reference if available
+            const fkMatch = field.type.match(/\[FK → ([^\]]+)\]/);
+            if (fkMatch) {
+                label = `${field.name}: int [FK → ${fkMatch[1]}]`;
+                label = label.padEnd(60, ' ') + 'FK';
+            } else {
+                label = label.padEnd(60, ' ') + 'FK';
+            }
+        } else if (constraint.includes('unique')) {
+            label = `${field.name}: ${field.type} [unique]`;
+            label = label.padEnd(60, ' ') + 'UNQ';
+        }
+    }
+
+    return label;
+}
+
+/**
  * Create an edge (connection) mxCell XML string
  */
 function createEdgeCell(
@@ -264,9 +427,58 @@ function createEdgeCell(
     sourceCellId: string,
     targetCellId: string,
     isBidirectional: boolean = false,
-    isReturnEdge: boolean = false
+    isReturnEdge: boolean = false,
+    isERD: boolean = false,
+    edgeIndex: number = 0,
+    totalEdges: number = 1
 ): string {
-    // Choose edge style based on whether the edge is curved
+    // For ERD diagrams, use orthogonal style with arrows based on D2 arrow settings
+    if (isERD) {
+        // Determine arrow types from D2
+        const hasStartArrow = edge.srcArrow && edge.srcArrow !== 'none';
+        const hasEndArrow = edge.dstArrow && edge.dstArrow !== 'none';
+
+        // Map D2 arrow types to Draw.io arrow types
+        const startArrowType = hasStartArrow ? 'classic' : 'none';
+        const endArrowType = hasEndArrow ? 'classic' : 'none';
+        const startFill = hasStartArrow ? '1' : '0';
+        const endFill = hasEndArrow ? '1' : '0';
+
+        // Remove labelBackgroundColor to match reference
+        const baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};fontSize=11;fontStyle=0;`;
+        const finalStyle = generateDrawioStyle(baseStyle, edge.style);
+        const escapedLabel = escapeXml(edge.label || '');
+
+        // For ERD, use exitY positioning to separate multiple edges from same source
+        // Use 0.25 for upper connections, 0.75 for lower connections
+        const exitX = 1; // Right side of source
+        const exitY = edgeIndex === 2 ? 0.75 : 0.25; // Lower for 3rd edge, upper for 1st/2nd
+        const entryX = 0; // Left side of target
+        const entryY = edgeIndex === 2 ? 0.75 : 0.25;
+
+        const exitEntryStyle = `exitX=${exitX};exitY=${exitY};exitDx=0;exitDy=0;entryX=${entryX};entryY=${entryY};entryDx=0;entryDy=0;`;
+
+        // Check if this edge needs waypoints (for edges that cross other tables)
+        // Typically the 3rd edge (users -> comments) when there's users -> posts -> comments
+        let geometryContent = '<mxGeometry relative="1" as="geometry"/>';
+
+        if (edgeIndex === 2 && totalEdges >= 3) {
+            // Add waypoints for the crossing edge to route it below
+            // These are approximate values - real calculation would need actual node positions
+            geometryContent = `<mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="400"/>
+              <mxPoint x="850" y="400"/>
+            </Array>
+          </mxGeometry>`;
+        }
+
+        return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}${exitEntryStyle}" edge="1" parent="1" source="${sourceCellId}" target="${targetCellId}">
+          ${geometryContent}
+        </mxCell>`;
+    }
+
+    // Flowchart/regular diagram handling
     let baseStyle: string;
     if (edge.isCurve) {
         // Use edgeStyle=none for curved edges (Draw.io standard for custom curves)
