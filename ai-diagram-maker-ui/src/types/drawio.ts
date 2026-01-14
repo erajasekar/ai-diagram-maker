@@ -26,6 +26,9 @@ export interface D2Edge {
     source: string;
     target: string;
     label?: string;
+    isCurve?: boolean;
+    borderRadius?: number;
+    route?: Array<{ x: number; y: number }>;
     style?: D2Style;
     points?: D2Point[];
 }

@@ -51,6 +51,10 @@ export function convertD2ToDrawio(
 
     // Build mxCells for edges (connections)
     const edgeCells: string[] = [];
+
+    // Track bidirectional edges (edges between same pair of nodes)
+    const edgePairs = new Map<string, number>();
+
     edges.forEach((edge) => {
         const cellId = String(cellIdCounter++);
         const sourceCellId = nodeIdMap.get(edge.source);
@@ -58,7 +62,23 @@ export function convertD2ToDrawio(
 
         // Only create edge if both source and target exist
         if (sourceCellId && targetCellId) {
-            const cell = createEdgeCell(edge, cellId, sourceCellId, targetCellId);
+            // Check for bidirectional edges by creating a sorted key
+            const pairKey = [edge.source, edge.target].sort().join('||');
+            const pairCount = edgePairs.get(pairKey) || 0;
+            edgePairs.set(pairKey, pairCount + 1);
+
+            // Determine if this is part of a bidirectional pair
+            const isBidirectional = pairCount > 0;
+            const isReturnEdge = edge.source > edge.target; // Reverse alphabetical order
+
+            const cell = createEdgeCell(
+                edge,
+                cellId,
+                sourceCellId,
+                targetCellId,
+                isBidirectional,
+                isReturnEdge
+            );
             edgeCells.push(cell);
         } else {
             console.warn(`Skipping edge ${edge.id}: source or target not found`, {
@@ -80,10 +100,10 @@ export function convertD2ToDrawio(
  */
 function convertD2Color(color: string | undefined, defaultColor: string): string {
     if (!color) return defaultColor;
-    
+
     // If it's already a hex color, return it
     if (color.startsWith('#')) return color;
-    
+
     // D2 color palette mapping (simplified - these are approximations)
     const d2ColorMap: Record<string, string> = {
         'B1': '#0d47a1', // Blue
@@ -101,7 +121,7 @@ function convertD2Color(color: string | undefined, defaultColor: string): string
         'N6': '#bdbdbd',
         'N7': '#e0e0e0',
     };
-    
+
     return d2ColorMap[color] || defaultColor;
 }
 
@@ -121,9 +141,9 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
     // D2 diagram structure (actual format from @terrastruct/d2):
     // - shapes: array of shape objects with id, type, pos, width, height, label, fill, stroke, etc.
     // - connections: array of connection objects with src, dst, label, stroke, etc.
-    
+
     const diagramData: any = d2Diagram;
-    
+
     // Extract shapes from D2's shapes array
     if (Array.isArray(diagramData.shapes)) {
         diagramData.shapes.forEach((shape: any) => {
@@ -146,7 +166,7 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
             }
         });
     }
-    
+
     // Extract connections from D2's connections array
     if (Array.isArray(diagramData.connections)) {
         diagramData.connections.forEach((conn: any) => {
@@ -156,6 +176,9 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     source: conn.src,
                     target: conn.dst,
                     label: conn.label || '',
+                    isCurve: conn.isCurve ?? false,
+                    borderRadius: conn.borderRadius,
+                    route: conn.route || [],
                     style: {
                         stroke: convertD2Color(conn.stroke, '#000000'),
                         strokeWidth: conn.strokeWidth || 2,
@@ -239,17 +262,72 @@ function createEdgeCell(
     edge: D2Edge,
     cellId: string,
     sourceCellId: string,
-    targetCellId: string
+    targetCellId: string,
+    isBidirectional: boolean = false,
+    isReturnEdge: boolean = false
 ): string {
-    // Get edge style - use string literal to avoid type issues
-    const baseStyle = 'edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeWidth=2;';
+    // Choose edge style based on whether the edge is curved
+    let baseStyle: string;
+    if (edge.isCurve) {
+        // Use edgeStyle=none for curved edges (Draw.io standard for custom curves)
+        baseStyle = 'edgeStyle=none;rounded=1;html=1;curved=1;endArrow=classic;endFill=1;strokeWidth=2;labelBackgroundColor=none;';
+    } else {
+        // Use straight orthogonal edge style
+        baseStyle = 'edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeWidth=2;';
+    }
+
     const finalStyle = generateDrawioStyle(baseStyle, edge.style);
 
     // Escape the label
     const escapedLabel = escapeXml(edge.label || '');
 
+    // Build geometry with route waypoints if available
+    let geometryContent = '<mxGeometry relative="1" as="geometry"/>';
+
+    if (edge.route && edge.route.length > 0) {
+        // Use D2's route waypoints for accurate curved paths
+        // For Draw.io, we typically need just one or two key waypoints for curves
+        const waypoints = edge.route.slice(1, -1); // Skip first and last (source/target)
+
+        if (waypoints.length > 0) {
+            // Use middle waypoint(s) to control curve direction
+            // For bidirectional edges, this naturally separates them left/right
+            const keyWaypoints = waypoints.length > 2
+                ? [waypoints[Math.floor(waypoints.length / 2)]] // Use middle point
+                : waypoints.slice(0, 2); // Use first one or two points
+
+            const waypointElements = keyWaypoints
+                .map(point => `              <mxPoint x="${point.x}" y="${point.y}"/>`)
+                .join('\n');
+
+            geometryContent = `<mxGeometry relative="1" as="geometry">
+            <Array as="points">
+${waypointElements}
+            </Array>
+            <mxPoint x="0" y="0" as="offset"/>
+          </mxGeometry>`;
+        } else {
+            geometryContent = '<mxGeometry relative="1" as="geometry"><Array as="points"/></mxGeometry>';
+        }
+    } else if (isBidirectional) {
+        // Fallback: Add exit and entry points to offset the edges for bidirectional
+        const exitX = isReturnEdge ? 1 : 0;
+        const exitY = 0.5;
+        const entryX = isReturnEdge ? 0 : 1;
+        const entryY = 0.5;
+
+        geometryContent = `<mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+          </mxGeometry>`;
+
+        const exitEntryStyle = `exitX=${exitX};exitY=${exitY};exitDx=0;exitDy=0;entryX=${entryX};entryY=${entryY};entryDx=0;entryDy=0;`;
+        return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}${exitEntryStyle}" edge="1" parent="1" source="${sourceCellId}" target="${targetCellId}">
+          ${geometryContent}
+        </mxCell>`;
+    }
+
     return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}" edge="1" parent="1" source="${sourceCellId}" target="${targetCellId}">
-          <mxGeometry relative="1" as="geometry"/>
+          ${geometryContent}
         </mxCell>`;
 }
 
