@@ -145,6 +145,8 @@ export function parseD2Code(d2Code: string): D2ParseResult {
  * @returns The extracted title or null if not found
  */
 import {
+  INLINE_TITLE_REGEX,
+  QUOTED_LABEL_REGEX,
   LABEL_PIPE_REGEX,
   HEADING_REGEX,
   MD_BOLD_STAR,
@@ -177,7 +179,7 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
         inTitleBlock = true;
 
         // Check if title is inline: title: "some title"
-        const inlineTitleMatch = trimmedLine.match(/^title:\s*"([^"]+)"/);
+        const inlineTitleMatch = trimmedLine.match(INLINE_TITLE_REGEX);
         if (inlineTitleMatch) {
           return inlineTitleMatch[1].trim();
         }
@@ -188,7 +190,7 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
       if (inTitleBlock) {
         // Check for label with quoted string: label: "title text"
         if (trimmedLine.startsWith('label:')) {
-          const quotedMatch = trimmedLine.match(/^label:\s*"([^"]+)"/);
+          const quotedMatch = trimmedLine.match(QUOTED_LABEL_REGEX);
           if (quotedMatch) {
             return quotedMatch[1].trim();
           }
