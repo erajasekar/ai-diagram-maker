@@ -14,17 +14,6 @@ export async function addTrackingData(
   trackingData: TrackingData
 ): Promise<void> {
   try {
-    console.log('RAJA: Attempting to add tracking data', {
-      userId,
-      hasReferrer: !!trackingData.referrer,
-      hasUtmSource: !!trackingData.utm_source,
-      hasUtmMedium: !!trackingData.utm_medium,
-      hasUtmCampaign: !!trackingData.utm_campaign,
-      hasLandingPage: !!trackingData.landing_page,
-      hasAffiliateCode: !!trackingData.affiliateCode,
-      trackingDataKeys: Object.keys(trackingData)
-    })
-
     // Check if tracking data already exists for this user
     const existingTracking = await prismaClient.userTracking.findUnique({
       where: { userId }
@@ -32,11 +21,7 @@ export async function addTrackingData(
 
     // Don't overwrite existing tracking data
     if (existingTracking) {
-      console.log('RAJA: Tracking data already exists for user, skipping insert', {
-        userId,
-        existingTrackingId: existingTracking.id,
-        existingTrackingCreatedAt: existingTracking.createdAt
-      })
+      console.log(`Tracking data already exists for user ${userId}, skipping insert`)
       return
     }
 
@@ -46,16 +31,12 @@ export async function addTrackingData(
       try {
         firstVisitDate = new Date(trackingData.timestamp)
       } catch (e) {
-        console.error('RAJA: Error parsing timestamp', {
-          userId,
-          timestamp: trackingData.timestamp,
-          error: e instanceof Error ? e.message : String(e)
-        })
+        console.error('Error parsing timestamp:', e)
       }
     }
 
     // Insert tracking data
-    const newTracking = await prismaClient.userTracking.create({
+    await prismaClient.userTracking.create({
       data: {
         userId,
         referrer: trackingData.referrer || null,
@@ -68,30 +49,10 @@ export async function addTrackingData(
       }
     })
 
-    console.log('RAJA: Successfully added tracking data', {
-      userId,
-      trackingId: newTracking.id,
-      utmSource: newTracking.utmSource,
-      utmMedium: newTracking.utmMedium,
-      utmCampaign: newTracking.utmCampaign,
-      affiliateCode: newTracking.affiliateCode
-    })
+    console.log(`Successfully added tracking data for user ${userId}`)
   } catch (error) {
     // Log error but don't throw - tracking should never break the user flow
-    console.error('RAJA: CRITICAL - Error adding tracking data', {
-      userId,
-      errorName: error instanceof Error ? error.name : 'Unknown',
-      errorMessage: error instanceof Error ? error.message : String(error),
-      errorStack: error instanceof Error ? error.stack : undefined,
-      trackingDataSnapshot: {
-        referrer: trackingData.referrer?.substring(0, 100), // Truncate for logging
-        utm_source: trackingData.utm_source,
-        utm_medium: trackingData.utm_medium,
-        utm_campaign: trackingData.utm_campaign,
-        landing_page: trackingData.landing_page?.substring(0, 100),
-        affiliateCode: trackingData.affiliateCode
-      }
-    })
+    console.error('Error adding tracking data:', error)
   }
 }
 

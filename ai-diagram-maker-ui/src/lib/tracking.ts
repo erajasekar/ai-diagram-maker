@@ -16,6 +16,38 @@ export interface TrackingData {
 }
 
 /**
+ * Get consent cookie value
+ * @param request - Next.js request object
+ * @returns Consent value or null if not present
+ */
+function getConsentCookie(request: NextRequest | Request): string | null {
+  try {
+    let consentValue: string | undefined
+
+    if ('cookies' in request && typeof request.cookies.get === 'function') {
+      // NextRequest with cookies API
+      const cookie = request.cookies.get('acquisition_tracking_consent')
+      consentValue = cookie?.value
+    } else {
+      // Standard Request - parse from headers
+      const cookieHeader = request.headers.get('cookie')
+      if (cookieHeader) {
+        const cookies = cookieHeader.split(';').map(c => c.trim())
+        const consentCookie = cookies.find(c => c.startsWith('acquisition_tracking_consent='))
+        if (consentCookie) {
+          // Handle cookie values that may contain '=' by using substring
+          consentValue = consentCookie.substring('acquisition_tracking_consent='.length)
+        }
+      }
+    }
+
+    return consentValue || null
+  } catch (error) {
+    return null
+  }
+}
+
+/**
  * Parse and retrieve tracking data from the acquisition_tracking cookie
  * @param request - Next.js request object
  * @returns Parsed tracking data or null if cookie is not present or invalid
@@ -24,32 +56,32 @@ export function getTrackingCookie(request: NextRequest | Request): TrackingData 
   try {
     // Handle both NextRequest and standard Request objects
     let cookieValue: string | undefined
-    let cookieSource: 'NextRequest' | 'StandardRequest' | undefined
 
     if ('cookies' in request && typeof request.cookies.get === 'function') {
       // NextRequest with cookies API
       const cookie = request.cookies.get('acquisition_tracking')
       cookieValue = cookie?.value
-      cookieSource = 'NextRequest'
     } else {
       // Standard Request - parse from headers
       const cookieHeader = request.headers.get('cookie')
-      cookieSource = 'StandardRequest'
       if (cookieHeader) {
         const cookies = cookieHeader.split(';').map(c => c.trim())
         const trackingCookie = cookies.find(c => c.startsWith('acquisition_tracking='))
         if (trackingCookie) {
-          cookieValue = trackingCookie.split('=')[1]
+          // Handle cookie values that may contain '=' by using substring
+          cookieValue = trackingCookie.substring('acquisition_tracking='.length)
         }
       }
     }
 
     if (!cookieValue) {
-      console.log('RAJA: No acquisition_tracking cookie found', {
-        cookieSource,
-        requestUrl: request.url,
-        hasCookieHeader: !!request.headers.get('cookie')
-      })
+      // Check if user has given consent but cookie is still missing
+      const consent = getConsentCookie(request)
+      if (!consent || consent !== 'accepted') {
+        console.warn('User tracking not available: acquisition_tracking cookie not found and consent not accepted', {
+          consentStatus: consent || 'not_set'
+        })
+      }
       return null
     }
 
@@ -59,33 +91,13 @@ export function getTrackingCookie(request: NextRequest | Request): TrackingData 
 
     // Validate that we have at least some tracking data
     if (!data || typeof data !== 'object') {
-      console.error('RAJA: Invalid tracking data structure', {
-        cookieSource,
-        dataType: typeof data,
-        cookieValueLength: cookieValue.length
-      })
       return null
     }
-
-    console.log('RAJA: Successfully parsed tracking cookie', {
-      cookieSource,
-      hasReferrer: !!data.referrer,
-      hasUtmSource: !!data.utm_source,
-      hasUtmMedium: !!data.utm_medium,
-      hasUtmCampaign: !!data.utm_campaign,
-      hasLandingPage: !!data.landing_page,
-      hasAffiliateCode: !!data.affiliateCode
-    })
 
     return data
   } catch (error) {
     // Log error but don't throw - tracking should never break the app
-    console.error('RAJA: CRITICAL - Error parsing acquisition_tracking cookie', {
-      errorName: error instanceof Error ? error.name : 'Unknown',
-      errorMessage: error instanceof Error ? error.message : String(error),
-      requestUrl: request.url,
-      hasCookieHeader: !!request.headers.get('cookie')
-    })
+    console.error('Error parsing acquisition_tracking cookie:', error)
     return null
   }
 }
