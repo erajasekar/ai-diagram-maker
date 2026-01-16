@@ -16,8 +16,25 @@ export interface D2Node {
     width?: number;
     height?: number;
     parent?: string;
-    fields?: Array<{ name: string; type: string; constraint?: string }>;
+    fields?: Array<D2ClassField> | Array<{ name: string; type: string; constraint?: string }>;
+    methods?: D2ClassMethod[];
     columns?: Array<any>;
+}
+
+export type D2Visibility = 'public' | 'private' | 'protected' | 'package';
+
+export interface D2ClassField {
+    name: string;
+    type: string;
+    visibility?: D2Visibility;
+    underline?: boolean;
+}
+
+export interface D2ClassMethod {
+    name: string;
+    return?: string;
+    visibility?: D2Visibility;
+    underline?: boolean;
 }
 
 /**

@@ -3,7 +3,7 @@
  * Converts D2 compiled JSON diagram to Draw.io XML format (mxGraphModel)
  */
 
-import type { D2Diagram, D2Node, D2Edge, D2ToDrawioConfig } from '@/types/drawio';
+import type { D2Diagram, D2Node, D2Edge, D2ToDrawioConfig, D2ClassField, D2ClassMethod, D2Visibility } from '@/types/drawio';
 import {
     DEFAULT_DRAWIO_CONFIG,
     DRAWIO_SHAPE_STYLES,
@@ -33,7 +33,22 @@ export function convertD2ToDrawio(
     };
 
     // Extract shapes and edges from D2 diagram structure
-    const { shapes, edges } = extractShapesAndEdges(d2Diagram);
+    const extracted = extractShapesAndEdges(d2Diagram);
+    const normalized = normalizeDiagramGeometry(extracted.shapes, extracted.edges);
+
+    // Detect diagram types
+    const isERD = normalized.shapes.some(s => s.shape === 'sql_table');
+    const isClassDiagram = normalized.shapes.some(s => s.shape === 'class');
+
+    // Class diagrams need special geometry normalization because D2's class sizing
+    // tends to be much larger than what Draw.io expects for UML-style boxes.
+    const classAdjusted = isClassDiagram
+        ? scaleClassDiagramGeometry(normalized.shapes, normalized.edges)
+        : normalized;
+
+    const { shapes, edges } = classAdjusted;
+
+    const nodeById = new Map<string, D2Node>(shapes.map(s => [s.id, s]));
 
     // Generate unique IDs for cells
     let cellIdCounter = 2; // Start from 2 (0 and 1 are reserved for root cells)
@@ -62,8 +77,10 @@ export function convertD2ToDrawio(
     // Track bidirectional edges (edges between same pair of nodes)
     const edgePairs = new Map<string, number>();
 
-    // Detect if this is an ERD diagram (has sql_table shapes)
-    const isERD = shapes.some(s => s.shape === 'sql_table');
+    // isERD/isClassDiagram already detected above (after geometry normalization)
+
+    // Track outgoing edge index per source to spread connection points
+    const outgoingEdgeIndexBySource = new Map<string, number>();
 
     edges.forEach((edge, edgeIndex) => {
         const cellId = String(cellIdCounter++);
@@ -81,6 +98,52 @@ export function convertD2ToDrawio(
             const isBidirectional = pairCount > 0;
             const isReturnEdge = edge.source > edge.target; // Reverse alphabetical order
 
+            const outgoingIndex = outgoingEdgeIndexBySource.get(edge.source) ?? 0;
+            outgoingEdgeIndexBySource.set(edge.source, outgoingIndex + 1);
+
+            const sourceNode = nodeById.get(edge.source);
+            const targetNode = nodeById.get(edge.target);
+
+            let classExitX = 1;
+            let classEntryX = 0;
+            let classEntryY = 0.5;
+
+            if (sourceNode && targetNode) {
+                const sourceCenterX = (sourceNode.position?.x ?? 0) + (sourceNode.width ?? 0) / 2;
+                const targetCenterX = (targetNode.position?.x ?? 0) + (targetNode.width ?? 0) / 2;
+                const sourceCenterY = (sourceNode.position?.y ?? 0) + (sourceNode.height ?? 0) / 2;
+                const targetCenterY = (targetNode.position?.y ?? 0) + (targetNode.height ?? 0) / 2;
+
+                if (targetCenterX < sourceCenterX) {
+                    classExitX = 0;
+                    classEntryX = 1;
+                }
+
+                // If target is significantly above/below, bias the entryY to top/bottom
+                const dy = targetCenterY - sourceCenterY;
+                if (Math.abs(dy) > 80) {
+                    classEntryY = dy < 0 ? 0.25 : 0.75;
+                }
+            }
+
+            const sourceBox = sourceNode
+                ? {
+                    x: sourceNode.position?.x ?? 0,
+                    y: sourceNode.position?.y ?? 0,
+                    width: sourceNode.width ?? 0,
+                    height: sourceNode.height ?? 0,
+                }
+                : undefined;
+
+            const targetBox = targetNode
+                ? {
+                    x: targetNode.position?.x ?? 0,
+                    y: targetNode.position?.y ?? 0,
+                    width: targetNode.width ?? 0,
+                    height: targetNode.height ?? 0,
+                }
+                : undefined;
+
             const cell = createEdgeCell(
                 edge,
                 cellId,
@@ -89,6 +152,13 @@ export function convertD2ToDrawio(
                 isBidirectional,
                 isReturnEdge,
                 isERD,
+                isClassDiagram,
+                outgoingIndex,
+                classExitX,
+                classEntryX,
+                classEntryY,
+                sourceBox,
+                targetBox,
                 edgeIndex,
                 edges.length
             );
@@ -175,6 +245,7 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     width: shape.width || DEFAULT_DRAWIO_CONFIG.defaultWidth,
                     height: shape.height || DEFAULT_DRAWIO_CONFIG.defaultHeight,
                     fields: shape.fields || [],
+                    methods: shape.methods || [],
                     columns: shape.columns || [],
                 };
                 shapes.push(node);
@@ -212,6 +283,243 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
     console.log('Edges:', edges);
 
     return { shapes, edges };
+}
+
+function normalizeDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
+    if (shapes.length === 0 && edges.length === 0) {
+        return { shapes, edges };
+    }
+
+    // Shift everything into positive space (Draw.io page) if D2 coordinates are negative.
+    const xs = [
+        ...shapes.map(s => s.position?.x ?? 0),
+        ...edges.flatMap(e => (e.route ?? []).map(p => p.x))
+    ];
+    const ys = [
+        ...shapes.map(s => s.position?.y ?? 0),
+        ...edges.flatMap(e => (e.route ?? []).map(p => p.y))
+    ];
+
+    const minX = xs.length ? Math.min(...xs) : 0;
+    const minY = ys.length ? Math.min(...ys) : 0;
+
+    const margin = 20;
+    const offsetX = minX < margin ? (margin - minX) : 0;
+    const offsetY = minY < margin ? (margin - minY) : 0;
+
+    if (offsetX === 0 && offsetY === 0) {
+        return { shapes, edges };
+    }
+
+    const shiftedShapes = shapes.map(s => ({
+        ...s,
+        position: {
+            x: (s.position?.x ?? 0) + offsetX,
+            y: (s.position?.y ?? 0) + offsetY,
+        }
+    }));
+
+    const shiftedEdges = edges.map(e => ({
+        ...e,
+        route: (e.route ?? []).map(p => ({ x: p.x + offsetX, y: p.y + offsetY }))
+    }));
+
+    return { shapes: shiftedShapes, edges: shiftedEdges };
+}
+
+function clampNumber(value: number, min: number, max: number): number {
+    return Math.max(min, Math.min(max, value));
+}
+
+function isFiniteNumber(value: unknown): value is number {
+    return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isPoint(value: unknown): value is { x: number; y: number } {
+    if (!value || typeof value !== 'object') return false;
+    const v = value as { x?: unknown; y?: unknown };
+    return isFiniteNumber(v.x) && isFiniteNumber(v.y);
+}
+
+function pickRouteAnchors(route: unknown): { source?: { x: number; y: number }; target?: { x: number; y: number }; inner: Array<{ x: number; y: number }> } {
+    const points = Array.isArray(route) ? route.filter(isPoint) : [];
+    if (points.length === 0) return { inner: [] };
+
+    const first = points[0];
+    const last = points[points.length - 1];
+    const inner = points.slice(1, -1);
+    return { source: first, target: last, inner };
+}
+
+function simplifyWaypoints(points: Array<{ x: number; y: number }>, maxPoints: number): Array<{ x: number; y: number }> {
+    if (points.length <= maxPoints) return points;
+
+    // Keep first, middle(s), last to preserve general path.
+    const result: Array<{ x: number; y: number }> = [];
+    result.push(points[0]);
+    if (maxPoints > 2) {
+        const step = (points.length - 1) / (maxPoints - 1);
+        for (let i = 1; i < maxPoints - 1; i++) {
+            result.push(points[Math.round(i * step)]);
+        }
+    }
+    result.push(points[points.length - 1]);
+
+    // De-duplicate exact duplicates.
+    return result.filter((p, idx, arr) => idx === 0 || p.x !== arr[idx - 1].x || p.y !== arr[idx - 1].y);
+}
+
+function computePortFromAnchor(
+    box: { x: number; y: number; width: number; height: number },
+    anchor: { x: number; y: number },
+    fallback: { x: number; y: number }
+): { x: number; y: number } {
+    const left = box.x;
+    const right = box.x + box.width;
+    const top = box.y;
+    const bottom = box.y + box.height;
+
+    const dxLeft = Math.abs(anchor.x - left);
+    const dxRight = Math.abs(anchor.x - right);
+    const dyTop = Math.abs(anchor.y - top);
+    const dyBottom = Math.abs(anchor.y - bottom);
+
+    const min = Math.min(dxLeft, dxRight, dyTop, dyBottom);
+    if (!isFinite(min)) return fallback;
+
+    // Snap to the nearest side, then normalize the other coordinate.
+    if (min === dxLeft) {
+        return { x: 0, y: clampNumber((anchor.y - top) / Math.max(1, box.height), 0, 1) };
+    }
+    if (min === dxRight) {
+        return { x: 1, y: clampNumber((anchor.y - top) / Math.max(1, box.height), 0, 1) };
+    }
+    if (min === dyTop) {
+        return { x: clampNumber((anchor.x - left) / Math.max(1, box.width), 0, 1), y: 0 };
+    }
+    return { x: clampNumber((anchor.x - left) / Math.max(1, box.width), 0, 1), y: 1 };
+}
+
+function computeClassContentMetrics(node: D2Node): {
+    maxLineChars: number;
+    fieldCount: number;
+    methodCount: number;
+} {
+    const fields = (node.fields ?? []) as D2ClassField[];
+    const methods = (node.methods ?? []) as D2ClassMethod[];
+
+    const fieldLines = fields.map(f => `${visibilityToPrefix(f.visibility)} ${f.name}: ${f.type}`);
+    const methodLines = methods.map(m => {
+        const returnType = m.return ? `: ${m.return}` : '';
+        return `${visibilityToPrefix(m.visibility)} ${m.name}${returnType}`;
+    });
+
+    const maxLineChars = Math.max(
+        (node.label || node.id).length,
+        ...fieldLines.map(l => l.length),
+        ...methodLines.map(l => l.length),
+        0
+    );
+
+    return {
+        maxLineChars,
+        fieldCount: fields.length,
+        methodCount: methods.length,
+    };
+}
+
+function computeClassBoxDimensions(node: D2Node): { width: number; height: number } {
+    // These constants are tuned to match the reference Draw.io output:
+    // - widths around 150-170 for typical class boxes
+    // - heights proportional to attributes/methods
+    const { maxLineChars, fieldCount, methodCount } = computeClassContentMetrics(node);
+
+    const minWidth = 150;
+    const maxWidth = 220;
+    const charWidth = 6.2;
+    const padding = 26;
+
+    const width = clampNumber(Math.ceil(maxLineChars * charWidth + padding), minWidth, maxWidth);
+
+    const headerHeight = 26;
+    const rowHeight = 18;
+    const hrHeight = 10;
+    const hasFields = fieldCount > 0;
+    const hasMethods = methodCount > 0;
+
+    const hrCount = (hasFields ? 1 : 0) + (hasMethods ? 1 : 0);
+    const rows = fieldCount + methodCount;
+
+    const height = headerHeight + (rows * rowHeight) + (hrCount * hrHeight) + 14;
+
+    return {
+        width,
+        height: clampNumber(height, 90, 320),
+    };
+}
+
+function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
+    const classShapes = shapes.filter(s => s.shape === 'class');
+    if (classShapes.length === 0) {
+        return { shapes, edges };
+    }
+
+    // Determine a global scale from the median ratio of desiredWidth/originalWidth.
+    const ratios = classShapes
+        .map(s => {
+            const originalWidth = s.width ?? 0;
+            if (!originalWidth || originalWidth <= 0) return null;
+            const desiredWidth = computeClassBoxDimensions(s).width;
+            return desiredWidth / originalWidth;
+        })
+        .filter((v): v is number => typeof v === 'number' && isFinite(v) && v > 0);
+
+    ratios.sort((a, b) => a - b);
+    const medianRatio = ratios.length
+        ? ratios[Math.floor(ratios.length / 2)]
+        : 0.5;
+
+    const scale = clampNumber(medianRatio, 0.25, 0.9);
+    const marginX = 70;
+    const marginY = 110;
+
+    const scaledShapes = shapes.map((s) => {
+        const next: D2Node = {
+            ...s,
+            position: {
+                x: Math.round((s.position?.x ?? 0) * scale + marginX),
+                y: Math.round((s.position?.y ?? 0) * scale + marginY),
+            },
+            width: s.width ? Math.round(s.width * scale) : s.width,
+            height: s.height ? Math.round(s.height * scale) : s.height,
+        };
+
+        // For class shapes, override width/height based on content so the box
+        // matches Draw.io's typical UML proportions.
+        if (s.shape === 'class') {
+            const dims = computeClassBoxDimensions(s);
+            next.width = dims.width;
+            next.height = dims.height;
+        }
+
+        // For the title block, keep it visually similar to the reference.
+        if (s.shape === 'text' && s.id === 'title') {
+            next.width = 360;
+            next.height = 40;
+        }
+
+        return next;
+    });
+
+    const scaledEdges = edges.map(e => ({
+        ...e,
+        route: (e.route ?? []).map(p => ({
+            x: Math.round(p.x * scale + marginX),
+            y: Math.round(p.y * scale + marginY),
+        }))
+    }));
+
+    return { shapes: scaledShapes, edges: scaledEdges };
 }
 
 /**
@@ -254,6 +562,16 @@ function createVertexCell(
 ): string | string[] {
     const d2ShapeName = node.shape || 'rectangle';
 
+    // Class diagram handling (UML-like)
+    if (d2ShapeName === 'class') {
+        return createClassCell(node, cellId, config);
+    }
+
+    // Text nodes (including title)
+    if (d2ShapeName === 'text') {
+        return createTextCell(node, cellId, config);
+    }
+
     // Special handling for sql_table (ERD tables)
     if (d2ShapeName === 'sql_table' && (node.fields || node.columns)) {
         return createTableCells(node, cellId, nextCellId);
@@ -277,6 +595,111 @@ function createVertexCell(
 
     return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}" vertex="1" parent="1">
           <mxGeometry x="${x}" y="${y}" width="${width}" height="${height}" as="geometry"/>
+        </mxCell>`;
+}
+
+function visibilityToPrefix(visibility: D2Visibility | undefined): string {
+    switch (visibility) {
+        case 'private':
+            return '-';
+        case 'protected':
+            return '#';
+        case 'package':
+            return '~';
+        case 'public':
+        default:
+            return '+';
+    }
+}
+
+function createClassCell(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
+    const x = node.position?.x ?? 0;
+    const y = node.position?.y ?? 0;
+    const width = node.width ?? (config.defaultWidth || DEFAULT_DRAWIO_CONFIG.defaultWidth);
+    const height = node.height ?? (config.defaultHeight || DEFAULT_DRAWIO_CONFIG.defaultHeight);
+
+    const className = node.label || node.id;
+    const fields = (node.fields ?? []) as D2ClassField[];
+    const methods = (node.methods ?? []) as D2ClassMethod[];
+
+    const headerBg = '#1B2A41';
+
+    const parts: string[] = [];
+    parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBg};"><b style="color: white;">${className}</b></p>`);
+
+    if (fields.length > 0) {
+        parts.push('<hr size="1">');
+        fields.forEach((f) => {
+            const prefix = visibilityToPrefix(f.visibility);
+            parts.push(`<p style="margin:0px;margin-left:4px;">${prefix} ${f.name}: ${f.type}</p>`);
+        });
+    }
+
+    if (methods.length > 0) {
+        parts.push('<hr size="1">');
+        methods.forEach((m) => {
+            const prefix = visibilityToPrefix(m.visibility);
+            const returnType = m.return ? `: ${m.return}` : '';
+            parts.push(`<p style="margin:0px;margin-left:4px;">${prefix} ${m.name}${returnType}</p>`);
+        });
+    }
+
+    const htmlValue = parts.join('');
+    const escapedValue = escapeXml(htmlValue);
+
+    // Match the reference style (HTML + compartments)
+    const style = 'verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;';
+
+    return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
+          <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />
+        </mxCell>`;
+}
+
+function formatTitleLabelToHtml(label: string): string {
+    const lines = label
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+    const formatted = lines.map((line) => {
+        // markdown headings
+        const heading = line.match(/^#+\s*(.+)$/);
+        if (heading) return heading[1].trim();
+
+        // italic: *text*
+        const italicStar = line.match(/^\*(.+)\*$/);
+        if (italicStar) return `<i>${italicStar[1].trim()}</i>`;
+
+        // italic: _text_
+        const italicUnderscore = line.match(/^_(.+)_$/);
+        if (italicUnderscore) return `<i>${italicUnderscore[1].trim()}</i>`;
+
+        return line;
+    });
+
+    return formatted.join('<br>');
+}
+
+function createTextCell(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
+    const x = node.position?.x ?? 0;
+    const y = node.position?.y ?? 0;
+    const width = node.width ?? (config.defaultWidth || DEFAULT_DRAWIO_CONFIG.defaultWidth);
+    const height = node.height ?? (config.defaultHeight || DEFAULT_DRAWIO_CONFIG.defaultHeight);
+
+    const isTitle = node.id === 'title';
+
+    const fillColor = node.style?.fill || '#FFFFCC';
+    const strokeColor = node.style?.stroke || '#666666';
+
+    const htmlValue = isTitle ? formatTitleLabelToHtml(node.label || '') : (node.label || '');
+    const escapedValue = escapeXml(htmlValue);
+
+    const style = isTitle
+        ? `text;html=1;strokeColor=${strokeColor};fillColor=${fillColor};align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontStyle=1;fontColor=#000000;`
+        : `text;html=1;strokeColor=${strokeColor};fillColor=${fillColor};align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#000000;`;
+
+    return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
+          <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />
         </mxCell>`;
 }
 
@@ -429,48 +852,169 @@ function createEdgeCell(
     isBidirectional: boolean = false,
     isReturnEdge: boolean = false,
     isERD: boolean = false,
-    edgeIndex: number = 0,
-    totalEdges: number = 1
+    isClassDiagram: boolean = false,
+    outgoingIndex: number = 0,
+    classExitX: number = 1,
+    classEntryX: number = 0,
+    classEntryY: number = 0.5,
+    sourceBox?: { x: number; y: number; width: number; height: number },
+    targetBox?: { x: number; y: number; width: number; height: number },
+    _edgeIndex: number = 0,
+    _totalEdges: number = 1
 ): string {
     // For ERD diagrams, use orthogonal style with arrows based on D2 arrow settings
     if (isERD) {
-        // Determine arrow types from D2
+        const baseStyle = 'endArrow=open;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;';
         const hasStartArrow = edge.srcArrow && edge.srcArrow !== 'none';
         const hasEndArrow = edge.dstArrow && edge.dstArrow !== 'none';
 
-        // Map D2 arrow types to Draw.io arrow types
-        const startArrowType = hasStartArrow ? 'classic' : 'none';
-        const endArrowType = hasEndArrow ? 'classic' : 'none';
-        const startFill = hasStartArrow ? '1' : '0';
-        const endFill = hasEndArrow ? '1' : '0';
+        const arrowStyle = `startArrow=${hasStartArrow ? 'open' : 'none'};startFill=${hasStartArrow ? 1 : 0};endArrow=${hasEndArrow ? 'open' : 'none'};endFill=${hasEndArrow ? 1 : 0};`;
+        const finalStyle = generateDrawioStyle(`${baseStyle}${arrowStyle}`, edge.style);
+        const escapedLabel = escapeXml(edge.label || '');
 
-        // Remove labelBackgroundColor to match reference
-        const baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};fontSize=11;fontStyle=0;`;
+        // Spread multiple outgoing edges from a node (match reference: 0.15, 0.5, 0.75)
+        const portYs = [0.15, 0.5, 0.75];
+        const exitY = portYs[outgoingIndex % portYs.length];
+
+        const sourceX = sourceBox?.x ?? 0;
+        const sourceY = sourceBox?.y ?? 0;
+        const sourceW = sourceBox?.width ?? 0;
+        const sourceH = sourceBox?.height ?? 0;
+
+        const targetX = targetBox?.x ?? 0;
+        const targetY = targetBox?.y ?? 0;
+        const targetW = targetBox?.width ?? 0;
+        const targetH = targetBox?.height ?? 0;
+
+        const sourceCenterX = sourceX + sourceW / 2;
+        const sourceCenterY = sourceY + sourceH / 2;
+        const targetCenterX = targetX + targetW / 2;
+        const targetCenterY = targetY + targetH / 2;
+
+        // Special-case: bidirectional return edge should route above (like reference)
+        // Use top-center ports and add two waypoints at a shared Y above both nodes.
+        const shouldBridgeAbove = Boolean(sourceBox && targetBox && (targetCenterX < sourceCenterX) && Math.abs(targetCenterY - sourceCenterY) < 120);
+
+        let resolvedExitX = classExitX;
+        let resolvedExitY = exitY;
+        let resolvedEntryX = classEntryX;
+        let resolvedEntryY = classEntryY;
+
+        // For mostly-vertical relationships, prefer bottom/top ports.
+        if (sourceBox && targetBox) {
+            const dx = targetCenterX - sourceCenterX;
+            const dy = targetCenterY - sourceCenterY;
+
+            if (Math.abs(dx) < 80 && Math.abs(dy) > 120) {
+                resolvedExitX = 0.5;
+                resolvedEntryX = 0.5;
+                if (dy > 0) {
+                    // target below
+                    resolvedExitY = 1;
+                    resolvedEntryY = 0;
+                } else {
+                    // target above
+                    resolvedExitY = 0;
+                    resolvedEntryY = 1;
+                }
+            }
+        }
+
+        if (shouldBridgeAbove) {
+            resolvedExitX = 0.5;
+            resolvedExitY = 0;
+            resolvedEntryX = 0.5;
+            resolvedEntryY = 0;
+        }
+        const exitEntryStyle = `exitX=${resolvedExitX};exitY=${resolvedExitY};exitDx=0;exitDy=0;entryX=${resolvedEntryX};entryY=${resolvedEntryY};entryDx=0;entryDy=0;`;
+
+        // Compute explicit source/target points (like reference XML)
+        const sourcePointX = sourceX + resolvedExitX * sourceW;
+        const sourcePointY = sourceY + resolvedExitY * sourceH;
+        const targetPointX = targetX + resolvedEntryX * targetW;
+        const targetPointY = targetY + resolvedEntryY * targetH;
+
+        const points: Array<{ x: number; y: number }> = [];
+
+        if (shouldBridgeAbove) {
+            const yRoute = Math.min(sourceY, targetY) - 30;
+            points.push({ x: sourceCenterX, y: yRoute });
+            points.push({ x: targetCenterX, y: yRoute });
+        } else if (sourceBox && targetBox) {
+            // Long-span edges benefit from a simple orthogonal “spine” to avoid cutting through boxes.
+            const longSpan = Math.abs(targetCenterX - sourceCenterX) > 320;
+            if (longSpan) {
+                const spineX = (resolvedExitX >= 0.5)
+                    ? (sourceX + sourceW + 40)
+                    : (sourceX - 40);
+                const corridorY = targetCenterY - 15;
+                points.push({ x: spineX, y: sourcePointY });
+                points.push({ x: spineX, y: corridorY });
+                points.push({ x: targetCenterX, y: corridorY });
+            }
+        }
+
+        const pointsXml = points.length
+            ? `<Array as="points">\n${points.map(p => `              <mxPoint x="${p.x}" y="${p.y}" />`).join('\n')}\n            </Array>`
+            : '';
+
+        const geometryContent = `<mxGeometry relative="1" as="geometry">\n            ${pointsXml}\n            <mxPoint x="${sourcePointX}" y="${sourcePointY}" as="sourcePoint" />\n            <mxPoint x="${targetPointX}" y="${targetPointY}" as="targetPoint" />\n          </mxGeometry>`;
+
+        return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}${exitEntryStyle}" edge="1" parent="1" source="${sourceCellId}" target="${targetCellId}">
+          ${geometryContent}
+        </mxCell>`;
+    }
+
+    // Class diagram handling (prefer orthogonal open arrows + connection points)
+    if (isClassDiagram) {
+        const baseStyle = 'endArrow=open;endFill=0;startArrow=none;startFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;strokeWidth=2;fontSize=11;labelBackgroundColor=none;';
         const finalStyle = generateDrawioStyle(baseStyle, edge.style);
         const escapedLabel = escapeXml(edge.label || '');
 
-        // For ERD, use exitY positioning to separate multiple edges from same source
-        // Use 0.25 for upper connections, 0.75 for lower connections
-        const exitX = 1; // Right side of source
-        const exitY = edgeIndex === 2 ? 0.75 : 0.25; // Lower for 3rd edge, upper for 1st/2nd
-        const entryX = 0; // Left side of target
-        const entryY = edgeIndex === 2 ? 0.75 : 0.25;
+        const spreadYs = [0.2, 0.5, 0.8, 0.35, 0.65];
+        const spreadY = spreadYs[outgoingIndex % spreadYs.length];
 
-        const exitEntryStyle = `exitX=${exitX};exitY=${exitY};exitDx=0;exitDy=0;entryX=${entryX};entryY=${entryY};entryDx=0;entryDy=0;`;
+        const computePorts = (): { exitX: number; exitY: number; entryX: number; entryY: number } => {
+            if (!sourceBox || !targetBox) {
+                return { exitX: classExitX, exitY: spreadY, entryX: classEntryX, entryY: classEntryY };
+            }
 
-        // Check if this edge needs waypoints (for edges that cross other tables)
-        // Typically the 3rd edge (users -> comments) when there's users -> posts -> comments
+            // Prefer D2-provided route anchors when available.
+            const { source: routeSource, target: routeTarget } = pickRouteAnchors(edge.route);
+            const fallbackExit = { x: classExitX, y: spreadY };
+            const fallbackEntry = { x: classEntryX, y: classEntryY };
+
+            const exit = routeSource ? computePortFromAnchor(sourceBox, routeSource, fallbackExit) : fallbackExit;
+            const entry = routeTarget ? computePortFromAnchor(targetBox, routeTarget, fallbackEntry) : fallbackEntry;
+
+            return { exitX: exit.x, exitY: exit.y, entryX: entry.x, entryY: entry.y };
+        };
+
+        const ports = computePorts();
+        const exitEntryStyle = `exitX=${ports.exitX};exitY=${ports.exitY};exitDx=0;exitDy=0;entryX=${ports.entryX};entryY=${ports.entryY};entryDx=0;entryDy=0;`;
+
+        // For class diagrams, prefer Draw.io's own orthogonal routing (no explicit points)
+        // because D2 route points are computed against much larger class boxes and can
+        // produce misaligned paths once we normalize/resize for Draw.io.
+        //
+        // We only inject waypoints for:
+        // - leftward (return) edges: route above to avoid overlapping the forward edge
+        // - very long edges: add a consistent dogleg so they don't cut through the middle
         let geometryContent = '<mxGeometry relative="1" as="geometry"/>';
 
-        if (edgeIndex === 2 && totalEdges >= 3) {
-            // Add waypoints for the crossing edge to route it below
-            // These are approximate values - real calculation would need actual node positions
-            geometryContent = `<mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="350" y="400"/>
-              <mxPoint x="850" y="400"/>
-            </Array>
-          </mxGeometry>`;
+        if (sourceBox && targetBox) {
+            const sourcePointX = sourceBox.x + ports.exitX * sourceBox.width;
+            const sourcePointY = sourceBox.y + ports.exitY * sourceBox.height;
+            const targetPointX = targetBox.x + ports.entryX * targetBox.width;
+            const targetPointY = targetBox.y + ports.entryY * targetBox.height;
+
+            const { inner } = pickRouteAnchors(edge.route);
+            const waypoints = simplifyWaypoints(inner, 3);
+            const pointsXml = waypoints.length
+                ? `<Array as="points">\n${waypoints.map(p => `              <mxPoint x="${p.x}" y="${p.y}"/>`).join('\n')}\n            </Array>\n`
+                : '';
+
+            geometryContent = `<mxGeometry relative="1" as="geometry">\n            ${pointsXml}            <mxPoint x="${sourcePointX}" y="${sourcePointY}" as="sourcePoint" />\n            <mxPoint x="${targetPointX}" y="${targetPointY}" as="targetPoint" />\n          </mxGeometry>`;
         }
 
         return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}${exitEntryStyle}" edge="1" parent="1" source="${sourceCellId}" target="${targetCellId}">
