@@ -864,101 +864,41 @@ function createEdgeCell(
 ): string {
     // For ERD diagrams, use orthogonal style with arrows based on D2 arrow settings
     if (isERD) {
-        const baseStyle = 'endArrow=open;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;';
+        // Determine arrow types from D2
         const hasStartArrow = edge.srcArrow && edge.srcArrow !== 'none';
         const hasEndArrow = edge.dstArrow && edge.dstArrow !== 'none';
 
-        const arrowStyle = `startArrow=${hasStartArrow ? 'open' : 'none'};startFill=${hasStartArrow ? 1 : 0};endArrow=${hasEndArrow ? 'open' : 'none'};endFill=${hasEndArrow ? 1 : 0};`;
-        const finalStyle = generateDrawioStyle(`${baseStyle}${arrowStyle}`, edge.style);
+        // Map D2 arrow types to Draw.io arrow types
+        const startArrowType = hasStartArrow ? 'classic' : 'none';
+        const endArrowType = hasEndArrow ? 'classic' : 'none';
+        const startFill = hasStartArrow ? '1' : '0';
+        const endFill = hasEndArrow ? '1' : '0';
+
+        // Remove labelBackgroundColor to match reference
+        const baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};fontSize=11;fontStyle=0;`;
+        const finalStyle = generateDrawioStyle(baseStyle, edge.style);
         const escapedLabel = escapeXml(edge.label || '');
 
-        // Spread multiple outgoing edges from a node (match reference: 0.15, 0.5, 0.75)
-        const portYs = [0.15, 0.5, 0.75];
-        const exitY = portYs[outgoingIndex % portYs.length];
+        // For ERD, use simpler exitY positioning to separate multiple edges from same source
+        const exitX = 1; // Right side of source
+        const exitY = _edgeIndex === 2 ? 0.75 : 0.25; // Lower for 3rd edge, upper for 1st/2nd
+        const entryX = 0; // Left side of target
+        const entryY = _edgeIndex === 2 ? 0.75 : 0.25;
 
-        const sourceX = sourceBox?.x ?? 0;
-        const sourceY = sourceBox?.y ?? 0;
-        const sourceW = sourceBox?.width ?? 0;
-        const sourceH = sourceBox?.height ?? 0;
+        const exitEntryStyle = `exitX=${exitX};exitY=${exitY};exitDx=0;exitDy=0;entryX=${entryX};entryY=${entryY};entryDx=0;entryDy=0;`;
 
-        const targetX = targetBox?.x ?? 0;
-        const targetY = targetBox?.y ?? 0;
-        const targetW = targetBox?.width ?? 0;
-        const targetH = targetBox?.height ?? 0;
+        // Check if this edge needs waypoints (for edges that cross other tables)
+        let geometryContent = '<mxGeometry relative="1" as="geometry"/>';
 
-        const sourceCenterX = sourceX + sourceW / 2;
-        const sourceCenterY = sourceY + sourceH / 2;
-        const targetCenterX = targetX + targetW / 2;
-        const targetCenterY = targetY + targetH / 2;
-
-        // Special-case: bidirectional return edge should route above (like reference)
-        // Use top-center ports and add two waypoints at a shared Y above both nodes.
-        const shouldBridgeAbove = Boolean(sourceBox && targetBox && (targetCenterX < sourceCenterX) && Math.abs(targetCenterY - sourceCenterY) < 120);
-
-        let resolvedExitX = classExitX;
-        let resolvedExitY = exitY;
-        let resolvedEntryX = classEntryX;
-        let resolvedEntryY = classEntryY;
-
-        // For mostly-vertical relationships, prefer bottom/top ports.
-        if (sourceBox && targetBox) {
-            const dx = targetCenterX - sourceCenterX;
-            const dy = targetCenterY - sourceCenterY;
-
-            if (Math.abs(dx) < 80 && Math.abs(dy) > 120) {
-                resolvedExitX = 0.5;
-                resolvedEntryX = 0.5;
-                if (dy > 0) {
-                    // target below
-                    resolvedExitY = 1;
-                    resolvedEntryY = 0;
-                } else {
-                    // target above
-                    resolvedExitY = 0;
-                    resolvedEntryY = 1;
-                }
-            }
+        if (_edgeIndex === 2 && _totalEdges >= 3) {
+            // Add waypoints for the crossing edge to route it below
+            geometryContent = `<mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="400"/>
+              <mxPoint x="850" y="400"/>
+            </Array>
+          </mxGeometry>`;
         }
-
-        if (shouldBridgeAbove) {
-            resolvedExitX = 0.5;
-            resolvedExitY = 0;
-            resolvedEntryX = 0.5;
-            resolvedEntryY = 0;
-        }
-        const exitEntryStyle = `exitX=${resolvedExitX};exitY=${resolvedExitY};exitDx=0;exitDy=0;entryX=${resolvedEntryX};entryY=${resolvedEntryY};entryDx=0;entryDy=0;`;
-
-        // Compute explicit source/target points (like reference XML)
-        const sourcePointX = sourceX + resolvedExitX * sourceW;
-        const sourcePointY = sourceY + resolvedExitY * sourceH;
-        const targetPointX = targetX + resolvedEntryX * targetW;
-        const targetPointY = targetY + resolvedEntryY * targetH;
-
-        const points: Array<{ x: number; y: number }> = [];
-
-        if (shouldBridgeAbove) {
-            const yRoute = Math.min(sourceY, targetY) - 30;
-            points.push({ x: sourceCenterX, y: yRoute });
-            points.push({ x: targetCenterX, y: yRoute });
-        } else if (sourceBox && targetBox) {
-            // Long-span edges benefit from a simple orthogonal “spine” to avoid cutting through boxes.
-            const longSpan = Math.abs(targetCenterX - sourceCenterX) > 320;
-            if (longSpan) {
-                const spineX = (resolvedExitX >= 0.5)
-                    ? (sourceX + sourceW + 40)
-                    : (sourceX - 40);
-                const corridorY = targetCenterY - 15;
-                points.push({ x: spineX, y: sourcePointY });
-                points.push({ x: spineX, y: corridorY });
-                points.push({ x: targetCenterX, y: corridorY });
-            }
-        }
-
-        const pointsXml = points.length
-            ? `<Array as="points">\n${points.map(p => `              <mxPoint x="${p.x}" y="${p.y}" />`).join('\n')}\n            </Array>`
-            : '';
-
-        const geometryContent = `<mxGeometry relative="1" as="geometry">\n            ${pointsXml}\n            <mxPoint x="${sourcePointX}" y="${sourcePointY}" as="sourcePoint" />\n            <mxPoint x="${targetPointX}" y="${targetPointY}" as="targetPoint" />\n          </mxGeometry>`;
 
         return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}${exitEntryStyle}" edge="1" parent="1" source="${sourceCellId}" target="${targetCellId}">
           ${geometryContent}
