@@ -1,0 +1,203 @@
+/**
+ * Class diagram utilities for UML-style class rendering
+ * Handles class box dimensions, field/method formatting, and geometry scaling
+ */
+
+import type { D2Node, D2Edge, D2ToDrawioConfig, D2ClassField, D2ClassMethod, D2Visibility } from '@/types/drawio';
+import { escapeXml } from '@/lib/constants/drawio-constants';
+import { clampNumber } from '../utils/geometry-utils';
+
+/**
+ * Convert visibility modifier to UML prefix symbol
+ */
+export function visibilityToPrefix(visibility: D2Visibility | undefined): string {
+    switch (visibility) {
+        case 'private':
+            return '-';
+        case 'protected':
+            return '#';
+        case 'package':
+            return '~';
+        case 'public':
+        default:
+            return '+';
+    }
+}
+
+/**
+ * Compute content metrics for class diagram (max line length, field/method counts)
+ */
+export function computeClassContentMetrics(node: D2Node): {
+    maxLineChars: number;
+    fieldCount: number;
+    methodCount: number;
+} {
+    const fields = (node.fields ?? []) as D2ClassField[];
+    const methods = (node.methods ?? []) as D2ClassMethod[];
+
+    const fieldLines = fields.map(f => `${visibilityToPrefix(f.visibility)} ${f.name}: ${f.type}`);
+    const methodLines = methods.map(m => {
+        const returnType = m.return ? `: ${m.return}` : '';
+        return `${visibilityToPrefix(m.visibility)} ${m.name}${returnType}`;
+    });
+
+    const maxLineChars = Math.max(
+        (node.label || node.id).length,
+        ...fieldLines.map(l => l.length),
+        ...methodLines.map(l => l.length),
+        0
+    );
+
+    return {
+        maxLineChars,
+        fieldCount: fields.length,
+        methodCount: methods.length,
+    };
+}
+
+/**
+ * Compute appropriate dimensions for class box based on content
+ */
+export function computeClassBoxDimensions(node: D2Node): { width: number; height: number } {
+    // These constants are tuned to match the reference Draw.io output:
+    // - widths around 150-170 for typical class boxes
+    // - heights proportional to attributes/methods
+    const { maxLineChars, fieldCount, methodCount } = computeClassContentMetrics(node);
+
+    const minWidth = 150;
+    const maxWidth = 220;
+    const charWidth = 6.2;
+    const padding = 26;
+
+    const width = clampNumber(Math.ceil(maxLineChars * charWidth + padding), minWidth, maxWidth);
+
+    const headerHeight = 26;
+    const rowHeight = 18;
+    const hrHeight = 10;
+    const hasFields = fieldCount > 0;
+    const hasMethods = methodCount > 0;
+
+    const hrCount = (hasFields ? 1 : 0) + (hasMethods ? 1 : 0);
+    const rows = fieldCount + methodCount;
+
+    const height = headerHeight + (rows * rowHeight) + (hrCount * hrHeight) + 14;
+
+    return {
+        width,
+        height: clampNumber(height, 90, 320),
+    };
+}
+
+/**
+ * Scale class diagram geometry to match Draw.io proportions
+ * D2's class sizing tends to be much larger than Draw.io expects
+ */
+export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
+    const classShapes = shapes.filter(s => s.shape === 'class');
+    if (classShapes.length === 0) {
+        return { shapes, edges };
+    }
+
+    // Determine a global scale from the median ratio of desiredWidth/originalWidth.
+    const ratios = classShapes
+        .map(s => {
+            const originalWidth = s.width ?? 0;
+            if (!originalWidth || originalWidth <= 0) return null;
+            const desiredWidth = computeClassBoxDimensions(s).width;
+            return desiredWidth / originalWidth;
+        })
+        .filter((v): v is number => typeof v === 'number' && isFinite(v) && v > 0);
+
+    ratios.sort((a, b) => a - b);
+    const medianRatio = ratios.length
+        ? ratios[Math.floor(ratios.length / 2)]
+        : 0.5;
+
+    const scale = clampNumber(medianRatio, 0.25, 0.9);
+    const marginX = 70;
+    const marginY = 110;
+
+    const scaledShapes = shapes.map((s) => {
+        const next: D2Node = {
+            ...s,
+            position: {
+                x: Math.round((s.position?.x ?? 0) * scale + marginX),
+                y: Math.round((s.position?.y ?? 0) * scale + marginY),
+            },
+            width: s.width ? Math.round(s.width * scale) : s.width,
+            height: s.height ? Math.round(s.height * scale) : s.height,
+        };
+
+        // For class shapes, override width/height based on content so the box
+        // matches Draw.io's typical UML proportions.
+        if (s.shape === 'class') {
+            const dims = computeClassBoxDimensions(s);
+            next.width = dims.width;
+            next.height = dims.height;
+        }
+
+        // For the title block, keep it visually similar to the reference.
+        if (s.shape === 'text' && s.id === 'title') {
+            next.width = 360;
+            next.height = 40;
+        }
+
+        return next;
+    });
+
+    const scaledEdges = edges.map(e => ({
+        ...e,
+        route: (e.route ?? []).map(p => ({
+            x: Math.round(p.x * scale + marginX),
+            y: Math.round(p.y * scale + marginY),
+        }))
+    }));
+
+    return { shapes: scaledShapes, edges: scaledEdges };
+}
+
+/**
+ * Create a class diagram cell with UML-style formatting
+ */
+export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
+    const x = node.position?.x ?? 0;
+    const y = node.position?.y ?? 0;
+    const width = node.width ?? (config.defaultWidth || 150);
+    const height = node.height ?? (config.defaultHeight || 90);
+
+    const className = node.label || node.id;
+    const fields = (node.fields ?? []) as D2ClassField[];
+    const methods = (node.methods ?? []) as D2ClassMethod[];
+
+    const headerBg = '#1B2A41';
+
+    const parts: string[] = [];
+    parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBg};"><b style="color: white;">${className}</b></p>`);
+
+    if (fields.length > 0) {
+        parts.push('<hr size="1">');
+        fields.forEach((f) => {
+            const prefix = visibilityToPrefix(f.visibility);
+            parts.push(`<p style="margin:0px;margin-left:4px;">${prefix} ${f.name}: ${f.type}</p>`);
+        });
+    }
+
+    if (methods.length > 0) {
+        parts.push('<hr size="1">');
+        methods.forEach((m) => {
+            const prefix = visibilityToPrefix(m.visibility);
+            const returnType = m.return ? `: ${m.return}` : '';
+            parts.push(`<p style="margin:0px;margin-left:4px;">${prefix} ${m.name}${returnType}</p>`);
+        });
+    }
+
+    const htmlValue = parts.join('');
+    const escapedValue = escapeXml(htmlValue);
+
+    // Match the reference style (HTML + compartments)
+    const style = 'verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;';
+
+    return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
+          <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />
+        </mxCell>`;
+}

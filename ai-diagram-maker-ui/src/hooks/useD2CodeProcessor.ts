@@ -6,6 +6,7 @@ import {
   type DiagramState,
   type StreamingState
 } from '@/lib/diagram-types';
+import { useD2Export } from './useD2Export';
 import {
   createAutoFixMessage,
   generateDiagramTitle,
@@ -17,15 +18,9 @@ import { saveDiagramAndRevisionAndConversationAction, saveDiagramRevisionOnlyAct
 import { type DiagramWithLatestRevision } from '@/prisma/diagramFunctions';
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
 import { CreditSyncService } from '@/lib/client/credit-sync';
-import {
-  exportSvg as exportSvgUtil,
-  exportPng as exportPngUtil,
-  exportDrawio as exportDrawioUtil,
-  generateExportFilename,
-  type AspectRatio
-} from '@/lib/diagram-export';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
 import type { D2Diagram } from '@/types/drawio';
+import type { AspectRatio } from '@/lib/diagram-export';
 
 interface UseD2CodeProcessorProps {
   onAppendMessage: (message: { role: "user"; content: string }) => Promise<void>;
@@ -111,7 +106,6 @@ export const useD2CodeProcessor = ({
   const [isErrorFromLLM, setIsErrorFromLLM] = useState<boolean>(false);
   const [isAutoFixingError, setIsAutoFixingError] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [copySuccess, setCopySuccess] = useState<boolean>(false);
   const [retryCount, setRetryCount] = useState<number>(0);
 
   // Streaming state
@@ -127,6 +121,15 @@ export const useD2CodeProcessor = ({
   const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
   const [selectedDiagramId, setSelectedDiagramId] = useState<string | null>(null);
   const [isTextSelection, setIsTextSelection] = useState<boolean>(false);
+
+  // Use dedicated export hook
+  const { copySuccess, copyD2Code, exportSvg, exportPng, exportDrawio } = useD2Export({
+    compiledSvg,
+    compiledDiagram,
+    currentDiagramTitle,
+    currentD2Code,
+    editableD2Code
+  });
 
   // Refs for stable references
   const diagramIdRef = useRef<string>("");
@@ -538,54 +541,6 @@ export const useD2CodeProcessor = ({
     }
   }, [hasUnsavedChanges, editableD2Code, saveDiagramToDatabase, currentWorkspaceIdRef, compileD2Code]);
 
-  const copyD2Code = useCallback(async (viewMode: "chat" | "code") => {
-    const codeToCopy = viewMode === "code" ? editableD2Code : currentD2Code;
-    if (!codeToCopy) return;
-
-    try {
-      await navigator.clipboard.writeText(codeToCopy);
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy D2 code:", error);
-    }
-  }, [editableD2Code, currentD2Code]);
-
-  const exportSvg = useCallback(() => {
-    if (!compiledSvg) return;
-
-    const filename = generateExportFilename(currentDiagramTitle, 'svg');
-    exportSvgUtil(compiledSvg, filename);
-  }, [compiledSvg, currentDiagramTitle]);
-
-  const exportPng = useCallback(async (aspectRatio: AspectRatio = 'original') => {
-    if (!compiledSvg) return;
-
-    const filename = generateExportFilename(currentDiagramTitle, 'png');
-
-    try {
-      // Client-side PNG export
-      await exportPngUtil(compiledSvg, filename, aspectRatio);
-    } catch (error) {
-      console.error("PNG export failed:", error);
-      // You could show a toast notification here if you have one
-    }
-  }, [compiledSvg, currentDiagramTitle]);
-  const exportDrawio = useCallback(() => {
-    if (!compiledDiagram) {
-      console.warn("No compiled diagram data available for Draw.io export");
-      return;
-    }
-
-    const filename = generateExportFilename(currentDiagramTitle, 'drawio');
-
-    try {
-      exportDrawioUtil(compiledDiagram, filename);
-    } catch (error) {
-      console.error("Draw.io export failed:", error);
-      // Could show toast notification here
-    }
-  }, [compiledDiagram, currentDiagramTitle]);
   // Wrapper function to set both selectedDiagramId and isTextSelection
   const setSelectedDiagramIdWithTextFlag = useCallback(async (id: string | null, isTextClick: boolean = false) => {
     // Normalize duplicate composite IDs like 'Start::Start' for flowchart diagrams
