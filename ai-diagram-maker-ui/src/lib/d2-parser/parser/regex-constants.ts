@@ -8,6 +8,9 @@ export const QUOTE_CHAR_REGEX = /"/g;
 export const QUOTED_TEXT_REGEX = /"([^"]+)"/;
 export const NEWLINE_SPLIT_REGEX = /\r?\n/;
 export const OCCURRENCE_MARKER_REGEX = /\[(\d+)\]\s*$/;
+// Title / label helpers
+export const INLINE_TITLE_REGEX = /^title:\s*"([^"]+)"/;
+export const QUOTED_LABEL_REGEX = /^label:\s*"([^"]+)"/;
 export const PARENTHESES_QUOTES_REGEX = /^\(|\)$|^['"]|['"]$/g;
 
 // Arrow/edge helpers

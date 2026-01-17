@@ -122,20 +122,31 @@ export function parseD2Code(d2Code: string): D2ParseResult {
 
 /**
  * Extracts the title from D2 code
- * Looks for title block with markdown-formatted label
- * Example:
- *   title: {
- *     label: |md
- *       # Payment Processing Architecture
- *       *High-level system overview*
- *     |
- *     ...
- *   }
+ * Looks for title block with various label formats:
+ * 
+ * Examples:
+ *   1. Markdown label in pipe block:
+ *      title: {
+ *        label: |md
+ *          # Payment Processing Architecture
+ *          *High-level system overview*
+ *        |
+ *      }
+ * 
+ *   2. Quoted label:
+ *      title: {
+ *        label: "Simple Title"
+ *      }
+ * 
+ *   3. Inline quoted title:
+ *      title: "Simple Title"
  * 
  * @param d2Code - The D2 code string to parse
  * @returns The extracted title or null if not found
  */
 import {
+  INLINE_TITLE_REGEX,
+  QUOTED_LABEL_REGEX,
   LABEL_PIPE_REGEX,
   HEADING_REGEX,
   MD_BOLD_STAR,
@@ -166,11 +177,25 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
       // Check if we're entering the title block
       if (!inTitleBlock && trimmedLine.startsWith('title:')) {
         inTitleBlock = true;
+
+        // Check if title is inline: title: "some title"
+        const inlineTitleMatch = trimmedLine.match(INLINE_TITLE_REGEX);
+        if (inlineTitleMatch) {
+          return inlineTitleMatch[1].trim();
+        }
         continue;
       }
 
       // If we're in the title block
       if (inTitleBlock) {
+        // Check for label with quoted string: label: "title text"
+        if (trimmedLine.startsWith('label:')) {
+          const quotedMatch = trimmedLine.match(QUOTED_LABEL_REGEX);
+          if (quotedMatch) {
+            return quotedMatch[1].trim();
+          }
+        }
+
         // Check if we're starting the label pipe block
         const labelPipeMatch = line.match(LABEL_PIPE_REGEX);
         if (labelPipeMatch && !inLabelPipeBlock) {
