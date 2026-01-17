@@ -19,6 +19,7 @@ export interface D2Node {
     fields?: Array<D2ClassField> | Array<{ name: string; type: string; constraint?: string }>;
     methods?: D2ClassMethod[];
     columns?: Array<any>;
+    markdownContent?: string;
 }
 
 export type D2Visibility = 'public' | 'private' | 'protected' | 'package';

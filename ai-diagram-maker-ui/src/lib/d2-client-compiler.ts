@@ -2,6 +2,7 @@ import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
 import { config } from '@/lib/config';
 import type { D2Diagram } from '@/types/drawio';
+import { isSequenceDiagram } from '@/lib/d2-parser/diagram-type-detector';
 
 // D2 configuration - uses centralized config
 const getD2Config = () => {
@@ -131,9 +132,15 @@ class ClientD2Compiler {
       }
 
       // Return both SVG and the diagram JSON structure
+      // Add isSequenceDiagram flag to the diagram object for proper Draw.io conversion
+      const diagram = result.diagram as unknown as D2Diagram;
+      if (isSequenceDiagram(d2Code)) {
+        (diagram as any).isSequenceDiagram = true;
+      }
+
       return {
         svg,
-        diagram: result.diagram as unknown as D2Diagram
+        diagram
       };
     } catch (compilationError: unknown) {
       // Don't log errors for cancelled compilations

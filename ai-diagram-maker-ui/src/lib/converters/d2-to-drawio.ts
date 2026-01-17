@@ -39,6 +39,12 @@ export function convertD2ToDrawio(
     // Detect diagram types
     const isERD = normalized.shapes.some(s => s.shape === 'sql_table');
     const isClassDiagram = normalized.shapes.some(s => s.shape === 'class');
+    const isSequenceDiagram = (d2Diagram as any).isSequenceDiagram === true;
+
+    // For sequence diagrams, use special rendering logic
+    if (isSequenceDiagram) {
+        return convertSequenceDiagramToDrawio(normalized.shapes, normalized.edges, finalConfig);
+    }
 
     // Class diagrams need special geometry normalization because D2's class sizing
     // tends to be much larger than what Draw.io expects for UML-style boxes.
@@ -178,6 +184,141 @@ export function convertD2ToDrawio(
 }
 
 /**
+ * Convert sequence diagram to Draw.io XML with proper lifelines and message arrows
+ * Matches reference XML format with dashed lifelines and proper participant boxes
+ */
+function convertSequenceDiagramToDrawio(
+    shapes: D2Node[],
+    edges: D2Edge[],
+    config: Required<D2ToDrawioConfig>
+): string {
+    let cellIdCounter = 2;
+    const vertexCells: string[] = [];
+    const edgeCells: string[] = [];
+    const nodeIdMap = new Map<string, string>();
+
+    // Find title shape if present
+    const titleShape = shapes.find(s => s.id === 'title' || s.shape === 'text');
+
+    // Filter out title/special shapes - only process participants
+    const participants = shapes.filter(s => s.id !== 'title' && s.shape !== 'text');
+
+    // Layout configuration matching reference XML
+    const participantSpacing = 150;
+    const participantWidth = 80;
+    const participantHeight = 50;
+    const startX = 40;
+    let startY = 145;
+    let messageStartY = 260;
+    const messageSpacing = 70;
+
+    // Calculate dynamic lifeline length based on number of messages
+    // Add minimal space (10px) at bottom after last message
+    const lifelineLength = (edges.length * messageSpacing) + 10;
+
+    // Create title box if present
+    if (titleShape) {
+        const titleCellId = String(cellIdCounter++);
+        const titleWidth = (participants.length * participantSpacing) + participantWidth - 25;
+        const titleHeight = 110;
+        const titleX = startX + 25;
+        const titleY = 20;
+
+        const titleFillColor = titleShape.style?.fill || '#FFF9C4';
+        const titleStrokeColor = titleShape.style?.stroke || '#666666';
+
+        // Convert markdown content to HTML if present
+        const titleContent = titleShape.markdownContent || titleShape.label || '';
+        const titleHtml = titleShape.markdownContent
+            ? convertMarkdownToHtml(titleContent)
+            : titleContent;
+        const escapedTitle = escapeXml(titleHtml);
+
+        vertexCells.push(`        <mxCell id="${titleCellId}" value="${escapedTitle}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${titleFillColor};strokeColor=${titleStrokeColor};align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="${titleX}" y="${titleY}" width="${titleWidth}" height="${titleHeight}" as="geometry"/>
+        </mxCell>`);
+
+        // Adjust participant positions to be below title
+        startY = titleY + titleHeight + 15;
+        messageStartY = startY + participantHeight + 65;
+    }
+
+    // Create participants with lifelines (matching reference XML format)
+    participants.forEach((participant, index) => {
+        const boxCellId = String(cellIdCounter++);
+        nodeIdMap.set(participant.id, boxCellId);
+
+        const boxX = startX + (index * participantSpacing);
+        const boxY = startY;
+        const centerX = boxX + (participantWidth / 2);
+
+        const escapedLabel = escapeXml(participant.label || participant.id);
+
+        // Get participant colors from D2 style
+        const fillColor = participant.style?.fill
+            ? convertD2Color(participant.style.fill, '#C5CAE9')
+            : '#C5CAE9';
+        const strokeColor = participant.style?.stroke
+            ? convertD2Color(participant.style.stroke, '#000000')
+            : '#000000';
+
+        // Participant box (regular rectangle, not umlLifeline)
+        vertexCells.push(`        <mxCell id="${boxCellId}" value="${escapedLabel}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};" vertex="1" parent="1">
+          <mxGeometry x="${boxX}" y="${boxY}" width="${participantWidth}" height="${participantHeight}" as="geometry"/>
+        </mxCell>`);
+
+        // Lifeline endpoint (invisible helper)
+        const endpointCellId = String(cellIdCounter++);
+        vertexCells.push(`        <mxCell id="${endpointCellId}" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="${centerX - 5}" y="${boxY + participantHeight + lifelineLength}" width="10" height="10" as="geometry"/>
+        </mxCell>`);
+
+        // Dashed lifeline
+        const lifelineCellId = String(cellIdCounter++);
+        edgeCells.push(`        <mxCell id="${lifelineCellId}" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" edge="1" parent="1" source="${endpointCellId}">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="${centerX}" y="${boxY + participantHeight + lifelineLength}" as="sourcePoint"/>
+            <mxPoint x="${centerX}" y="${boxY + participantHeight}" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>`);
+    });
+
+    // Create messages between participants
+    edges.forEach((edge, index) => {
+        const sourceCellId = nodeIdMap.get(edge.source);
+        const targetCellId = nodeIdMap.get(edge.target);
+
+        if (sourceCellId && targetCellId) {
+            const messageY = messageStartY + (index * messageSpacing);
+
+            // Calculate source and target positions
+            const sourceIndex = participants.findIndex(p => p.id === edge.source);
+            const targetIndex = participants.findIndex(p => p.id === edge.target);
+
+            const sourceX = startX + (sourceIndex * participantSpacing) + (participantWidth / 2);
+            const targetX = startX + (targetIndex * participantSpacing) + (participantWidth / 2);
+
+            // Detect response arrows (dashed) - typically going right-to-left (return messages)
+            // In sequence diagrams, messages going back are typically responses
+            const isResponse = sourceIndex > targetIndex;
+            const arrowStyle = isResponse ? 'dashed=1;' : '';
+
+            const messageCellId = String(cellIdCounter++);
+            const escapedLabel = escapeXml(edge.label || '');
+
+            edgeCells.push(`        <mxCell id="${messageCellId}" value="${escapedLabel}" style="endArrow=classic;html=1;strokeColor=#000000;${arrowStyle}" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="${sourceX}" y="${messageY}" as="sourcePoint"/>
+            <mxPoint x="${targetX}" y="${messageY}" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>`);
+        }
+    });
+
+    return buildDrawioXml(vertexCells, edgeCells);
+}
+
+/**
  * Convert D2 color to hex color for Draw.io
  * D2 uses color codes like "B1" or direct hex colors like "#4caf50"
  */
@@ -231,9 +372,13 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
     if (Array.isArray(diagramData.shapes)) {
         diagramData.shapes.forEach((shape: any) => {
             if (shape && shape.id) {
+                // Check for markdown content in the shape's attributes or label
+                const markdownContent = shape.markdownContent || shape.markdown || shape.md;
+                const labelText = markdownContent || shape.label || shape.id;
+
                 const node: D2Node = {
                     id: shape.id,
-                    label: shape.label || shape.id,
+                    label: labelText,
                     shape: shape.type || 'rectangle', // D2 uses 'type' for shape
                     style: {
                         fill: convertD2Color(shape.fill, '#dae8fc'),
@@ -248,6 +393,12 @@ function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     methods: shape.methods || [],
                     columns: shape.columns || [],
                 };
+
+                // Preserve markdown content if present
+                if (markdownContent) {
+                    node.markdownContent = markdownContent;
+                }
+
                 shapes.push(node);
             }
         });
@@ -590,8 +741,14 @@ function createVertexCell(
     const width = node.width ?? (config.defaultWidth || DEFAULT_DRAWIO_CONFIG.defaultWidth);
     const height = node.height ?? (config.defaultHeight || DEFAULT_DRAWIO_CONFIG.defaultHeight);
 
-    // Escape the label
-    const escapedLabel = escapeXml(node.label || '');
+    // Convert markdown to HTML if markdown content is present, otherwise use label
+    let labelToUse: string;
+    if (node.markdownContent) {
+        labelToUse = convertMarkdownToHtml(node.markdownContent);
+    } else {
+        labelToUse = node.label || '';
+    }
+    const escapedLabel = escapeXml(labelToUse);
 
     return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${finalStyle}" vertex="1" parent="1">
           <mxGeometry x="${x}" y="${y}" width="${width}" height="${height}" as="geometry"/>
@@ -655,6 +812,72 @@ function createClassCell(node: D2Node, cellId: string, config: D2ToDrawioConfig)
         </mxCell>`;
 }
 
+/**
+ * Convert markdown text to HTML for Draw.io
+ * Handles headings, bold, italic, lists, and inline formatting
+ */
+function convertMarkdownToHtml(markdown: string): string {
+    if (!markdown) return '';
+
+    const lines = markdown.split(/\r?\n/);
+    const htmlParts: string[] = [];
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+            // Empty lines become breaks
+            if (htmlParts.length > 0) {
+                htmlParts.push('<br>');
+            }
+            continue;
+        }
+
+        // Handle headings (# Heading)
+        const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
+        if (headingMatch) {
+            const level = headingMatch[1].length;
+            const text = processInlineMarkdown(headingMatch[2]);
+            const fontSize = Math.max(18 - (level - 1) * 2, 12);
+            htmlParts.push(`<b><font style="font-size: ${fontSize}px;">${text}</font></b>`);
+            continue;
+        }
+
+        // Handle list items (- Item or * Item)
+        if (trimmed.match(/^[-*]\s+/)) {
+            const text = processInlineMarkdown(trimmed.replace(/^[-*]\s+/, ''));
+            htmlParts.push(`• ${text}`);
+            continue;
+        }
+
+        // Regular line with inline markdown processing
+        htmlParts.push(processInlineMarkdown(trimmed));
+    }
+
+    return htmlParts.join('<br>');
+}
+
+/**
+ * Process inline markdown formatting (bold, italic)
+ */
+function processInlineMarkdown(text: string): string {
+    let result = text;
+
+    // Bold: **text** or __text__
+    result = result.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    result = result.replace(/__(.+?)__/g, '<b>$1</b>');
+
+    // Italic: *text* or _text_ (but not within words)
+    result = result.replace(/(?<!\w)\*(.+?)\*(?!\w)/g, '<i>$1</i>');
+    result = result.replace(/(?<!\w)_(.+?)_(?!\w)/g, '<i>$1</i>');
+
+    // Inline code: `code`
+    result = result.replace(/`(.+?)`/g, '<font face="Courier New">$1</font>');
+
+    return result;
+}
+
 function formatTitleLabelToHtml(label: string): string {
     const lines = label
         .split(/\r?\n/)
@@ -691,12 +914,19 @@ function createTextCell(node: D2Node, cellId: string, config: D2ToDrawioConfig):
     const fillColor = node.style?.fill || '#FFFFCC';
     const strokeColor = node.style?.stroke || '#666666';
 
-    const htmlValue = isTitle ? formatTitleLabelToHtml(node.label || '') : (node.label || '');
+    // Use markdown content if available, otherwise use label
+    const contentToRender = node.markdownContent || node.label || '';
+
+    // Convert markdown to HTML if markdown content is present
+    const htmlValue = node.markdownContent
+        ? convertMarkdownToHtml(contentToRender)
+        : (isTitle ? formatTitleLabelToHtml(contentToRender) : contentToRender);
+
     const escapedValue = escapeXml(htmlValue);
 
     const style = isTitle
         ? `text;html=1;strokeColor=${strokeColor};fillColor=${fillColor};align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontStyle=1;fontColor=#000000;`
-        : `text;html=1;strokeColor=${strokeColor};fillColor=${fillColor};align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#000000;`;
+        : `rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;`;
 
     return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
           <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />
