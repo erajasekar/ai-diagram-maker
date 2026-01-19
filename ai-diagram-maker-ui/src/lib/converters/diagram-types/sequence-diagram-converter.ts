@@ -4,7 +4,14 @@
  */
 
 import type { D2Node, D2Edge, D2ToDrawioConfig } from '@/types/drawio';
-import { escapeXml } from '@/lib/constants/drawio-constants';
+import {
+  escapeXml,
+  SEQUENCE_DIAGRAM_CONSTANTS,
+  DRAWIO_COLORS,
+  DRAWIO_XML_HEADER,
+  DRAWIO_XML_METADATA,
+  DRAWIO_CANVAS_SETTINGS,
+} from '@/lib/constants/drawio-constants';
 import { convertMarkdownToHtml } from '../utils/markdown-utils';
 import { convertD2Color } from '../utils/d2-extractors';
 
@@ -29,28 +36,28 @@ export function convertSequenceDiagramToDrawio(
   const participants = shapes.filter(s => s.id !== 'title' && s.shape !== 'text');
 
   // Layout configuration matching reference XML
-  const participantSpacing = 150;
-  const participantWidth = 80;
-  const participantHeight = 50;
-  const startX = 40;
-  let startY = 145;
-  let messageStartY = 260;
-  const messageSpacing = 70;
+  const participantSpacing = SEQUENCE_DIAGRAM_CONSTANTS.participantSpacing;
+  const participantWidth = SEQUENCE_DIAGRAM_CONSTANTS.participantWidth;
+  const participantHeight = SEQUENCE_DIAGRAM_CONSTANTS.participantHeight;
+  const startX = SEQUENCE_DIAGRAM_CONSTANTS.startX;
+  let startY = SEQUENCE_DIAGRAM_CONSTANTS.startY;
+  let messageStartY = SEQUENCE_DIAGRAM_CONSTANTS.messageStartY;
+  const messageSpacing = SEQUENCE_DIAGRAM_CONSTANTS.messageSpacing;
 
   // Calculate dynamic lifeline length based on number of messages
-  // Add minimal space (10px) at bottom after last message
-  const lifelineLength = (edges.length * messageSpacing) + 10;
+  // Add minimal space at bottom after last message
+  const lifelineLength = (edges.length * messageSpacing) + SEQUENCE_DIAGRAM_CONSTANTS.lifelineBottomPadding;
 
   // Create title box if present
   if (titleShape) {
     const titleCellId = String(cellIdCounter++);
     const titleWidth = (participants.length * participantSpacing) + participantWidth - 25;
-    const titleHeight = 110;
+    const titleHeight = SEQUENCE_DIAGRAM_CONSTANTS.titleHeight;
     const titleX = startX + 25;
     const titleY = 20;
 
-    const titleFillColor = titleShape.style?.fill || '#FFF9C4';
-    const titleStrokeColor = titleShape.style?.stroke || '#666666';
+    const titleFillColor = titleShape.style?.fill || DRAWIO_COLORS.sequenceTitleBg;
+    const titleStrokeColor = titleShape.style?.stroke || DRAWIO_COLORS.darkGray;
 
     // Convert markdown content to HTML if present
     const titleContent = titleShape.markdownContent || titleShape.label || '';
@@ -81,11 +88,11 @@ export function convertSequenceDiagramToDrawio(
 
     // Get participant colors from D2 style
     const fillColor = participant.style?.fill
-      ? convertD2Color(participant.style.fill, '#C5CAE9')
-      : '#C5CAE9';
+      ? convertD2Color(participant.style.fill, DRAWIO_COLORS.sequenceParticipantBg)
+      : DRAWIO_COLORS.sequenceParticipantBg;
     const strokeColor = participant.style?.stroke
-      ? convertD2Color(participant.style.stroke, '#000000')
-      : '#000000';
+      ? convertD2Color(participant.style.stroke, DRAWIO_COLORS.black)
+      : DRAWIO_COLORS.black;
 
     // Participant box (regular rectangle, not umlLifeline)
     vertexCells.push(`        <mxCell id="${boxCellId}" value="${escapedLabel}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};" vertex="1" parent="1">
@@ -100,7 +107,7 @@ export function convertSequenceDiagramToDrawio(
 
     // Dashed lifeline
     const lifelineCellId = String(cellIdCounter++);
-    edgeCells.push(`        <mxCell id="${lifelineCellId}" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" edge="1" parent="1" source="${endpointCellId}">
+    edgeCells.push(`        <mxCell id="${lifelineCellId}" value="" style="endArrow=none;dashed=1;html=1;strokeColor=${DRAWIO_COLORS.black};" edge="1" parent="1" source="${endpointCellId}">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
             <mxPoint x="${centerX}" y="${boxY + participantHeight + lifelineLength}" as="sourcePoint"/>
             <mxPoint x="${centerX}" y="${boxY + participantHeight}" as="targetPoint"/>
@@ -131,7 +138,7 @@ export function convertSequenceDiagramToDrawio(
       const messageCellId = String(cellIdCounter++);
       const escapedLabel = escapeXml(edge.label || '');
 
-      edgeCells.push(`        <mxCell id="${messageCellId}" value="${escapedLabel}" style="endArrow=classic;html=1;strokeColor=#000000;${arrowStyle}" edge="1" parent="1">
+      edgeCells.push(`        <mxCell id="${messageCellId}" value="${escapedLabel}" style="endArrow=classic;html=1;strokeColor=${DRAWIO_COLORS.black};${arrowStyle}" edge="1" parent="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
             <mxPoint x="${sourceX}" y="${messageY}" as="sourcePoint"/>
             <mxPoint x="${targetX}" y="${messageY}" as="targetPoint"/>
@@ -154,12 +161,10 @@ function buildSequenceDiagramXml(vertexCells: string[], edgeCells: string[]): st
     ...edgeCells,
   ].join('\n');
 
-  const DRAWIO_XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
-
   return `${DRAWIO_XML_HEADER}
-<mxfile host="app.diagrams.net" modified="${new Date().toISOString()}" agent="D2 Diagram Maker" version="24.0.0">
-  <diagram name="Page-1" id="page-1">
-    <mxGraphModel dx="1434" dy="844" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+<mxfile host="${DRAWIO_XML_METADATA.host}" modified="${new Date().toISOString()}" agent="${DRAWIO_XML_METADATA.agent}" version="${DRAWIO_XML_METADATA.version}">
+  <diagram name="${DRAWIO_XML_METADATA.diagramName}" id="${DRAWIO_XML_METADATA.diagramId}">
+    <mxGraphModel dx="${DRAWIO_CANVAS_SETTINGS.dx}" dy="${DRAWIO_CANVAS_SETTINGS.dy}" grid="${DRAWIO_CANVAS_SETTINGS.grid}" gridSize="${DRAWIO_CANVAS_SETTINGS.gridSize}" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${DRAWIO_CANVAS_SETTINGS.pageWidth}" pageHeight="${DRAWIO_CANVAS_SETTINGS.pageHeight}" math="0" shadow="0">
       <root>
 ${allCells}
       </root>

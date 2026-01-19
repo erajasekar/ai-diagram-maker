@@ -4,6 +4,12 @@
  */
 
 /**
+ * Markdown heading base font size
+ */
+const MARKDOWN_HEADING_BASE_SIZE = 18;
+const MARKDOWN_MIN_FONT_SIZE = 12;
+
+/**
  * Convert markdown text to HTML for Draw.io
  * Handles headings, bold, italic, lists, and inline formatting
  */
@@ -30,7 +36,7 @@ export function convertMarkdownToHtml(markdown: string): string {
         if (headingMatch) {
             const level = headingMatch[1].length;
             const text = processInlineMarkdown(headingMatch[2]);
-            const fontSize = Math.max(18 - (level - 1) * 2, 12);
+            const fontSize = Math.max(MARKDOWN_HEADING_BASE_SIZE - (level - 1) * 2, MARKDOWN_MIN_FONT_SIZE);
             htmlParts.push(`<b><font style="font-size: ${fontSize}px;">${text}</font></b>`);
             continue;
         }

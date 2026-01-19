@@ -102,6 +102,117 @@ export const DRAWIO_EDGE_STYLES = {
 export const DRAWIO_XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
 
 /**
+ * Draw.io XML metadata constants
+ */
+export const DRAWIO_XML_METADATA = {
+    host: 'app.diagrams.net',
+    agent: 'D2 Diagram Maker',
+    version: '24.0.0',
+    diagramName: 'Page-1',
+    diagramId: 'page-1',
+} as const;
+
+/**
+ * Draw.io canvas/viewport settings
+ */
+export const DRAWIO_CANVAS_SETTINGS = {
+    dx: 1434,
+    dy: 844,
+    grid: 1,
+    gridSize: 10,
+    pageWidth: 827,  // A4 width
+    pageHeight: 1169, // A4 height
+} as const;
+
+/**
+ * Common color constants
+ */
+export const DRAWIO_COLORS = {
+    white: '#FFFFFF',
+    black: '#000000',
+    lightGray: '#E0E0E0',
+    darkGray: '#666666',
+    lightYellow: '#FFFFCC',
+    classHeaderBg: '#1B2A41',
+    sequenceParticipantBg: '#C5CAE9',
+    sequenceTitleBg: '#FFF9C4',
+} as const;
+
+/**
+ * Font size constants
+ */
+export const DRAWIO_FONT_SIZES = {
+    title: 13,
+    normal: 11,
+    tableHeader: 13,
+    tableField: 11,
+    classBox: 11,
+} as const;
+
+/**
+ * ERD table constants
+ */
+export const ERD_TABLE_CONSTANTS = {
+    defaultWidth: 300,
+    rowHeight: 24,
+    headerHeight: 26,
+    fieldLabelPadding: 60,
+    defaultFillColor: '#000000',
+    defaultStrokeColor: '#000000',
+    rowStrokeColor: '#E0E0E0',
+    headerFontColor: '#FFFFFF',
+    fieldFontColor: '#000000',
+    spacingLeft: 10,
+    spacingRight: 10,
+} as const;
+
+/**
+ * Class diagram constants
+ */
+export const CLASS_DIAGRAM_CONSTANTS = {
+    minWidth: 150,
+    maxWidth: 220,
+    charWidth: 6.2,
+    padding: 26,
+    headerHeight: 26,
+    rowHeight: 18,
+    hrHeight: 10,
+    marginX: 70,
+    marginY: 110,
+    scaleMin: 0.25,
+    scaleMax: 0.9,
+    titleWidth: 360,
+    titleHeight: 40,
+    minHeight: 90,
+    maxHeight: 320,
+} as const;
+
+/**
+ * Sequence diagram constants
+ */
+export const SEQUENCE_DIAGRAM_CONSTANTS = {
+    participantSpacing: 150,
+    participantWidth: 80,
+    participantHeight: 50,
+    startX: 40,
+    startY: 145,
+    messageStartY: 260,
+    messageSpacing: 70,
+    titleHeight: 110,
+    lifelineBottomPadding: 10,
+} as const;
+
+/**
+ * Edge styling constants
+ */
+export const EDGE_STYLE_CONSTANTS = {
+    defaultStrokeWidth: 2,
+    fontSize: 11,
+    fontStyle: 0,
+    spreadYValues: [0.2, 0.5, 0.8, 0.35, 0.65],
+} as const;
+
+/**
  * Escape XML special characters
  */
 export function escapeXml(text: string): string {
@@ -164,4 +275,45 @@ export function generateDrawioStyle(
     }
 
     return style;
+}
+
+/**
+ * Build mxCell geometry XML string
+ */
+export function buildGeometryXml(x: number, y: number, width: number, height: number): string {
+    return `<mxGeometry x="${x}" y="${y}" width="${width}" height="${height}" as="geometry"/>`;
+}
+
+/**
+ * Build basic mxCell vertex XML
+ */
+export function buildVertexCellXml(
+    id: string,
+    value: string,
+    style: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    parent: string = '1'
+): string {
+    return `        <mxCell id="${id}" value="${escapeXml(value)}" style="${style}" vertex="1" parent="${parent}">
+          <mxGeometry x="${x}" y="${y}" width="${width}" height="${height}" as="geometry"/>
+        </mxCell>`;
+}
+
+/**
+ * Build basic mxCell edge XML
+ */
+export function buildEdgeCellXml(
+    id: string,
+    value: string,
+    style: string,
+    source: string,
+    target: string,
+    geometryContent: string = '<mxGeometry relative="1" as="geometry"/>'
+): string {
+    return `        <mxCell id="${id}" value="${escapeXml(value)}" style="${style}" edge="1" parent="1" source="${source}" target="${target}">
+          ${geometryContent}
+        </mxCell>`;
 }

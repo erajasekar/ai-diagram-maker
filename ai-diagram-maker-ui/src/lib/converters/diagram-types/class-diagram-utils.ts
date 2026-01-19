@@ -4,7 +4,12 @@
  */
 
 import type { D2Node, D2Edge, D2ToDrawioConfig, D2ClassField, D2ClassMethod, D2Visibility } from '@/types/drawio';
-import { escapeXml } from '@/lib/constants/drawio-constants';
+import {
+    escapeXml,
+    CLASS_DIAGRAM_CONSTANTS,
+    DRAWIO_COLORS,
+    DRAWIO_FONT_SIZES,
+} from '@/lib/constants/drawio-constants';
 import { clampNumber } from '../utils/geometry-utils';
 
 /**
@@ -64,16 +69,15 @@ export function computeClassBoxDimensions(node: D2Node): { width: number; height
     // - heights proportional to attributes/methods
     const { maxLineChars, fieldCount, methodCount } = computeClassContentMetrics(node);
 
-    const minWidth = 150;
-    const maxWidth = 220;
-    const charWidth = 6.2;
-    const padding = 26;
+    const width = clampNumber(
+        Math.ceil(maxLineChars * CLASS_DIAGRAM_CONSTANTS.charWidth + CLASS_DIAGRAM_CONSTANTS.padding),
+        CLASS_DIAGRAM_CONSTANTS.minWidth,
+        CLASS_DIAGRAM_CONSTANTS.maxWidth
+    );
 
-    const width = clampNumber(Math.ceil(maxLineChars * charWidth + padding), minWidth, maxWidth);
-
-    const headerHeight = 26;
-    const rowHeight = 18;
-    const hrHeight = 10;
+    const headerHeight = CLASS_DIAGRAM_CONSTANTS.headerHeight;
+    const rowHeight = CLASS_DIAGRAM_CONSTANTS.rowHeight;
+    const hrHeight = CLASS_DIAGRAM_CONSTANTS.hrHeight;
     const hasFields = fieldCount > 0;
     const hasMethods = methodCount > 0;
 
@@ -84,7 +88,7 @@ export function computeClassBoxDimensions(node: D2Node): { width: number; height
 
     return {
         width,
-        height: clampNumber(height, 90, 320),
+        height: clampNumber(height, CLASS_DIAGRAM_CONSTANTS.minHeight, CLASS_DIAGRAM_CONSTANTS.maxHeight),
     };
 }
 
@@ -113,9 +117,9 @@ export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { 
         ? ratios[Math.floor(ratios.length / 2)]
         : 0.5;
 
-    const scale = clampNumber(medianRatio, 0.25, 0.9);
-    const marginX = 70;
-    const marginY = 110;
+    const scale = clampNumber(medianRatio, CLASS_DIAGRAM_CONSTANTS.scaleMin, CLASS_DIAGRAM_CONSTANTS.scaleMax);
+    const marginX = CLASS_DIAGRAM_CONSTANTS.marginX;
+    const marginY = CLASS_DIAGRAM_CONSTANTS.marginY;
 
     const scaledShapes = shapes.map((s) => {
         const next: D2Node = {
@@ -138,8 +142,8 @@ export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { 
 
         // For the title block, keep it visually similar to the reference.
         if (s.shape === 'text' && s.id === 'title') {
-            next.width = 360;
-            next.height = 40;
+            next.width = CLASS_DIAGRAM_CONSTANTS.titleWidth;
+            next.height = CLASS_DIAGRAM_CONSTANTS.titleHeight;
         }
 
         return next;
@@ -169,10 +173,8 @@ export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawio
     const fields = (node.fields ?? []) as D2ClassField[];
     const methods = (node.methods ?? []) as D2ClassMethod[];
 
-    const headerBg = '#1B2A41';
-
     const parts: string[] = [];
-    parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBg};"><b style="color: white;">${className}</b></p>`);
+    parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${DRAWIO_COLORS.classHeaderBg};"><b style="color: white;">${className}</b></p>`);
 
     if (fields.length > 0) {
         parts.push('<hr size="1">');
@@ -195,7 +197,7 @@ export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawio
     const escapedValue = escapeXml(htmlValue);
 
     // Match the reference style (HTML + compartments)
-    const style = 'verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;';
+    const style = `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${DRAWIO_COLORS.white};strokeColor=${DRAWIO_COLORS.black};fontColor=${DRAWIO_COLORS.black};`;
 
     return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
           <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />

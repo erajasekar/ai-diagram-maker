@@ -7,8 +7,14 @@ import {
     DEFAULT_DRAWIO_CONFIG,
     DRAWIO_SHAPE_STYLES,
     D2_TO_DRAWIO_SHAPE_MAP,
+    DRAWIO_COLORS,
+    DRAWIO_FONT_SIZES,
+    EDGE_STYLE_CONSTANTS,
+    ERD_TABLE_CONSTANTS,
     escapeXml,
     generateDrawioStyle,
+    buildVertexCellXml,
+    buildEdgeCellXml,
 } from '@/lib/constants/drawio-constants';
 import { convertMarkdownToHtml, formatTitleLabelToHtml } from '../utils/markdown-utils';
 import { pickRouteAnchors, simplifyWaypoints, computePortFromAnchor } from '../utils/geometry-utils';
@@ -80,8 +86,8 @@ export function createTextCell(node: D2Node, cellId: string, config: D2ToDrawioC
 
     const isTitle = node.id === 'title';
 
-    const fillColor = node.style?.fill || '#FFFFCC';
-    const strokeColor = node.style?.stroke || '#666666';
+    const fillColor = node.style?.fill || DRAWIO_COLORS.lightYellow;
+    const strokeColor = node.style?.stroke || DRAWIO_COLORS.darkGray;
 
     // Use markdown content if available, otherwise use label
     const contentToRender = node.markdownContent || node.label || '';
@@ -94,8 +100,8 @@ export function createTextCell(node: D2Node, cellId: string, config: D2ToDrawioC
     const escapedValue = escapeXml(htmlValue);
 
     const style = isTitle
-        ? `text;html=1;strokeColor=${strokeColor};fillColor=${fillColor};align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontStyle=1;fontColor=#000000;`
-        : `rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;`;
+        ? `text;html=1;strokeColor=${strokeColor};fillColor=${fillColor};align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=${DRAWIO_FONT_SIZES.title};fontStyle=1;fontColor=${DRAWIO_COLORS.black};`
+        : `rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};align=left;verticalAlign=top;spacingLeft=${ERD_TABLE_CONSTANTS.spacingLeft};spacingTop=${ERD_TABLE_CONSTANTS.spacingLeft};`;
 
     return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
           <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />
@@ -136,7 +142,7 @@ export function createEdgeCell(
         const endFill = hasEndArrow ? '1' : '0';
 
         // Remove labelBackgroundColor to match reference
-        const baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};fontSize=11;fontStyle=0;`;
+        const baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};fontSize=${EDGE_STYLE_CONSTANTS.fontSize};fontStyle=${EDGE_STYLE_CONSTANTS.fontStyle};`;
         const finalStyle = generateDrawioStyle(baseStyle, edge.style);
         const escapedLabel = escapeXml(edge.label || '');
 
@@ -168,12 +174,11 @@ export function createEdgeCell(
 
     // Class diagram handling (prefer orthogonal open arrows + connection points)
     if (isClassDiagram) {
-        const baseStyle = 'endArrow=open;endFill=0;startArrow=none;startFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;strokeWidth=2;fontSize=11;labelBackgroundColor=none;';
+        const baseStyle = `endArrow=open;endFill=0;startArrow=none;startFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};fontSize=${EDGE_STYLE_CONSTANTS.fontSize};labelBackgroundColor=none;`;
         const finalStyle = generateDrawioStyle(baseStyle, edge.style);
         const escapedLabel = escapeXml(edge.label || '');
 
-        const spreadYs = [0.2, 0.5, 0.8, 0.35, 0.65];
-        const spreadY = spreadYs[outgoingIndex % spreadYs.length];
+        const spreadY = EDGE_STYLE_CONSTANTS.spreadYValues[outgoingIndex % EDGE_STYLE_CONSTANTS.spreadYValues.length];
 
         const computePorts = (): { exitX: number; exitY: number; entryX: number; entryY: number } => {
             if (!sourceBox || !targetBox) {
@@ -230,10 +235,10 @@ export function createEdgeCell(
 
     if (edge.isCurve) {
         // Use edgeStyle=none for curved edges (Draw.io standard for custom curves)
-        baseStyle = `edgeStyle=none;rounded=1;html=1;curved=1;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};strokeWidth=2;labelBackgroundColor=none;`;
+        baseStyle = `edgeStyle=none;rounded=1;html=1;curved=1;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};labelBackgroundColor=none;`;
     } else {
         // Use straight orthogonal edge style
-        baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};strokeWidth=2;`;
+        baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};`;
     }
 
     const finalStyle = generateDrawioStyle(baseStyle, edge.style);

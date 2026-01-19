@@ -4,7 +4,12 @@
  */
 
 import type { D2Node } from '@/types/drawio';
-import { escapeXml } from '@/lib/constants/drawio-constants';
+import {
+    escapeXml,
+    ERD_TABLE_CONSTANTS,
+    DRAWIO_COLORS,
+    DRAWIO_FONT_SIZES,
+} from '@/lib/constants/drawio-constants';
 
 /**
  * Parse table fields from D2 node (sql_table)
@@ -75,19 +80,19 @@ export function formatFieldLabel(field: { name: string; type: string; constraint
         const constraint = field.constraint.toLowerCase();
         if (constraint.includes('primary')) {
             // Pad to align PK at the end
-            label = label.padEnd(60, ' ') + 'PK';
+            label = label.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'PK';
         } else if (constraint.includes('foreign')) {
             // Show FK reference if available
             const fkMatch = field.type.match(/\[FK → ([^\]]+)\]/);
             if (fkMatch) {
                 label = `${field.name}: int [FK → ${fkMatch[1]}]`;
-                label = label.padEnd(60, ' ') + 'FK';
+                label = label.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'FK';
             } else {
-                label = label.padEnd(60, ' ') + 'FK';
+                label = label.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'FK';
             }
         } else if (constraint.includes('unique')) {
             label = `${field.name}: ${field.type} [unique]`;
-            label = label.padEnd(60, ' ') + 'UNQ';
+            label = label.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'UNQ';
         }
     }
 
@@ -105,27 +110,32 @@ export function createTableCells(
     const cells: string[] = [];
     const x = node.position?.x ?? 0;
     const y = node.position?.y ?? 0;
-    const width = node.width ?? 300;
+    const width = node.width ?? ERD_TABLE_CONSTANTS.defaultWidth;
 
     // Parse fields from D2 columns or fields
     const fields = parseTableFields(node);
-    const rowHeight = 24;
-    const headerHeight = 26;
+    const rowHeight = ERD_TABLE_CONSTANTS.rowHeight;
+    const headerHeight = ERD_TABLE_CONSTANTS.headerHeight;
     const totalHeight = headerHeight + (fields.length * rowHeight);
 
-    // Get fill color (default to #000000 for ERD tables)
-    const fillColor = node.style?.fill || '#000000';
-    const strokeColor = node.style?.stroke || '#000000';
+    // Get fill color (default to black for ERD tables)
+    const fillColor = node.style?.fill || ERD_TABLE_CONSTANTS.defaultFillColor;
+    const strokeColor = node.style?.stroke || ERD_TABLE_CONSTANTS.defaultStrokeColor;
 
     // Use stroke color for row background if it's not the default
     // This allows users to set table.style.stroke to control row colors
-    const rowFillColor = (strokeColor && strokeColor !== '#000000' && strokeColor !== '#e0e0e0')
+    // Use case-insensitive comparison for color matching
+    const strokeColorLower = strokeColor.toLowerCase();
+    const isDefaultStroke = strokeColorLower === ERD_TABLE_CONSTANTS.defaultFillColor.toLowerCase()
+        || strokeColorLower === DRAWIO_COLORS.lightGray.toLowerCase();
+
+    const rowFillColor = (strokeColor && !isDefaultStroke)
         ? strokeColor
-        : '#FFFFFF';
+        : DRAWIO_COLORS.white;
 
     // Create parent swimlane (table container)
     const tableName = node.label || node.id;
-    const tableStyle = `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${fillColor};strokeColor=${strokeColor};fontColor=#FFFFFF;fontSize=13;`;
+    const tableStyle = `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${fillColor};strokeColor=${strokeColor};fontColor=${ERD_TABLE_CONSTANTS.headerFontColor};fontSize=${DRAWIO_FONT_SIZES.tableHeader};`;
 
     cells.push(`        <mxCell id="${parentCellId}" value="${escapeXml(tableName)}" style="${tableStyle}" vertex="1" parent="1">
           <mxGeometry x="${x}" y="${y}" width="${width}" height="${totalHeight}" as="geometry"/>
@@ -138,7 +148,7 @@ export function createTableCells(
     fields.forEach((field, index) => {
         const fieldCellId = String(currentCellId++);
         const fieldLabel = formatFieldLabel(field);
-        const fieldStyle = `text;strokeColor=#E0E0E0;fillColor=${rowFillColor};align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#000000;fontSize=11;`;
+        const fieldStyle = `text;strokeColor=${ERD_TABLE_CONSTANTS.rowStrokeColor};fillColor=${rowFillColor};align=left;verticalAlign=middle;spacingLeft=${ERD_TABLE_CONSTANTS.spacingLeft};spacingRight=${ERD_TABLE_CONSTANTS.spacingRight};overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=${ERD_TABLE_CONSTANTS.fieldFontColor};fontSize=${DRAWIO_FONT_SIZES.tableField};`;
 
         cells.push(`        <mxCell id="${fieldCellId}" value="${escapeXml(fieldLabel)}" style="${fieldStyle}" vertex="1" parent="${parentCellId}">
           <mxGeometry y="${currentY}" width="${width}" height="${rowHeight}" as="geometry"/>
