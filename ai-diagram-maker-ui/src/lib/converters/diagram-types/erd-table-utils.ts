@@ -117,6 +117,12 @@ export function createTableCells(
     const fillColor = node.style?.fill || '#000000';
     const strokeColor = node.style?.stroke || '#000000';
 
+    // Use stroke color for row background if it's not the default
+    // This allows users to set table.style.stroke to control row colors
+    const rowFillColor = (strokeColor && strokeColor !== '#000000' && strokeColor !== '#e0e0e0')
+        ? strokeColor
+        : '#FFFFFF';
+
     // Create parent swimlane (table container)
     const tableName = node.label || node.id;
     const tableStyle = `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${fillColor};strokeColor=${strokeColor};fontColor=#FFFFFF;fontSize=13;`;
@@ -132,7 +138,7 @@ export function createTableCells(
     fields.forEach((field, index) => {
         const fieldCellId = String(currentCellId++);
         const fieldLabel = formatFieldLabel(field);
-        const fieldStyle = 'text;strokeColor=#E0E0E0;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#000000;fontSize=11;';
+        const fieldStyle = `text;strokeColor=#E0E0E0;fillColor=${rowFillColor};align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#000000;fontSize=11;`;
 
         cells.push(`        <mxCell id="${fieldCellId}" value="${escapeXml(fieldLabel)}" style="${fieldStyle}" vertex="1" parent="${parentCellId}">
           <mxGeometry y="${currentY}" width="${width}" height="${rowHeight}" as="geometry"/>
