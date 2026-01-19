@@ -81,6 +81,7 @@ export interface D2Style {
     fontSize?: number;
     fontFamily?: string;
     opacity?: number;
+    'stroke-dash'?: number | string;
     [key: string]: string | number | undefined;
 }
 

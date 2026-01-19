@@ -219,12 +219,21 @@ export function createEdgeCell(
 
     // Flowchart/regular diagram handling
     let baseStyle: string;
+
+    // Determine arrow types based on D2 arrow settings
+    const hasStartArrow = edge.srcArrow && edge.srcArrow !== 'none';
+    const hasEndArrow = edge.dstArrow && edge.dstArrow !== 'none';
+    const startArrowType = hasStartArrow ? 'classic' : 'none';
+    const endArrowType = hasEndArrow ? 'classic' : 'none';
+    const startFill = hasStartArrow ? '1' : '0';
+    const endFill = hasEndArrow ? '1' : '0';
+
     if (edge.isCurve) {
         // Use edgeStyle=none for curved edges (Draw.io standard for custom curves)
-        baseStyle = 'edgeStyle=none;rounded=1;html=1;curved=1;endArrow=classic;endFill=1;strokeWidth=2;labelBackgroundColor=none;';
+        baseStyle = `edgeStyle=none;rounded=1;html=1;curved=1;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};strokeWidth=2;labelBackgroundColor=none;`;
     } else {
         // Use straight orthogonal edge style
-        baseStyle = 'edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeWidth=2;';
+        baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};strokeWidth=2;`;
     }
 
     const finalStyle = generateDrawioStyle(baseStyle, edge.style);

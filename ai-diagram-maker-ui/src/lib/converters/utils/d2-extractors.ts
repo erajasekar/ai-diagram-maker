@@ -110,6 +110,7 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
                         stroke: convertD2Color(conn.stroke, '#000000'),
                         strokeWidth: conn.strokeWidth || 2,
                         opacity: conn.opacity || 1,
+                        'stroke-dash': conn.strokeDash || conn['stroke-dash'],
                     },
                 };
                 edges.push(edge);
