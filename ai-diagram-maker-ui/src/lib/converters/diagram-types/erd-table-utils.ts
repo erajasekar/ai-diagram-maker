@@ -133,9 +133,17 @@ export function createTableCells(
         ? strokeColor
         : DRAWIO_COLORS.white;
 
+    // D2 ERD table color logic:
+    // - Header background: fillColor
+    // - Header text: strokeColor
+    // - Field background: strokeColor (rowFillColor)
+    // - Field text: fillColor
+    const headerTextColor = strokeColor;
+    const fieldTextColor = fillColor;
+
     // Create parent swimlane (table container)
     const tableName = node.label || node.id;
-    const tableStyle = `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${fillColor};strokeColor=${strokeColor};fontColor=${ERD_TABLE_CONSTANTS.headerFontColor};fontSize=${DRAWIO_FONT_SIZES.tableHeader};`;
+    const tableStyle = `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${fillColor};strokeColor=${strokeColor};fontColor=${headerTextColor};fontSize=${DRAWIO_FONT_SIZES.tableHeader};`;
 
     cells.push(`        <mxCell id="${parentCellId}" value="${escapeXml(tableName)}" style="${tableStyle}" vertex="1" parent="1">
           <mxGeometry x="${x}" y="${y}" width="${width}" height="${totalHeight}" as="geometry"/>
@@ -148,7 +156,7 @@ export function createTableCells(
     fields.forEach((field, index) => {
         const fieldCellId = String(currentCellId++);
         const fieldLabel = formatFieldLabel(field);
-        const fieldStyle = `text;strokeColor=${ERD_TABLE_CONSTANTS.rowStrokeColor};fillColor=${rowFillColor};align=left;verticalAlign=middle;spacingLeft=${ERD_TABLE_CONSTANTS.spacingLeft};spacingRight=${ERD_TABLE_CONSTANTS.spacingRight};overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=${ERD_TABLE_CONSTANTS.fieldFontColor};fontSize=${DRAWIO_FONT_SIZES.tableField};`;
+        const fieldStyle = `text;strokeColor=${ERD_TABLE_CONSTANTS.rowStrokeColor};fillColor=${rowFillColor};align=left;verticalAlign=middle;spacingLeft=${ERD_TABLE_CONSTANTS.spacingLeft};spacingRight=${ERD_TABLE_CONSTANTS.spacingRight};overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=${fieldTextColor};fontSize=${DRAWIO_FONT_SIZES.tableField};`;
 
         cells.push(`        <mxCell id="${fieldCellId}" value="${escapeXml(fieldLabel)}" style="${fieldStyle}" vertex="1" parent="${parentCellId}">
           <mxGeometry y="${currentY}" width="${width}" height="${rowHeight}" as="geometry"/>
