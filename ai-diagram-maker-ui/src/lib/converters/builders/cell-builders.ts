@@ -176,11 +176,11 @@ export function createEdgeCell(
     // D2 provides arrow type string (e.g., 'arrow', 'triangle') or empty/undefined for none
     const srcArrowValue = edge.srcArrow;
     const dstArrowValue = edge.dstArrow;
-    
+
     // Check if arrows should be shown - must have a truthy value (not empty string, undefined, or 'none')
     const hasStartArrow = srcArrowValue && srcArrowValue !== 'none' && srcArrowValue !== '';
     const hasEndArrow = dstArrowValue && dstArrowValue !== 'none' && dstArrowValue !== '';
-    
+
     // For class diagrams, use 'open' (hollow) arrows; for flowcharts use 'classic' (filled)
     const arrowType = isClassDiagram ? 'open' : 'classic';
     const startArrowType = hasStartArrow ? arrowType : 'none';

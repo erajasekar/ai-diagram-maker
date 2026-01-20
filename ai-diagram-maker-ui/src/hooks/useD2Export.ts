@@ -73,7 +73,7 @@ export const useD2Export = ({
 
     const exportDrawio = useCallback(async () => {
         const d2CodeToCompile = editableD2Code || currentD2Code;
-        
+
         if (!d2CodeToCompile) {
             console.warn("No D2 code available for Draw.io export");
             return;
