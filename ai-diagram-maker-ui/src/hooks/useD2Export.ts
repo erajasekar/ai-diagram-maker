@@ -12,6 +12,7 @@ import {
     type AspectRatio
 } from '@/lib/diagram-export';
 import type { D2Diagram } from '@/types/drawio';
+import { compileD2ClientSide } from '@/lib/d2-client-compiler';
 
 interface UseD2ExportProps {
     compiledSvg: string;
@@ -26,7 +27,7 @@ interface UseD2ExportReturn {
     copyD2Code: (viewMode: "chat" | "code") => Promise<void>;
     exportSvg: () => void;
     exportPng: (aspectRatio?: AspectRatio) => Promise<void>;
-    exportDrawio: () => void;
+    exportDrawio: () => Promise<void>;
 }
 
 export const useD2Export = ({
@@ -70,20 +71,36 @@ export const useD2Export = ({
         }
     }, [compiledSvg, currentDiagramTitle]);
 
-    const exportDrawio = useCallback(() => {
-        if (!compiledDiagram) {
-            console.warn("No compiled diagram data available for Draw.io export");
+    const exportDrawio = useCallback(async () => {
+        // For XML export, recompile with dagre layout for consistent rendering
+        const d2CodeToCompile = editableD2Code || currentD2Code;
+
+        if (!d2CodeToCompile) {
+            console.warn("No D2 code available for Draw.io export");
             return;
         }
 
         const filename = generateExportFilename(currentDiagramTitle, 'drawio');
 
         try {
-            exportDrawioUtil(compiledDiagram, filename);
+            console.log('🔄 Recompiling with dagre layout for XML export...');
+            const result = await compileD2ClientSide(d2CodeToCompile, false, true);
+
+            if (result.error || !result.diagram) {
+                console.error("Failed to compile D2 for Draw.io export:", result.error);
+                // Fallback to existing diagram if available
+                if (compiledDiagram) {
+                    console.log('⚠️ Using existing compiled diagram as fallback');
+                    exportDrawioUtil(compiledDiagram, filename);
+                }
+                return;
+            }
+
+            exportDrawioUtil(result.diagram, filename);
         } catch (error) {
             console.error("Failed to export Draw.io:", error);
         }
-    }, [compiledDiagram, currentDiagramTitle]);
+    }, [compiledDiagram, currentDiagramTitle, editableD2Code, currentD2Code]);
 
     return {
         copySuccess,

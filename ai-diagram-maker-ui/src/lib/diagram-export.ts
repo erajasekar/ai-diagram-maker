@@ -54,12 +54,15 @@ export const generateExportFilename = (title: string, format: 'svg' | 'png' | 'd
   const sanitizedTitle = sanitizeFilename(title);
   const timestamp = Date.now();
 
+  // Use .drawio.xml extension for Draw.io files
+  const extension = format === 'drawio' ? 'drawio.xml' : format;
+
   // If title is empty or just whitespace, use timestamp
   if (!sanitizedTitle || sanitizedTitle === 'diagram') {
-    return `diagram-${timestamp}.${format}`;
+    return `diagram-${timestamp}.${extension}`;
   }
 
-  return `${sanitizedTitle}.${format}`;
+  return `${sanitizedTitle}.${extension}`;
 };
 
 /**
@@ -308,7 +311,7 @@ export const exportDrawio = (
     // Convert D2 JSON to Draw.io XML
     const drawioXml = convertD2ToDrawio(d2Diagram);
 
-    const finalFilename = filename || `diagram-${Date.now()}.drawio`;
+    const finalFilename = filename || `diagram-${Date.now()}.drawio.xml`;
 
     // Create and download the file
     const blob = new Blob([drawioXml], { type: 'application/xml' });

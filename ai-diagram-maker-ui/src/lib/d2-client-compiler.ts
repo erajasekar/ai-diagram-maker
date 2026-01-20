@@ -4,6 +4,9 @@ import { config } from '@/lib/config';
 import type { D2Diagram } from '@/types/drawio';
 import { isSequenceDiagram } from '@/lib/d2-parser/diagram-type-detector';
 
+// Hardcoded layout for XML/Draw.io export to ensure consistent rendering
+const D2_XML_EXPORT_LAYOUT = 'dagre' as const;
+
 // D2 configuration - uses centralized config
 const getD2Config = () => {
   const d2Config = config.d2.client;
@@ -13,8 +16,8 @@ const getD2Config = () => {
   };
 };
 
-const getCompileOptions = (): CompileOptions => ({
-  layout: getD2Config().layout,
+const getCompileOptions = (forXmlExport: boolean = false): CompileOptions => ({
+  layout: forXmlExport ? D2_XML_EXPORT_LAYOUT : getD2Config().layout,
 });
 
 const getRenderOptions = () => ({
@@ -64,7 +67,7 @@ class ClientD2Compiler {
     return this.initializationPromise;
   }
 
-  async compile(d2Code: string, isStreaming: boolean = false): Promise<D2CompilationResult> {
+  async compile(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false): Promise<D2CompilationResult> {
     const compilationId = ++this.lastCompilationId;
     const startTime = performance.now();
 
@@ -103,7 +106,7 @@ class ClientD2Compiler {
       }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, getCompileOptions() as any);
+      const result = await d2.compile(d2Code, getCompileOptions(forXmlExport) as any);
 
       // Check if compilation was cancelled before rendering
       if (controller.signal.aborted) {
@@ -220,8 +223,8 @@ class ClientD2Compiler {
 const clientD2Compiler = new ClientD2Compiler();
 
 // Export the main compilation function
-export async function compileD2ClientSide(d2Code: string, isStreaming: boolean = false): Promise<D2CompilationResult> {
-  return clientD2Compiler.compile(d2Code, isStreaming);
+export async function compileD2ClientSide(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false): Promise<D2CompilationResult> {
+  return clientD2Compiler.compile(d2Code, isStreaming, forXmlExport);
 }
 
 // Export debounced compilation function for streaming scenarios
