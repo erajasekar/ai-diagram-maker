@@ -48,8 +48,6 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
     const shapes: D2Node[] = [];
     const edges: D2Edge[] = [];
 
-    console.log('D2 Diagram structure:', JSON.stringify(d2Diagram, null, 2));
-
     // D2 diagram structure (actual format from @terrastruct/d2):
     // - shapes: array of shape objects with id, type, pos, width, height, label, fill, stroke, etc.
     // - connections: array of connection objects with src, dst, label, stroke, etc.
@@ -138,10 +136,6 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
             }
         });
     }
-
-    console.log(`Extracted ${shapes.length} shapes and ${edges.length} edges from D2 diagram`);
-    console.log('Shapes:', shapes);
-    console.log('Edges:', edges);
 
     return { shapes, edges };
 }

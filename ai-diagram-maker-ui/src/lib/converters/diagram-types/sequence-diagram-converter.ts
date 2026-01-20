@@ -13,10 +13,12 @@ import {
   DRAWIO_CANVAS_SETTINGS,
   D2_TO_DRAWIO_SHAPE_MAP,
   DRAWIO_SHAPE_STYLES,
+  STYLE_FRAGMENTS,
   generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
 import { convertMarkdownToHtml } from '../utils/markdown-utils';
 import { convertD2Color } from '../utils/d2-extractors';
+import { isSquareShape } from '../utils/shape-utils';
 
 /**
  * Convert sequence diagram to Draw.io XML with proper lifelines and message arrows
@@ -61,9 +63,9 @@ export function convertSequenceDiagramToDrawio(
   // Create title box if present
   if (titleShape) {
     const titleCellId = String(cellIdCounter++);
-    const titleWidth = (participants.length * participantSpacing) + participantWidth - 25;
+    const titleWidth = (participants.length * participantSpacing) + participantWidth - SEQUENCE_DIAGRAM_CONSTANTS.titleWidthAdjustment;
     const titleHeight = SEQUENCE_DIAGRAM_CONSTANTS.titleHeight;
-    const titleX = startX + 25;
+    const titleX = startX + SEQUENCE_DIAGRAM_CONSTANTS.titleXOffset;
     const titleY = 20;
 
     const titleFillColor = titleShape.style?.fill || DRAWIO_COLORS.sequenceTitleBg;
@@ -78,16 +80,16 @@ export function convertSequenceDiagramToDrawio(
 
     // Center-align markdown content (markdownContent is set when D2 language=markdown)
     const titleAlignment = titleShape.markdownContent
-      ? 'align=center;verticalAlign=middle;'
-      : 'align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;';
+      ? STYLE_FRAGMENTS.alignCenterMiddle
+      : `${STYLE_FRAGMENTS.alignLeftTop}${STYLE_FRAGMENTS.withSpacingLeftTop()}`;
 
     vertexCells.push(`        <mxCell id="${titleCellId}" value="${escapedTitle}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${titleFillColor};strokeColor=${titleStrokeColor};${titleAlignment}" vertex="1" parent="1">
           <mxGeometry x="${titleX}" y="${titleY}" width="${titleWidth}" height="${titleHeight}" as="geometry"/>
         </mxCell>`);
 
     // Adjust participant positions to be below title
-    startY = titleY + titleHeight + 15;
-    messageStartY = startY + participantHeight + 65;
+    startY = titleY + titleHeight + SEQUENCE_DIAGRAM_CONSTANTS.titleToParticipantsSpacing;
+    messageStartY = startY + participantHeight + SEQUENCE_DIAGRAM_CONSTANTS.participantsToMessagesSpacing;
   }
 
   // Create participants with lifelines (matching reference XML format)
@@ -107,10 +109,8 @@ export function convertSequenceDiagramToDrawio(
     const drawioStyleKey = D2_TO_DRAWIO_SHAPE_MAP[d2ShapeName] || 'rectangle';
     const baseStyle = DRAWIO_SHAPE_STYLES[drawioStyleKey];
 
-    // Detect square: either explicit shape name OR rectangle with equal width/height
-    const isSquare = d2ShapeName === 'square' ||
-      (d2ShapeName === 'rectangle' && participant.width === participant.height);
-    const shapeModifier = isSquare ? 'aspect=fixed;' : '';
+    // Add aspect=fixed for squares to maintain square shape
+    const shapeModifier = isSquareShape(participant, d2ShapeName) ? STYLE_FRAGMENTS.aspectFixed : '';
 
     // Get participant colors from D2 style
     const fillColor = participant.style?.fill
@@ -189,8 +189,9 @@ export function convertSequenceDiagramToDrawio(
       const messageCellId = String(cellIdCounter++);
       const escapedLabel = escapeXml(edge.label || '');
 
+      const msgGeomSize = SEQUENCE_DIAGRAM_CONSTANTS.messageGeometrySize;
       edgeCells.push(`        <mxCell id="${messageCellId}" value="${escapedLabel}" style="startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};html=1;strokeColor=${strokeColor};strokeWidth=${strokeWidth};${dashStyle}" edge="1" parent="1">
-          <mxGeometry width="50" height="50" relative="1" as="geometry">
+          <mxGeometry width="${msgGeomSize}" height="${msgGeomSize}" relative="1" as="geometry">
             <mxPoint x="${sourceX}" y="${messageY}" as="sourcePoint"/>
             <mxPoint x="${targetX}" y="${messageY}" as="targetPoint"/>
           </mxGeometry>

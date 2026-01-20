@@ -11,6 +11,8 @@ import {
     DRAWIO_FONT_SIZES,
     EDGE_STYLE_CONSTANTS,
     ERD_TABLE_CONSTANTS,
+    CONTAINER_CONSTANTS,
+    STYLE_FRAGMENTS,
     escapeXml,
     generateDrawioStyle,
     buildVertexCellXml,
@@ -20,6 +22,7 @@ import { convertMarkdownToHtml, formatTitleLabelToHtml } from '../utils/markdown
 import { pickRouteAnchors, simplifyWaypoints, computePortFromAnchor } from '../utils/geometry-utils';
 import { createClassCell } from '../diagram-types/class-diagram-utils';
 import { createTableCells } from '../diagram-types/erd-table-utils';
+import { isSquareShape } from '../utils/shape-utils';
 
 /**
  * Create a vertex (shape) mxCell XML string
@@ -56,14 +59,9 @@ export function createVertexCell(
     // Apply custom styles from D2
     let finalStyle = generateDrawioStyle(baseStyle, node.style);
 
-    // Detect square: either explicit shape name OR rectangle with equal width/height
-    // D2 compiles "square" to "rectangle" with equal dimensions
-    const isSquare = d2ShapeName === 'square' ||
-        (d2ShapeName === 'rectangle' && node.width === node.height);
-
     // Add aspect=fixed for squares to maintain 1:1 aspect ratio
-    if (isSquare) {
-        finalStyle += 'aspect=fixed;';
+    if (isSquareShape(node, d2ShapeName)) {
+        finalStyle += STYLE_FRAGMENTS.aspectFixed;
     }
 
     // Check if D2 wants the label at the top (container/parent boxes)
@@ -77,7 +75,7 @@ export function createVertexCell(
             .replace(/verticalAlign=[^;]*;?/g, '')
             .replace(/spacingTop=[^;]*;?/g, '');
         // Add container-specific alignment at the end
-        finalStyle += 'align=center;verticalAlign=top;spacingTop=2;';
+        finalStyle += `${STYLE_FRAGMENTS.alignCenterTop}spacingTop=${CONTAINER_CONSTANTS.labelTopSpacing};`;
     }
 
     // Get position and dimensions

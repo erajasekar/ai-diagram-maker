@@ -3,6 +3,7 @@
  */
 
 import type { D2Node, D2Edge } from '@/types/drawio';
+import { GEOMETRY_CONSTANTS } from '@/lib/constants/drawio-constants';
 
 /**
  * Clamp a number between min and max values
@@ -49,7 +50,7 @@ export function normalizeDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { s
     const minX = xs.length ? Math.min(...xs) : 0;
     const minY = ys.length ? Math.min(...ys) : 0;
 
-    const margin = 20;
+    const margin = GEOMETRY_CONSTANTS.minMargin;
     const offsetX = minX < margin ? (margin - minX) : 0;
     const offsetY = minY < margin ? (margin - minY) : 0;
 

@@ -200,6 +200,46 @@ export const SEQUENCE_DIAGRAM_CONSTANTS = {
     messageSpacing: 70,
     titleHeight: 110,
     lifelineBottomPadding: 10,
+    // Layout offsets
+    titleXOffset: 25,
+    titleWidthAdjustment: 25,
+    titleToParticipantsSpacing: 15,
+    participantsToMessagesSpacing: 65,
+    lifelineEndpointRadius: 5,
+    lifelineEndpointSize: 10,
+    messageGeometrySize: 50,
+} as const;
+
+/**
+ * Geometry normalization constants
+ */
+export const GEOMETRY_CONSTANTS = {
+    minMargin: 20,
+} as const;
+
+/**
+ * Container/Layer diagram constants
+ */
+export const CONTAINER_CONSTANTS = {
+    labelTopSpacing: 2,
+} as const;
+
+/**
+ * Reusable style fragments for Draw.io XML
+ */
+export const STYLE_FRAGMENTS = {
+    aspectFixed: 'aspect=fixed;',
+    alignCenterTop: 'align=center;verticalAlign=top;',
+    alignCenterMiddle: 'align=center;verticalAlign=middle;',
+    alignLeftTop: 'align=left;verticalAlign=top;',
+    withSpacingLeftTop: (left: number = 10, top: number = 10) => `spacingLeft=${left};spacingTop=${top};`,
+} as const;
+
+/**
+ * D2 compiler constants
+ */
+export const D2_COMPILER_CONSTANTS = {
+    defaultDebounceMs: 300,
 } as const;
 
 /**

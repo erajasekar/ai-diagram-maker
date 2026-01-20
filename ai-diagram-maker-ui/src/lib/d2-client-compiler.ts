@@ -7,6 +7,8 @@ import { isSequenceDiagram } from '@/lib/d2-parser/diagram-type-detector';
 // Hardcoded layout for XML/Draw.io export to ensure consistent rendering
 const D2_XML_EXPORT_LAYOUT = 'dagre' as const;
 
+import { D2_COMPILER_CONSTANTS } from '@/lib/constants/drawio-constants';
+
 // D2 configuration - uses centralized config
 const getD2Config = () => {
   const d2Config = config.d2.client;
@@ -193,7 +195,7 @@ class ClientD2Compiler {
   }
 
   // Debounced compilation for streaming - only compile after a delay with no new requests
-  async compileDebounced(d2Code: string, debounceMs: number = 300): Promise<D2CompilationResult> {
+  async compileDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs): Promise<D2CompilationResult> {
     return new Promise((resolve) => {
       // Cancel any existing timeout
       if (this.streamingCompilationTimeout) {
@@ -228,7 +230,7 @@ export async function compileD2ClientSide(d2Code: string, isStreaming: boolean =
 }
 
 // Export debounced compilation function for streaming scenarios
-export async function compileD2ClientSideDebounced(d2Code: string, debounceMs: number = 300): Promise<D2CompilationResult> {
+export async function compileD2ClientSideDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs): Promise<D2CompilationResult> {
   return clientD2Compiler.compileDebounced(d2Code, debounceMs);
 }
 
