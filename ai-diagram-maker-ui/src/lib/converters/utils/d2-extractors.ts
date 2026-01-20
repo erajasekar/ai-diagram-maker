@@ -96,6 +96,19 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
     if (Array.isArray(diagramData.connections)) {
         diagramData.connections.forEach((conn: any) => {
             if (conn && conn.src && conn.dst) {
+                // D2 uses snake_case for arrow properties
+                const srcArrow = conn.src_arrow || conn.srcArrow;
+                const dstArrow = conn.dst_arrow || conn.dstArrow;
+                
+                // Build style object - only include stroke if it's NOT D2's default color
+                // D2 default edge colors: #0d47a1 (blue), #1976d2 (lighter blue), #000000 (black)
+                const hasCustomStroke = conn.stroke && 
+                    conn.stroke !== '#0d47a1' && 
+                    conn.stroke !== 'B1' &&
+                    conn.stroke !== '#1976d2' &&
+                    conn.stroke !== 'B2' &&
+                    conn.stroke !== '#000000';
+                
                 const edge: D2Edge = {
                     id: conn.id || `${conn.src}-${conn.dst}`,
                     source: conn.src,
@@ -104,10 +117,15 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     isCurve: conn.isCurve ?? false,
                     borderRadius: conn.borderRadius,
                     route: conn.route || [],
-                    srcArrow: conn.srcArrow || 'none',
-                    dstArrow: conn.dstArrow || 'none',
+                    // D2 provides src_arrow/dst_arrow as empty string for undirected, or arrow type for directed
+                    // Store exactly what D2 provides (don't default to 'none')
+                    srcArrow: srcArrow,
+                    dstArrow: dstArrow,
                     style: {
-                        stroke: convertD2Color(conn.stroke, '#000000'),
+                        // Only include stroke if it's a custom color (not D2's default)
+                        ...(hasCustomStroke ? { 
+                            stroke: conn.stroke.startsWith('#') ? conn.stroke : convertD2Color(conn.stroke, conn.stroke) 
+                        } : {}),
                         strokeWidth: conn.strokeWidth || 2,
                         opacity: conn.opacity || 1,
                         'stroke-dash': conn.strokeDash || conn['stroke-dash'],

@@ -172,9 +172,25 @@ export function createEdgeCell(
         </mxCell>`;
     }
 
+    // Determine arrow types based on D2 arrow settings (for ALL diagram types)
+    // D2 provides arrow type string (e.g., 'arrow', 'triangle') or empty/undefined for none
+    const srcArrowValue = edge.srcArrow;
+    const dstArrowValue = edge.dstArrow;
+    
+    // Check if arrows should be shown - must have a truthy value (not empty string, undefined, or 'none')
+    const hasStartArrow = srcArrowValue && srcArrowValue !== 'none' && srcArrowValue !== '';
+    const hasEndArrow = dstArrowValue && dstArrowValue !== 'none' && dstArrowValue !== '';
+    
+    // For class diagrams, use 'open' (hollow) arrows; for flowcharts use 'classic' (filled)
+    const arrowType = isClassDiagram ? 'open' : 'classic';
+    const startArrowType = hasStartArrow ? arrowType : 'none';
+    const endArrowType = hasEndArrow ? arrowType : 'none';
+    const startFill = isClassDiagram ? '0' : (hasStartArrow ? '1' : '0');
+    const endFill = isClassDiagram ? '0' : (hasEndArrow ? '1' : '0');
+
     // Class diagram handling (prefer orthogonal open arrows + connection points)
     if (isClassDiagram) {
-        const baseStyle = `endArrow=open;endFill=0;startArrow=none;startFill=0;html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};fontSize=${EDGE_STYLE_CONSTANTS.fontSize};labelBackgroundColor=none;`;
+        const baseStyle = `endArrow=${endArrowType};endFill=${endFill};startArrow=${startArrowType};startFill=${startFill};html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};fontSize=${EDGE_STYLE_CONSTANTS.fontSize};labelBackgroundColor=none;`;
         const finalStyle = generateDrawioStyle(baseStyle, edge.style);
         const escapedLabel = escapeXml(edge.label || '');
 
@@ -224,14 +240,6 @@ export function createEdgeCell(
 
     // Flowchart/regular diagram handling
     let baseStyle: string;
-
-    // Determine arrow types based on D2 arrow settings
-    const hasStartArrow = edge.srcArrow && edge.srcArrow !== 'none';
-    const hasEndArrow = edge.dstArrow && edge.dstArrow !== 'none';
-    const startArrowType = hasStartArrow ? 'classic' : 'none';
-    const endArrowType = hasEndArrow ? 'classic' : 'none';
-    const startFill = hasStartArrow ? '1' : '0';
-    const endFill = hasEndArrow ? '1' : '0';
 
     if (edge.isCurve) {
         // Use edgeStyle=none for curved edges (Draw.io standard for custom curves)

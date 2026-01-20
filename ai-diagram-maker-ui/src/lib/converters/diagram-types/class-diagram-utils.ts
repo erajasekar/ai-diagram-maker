@@ -173,8 +173,50 @@ export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawio
     const fields = (node.fields ?? []) as D2ClassField[];
     const methods = (node.methods ?? []) as D2ClassMethod[];
 
+    // D2 default theme colors that should be replaced with Draw.io defaults
+    const D2_DEFAULT_FILL = '#212121';
+    const D2_DEFAULT_STROKE = '#e0e0e0';
+
+    // Check if D2 has custom colors (not defaults, not undefined)
+    const hasCustomFill = node.style?.fill && node.style.fill !== D2_DEFAULT_FILL;
+    const hasCustomStroke = node.style?.stroke && node.style.stroke !== D2_DEFAULT_STROKE;
+    const hasCustomColors = hasCustomFill || hasCustomStroke;
+
+    // Get the actual colors from D2
+    const d2FillColor = hasCustomFill ? node.style!.fill : null;
+    const d2StrokeColor = hasCustomStroke ? node.style!.stroke : null;
+
+    let headerBgColor: string;
+    let headerTextColor: string;
+    let innerBgColor: string;
+    let innerTextColor: string;
+    let borderColor: string;
+
+    if (hasCustomColors) {
+        // D2 rendering with custom colors:
+        // - Header background: fillColor (the main fill color)
+        // - Header text: strokeColor (the stroke/border color)
+        // - Inner fields background: strokeColor
+        // - Inner fields text: fillColor
+        const fillColor = d2FillColor || DRAWIO_COLORS.white;
+        const strokeColor = d2StrokeColor || DRAWIO_COLORS.black;
+
+        headerBgColor = fillColor;
+        headerTextColor = strokeColor;
+        innerBgColor = strokeColor;
+        innerTextColor = fillColor;
+        borderColor = strokeColor;
+    } else {
+        // Draw.io default class diagram colors (no custom D2 colors)
+        headerBgColor = DRAWIO_COLORS.classHeaderBg;
+        headerTextColor = 'white';
+        innerBgColor = DRAWIO_COLORS.white;
+        innerTextColor = DRAWIO_COLORS.black;
+        borderColor = DRAWIO_COLORS.black;
+    }
+
     const parts: string[] = [];
-    parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${DRAWIO_COLORS.classHeaderBg};"><b style="color: white;">${className}</b></p>`);
+    parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBgColor};"><b style="color: ${headerTextColor};">${className}</b></p>`);
 
     if (fields.length > 0) {
         parts.push('<hr size="1">');
@@ -196,8 +238,8 @@ export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawio
     const htmlValue = parts.join('');
     const escapedValue = escapeXml(htmlValue);
 
-    // Match the reference style (HTML + compartments)
-    const style = `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${DRAWIO_COLORS.white};strokeColor=${DRAWIO_COLORS.black};fontColor=${DRAWIO_COLORS.black};`;
+    // Apply the determined colors to Draw.io style
+    const style = `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${innerBgColor};strokeColor=${borderColor};fontColor=${innerTextColor};`;
 
     return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
           <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />

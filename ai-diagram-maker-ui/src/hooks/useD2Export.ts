@@ -72,9 +72,8 @@ export const useD2Export = ({
     }, [compiledSvg, currentDiagramTitle]);
 
     const exportDrawio = useCallback(async () => {
-        // For XML export, recompile with dagre layout for consistent rendering
         const d2CodeToCompile = editableD2Code || currentD2Code;
-
+        
         if (!d2CodeToCompile) {
             console.warn("No D2 code available for Draw.io export");
             return;
@@ -82,8 +81,18 @@ export const useD2Export = ({
 
         const filename = generateExportFilename(currentDiagramTitle, 'drawio');
 
+        // Check if this is a class diagram (contains "shape: class")
+        const isClassDiagram = d2CodeToCompile.includes('shape: class');
+
         try {
-            console.log('🔄 Recompiling with dagre layout for XML export...');
+            // For class diagrams, use existing compilation to preserve positioning
+            // For other diagrams, recompile with dagre layout for consistent rendering
+            if (isClassDiagram && compiledDiagram) {
+                console.log('📊 Using existing compiled diagram for class diagram export...');
+                exportDrawioUtil(compiledDiagram, filename);
+                return;
+            }
+
             const result = await compileD2ClientSide(d2CodeToCompile, false, true);
 
             if (result.error || !result.diagram) {
