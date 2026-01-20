@@ -93,16 +93,9 @@ export function computeClassBoxDimensions(node: D2Node): { width: number; height
 }
 
 /**
- * Scale class diagram geometry to match Draw.io proportions
- * D2's class sizing tends to be much larger than Draw.io expects
+ * Calculate median scale ratio for class diagram based on desired vs original widths
  */
-export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
-    const classShapes = shapes.filter(s => s.shape === 'class');
-    if (classShapes.length === 0) {
-        return { shapes, edges };
-    }
-
-    // Determine a global scale from the median ratio of desiredWidth/originalWidth.
+function calculateClassScaleRatio(classShapes: D2Node[]): number {
     const ratios = classShapes
         .map(s => {
             const originalWidth = s.width ?? 0;
@@ -117,37 +110,54 @@ export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { 
         ? ratios[Math.floor(ratios.length / 2)]
         : 0.5;
 
-    const scale = clampNumber(medianRatio, CLASS_DIAGRAM_CONSTANTS.scaleMin, CLASS_DIAGRAM_CONSTANTS.scaleMax);
+    return clampNumber(medianRatio, CLASS_DIAGRAM_CONSTANTS.scaleMin, CLASS_DIAGRAM_CONSTANTS.scaleMax);
+}
+
+/**
+ * Scale a single shape with special handling for class and title shapes
+ */
+function scaleShape(shape: D2Node, scale: number, marginX: number, marginY: number): D2Node {
+    const scaled: D2Node = {
+        ...shape,
+        position: {
+            x: Math.round((shape.position?.x ?? 0) * scale + marginX),
+            y: Math.round((shape.position?.y ?? 0) * scale + marginY),
+        },
+        width: shape.width ? Math.round(shape.width * scale) : shape.width,
+        height: shape.height ? Math.round(shape.height * scale) : shape.height,
+    };
+
+    // For class shapes, override width/height based on content
+    if (shape.shape === 'class') {
+        const dims = computeClassBoxDimensions(shape);
+        scaled.width = dims.width;
+        scaled.height = dims.height;
+    }
+
+    // For title block, use fixed dimensions
+    if (shape.shape === 'text' && shape.id === 'title') {
+        scaled.width = CLASS_DIAGRAM_CONSTANTS.titleWidth;
+        scaled.height = CLASS_DIAGRAM_CONSTANTS.titleHeight;
+    }
+
+    return scaled;
+}
+
+/**
+ * Scale class diagram geometry to match Draw.io proportions
+ * D2's class sizing tends to be much larger than Draw.io expects
+ */
+export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
+    const classShapes = shapes.filter(s => s.shape === 'class');
+    if (classShapes.length === 0) {
+        return { shapes, edges };
+    }
+
+    const scale = calculateClassScaleRatio(classShapes);
     const marginX = CLASS_DIAGRAM_CONSTANTS.marginX;
     const marginY = CLASS_DIAGRAM_CONSTANTS.marginY;
 
-    const scaledShapes = shapes.map((s) => {
-        const next: D2Node = {
-            ...s,
-            position: {
-                x: Math.round((s.position?.x ?? 0) * scale + marginX),
-                y: Math.round((s.position?.y ?? 0) * scale + marginY),
-            },
-            width: s.width ? Math.round(s.width * scale) : s.width,
-            height: s.height ? Math.round(s.height * scale) : s.height,
-        };
-
-        // For class shapes, override width/height based on content so the box
-        // matches Draw.io's typical UML proportions.
-        if (s.shape === 'class') {
-            const dims = computeClassBoxDimensions(s);
-            next.width = dims.width;
-            next.height = dims.height;
-        }
-
-        // For the title block, keep it visually similar to the reference.
-        if (s.shape === 'text' && s.id === 'title') {
-            next.width = CLASS_DIAGRAM_CONSTANTS.titleWidth;
-            next.height = CLASS_DIAGRAM_CONSTANTS.titleHeight;
-        }
-
-        return next;
-    });
+    const scaledShapes = shapes.map(s => scaleShape(s, scale, marginX, marginY));
 
     const scaledEdges = edges.map(e => ({
         ...e,
@@ -161,60 +171,57 @@ export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { 
 }
 
 /**
- * Create a class diagram cell with UML-style formatting
+ * Determine class cell colors based on D2 custom colors or Draw.io defaults
  */
-export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
-    const x = node.position?.x ?? 0;
-    const y = node.position?.y ?? 0;
-    const width = node.width ?? (config.defaultWidth || 150);
-    const height = node.height ?? (config.defaultHeight || 90);
-
-    const className = node.label || node.id;
-    const fields = (node.fields ?? []) as D2ClassField[];
-    const methods = (node.methods ?? []) as D2ClassMethod[];
-
+function determineClassColors(node: D2Node): {
+    headerBgColor: string;
+    headerTextColor: string;
+    innerBgColor: string;
+    innerTextColor: string;
+    borderColor: string;
+} {
     // D2 default theme colors that should be replaced with Draw.io defaults
     const D2_DEFAULT_FILL = '#212121';
     const D2_DEFAULT_STROKE = '#e0e0e0';
 
-    // Check if D2 has custom colors (not defaults, not undefined)
     const hasCustomFill = node.style?.fill && node.style.fill !== D2_DEFAULT_FILL;
     const hasCustomStroke = node.style?.stroke && node.style.stroke !== D2_DEFAULT_STROKE;
     const hasCustomColors = hasCustomFill || hasCustomStroke;
 
-    // Get the actual colors from D2
-    const d2FillColor = hasCustomFill ? node.style!.fill : null;
-    const d2StrokeColor = hasCustomStroke ? node.style!.stroke : null;
-
-    let headerBgColor: string;
-    let headerTextColor: string;
-    let innerBgColor: string;
-    let innerTextColor: string;
-    let borderColor: string;
-
     if (hasCustomColors) {
-        // D2 rendering with custom colors:
-        // - Header background: fillColor (the main fill color)
-        // - Header text: strokeColor (the stroke/border color)
-        // - Inner fields background: strokeColor
-        // - Inner fields text: fillColor
-        const fillColor = d2FillColor || DRAWIO_COLORS.white;
-        const strokeColor = d2StrokeColor || DRAWIO_COLORS.black;
+        // D2 rendering with custom colors
+        const fillColor = (hasCustomFill ? node.style!.fill : null) || DRAWIO_COLORS.white;
+        const strokeColor = (hasCustomStroke ? node.style!.stroke : null) || DRAWIO_COLORS.black;
 
-        headerBgColor = fillColor;
-        headerTextColor = strokeColor;
-        innerBgColor = strokeColor;
-        innerTextColor = fillColor;
-        borderColor = strokeColor;
-    } else {
-        // Draw.io default class diagram colors (no custom D2 colors)
-        headerBgColor = DRAWIO_COLORS.classHeaderBg;
-        headerTextColor = 'white';
-        innerBgColor = DRAWIO_COLORS.white;
-        innerTextColor = DRAWIO_COLORS.black;
-        borderColor = DRAWIO_COLORS.black;
+        return {
+            headerBgColor: fillColor,
+            headerTextColor: strokeColor,
+            innerBgColor: strokeColor,
+            innerTextColor: fillColor,
+            borderColor: strokeColor,
+        };
     }
 
+    // Draw.io default class diagram colors
+    return {
+        headerBgColor: DRAWIO_COLORS.classHeaderBg,
+        headerTextColor: 'white',
+        innerBgColor: DRAWIO_COLORS.white,
+        innerTextColor: DRAWIO_COLORS.black,
+        borderColor: DRAWIO_COLORS.black,
+    };
+}
+
+/**
+ * Generate HTML content for class cell (header, fields, methods)
+ */
+function generateClassCellHtml(
+    className: string,
+    fields: D2ClassField[],
+    methods: D2ClassMethod[],
+    headerBgColor: string,
+    headerTextColor: string
+): string {
     const parts: string[] = [];
     parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBgColor};"><b style="color: ${headerTextColor};">${className}</b></p>`);
 
@@ -235,11 +242,28 @@ export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawio
         });
     }
 
-    const htmlValue = parts.join('');
+    return parts.join('');
+}
+
+/**
+ * Create a class diagram cell with UML-style formatting
+ */
+export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
+    const x = node.position?.x ?? 0;
+    const y = node.position?.y ?? 0;
+    const width = node.width ?? (config.defaultWidth || 150);
+    const height = node.height ?? (config.defaultHeight || 90);
+
+    const className = node.label || node.id;
+    const fields = (node.fields ?? []) as D2ClassField[];
+    const methods = (node.methods ?? []) as D2ClassMethod[];
+
+    const colors = determineClassColors(node);
+
+    const htmlValue = generateClassCellHtml(className, fields, methods, colors.headerBgColor, colors.headerTextColor);
     const escapedValue = escapeXml(htmlValue);
 
-    // Apply the determined colors to Draw.io style
-    const style = `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${innerBgColor};strokeColor=${borderColor};fontColor=${innerTextColor};`;
+    const style = `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${colors.innerBgColor};strokeColor=${colors.borderColor};fontColor=${colors.innerTextColor};`;
 
     return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
           <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />
