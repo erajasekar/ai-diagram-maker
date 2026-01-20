@@ -71,8 +71,9 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     style: {
                         fill: convertD2Color(shape.fill, '#dae8fc'),
                         stroke: convertD2Color(shape.stroke, '#6c8ebf'),
-                        strokeWidth: shape.strokeWidth || 2,
+                        strokeWidth: shape.strokeWidth || shape['stroke-width'] || 2,
                         opacity: shape.opacity || 1,
+                        'stroke-dash': shape.strokeDash || shape['stroke-dash'],
                     },
                     position: shape.pos || { x: 0, y: 0 },
                     width: shape.width || DEFAULT_DRAWIO_CONFIG.defaultWidth,
@@ -127,7 +128,7 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
                         ...(hasCustomStroke ? {
                             stroke: conn.stroke.startsWith('#') ? conn.stroke : convertD2Color(conn.stroke, conn.stroke)
                         } : {}),
-                        strokeWidth: conn.strokeWidth || 2,
+                        strokeWidth: conn.strokeWidth || conn['stroke-width'] || 2,
                         opacity: conn.opacity || 1,
                         'stroke-dash': conn.strokeDash || conn['stroke-dash'],
                     },

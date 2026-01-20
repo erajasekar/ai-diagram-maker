@@ -11,6 +11,9 @@ import {
   DRAWIO_XML_HEADER,
   DRAWIO_XML_METADATA,
   DRAWIO_CANVAS_SETTINGS,
+  D2_TO_DRAWIO_SHAPE_MAP,
+  DRAWIO_SHAPE_STYLES,
+  generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
 import { convertMarkdownToHtml } from '../utils/markdown-utils';
 import { convertD2Color } from '../utils/d2-extractors';
@@ -86,6 +89,17 @@ export function convertSequenceDiagramToDrawio(
 
     const escapedLabel = escapeXml(participant.label || participant.id);
 
+    // Get participant shape from D2 (default to rectangle)
+    // Note: D2 compiles "square" to "rectangle" with equal width/height
+    const d2ShapeName = participant.shape || 'rectangle';
+    const drawioStyleKey = D2_TO_DRAWIO_SHAPE_MAP[d2ShapeName] || 'rectangle';
+    const baseStyle = DRAWIO_SHAPE_STYLES[drawioStyleKey];
+
+    // Detect square: either explicit shape name OR rectangle with equal width/height
+    const isSquare = d2ShapeName === 'square' ||
+      (d2ShapeName === 'rectangle' && participant.width === participant.height);
+    const shapeModifier = isSquare ? 'aspect=fixed;' : '';
+
     // Get participant colors from D2 style
     const fillColor = participant.style?.fill
       ? convertD2Color(participant.style.fill, DRAWIO_COLORS.sequenceParticipantBg)
@@ -93,9 +107,17 @@ export function convertSequenceDiagramToDrawio(
     const strokeColor = participant.style?.stroke
       ? convertD2Color(participant.style.stroke, DRAWIO_COLORS.black)
       : DRAWIO_COLORS.black;
+    const strokeWidth = participant.style?.strokeWidth || 2;
 
-    // Participant box (regular rectangle, not umlLifeline)
-    vertexCells.push(`        <mxCell id="${boxCellId}" value="${escapedLabel}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};" vertex="1" parent="1">
+    // Apply custom styles to base shape style
+    const customStyle = generateDrawioStyle(baseStyle, {
+      fill: fillColor,
+      stroke: strokeColor,
+      strokeWidth: strokeWidth,
+    });
+
+    // Participant box with D2 shape applied
+    vertexCells.push(`        <mxCell id="${boxCellId}" value="${escapedLabel}" style="${customStyle}${shapeModifier}" vertex="1" parent="1">
           <mxGeometry x="${boxX}" y="${boxY}" width="${participantWidth}" height="${participantHeight}" as="geometry"/>
         </mxCell>`);
 
@@ -130,15 +152,32 @@ export function convertSequenceDiagramToDrawio(
       const sourceX = startX + (sourceIndex * participantSpacing) + (participantWidth / 2);
       const targetX = startX + (targetIndex * participantSpacing) + (participantWidth / 2);
 
-      // Detect response arrows (dashed) - typically going right-to-left (return messages)
-      // In sequence diagrams, messages going back are typically responses
-      const isResponse = sourceIndex > targetIndex;
-      const arrowStyle = isResponse ? 'dashed=1;' : '';
+      // D2 arrow detection: check srcArrow and dstArrow properties
+      const srcArrowValue = edge.srcArrow;
+      const dstArrowValue = edge.dstArrow;
+
+      // Check if arrows should be shown - must have a truthy value (not empty string, undefined, or 'none')
+      const hasStartArrow = srcArrowValue && srcArrowValue !== 'none' && srcArrowValue !== '';
+      const hasEndArrow = dstArrowValue && dstArrowValue !== 'none' && dstArrowValue !== '';
+
+      // Determine arrow types
+      const startArrowType = hasStartArrow ? 'classic' : 'none';
+      const endArrowType = hasEndArrow ? 'classic' : 'none';
+      const startFill = hasStartArrow ? '1' : '0';
+      const endFill = hasEndArrow ? '1' : '0';
+
+      // Get custom stroke color from D2, or use black as default
+      const strokeColor = edge.style?.stroke || DRAWIO_COLORS.black;
+      const strokeWidth = edge.style?.strokeWidth || 2;
+
+      // Get stroke-dash from D2 (both snake_case and camelCase)
+      const strokeDash = edge.style?.['stroke-dash'] || edge.style?.strokeDash;
+      const dashStyle = strokeDash ? `dashed=1;dashPattern=${strokeDash} ${strokeDash};` : '';
 
       const messageCellId = String(cellIdCounter++);
       const escapedLabel = escapeXml(edge.label || '');
 
-      edgeCells.push(`        <mxCell id="${messageCellId}" value="${escapedLabel}" style="endArrow=classic;html=1;strokeColor=${DRAWIO_COLORS.black};${arrowStyle}" edge="1" parent="1">
+      edgeCells.push(`        <mxCell id="${messageCellId}" value="${escapedLabel}" style="startArrow=${startArrowType};endArrow=${endArrowType};startFill=${startFill};endFill=${endFill};html=1;strokeColor=${strokeColor};strokeWidth=${strokeWidth};${dashStyle}" edge="1" parent="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
             <mxPoint x="${sourceX}" y="${messageY}" as="sourcePoint"/>
             <mxPoint x="${targetX}" y="${messageY}" as="targetPoint"/>
