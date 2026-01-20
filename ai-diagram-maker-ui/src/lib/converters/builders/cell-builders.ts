@@ -58,9 +58,9 @@ export function createVertexCell(
 
     // Detect square: either explicit shape name OR rectangle with equal width/height
     // D2 compiles "square" to "rectangle" with equal dimensions
-    const isSquare = d2ShapeName === 'square' || 
-                     (d2ShapeName === 'rectangle' && node.width === node.height);
-    
+    const isSquare = d2ShapeName === 'square' ||
+        (d2ShapeName === 'rectangle' && node.width === node.height);
+
     // Add aspect=fixed for squares to maintain 1:1 aspect ratio
     if (isSquare) {
         finalStyle += 'aspect=fixed;';
