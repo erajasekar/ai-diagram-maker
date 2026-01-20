@@ -80,6 +80,7 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     fields: shape.fields || [],
                     methods: shape.methods || [],
                     columns: shape.columns || [],
+                    labelPosition: shape.labelPosition, // Capture D2's label position
                 };
 
                 // Preserve markdown content if present

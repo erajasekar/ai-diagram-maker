@@ -53,6 +53,14 @@ export function convertD2ToDrawio(
 
     const nodeById = new Map<string, D2Node>(shapes.map(s => [s.id, s]));
 
+    // Detect container nodes (nodes that have child nodes)
+    const containerNodeIds = new Set<string>();
+    shapes.forEach(node => {
+        if (node.parent) {
+            containerNodeIds.add(node.parent);
+        }
+    });
+
     // Generate unique IDs for cells
     let cellIdCounter = 2;
     const nodeIdMap = new Map<string, string>();
@@ -63,7 +71,8 @@ export function convertD2ToDrawio(
         const cellId = String(cellIdCounter++);
         nodeIdMap.set(node.id, cellId);
 
-        const cell = createVertexCell(node, cellId, finalConfig, cellIdCounter);
+        const isContainer = containerNodeIds.has(node.id);
+        const cell = createVertexCell(node, cellId, finalConfig, cellIdCounter, isContainer);
 
         // For sql_table shapes, cell returns array of cells (parent + children)
         if (Array.isArray(cell)) {

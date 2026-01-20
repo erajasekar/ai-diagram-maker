@@ -29,7 +29,8 @@ export function createVertexCell(
     node: D2Node,
     cellId: string,
     config: D2ToDrawioConfig,
-    nextCellId: number
+    nextCellId: number,
+    isContainer: boolean = false
 ): string | string[] {
     const d2ShapeName = node.shape || 'rectangle';
 
@@ -50,10 +51,24 @@ export function createVertexCell(
 
     // Regular shape handling
     const drawioStyleKey = D2_TO_DRAWIO_SHAPE_MAP[d2ShapeName] || 'default';
-    const baseStyle = DRAWIO_SHAPE_STYLES[drawioStyleKey];
+    const baseStyle: string = DRAWIO_SHAPE_STYLES[drawioStyleKey];
 
     // Apply custom styles from D2
-    const finalStyle = generateDrawioStyle(baseStyle, node.style);
+    let finalStyle = generateDrawioStyle(baseStyle, node.style);
+
+    // Check if D2 wants the label at the top (container/parent boxes)
+    // D2 uses labelPosition "OUTSIDE_TOP_CENTER" for container labels
+    const isTopLabel = node.labelPosition === 'OUTSIDE_TOP_CENTER';
+
+    if (isTopLabel && (d2ShapeName === 'rectangle' || d2ShapeName === 'square' || !d2ShapeName)) {
+        // Remove any existing align/verticalAlign/spacingTop
+        finalStyle = finalStyle
+            .replace(/align=[^;]*;?/g, '')
+            .replace(/verticalAlign=[^;]*;?/g, '')
+            .replace(/spacingTop=[^;]*;?/g, '');
+        // Add container-specific alignment at the end
+        finalStyle += 'align=center;verticalAlign=top;spacingTop=2;';
+    }
 
     // Get position and dimensions
     const x = node.position?.x ?? 0;

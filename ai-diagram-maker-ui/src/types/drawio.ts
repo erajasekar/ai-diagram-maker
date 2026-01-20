@@ -20,6 +20,7 @@ export interface D2Node {
     methods?: D2ClassMethod[];
     columns?: Array<any>;
     markdownContent?: string;
+    labelPosition?: string; // D2's label positioning (OUTSIDE_TOP_CENTER, INSIDE_MIDDLE_CENTER, etc.)
 }
 
 export type D2Visibility = 'public' | 'private' | 'protected' | 'package';
