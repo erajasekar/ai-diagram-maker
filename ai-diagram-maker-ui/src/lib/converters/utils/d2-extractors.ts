@@ -61,8 +61,9 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
         diagramData.shapes.forEach((shape: any) => {
             if (shape && shape.id) {
                 // Check for markdown content in the shape's attributes or label
-                const markdownContent = shape.markdownContent || shape.markdown || shape.md;
-                const labelText = markdownContent || shape.label || shape.id;
+                // D2 uses language: "markdown" to indicate markdown content
+                const isMarkdown = shape.language === 'markdown';
+                const labelText = shape.label || shape.id;
 
                 const node: D2Node = {
                     id: shape.id,
@@ -84,9 +85,9 @@ export function extractShapesAndEdges(d2Diagram: D2Diagram): {
                     labelPosition: shape.labelPosition, // Capture D2's label position
                 };
 
-                // Preserve markdown content if present
-                if (markdownContent) {
-                    node.markdownContent = markdownContent;
+                // Preserve markdown content if present (when language is markdown)
+                if (isMarkdown && labelText) {
+                    node.markdownContent = labelText;
                 }
 
                 shapes.push(node);

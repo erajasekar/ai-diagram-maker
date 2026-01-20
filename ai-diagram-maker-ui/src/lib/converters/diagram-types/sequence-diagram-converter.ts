@@ -42,7 +42,14 @@ export function convertSequenceDiagramToDrawio(
   const participantSpacing = SEQUENCE_DIAGRAM_CONSTANTS.participantSpacing;
   const participantWidth = SEQUENCE_DIAGRAM_CONSTANTS.participantWidth;
   const participantHeight = SEQUENCE_DIAGRAM_CONSTANTS.participantHeight;
-  const startX = SEQUENCE_DIAGRAM_CONSTANTS.startX;
+
+  // Calculate total diagram width
+  const totalDiagramWidth = (participants.length * participantSpacing) + participantWidth;
+
+  // Center the diagram on the canvas (pageWidth from DRAWIO_CANVAS_SETTINGS)
+  const canvasWidth = DRAWIO_CANVAS_SETTINGS.pageWidth;
+  const startX = Math.max(40, Math.round((canvasWidth - totalDiagramWidth) / 2));
+
   let startY = SEQUENCE_DIAGRAM_CONSTANTS.startY;
   let messageStartY = SEQUENCE_DIAGRAM_CONSTANTS.messageStartY;
   const messageSpacing = SEQUENCE_DIAGRAM_CONSTANTS.messageSpacing;
@@ -69,7 +76,12 @@ export function convertSequenceDiagramToDrawio(
       : titleContent;
     const escapedTitle = escapeXml(titleHtml);
 
-    vertexCells.push(`        <mxCell id="${titleCellId}" value="${escapedTitle}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${titleFillColor};strokeColor=${titleStrokeColor};align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+    // Center-align markdown content (markdownContent is set when D2 language=markdown)
+    const titleAlignment = titleShape.markdownContent
+      ? 'align=center;verticalAlign=middle;'
+      : 'align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;';
+
+    vertexCells.push(`        <mxCell id="${titleCellId}" value="${escapedTitle}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${titleFillColor};strokeColor=${titleStrokeColor};${titleAlignment}" vertex="1" parent="1">
           <mxGeometry x="${titleX}" y="${titleY}" width="${titleWidth}" height="${titleHeight}" as="geometry"/>
         </mxCell>`);
 

@@ -56,6 +56,16 @@ export function createVertexCell(
     // Apply custom styles from D2
     let finalStyle = generateDrawioStyle(baseStyle, node.style);
 
+    // Detect square: either explicit shape name OR rectangle with equal width/height
+    // D2 compiles "square" to "rectangle" with equal dimensions
+    const isSquare = d2ShapeName === 'square' || 
+                     (d2ShapeName === 'rectangle' && node.width === node.height);
+    
+    // Add aspect=fixed for squares to maintain 1:1 aspect ratio
+    if (isSquare) {
+        finalStyle += 'aspect=fixed;';
+    }
+
     // Check if D2 wants the label at the top (container/parent boxes)
     // D2 uses labelPosition "OUTSIDE_TOP_CENTER" for container labels
     const isTopLabel = node.labelPosition === 'OUTSIDE_TOP_CENTER';
