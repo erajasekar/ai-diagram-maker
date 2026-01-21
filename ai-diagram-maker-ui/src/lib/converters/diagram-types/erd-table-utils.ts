@@ -7,208 +7,64 @@ import type { D2Node } from '@/types/drawio';
 import {
     escapeXml,
     ERD_TABLE_CONSTANTS,
-    DRAWIO_COLORS,
     DRAWIO_FONT_SIZES,
 } from '@/lib/constants/drawio-constants';
+import { TableFieldParser, type TableField } from './erd-table/field-parser';
+import { FieldLabelFormatter } from './erd-table/field-formatter';
+import { ErdTableColorSchemeProvider } from './erd-table/color-scheme';
 
 /**
- * Type definition for table field
+ * Re-export for backward compatibility
  */
-export type TableField = { name: string; type: string; constraint?: string };
-
-/**
- * Column data extractor - extracts field information from D2 column data
- */
-class ColumnDataExtractor {
-    /**
-     * Extract a single field from D2 column data
-     */
-    public extract(col: any): TableField | null {
-        if (!col || !col.name) return null;
-
-        return {
-            name: this.extractName(col),
-            type: this.extractType(col),
-            constraint: this.extractConstraint(col)
-        };
-    }
-
-    private extractName(col: any): string {
-        if (typeof col.name === 'string') {
-            return col.name;
-        }
-        if (col.name && typeof col.name === 'object') {
-            return col.name.label || col.name.value || col.name.id || String(col.name);
-        }
-        return 'field';
-    }
-
-    private extractType(col: any): string {
-        if (typeof col.type === 'string') {
-            return col.type;
-        }
-        if (col.type && typeof col.type === 'object') {
-            return col.type.label || col.type.value || col.type.id || String(col.type);
-        }
-        return 'text';
-    }
-
-    private extractConstraint(col: any): string | undefined {
-        const rawConstraint = col.constraint || col.name?.constraint;
-
-        if (typeof rawConstraint === 'string') {
-            return rawConstraint;
-        }
-        if (rawConstraint && typeof rawConstraint === 'object') {
-            return rawConstraint.label || rawConstraint.value || String(rawConstraint);
-        }
-        return undefined;
-    }
-}
-
-/**
- * Table field parser - parses table fields from D2 nodes
- */
-export class TableFieldParser {
-    private readonly columnExtractor: ColumnDataExtractor;
-
-    constructor() {
-        this.columnExtractor = new ColumnDataExtractor();
-    }
-
-    /**
-     * Parse table fields from D2 node (sql_table)
-     */
-    public parse(node: D2Node): TableField[] {
-        const fields: TableField[] = [];
-
-        // Try parsing from columns first (D2 sql_table format)
-        if (node.columns && Array.isArray(node.columns)) {
-            this.parseFromColumns(node.columns, fields);
-        }
-
-        // Fallback to fields array
-        if (fields.length === 0 && node.fields) {
-            fields.push(...node.fields);
-        }
-
-        return fields;
-    }
-
-    private parseFromColumns(columns: any[], fields: TableField[]): void {
-        columns.forEach((col: any) => {
-            const field = this.columnExtractor.extract(col);
-            if (field) {
-                fields.push(field);
-            }
-        });
-    }
-}
-
-/**
- * Field label formatter - formats field labels with constraints
- */
-class FieldLabelFormatter {
-    /**
-     * Format field label with constraint annotations (PK, FK, UNQ)
-     */
-    public format(field: TableField): string {
-        let label = `${field.name}: ${field.type}`;
-
-        if (field.constraint && typeof field.constraint === 'string') {
-            label = this.addConstraintSuffix(label, field);
-        }
-
-        return label;
-    }
-
-    private addConstraintSuffix(label: string, field: TableField): string {
-        const constraint = field.constraint!.toLowerCase();
-
-        if (constraint.includes('primary')) {
-            return label.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'PK';
-        }
-
-        if (constraint.includes('foreign')) {
-            return this.formatForeignKey(label, field);
-        }
-
-        if (constraint.includes('unique')) {
-            return `${field.name}: ${field.type} [unique]`.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'UNQ';
-        }
-
-        return label;
-    }
-
-    private formatForeignKey(label: string, field: TableField): string {
-        const fkMatch = field.type.match(/\[FK → ([^\]]+)\]/);
-        if (fkMatch) {
-            const fkLabel = `${field.name}: int [FK → ${fkMatch[1]}]`;
-            return fkLabel.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'FK';
-        }
-        return label.padEnd(ERD_TABLE_CONSTANTS.fieldLabelPadding, ' ') + 'FK';
-    }
-}
-
-/**
- * Table color determiner - determines fill colors for table rows
- */
-class TableColorDeterminer {
-    /**
-     * Determine row fill color based on stroke color
-     */
-    public determineRowFillColor(strokeColor: string): string {
-        const strokeColorLower = strokeColor.toLowerCase();
-        const isDefaultStroke = this.isDefaultStrokeColor(strokeColorLower);
-
-        return (strokeColor && !isDefaultStroke) ? strokeColor : DRAWIO_COLORS.white;
-    }
-
-    private isDefaultStrokeColor(strokeColor: string): boolean {
-        return strokeColor === ERD_TABLE_CONSTANTS.defaultFillColor.toLowerCase()
-            || strokeColor === DRAWIO_COLORS.lightGray.toLowerCase();
-    }
-}
+export type { TableField } from './erd-table/field-parser';
+export { TableFieldParser } from './erd-table/field-parser';
+export { FieldLabelFormatter } from './erd-table/field-formatter';
 
 /**
  * Parent table cell builder - creates swimlane parent cells for ERD tables
+ * Improved with better parameter grouping and method organization
  */
 class ParentTableCellBuilder {
     /**
      * Create parent swimlane cell for ERD table
      */
     public build(
+        cellId: string,
         tableName: string,
-        parentCellId: string,
-        x: number,
-        y: number,
-        width: number,
-        totalHeight: number,
-        headerHeight: number,
-        fillColor: string,
-        strokeColor: string,
-        headerTextColor: string
+        geometry: { x: number; y: number; width: number; height: number },
+        styling: { fillColor: string; strokeColor: string; headerTextColor: string; headerHeight: number }
     ): string {
-        const tableStyle = this.buildTableStyle(headerHeight, fillColor, strokeColor, headerTextColor);
+        const tableStyle = this.buildTableStyle(styling);
         const escapedTableName = escapeXml(tableName);
 
-        return `        <mxCell id="${parentCellId}" value="${escapedTableName}" style="${tableStyle}" vertex="1" parent="1">
-          <mxGeometry x="${x}" y="${y}" width="${width}" height="${totalHeight}" as="geometry"/>
-        </mxCell>`;
+        return this.buildCellXml(cellId, escapedTableName, tableStyle, geometry);
     }
 
-    private buildTableStyle(
-        headerHeight: number,
-        fillColor: string,
-        strokeColor: string,
-        headerTextColor: string
+    /**
+     * Build style string for table swimlane
+     */
+    private buildTableStyle(styling: { fillColor: string; strokeColor: string; headerTextColor: string; headerHeight: number }): string {
+        return `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${styling.headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${styling.fillColor};strokeColor=${styling.strokeColor};fontColor=${styling.headerTextColor};fontSize=${DRAWIO_FONT_SIZES.tableHeader};`;
+    }
+
+    /**
+     * Build XML for cell
+     */
+    private buildCellXml(
+        cellId: string,
+        escapedTableName: string,
+        tableStyle: string,
+        geometry: { x: number; y: number; width: number; height: number }
     ): string {
-        return `swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=${headerHeight};horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=${fillColor};strokeColor=${strokeColor};fontColor=${headerTextColor};fontSize=${DRAWIO_FONT_SIZES.tableHeader};`;
+        return `        <mxCell id="${cellId}" value="${escapedTableName}" style="${tableStyle}" vertex="1" parent="1">
+          <mxGeometry x="${geometry.x}" y="${geometry.y}" width="${geometry.width}" height="${geometry.height}" as="geometry"/>
+        </mxCell>`;
     }
 }
 
 /**
  * Field table cell builder - creates child field cells for ERD tables
+ * Improved with better parameter grouping and single responsibility
  */
 class FieldTableCellBuilder {
     private readonly labelFormatter: FieldLabelFormatter;
@@ -224,15 +80,12 @@ class FieldTableCellBuilder {
         fields: TableField[],
         parentCellId: string,
         startCellId: number,
-        headerHeight: number,
-        rowHeight: number,
-        width: number,
-        rowFillColor: string,
-        fieldTextColor: string
+        layout: { headerHeight: number; rowHeight: number; width: number },
+        styling: { rowFillColor: string; fieldTextColor: string }
     ): string[] {
         const cells: string[] = [];
         let currentCellId = startCellId;
-        let currentY = headerHeight;
+        let currentY = layout.headerHeight;
 
         fields.forEach((field) => {
             const cell = this.buildFieldCell(
@@ -240,54 +93,57 @@ class FieldTableCellBuilder {
                 String(currentCellId++),
                 parentCellId,
                 currentY,
-                width,
-                rowHeight,
-                rowFillColor,
-                fieldTextColor
+                layout,
+                styling
             );
             cells.push(cell);
-            currentY += rowHeight;
+            currentY += layout.rowHeight;
         });
 
         return cells;
     }
 
+    /**
+     * Build a single field cell
+     */
     private buildFieldCell(
         field: TableField,
         fieldCellId: string,
         parentCellId: string,
         y: number,
-        width: number,
-        height: number,
-        rowFillColor: string,
-        fieldTextColor: string
+        layout: { rowHeight: number; width: number },
+        styling: { rowFillColor: string; fieldTextColor: string }
     ): string {
         const fieldLabel = this.labelFormatter.format(field);
         const escapedLabel = escapeXml(fieldLabel);
-        const fieldStyle = this.buildFieldStyle(rowFillColor, fieldTextColor);
+        const fieldStyle = this.buildFieldStyle(styling);
 
         return `        <mxCell id="${fieldCellId}" value="${escapedLabel}" style="${fieldStyle}" vertex="1" parent="${parentCellId}">
-          <mxGeometry y="${y}" width="${width}" height="${height}" as="geometry"/>
+          <mxGeometry y="${y}" width="${layout.width}" height="${layout.rowHeight}" as="geometry"/>
         </mxCell>`;
     }
 
-    private buildFieldStyle(rowFillColor: string, fieldTextColor: string): string {
-        return `text;strokeColor=${ERD_TABLE_CONSTANTS.rowStrokeColor};fillColor=${rowFillColor};align=left;verticalAlign=middle;spacingLeft=${ERD_TABLE_CONSTANTS.spacingLeft};spacingRight=${ERD_TABLE_CONSTANTS.spacingRight};overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=${fieldTextColor};fontSize=${DRAWIO_FONT_SIZES.tableField};`;
+    /**
+     * Build style string for field cell
+     */
+    private buildFieldStyle(styling: { rowFillColor: string; fieldTextColor: string }): string {
+        return `text;strokeColor=${ERD_TABLE_CONSTANTS.rowStrokeColor};fillColor=${styling.rowFillColor};align=left;verticalAlign=middle;spacingLeft=${ERD_TABLE_CONSTANTS.spacingLeft};spacingRight=${ERD_TABLE_CONSTANTS.spacingRight};overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=${styling.fieldTextColor};fontSize=${DRAWIO_FONT_SIZES.tableField};`;
     }
 }
 
 /**
  * Table cell factory - creates complete ERD table cells
+ * Orchestrates field parsing, color determination, and cell building
  */
 export class TableCellFactory {
     private readonly fieldParser: TableFieldParser;
-    private readonly colorDeterminer: TableColorDeterminer;
+    private readonly colorSchemeProvider: ErdTableColorSchemeProvider;
     private readonly parentCellBuilder: ParentTableCellBuilder;
     private readonly fieldCellBuilder: FieldTableCellBuilder;
 
     constructor() {
         this.fieldParser = new TableFieldParser();
-        this.colorDeterminer = new TableColorDeterminer();
+        this.colorSchemeProvider = new ErdTableColorSchemeProvider();
         this.parentCellBuilder = new ParentTableCellBuilder();
         this.fieldCellBuilder = new FieldTableCellBuilder();
     }
@@ -300,38 +156,51 @@ export class TableCellFactory {
         parentCellId: string,
         startCellId: number
     ): string[] {
-        const position = this.extractPosition(node);
         const fields = this.fieldParser.parse(node);
+        const position = this.extractPosition(node);
         const dimensions = this.calculateDimensions(fields.length);
-        const colors = this.determineColors(node);
+        const colors = this.colorSchemeProvider.getColorScheme(node.style?.fill, node.style?.stroke);
 
+        // Build parent cell
         const parentCell = this.parentCellBuilder.build(
-            node.label || node.id,
             parentCellId,
-            position.x,
-            position.y,
-            position.width,
-            dimensions.totalHeight,
-            dimensions.headerHeight,
-            colors.fillColor,
-            colors.strokeColor,
-            colors.headerTextColor
+            node.label || node.id,
+            {
+                x: position.x,
+                y: position.y,
+                width: position.width,
+                height: dimensions.totalHeight,
+            },
+            {
+                fillColor: colors.fillColor,
+                strokeColor: colors.strokeColor,
+                headerTextColor: colors.headerTextColor,
+                headerHeight: dimensions.headerHeight,
+            }
         );
 
+        // Build field cells
         const fieldCells = this.fieldCellBuilder.build(
             fields,
             parentCellId,
             startCellId,
-            dimensions.headerHeight,
-            dimensions.rowHeight,
-            position.width,
-            colors.rowFillColor,
-            colors.fieldTextColor
+            {
+                headerHeight: dimensions.headerHeight,
+                rowHeight: dimensions.rowHeight,
+                width: position.width,
+            },
+            {
+                rowFillColor: colors.rowFillColor,
+                fieldTextColor: colors.fieldTextColor,
+            }
         );
 
         return [parentCell, ...fieldCells];
     }
 
+    /**
+     * Extract position from node
+     */
     private extractPosition(node: D2Node) {
         return {
             x: node.position?.x ?? 0,
@@ -340,27 +209,15 @@ export class TableCellFactory {
         };
     }
 
+    /**
+     * Calculate dimensions based on field count
+     */
     private calculateDimensions(fieldCount: number) {
         const rowHeight = ERD_TABLE_CONSTANTS.rowHeight;
         const headerHeight = ERD_TABLE_CONSTANTS.headerHeight;
         const totalHeight = headerHeight + (fieldCount * rowHeight);
 
         return { rowHeight, headerHeight, totalHeight };
-    }
-
-    private determineColors(node: D2Node) {
-        const fillColor = node.style?.fill || ERD_TABLE_CONSTANTS.defaultFillColor;
-        const strokeColor = node.style?.stroke || ERD_TABLE_CONSTANTS.defaultStrokeColor;
-        const rowFillColor = this.colorDeterminer.determineRowFillColor(strokeColor);
-
-        // D2 ERD table color logic
-        return {
-            fillColor,
-            strokeColor,
-            rowFillColor,
-            headerTextColor: strokeColor,
-            fieldTextColor: fillColor,
-        };
     }
 }
 

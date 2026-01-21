@@ -3,133 +3,56 @@
  * Handles class box dimensions, field/method formatting, and geometry scaling
  */
 
-import type { D2Node, D2Edge, D2ToDrawioConfig, D2ClassField, D2ClassMethod, D2Visibility } from '@/types/drawio';
+import type { D2Node, D2Edge, D2ToDrawioConfig, D2Visibility } from '@/types/drawio';
 import { D2_VISIBILITY } from '@/types/drawio';
 import {
     escapeXml,
     CLASS_DIAGRAM_CONSTANTS,
-    DRAWIO_COLORS,
     DRAWIO_FONT_SIZES,
 } from '@/lib/constants/drawio-constants';
 import { NumberValidator } from '../drawio/geometry-utils';
+import { ClassBoxDimensionCalculator } from './class-diagram/dimension-calculator';
+import { ClassColorSchemeProvider } from './class-diagram/color-scheme';
+import { VisibilityConverter, ClassHtmlContentGenerator, ClassContentMetricsAnalyzer } from './class-diagram/html-generator';
 
 /**
- * Visibility converter - handles UML visibility prefix symbols
+ * @deprecated Use VisibilityConverter from class-diagram/html-generator instead
  */
-export class VisibilityConverter {
-    /**
-     * Convert visibility modifier to UML prefix symbol
-     */
-    public toPrefix(visibility: D2Visibility | undefined): string {
-        return visibility ? D2_VISIBILITY[visibility] : D2_VISIBILITY.public;
-    }
-}
+export { VisibilityConverter } from './class-diagram/html-generator';
 
 /**
- * Class content analyzer - analyzes class fields and methods
+ * @deprecated Use ClassContentMetricsAnalyzer from class-diagram/html-generator instead
  */
 export class ClassContentAnalyzer {
-    private readonly visibilityConverter: VisibilityConverter;
+    private readonly metricsAnalyzer: ClassContentMetricsAnalyzer;
 
     constructor() {
-        this.visibilityConverter = new VisibilityConverter();
+        this.metricsAnalyzer = new ClassContentMetricsAnalyzer();
     }
 
     /**
-     * Compute content metrics for class diagram (max line length, field/method counts)
+     * @deprecated Use ClassContentMetricsAnalyzer.analyze() instead
      */
     public computeMetrics(node: D2Node): {
         maxLineChars: number;
         fieldCount: number;
         methodCount: number;
     } {
-        const fields = (node.fields ?? []) as D2ClassField[];
-        const methods = (node.methods ?? []) as D2ClassMethod[];
-
-        const fieldLines = fields.map(f => this.formatFieldLine(f));
-        const methodLines = methods.map(m => this.formatMethodLine(m));
-
-        const maxLineChars = Math.max(
-            (node.label || node.id).length,
-            ...fieldLines.map(l => l.length),
-            ...methodLines.map(l => l.length),
-            0
-        );
-
-        return {
-            maxLineChars,
-            fieldCount: fields.length,
-            methodCount: methods.length,
-        };
-    }
-
-    private formatFieldLine(field: D2ClassField): string {
-        return `${this.visibilityConverter.toPrefix(field.visibility)} ${field.name}: ${field.type}`;
-    }
-
-    private formatMethodLine(method: D2ClassMethod): string {
-        const returnType = method.return ? `: ${method.return}` : '';
-        return `${this.visibilityConverter.toPrefix(method.visibility)} ${method.name}${returnType}`;
+        const className = node.label || node.id;
+        const fields = (node.fields ?? []) as any[];
+        const methods = (node.methods ?? []) as any[];
+        return this.metricsAnalyzer.analyze(className, fields, methods);
     }
 }
 
 /**
- * Class box dimension calculator
+ * @deprecated Use ClassBoxDimensionCalculator from class-diagram/dimension-calculator instead
  */
-export class ClassBoxDimensionCalculator {
-    private readonly contentAnalyzer: ClassContentAnalyzer;
-
-    constructor() {
-        this.contentAnalyzer = new ClassContentAnalyzer();
-    }
-
-    /**
-     * Compute appropriate dimensions for class box based on content
-     */
-    public compute(node: D2Node): { width: number; height: number } {
-        const { maxLineChars, fieldCount, methodCount } = this.contentAnalyzer.computeMetrics(node);
-
-        const width = this.calculateWidth(maxLineChars);
-        const height = this.calculateHeight(fieldCount, methodCount);
-
-        return { width, height };
-    }
-
-    private calculateWidth(maxLineChars: number): number {
-        const calculatedWidth = Math.ceil(
-            maxLineChars * CLASS_DIAGRAM_CONSTANTS.charWidth + CLASS_DIAGRAM_CONSTANTS.padding
-        );
-
-        return NumberValidator.clamp(
-            calculatedWidth,
-            CLASS_DIAGRAM_CONSTANTS.minWidth,
-            CLASS_DIAGRAM_CONSTANTS.maxWidth
-        );
-    }
-
-    private calculateHeight(fieldCount: number, methodCount: number): number {
-        const headerHeight = CLASS_DIAGRAM_CONSTANTS.headerHeight;
-        const rowHeight = CLASS_DIAGRAM_CONSTANTS.rowHeight;
-        const hrHeight = CLASS_DIAGRAM_CONSTANTS.hrHeight;
-
-        const hasFields = fieldCount > 0;
-        const hasMethods = methodCount > 0;
-
-        const hrCount = (hasFields ? 1 : 0) + (hasMethods ? 1 : 0);
-        const rows = fieldCount + methodCount;
-
-        const calculatedHeight = headerHeight + (rows * rowHeight) + (hrCount * hrHeight) + 14;
-
-        return NumberValidator.clamp(
-            calculatedHeight,
-            CLASS_DIAGRAM_CONSTANTS.minHeight,
-            CLASS_DIAGRAM_CONSTANTS.maxHeight
-        );
-    }
-}
+export { ClassBoxDimensionCalculator } from './class-diagram/dimension-calculator';
 
 /**
  * Scale ratio calculator for class diagrams
+ * Calculates appropriate scaling factor based on content-driven dimensions
  */
 class ScaleRatioCalculator {
     private readonly dimensionCalculator: ClassBoxDimensionCalculator;
@@ -140,6 +63,7 @@ class ScaleRatioCalculator {
 
     /**
      * Calculate median scale ratio based on desired vs original widths
+     * Uses median to avoid outliers affecting the overall scale
      */
     public calculate(classShapes: D2Node[]): number {
         const ratios = this.collectValidRatios(classShapes);
@@ -148,6 +72,33 @@ class ScaleRatioCalculator {
             return 0.5; // Default fallback
         }
 
+        return this.calculateMedianRatio(ratios);
+    }
+
+    /**
+     * Collect all valid scale ratios from class shapes
+     */
+    private collectValidRatios(classShapes: D2Node[]): number[] {
+        return classShapes
+            .map(s => this.calculateShapeRatio(s))
+            .filter((v): v is number => typeof v === 'number' && isFinite(v) && v > 0);
+    }
+
+    /**
+     * Calculate scale ratio for a single shape
+     */
+    private calculateShapeRatio(shape: D2Node): number | null {
+        const originalWidth = shape.width ?? 0;
+        if (!originalWidth || originalWidth <= 0) return null;
+
+        const desiredWidth = this.dimensionCalculator.compute(shape).width;
+        return desiredWidth / originalWidth;
+    }
+
+    /**
+     * Calculate median ratio with clamping
+     */
+    private calculateMedianRatio(ratios: number[]): number {
         ratios.sort((a, b) => a - b);
         const medianRatio = ratios[Math.floor(ratios.length / 2)];
 
@@ -157,24 +108,11 @@ class ScaleRatioCalculator {
             CLASS_DIAGRAM_CONSTANTS.scaleMax
         );
     }
-
-    private collectValidRatios(classShapes: D2Node[]): number[] {
-        return classShapes
-            .map(s => this.calculateShapeRatio(s))
-            .filter((v): v is number => typeof v === 'number' && isFinite(v) && v > 0);
-    }
-
-    private calculateShapeRatio(shape: D2Node): number | null {
-        const originalWidth = shape.width ?? 0;
-        if (!originalWidth || originalWidth <= 0) return null;
-
-        const desiredWidth = this.dimensionCalculator.compute(shape).width;
-        return desiredWidth / originalWidth;
-    }
 }
 
 /**
  * Shape geometry scaler
+ * Scales shape positions and dimensions with special handling for specific shape types
  */
 class ShapeGeometryScaler {
     private readonly dimensionCalculator: ClassBoxDimensionCalculator;
@@ -187,19 +125,26 @@ class ShapeGeometryScaler {
      * Scale a single shape with special handling for class and title shapes
      */
     public scale(shape: D2Node, scale: number, marginX: number, marginY: number): D2Node {
-        const scaled: D2Node = {
+        const scaled = this.createScaledShape(shape, scale, marginX, marginY);
+        this.applySpecialDimensions(scaled, shape);
+        return scaled;
+    }
+
+    /**
+     * Create scaled copy of shape with basic transformations
+     */
+    private createScaledShape(shape: D2Node, scale: number, marginX: number, marginY: number): D2Node {
+        return {
             ...shape,
             position: this.scalePosition(shape, scale, marginX, marginY),
             width: shape.width ? Math.round(shape.width * scale) : shape.width,
             height: shape.height ? Math.round(shape.height * scale) : shape.height,
         };
-
-        // Apply special dimension overrides
-        this.applySpecialDimensions(scaled, shape);
-
-        return scaled;
     }
 
+    /**
+     * Scale position with margin offset
+     */
     private scalePosition(shape: D2Node, scale: number, marginX: number, marginY: number) {
         return {
             x: Math.round((shape.position?.x ?? 0) * scale + marginX),
@@ -207,19 +152,34 @@ class ShapeGeometryScaler {
         };
     }
 
+    /**
+     * Apply special dimension overrides for specific shape types
+     */
     private applySpecialDimensions(scaled: D2Node, original: D2Node): void {
-        // For class shapes, override width/height based on content
-        if (original.shape === 'class') {
-            const dims = this.dimensionCalculator.compute(original);
-            scaled.width = dims.width;
-            scaled.height = dims.height;
+        if (this.isClassShape(original)) {
+            this.applyClassDimensions(scaled, original);
+        } else if (this.isTitleShape(original)) {
+            this.applyTitleDimensions(scaled);
         }
+    }
 
-        // For title block, use fixed dimensions
-        if (original.shape === 'text' && original.id === 'title') {
-            scaled.width = CLASS_DIAGRAM_CONSTANTS.titleWidth;
-            scaled.height = CLASS_DIAGRAM_CONSTANTS.titleHeight;
-        }
+    private isClassShape(shape: D2Node): boolean {
+        return shape.shape === 'class';
+    }
+
+    private isTitleShape(shape: D2Node): boolean {
+        return shape.shape === 'text' && shape.id === 'title';
+    }
+
+    private applyClassDimensions(scaled: D2Node, original: D2Node): void {
+        const dims = this.dimensionCalculator.compute(original);
+        scaled.width = dims.width;
+        scaled.height = dims.height;
+    }
+
+    private applyTitleDimensions(scaled: D2Node): void {
+        scaled.width = CLASS_DIAGRAM_CONSTANTS.titleWidth;
+        scaled.height = CLASS_DIAGRAM_CONSTANTS.titleHeight;
     }
 }
 
@@ -270,169 +230,72 @@ export class ClassDiagramGeometryScaler {
     }
 }
 
-/**
- * Class color scheme determiner
- */
-class ClassColorScheme {
-    private static readonly D2_DEFAULT_FILL = '#212121';
-    private static readonly D2_DEFAULT_STROKE = '#e0e0e0';
-
-    /**
-     * Determine class cell colors based on D2 custom colors or Draw.io defaults
-     */
-    public determine(node: D2Node): {
-        headerBgColor: string;
-        headerTextColor: string;
-        innerBgColor: string;
-        innerTextColor: string;
-        borderColor: string;
-    } {
-        const hasCustomFill = this.hasCustomFill(node);
-        const hasCustomStroke = this.hasCustomStroke(node);
-
-        if (hasCustomFill || hasCustomStroke) {
-            return this.getCustomColorScheme(node, hasCustomFill, hasCustomStroke);
-        }
-
-        return this.getDefaultColorScheme();
-    }
-
-    private hasCustomFill(node: D2Node): boolean {
-        return !!(node.style?.fill && node.style.fill !== ClassColorScheme.D2_DEFAULT_FILL);
-    }
-
-    private hasCustomStroke(node: D2Node): boolean {
-        return !!(node.style?.stroke && node.style.stroke !== ClassColorScheme.D2_DEFAULT_STROKE);
-    }
-
-    private getCustomColorScheme(node: D2Node, hasCustomFill: boolean, hasCustomStroke: boolean) {
-        const fillColor = (hasCustomFill ? node.style!.fill : null) || DRAWIO_COLORS.white;
-        const strokeColor = (hasCustomStroke ? node.style!.stroke : null) || DRAWIO_COLORS.black;
-
-        return {
-            headerBgColor: fillColor,
-            headerTextColor: strokeColor,
-            innerBgColor: strokeColor,
-            innerTextColor: fillColor,
-            borderColor: strokeColor,
-        };
-    }
-
-    private getDefaultColorScheme() {
-        return {
-            headerBgColor: DRAWIO_COLORS.classHeaderBg,
-            headerTextColor: 'white',
-            innerBgColor: DRAWIO_COLORS.white,
-            innerTextColor: DRAWIO_COLORS.black,
-            borderColor: DRAWIO_COLORS.black,
-        };
-    }
-}
-
-/**
- * Class HTML generator - generates HTML content for class cells
- */
-class ClassHtmlGenerator {
-    private readonly visibilityConverter: VisibilityConverter;
-
-    constructor() {
-        this.visibilityConverter = new VisibilityConverter();
-    }
-
-    /**
-     * Generate HTML content for class cell (header, fields, methods)
-     */
-    public generate(
-        className: string,
-        fields: D2ClassField[],
-        methods: D2ClassMethod[],
-        headerBgColor: string,
-        headerTextColor: string
-    ): string {
-        const parts: string[] = [];
-
-        parts.push(this.generateHeader(className, headerBgColor, headerTextColor));
-
-        if (fields.length > 0) {
-            parts.push('<hr size="1">');
-            parts.push(...this.generateFieldLines(fields));
-        }
-
-        if (methods.length > 0) {
-            parts.push('<hr size="1">');
-            parts.push(...this.generateMethodLines(methods));
-        }
-
-        return parts.join('');
-    }
-
-    private generateHeader(className: string, headerBgColor: string, headerTextColor: string): string {
-        return `<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBgColor};"><b style="color: ${headerTextColor};">${className}</b></p>`;
-    }
-
-    private generateFieldLines(fields: D2ClassField[]): string[] {
-        return fields.map(f => {
-            const prefix = this.visibilityConverter.toPrefix(f.visibility);
-            return `<p style="margin:0px;margin-left:4px;">${prefix} ${f.name}: ${f.type}</p>`;
-        });
-    }
-
-    private generateMethodLines(methods: D2ClassMethod[]): string[] {
-        return methods.map(m => {
-            const prefix = this.visibilityConverter.toPrefix(m.visibility);
-            const returnType = m.return ? `: ${m.return}` : '';
-            return `<p style="margin:0px;margin-left:4px;">${prefix} ${m.name}${returnType}</p>`;
-        });
-    }
-}
+// Color scheme and HTML generation now handled by dedicated modules
+// See: class-diagram/color-scheme.ts and class-diagram/html-generator.ts
 
 /**
  * Class cell factory - creates class diagram cells
+ * Orchestrates color scheme, HTML generation, and XML building
  */
 export class ClassCellFactory {
-    private readonly colorScheme: ClassColorScheme;
-    private readonly htmlGenerator: ClassHtmlGenerator;
+    private readonly colorSchemeProvider: ClassColorSchemeProvider;
+    private readonly htmlGenerator: ClassHtmlContentGenerator;
 
     constructor() {
-        this.colorScheme = new ClassColorScheme();
-        this.htmlGenerator = new ClassHtmlGenerator();
+        this.colorSchemeProvider = new ClassColorSchemeProvider();
+        this.htmlGenerator = new ClassHtmlContentGenerator();
     }
 
     /**
      * Create a class diagram cell with UML-style formatting
      */
     public create(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
-        const position = this.extractPosition(node, config);
-        const className = node.label || node.id;
-        const fields = (node.fields ?? []) as D2ClassField[];
-        const methods = (node.methods ?? []) as D2ClassMethod[];
+        const { position, className, fields, methods } = this.extractNodeData(node, config);
+        const colors = this.colorSchemeProvider.getColorScheme(node);
+        const htmlContent = this.htmlGenerator.generate(className, fields, methods, colors.headerBgColor, colors.headerTextColor);
 
-        const colors = this.colorScheme.determine(node);
-        const htmlValue = this.htmlGenerator.generate(className, fields, methods, colors.headerBgColor, colors.headerTextColor);
-        const escapedValue = escapeXml(htmlValue);
-
-        const style = this.buildCellStyle(colors);
-
-        return this.buildCellXml(cellId, style, escapedValue, position);
+        return this.buildCellXml(cellId, htmlContent, colors, position);
     }
 
-    private extractPosition(node: D2Node, config: D2ToDrawioConfig) {
+    /**
+     * Extract relevant data from node
+     */
+    private extractNodeData(node: D2Node, config: D2ToDrawioConfig) {
         return {
-            x: node.position?.x ?? 0,
-            y: node.position?.y ?? 0,
-            width: node.width ?? (config.defaultWidth || 150),
-            height: node.height ?? (config.defaultHeight || 90),
+            position: {
+                x: node.position?.x ?? 0,
+                y: node.position?.y ?? 0,
+                width: node.width ?? (config.defaultWidth || 150),
+                height: node.height ?? (config.defaultHeight || 90),
+            },
+            className: node.label || node.id,
+            fields: (node.fields ?? []) as any[],
+            methods: (node.methods ?? []) as any[],
         };
     }
 
-    private buildCellStyle(colors: ReturnType<ClassColorScheme['determine']>): string {
-        return `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${colors.innerBgColor};strokeColor=${colors.borderColor};fontColor=${colors.innerTextColor};`;
-    }
+    /**
+     * Build complete cell XML
+     */
+    private buildCellXml(
+        cellId: string,
+        htmlContent: string,
+        colors: any,
+        position: { x: number; y: number; width: number; height: number }
+    ): string {
+        const escapedValue = escapeXml(htmlContent);
+        const style = this.buildCellStyle(colors);
 
-    private buildCellXml(cellId: string, style: string, escapedValue: string, position: { x: number; y: number; width: number; height: number }): string {
         return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
           <mxGeometry height="${position.height}" width="${position.width}" x="${position.x}" y="${position.y}" as="geometry" />
         </mxCell>`;
+    }
+
+    /**
+     * Build Draw.io style string
+     */
+    private buildCellStyle(colors: any): string {
+        return `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${colors.innerBgColor};strokeColor=${colors.borderColor};fontColor=${colors.innerTextColor};`;
     }
 }
 
@@ -445,7 +308,7 @@ export class ClassCellFactory {
  */
 export function visibilityToPrefix(visibility: D2Visibility | undefined): string {
     const converter = new VisibilityConverter();
-    return converter.toPrefix(visibility);
+    return converter.toUmlSymbol(visibility);
 }
 
 /**
