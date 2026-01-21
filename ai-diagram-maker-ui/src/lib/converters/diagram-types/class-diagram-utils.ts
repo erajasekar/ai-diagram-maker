@@ -11,176 +11,301 @@ import {
     DRAWIO_COLORS,
     DRAWIO_FONT_SIZES,
 } from '@/lib/constants/drawio-constants';
-import { clampNumber } from '../drawio/geometry-utils';
+import { NumberValidator } from '../drawio/geometry-utils';
 
 /**
- * Convert visibility modifier to UML prefix symbol
+ * Visibility converter - handles UML visibility prefix symbols
  */
-export function visibilityToPrefix(visibility: D2Visibility | undefined): string {
-    return visibility ? D2_VISIBILITY[visibility] : D2_VISIBILITY.public;
+export class VisibilityConverter {
+    /**
+     * Convert visibility modifier to UML prefix symbol
+     */
+    public toPrefix(visibility: D2Visibility | undefined): string {
+        return visibility ? D2_VISIBILITY[visibility] : D2_VISIBILITY.public;
+    }
 }
 
 /**
- * Compute content metrics for class diagram (max line length, field/method counts)
+ * Class content analyzer - analyzes class fields and methods
  */
-export function computeClassContentMetrics(node: D2Node): {
-    maxLineChars: number;
-    fieldCount: number;
-    methodCount: number;
-} {
-    const fields = (node.fields ?? []) as D2ClassField[];
-    const methods = (node.methods ?? []) as D2ClassMethod[];
+export class ClassContentAnalyzer {
+    private readonly visibilityConverter: VisibilityConverter;
 
-    const fieldLines = fields.map(f => `${visibilityToPrefix(f.visibility)} ${f.name}: ${f.type}`);
-    const methodLines = methods.map(m => {
-        const returnType = m.return ? `: ${m.return}` : '';
-        return `${visibilityToPrefix(m.visibility)} ${m.name}${returnType}`;
-    });
+    constructor() {
+        this.visibilityConverter = new VisibilityConverter();
+    }
 
-    const maxLineChars = Math.max(
-        (node.label || node.id).length,
-        ...fieldLines.map(l => l.length),
-        ...methodLines.map(l => l.length),
-        0
-    );
+    /**
+     * Compute content metrics for class diagram (max line length, field/method counts)
+     */
+    public computeMetrics(node: D2Node): {
+        maxLineChars: number;
+        fieldCount: number;
+        methodCount: number;
+    } {
+        const fields = (node.fields ?? []) as D2ClassField[];
+        const methods = (node.methods ?? []) as D2ClassMethod[];
 
-    return {
-        maxLineChars,
-        fieldCount: fields.length,
-        methodCount: methods.length,
-    };
+        const fieldLines = fields.map(f => this.formatFieldLine(f));
+        const methodLines = methods.map(m => this.formatMethodLine(m));
+
+        const maxLineChars = Math.max(
+            (node.label || node.id).length,
+            ...fieldLines.map(l => l.length),
+            ...methodLines.map(l => l.length),
+            0
+        );
+
+        return {
+            maxLineChars,
+            fieldCount: fields.length,
+            methodCount: methods.length,
+        };
+    }
+
+    private formatFieldLine(field: D2ClassField): string {
+        return `${this.visibilityConverter.toPrefix(field.visibility)} ${field.name}: ${field.type}`;
+    }
+
+    private formatMethodLine(method: D2ClassMethod): string {
+        const returnType = method.return ? `: ${method.return}` : '';
+        return `${this.visibilityConverter.toPrefix(method.visibility)} ${method.name}${returnType}`;
+    }
 }
 
 /**
- * Compute appropriate dimensions for class box based on content
+ * Class box dimension calculator
  */
-export function computeClassBoxDimensions(node: D2Node): { width: number; height: number } {
-    // These constants are tuned to match the reference Draw.io output:
-    // - widths around 150-170 for typical class boxes
-    // - heights proportional to attributes/methods
-    const { maxLineChars, fieldCount, methodCount } = computeClassContentMetrics(node);
+export class ClassBoxDimensionCalculator {
+    private readonly contentAnalyzer: ClassContentAnalyzer;
 
-    const width = clampNumber(
-        Math.ceil(maxLineChars * CLASS_DIAGRAM_CONSTANTS.charWidth + CLASS_DIAGRAM_CONSTANTS.padding),
-        CLASS_DIAGRAM_CONSTANTS.minWidth,
-        CLASS_DIAGRAM_CONSTANTS.maxWidth
-    );
+    constructor() {
+        this.contentAnalyzer = new ClassContentAnalyzer();
+    }
 
-    const headerHeight = CLASS_DIAGRAM_CONSTANTS.headerHeight;
-    const rowHeight = CLASS_DIAGRAM_CONSTANTS.rowHeight;
-    const hrHeight = CLASS_DIAGRAM_CONSTANTS.hrHeight;
-    const hasFields = fieldCount > 0;
-    const hasMethods = methodCount > 0;
+    /**
+     * Compute appropriate dimensions for class box based on content
+     */
+    public compute(node: D2Node): { width: number; height: number } {
+        const { maxLineChars, fieldCount, methodCount } = this.contentAnalyzer.computeMetrics(node);
 
-    const hrCount = (hasFields ? 1 : 0) + (hasMethods ? 1 : 0);
-    const rows = fieldCount + methodCount;
+        const width = this.calculateWidth(maxLineChars);
+        const height = this.calculateHeight(fieldCount, methodCount);
 
-    const height = headerHeight + (rows * rowHeight) + (hrCount * hrHeight) + 14;
+        return { width, height };
+    }
 
-    return {
-        width,
-        height: clampNumber(height, CLASS_DIAGRAM_CONSTANTS.minHeight, CLASS_DIAGRAM_CONSTANTS.maxHeight),
-    };
+    private calculateWidth(maxLineChars: number): number {
+        const calculatedWidth = Math.ceil(
+            maxLineChars * CLASS_DIAGRAM_CONSTANTS.charWidth + CLASS_DIAGRAM_CONSTANTS.padding
+        );
+
+        return NumberValidator.clamp(
+            calculatedWidth,
+            CLASS_DIAGRAM_CONSTANTS.minWidth,
+            CLASS_DIAGRAM_CONSTANTS.maxWidth
+        );
+    }
+
+    private calculateHeight(fieldCount: number, methodCount: number): number {
+        const headerHeight = CLASS_DIAGRAM_CONSTANTS.headerHeight;
+        const rowHeight = CLASS_DIAGRAM_CONSTANTS.rowHeight;
+        const hrHeight = CLASS_DIAGRAM_CONSTANTS.hrHeight;
+
+        const hasFields = fieldCount > 0;
+        const hasMethods = methodCount > 0;
+
+        const hrCount = (hasFields ? 1 : 0) + (hasMethods ? 1 : 0);
+        const rows = fieldCount + methodCount;
+
+        const calculatedHeight = headerHeight + (rows * rowHeight) + (hrCount * hrHeight) + 14;
+
+        return NumberValidator.clamp(
+            calculatedHeight,
+            CLASS_DIAGRAM_CONSTANTS.minHeight,
+            CLASS_DIAGRAM_CONSTANTS.maxHeight
+        );
+    }
 }
 
 /**
- * Calculate median scale ratio for class diagram based on desired vs original widths
+ * Scale ratio calculator for class diagrams
  */
-function calculateClassScaleRatio(classShapes: D2Node[]): number {
-    const ratios = classShapes
-        .map(s => {
-            const originalWidth = s.width ?? 0;
-            if (!originalWidth || originalWidth <= 0) return null;
-            const desiredWidth = computeClassBoxDimensions(s).width;
-            return desiredWidth / originalWidth;
-        })
-        .filter((v): v is number => typeof v === 'number' && isFinite(v) && v > 0);
+class ScaleRatioCalculator {
+    private readonly dimensionCalculator: ClassBoxDimensionCalculator;
 
-    ratios.sort((a, b) => a - b);
-    const medianRatio = ratios.length
-        ? ratios[Math.floor(ratios.length / 2)]
-        : 0.5;
+    constructor() {
+        this.dimensionCalculator = new ClassBoxDimensionCalculator();
+    }
 
-    return clampNumber(medianRatio, CLASS_DIAGRAM_CONSTANTS.scaleMin, CLASS_DIAGRAM_CONSTANTS.scaleMax);
+    /**
+     * Calculate median scale ratio based on desired vs original widths
+     */
+    public calculate(classShapes: D2Node[]): number {
+        const ratios = this.collectValidRatios(classShapes);
+
+        if (ratios.length === 0) {
+            return 0.5; // Default fallback
+        }
+
+        ratios.sort((a, b) => a - b);
+        const medianRatio = ratios[Math.floor(ratios.length / 2)];
+
+        return NumberValidator.clamp(
+            medianRatio,
+            CLASS_DIAGRAM_CONSTANTS.scaleMin,
+            CLASS_DIAGRAM_CONSTANTS.scaleMax
+        );
+    }
+
+    private collectValidRatios(classShapes: D2Node[]): number[] {
+        return classShapes
+            .map(s => this.calculateShapeRatio(s))
+            .filter((v): v is number => typeof v === 'number' && isFinite(v) && v > 0);
+    }
+
+    private calculateShapeRatio(shape: D2Node): number | null {
+        const originalWidth = shape.width ?? 0;
+        if (!originalWidth || originalWidth <= 0) return null;
+
+        const desiredWidth = this.dimensionCalculator.compute(shape).width;
+        return desiredWidth / originalWidth;
+    }
 }
 
 /**
- * Scale a single shape with special handling for class and title shapes
+ * Shape geometry scaler
  */
-function scaleShape(shape: D2Node, scale: number, marginX: number, marginY: number): D2Node {
-    const scaled: D2Node = {
-        ...shape,
-        position: {
+class ShapeGeometryScaler {
+    private readonly dimensionCalculator: ClassBoxDimensionCalculator;
+
+    constructor() {
+        this.dimensionCalculator = new ClassBoxDimensionCalculator();
+    }
+
+    /**
+     * Scale a single shape with special handling for class and title shapes
+     */
+    public scale(shape: D2Node, scale: number, marginX: number, marginY: number): D2Node {
+        const scaled: D2Node = {
+            ...shape,
+            position: this.scalePosition(shape, scale, marginX, marginY),
+            width: shape.width ? Math.round(shape.width * scale) : shape.width,
+            height: shape.height ? Math.round(shape.height * scale) : shape.height,
+        };
+
+        // Apply special dimension overrides
+        this.applySpecialDimensions(scaled, shape);
+
+        return scaled;
+    }
+
+    private scalePosition(shape: D2Node, scale: number, marginX: number, marginY: number) {
+        return {
             x: Math.round((shape.position?.x ?? 0) * scale + marginX),
             y: Math.round((shape.position?.y ?? 0) * scale + marginY),
-        },
-        width: shape.width ? Math.round(shape.width * scale) : shape.width,
-        height: shape.height ? Math.round(shape.height * scale) : shape.height,
-    };
-
-    // For class shapes, override width/height based on content
-    if (shape.shape === 'class') {
-        const dims = computeClassBoxDimensions(shape);
-        scaled.width = dims.width;
-        scaled.height = dims.height;
+        };
     }
 
-    // For title block, use fixed dimensions
-    if (shape.shape === 'text' && shape.id === 'title') {
-        scaled.width = CLASS_DIAGRAM_CONSTANTS.titleWidth;
-        scaled.height = CLASS_DIAGRAM_CONSTANTS.titleHeight;
-    }
+    private applySpecialDimensions(scaled: D2Node, original: D2Node): void {
+        // For class shapes, override width/height based on content
+        if (original.shape === 'class') {
+            const dims = this.dimensionCalculator.compute(original);
+            scaled.width = dims.width;
+            scaled.height = dims.height;
+        }
 
-    return scaled;
+        // For title block, use fixed dimensions
+        if (original.shape === 'text' && original.id === 'title') {
+            scaled.width = CLASS_DIAGRAM_CONSTANTS.titleWidth;
+            scaled.height = CLASS_DIAGRAM_CONSTANTS.titleHeight;
+        }
+    }
 }
 
 /**
- * Scale class diagram geometry to match Draw.io proportions
- * D2's class sizing tends to be much larger than Draw.io expects
+ * Class diagram geometry scaler - handles complete diagram scaling
  */
-export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
-    const classShapes = shapes.filter(s => s.shape === 'class');
-    if (classShapes.length === 0) {
-        return { shapes, edges };
+export class ClassDiagramGeometryScaler {
+    private readonly ratioCalculator: ScaleRatioCalculator;
+    private readonly shapeScaler: ShapeGeometryScaler;
+
+    constructor() {
+        this.ratioCalculator = new ScaleRatioCalculator();
+        this.shapeScaler = new ShapeGeometryScaler();
     }
 
-    const scale = calculateClassScaleRatio(classShapes);
-    const marginX = CLASS_DIAGRAM_CONSTANTS.marginX;
-    const marginY = CLASS_DIAGRAM_CONSTANTS.marginY;
+    /**
+     * Scale class diagram geometry to match Draw.io proportions
+     * D2's class sizing tends to be much larger than Draw.io expects
+     */
+    public scale(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
+        const classShapes = shapes.filter(s => s.shape === 'class');
+        if (classShapes.length === 0) {
+            return { shapes, edges };
+        }
 
-    const scaledShapes = shapes.map(s => scaleShape(s, scale, marginX, marginY));
+        const scale = this.ratioCalculator.calculate(classShapes);
+        const marginX = CLASS_DIAGRAM_CONSTANTS.marginX;
+        const marginY = CLASS_DIAGRAM_CONSTANTS.marginY;
 
-    const scaledEdges = edges.map(e => ({
-        ...e,
-        route: (e.route ?? []).map(p => ({
-            x: Math.round(p.x * scale + marginX),
-            y: Math.round(p.y * scale + marginY),
-        }))
-    }));
+        return {
+            shapes: this.scaleShapes(shapes, scale, marginX, marginY),
+            edges: this.scaleEdges(edges, scale, marginX, marginY)
+        };
+    }
 
-    return { shapes: scaledShapes, edges: scaledEdges };
+    private scaleShapes(shapes: D2Node[], scale: number, marginX: number, marginY: number): D2Node[] {
+        return shapes.map(s => this.shapeScaler.scale(s, scale, marginX, marginY));
+    }
+
+    private scaleEdges(edges: D2Edge[], scale: number, marginX: number, marginY: number): D2Edge[] {
+        return edges.map(e => ({
+            ...e,
+            route: (e.route ?? []).map(p => ({
+                x: Math.round(p.x * scale + marginX),
+                y: Math.round(p.y * scale + marginY),
+            }))
+        }));
+    }
 }
 
 /**
- * Determine class cell colors based on D2 custom colors or Draw.io defaults
+ * Class color scheme determiner
  */
-function determineClassColors(node: D2Node): {
-    headerBgColor: string;
-    headerTextColor: string;
-    innerBgColor: string;
-    innerTextColor: string;
-    borderColor: string;
-} {
-    // D2 default theme colors that should be replaced with Draw.io defaults
-    const D2_DEFAULT_FILL = '#212121';
-    const D2_DEFAULT_STROKE = '#e0e0e0';
+class ClassColorScheme {
+    private static readonly D2_DEFAULT_FILL = '#212121';
+    private static readonly D2_DEFAULT_STROKE = '#e0e0e0';
 
-    const hasCustomFill = node.style?.fill && node.style.fill !== D2_DEFAULT_FILL;
-    const hasCustomStroke = node.style?.stroke && node.style.stroke !== D2_DEFAULT_STROKE;
-    const hasCustomColors = hasCustomFill || hasCustomStroke;
+    /**
+     * Determine class cell colors based on D2 custom colors or Draw.io defaults
+     */
+    public determine(node: D2Node): {
+        headerBgColor: string;
+        headerTextColor: string;
+        innerBgColor: string;
+        innerTextColor: string;
+        borderColor: string;
+    } {
+        const hasCustomFill = this.hasCustomFill(node);
+        const hasCustomStroke = this.hasCustomStroke(node);
 
-    if (hasCustomColors) {
-        // D2 rendering with custom colors
+        if (hasCustomFill || hasCustomStroke) {
+            return this.getCustomColorScheme(node, hasCustomFill, hasCustomStroke);
+        }
+
+        return this.getDefaultColorScheme();
+    }
+
+    private hasCustomFill(node: D2Node): boolean {
+        return !!(node.style?.fill && node.style.fill !== ClassColorScheme.D2_DEFAULT_FILL);
+    }
+
+    private hasCustomStroke(node: D2Node): boolean {
+        return !!(node.style?.stroke && node.style.stroke !== ClassColorScheme.D2_DEFAULT_STROKE);
+    }
+
+    private getCustomColorScheme(node: D2Node, hasCustomFill: boolean, hasCustomStroke: boolean) {
         const fillColor = (hasCustomFill ? node.style!.fill : null) || DRAWIO_COLORS.white;
         const strokeColor = (hasCustomStroke ? node.style!.stroke : null) || DRAWIO_COLORS.black;
 
@@ -193,70 +318,168 @@ function determineClassColors(node: D2Node): {
         };
     }
 
-    // Draw.io default class diagram colors
-    return {
-        headerBgColor: DRAWIO_COLORS.classHeaderBg,
-        headerTextColor: 'white',
-        innerBgColor: DRAWIO_COLORS.white,
-        innerTextColor: DRAWIO_COLORS.black,
-        borderColor: DRAWIO_COLORS.black,
-    };
+    private getDefaultColorScheme() {
+        return {
+            headerBgColor: DRAWIO_COLORS.classHeaderBg,
+            headerTextColor: 'white',
+            innerBgColor: DRAWIO_COLORS.white,
+            innerTextColor: DRAWIO_COLORS.black,
+            borderColor: DRAWIO_COLORS.black,
+        };
+    }
 }
 
 /**
- * Generate HTML content for class cell (header, fields, methods)
+ * Class HTML generator - generates HTML content for class cells
  */
-function generateClassCellHtml(
-    className: string,
-    fields: D2ClassField[],
-    methods: D2ClassMethod[],
-    headerBgColor: string,
-    headerTextColor: string
-): string {
-    const parts: string[] = [];
-    parts.push(`<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBgColor};"><b style="color: ${headerTextColor};">${className}</b></p>`);
+class ClassHtmlGenerator {
+    private readonly visibilityConverter: VisibilityConverter;
 
-    if (fields.length > 0) {
-        parts.push('<hr size="1">');
-        fields.forEach((f) => {
-            const prefix = visibilityToPrefix(f.visibility);
-            parts.push(`<p style="margin:0px;margin-left:4px;">${prefix} ${f.name}: ${f.type}</p>`);
+    constructor() {
+        this.visibilityConverter = new VisibilityConverter();
+    }
+
+    /**
+     * Generate HTML content for class cell (header, fields, methods)
+     */
+    public generate(
+        className: string,
+        fields: D2ClassField[],
+        methods: D2ClassMethod[],
+        headerBgColor: string,
+        headerTextColor: string
+    ): string {
+        const parts: string[] = [];
+
+        parts.push(this.generateHeader(className, headerBgColor, headerTextColor));
+
+        if (fields.length > 0) {
+            parts.push('<hr size="1">');
+            parts.push(...this.generateFieldLines(fields));
+        }
+
+        if (methods.length > 0) {
+            parts.push('<hr size="1">');
+            parts.push(...this.generateMethodLines(methods));
+        }
+
+        return parts.join('');
+    }
+
+    private generateHeader(className: string, headerBgColor: string, headerTextColor: string): string {
+        return `<p style="margin:0px;margin-top:4px;text-align:center;background-color:${headerBgColor};"><b style="color: ${headerTextColor};">${className}</b></p>`;
+    }
+
+    private generateFieldLines(fields: D2ClassField[]): string[] {
+        return fields.map(f => {
+            const prefix = this.visibilityConverter.toPrefix(f.visibility);
+            return `<p style="margin:0px;margin-left:4px;">${prefix} ${f.name}: ${f.type}</p>`;
         });
     }
 
-    if (methods.length > 0) {
-        parts.push('<hr size="1">');
-        methods.forEach((m) => {
-            const prefix = visibilityToPrefix(m.visibility);
+    private generateMethodLines(methods: D2ClassMethod[]): string[] {
+        return methods.map(m => {
+            const prefix = this.visibilityConverter.toPrefix(m.visibility);
             const returnType = m.return ? `: ${m.return}` : '';
-            parts.push(`<p style="margin:0px;margin-left:4px;">${prefix} ${m.name}${returnType}</p>`);
+            return `<p style="margin:0px;margin-left:4px;">${prefix} ${m.name}${returnType}</p>`;
         });
     }
-
-    return parts.join('');
 }
 
 /**
- * Create a class diagram cell with UML-style formatting
+ * Class cell factory - creates class diagram cells
+ */
+export class ClassCellFactory {
+    private readonly colorScheme: ClassColorScheme;
+    private readonly htmlGenerator: ClassHtmlGenerator;
+
+    constructor() {
+        this.colorScheme = new ClassColorScheme();
+        this.htmlGenerator = new ClassHtmlGenerator();
+    }
+
+    /**
+     * Create a class diagram cell with UML-style formatting
+     */
+    public create(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
+        const position = this.extractPosition(node, config);
+        const className = node.label || node.id;
+        const fields = (node.fields ?? []) as D2ClassField[];
+        const methods = (node.methods ?? []) as D2ClassMethod[];
+
+        const colors = this.colorScheme.determine(node);
+        const htmlValue = this.htmlGenerator.generate(className, fields, methods, colors.headerBgColor, colors.headerTextColor);
+        const escapedValue = escapeXml(htmlValue);
+
+        const style = this.buildCellStyle(colors);
+
+        return this.buildCellXml(cellId, style, escapedValue, position);
+    }
+
+    private extractPosition(node: D2Node, config: D2ToDrawioConfig) {
+        return {
+            x: node.position?.x ?? 0,
+            y: node.position?.y ?? 0,
+            width: node.width ?? (config.defaultWidth || 150),
+            height: node.height ?? (config.defaultHeight || 90),
+        };
+    }
+
+    private buildCellStyle(colors: ReturnType<ClassColorScheme['determine']>): string {
+        return `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${colors.innerBgColor};strokeColor=${colors.borderColor};fontColor=${colors.innerTextColor};`;
+    }
+
+    private buildCellXml(cellId: string, style: string, escapedValue: string, position: { x: number; y: number; width: number; height: number }): string {
+        return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
+          <mxGeometry height="${position.height}" width="${position.width}" x="${position.x}" y="${position.y}" as="geometry" />
+        </mxCell>`;
+    }
+}
+
+// ========================================
+// Legacy function exports for backward compatibility
+// ========================================
+
+/**
+ * @deprecated Use VisibilityConverter class instead
+ */
+export function visibilityToPrefix(visibility: D2Visibility | undefined): string {
+    const converter = new VisibilityConverter();
+    return converter.toPrefix(visibility);
+}
+
+/**
+ * @deprecated Use ClassContentAnalyzer class instead
+ */
+export function computeClassContentMetrics(node: D2Node): {
+    maxLineChars: number;
+    fieldCount: number;
+    methodCount: number;
+} {
+    const analyzer = new ClassContentAnalyzer();
+    return analyzer.computeMetrics(node);
+}
+
+/**
+ * @deprecated Use ClassBoxDimensionCalculator class instead
+ */
+export function computeClassBoxDimensions(node: D2Node): { width: number; height: number } {
+    const calculator = new ClassBoxDimensionCalculator();
+    return calculator.compute(node);
+}
+
+/**
+ * @deprecated Use ClassDiagramGeometryScaler class instead
+ */
+export function scaleClassDiagramGeometry(shapes: D2Node[], edges: D2Edge[]): { shapes: D2Node[]; edges: D2Edge[] } {
+    const scaler = new ClassDiagramGeometryScaler();
+    return scaler.scale(shapes, edges);
+}
+
+/**
+ * @deprecated Use ClassCellFactory class instead
  */
 export function createClassCell(node: D2Node, cellId: string, config: D2ToDrawioConfig): string {
-    const x = node.position?.x ?? 0;
-    const y = node.position?.y ?? 0;
-    const width = node.width ?? (config.defaultWidth || 150);
-    const height = node.height ?? (config.defaultHeight || 90);
-
-    const className = node.label || node.id;
-    const fields = (node.fields ?? []) as D2ClassField[];
-    const methods = (node.methods ?? []) as D2ClassMethod[];
-
-    const colors = determineClassColors(node);
-
-    const htmlValue = generateClassCellHtml(className, fields, methods, colors.headerBgColor, colors.headerTextColor);
-    const escapedValue = escapeXml(htmlValue);
-
-    const style = `verticalAlign=top;align=left;overflow=fill;fontSize=${DRAWIO_FONT_SIZES.classBox};fontFamily=Helvetica;html=1;fillColor=${colors.innerBgColor};strokeColor=${colors.borderColor};fontColor=${colors.innerTextColor};`;
-
-    return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
-          <mxGeometry height="${height}" width="${width}" x="${x}" y="${y}" as="geometry" />
-        </mxCell>`;
+    const factory = new ClassCellFactory();
+    return factory.create(node, cellId, config);
 }
