@@ -6,12 +6,12 @@
 import type { D2Diagram, D2Node, D2ToDrawioConfig } from '@/types/drawio';
 import { DEFAULT_DRAWIO_CONFIG } from '@/lib/constants/drawio-constants';
 import { extractShapesAndEdges } from './drawio/d2-extractors';
-import { normalizeDiagramGeometry } from './drawio/geometry-utils';
+import { normalizeDiagramGeometry } from './drawio/geometry/geometry-utils';
 import { scaleClassDiagramGeometry } from './diagram-types/class-diagram-utils';
 import { convertSequenceDiagramToDrawio } from './diagram-types/sequence-diagram-converter';
 import { buildDrawioXml } from './drawio/xml-builder';
 import { detectDiagramTypes, detectContainerNodes, isSequenceDiagram } from './drawio/diagram-analyzer';
-import { buildVertexCells, buildEdgeCells } from './drawio/cell-factory';
+import { buildVertexCells, buildEdgeCells } from './drawio/cells/cell-factory';
 
 /**
  * Convert D2 diagram JSON to Draw.io XML

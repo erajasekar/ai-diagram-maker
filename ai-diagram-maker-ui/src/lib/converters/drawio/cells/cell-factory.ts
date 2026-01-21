@@ -5,7 +5,7 @@
 
 import type { D2Node, D2Edge, D2ToDrawioConfig } from '@/types/drawio';
 import { createVertexCell, createEdgeCell } from './cell-builders';
-import { calculateClassDiagramEntryPoints, createBoundingBox } from './edge-geometry-calculator';
+import { calculateClassDiagramEntryPoints, createBoundingBox } from '../geometry/edge-geometry-calculator';
 
 /**
  * Result of vertex cell building process

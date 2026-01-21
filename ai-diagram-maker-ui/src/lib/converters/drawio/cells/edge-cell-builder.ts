@@ -10,7 +10,7 @@ import {
     escapeXml,
     generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
-import { pickRouteAnchors, simplifyWaypoints, computePortFromAnchor } from './geometry-utils';
+import { pickRouteAnchors, simplifyWaypoints, computePortFromAnchor } from '../geometry/geometry-utils';
 import type { BoundingBox, ConnectionPorts, ArrowConfiguration, EdgeContext } from './cell-builder-types';
 
 // ============================================================================
