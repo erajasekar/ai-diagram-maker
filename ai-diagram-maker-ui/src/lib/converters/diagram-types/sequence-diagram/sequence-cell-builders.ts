@@ -34,14 +34,14 @@ export class TitleCellBuilder {
   public build(titleShape: D2Node, participants: D2Node[], startX: number, cellId: string): string {
     const width = (participants.length * SEQUENCE_DIAGRAM_CONSTANTS.participantSpacing) +
       SEQUENCE_DIAGRAM_CONSTANTS.participantWidth - SEQUENCE_DIAGRAM_CONSTANTS.titleWidthAdjustment;
-    
+
     const x = startX + SEQUENCE_DIAGRAM_CONSTANTS.titleXOffset;
     const y = 20;
     const height = SEQUENCE_DIAGRAM_CONSTANTS.titleHeight;
 
     const fillColor = titleShape.style?.fill || DRAWIO_COLORS.sequenceTitleBg;
     const strokeColor = titleShape.style?.stroke || DRAWIO_COLORS.darkGray;
-    
+
     const content = this.prepareContent(titleShape);
     const alignment = titleShape.markdownContent
       ? STYLE_FRAGMENTS.alignCenterMiddle
@@ -93,11 +93,11 @@ export class ParticipantCellBuilder {
     const fillColor = participant.style?.fill
       ? this.colorConverter.convert(participant.style.fill, DRAWIO_COLORS.sequenceParticipantBg)
       : DRAWIO_COLORS.sequenceParticipantBg;
-    
+
     const strokeColor = participant.style?.stroke
       ? this.colorConverter.convert(participant.style.stroke, DRAWIO_COLORS.black)
       : DRAWIO_COLORS.black;
-    
+
     const strokeWidth = participant.style?.strokeWidth || 2;
 
     return `${generateDrawioStyle(baseStyle, { fill: fillColor, stroke: strokeColor, strokeWidth })}${shapeModifier}`;
