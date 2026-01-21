@@ -457,7 +457,7 @@ class FlowchartEdgeBuilder extends EdgeBuilder {
 
     private buildRouteGeometry(): string {
         const route = this.context.edge.route!;
-        
+
         // For routes with 2+ points, use first and last as source/target
         // and middle points as waypoints for better edge spreading
         if (route.length >= 2) {
