@@ -16,9 +16,9 @@ import {
   STYLE_FRAGMENTS,
   generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
-import { MarkdownToHtmlConverter } from '../utils/markdown-utils';
+import { MarkdownToHtmlConverter } from '../drawio/markdown-utils';
 import { D2ColorConverter } from '../drawio/d2-extractors';
-import { isSquareShape } from '../utils/shape-utils';
+import { isSquareShape } from '../drawio/shape-utils';
 
 /**
  * Layout dimensions for sequence diagram

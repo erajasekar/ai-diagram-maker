@@ -17,11 +17,11 @@ import {
     escapeXml,
     generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
-import { convertMarkdownToHtml, formatTitleLabelToHtml } from '../utils/markdown-utils';
+import { convertMarkdownToHtml, formatTitleLabelToHtml } from './markdown-utils';
 import { pickRouteAnchors, simplifyWaypoints, computePortFromAnchor } from './geometry-utils';
 import { createClassCell } from '../diagram-types/class-diagram-utils';
 import { createTableCells } from '../diagram-types/erd-table-utils';
-import { isSquareShape } from '../utils/shape-utils';
+import { isSquareShape } from './shape-utils';
 import type {
     CellDimensions,
     BoundingBox,
@@ -421,7 +421,9 @@ class FlowchartEdgeBuilder extends EdgeBuilder {
 
         let finalStyle = generateDrawioStyle(baseStyle, edge.style);
 
-        if (isBidirectional) {
+        // Only add exit/entry ports for non-curved (orthogonal) edges
+        // Curved edges use waypoints for routing and exit/entry disables that
+        if (isBidirectional && !edge.isCurve) {
             const exitEntry = this.getBidirectionalExitEntry();
             finalStyle += exitEntry;
         }
@@ -454,26 +456,33 @@ class FlowchartEdgeBuilder extends EdgeBuilder {
     }
 
     private buildRouteGeometry(): string {
-        const waypoints = this.context.edge.route!.slice(1, -1);
+        const route = this.context.edge.route!;
+        
+        // For routes with 2+ points, use first and last as source/target
+        // and middle points as waypoints for better edge spreading
+        if (route.length >= 2) {
+            const sourcePoint = route[0];
+            const targetPoint = route[route.length - 1];
+            const waypoints = route.slice(1, -1);
 
-        if (waypoints.length === 0) {
-            return '<mxGeometry relative="1" as="geometry"><Array as="points"/></mxGeometry>';
+            // Use more waypoints for layered diagrams to prevent edge crossing
+            const maxWaypoints = waypoints.length > 4 ? 3 : waypoints.length;
+            const keyWaypoints = waypoints.length > maxWaypoints
+                ? simplifyWaypoints(waypoints, maxWaypoints)
+                : waypoints;
+
+            const waypointElements = keyWaypoints.length > 0
+                ? `<Array as="points">\n${keyWaypoints.map(p => `              <mxPoint x="${p.x}" y="${p.y}"/>`).join('\n')}\n            </Array>\n            `
+                : '';
+
+            return `<mxGeometry relative="1" as="geometry">
+            ${waypointElements}<mxPoint x="${sourcePoint.x}" y="${sourcePoint.y}" as="sourcePoint"/>
+            <mxPoint x="${targetPoint.x}" y="${targetPoint.y}" as="targetPoint"/>
+          </mxGeometry>`;
         }
 
-        const keyWaypoints = waypoints.length > 2
-            ? [waypoints[Math.floor(waypoints.length / 2)]]
-            : waypoints.slice(0, 2);
-
-        const waypointElements = keyWaypoints
-            .map(point => `              <mxPoint x="${point.x}" y="${point.y}"/>`)
-            .join('\n');
-
-        return `<mxGeometry relative="1" as="geometry">
-            <Array as="points">
-${waypointElements}
-            </Array>
-            <mxPoint x="0" y="0" as="offset"/>
-          </mxGeometry>`;
+        // Fallback for empty routes
+        return '<mxGeometry relative="1" as="geometry"><Array as="points"/></mxGeometry>';
     }
 }
 
