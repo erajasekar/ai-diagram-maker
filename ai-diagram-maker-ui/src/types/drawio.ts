@@ -23,7 +23,17 @@ export interface D2Node {
     labelPosition?: string; // D2's label positioning (OUTSIDE_TOP_CENTER, INSIDE_MIDDLE_CENTER, etc.)
 }
 
-export type D2Visibility = 'public' | 'private' | 'protected' | 'package';
+/**
+ * D2 visibility modifier to UML prefix symbol mapping
+ */
+export const D2_VISIBILITY = {
+    public: '+',
+    private: '-',
+    protected: '#',
+    package: '~',
+} as const;
+
+export type D2Visibility = keyof typeof D2_VISIBILITY;
 
 export interface D2ClassField {
     name: string;

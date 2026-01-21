@@ -5,12 +5,12 @@
 
 import type { D2Diagram, D2Node, D2Edge, D2ToDrawioConfig } from '@/types/drawio';
 import { DEFAULT_DRAWIO_CONFIG } from '@/lib/constants/drawio-constants';
-import { extractShapesAndEdges } from './utils/d2-extractors';
-import { normalizeDiagramGeometry } from './utils/geometry-utils';
+import { extractShapesAndEdges } from './drawio/d2-extractors';
+import { normalizeDiagramGeometry } from './drawio/geometry-utils';
 import { scaleClassDiagramGeometry } from './diagram-types/class-diagram-utils';
 import { convertSequenceDiagramToDrawio } from './diagram-types/sequence-diagram-converter';
-import { createVertexCell, createEdgeCell } from './builders/cell-builders';
-import { buildDrawioXml } from './builders/xml-builder';
+import { createVertexCell, createEdgeCell } from './drawio/cell-builders';
+import { buildDrawioXml } from './drawio/xml-builder';
 
 /**
  * Detect diagram types from shapes

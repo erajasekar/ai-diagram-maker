@@ -17,7 +17,7 @@ import {
   generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
 import { convertMarkdownToHtml } from '../utils/markdown-utils';
-import { convertD2Color } from '../utils/d2-extractors';
+import { convertD2Color } from '../drawio/d2-extractors';
 import { isSquareShape } from '../utils/shape-utils';
 
 /**

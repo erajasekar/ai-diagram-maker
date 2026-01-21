@@ -4,29 +4,20 @@
  */
 
 import type { D2Node, D2Edge, D2ToDrawioConfig, D2ClassField, D2ClassMethod, D2Visibility } from '@/types/drawio';
+import { D2_VISIBILITY } from '@/types/drawio';
 import {
     escapeXml,
     CLASS_DIAGRAM_CONSTANTS,
     DRAWIO_COLORS,
     DRAWIO_FONT_SIZES,
 } from '@/lib/constants/drawio-constants';
-import { clampNumber } from '../utils/geometry-utils';
+import { clampNumber } from '../drawio/geometry-utils';
 
 /**
  * Convert visibility modifier to UML prefix symbol
  */
 export function visibilityToPrefix(visibility: D2Visibility | undefined): string {
-    switch (visibility) {
-        case 'private':
-            return '-';
-        case 'protected':
-            return '#';
-        case 'package':
-            return '~';
-        case 'public':
-        default:
-            return '+';
-    }
+    return visibility ? D2_VISIBILITY[visibility] : D2_VISIBILITY.public;
 }
 
 /**

@@ -8,8 +8,21 @@ import { DEFAULT_DRAWIO_CONFIG } from '@/lib/constants/drawio-constants';
 
 /**
  * D2 color palette mapping to hex colors
- * D2 uses shorthand codes (B1-B7 for blues, N1-N7 for neutrals)
+ * 
+ * These color codes are from D2's standard color palette system.
+ * D2 uses shorthand codes for common colors:
+ * - B1-B7: Blue shades (from dark to light)
+ * - N1-N7: Neutral/grayscale shades (from black to light gray)
+ * 
  * Reference: https://d2lang.com/tour/style#colors
+ * 
+ * Usage in D2:
+ *   shape.style.fill: "B3"  # Medium blue
+ *   shape.style.stroke: "N2"  # Dark gray
+ * 
+ * This mapping allows us to convert D2's shorthand color codes to hex values
+ * that Draw.io can understand. If a color is already in hex format (e.g., "#4caf50"),
+ * it's used directly without conversion.
  */
 const D2_COLOR_PALETTE: Record<string, string> = {
     'B1': '#0d47a1', // Blue

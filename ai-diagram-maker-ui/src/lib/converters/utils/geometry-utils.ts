@@ -92,6 +92,21 @@ export function pickRouteAnchors(route: unknown): {
 }
 
 /**
+ * Remove consecutive duplicate points from an array
+ * Preserves the first point and removes duplicates that match the previous point
+ */
+function removeDuplicatePoints(points: Array<{ x: number; y: number }>): Array<{ x: number; y: number }> {
+    return points.filter((point, index, array) => {
+        // Always keep the first point
+        if (index === 0) return true;
+
+        // Keep point if it differs from the previous point
+        const previousPoint = array[index - 1];
+        return point.x !== previousPoint.x || point.y !== previousPoint.y;
+    });
+}
+
+/**
  * Simplify waypoints by keeping only a maximum number of points
  * Preserves first, last, and evenly distributed middle points
  */
@@ -109,8 +124,8 @@ export function simplifyWaypoints(points: Array<{ x: number; y: number }>, maxPo
     }
     result.push(points[points.length - 1]);
 
-    // De-duplicate exact duplicates.
-    return result.filter((p, idx, arr) => idx === 0 || p.x !== arr[idx - 1].x || p.y !== arr[idx - 1].y);
+    // Remove consecutive duplicates
+    return removeDuplicatePoints(result);
 }
 
 /**

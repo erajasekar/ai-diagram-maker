@@ -79,7 +79,7 @@ export const useD2Export = ({
             return;
         }
 
-        const filename = generateExportFilename(currentDiagramTitle, 'drawio');
+        const filename = generateExportFilename(currentDiagramTitle, 'drawio.xml');
 
         // Check if this is a class diagram (contains "shape: class")
         const isClassDiagram = d2CodeToCompile.includes('shape: class');

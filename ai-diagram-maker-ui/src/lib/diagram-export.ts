@@ -48,14 +48,11 @@ export const sanitizeFilename = (filename: string): string => {
 };
 
 /**
- * Generates a filename for diagram export based on title and format
+ * Generates a filename for diagram export based on title and extension
  */
-export const generateExportFilename = (title: string, format: 'svg' | 'png' | 'drawio'): string => {
+export const generateExportFilename = (title: string, extension: string): string => {
   const sanitizedTitle = sanitizeFilename(title);
   const timestamp = Date.now();
-
-  // Use .drawio.xml extension for Draw.io files
-  const extension = format === 'drawio' ? 'drawio.xml' : format;
 
   // If title is empty or just whitespace, use timestamp
   if (!sanitizedTitle || sanitizedTitle === 'diagram') {
@@ -357,7 +354,8 @@ export const exportDiagram = async (
     throw new Error('SVG content is required for export');
   }
 
-  const filename = customFilename || generateExportFilename(title, format);
+  const extension = format === 'svg' ? 'svg' : 'png';
+  const filename = customFilename || generateExportFilename(title, extension);
 
   if (format === 'svg') {
     exportSvg(svgContent, filename);

@@ -1,7 +1,9 @@
 /**
  * Markdown to HTML conversion utilities for Draw.io
- * Handles headings, bold, italic, lists, and inline formatting
+ * Uses the 'marked' library for robust markdown parsing
  */
+
+import { marked } from 'marked';
 
 /**
  * Markdown heading base font size
@@ -10,69 +12,61 @@ const MARKDOWN_HEADING_BASE_SIZE = 18;
 const MARKDOWN_MIN_FONT_SIZE = 12;
 
 /**
+ * Configure marked for Draw.io compatibility
+ */
+const markedRenderer = new marked.Renderer();
+
+// Customize heading rendering with font sizes
+markedRenderer.heading = ({ tokens, depth }) => {
+    const text = tokens.map(t => t.raw).join('');
+    const fontSize = Math.max(MARKDOWN_HEADING_BASE_SIZE - (depth - 1) * 2, MARKDOWN_MIN_FONT_SIZE);
+    return `<b><font style="font-size: ${fontSize}px;">${text}</font></b><br>`;
+};
+
+// Customize list item rendering
+markedRenderer.listitem = ({ tokens }) => {
+    const text = tokens.map(t => t.raw).join('');
+    return `• ${text}<br>`;
+};
+
+// Customize paragraph rendering (avoid wrapping in <p> tags)
+markedRenderer.paragraph = ({ tokens }) => {
+    const text = tokens.map(t => t.raw).join('');
+    return `${text}<br>`;
+};
+
+// Customize code rendering for Draw.io
+markedRenderer.codespan = ({ text }) => {
+    return `<font face="Courier New">${text}</font>`;
+};
+
+// Configure marked options
+marked.setOptions({
+    renderer: markedRenderer,
+    breaks: true,
+    gfm: true,
+});
+
+/**
  * Convert markdown text to HTML for Draw.io
- * Handles headings, bold, italic, lists, and inline formatting
+ * Uses the 'marked' library for robust markdown parsing
  */
 export function convertMarkdownToHtml(markdown: string): string {
     if (!markdown) return '';
 
-    const lines = markdown.split(/\r?\n/);
-    const htmlParts: string[] = [];
+    try {
+        // Parse markdown to HTML
+        let html = marked.parse(markdown, { async: false }) as string;
 
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
+        // Clean up extra breaks and whitespace
+        html = html.replace(/<br>\s*<br>/g, '<br>');
+        html = html.trim();
 
-        if (!trimmed) {
-            // Empty lines become breaks
-            if (htmlParts.length > 0) {
-                htmlParts.push('<br>');
-            }
-            continue;
-        }
-
-        // Handle headings (# Heading)
-        const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
-        if (headingMatch) {
-            const level = headingMatch[1].length;
-            const text = processInlineMarkdown(headingMatch[2]);
-            const fontSize = Math.max(MARKDOWN_HEADING_BASE_SIZE - (level - 1) * 2, MARKDOWN_MIN_FONT_SIZE);
-            htmlParts.push(`<b><font style="font-size: ${fontSize}px;">${text}</font></b>`);
-            continue;
-        }
-
-        // Handle list items (- Item or * Item)
-        if (trimmed.match(/^[-*]\s+/)) {
-            const text = processInlineMarkdown(trimmed.replace(/^[-*]\s+/, ''));
-            htmlParts.push(`• ${text}`);
-            continue;
-        }
-
-        // Regular line with inline markdown processing
-        htmlParts.push(processInlineMarkdown(trimmed));
+        return html;
+    } catch (error) {
+        console.error('Markdown parsing error:', error);
+        return markdown; // Fallback to raw text
     }
-
-    return htmlParts.join('<br>');
-}
-
-/**
- * Process inline markdown formatting (bold, italic, code)
- */
-export function processInlineMarkdown(text: string): string {
-    let result = text;
-
-    // Bold: **text** or __text__
-    result = result.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    result = result.replace(/__(.+?)__/g, '<b>$1</b>');
-
-    // Italic: *text* or _text_ (but not within words)
-    result = result.replace(/(?<!\w)\*(.+?)\*(?!\w)/g, '<i>$1</i>');
-    result = result.replace(/(?<!\w)_(.+?)_(?!\w)/g, '<i>$1</i>');
-
-    // Inline code: `code`
-    result = result.replace(/`(.+?)`/g, '<font face="Courier New">$1</font>');
-
-    return result;
 }
 
 /**
