@@ -1,11 +1,4 @@
 /**
- * Lightweight XML element builders for Draw.io mxGraph format
- * Zero dependencies, type-safe, and easy to maintain
- */
-
-import { escapeXml } from '@/lib/constants/drawio-constants';
-
-/**
  * Base XML element builder with fluent API
  */
 class XmlElement {
@@ -59,10 +52,6 @@ class XmlElement {
             .replace(/'/g, '&apos;');
     }
 }
-
-// ============================================================================
-// GEOMETRY BUILDERS
-// ============================================================================
 
 /**
  * Builder for mxGeometry elements
@@ -186,21 +175,16 @@ export class MxGeometry {
         return result.trimEnd();
     }
 }
-
-// ============================================================================
-// CELL BUILDERS
-// ============================================================================
-
 /**
- * Builder for mxCell vertex elements
+ * Base builder for mxCell elements
+ * Provides common functionality for both vertex and edge cells
  */
-export class MxCellVertex {
-    private readonly element: XmlElement;
-    private geometry?: MxGeometry;
+abstract class MxCellBase {
+    protected readonly element: XmlElement;
+    protected geometry?: MxGeometry;
 
     constructor(indentLevel: number = 2) {
         this.element = new XmlElement('mxCell', indentLevel);
-        this.element.attr('vertex', '1').attr('parent', '1');
     }
 
     id(id: string): this {
@@ -209,12 +193,14 @@ export class MxCellVertex {
     }
 
     value(value: string): this {
-        this.element.attr('value', escapeXml(value));
+        this.element.attr('value', value);
         return this;
     }
 
     /**
      * Set raw HTML value without escaping (for Draw.io HTML content)
+     * Note: The build() method already handles XML escaping for all attributes.
+     * This method is for HTML content that should not be escaped.
      */
     rawValue(value: string): this {
         this.element.attr('value', value);
@@ -224,6 +210,23 @@ export class MxCellVertex {
     style(style: string): this {
         this.element.attr('style', style);
         return this;
+    }
+
+    build(): string {
+        if (this.geometry) {
+            this.element.child(this.geometry.build());
+        }
+        return this.element.build();
+    }
+}
+
+/**
+ * Builder for mxCell vertex elements
+ */
+export class MxCellVertex extends MxCellBase {
+    constructor(indentLevel: number = 2) {
+        super(indentLevel);
+        this.element.attr('vertex', '1').attr('parent', '1');
     }
 
     parent(parentId: string): this {
@@ -240,48 +243,15 @@ export class MxCellVertex {
         this.geometry = geometry;
         return this;
     }
-
-    build(): string {
-        if (this.geometry) {
-            this.element.child(this.geometry.build());
-        }
-        return this.element.build();
-    }
 }
 
 /**
  * Builder for mxCell edge elements
  */
-export class MxCellEdge {
-    private readonly element: XmlElement;
-    private geometry?: MxGeometry;
-
+export class MxCellEdge extends MxCellBase {
     constructor(indentLevel: number = 2) {
-        this.element = new XmlElement('mxCell', indentLevel);
+        super(indentLevel);
         this.element.attr('edge', '1').attr('parent', '1');
-    }
-
-    id(id: string): this {
-        this.element.attr('id', id);
-        return this;
-    }
-
-    value(value: string): this {
-        this.element.attr('value', escapeXml(value));
-        return this;
-    }
-
-    /**
-     * Set raw HTML value without escaping (for Draw.io HTML content)
-     */
-    rawValue(value: string): this {
-        this.element.attr('value', value);
-        return this;
-    }
-
-    style(style: string): this {
-        this.element.attr('style', style);
-        return this;
     }
 
     source(sourceId: string): this {
@@ -298,19 +268,7 @@ export class MxCellEdge {
         this.geometry = geometry;
         return this;
     }
-
-    build(): string {
-        if (this.geometry) {
-            this.element.child(this.geometry.build());
-        }
-        return this.element.build();
-    }
 }
-
-// ============================================================================
-// CONVENIENCE BUILDERS
-// ============================================================================
-
 /**
  * Quick builder for simple vertex cells
  */
