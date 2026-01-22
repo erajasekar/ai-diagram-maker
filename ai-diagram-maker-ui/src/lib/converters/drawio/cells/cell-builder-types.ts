@@ -4,6 +4,7 @@
  */
 
 import type { D2Edge } from '@/types/drawio';
+import type { DrawioArrowType, DrawioArrowFill } from '@/lib/constants/drawio-constants';
 
 /**
  * Cell position and dimensions in Draw.io coordinate space
@@ -37,12 +38,13 @@ export interface ConnectionPorts {
 
 /**
  * Arrow configuration for edge styling
+ * Uses typed constants to ensure valid arrow types and fill values
  */
 export interface ArrowConfiguration {
-    startArrowType: string;
-    endArrowType: string;
-    startFill: string;
-    endFill: string;
+    startArrowType: DrawioArrowType;
+    endArrowType: DrawioArrowType;
+    startFill: DrawioArrowFill;
+    endFill: DrawioArrowFill;
 }
 
 /**

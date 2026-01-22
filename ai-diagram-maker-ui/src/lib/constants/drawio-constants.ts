@@ -277,6 +277,32 @@ export const EDGE_STYLE_CONSTANTS = {
 } as const;
 
 /**
+ * Draw.io arrow types
+ * Defines all supported arrow head styles for edges
+ */
+export const DRAWIO_ARROW_TYPES = {
+    NONE: 'none',
+    CLASSIC: 'classic',
+    OPEN: 'open',
+    BLOCK: 'block',
+    DIAMOND: 'diamond',
+    OVAL: 'oval',
+} as const;
+
+export type DrawioArrowType = typeof DRAWIO_ARROW_TYPES[keyof typeof DRAWIO_ARROW_TYPES];
+
+/**
+ * Draw.io arrow fill values
+ * Controls whether arrow heads are filled or hollow
+ */
+export const DRAWIO_ARROW_FILL = {
+    HOLLOW: '0',
+    FILLED: '1',
+} as const;
+
+export type DrawioArrowFill = typeof DRAWIO_ARROW_FILL[keyof typeof DRAWIO_ARROW_FILL];
+
+/**
  * Escape XML special characters
  */
 export function escapeXml(text: string): string {
