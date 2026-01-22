@@ -166,6 +166,15 @@ export const ERD_TABLE_CONSTANTS = {
     spacingRight: 10,
 } as const;
 
+export const ERD_TABLE_WIDTH_CONSTANTS = {
+    // Approximate Draw.io font metrics similar to the legacy converter.
+    charWidth: 6.6,
+    padding: 110,
+    minWidth: 260,
+    maxWidth: 560,
+    minChars: 12,
+} as const;
+
 /**
  * Class diagram constants
  */
@@ -215,6 +224,19 @@ export const SEQUENCE_DIAGRAM_CONSTANTS = {
  */
 export const GEOMETRY_CONSTANTS = {
     minMargin: 20,
+} as const;
+
+export const EDGE_GEOMETRY_CONSTANTS = {
+    defaultWaypointLimit: 3,
+    defaultExitDx: 0,
+    defaultExitDy: 0,
+    defaultEntryDx: 0,
+    defaultEntryDy: 0,
+} as const;
+
+export const ERD_EDGE_CONSTANTS = {
+    fallbackExit: { x: 1, y: 0.25 },
+    fallbackEntry: { x: 0, y: 0.25 },
 } as const;
 
 /**

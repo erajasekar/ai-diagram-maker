@@ -7,6 +7,8 @@ import type { D2Edge } from '@/types/drawio';
 import {
     DRAWIO_COLORS,
     EDGE_STYLE_CONSTANTS,
+    EDGE_GEOMETRY_CONSTANTS,
+    ERD_EDGE_CONSTANTS,
     escapeXml,
     generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
@@ -141,26 +143,71 @@ class ERDEdgeBuilder extends EdgeBuilder {
     }
 
     private getExitEntryStyle(): string {
-        const { edgeIndex } = this.context;
-        const exitY = edgeIndex === 2 ? 0.75 : 0.25;
-        const entryY = edgeIndex === 2 ? 0.75 : 0.25;
+        const { sourceBox, targetBox, edge } = this.context;
 
-        return `exitX=1;exitY=${exitY};exitDx=0;exitDy=0;entryX=0;entryY=${entryY};entryDx=0;entryDy=0;`;
+        const { source: routeSource, target: routeTarget } = pickRouteAnchors(edge.route);
+
+        const { fallbackExit, fallbackEntry } = ERD_EDGE_CONSTANTS;
+
+        const exit = sourceBox && routeSource
+            ? computePortFromAnchor(sourceBox, routeSource, fallbackExit)
+            : fallbackExit;
+        const entry = targetBox && routeTarget
+            ? computePortFromAnchor(targetBox, routeTarget, fallbackEntry)
+            : fallbackEntry;
+
+        return `exitX=${exit.x};exitY=${exit.y};exitDx=${EDGE_GEOMETRY_CONSTANTS.defaultExitDx};exitDy=${EDGE_GEOMETRY_CONSTANTS.defaultExitDy};entryX=${entry.x};entryY=${entry.y};entryDx=${EDGE_GEOMETRY_CONSTANTS.defaultEntryDx};entryDy=${EDGE_GEOMETRY_CONSTANTS.defaultEntryDy};`;
     }
 
     private buildGeometry(): string {
-        const { edgeIndex, totalEdges } = this.context;
+        const { sourceBox, targetBox, edge } = this.context;
 
-        if (edgeIndex === 2 && totalEdges >= 3) {
+        // Prefer route-defined geometry when available.
+        if (edge.route && edge.route.length >= 2) {
+            const sourcePoint = edge.route[0];
+            const targetPoint = edge.route[edge.route.length - 1];
+            const waypoints = edge.route.slice(1, -1);
+
+            const keyWaypoints = waypoints.length > 0
+                ? simplifyWaypoints(
+                    waypoints,
+                    Math.min(EDGE_GEOMETRY_CONSTANTS.defaultWaypointLimit, waypoints.length)
+                )
+                : [];
+
+            const pointsXml = keyWaypoints.length
+                ? `<Array as="points">\n${keyWaypoints.map((p) => `              <mxPoint x="${p.x}" y="${p.y}"/>`).join('\n')}\n            </Array>\n            `
+                : '';
+
             return `<mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="350" y="400"/>
-              <mxPoint x="850" y="400"/>
-            </Array>
+            ${pointsXml}<mxPoint x="${sourcePoint.x}" y="${sourcePoint.y}" as="sourcePoint"/>
+            <mxPoint x="${targetPoint.x}" y="${targetPoint.y}" as="targetPoint"/>
           </mxGeometry>`;
         }
 
-        return '<mxGeometry relative="1" as="geometry"/>';
+        if (!sourceBox || !targetBox) {
+            return '<mxGeometry relative="1" as="geometry"/>';
+        }
+
+        // Fallback: explicit source/target points derived from ports.
+        const { source: routeSource, target: routeTarget } = pickRouteAnchors(edge.route);
+        const { fallbackExit, fallbackEntry } = ERD_EDGE_CONSTANTS;
+        const exit = routeSource ? computePortFromAnchor(sourceBox, routeSource, fallbackExit) : fallbackExit;
+        const entry = routeTarget ? computePortFromAnchor(targetBox, routeTarget, fallbackEntry) : fallbackEntry;
+
+        const sourcePoint = {
+            x: sourceBox.x + exit.x * sourceBox.width,
+            y: sourceBox.y + exit.y * sourceBox.height,
+        };
+        const targetPoint = {
+            x: targetBox.x + entry.x * targetBox.width,
+            y: targetBox.y + entry.y * targetBox.height,
+        };
+
+        return `<mxGeometry relative="1" as="geometry">
+            <mxPoint x="${sourcePoint.x}" y="${sourcePoint.y}" as="sourcePoint" />
+            <mxPoint x="${targetPoint.x}" y="${targetPoint.y}" as="targetPoint" />
+          </mxGeometry>`;
     }
 }
 

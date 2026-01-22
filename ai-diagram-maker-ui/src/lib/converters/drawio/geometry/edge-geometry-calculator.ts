@@ -4,6 +4,7 @@
  */
 
 import type { D2Node } from '@/types/drawio';
+import type { BoundingBox } from '../cells/cell-builder-types';
 
 /**
  * Result of edge entry/exit point calculation

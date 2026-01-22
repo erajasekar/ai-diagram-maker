@@ -7,6 +7,7 @@ import type { D2Node } from '@/types/drawio';
 import {
     escapeXml,
     ERD_TABLE_CONSTANTS,
+    ERD_TABLE_WIDTH_CONSTANTS,
     DRAWIO_FONT_SIZES,
 } from '@/lib/constants/drawio-constants';
 import { TableFieldParser, type TableField } from './erd-table/field-parser';
@@ -56,10 +57,33 @@ class ParentTableCellBuilder {
         tableStyle: string,
         geometry: { x: number; y: number; width: number; height: number }
     ): string {
-        return `        <mxCell id="${cellId}" value="${escapedTableName}" style="${tableStyle}" vertex="1" parent="1">
-          <mxGeometry x="${geometry.x}" y="${geometry.y}" width="${geometry.width}" height="${geometry.height}" as="geometry"/>
-        </mxCell>`;
+        return `
+            <mxCell id="${cellId}" value="${escapedTableName}" style="${tableStyle}" vertex="1" parent="1">
+                <mxGeometry x="${geometry.x}" y="${geometry.y}" width="${geometry.width}" height="${geometry.height}" as="geometry"/>
+            </mxCell>
+        `;
     }
+}
+
+function clampNumber(value: number, min: number, max: number): number {
+    return Math.max(min, Math.min(max, value));
+}
+
+function computeTableWidth(node: D2Node, fields: TableField[], labelFormatter: FieldLabelFormatter): number {
+    const { charWidth, padding, minWidth, maxWidth, minChars } = ERD_TABLE_WIDTH_CONSTANTS;
+
+    const headerLen = (node.label || node.id).length;
+    const maxFieldLen = fields.reduce((max, f) => {
+        const formatted = labelFormatter
+            .format(f)
+            // The formatter pads labels with spaces to align PK/FK/UNQ visually.
+            // That padding should NOT be used to compute table width.
+            .replace(/\s+(PK|FK|UNQ)$/, ' $1');
+        return Math.max(max, formatted.length);
+    }, 0);
+
+    const maxChars = Math.max(headerLen, maxFieldLen, minChars);
+    return clampNumber(Math.ceil(maxChars * charWidth + padding), minWidth, maxWidth);
 }
 
 /**
@@ -71,6 +95,10 @@ class FieldTableCellBuilder {
 
     constructor() {
         this.labelFormatter = new FieldLabelFormatter();
+    }
+
+    public getLabelFormatter(): FieldLabelFormatter {
+        return this.labelFormatter;
     }
 
     /**
@@ -161,6 +189,9 @@ export class TableCellFactory {
         const dimensions = this.calculateDimensions(fields.length);
         const colors = this.colorSchemeProvider.getColorScheme(node.style?.fill, node.style?.stroke);
 
+        const computedWidth = computeTableWidth(node, fields, this.fieldCellBuilder.getLabelFormatter());
+        const width = computedWidth;
+
         // Build parent cell
         const parentCell = this.parentCellBuilder.build(
             parentCellId,
@@ -168,7 +199,7 @@ export class TableCellFactory {
             {
                 x: position.x,
                 y: position.y,
-                width: position.width,
+                width,
                 height: dimensions.totalHeight,
             },
             {
@@ -187,7 +218,7 @@ export class TableCellFactory {
             {
                 headerHeight: dimensions.headerHeight,
                 rowHeight: dimensions.rowHeight,
-                width: position.width,
+                width,
             },
             {
                 rowFillColor: colors.rowFillColor,
