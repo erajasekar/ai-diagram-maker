@@ -5,6 +5,7 @@
 
 import type { D2Node, D2Edge, D2ToDrawioConfig } from '@/types/drawio';
 import { SEQUENCE_DIAGRAM_CONSTANTS, DRAWIO_XML_HEADER, DRAWIO_XML_METADATA, DRAWIO_CANVAS_SETTINGS } from '@/lib/constants/drawio-constants';
+import { buildRootCell, buildDefaultParentCell, MxFile, MxDiagram, MxGraphModel } from '../xml/xml-elements';
 import { SequenceDiagramLayoutCalculator } from './sequence-diagram/layout-calculator';
 import { TitleCellBuilder, ParticipantCellBuilder, LifelineCellBuilder, MessageCellBuilder } from './sequence-diagram/sequence-cell-builders';
 
@@ -21,18 +22,32 @@ class XmlBuilder {
    * Build complete Draw.io XML from cells
    */
   public build(vertexCells: string[], edgeCells: string[]): string {
-    const allCells = ['        <mxCell id="0"/>', '        <mxCell id="1" parent="0"/>', ...vertexCells, ...edgeCells].join('\n');
+    const allCells = [buildRootCell(), buildDefaultParentCell(), ...vertexCells, ...edgeCells].join('\n');
 
-    return `${DRAWIO_XML_HEADER}
-<mxfile host="${DRAWIO_XML_METADATA.host}" modified="${new Date().toISOString()}" agent="${DRAWIO_XML_METADATA.agent}" version="${DRAWIO_XML_METADATA.version}">
-  <diagram name="${DRAWIO_XML_METADATA.diagramName}" id="${DRAWIO_XML_METADATA.diagramId}">
-    <mxGraphModel dx="${DRAWIO_CANVAS_SETTINGS.dx}" dy="${DRAWIO_CANVAS_SETTINGS.dy}" grid="${DRAWIO_CANVAS_SETTINGS.grid}" gridSize="${DRAWIO_CANVAS_SETTINGS.gridSize}" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${DRAWIO_CANVAS_SETTINGS.pageWidth}" pageHeight="${DRAWIO_CANVAS_SETTINGS.pageHeight}" math="0" shadow="0">
-      <root>
-${allCells}
-      </root>
-    </mxGraphModel>
-  </diagram>
-</mxfile>`;
+    const graphModel = new MxGraphModel()
+      .canvas(
+        String(DRAWIO_CANVAS_SETTINGS.dx),
+        String(DRAWIO_CANVAS_SETTINGS.dy),
+        String(DRAWIO_CANVAS_SETTINGS.grid),
+        String(DRAWIO_CANVAS_SETTINGS.gridSize),
+        String(DRAWIO_CANVAS_SETTINGS.pageWidth),
+        String(DRAWIO_CANVAS_SETTINGS.pageHeight)
+      )
+      .withCells(allCells)
+      .build();
+
+    const diagram = new MxDiagram()
+      .diagramName(DRAWIO_XML_METADATA.diagramName)
+      .diagramId(DRAWIO_XML_METADATA.diagramId)
+      .withContent(graphModel)
+      .build();
+
+    return new MxFile()
+      .header(DRAWIO_XML_HEADER)
+      .metadata(DRAWIO_XML_METADATA.host, DRAWIO_XML_METADATA.agent, DRAWIO_XML_METADATA.version)
+      .timestamp(new Date().toISOString())
+      .withContent(diagram)
+      .build();
   }
 }
 

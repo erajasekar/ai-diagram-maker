@@ -4,6 +4,7 @@
  */
 
 import type { D2Node, D2Edge } from '@/types/drawio';
+import { MxCellVertex, MxCellEdge, MxGeometry } from '../../xml/xml-elements';
 import {
   escapeXml,
   SEQUENCE_DIAGRAM_CONSTANTS,
@@ -47,17 +48,21 @@ export class TitleCellBuilder {
       ? STYLE_FRAGMENTS.alignCenterMiddle
       : `${STYLE_FRAGMENTS.alignLeftTop}${STYLE_FRAGMENTS.withSpacingLeftTop()}`;
 
-    return `        <mxCell id="${cellId}" value="${content}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};${alignment}" vertex="1" parent="1">
-          <mxGeometry x="${x}" y="${y}" width="${width}" height="${height}" as="geometry"/>
-        </mxCell>`;
+    const style = `rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};${alignment}`;
+
+    return new MxCellVertex()
+        .id(cellId)
+        .rawValue(content)
+        .style(style)
+        .withGeometry(x, y, width, height)
+        .build();
   }
 
   private prepareContent(titleShape: D2Node): string {
     const titleContent = titleShape.markdownContent || titleShape.label || '';
-    const titleHtml = titleShape.markdownContent
+    return titleShape.markdownContent
       ? this.markdownConverter.convert(titleContent)
       : titleContent;
-    return escapeXml(titleHtml);
   }
 }
 
@@ -79,9 +84,12 @@ export class ParticipantCellBuilder {
     const escapedLabel = escapeXml(participant.label || participant.id);
     const style = this.buildStyle(participant);
 
-    return `        <mxCell id="${cellId}" value="${escapedLabel}" style="${style}" vertex="1" parent="1">
-          <mxGeometry x="${x}" y="${y}" width="${participantWidth}" height="${participantHeight}" as="geometry"/>
-        </mxCell>`;
+    return new MxCellVertex()
+        .id(cellId)
+        .value(escapedLabel)
+        .style(style)
+        .withGeometry(x, y, participantWidth, participantHeight)
+        .build();
   }
 
   private buildStyle(participant: D2Node): string {
@@ -122,16 +130,27 @@ export class LifelineCellBuilder {
     const { lifelineEndpointRadius, lifelineEndpointSize } = SEQUENCE_DIAGRAM_CONSTANTS;
     const endpointY = participantY + participantHeight + lifelineLength;
 
-    const endpointCell = `        <mxCell id="${endpointId}" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=none;" vertex="1" parent="1">
-          <mxGeometry x="${centerX - lifelineEndpointRadius}" y="${endpointY}" width="${lifelineEndpointSize}" height="${lifelineEndpointSize}" as="geometry"/>
-        </mxCell>`;
+    const endpointCell = new MxCellVertex()
+        .id(endpointId)
+        .value('')
+        .style('ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=none;')
+        .withGeometry(centerX - lifelineEndpointRadius, endpointY, lifelineEndpointSize, lifelineEndpointSize)
+        .build();
 
-    const lifelineCell = `        <mxCell id="${lineId}" value="" style="endArrow=none;dashed=1;html=1;strokeColor=${DRAWIO_COLORS.black};" edge="1" parent="1" source="${endpointId}">
-          <mxGeometry width="50" height="50" relative="1" as="geometry">
-            <mxPoint x="${centerX}" y="${endpointY}" as="sourcePoint"/>
-            <mxPoint x="${centerX}" y="${participantY + participantHeight}" as="targetPoint"/>
-          </mxGeometry>
-        </mxCell>`;
+    const geometry = new MxGeometry()
+        .relative()
+        .width(50)
+        .height(50)
+        .sourcePoint(centerX, endpointY)
+        .targetPoint(centerX, participantY + participantHeight);
+
+    const lifelineCell = new MxCellEdge()
+        .id(lineId)
+        .value('')
+        .style(`endArrow=none;dashed=1;html=1;strokeColor=${DRAWIO_COLORS.black};`)
+        .source(endpointId)
+        .withGeometry(geometry)
+        .build();
 
     return { endpointCell, lifelineCell };
   }
@@ -159,11 +178,20 @@ export class MessageCellBuilder {
     const escapedLabel = escapeXml(edge.label || '');
     const size = SEQUENCE_DIAGRAM_CONSTANTS.messageGeometrySize;
 
-    return `        <mxCell id="${cellId}" value="${escapedLabel}" style="startArrow=${arrows.startArrowType};endArrow=${arrows.endArrowType};startFill=${arrows.startFill};endFill=${arrows.endFill};html=1;strokeColor=${strokeColor};strokeWidth=${strokeWidth};${dashStyle}" edge="1" parent="1">
-          <mxGeometry width="${size}" height="${size}" relative="1" as="geometry">
-            <mxPoint x="${sourceX}" y="${messageY}" as="sourcePoint"/>
-            <mxPoint x="${targetX}" y="${messageY}" as="targetPoint"/>
-          </mxGeometry>
-        </mxCell>`;
+    const style = `startArrow=${arrows.startArrowType};endArrow=${arrows.endArrowType};startFill=${arrows.startFill};endFill=${arrows.endFill};html=1;strokeColor=${strokeColor};strokeWidth=${strokeWidth};${dashStyle}`;
+
+    const geometry = new MxGeometry()
+        .relative()
+        .width(size)
+        .height(size)
+        .sourcePoint(sourceX, messageY)
+        .targetPoint(targetX, messageY);
+
+    return new MxCellEdge()
+        .id(cellId)
+        .value(escapedLabel)
+        .style(style)
+        .withGeometry(geometry)
+        .build();
   }
 }

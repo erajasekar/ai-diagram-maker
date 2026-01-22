@@ -4,6 +4,7 @@
  */
 
 import type { D2Node, D2Edge, D2ToDrawioConfig, D2Visibility } from '@/types/drawio';
+import { MxCellVertex } from '../xml/xml-elements';
 import { D2_VISIBILITY } from '@/types/drawio';
 import {
     escapeXml,
@@ -283,12 +284,14 @@ export class ClassCellFactory {
         colors: any,
         position: { x: number; y: number; width: number; height: number }
     ): string {
-        const escapedValue = escapeXml(htmlContent);
         const style = this.buildCellStyle(colors);
 
-        return `        <mxCell id="${cellId}" parent="1" style="${style}" value="${escapedValue}" vertex="1">
-          <mxGeometry height="${position.height}" width="${position.width}" x="${position.x}" y="${position.y}" as="geometry" />
-        </mxCell>`;
+        return new MxCellVertex()
+            .id(cellId)
+            .rawValue(htmlContent)
+            .style(style)
+            .withGeometry(position.x, position.y, position.width, position.height)
+            .build();
     }
 
     /**

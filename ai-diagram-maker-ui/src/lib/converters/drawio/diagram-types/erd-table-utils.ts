@@ -4,6 +4,7 @@
  */
 
 import type { D2Node } from '@/types/drawio';
+import { MxCellVertex, MxGeometry } from '../xml/xml-elements';
 import {
     escapeXml,
     ERD_TABLE_CONSTANTS,
@@ -57,11 +58,12 @@ class ParentTableCellBuilder {
         tableStyle: string,
         geometry: { x: number; y: number; width: number; height: number }
     ): string {
-        return `
-            <mxCell id="${cellId}" value="${escapedTableName}" style="${tableStyle}" vertex="1" parent="1">
-                <mxGeometry x="${geometry.x}" y="${geometry.y}" width="${geometry.width}" height="${geometry.height}" as="geometry"/>
-            </mxCell>
-        `;
+        return new MxCellVertex()
+            .id(cellId)
+            .value(escapedTableName)
+            .style(tableStyle)
+            .withGeometry(geometry.x, geometry.y, geometry.width, geometry.height)
+            .build();
     }
 }
 
@@ -146,9 +148,13 @@ class FieldTableCellBuilder {
         const escapedLabel = escapeXml(fieldLabel);
         const fieldStyle = this.buildFieldStyle(styling);
 
-        return `        <mxCell id="${fieldCellId}" value="${escapedLabel}" style="${fieldStyle}" vertex="1" parent="${parentCellId}">
-          <mxGeometry y="${y}" width="${layout.width}" height="${layout.rowHeight}" as="geometry"/>
-        </mxCell>`;
+        return new MxCellVertex()
+            .id(fieldCellId)
+            .value(escapedLabel)
+            .style(fieldStyle)
+            .parent(parentCellId)
+            .withGeometry(0, y, layout.width, layout.rowHeight)
+            .build();
     }
 
     /**

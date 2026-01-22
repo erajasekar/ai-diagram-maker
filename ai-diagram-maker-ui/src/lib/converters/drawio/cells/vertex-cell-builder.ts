@@ -21,6 +21,7 @@ import { createClassCell } from '../diagram-types/class-diagram-utils';
 import { createTableCells } from '../diagram-types/erd-table-utils';
 import { isSquareShape } from '../shape-utils';
 import type { CellDimensions } from './cell-builder-types';
+import { MxCellVertex } from '../xml/xml-elements';
 
 // ============================================================================
 // VERTEX CELL FACTORY
@@ -82,8 +83,9 @@ class VertexCellFactory {
         const styleBuilder = new VertexStyleBuilder(node, shapeType);
         const dimensions = getDimensions(node, config);
         const label = getNodeLabel(node);
+        const isHtml = !!node.markdownContent;
 
-        return buildVertexXml(cellId, label, styleBuilder.build(), dimensions);
+        return buildVertexXml(cellId, label, styleBuilder.build(), dimensions, isHtml);
     }
 }
 
@@ -156,8 +158,9 @@ export function createTextCell(node: D2Node, cellId: string, config: D2ToDrawioC
     const isTitle = node.id === 'title';
     const style = buildTextCellStyle(node, isTitle);
     const label = formatTextLabel(node, isTitle);
+    const isHtml = !!node.markdownContent || isTitle;
 
-    return buildVertexXml(cellId, label, style, dimensions);
+    return buildVertexXml(cellId, label, style, dimensions, isHtml);
 }
 
 function buildTextCellStyle(node: D2Node, isTitle: boolean): string {
@@ -175,14 +178,14 @@ function formatTextLabel(node: D2Node, isTitle: boolean): string {
     const content = node.markdownContent || node.label || '';
 
     if (node.markdownContent) {
-        return escapeXml(convertMarkdownToHtml(content));
+        return convertMarkdownToHtml(content);
     }
 
     if (isTitle) {
-        return escapeXml(formatTitleLabelToHtml(content));
+        return formatTitleLabelToHtml(content);
     }
 
-    return escapeXml(content);
+    return content;
 }
 
 // ============================================================================
@@ -200,18 +203,28 @@ export function getDimensions(node: D2Node, config: D2ToDrawioConfig): CellDimen
 
 export function getNodeLabel(node: D2Node): string {
     if (node.markdownContent) {
-        return escapeXml(convertMarkdownToHtml(node.markdownContent));
+        return convertMarkdownToHtml(node.markdownContent);
     }
-    return escapeXml(node.label || '');
+    return node.label || '';
 }
 
 export function buildVertexXml(
     cellId: string,
     label: string,
     style: string,
-    dimensions: CellDimensions
+    dimensions: CellDimensions,
+    isHtml: boolean = false
 ): string {
-    return `        <mxCell id="${cellId}" value="${label}" style="${style}" vertex="1" parent="1">
-          <mxGeometry x="${dimensions.x}" y="${dimensions.y}" width="${dimensions.width}" height="${dimensions.height}" as="geometry"/>
-        </mxCell>`;
+    const builder = new MxCellVertex()
+        .id(cellId)
+        .style(style)
+        .withGeometry(dimensions.x, dimensions.y, dimensions.width, dimensions.height);
+
+    if (isHtml) {
+        builder.rawValue(label);
+    } else {
+        builder.value(label);
+    }
+
+    return builder.build();
 }

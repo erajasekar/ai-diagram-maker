@@ -3,6 +3,8 @@
  * Contains default styles, shapes, and XML templates for mxGraph format
  */
 
+import { MxCellVertex, MxCellEdge, MxGeometry } from '../converters/drawio/xml/xml-elements';
+
 /**
  * Default configuration for D2 to Draw.io conversion
  */
@@ -341,13 +343,15 @@ export function generateDrawioStyle(
 
 /**
  * Build mxCell geometry XML string
+ * @deprecated Use MxGeometry class instead
  */
 export function buildGeometryXml(x: number, y: number, width: number, height: number): string {
-    return `<mxGeometry x="${x}" y="${y}" width="${width}" height="${height}" as="geometry"/>`;
+    return new MxGeometry().absolute(x, y, width, height).build();
 }
 
 /**
  * Build basic mxCell vertex XML
+ * @deprecated Use MxCellVertex class instead
  */
 export function buildVertexCellXml(
     id: string,
@@ -359,13 +363,18 @@ export function buildVertexCellXml(
     height: number,
     parent: string = '1'
 ): string {
-    return `        <mxCell id="${id}" value="${escapeXml(value)}" style="${style}" vertex="1" parent="${parent}">
-          <mxGeometry x="${x}" y="${y}" width="${width}" height="${height}" as="geometry"/>
-        </mxCell>`;
+    return new MxCellVertex()
+        .id(id)
+        .value(escapeXml(value))
+        .style(style)
+        .parent(parent)
+        .withGeometry(x, y, width, height)
+        .build();
 }
 
 /**
  * Build basic mxCell edge XML
+ * @deprecated Use MxCellEdge class instead
  */
 export function buildEdgeCellXml(
     id: string,
@@ -375,7 +384,23 @@ export function buildEdgeCellXml(
     target: string,
     geometryContent: string = '<mxGeometry relative="1" as="geometry"/>'
 ): string {
-    return `        <mxCell id="${id}" value="${escapeXml(value)}" style="${style}" edge="1" parent="1" source="${source}" target="${target}">
+    // For backward compatibility, if geometry is provided as string and is not the default,
+    // we need to build the XML manually
+    if (geometryContent !== '<mxGeometry relative="1" as="geometry"/>') {
+        // Custom geometry string provided - use manual XML construction
+        const escapedValue = escapeXml(value);
+        return `        <mxCell id="${id}" value="${escapedValue}" style="${style}" edge="1" parent="1" source="${source}" target="${target}">
           ${geometryContent}
         </mxCell>`;
+    }
+    
+    // Use the new builder for default case
+    return new MxCellEdge()
+        .id(id)
+        .value(escapeXml(value))
+        .style(style)
+        .source(source)
+        .target(target)
+        .withGeometry(new MxGeometry().relative())
+        .build();
 }

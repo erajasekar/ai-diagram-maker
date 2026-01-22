@@ -12,6 +12,8 @@ import {
     escapeXml,
     generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
+import { MxCellEdge, MxGeometry } from '../xml/xml-elements';
+import { StyleBuilder, StylePresets } from '../xml/style-builder';
 import { pickRouteAnchors, simplifyWaypoints, computePortFromAnchor } from '../geometry/geometry-utils';
 import type { BoundingBox, ConnectionPorts, ArrowConfiguration, EdgeContext } from './cell-builder-types';
 
@@ -107,13 +109,18 @@ abstract class EdgeBuilder {
         return escapeXml(this.context.edge.label || '');
     }
 
-    protected buildMxCellXml(style: string, geometryContent: string): string {
+    protected buildMxCellXml(style: string, geometry: MxGeometry): string {
         const { cellId, sourceCellId, targetCellId } = this.context;
         const label = this.getLabel();
 
-        return `        <mxCell id="${cellId}" value="${label}" style="${style}" edge="1" parent="1" source="${sourceCellId}" target="${targetCellId}">
-          ${geometryContent}
-        </mxCell>`;
+        return new MxCellEdge()
+            .id(cellId)
+            .value(label)
+            .style(style)
+            .source(sourceCellId)
+            .target(targetCellId)
+            .withGeometry(geometry)
+            .build();
     }
 }
 
@@ -134,19 +141,8 @@ class ERDEdgeBuilder extends EdgeBuilder {
     }
 
     private buildStyle(arrows: ArrowConfiguration): string {
-        const baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};startArrow=${arrows.startArrowType};endArrow=${arrows.endArrowType};startFill=${arrows.startFill};endFill=${arrows.endFill};fontSize=${EDGE_STYLE_CONSTANTS.fontSize};fontStyle=${EDGE_STYLE_CONSTANTS.fontStyle};`;
-
-        const finalStyle = generateDrawioStyle(baseStyle, this.context.edge.style);
-        const exitEntry = this.getExitEntryStyle();
-
-        return finalStyle + exitEntry;
-    }
-
-    private getExitEntryStyle(): string {
         const { sourceBox, targetBox, edge } = this.context;
-
         const { source: routeSource, target: routeTarget } = pickRouteAnchors(edge.route);
-
         const { fallbackExit, fallbackEntry } = ERD_EDGE_CONSTANTS;
 
         const exit = sourceBox && routeSource
@@ -156,11 +152,47 @@ class ERDEdgeBuilder extends EdgeBuilder {
             ? computePortFromAnchor(targetBox, routeTarget, fallbackEntry)
             : fallbackEntry;
 
-        return `exitX=${exit.x};exitY=${exit.y};exitDx=${EDGE_GEOMETRY_CONSTANTS.defaultExitDx};exitDy=${EDGE_GEOMETRY_CONSTANTS.defaultExitDy};entryX=${entry.x};entryY=${entry.y};entryDx=${EDGE_GEOMETRY_CONSTANTS.defaultEntryDx};entryDy=${EDGE_GEOMETRY_CONSTANTS.defaultEntryDy};`;
+        return StylePresets.orthogonalEdge()
+            .strokeWidth(EDGE_STYLE_CONSTANTS.defaultStrokeWidth)
+            .startArrow(arrows.startArrowType)
+            .endArrow(arrows.endArrowType)
+            .startFill(arrows.startFill as '0' | '1')
+            .endFill(arrows.endFill as '0' | '1')
+            .fontSize(EDGE_STYLE_CONSTANTS.fontSize)
+            .fontStyle(EDGE_STYLE_CONSTANTS.fontStyle)
+            .exitX(exit.x)
+            .exitY(exit.y)
+            .exitDx(EDGE_GEOMETRY_CONSTANTS.defaultExitDx)
+            .exitDy(EDGE_GEOMETRY_CONSTANTS.defaultExitDy)
+            .entryX(entry.x)
+            .entryY(entry.y)
+            .entryDx(EDGE_GEOMETRY_CONSTANTS.defaultEntryDx)
+            .entryDy(EDGE_GEOMETRY_CONSTANTS.defaultEntryDy)
+            .setProperties(this.getCustomStyleProperties())
+            .build();
     }
 
-    private buildGeometry(): string {
+    private getCustomStyleProperties(): Record<string, string | undefined> {
+        const d2Style = this.context.edge.style;
+        if (!d2Style) return {};
+
+        const strokeDash = d2Style['stroke-dash'] || (d2Style as any).strokeDash;
+
+        return {
+            fillColor: d2Style.fill,
+            strokeColor: d2Style.stroke,
+            strokeWidth: d2Style.strokeWidth?.toString(),
+            opacity: d2Style.opacity ? String(Math.round(d2Style.opacity * 100)) : undefined,
+            dashed: strokeDash ? '1' : undefined,
+            dashPattern: strokeDash ? `${strokeDash} ${strokeDash}` : undefined,
+        };
+    }
+
+
+
+    private buildGeometry(): MxGeometry {
         const { sourceBox, targetBox, edge } = this.context;
+        const geometry = new MxGeometry().relative();
 
         // Prefer route-defined geometry when available.
         if (edge.route && edge.route.length >= 2) {
@@ -175,18 +207,16 @@ class ERDEdgeBuilder extends EdgeBuilder {
                 )
                 : [];
 
-            const pointsXml = keyWaypoints.length
-                ? `<Array as="points">\n${keyWaypoints.map((p) => `              <mxPoint x="${p.x}" y="${p.y}"/>`).join('\n')}\n            </Array>\n            `
-                : '';
+            geometry
+                .sourcePoint(sourcePoint.x, sourcePoint.y)
+                .waypoints(keyWaypoints)
+                .targetPoint(targetPoint.x, targetPoint.y);
 
-            return `<mxGeometry relative="1" as="geometry">
-            ${pointsXml}<mxPoint x="${sourcePoint.x}" y="${sourcePoint.y}" as="sourcePoint"/>
-            <mxPoint x="${targetPoint.x}" y="${targetPoint.y}" as="targetPoint"/>
-          </mxGeometry>`;
+            return geometry;
         }
 
         if (!sourceBox || !targetBox) {
-            return '<mxGeometry relative="1" as="geometry"/>';
+            return geometry;
         }
 
         // Fallback: explicit source/target points derived from ports.
@@ -204,10 +234,11 @@ class ERDEdgeBuilder extends EdgeBuilder {
             y: targetBox.y + entry.y * targetBox.height,
         };
 
-        return `<mxGeometry relative="1" as="geometry">
-            <mxPoint x="${sourcePoint.x}" y="${sourcePoint.y}" as="sourcePoint" />
-            <mxPoint x="${targetPoint.x}" y="${targetPoint.y}" as="targetPoint" />
-          </mxGeometry>`;
+        geometry
+            .sourcePoint(sourcePoint.x, sourcePoint.y)
+            .targetPoint(targetPoint.x, targetPoint.y);
+
+        return geometry;
     }
 }
 
@@ -228,13 +259,42 @@ class ClassDiagramEdgeBuilder extends EdgeBuilder {
     }
 
     private buildStyle(arrows: ArrowConfiguration): string {
-        const baseStyle = `endArrow=${arrows.endArrowType};endFill=${arrows.endFill};startArrow=${arrows.startArrowType};startFill=${arrows.startFill};html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};fontSize=${EDGE_STYLE_CONSTANTS.fontSize};labelBackgroundColor=none;`;
-
-        const finalStyle = generateDrawioStyle(baseStyle, this.context.edge.style);
         const ports = this.computePorts();
-        const exitEntry = `exitX=${ports.exitX};exitY=${ports.exitY};exitDx=0;exitDy=0;entryX=${ports.entryX};entryY=${ports.entryY};entryDx=0;entryDy=0;`;
 
-        return finalStyle + exitEntry;
+        return StylePresets.orthogonalEdge()
+            .startArrow(arrows.startArrowType)
+            .startFill(arrows.startFill as '0' | '1')
+            .endArrow(arrows.endArrowType)
+            .endFill(arrows.endFill as '0' | '1')
+            .strokeWidth(EDGE_STYLE_CONSTANTS.defaultStrokeWidth)
+            .fontSize(EDGE_STYLE_CONSTANTS.fontSize)
+            .labelBackgroundColor('none')
+            .exitX(ports.exitX)
+            .exitY(ports.exitY)
+            .exitDx(0)
+            .exitDy(0)
+            .entryX(ports.entryX)
+            .entryY(ports.entryY)
+            .entryDx(0)
+            .entryDy(0)
+            .setProperties(this.getCustomStyleProperties())
+            .build();
+    }
+
+    private getCustomStyleProperties(): Record<string, string | undefined> {
+        const d2Style = this.context.edge.style;
+        if (!d2Style) return {};
+
+        const strokeDash = d2Style['stroke-dash'] || (d2Style as any).strokeDash;
+
+        return {
+            fillColor: d2Style.fill,
+            strokeColor: d2Style.stroke,
+            strokeWidth: d2Style.strokeWidth?.toString(),
+            opacity: d2Style.opacity ? String(Math.round(d2Style.opacity * 100)) : undefined,
+            dashed: strokeDash ? '1' : undefined,
+            dashPattern: strokeDash ? `${strokeDash} ${strokeDash}` : undefined,
+        };
     }
 
     private computePorts(): ConnectionPorts {
@@ -268,11 +328,12 @@ class ClassDiagramEdgeBuilder extends EdgeBuilder {
         return { exitX: exit.x, exitY: exit.y, entryX: entry.x, entryY: entry.y };
     }
 
-    private buildGeometry(): string {
+    private buildGeometry(): MxGeometry {
         const { sourceBox, targetBox, edge } = this.context;
+        const geometry = new MxGeometry().relative();
 
         if (!sourceBox || !targetBox) {
-            return '<mxGeometry relative="1" as="geometry"/>';
+            return geometry;
         }
 
         const ports = this.computePorts();
@@ -288,11 +349,12 @@ class ClassDiagramEdgeBuilder extends EdgeBuilder {
         const { inner } = pickRouteAnchors(edge.route);
         const waypoints = simplifyWaypoints(inner, 3);
 
-        const pointsXml = waypoints.length
-            ? `<Array as="points">\n${waypoints.map((p) => `              <mxPoint x="${p.x}" y="${p.y}"/>`).join('\n')}\n            </Array>\n`
-            : '';
+        geometry
+            .sourcePoint(sourcePoint.x, sourcePoint.y)
+            .waypoints(waypoints)
+            .targetPoint(targetPoint.x, targetPoint.y);
 
-        return `<mxGeometry relative="1" as="geometry">\n            ${pointsXml}            <mxPoint x="${sourcePoint.x}" y="${sourcePoint.y}" as="sourcePoint" />\n            <mxPoint x="${targetPoint.x}" y="${targetPoint.y}" as="targetPoint" />\n          </mxGeometry>`;
+        return geometry;
     }
 }
 
@@ -315,50 +377,111 @@ class FlowchartEdgeBuilder extends EdgeBuilder {
     private buildStyle(arrows: ArrowConfiguration): string {
         const { edge, isBidirectional, isReturnEdge } = this.context;
 
-        let baseStyle: string;
-        if (edge.isCurve) {
-            baseStyle = `edgeStyle=none;rounded=1;html=1;curved=1;startArrow=${arrows.startArrowType};endArrow=${arrows.endArrowType};startFill=${arrows.startFill};endFill=${arrows.endFill};strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};labelBackgroundColor=none;`;
+        let builder: StyleBuilder;
+        // Use orthogonal edges by default to avoid edge intersections
+        // Curved edges can cause crossing when connecting distant containers
+        if (edge.isCurve && this.shouldUseCurvedEdge()) {
+            builder = StylePresets.curvedEdge()
+                .startArrow(arrows.startArrowType)
+                .endArrow(arrows.endArrowType)
+                .startFill(arrows.startFill as '0' | '1')
+                .endFill(arrows.endFill as '0' | '1')
+                .strokeWidth(EDGE_STYLE_CONSTANTS.defaultStrokeWidth)
+                .labelBackgroundColor('none');
         } else {
-            baseStyle = `edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=${arrows.startArrowType};endArrow=${arrows.endArrowType};startFill=${arrows.startFill};endFill=${arrows.endFill};strokeWidth=${EDGE_STYLE_CONSTANTS.defaultStrokeWidth};`;
+            builder = StylePresets.orthogonalEdge()
+                .startArrow(arrows.startArrowType)
+                .endArrow(arrows.endArrowType)
+                .startFill(arrows.startFill as '0' | '1')
+                .endFill(arrows.endFill as '0' | '1')
+                .strokeWidth(EDGE_STYLE_CONSTANTS.defaultStrokeWidth);
+
+            // Only add exit/entry ports for non-curved (orthogonal) edges
+            // Curved edges use waypoints for routing and exit/entry disables that
+            if (isBidirectional) {
+                const exitX = isReturnEdge ? 1 : 0;
+                const entryX = isReturnEdge ? 0 : 1;
+                builder
+                    .exitX(exitX)
+                    .exitY(0.5)
+                    .exitDx(0)
+                    .exitDy(0)
+                    .entryX(entryX)
+                    .entryY(0.5)
+                    .entryDx(0)
+                    .entryDy(0);
+            }
         }
 
-        let finalStyle = generateDrawioStyle(baseStyle, edge.style);
+        return builder
+            .setProperties(this.getCustomStyleProperties())
+            .build();
+    }
 
-        // Only add exit/entry ports for non-curved (orthogonal) edges
-        // Curved edges use waypoints for routing and exit/entry disables that
-        if (isBidirectional && !edge.isCurve) {
-            const exitEntry = this.getBidirectionalExitEntry();
-            finalStyle += exitEntry;
+    /**
+     * Determine if curved edges should be used.
+     * Curved edges can cause intersections when connecting distant nodes,
+     * so we default to orthogonal routing which handles obstacle avoidance.
+     */
+    private shouldUseCurvedEdge(): boolean {
+        const { edge } = this.context;
+        
+        // Only use curved edges for short connections (within same container)
+        // Check if source and target have similar positions (rough heuristic)
+        if (edge.route && edge.route.length >= 2) {
+            const start = edge.route[0];
+            const end = edge.route[edge.route.length - 1];
+            
+            // If horizontal or vertical distance is large, use orthogonal
+            const horizontalDistance = Math.abs(end.x - start.x);
+            const verticalDistance = Math.abs(end.y - start.y);
+            
+            // Threshold: if distance > 500 units, use orthogonal routing
+            const DISTANCE_THRESHOLD = 500;
+            if (horizontalDistance > DISTANCE_THRESHOLD || verticalDistance > DISTANCE_THRESHOLD) {
+                return false;
+            }
         }
-
-        return finalStyle;
+        
+        // Default to curved for short connections
+        return true;
     }
 
-    private getBidirectionalExitEntry(): string {
-        const { isReturnEdge } = this.context;
-        const exitX = isReturnEdge ? 1 : 0;
-        const entryX = isReturnEdge ? 0 : 1;
+    private getCustomStyleProperties(): Record<string, string | undefined> {
+        const d2Style = this.context.edge.style;
+        if (!d2Style) return {};
 
-        return `exitX=${exitX};exitY=0.5;exitDx=0;exitDy=0;entryX=${entryX};entryY=0.5;entryDx=0;entryDy=0;`;
+        const strokeDash = d2Style['stroke-dash'] || (d2Style as any).strokeDash;
+
+        return {
+            fillColor: d2Style.fill,
+            strokeColor: d2Style.stroke,
+            strokeWidth: d2Style.strokeWidth?.toString(),
+            opacity: d2Style.opacity ? String(Math.round(d2Style.opacity * 100)) : undefined,
+            dashed: strokeDash ? '1' : undefined,
+            dashPattern: strokeDash ? `${strokeDash} ${strokeDash}` : undefined,
+        };
     }
 
-    private buildGeometry(): string {
+
+
+    private buildGeometry(): MxGeometry {
         const { edge, isBidirectional } = this.context;
+        const geometry = new MxGeometry().relative();
 
         if (edge.route && edge.route.length > 0) {
-            return this.buildRouteGeometry();
+            return this.buildRouteGeometry(geometry);
         }
 
         if (isBidirectional) {
-            return `<mxGeometry relative="1" as="geometry">
-            <Array as="points"/>
-          </mxGeometry>`;
+            // Empty waypoints for bidirectional edges
+            geometry.waypoints([]);
         }
 
-        return '<mxGeometry relative="1" as="geometry"/>';
+        return geometry;
     }
 
-    private buildRouteGeometry(): string {
+    private buildRouteGeometry(geometry: MxGeometry): MxGeometry {
         const route = this.context.edge.route!;
 
         // For routes with 2+ points, use first and last as source/target
@@ -375,18 +498,15 @@ class FlowchartEdgeBuilder extends EdgeBuilder {
                     ? simplifyWaypoints(waypoints, maxWaypoints)
                     : waypoints;
 
-            const waypointElements =
-                keyWaypoints.length > 0
-                    ? `<Array as="points">\n${keyWaypoints.map((p) => `              <mxPoint x="${p.x}" y="${p.y}"/>`).join('\n')}\n            </Array>\n            `
-                    : '';
-
-            return `<mxGeometry relative="1" as="geometry">
-            ${waypointElements}<mxPoint x="${sourcePoint.x}" y="${sourcePoint.y}" as="sourcePoint"/>
-            <mxPoint x="${targetPoint.x}" y="${targetPoint.y}" as="targetPoint"/>
-          </mxGeometry>`;
+            geometry
+                .sourcePoint(sourcePoint.x, sourcePoint.y)
+                .waypoints(keyWaypoints)
+                .targetPoint(targetPoint.x, targetPoint.y);
+        } else {
+            // Fallback for empty routes
+            geometry.waypoints([]);
         }
 
-        // Fallback for empty routes
-        return '<mxGeometry relative="1" as="geometry"><Array as="points"/></mxGeometry>';
+        return geometry;
     }
 }
