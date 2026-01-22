@@ -7,11 +7,14 @@ import type { D2Edge } from '@/types/drawio';
 import {
     DRAWIO_COLORS,
     EDGE_STYLE_CONSTANTS,
+    DRAWIO_ARROW_TYPES,
+    DRAWIO_ARROW_FILL,
     escapeXml,
     generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
 import { pickRouteAnchors, simplifyWaypoints, computePortFromAnchor } from '../geometry/geometry-utils';
 import type { BoundingBox, ConnectionPorts, ArrowConfiguration, EdgeContext } from './cell-builder-types';
+import { ArrowPresenceValidator, ArrowConfigurationBuilder } from '../../diagram-types/sequence-diagram/arrow-types';
 
 // ============================================================================
 // EDGE CELL FACTORY
@@ -78,27 +81,40 @@ export function createEdgeCell(
  */
 abstract class EdgeBuilder {
     protected context: EdgeContext;
+    protected readonly arrowValidator: ArrowPresenceValidator;
 
     constructor(context: EdgeContext) {
         this.context = context;
+        this.arrowValidator = new ArrowPresenceValidator();
     }
 
     abstract build(): string;
 
+    /**
+     * Get arrow configuration based on edge and diagram type
+     * Uses typed constants for type safety
+     */
     protected getArrowConfiguration(): ArrowConfiguration {
         const { edge, isClassDiagram } = this.context;
 
-        const hasStartArrow = edge.srcArrow && edge.srcArrow !== 'none' && edge.srcArrow !== '';
-        const hasEndArrow = edge.dstArrow && edge.dstArrow !== 'none' && edge.dstArrow !== '';
+        const hasStartArrow = this.arrowValidator.isVisible(edge.srcArrow);
+        const hasEndArrow = this.arrowValidator.isVisible(edge.dstArrow);
 
-        const arrowType = isClassDiagram ? 'open' : 'classic';
+        const builder = new ArrowConfigurationBuilder();
 
-        return {
-            startArrowType: hasStartArrow ? arrowType : 'none',
-            endArrowType: hasEndArrow ? arrowType : 'none',
-            startFill: isClassDiagram ? '0' : hasStartArrow ? '1' : '0',
-            endFill: isClassDiagram ? '0' : hasEndArrow ? '1' : '0',
-        };
+        if (hasStartArrow) {
+            const arrowType = isClassDiagram ? DRAWIO_ARROW_TYPES.OPEN : DRAWIO_ARROW_TYPES.CLASSIC;
+            const fill = isClassDiagram ? DRAWIO_ARROW_FILL.HOLLOW : DRAWIO_ARROW_FILL.FILLED;
+            builder.withStartArrow(arrowType, fill);
+        }
+
+        if (hasEndArrow) {
+            const arrowType = isClassDiagram ? DRAWIO_ARROW_TYPES.OPEN : DRAWIO_ARROW_TYPES.CLASSIC;
+            const fill = isClassDiagram ? DRAWIO_ARROW_FILL.HOLLOW : DRAWIO_ARROW_FILL.FILLED;
+            builder.withEndArrow(arrowType, fill);
+        }
+
+        return builder.build();
     }
 
     protected getLabel(): string {

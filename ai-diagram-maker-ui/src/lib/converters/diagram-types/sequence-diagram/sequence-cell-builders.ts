@@ -16,7 +16,7 @@ import {
 import { MarkdownToHtmlConverter } from '../../drawio/markdown/markdown-utils';
 import { D2ColorConverter } from '../../drawio/d2-extractors';
 import { isSquareShape } from '../../drawio/shape-utils';
-import { ArrowTypeDeterminer } from './arrow-types';
+import { ArrowTypeFactory, type ArrowTypeDeterminer } from './arrow-types';
 
 /**
  * Title cell builder for sequence diagrams
@@ -144,7 +144,7 @@ export class MessageCellBuilder {
   private readonly arrowDeterminer: ArrowTypeDeterminer;
 
   constructor() {
-    this.arrowDeterminer = new ArrowTypeDeterminer();
+    this.arrowDeterminer = ArrowTypeFactory.createSequenceDiagramDeterminer();
   }
 
   /**
