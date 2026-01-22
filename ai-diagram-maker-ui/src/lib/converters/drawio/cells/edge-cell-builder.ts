@@ -425,24 +425,24 @@ class FlowchartEdgeBuilder extends EdgeBuilder {
      */
     private shouldUseCurvedEdge(): boolean {
         const { edge } = this.context;
-        
+
         // Only use curved edges for short connections (within same container)
         // Check if source and target have similar positions (rough heuristic)
         if (edge.route && edge.route.length >= 2) {
             const start = edge.route[0];
             const end = edge.route[edge.route.length - 1];
-            
+
             // If horizontal or vertical distance is large, use orthogonal
             const horizontalDistance = Math.abs(end.x - start.x);
             const verticalDistance = Math.abs(end.y - start.y);
-            
+
             // Threshold: if distance > 500 units, use orthogonal routing
             const DISTANCE_THRESHOLD = 500;
             if (horizontalDistance > DISTANCE_THRESHOLD || verticalDistance > DISTANCE_THRESHOLD) {
                 return false;
             }
         }
-        
+
         // Default to curved for short connections
         return true;
     }

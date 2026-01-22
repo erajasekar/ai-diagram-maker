@@ -393,7 +393,7 @@ export function buildEdgeCellXml(
           ${geometryContent}
         </mxCell>`;
     }
-    
+
     // Use the new builder for default case
     return new MxCellEdge()
         .id(id)

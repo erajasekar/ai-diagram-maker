@@ -51,11 +51,11 @@ export class TitleCellBuilder {
     const style = `rounded=0;whiteSpace=wrap;html=1;fillColor=${fillColor};strokeColor=${strokeColor};${alignment}`;
 
     return new MxCellVertex()
-        .id(cellId)
-        .rawValue(content)
-        .style(style)
-        .withGeometry(x, y, width, height)
-        .build();
+      .id(cellId)
+      .rawValue(content)
+      .style(style)
+      .withGeometry(x, y, width, height)
+      .build();
   }
 
   private prepareContent(titleShape: D2Node): string {
@@ -85,11 +85,11 @@ export class ParticipantCellBuilder {
     const style = this.buildStyle(participant);
 
     return new MxCellVertex()
-        .id(cellId)
-        .value(escapedLabel)
-        .style(style)
-        .withGeometry(x, y, participantWidth, participantHeight)
-        .build();
+      .id(cellId)
+      .value(escapedLabel)
+      .style(style)
+      .withGeometry(x, y, participantWidth, participantHeight)
+      .build();
   }
 
   private buildStyle(participant: D2Node): string {
@@ -131,26 +131,26 @@ export class LifelineCellBuilder {
     const endpointY = participantY + participantHeight + lifelineLength;
 
     const endpointCell = new MxCellVertex()
-        .id(endpointId)
-        .value('')
-        .style('ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=none;')
-        .withGeometry(centerX - lifelineEndpointRadius, endpointY, lifelineEndpointSize, lifelineEndpointSize)
-        .build();
+      .id(endpointId)
+      .value('')
+      .style('ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=none;strokeColor=none;')
+      .withGeometry(centerX - lifelineEndpointRadius, endpointY, lifelineEndpointSize, lifelineEndpointSize)
+      .build();
 
     const geometry = new MxGeometry()
-        .relative()
-        .width(50)
-        .height(50)
-        .sourcePoint(centerX, endpointY)
-        .targetPoint(centerX, participantY + participantHeight);
+      .relative()
+      .width(50)
+      .height(50)
+      .sourcePoint(centerX, endpointY)
+      .targetPoint(centerX, participantY + participantHeight);
 
     const lifelineCell = new MxCellEdge()
-        .id(lineId)
-        .value('')
-        .style(`endArrow=none;dashed=1;html=1;strokeColor=${DRAWIO_COLORS.black};`)
-        .source(endpointId)
-        .withGeometry(geometry)
-        .build();
+      .id(lineId)
+      .value('')
+      .style(`endArrow=none;dashed=1;html=1;strokeColor=${DRAWIO_COLORS.black};`)
+      .source(endpointId)
+      .withGeometry(geometry)
+      .build();
 
     return { endpointCell, lifelineCell };
   }
@@ -181,17 +181,17 @@ export class MessageCellBuilder {
     const style = `startArrow=${arrows.startArrowType};endArrow=${arrows.endArrowType};startFill=${arrows.startFill};endFill=${arrows.endFill};html=1;strokeColor=${strokeColor};strokeWidth=${strokeWidth};${dashStyle}`;
 
     const geometry = new MxGeometry()
-        .relative()
-        .width(size)
-        .height(size)
-        .sourcePoint(sourceX, messageY)
-        .targetPoint(targetX, messageY);
+      .relative()
+      .width(size)
+      .height(size)
+      .sourcePoint(sourceX, messageY)
+      .targetPoint(targetX, messageY);
 
     return new MxCellEdge()
-        .id(cellId)
-        .value(escapedLabel)
-        .style(style)
-        .withGeometry(geometry)
-        .build();
+      .id(cellId)
+      .value(escapedLabel)
+      .style(style)
+      .withGeometry(geometry)
+      .build();
   }
 }
