@@ -17,8 +17,8 @@ import {
     generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
 import { convertMarkdownToHtml, formatTitleLabelToHtml } from '../markdown/markdown-utils';
-import { createClassCell } from '../../diagram-types/class-diagram-utils';
-import { createTableCells } from '../../diagram-types/erd-table-utils';
+import { createClassCell } from '../diagram-types/class-diagram-utils';
+import { createTableCells } from '../diagram-types/erd-table-utils';
 import { isSquareShape } from '../shape-utils';
 import type { CellDimensions } from './cell-builder-types';
 

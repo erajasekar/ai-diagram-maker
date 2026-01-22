@@ -10,7 +10,7 @@ import {
     CLASS_DIAGRAM_CONSTANTS,
     DRAWIO_FONT_SIZES,
 } from '@/lib/constants/drawio-constants';
-import { NumberValidator } from '../drawio/geometry/geometry-utils';
+import { NumberValidator } from '../geometry/geometry-utils';
 import { ClassBoxDimensionCalculator } from './class-diagram/dimension-calculator';
 import { ClassColorSchemeProvider } from './class-diagram/color-scheme';
 import { VisibilityConverter, ClassHtmlContentGenerator, ClassContentMetricsAnalyzer } from './class-diagram/html-generator';

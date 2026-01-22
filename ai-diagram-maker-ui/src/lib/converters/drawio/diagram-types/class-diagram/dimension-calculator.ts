@@ -5,7 +5,7 @@
 
 import type { D2Node, D2ClassField, D2ClassMethod } from '@/types/drawio';
 import { CLASS_DIAGRAM_CONSTANTS } from '@/lib/constants/drawio-constants';
-import { NumberValidator } from '../../drawio/geometry/geometry-utils';
+import { NumberValidator } from '../../geometry/geometry-utils';
 import { ClassContentMetricsAnalyzer } from './html-generator';
 
 /**

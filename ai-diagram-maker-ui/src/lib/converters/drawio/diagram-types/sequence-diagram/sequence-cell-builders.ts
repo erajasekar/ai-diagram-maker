@@ -13,9 +13,9 @@ import {
   STYLE_FRAGMENTS,
   generateDrawioStyle,
 } from '@/lib/constants/drawio-constants';
-import { MarkdownToHtmlConverter } from '../../drawio/markdown/markdown-utils';
-import { D2ColorConverter } from '../../drawio/d2-extractors';
-import { isSquareShape } from '../../drawio/shape-utils';
+import { MarkdownToHtmlConverter } from '../../markdown/markdown-utils';
+import { D2ColorConverter } from '../../d2-extractors';
+import { isSquareShape } from '../../shape-utils';
 import { ArrowTypeDeterminer } from './arrow-types';
 
 /**
