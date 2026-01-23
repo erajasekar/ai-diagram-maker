@@ -24,11 +24,16 @@ export class DrawioMarkdownRenderer {
         this.configureRenderer();
     }
 
+    private renderInline(tokens: Array<any>): string {
+        return marked.Parser.parseInline(tokens) as string;
+    }
+
     /**
      * Configure marked renderer with Draw.io-specific formatting
      */
     private configureRenderer(): void {
         this.renderer.heading = this.renderHeading.bind(this);
+        this.renderer.list = this.renderList.bind(this);
         this.renderer.listitem = this.renderListItem.bind(this);
         this.renderer.paragraph = this.renderParagraph.bind(this);
         this.renderer.codespan = this.renderCodeSpan.bind(this);
@@ -38,9 +43,18 @@ export class DrawioMarkdownRenderer {
      * Render heading with font sizes
      */
     private renderHeading({ tokens, depth }: Tokens.Heading): string {
-        const text = tokens.map((t) => t.raw).join('');
+        const text = this.renderInline(tokens);
         const fontSize = this.calculateHeadingFontSize(depth);
         return `<b><font style="font-size: ${fontSize}px;">${text}</font></b><br>`;
+    }
+
+    private renderList(token: any): string {
+        const tag = token.ordered ? 'ol' : 'ul';
+        const body = Array.isArray(token.items)
+            ? token.items.map((item: any) => this.renderListItem(item)).join('')
+            : '';
+
+        return `<${tag}>${body}</${tag}><br>`;
     }
 
     /**
@@ -56,15 +70,15 @@ export class DrawioMarkdownRenderer {
      * Render list item with bullet
      */
     private renderListItem({ tokens }: Tokens.ListItem): string {
-        const text = tokens.map((t) => t.raw).join('');
-        return `• ${text}<br>`;
+        const text = this.renderInline(tokens);
+        return `<li>${text}</li>`;
     }
 
     /**
      * Render paragraph without wrapping in <p> tags
      */
     private renderParagraph({ tokens }: Tokens.Paragraph): string {
-        const text = tokens.map((t) => t.raw).join('');
+        const text = this.renderInline(tokens);
         return `${text}<br>`;
     }
 

@@ -124,7 +124,8 @@ export class ShapeNodeExtractor {
         if (!shape || !shape.id) return null;
 
         // Check for markdown content (D2 uses language: "markdown")
-        const isMarkdown = shape.language === 'markdown';
+        const language = typeof shape.language === 'string' ? shape.language.toLowerCase() : '';
+        const isMarkdown = language === 'markdown' || language === 'md';
         const labelText = shape.label || shape.id;
 
         const node: D2Node = {
