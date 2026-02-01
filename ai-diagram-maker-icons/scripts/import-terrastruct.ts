@@ -29,18 +29,7 @@ async function fetchTerrastructIcons(): Promise<string[]> {
     "https://icons.terrastruct.com/dev/postgresql.svg",
     "https://icons.terrastruct.com/dev/mysql.svg",
     "https://icons.terrastruct.com/dev/mongodb.svg",
-    "https://icons.terrastruct.com/dev/redis.svg",
-    "https://icons.terrastruct.com/aws/compute/ec2.svg",
-    "https://icons.terrastruct.com/aws/storage/s3.svg",
-    "https://icons.terrastruct.com/aws/database/rds.svg",
-    "https://icons.terrastruct.com/azure/compute/virtual-machines.svg",
-    "https://icons.terrastruct.com/gcp/products/compute-engine.svg",
-    "https://icons.terrastruct.com/tech/docker.svg",
-    "https://icons.terrastruct.com/tech/kubernetes.svg",
-    "https://icons.terrastruct.com/tech/github.svg",
-    "https://icons.terrastruct.com/tech/gitlab.svg",
-    "https://icons.terrastruct.com/tech/nginx.svg",
-    "https://icons.terrastruct.com/tech/nodejs.svg",
+    "https://icons.terrastruct.com/dev/redis.svg"
   ];
 }
 

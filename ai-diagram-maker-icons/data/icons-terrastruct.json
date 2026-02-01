@@ -1,0 +1,60 @@
+{
+  "version": "1.0",
+  "source": "terrastruct",
+  "generatedAt": "2026-02-01T19:37:40.348Z",
+  "iconCount": 4,
+  "icons": [
+    {
+      "id": "terrastruct-postgresql-c26c23",
+      "name": "Postgresql",
+      "keywords": [
+        "postgresql"
+      ],
+      "category": "other",
+      "storageSource": "terrastruct",
+      "url": "https://icons.terrastruct.com/dev/postgresql.svg",
+      "attribution": "Terrastruct",
+      "license": "MIT",
+      "importedAt": "2026-02-01T19:37:40.346Z"
+    },
+    {
+      "id": "terrastruct-mysql-9edb3c",
+      "name": "Mysql",
+      "keywords": [
+        "mysql"
+      ],
+      "category": "other",
+      "storageSource": "terrastruct",
+      "url": "https://icons.terrastruct.com/dev/mysql.svg",
+      "attribution": "Terrastruct",
+      "license": "MIT",
+      "importedAt": "2026-02-01T19:37:40.346Z"
+    },
+    {
+      "id": "terrastruct-mongodb-c1f54d",
+      "name": "Mongodb",
+      "keywords": [
+        "mongodb"
+      ],
+      "category": "other",
+      "storageSource": "terrastruct",
+      "url": "https://icons.terrastruct.com/dev/mongodb.svg",
+      "attribution": "Terrastruct",
+      "license": "MIT",
+      "importedAt": "2026-02-01T19:37:40.346Z"
+    },
+    {
+      "id": "terrastruct-redis-e11144",
+      "name": "Redis",
+      "keywords": [
+        "redis"
+      ],
+      "category": "other",
+      "storageSource": "terrastruct",
+      "url": "https://icons.terrastruct.com/dev/redis.svg",
+      "attribution": "Terrastruct",
+      "license": "MIT",
+      "importedAt": "2026-02-01T19:37:40.347Z"
+    }
+  ]
+}
