@@ -18,6 +18,18 @@ This folder contains documentation and analysis reports related to user conversi
 - **[Need-Requests-Deep-Dive.md](./Need-Requests-Deep-Dive.md)**  
   Analysis of 209 "I want/need..." explicit feature requests from paid users, prioritized by business impact and user value.
 
+- **[Export-Requests-Deep-Dive.md](./Export-Requests-Deep-Dive.md)**  
+  Analysis of 182 export-related prompts (196 keyword mentions), revealing critical gaps in PDF/PNG export for professional use.
+
+- **[Import-Requests-Deep-Dive.md](./Import-Requests-Deep-Dive.md)**  
+  Analysis of 586 import-related prompts (869 mentions - HIGHEST VOLUME), identifying migration friction and data visualization needs.
+
+- **[Share-Collaboration-Deep-Dive.md](./Share-Collaboration-Deep-Dive.md)**  
+  Analysis of 327 collaboration prompts (381 mentions), showing highest ROI opportunity for team expansion revenue.
+
+- **[Style-Customization-Deep-Dive.md](./Style-Customization-Deep-Dive.md)**  
+  Analysis of 620 style prompts (843 mentions - SECOND HIGHEST), revealing massive credit waste from styling iterations.
+
 ### 📚 Guides
 
 - **[User-Conversion-Analysis-Guide.md](./User-Conversion-Analysis-Guide.md)**  
@@ -35,6 +47,10 @@ Analysis scripts are located in the `scripts/` folder at the project root:
 - `scripts/analyze-capability-requests-simple.py` - Detailed capability question analysis
 - `scripts/analyze-howto-requests.py` - How-to question analysis
 - `scripts/analyze-need-requests.py` - Need/want request analysis
+- `scripts/analyze-export-requests.py` - Export/download request analysis
+- `scripts/analyze-import-requests.py` - Import/upload request analysis (HIGHEST VOLUME)
+- `scripts/analyze-share-requests.py` - Share/collaboration request analysis
+- `scripts/analyze-style-requests.py` - Style/customization request analysis
 
 ## SQL Queries
 
@@ -58,6 +74,10 @@ export DATABASE_URL='your-connection-string'
 python3 scripts/analyze-capability-requests-simple.py data/conversation_data.csv
 python3 scripts/analyze-howto-requests.py data/conversation_data.csv
 python3 scripts/analyze-need-requests.py data/conversation_data.csv
+python3 scripts/analyze-export-requests.py data/conversation_data.csv
+python3 scripts/analyze-import-requests.py data/conversation_data.csv
+python3 scripts/analyze-share-requests.py data/conversation_data.csv
+python3 scripts/analyze-style-requests.py data/conversation_data.csv
 ```
 
 ## Key Findings Summary
@@ -91,6 +111,28 @@ python3 scripts/analyze-need-requests.py data/conversation_data.csv
 3. Diagram Types (20 requests) - Need UML and architecture templates
 4. Layout Control (20 requests) - Need precise positioning
 5. Collaboration (16 requests) - Need team features
+
+### Export Requests (182 prompts, 196 keyword mentions)
+1. PDF Export (20 mentions) - Critical for professional use
+2. Document Use (20 mentions) - Word, PRDs, reports
+3. Image Formats - PNG/JPG for presentations
+
+### Import Requests (586 prompts, 869 mentions - HIGHEST VOLUME!)
+1. Database Schema (20 mentions) - SQL DDL to ERD
+2. Mermaid Import - Migration from #1 competitor
+3. JSON/CSV - Data visualization
+4. Code/Repository - Architecture diagrams
+5. Image to Diagram - AI-powered conversion
+
+### Share/Collaboration (327 prompts, 381 mentions)
+1. Shareable Links (20 mentions) - Viral growth opportunity
+2. Team Workspaces (20 mentions) - B2B revenue enabler
+3. View-Only Access - Stakeholder sharing
+
+### Style/Customization (620 prompts, 843 mentions - SECOND HIGHEST!)
+1. Colors/Color Scheme (20 mentions) - Brand compliance critical
+2. Arrows & Lines (20 mentions) - Connection styling
+3. Theme Selection (20 mentions) - Professional presets needed
 
 ## Updating Analysis
 
