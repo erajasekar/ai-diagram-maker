@@ -4,16 +4,33 @@ This folder contains documentation and analysis reports related to user conversi
 
 ## Documents
 
-### 📊 Analysis Reports
+### 🎯 Action Plans (START HERE)
 
-- **[Conversion-Analysis-Summary.md](./Conversion-Analysis-Summary.md)**  
-  Comprehensive summary of user conversion analysis, including credit usage patterns, error rates, and engagement metrics.
+- **[QUICK_PRIORITIES.md](./QUICK_PRIORITIES.md)** ⭐ **[READ THIS FIRST]**  
+  Quick reference guide with prioritized features and t-shirt sizes. Perfect for fast decision-making.
+
+- **[ROADMAP_VISUAL.md](./ROADMAP_VISUAL.md)** 📊 **[VISUAL GUIDE]**  
+  Visual roadmap with charts, timelines, and decision trees. Easy to scan and understand.
+
+- **[PRIORITIZED_ROADMAP.md](./PRIORITIZED_ROADMAP.md)** 📋 **[COMPLETE DETAILS]**  
+  Complete prioritized roadmap with effort estimates, ROI calculations, and implementation phases.
+
+- **[Complete-Feature-Analysis-Summary.md](./Complete-Feature-Analysis-Summary.md)** 📈  
+  Executive summary synthesizing all analyses with business impact, revenue projections, and strategic recommendations.
+
+### 📊 Deep Dive Analysis Reports
+
+- **[Import-Requests-Deep-Dive.md](./Import-Requests-Deep-Dive.md)** 👑  
+  Analysis of 586 import-related prompts (869 mentions - HIGHEST VOLUME), identifying migration friction and data visualization needs.
+
+- **[Style-Customization-Deep-Dive.md](./Style-Customization-Deep-Dive.md)** 🥈  
+  Analysis of 620 style prompts (843 mentions - SECOND HIGHEST), revealing massive credit waste from styling iterations.
+
+- **[Share-Collaboration-Deep-Dive.md](./Share-Collaboration-Deep-Dive.md)** 💰  
+  Analysis of 327 collaboration prompts (381 mentions), showing highest ROI opportunity for team expansion revenue.
 
 - **[Capability-Issues-Deep-Dive.md](./Capability-Issues-Deep-Dive.md)**  
   Detailed analysis of 253+ "Can you..." capability questions from paid users, categorized by feature type with actionable recommendations.
-
-- **[HowTo-Questions-Deep-Dive.md](./HowTo-Questions-Deep-Dive.md)**  
-  Analysis of 49 "How do I..." questions from paid users, revealing documentation gaps and feature discoverability issues.
 
 - **[Need-Requests-Deep-Dive.md](./Need-Requests-Deep-Dive.md)**  
   Analysis of 209 "I want/need..." explicit feature requests from paid users, prioritized by business impact and user value.
@@ -21,14 +38,11 @@ This folder contains documentation and analysis reports related to user conversi
 - **[Export-Requests-Deep-Dive.md](./Export-Requests-Deep-Dive.md)**  
   Analysis of 182 export-related prompts (196 keyword mentions), revealing critical gaps in PDF/PNG export for professional use.
 
-- **[Import-Requests-Deep-Dive.md](./Import-Requests-Deep-Dive.md)**  
-  Analysis of 586 import-related prompts (869 mentions - HIGHEST VOLUME), identifying migration friction and data visualization needs.
+- **[HowTo-Questions-Deep-Dive.md](./HowTo-Questions-Deep-Dive.md)**  
+  Analysis of 49 "How do I..." questions from paid users, revealing documentation gaps and feature discoverability issues.
 
-- **[Share-Collaboration-Deep-Dive.md](./Share-Collaboration-Deep-Dive.md)**  
-  Analysis of 327 collaboration prompts (381 mentions), showing highest ROI opportunity for team expansion revenue.
-
-- **[Style-Customization-Deep-Dive.md](./Style-Customization-Deep-Dive.md)**  
-  Analysis of 620 style prompts (843 mentions - SECOND HIGHEST), revealing massive credit waste from styling iterations.
+- **[Conversion-Analysis-Summary.md](./Conversion-Analysis-Summary.md)**  
+  Comprehensive summary of user conversion analysis, including credit usage patterns, error rates, and engagement metrics.
 
 ### 📚 Guides
 
@@ -80,18 +94,32 @@ python3 scripts/analyze-share-requests.py data/conversation_data.csv
 python3 scripts/analyze-style-requests.py data/conversation_data.csv
 ```
 
+## ⚡ Quick Start
+
+**Want to know what to build next?**
+
+1. 📋 **[QUICK_PRIORITIES.md](./QUICK_PRIORITIES.md)** - Fast reference with t-shirt sizes
+2. 📊 **[PRIORITIZED_ROADMAP.md](./PRIORITIZED_ROADMAP.md)** - Complete roadmap with ROI
+3. 📈 **[Complete-Feature-Analysis-Summary.md](./Complete-Feature-Analysis-Summary.md)** - Executive summary
+
 ## Key Findings Summary
 
-### User Behavior
+### Top Priority Features (100% from Paid Users)
+1. **Import** (869 mentions) 👑 - Biggest growth blocker
+2. **Style** (843 mentions) 🥈 - Massive credit waste ($3.6K/yr savings)
+3. **Share** (381 mentions) 💰 - Highest revenue multiplier (3-5x)
+4. **Export** (196 mentions) 🚨 - Professional use blocker
+
+### Immediate Actions (This Week - Quick Wins)
+- ✅ PDF Export (1 day) - Unblocks professional use
+- ✅ Theme Picker (2 days) - Reduces AI calls by 30%
+- ✅ Orientation Toggle (1 day) - Stops layout iterations
+- ✅ Share Links (2 days) - Enables viral growth
+
+### User Behavior Insights
 - 92% of responses take >10s (slow response issue)
 - 0% of users hitting credit limits (generous free tier)
-- High engagement from paid users
-
-### Feature Requests (by volume)
-1. **Import** (869 mentions) - CSV, JSON, Mermaid, PlantUML
-2. **Style** (843 mentions) - Colors, themes, fonts
-3. **Share** (381 mentions) - Collaboration features
-4. **Export** (196 mentions) - PDF, PNG downloads
+- 100% of feature requests from PAID users (validated demand)
 
 ### Capability Questions (253 total, all from paid users)
 1. Layout & Orientation Control (20 questions)
