@@ -12,6 +12,12 @@ This folder contains documentation and analysis reports related to user conversi
 - **[Capability-Issues-Deep-Dive.md](./Capability-Issues-Deep-Dive.md)**  
   Detailed analysis of 253+ "Can you..." capability questions from paid users, categorized by feature type with actionable recommendations.
 
+- **[HowTo-Questions-Deep-Dive.md](./HowTo-Questions-Deep-Dive.md)**  
+  Analysis of 49 "How do I..." questions from paid users, revealing documentation gaps and feature discoverability issues.
+
+- **[Need-Requests-Deep-Dive.md](./Need-Requests-Deep-Dive.md)**  
+  Analysis of 209 "I want/need..." explicit feature requests from paid users, prioritized by business impact and user value.
+
 ### 📚 Guides
 
 - **[User-Conversion-Analysis-Guide.md](./User-Conversion-Analysis-Guide.md)**  
@@ -27,6 +33,8 @@ Analysis scripts are located in the `scripts/` folder at the project root:
 - `scripts/run-conversion-analysis.sh` - Main script to extract data and run analysis
 - `scripts/analyze-user-conversion.py` - Python script for automated analysis
 - `scripts/analyze-capability-requests-simple.py` - Detailed capability question analysis
+- `scripts/analyze-howto-requests.py` - How-to question analysis
+- `scripts/analyze-need-requests.py` - Need/want request analysis
 
 ## SQL Queries
 
@@ -43,11 +51,13 @@ To run a complete conversion analysis:
 # Export DATABASE_URL first
 export DATABASE_URL='your-connection-string'
 
-# Run the analysis
+# Run the main analysis
 ./scripts/run-conversion-analysis.sh
 
-# For detailed capability analysis
+# Run specific deep-dive analyses
 python3 scripts/analyze-capability-requests-simple.py data/conversation_data.csv
+python3 scripts/analyze-howto-requests.py data/conversation_data.csv
+python3 scripts/analyze-need-requests.py data/conversation_data.csv
 ```
 
 ## Key Findings Summary
@@ -69,6 +79,18 @@ python3 scripts/analyze-capability-requests-simple.py data/conversation_data.csv
 3. Export/Download Options (20 questions)
 4. Visual Editing & Modification (20 questions)
 5. Styling & Appearance (20 questions)
+
+### How-To Questions (49 total, all from paid users)
+1. Layout & Formatting (20 questions) - Users don't know how to accomplish layout tasks
+2. Styling & Colors (4 questions) - Syntax not discoverable
+3. Connections & Arrows (4 questions) - Connection types unclear
+
+### Need/Want Requests (209 total, all from paid users)
+1. Export Options (20 requests) - Need professional output formats
+2. Visual Customization (20 requests) - Need brand alignment
+3. Diagram Types (20 requests) - Need UML and architecture templates
+4. Layout Control (20 requests) - Need precise positioning
+5. Collaboration (16 requests) - Need team features
 
 ## Updating Analysis
 
