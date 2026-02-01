@@ -29,7 +29,8 @@ async function fetchTerrastructIcons(): Promise<string[]> {
     "https://icons.terrastruct.com/dev/postgresql.svg",
     "https://icons.terrastruct.com/dev/mysql.svg",
     "https://icons.terrastruct.com/dev/mongodb.svg",
-    "https://icons.terrastruct.com/dev/redis.svg"
+    "https://icons.terrastruct.com/dev/redis.svg",
+    "https://icons.terrastruct.com/essentials%2F117-database.svg"
   ];
 }
 

@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "source": "terrastruct",
-  "generatedAt": "2026-02-01T19:37:40.348Z",
-  "iconCount": 4,
+  "generatedAt": "2026-02-01T20:13:48.754Z",
+  "iconCount": 5,
   "icons": [
     {
       "id": "terrastruct-postgresql-c26c23",
@@ -15,7 +15,7 @@
       "url": "https://icons.terrastruct.com/dev/postgresql.svg",
       "attribution": "Terrastruct",
       "license": "MIT",
-      "importedAt": "2026-02-01T19:37:40.346Z"
+      "importedAt": "2026-02-01T20:13:48.751Z"
     },
     {
       "id": "terrastruct-mysql-9edb3c",
@@ -28,7 +28,7 @@
       "url": "https://icons.terrastruct.com/dev/mysql.svg",
       "attribution": "Terrastruct",
       "license": "MIT",
-      "importedAt": "2026-02-01T19:37:40.346Z"
+      "importedAt": "2026-02-01T20:13:48.752Z"
     },
     {
       "id": "terrastruct-mongodb-c1f54d",
@@ -41,7 +41,7 @@
       "url": "https://icons.terrastruct.com/dev/mongodb.svg",
       "attribution": "Terrastruct",
       "license": "MIT",
-      "importedAt": "2026-02-01T19:37:40.346Z"
+      "importedAt": "2026-02-01T20:13:48.752Z"
     },
     {
       "id": "terrastruct-redis-e11144",
@@ -54,7 +54,24 @@
       "url": "https://icons.terrastruct.com/dev/redis.svg",
       "attribution": "Terrastruct",
       "license": "MIT",
-      "importedAt": "2026-02-01T19:37:40.347Z"
+      "importedAt": "2026-02-01T20:13:48.752Z"
+    },
+    {
+      "id": "terrastruct-essentials-2f117-database-b1dcb8",
+      "name": "Essentials%2F117 Database",
+      "keywords": [
+        "essentials%2f117",
+        "database",
+        "db",
+        "storage",
+        "data"
+      ],
+      "category": "database",
+      "storageSource": "terrastruct",
+      "url": "https://icons.terrastruct.com/essentials%2F117-database.svg",
+      "attribution": "Terrastruct",
+      "license": "MIT",
+      "importedAt": "2026-02-01T20:13:48.752Z"
     }
   ]
 }
