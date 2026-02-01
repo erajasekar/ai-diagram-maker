@@ -3,8 +3,35 @@
 
 # Get repository root, with fallback for non-git repositories
 get_repo_root() {
+    # First check if current directory or parent has .specify (workspace marker)
+    local current_dir="$(pwd)"
+    local dir="$current_dir"
+    
+    while [ "$dir" != "/" ]; do
+        if [ -d "$dir/.specify" ]; then
+            echo "$dir"
+            return 0
+        fi
+        dir="$(dirname "$dir")"
+    done
+    
+    # Fallback to git root
     if git rev-parse --show-toplevel >/dev/null 2>&1; then
-        git rev-parse --show-toplevel
+        # Check if git root has .specify, use that; otherwise use current workspace
+        local git_root="$(git rev-parse --show-toplevel)"
+        
+        # Check if current directory has .specify
+        local check_dir="$(pwd)"
+        while [ "$check_dir" != "/" ] && [ "$check_dir" != "$git_root" ]; do
+            if [ -d "$check_dir/.specify" ]; then
+                echo "$check_dir"
+                return 0
+            fi
+            check_dir="$(dirname "$check_dir")"
+        done
+        
+        # No workspace found, use git root
+        echo "$git_root"
     else
         # Fall back to script location for non-git repos
         local script_dir="$(CDPATH="" cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

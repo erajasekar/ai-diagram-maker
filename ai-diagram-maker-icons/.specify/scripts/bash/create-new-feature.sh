@@ -80,6 +80,35 @@ find_repo_root() {
     return 1
 }
 
+# Function to find the workspace root (where specs should be stored)
+# Priority: 1) Current directory if it has .specify, 2) Git root, 3) Fallback to find_repo_root
+find_workspace_root() {
+    local current_dir="$(pwd)"
+    
+    # First check if current directory has .specify (workspace marker)
+    if [ -d "$current_dir/.specify" ]; then
+        echo "$current_dir"
+        return 0
+    fi
+    
+    # Check if we're in a subdirectory of a workspace
+    local dir="$current_dir"
+    while [ "$dir" != "/" ]; do
+        if [ -d "$dir/.specify" ]; then
+            echo "$dir"
+            return 0
+        fi
+        dir="$(dirname "$dir")"
+    done
+    
+    # Fallback to git root or repo root
+    if git rev-parse --show-toplevel >/dev/null 2>&1; then
+        git rev-parse --show-toplevel
+    else
+        find_repo_root "$current_dir"
+    fi
+}
+
 # Function to get highest number from specs directory
 get_highest_from_specs() {
     local specs_dir="$1"
@@ -172,9 +201,16 @@ else
     HAS_GIT=false
 fi
 
-cd "$REPO_ROOT"
+# Find workspace root (where specs should be stored - may differ from git root)
+WORKSPACE_ROOT="$(find_workspace_root)"
+if [ -z "$WORKSPACE_ROOT" ]; then
+    echo "Error: Could not determine workspace root. Please run this script from within the workspace." >&2
+    exit 1
+fi
 
-SPECS_DIR="$REPO_ROOT/specs"
+cd "$WORKSPACE_ROOT"
+
+SPECS_DIR="$WORKSPACE_ROOT/specs"
 mkdir -p "$SPECS_DIR"
 
 # Function to generate branch name with stop word filtering and length filtering
@@ -280,7 +316,7 @@ fi
 FEATURE_DIR="$SPECS_DIR/$BRANCH_NAME"
 mkdir -p "$FEATURE_DIR"
 
-TEMPLATE="$REPO_ROOT/.specify/templates/spec-template.md"
+TEMPLATE="$WORKSPACE_ROOT/.specify/templates/spec-template.md"
 SPEC_FILE="$FEATURE_DIR/spec.md"
 if [ -f "$TEMPLATE" ]; then cp "$TEMPLATE" "$SPEC_FILE"; else touch "$SPEC_FILE"; fi
 
