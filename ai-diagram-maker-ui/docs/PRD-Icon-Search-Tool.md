@@ -1,9 +1,25 @@
 # Product Requirements Document: Icon Search Tool
 ## icons.aidiagrammaker.com
 
-**Version**: 1.0  
+**Version**: 1.1  
 **Date**: January 31, 2026  
 **Status**: Planning Phase
+
+### Key Simplifications (v1.1)
+
+This simplified version focuses on speed and ease of implementation:
+
+- **No Database**: All data stored in JSON files (`icons.json`, `categories.json`)
+- **In-Memory Search**: Lightning-fast keyword search with index built at startup
+- **Minimal Metadata**: 
+  - Single `name` field (no duplicate slug)
+  - Single `keywords` array (combines aliases + tags)
+  - No `variants`, `analytics`, or `SVG metadata` fields
+- **No SVG Storage**: Only URLs stored
+  - Hosted icons: Point to `public/icons/{id}.svg`
+  - Referenced icons: Point to external CDNs directly
+- **Stateless API**: Simple REST endpoints with no authentication required
+- **Fast Development**: 2 weeks to MVP instead of 4 weeks
 
 ---
 
@@ -20,8 +36,9 @@ Create a dedicated icon search and hosting platform that enables users to easily
 ### Success Metrics
 - **V1 Goal**: 5,000-10,000 curated icons across major categories
 - **Usage Target**: Enable 70%+ of generated diagrams to use contextually relevant icons
-- **API Performance**: <100ms p95 search response time
+- **API Performance**: <10ms in-memory search response time
 - **User Satisfaction**: Manual search finds relevant icon within 3 queries 85%+ of the time
+- **Simplicity**: Zero database maintenance, simple JSON updates
 
 ---
 
@@ -56,16 +73,16 @@ Create a dedicated icon search and hosting platform that enables users to easily
 #### Hybrid Storage Strategy
 
 **Mixed Storage Architecture**:
-- **Locally Hosted Icons**: Custom icons, frequently used icons, modified variants
-  - Stored in database + file system
-  - Served from our CDN at `https://icons.aidiagrammaker.com/cdn/{icon-id}.svg`
-  - Full control over availability and customization
+- **Locally Hosted Icons**: Custom icons and critical icons
+  - Stored as static files in `public/icons/` directory
+  - Served from `https://icons.aidiagrammaker.com/icons/{icon-id}.svg`
+  - Full control over availability
   
 - **Third-Party Referenced Icons**: Open-source library icons
-  - Metadata stored in our database for search
-  - SVG content referenced via external CDN URLs
+  - Metadata stored in JSON file for search
+  - SVG accessed via external CDN URLs directly
   - Examples: jsdelivr CDN for Lucide/Heroicons, icons.terrastruct.com
-  - Reduces storage costs and bandwidth for rarely used icons
+  - Zero storage cost for rarely used icons
 
 **Storage Decision Logic**:
 ```typescript
@@ -77,18 +94,16 @@ enum IconStorageType {
 // Decision criteria for storage type
 function determineStorageType(icon: IconSource): IconStorageType {
   if (icon.isCustom) return IconStorageType.HOSTED;
-  if (icon.usageCount > 100) return IconStorageType.HOSTED; // Popular icons
-  if (icon.requiresCustomization) return IconStorageType.HOSTED;
   return IconStorageType.REFERENCED; // Default for third-party
 }
 ```
 
 **Benefits of Hybrid Approach**:
-- **Cost Efficiency**: Don't duplicate storage for 10,000+ rarely used icons
-- **Reliability**: Host critical/popular icons ourselves
-- **Flexibility**: Can migrate icons from referenced → hosted as they gain popularity
-- **Customization**: Full control over hosted icons for color/size variants
-- **Updates**: Third-party icons auto-update at source (or can be frozen if needed)
+- **Cost Efficiency**: No storage costs for 10,000+ third-party icons
+- **Simplicity**: No database required, just JSON files
+- **Speed**: In-memory search, no database queries
+- **Reliability**: Host only critical custom icons
+- **Updates**: Third-party icons auto-update at source
 
 #### Icon Sources (Hybrid Strategy)
 
@@ -110,47 +125,24 @@ function determineStorageType(icon: IconSource): IconStorageType {
 - **Storage**: All custom icons HOSTED locally
 - **Target**: +1,000-2,000 custom icons
 
-#### Icon Metadata Schema
+#### Icon Metadata Schema (Simplified)
 
 ```typescript
 interface Icon {
   id: string;                    // Unique identifier (e.g., "lucide-database")
   name: string;                  // Display name ("Database")
-  slug: string;                  // URL-friendly name ("database")
-  aliases: string[];             // Synonyms for search (["db", "storage", "sql"])
+  keywords: string[];            // Search terms including synonyms (["db", "storage", "sql", "data", "persistence"])
   
   category: string;              // Primary category ("database")
-  subcategories: string[];       // Additional categorization (["storage", "backend"])
-  tags: string[];                // Searchable keywords (["data", "persistence", "rdbms"])
   
   source: string;                // Attribution (e.g., "Lucide Icons")
   sourceUrl?: string;            // Original source URL
   license: string;               // License identifier (e.g., "MIT")
   
   storageType: 'hosted' | 'referenced';  // Storage strategy
-  svgData?: string;              // SVG markup (only if hosted)
-  externalUrl?: string;          // External CDN URL (if referenced)
-  cdnUrl: string;                // Our URL (proxy or direct)
-  
-  // Variants (only for hosted icons)
-  variants?: {
-    primary?: string;
-    secondary?: string;
-    grayscale?: string;
-  };
-  
-  // Analytics
-  popularity: number;            // Calculated score
-  usageCount: number;            // Times used in diagrams
-  searchCount: number;           // Times found via search
-  
-  // Metadata
-  viewBox?: string;              // SVG viewBox for proper scaling
-  defaultSize?: number;          // Recommended size in pixels
-  colorizable: boolean;          // Can colors be customized?
-  
-  createdAt: Date;
-  updatedAt: Date;
+  url: string;                   // Icon URL - local or external based on storageType
+                                 // hosted: https://icons.aidiagrammaker.com/icons/lucide-database.svg
+                                 // referenced: https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/database.svg
 }
 ```
 
@@ -161,39 +153,25 @@ interface Icon {
 {
   id: "custom-aws-rds",
   name: "AWS RDS Database",
-  slug: "aws-rds-database",
-  aliases: ["rds", "aws database", "relational database service"],
+  keywords: ["aws", "rds", "database", "relational", "cloud", "amazon", "postgres", "mysql", "managed"],
   category: "cloud",
-  subcategories: ["aws", "database"],
-  tags: ["amazon", "cloud database", "managed database", "postgres", "mysql"],
   source: "AI Diagram Maker Custom",
   license: "Proprietary",
   storageType: "hosted",
-  svgData: "<svg>...</svg>",
-  cdnUrl: "https://icons.aidiagrammaker.com/cdn/custom-aws-rds.svg",
-  colorizable: true,
-  variants: {
-    primary: "https://icons.aidiagrammaker.com/cdn/custom-aws-rds-primary.svg",
-    secondary: "https://icons.aidiagrammaker.com/cdn/custom-aws-rds-secondary.svg"
-  }
+  url: "https://icons.aidiagrammaker.com/icons/custom-aws-rds.svg"
 }
 
 // Referenced third-party icon
 {
   id: "lucide-database",
   name: "Database",
-  slug: "database",
-  aliases: ["db", "storage", "sql", "data store"],
+  keywords: ["database", "db", "storage", "sql", "data", "persistence", "rdbms", "server"],
   category: "database",
-  subcategories: ["storage", "backend"],
-  tags: ["data", "persistence", "rdbms", "server"],
   source: "Lucide Icons",
   sourceUrl: "https://lucide.dev/icons/database",
   license: "MIT",
   storageType: "referenced",
-  externalUrl: "https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/database.svg",
-  cdnUrl: "https://icons.aidiagrammaker.com/proxy/lucide-database.svg",
-  colorizable: true
+  url: "https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/database.svg"
 }
 ```
 
@@ -204,7 +182,7 @@ interface Icon {
 #### Architecture Overview
 
 ```
-Third-Party Sources → Import Scripts → Metadata Generator → Database → CDN
+Third-Party Sources → Import Scripts → Metadata Generator → JSON Files → Local Storage (hosted only)
 ```
 
 #### Import Script Structure
@@ -221,13 +199,13 @@ scripts/icon-import/
 ├── lib/
 │   ├── metadata-generator.ts # AI-powered metadata generation
 │   ├── icon-processor.ts     # SVG processing utilities
-│   ├── database-uploader.ts  # Bulk database operations
-│   └── cdn-uploader.ts       # Upload to CDN/storage
+│   └── json-writer.ts        # Write icons.json file
 ├── config/
 │   ├── category-mappings.ts  # Category mapping rules
-│   └── tag-templates.ts      # Tag generation templates
+│   └── keyword-templates.ts  # Keyword generation templates
 └── data/
     ├── manual-overrides.json # Manual corrections
+    ├── icons.json            # Generated icon index
     └── import-logs/          # Import history logs
 ```
 
@@ -240,7 +218,6 @@ scripts/icon-import/
 
 import { promises as fs } from 'fs';
 import path from 'path';
-import { PrismaClient } from '@prisma/client';
 
 interface LucideIconSource {
   name: string;
@@ -267,21 +244,16 @@ async function importLucideIcons() {
   const icons: IconImportData[] = [];
   
   for (const filename of svgFiles) {
-    const svgPath = path.join(lucideIconsPath, filename);
-    const svgContent = await fs.readFile(svgPath, 'utf-8');
-    
     // Extract name from filename: "database.svg" -> "database"
     const name = filename.replace('.svg', '');
     
     // Generate external URL (jsdelivr CDN)
-    const externalUrl = `https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/${filename}`;
+    const url = `https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/${filename}`;
     
     icons.push({
       filename,
       name: toTitleCase(name.replace(/-/g, ' ')),
-      slug: name,
-      svgContent,
-      externalUrl,
+      url,
       source: 'Lucide Icons',
       sourceUrl: `https://lucide.dev/icons/${name}`,
       license: 'MIT',
@@ -289,11 +261,11 @@ async function importLucideIcons() {
     });
   }
   
-  // Step 2: Generate metadata
+  // Step 2: Generate metadata (keywords and category)
   await generateMetadataForIcons(icons);
   
-  // Step 3: Upload to database
-  await bulkUploadIcons(icons);
+  // Step 3: Write to JSON file
+  await writeIconsToJSON(icons);
   
   console.log(`✓ Imported ${icons.length} Lucide icons`);
 }
@@ -301,21 +273,15 @@ async function importLucideIcons() {
 interface IconImportData {
   filename: string;
   name: string;
-  slug: string;
-  svgContent: string;
-  externalUrl: string;
+  url: string;
   source: string;
   sourceUrl: string;
   license: string;
   storageType: 'hosted' | 'referenced';
   
   // Generated by metadata generator
-  aliases?: string[];
+  keywords?: string[];
   category?: string;
-  subcategories?: string[];
-  tags?: string[];
-  viewBox?: string;
-  colorizable?: boolean;
 }
 ```
 
@@ -329,10 +295,6 @@ import { Octokit } from '@octokit/rest';
 async function importTerrastructIcons() {
   const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
   
-  // Clone or download icon repository
-  const repo = 'terrastruct/icons';
-  const path = 'icons';
-  
   const { data: files } = await octokit.rest.repos.getContent({
     owner: 'terrastruct',
     repo: 'icons',
@@ -343,21 +305,10 @@ async function importTerrastructIcons() {
   
   for (const file of files) {
     if (file.type === 'file' && file.name.endsWith('.svg')) {
-      // Download SVG content
-      const { data: content } = await octokit.rest.repos.getContent({
-        owner: 'terrastruct',
-        repo: 'icons',
-        path: file.path
-      });
-      
-      const svgContent = Buffer.from(content.content, 'base64').toString();
-      
       icons.push({
         filename: file.name,
         name: toTitleCase(file.name.replace('.svg', '').replace(/-/g, ' ')),
-        slug: file.name.replace('.svg', ''),
-        svgContent,
-        externalUrl: `https://icons.terrastruct.com/${file.name}`,
+        url: `https://icons.terrastruct.com/${file.name}`,
         source: 'Terrastruct Icons',
         sourceUrl: 'https://icons.terrastruct.com',
         license: 'Free Use',
@@ -367,7 +318,7 @@ async function importTerrastructIcons() {
   }
   
   await generateMetadataForIcons(icons);
-  await bulkUploadIcons(icons);
+  await writeIconsToJSON(icons);
 }
 ```
 
@@ -384,26 +335,22 @@ async function importSimpleIcons() {
   // Simple Icons provides a JSON index
   for (const [key, icon] of Object.entries(simpleIcons)) {
     const slug = icon.slug;
-    const externalUrl = `https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${slug}.svg`;
+    const url = `https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${slug}.svg`;
     
     icons.push({
       filename: `${slug}.svg`,
       name: icon.title,
-      slug: slug,
-      svgContent: icon.svg, // Simple Icons package includes SVG
-      externalUrl,
+      url,
       source: 'Simple Icons',
       sourceUrl: `https://simpleicons.org/?q=${slug}`,
       license: 'CC0',
       storageType: 'referenced',
-      // Simple Icons includes color info
-      defaultColor: icon.hex,
       category: 'brand' // All Simple Icons are brands
     });
   }
   
   await generateMetadataForIcons(icons);
-  await bulkUploadIcons(icons);
+  await writeIconsToJSON(icons);
 }
 ```
 
@@ -416,18 +363,13 @@ import { OpenAI } from 'openai';
 
 interface MetadataGenerationInput {
   name: string;
-  slug: string;
   source: string;
-  svgContent: string;
   existingCategory?: string;
 }
 
 interface GeneratedMetadata {
-  aliases: string[];
+  keywords: string[];  // Combined search terms (aliases + tags)
   category: string;
-  subcategories: string[];
-  tags: string[];
-  description: string;
 }
 
 export class MetadataGenerator {
@@ -445,22 +387,15 @@ export class MetadataGenerator {
     
 Icon: ${input.name}
 Source: ${input.source}
-Filename: ${input.slug}
 
 Analyze this icon and generate:
-1. Aliases: Alternative names or synonyms (3-7 words)
-2. Primary category: One of [database, server, cloud, user, network, security, data, business, device, development]
-3. Subcategories: 2-4 more specific categorizations
-4. Tags: 5-10 searchable keywords that users might use to find this icon
-5. Description: One sentence describing when to use this icon
+1. Keywords: 5-10 searchable terms including synonyms, aliases, and tags (e.g., for "Database": ["database", "db", "storage", "sql", "data", "persistence"])
+2. Primary category: One of [database, server, cloud, user, network, security, data, business, device, development, brand]
 
 Respond in JSON format:
 {
-  "aliases": ["..."],
-  "category": "...",
-  "subcategories": ["..."],
-  "tags": ["..."],
-  "description": "..."
+  "keywords": ["..."],
+  "category": "..."
 }`;
 
     const response = await this.openai.chat.completions.create({
@@ -515,40 +450,28 @@ Respond in JSON format:
 
 // Alternative: Rule-Based Metadata Generation (No AI, faster, free)
 export class RuleBasedMetadataGenerator {
-  private rules: CategoryRule[];
   private synonymDictionary: Record<string, string[]>;
   
   constructor() {
-    this.rules = loadCategoryRules();
     this.synonymDictionary = loadSynonymDictionary();
   }
   
   generateMetadata(input: MetadataGenerationInput): GeneratedMetadata {
     const name = input.name.toLowerCase();
-    const slug = input.slug.toLowerCase();
     
     // Rule-based category detection
-    const category = this.detectCategory(name, slug);
+    const category = this.detectCategory(name);
     
-    // Generate aliases from name variations
-    const aliases = this.generateAliases(name, slug);
-    
-    // Generate tags from category and name
-    const tags = this.generateTags(name, slug, category);
-    
-    // Subcategories from rules
-    const subcategories = this.detectSubcategories(name, slug, category);
+    // Generate keywords (combines aliases, tags, and name variations)
+    const keywords = this.generateKeywords(name, category);
     
     return {
-      aliases,
-      category,
-      subcategories,
-      tags,
-      description: `${input.name} icon for use in diagrams`
+      keywords,
+      category
     };
   }
   
-  private detectCategory(name: string, slug: string): string {
+  private detectCategory(name: string): string {
     // Pattern matching
     const patterns: Record<string, RegExp[]> = {
       database: [/database|db|sql|postgres|mysql|mongo|redis/i],
@@ -560,11 +483,12 @@ export class RuleBasedMetadataGenerator {
       development: [/code|git|npm|node|react|python|java/i],
       business: [/chart|graph|analytics|report|document/i],
       device: [/mobile|desktop|laptop|phone|tablet/i],
-      data: [/data|analytics|warehouse|pipeline|etl/i]
+      data: [/data|analytics|warehouse|pipeline|etl/i],
+      brand: [/google|aws|azure|facebook|twitter|github/i]
     };
     
     for (const [category, regexes] of Object.entries(patterns)) {
-      if (regexes.some(regex => regex.test(name) || regex.test(slug))) {
+      if (regexes.some(regex => regex.test(name))) {
         return category;
       }
     }
@@ -572,72 +496,52 @@ export class RuleBasedMetadataGenerator {
     return 'general';
   }
   
-  private generateAliases(name: string, slug: string): string[] {
-    const aliases = new Set<string>();
-    
-    // Add slug variations
-    aliases.add(slug);
-    aliases.add(slug.replace(/-/g, ' '));
-    
-    // Add name variations
-    const words = name.split(' ');
-    if (words.length > 1) {
-      // Acronym
-      aliases.add(words.map(w => w[0]).join('').toLowerCase());
-      // First word only
-      aliases.add(words[0].toLowerCase());
-    }
-    
-    // Lookup synonyms
-    const synonyms = this.synonymDictionary[slug] || [];
-    synonyms.forEach(s => aliases.add(s));
-    
-    // Remove the main name itself
-    aliases.delete(name.toLowerCase());
-    
-    return Array.from(aliases).slice(0, 7);
-  }
-  
-  private generateTags(name: string, slug: string, category: string): string[] {
-    const tags = new Set<string>();
+  private generateKeywords(name: string, category: string): string[] {
+    const keywords = new Set<string>();
     
     // Add category
-    tags.add(category);
+    keywords.add(category);
+    
+    // Add name itself (normalized)
+    keywords.add(name);
     
     // Add words from name
-    name.split(' ').forEach(word => {
-      if (word.length > 2) tags.add(word.toLowerCase());
+    const words = name.split(/[\s-]+/);
+    words.forEach(word => {
+      if (word.length > 2) {
+        keywords.add(word.toLowerCase());
+      }
     });
     
-    // Add words from slug
-    slug.split('-').forEach(word => {
-      if (word.length > 2) tags.add(word);
-    });
+    // Add acronyms for multi-word names
+    if (words.length > 1) {
+      const acronym = words.map(w => w[0]).join('').toLowerCase();
+      keywords.add(acronym);
+    }
     
-    // Add category-related tags
-    const categoryTags: Record<string, string[]> = {
+    // Lookup synonyms from dictionary
+    const synonyms = this.synonymDictionary[name] || [];
+    synonyms.forEach(s => keywords.add(s));
+    
+    // Add category-related keywords
+    const categoryKeywords: Record<string, string[]> = {
       database: ['data', 'storage', 'persistence', 'backend'],
       server: ['compute', 'backend', 'infrastructure', 'hosting'],
       cloud: ['saas', 'paas', 'infrastructure', 'remote'],
-      // ... more mappings
+      user: ['person', 'profile', 'account', 'member'],
+      network: ['connection', 'internet', 'lan', 'wan'],
+      security: ['protection', 'encryption', 'authentication'],
+      development: ['programming', 'software', 'engineering'],
+      business: ['corporate', 'enterprise', 'organization'],
+      device: ['hardware', 'equipment', 'gadget'],
+      data: ['information', 'metrics', 'statistics']
     };
     
-    const relatedTags = categoryTags[category] || [];
-    relatedTags.forEach(tag => tags.add(tag));
+    const relatedKeywords = categoryKeywords[category] || [];
+    relatedKeywords.forEach(keyword => keywords.add(keyword));
     
-    return Array.from(tags).slice(0, 10);
-  }
-  
-  private detectSubcategories(name: string, slug: string, category: string): string[] {
-    // Context-specific subcategories
-    const subcategories: string[] = [category];
-    
-    // Add source-based subcategories
-    if (slug.includes('aws')) subcategories.push('aws', 'cloud');
-    if (slug.includes('azure')) subcategories.push('azure', 'cloud');
-    if (slug.includes('gcp') || slug.includes('google')) subcategories.push('gcp', 'cloud');
-    
-    return subcategories.filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
+    // Return unique keywords
+    return Array.from(keywords);
   }
 }
 ```
@@ -647,213 +551,103 @@ export class RuleBasedMetadataGenerator {
 ```json
 {
   "database": {
-    "aliases": ["db", "data store", "sql", "rdbms", "storage"],
-    "category": "database",
-    "subcategories": ["storage", "backend", "data"],
-    "tags": ["persistence", "data", "sql", "relational", "server"],
-    "description": "Database or data storage system icon"
+    "keywords": ["database", "db", "storage", "sql", "rdbms", "data", "persistence", "relational"],
+    "category": "database"
   },
   "aws-rds": {
-    "aliases": ["rds", "aws database", "relational database service"],
-    "category": "cloud",
-    "subcategories": ["aws", "database", "managed"],
-    "tags": ["amazon", "cloud", "postgres", "mysql", "aurora"],
-    "description": "AWS RDS managed database service"
+    "keywords": ["aws", "rds", "database", "relational", "amazon", "cloud", "postgres", "mysql", "aurora"],
+    "category": "cloud"
   }
 }
 ```
 
-#### Step 3: SVG Processing
+#### Step 3: Copy Hosted Icons (Optional)
+
+For icons with `storageType: 'hosted'`, copy the SVG files to the public directory:
 
 ```typescript
 // scripts/icon-import/lib/icon-processor.ts
 
-import { optimize } from 'svgo';
-import * as cheerio from 'cheerio';
+import { promises as fs } from 'fs';
+import path from 'path';
 
-export class IconProcessor {
-  extractViewBox(svgContent: string): string | undefined {
-    const $ = cheerio.load(svgContent, { xmlMode: true });
-    return $('svg').attr('viewBox');
-  }
-  
-  isColorizable(svgContent: string): boolean {
-    // Check if SVG uses fill/stroke attributes that can be customized
-    const $ = cheerio.load(svgContent, { xmlMode: true });
-    const fills = $('[fill]').length;
-    const strokes = $('[stroke]').length;
-    return fills > 0 || strokes > 0;
-  }
-  
-  optimizeSvg(svgContent: string): string {
-    const result = optimize(svgContent, {
-      plugins: [
-        'removeDoctype',
-        'removeXMLProcInst',
-        'removeComments',
-        'removeMetadata',
-        'removeEditorsNSData',
-        'cleanupAttrs',
-        'mergeStyles',
-        'inlineStyles',
-        'minifyStyles',
-        'cleanupIds',
-        'removeUselessDefs',
-        'cleanupNumericValues',
-        'convertColors',
-        'removeUnknownsAndDefaults',
-        'removeNonInheritableGroupAttrs',
-        'removeUselessStrokeAndFill',
-        'removeViewBox',
-        'cleanupEnableBackground',
-        'removeHiddenElems',
-        'removeEmptyText',
-        'convertShapeToPath',
-        'convertEllipseToCircle',
-        'moveElemsAttrsToGroup',
-        'moveGroupAttrsToElems',
-        'collapseGroups',
-        'convertPathData',
-        'convertTransform',
-        'removeEmptyAttrs',
-        'removeEmptyContainers',
-        'mergePaths',
-        'removeUnusedNS',
-        'sortDefsChildren',
-        'removeTitle',
-        'removeDesc'
-      ]
-    });
-    
-    return result.data;
-  }
-  
-  sanitizeSvg(svgContent: string): string {
-    // Remove potentially malicious content
-    const $ = cheerio.load(svgContent, { xmlMode: true });
-    
-    // Remove script tags
-    $('script').remove();
-    
-    // Remove event handlers
-    $('[onclick], [onload], [onerror]').removeAttr('onclick onload onerror');
-    
-    // Remove external references
-    $('[href^="javascript:"]').remove();
-    
-    return $.xml();
-  }
-}
-```
-
-#### Step 4: Database Upload
-
-```typescript
-// scripts/icon-import/lib/database-uploader.ts
-
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
-
-export async function bulkUploadIcons(icons: IconImportData[]) {
-  console.log(`Uploading ${icons.length} icons to database...`);
-  
-  // Use Prisma transaction for bulk insert
-  const batchSize = 100;
-  
-  for (let i = 0; i < icons.length; i += batchSize) {
-    const batch = icons.slice(i, i + batchSize);
-    
-    await prisma.$transaction(
-      batch.map(icon => 
-        prisma.icon.upsert({
-          where: { id: icon.id || `${icon.source}-${icon.slug}` },
-          update: {
-            name: icon.name,
-            aliases: icon.aliases || [],
-            category: icon.category || 'general',
-            subcategories: icon.subcategories || [],
-            tags: icon.tags || [],
-            source: icon.source,
-            sourceUrl: icon.sourceUrl,
-            license: icon.license,
-            storageType: icon.storageType,
-            svgData: icon.storageType === 'hosted' ? icon.svgContent : null,
-            externalUrl: icon.storageType === 'referenced' ? icon.externalUrl : null,
-            cdnUrl: icon.cdnUrl,
-            viewBox: icon.viewBox,
-            colorizable: icon.colorizable || false,
-            updatedAt: new Date()
-          },
-          create: {
-            id: icon.id || `${icon.source}-${icon.slug}`,
-            name: icon.name,
-            slug: icon.slug,
-            aliases: icon.aliases || [],
-            category: icon.category || 'general',
-            subcategories: icon.subcategories || [],
-            tags: icon.tags || [],
-            source: icon.source,
-            sourceUrl: icon.sourceUrl,
-            license: icon.license,
-            storageType: icon.storageType,
-            svgData: icon.storageType === 'hosted' ? icon.svgContent : null,
-            externalUrl: icon.storageType === 'referenced' ? icon.externalUrl : null,
-            cdnUrl: icon.cdnUrl || generateCdnUrl(icon),
-            viewBox: icon.viewBox,
-            colorizable: icon.colorizable || false,
-            popularity: 0,
-            usageCount: 0
-          }
-        })
-      )
-    );
-    
-    console.log(`✓ Uploaded batch ${i / batchSize + 1}/${Math.ceil(icons.length / batchSize)}`);
-  }
-  
-  console.log('✓ All icons uploaded successfully');
-}
-
-function generateCdnUrl(icon: IconImportData): string {
-  if (icon.storageType === 'referenced') {
-    // Proxy URL through our CDN
-    return `https://icons.aidiagrammaker.com/proxy/${icon.slug}.svg`;
-  } else {
-    // Direct hosted URL
-    return `https://icons.aidiagrammaker.com/cdn/${icon.slug}.svg`;
-  }
-}
-```
-
-#### Step 5: CDN Deployment (Hosted Icons Only)
-
-```typescript
-// scripts/icon-import/lib/cdn-uploader.ts
-
-import { put } from '@vercel/blob';
-import { writeFileSync } from 'fs';
-
-export async function uploadToCDN(icons: IconImportData[]) {
+export async function copyHostedIcons(icons: IconImportData[]) {
   const hostedIcons = icons.filter(icon => icon.storageType === 'hosted');
   
-  console.log(`Uploading ${hostedIcons.length} hosted icons to CDN...`);
+  console.log(`Copying ${hostedIcons.length} hosted icons...`);
+  
+  const publicIconsDir = path.join(process.cwd(), 'public/icons');
+  await fs.mkdir(publicIconsDir, { recursive: true });
   
   for (const icon of hostedIcons) {
-    // Upload to Vercel Blob Storage
-    const blob = await put(`icons/${icon.slug}.svg`, icon.svgContent, {
-      access: 'public',
-      contentType: 'image/svg+xml',
-      cacheControlMaxAge: 31536000 // 1 year
-    });
-    
-    console.log(`✓ Uploaded ${icon.slug} to ${blob.url}`);
-    
-    // Also save locally for backup
-    writeFileSync(`public/cdn/${icon.slug}.svg`, icon.svgContent);
+    if (icon.svgContent) {
+      const filename = `${icon.id}.svg`;
+      const destPath = path.join(publicIconsDir, filename);
+      await fs.writeFile(destPath, icon.svgContent);
+      console.log(`✓ Copied ${filename}`);
+    }
   }
   
-  console.log('✓ CDN upload complete');
+  console.log('✓ All hosted icons copied');
+}
+```
+
+#### Step 4: Write to JSON
+
+```typescript
+// scripts/icon-import/lib/json-writer.ts
+
+import { promises as fs } from 'fs';
+import path from 'path';
+
+export async function writeIconsToJSON(icons: IconImportData[]) {
+  console.log(`Writing ${icons.length} icons to JSON...`);
+  
+  const outputPath = path.join(process.cwd(), 'scripts/icon-import/data/icons.json');
+  
+  const iconData = icons.map(icon => ({
+    id: icon.id || `${icon.source.toLowerCase().replace(/\s+/g, '-')}-${icon.name.toLowerCase().replace(/\s+/g, '-')}`,
+    name: icon.name,
+    keywords: icon.keywords || [],
+    category: icon.category || 'general',
+    source: icon.source,
+    sourceUrl: icon.sourceUrl,
+    license: icon.license,
+    storageType: icon.storageType,
+    url: icon.url
+  }));
+  
+  await fs.writeFile(outputPath, JSON.stringify(iconData, null, 2));
+  
+  console.log('✓ Icons written to icons.json');
+  console.log(`✓ Total icons: ${iconData.length}`);
+}
+```
+
+#### Step 5: Generate Category Index
+
+```typescript
+// scripts/icon-import/lib/json-writer.ts
+
+export async function generateCategoryIndex(icons: IconImportData[]) {
+  console.log('Generating category index...');
+  
+  const categoryMap = new Map<string, number>();
+  
+  icons.forEach(icon => {
+    const category = icon.category || 'general';
+    categoryMap.set(category, (categoryMap.get(category) || 0) + 1);
+  });
+  
+  const categories = Array.from(categoryMap.entries()).map(([name, count]) => ({
+    name,
+    count
+  })).sort((a, b) => b.count - a.count);
+  
+  const outputPath = path.join(process.cwd(), 'scripts/icon-import/data/categories.json');
+  await fs.writeFile(outputPath, JSON.stringify(categories, null, 2));
+  
+  console.log('✓ Category index generated');
 }
 ```
 
@@ -866,6 +660,8 @@ import { importLucideIcons } from './import-lucide';
 import { importHeroicons } from './import-heroicons';
 import { importSimpleIcons } from './import-simple-icons';
 import { importTerrastructIcons } from './import-terrastruct';
+import { readFileSync } from 'fs';
+import path from 'path';
 
 async function importAllIcons() {
   console.log('=== Starting Icon Import Pipeline ===\n');
@@ -879,14 +675,21 @@ async function importAllIcons() {
     await importSimpleIcons();
     await importTerrastructIcons();
     
+    // Generate category index
+    const iconsPath = path.join(process.cwd(), 'scripts/icon-import/data/icons.json');
+    const icons = JSON.parse(readFileSync(iconsPath, 'utf-8'));
+    await generateCategoryIndex(icons);
+    
     // Generate summary report
-    const stats = await generateImportStats();
+    const hostedCount = icons.filter(i => i.storageType === 'hosted').length;
+    const referencedCount = icons.filter(i => i.storageType === 'referenced').length;
+    const categories = [...new Set(icons.map(i => i.category))];
     
     console.log('\n=== Import Summary ===');
-    console.log(`Total icons: ${stats.totalIcons}`);
-    console.log(`Hosted: ${stats.hostedIcons}`);
-    console.log(`Referenced: ${stats.referencedIcons}`);
-    console.log(`Categories: ${stats.categories.join(', ')}`);
+    console.log(`Total icons: ${icons.length}`);
+    console.log(`Hosted: ${hostedCount}`);
+    console.log(`Referenced: ${referencedCount}`);
+    console.log(`Categories: ${categories.join(', ')}`);
     console.log(`Duration: ${((Date.now() - startTime) / 1000).toFixed(2)}s`);
     
   } catch (error) {
@@ -914,95 +717,153 @@ importAllIcons();
 
 ---
 
-### 3.3 Icon URL Proxy Service
+### 3.3 Icon Data Loading
 
-For referenced icons, implement a proxy endpoint to provide consistent URLs and caching:
+Icons are loaded from a static JSON file at startup:
 
 ```typescript
-// app/api/v1/proxy/[...icon]/route.ts
+// lib/icon-data.ts
 
-import { NextRequest, NextResponse } from 'next/server';
-import { redis } from '@/lib/redis';
-import { prisma } from '@/lib/prisma';
+import iconsData from '@/scripts/icon-import/data/icons.json';
+import categoriesData from '@/scripts/icon-import/data/categories.json';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { icon: string[] } }
-) {
-  const iconSlug = params.icon.join('/').replace('.svg', '');
-  
-  // Get icon metadata
-  const icon = await prisma.icon.findUnique({
-    where: { slug: iconSlug }
-  });
-  
-  if (!icon || icon.storageType !== 'referenced') {
-    return NextResponse.json({ error: 'Icon not found' }, { status: 404 });
-  }
-  
-  // Check cache
-  const cacheKey = `proxy:${iconSlug}`;
-  const cached = await redis.get(cacheKey);
-  
-  if (cached) {
-    return new NextResponse(cached, {
-      headers: {
-        'Content-Type': 'image/svg+xml',
-        'Cache-Control': 'public, max-age=31536000, immutable'
-      }
-    });
-  }
-  
-  // Fetch from external URL
-  const response = await fetch(icon.externalUrl!);
-  const svgContent = await response.text();
-  
-  // Cache for 7 days
-  await redis.set(cacheKey, svgContent, 'EX', 604800);
-  
-  return new NextResponse(svgContent, {
-    headers: {
-      'Content-Type': 'image/svg+xml',
-      'Cache-Control': 'public, max-age=31536000, immutable'
-    }
-  });
+export interface Icon {
+  id: string;
+  name: string;
+  keywords: string[];
+  category: string;
+  source: string;
+  sourceUrl?: string;
+  license: string;
+  storageType: 'hosted' | 'referenced';
+  url: string;
 }
+
+export interface Category {
+  name: string;
+  count: number;
+}
+
+// Load all icons
+export const icons: Icon[] = iconsData;
+
+// Load categories
+export const categories: Category[] = categoriesData;
+
+// Create search index
+export const iconSearchIndex = new Map<string, Icon[]>();
+
+// Build keyword index for fast searching
+icons.forEach(icon => {
+  icon.keywords.forEach(keyword => {
+    const normalized = keyword.toLowerCase();
+    if (!iconSearchIndex.has(normalized)) {
+      iconSearchIndex.set(normalized, []);
+    }
+    iconSearchIndex.get(normalized)!.push(icon);
+  });
+  
+  // Also index by name
+  const normalizedName = icon.name.toLowerCase();
+  if (!iconSearchIndex.has(normalizedName)) {
+    iconSearchIndex.set(normalizedName, []);
+  }
+  iconSearchIndex.get(normalizedName)!.push(icon);
+});
 ```
 
 ---
 
 ### 3.4 Search Functionality
 
-#### Smart Tag-Based Search
+#### Keyword-Based Search
 
 **Core Algorithm**:
 1. Exact name match (highest priority)
-2. Alias/synonym matching
-3. Category/tag fuzzy matching
-4. Popularity ranking (when available)
+2. Keyword matching
+3. Category filtering
+4. Partial matching for compound words
 
 **Search Features**:
 - **Query normalization**: Handle plurals, case variations
-- **Synonym expansion**: "money" → "cash", "wallet", "coin", "dollar", "payment"
+- **Keyword matching**: Search across all keywords field
 - **Category filtering**: Filter by "database", "user", "network", "cloud", etc.
-- **Multi-term search**: "blue database" matches database icons with blue variants
+- **Multi-term search**: "cloud database" matches icons with both keywords
 
-**Search Response Format**:
+**Search Implementation**:
 
 ```typescript
-interface SearchResponse {
-  query: string;
-  results: SearchResult[];
-  totalResults: number;
-  page: number;
-  pageSize: number;
-  searchTime: number; // milliseconds
+// lib/icon-search.ts
+
+import { icons, iconSearchIndex, type Icon } from './icon-data';
+
+export interface SearchOptions {
+  category?: string;
+  storageType?: 'hosted' | 'referenced' | 'all';
+  limit?: number;
 }
 
-interface SearchResult {
+export interface SearchResult {
   icon: Icon;
   relevanceScore: number;
-  matchType: 'exact' | 'alias' | 'category' | 'tag';
+  matchType: 'exact' | 'keyword' | 'partial';
+}
+
+export function searchIcons(query: string, options: SearchOptions = {}): SearchResult[] {
+  const normalizedQuery = query.toLowerCase().trim();
+  const results: SearchResult[] = [];
+  const seen = new Set<string>();
+  
+  // Exact name matches
+  icons.forEach(icon => {
+    if (icon.name.toLowerCase() === normalizedQuery) {
+      results.push({ icon, relevanceScore: 100, matchType: 'exact' });
+      seen.add(icon.id);
+    }
+  });
+  
+  // Keyword matches
+  const matchedIcons = iconSearchIndex.get(normalizedQuery) || [];
+  matchedIcons.forEach(icon => {
+    if (!seen.has(icon.id)) {
+      results.push({ icon, relevanceScore: 80, matchType: 'keyword' });
+      seen.add(icon.id);
+    }
+  });
+  
+  // Partial matches
+  icons.forEach(icon => {
+    if (!seen.has(icon.id)) {
+      const nameMatch = icon.name.toLowerCase().includes(normalizedQuery);
+      const keywordMatch = icon.keywords.some(k => k.toLowerCase().includes(normalizedQuery));
+      
+      if (nameMatch || keywordMatch) {
+        results.push({ icon, relevanceScore: 50, matchType: 'partial' });
+        seen.add(icon.id);
+      }
+    }
+  });
+  
+  // Apply filters
+  let filtered = results;
+  
+  if (options.category) {
+    filtered = filtered.filter(r => r.icon.category === options.category);
+  }
+  
+  if (options.storageType && options.storageType !== 'all') {
+    filtered = filtered.filter(r => r.icon.storageType === options.storageType);
+  }
+  
+  // Sort by relevance
+  filtered.sort((a, b) => b.relevanceScore - a.relevanceScore);
+  
+  // Apply limit
+  if (options.limit) {
+    filtered = filtered.slice(0, options.limit);
+  }
+  
+  return filtered;
 }
 ```
 
@@ -1015,65 +876,75 @@ interface SearchResult {
 **GET /api/v1/icons/search**
 
 ```typescript
-Query Parameters:
-- q: string (required) - Search query
-- category?: string - Filter by category
-- storageType?: 'hosted' | 'referenced' | 'all' (default: 'all')
-- limit?: number (default: 20, max: 100)
-- page?: number (default: 1)
-- variant?: 'original' | 'primary' | 'secondary' | 'grayscale'
+// app/api/v1/icons/search/route.ts
 
-Response: SearchResponse
+import { searchIcons } from '@/lib/icon-search';
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function GET(request: NextRequest) {
+  const searchParams = request.nextUrl.searchParams;
+  const query = searchParams.get('q');
+  
+  if (!query) {
+    return NextResponse.json({ error: 'Query parameter required' }, { status: 400 });
+  }
+  
+  const results = searchIcons(query, {
+    category: searchParams.get('category') || undefined,
+    storageType: (searchParams.get('storageType') as any) || 'all',
+    limit: parseInt(searchParams.get('limit') || '20')
+  });
+  
+  return NextResponse.json({
+    query,
+    results: results.map(r => r.icon),
+    totalResults: results.length
+  });
+}
 ```
 
 **GET /api/v1/icons/:id**
 
 ```typescript
-Path Parameters:
-- id: string - Icon identifier
+// app/api/v1/icons/[id]/route.ts
 
-Response: Icon
-```
+import { icons } from '@/lib/icon-data';
+import { NextResponse } from 'next/server';
 
-**GET /api/v1/icons/:id/svg**
-
-```typescript
-Query Parameters:
-- color?: string (hex code without #)
-- size?: number (default: 24, max: 512)
-
-Response: SVG Content-Type with customized icon
-Note: Only works for hosted icons with colorizable=true
+export async function GET(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  const icon = icons.find(i => i.id === params.id);
+  
+  if (!icon) {
+    return NextResponse.json({ error: 'Icon not found' }, { status: 404 });
+  }
+  
+  return NextResponse.json(icon);
+}
 ```
 
 **GET /api/v1/categories**
 
 ```typescript
-Response: { 
-  categories: Array<{
-    name: string;
-    count: number;
-    subcategories?: string[];
-  }>, 
-  totalIcons: number 
+// app/api/v1/categories/route.ts
+
+import { categories, icons } from '@/lib/icon-data';
+import { NextResponse } from 'next/server';
+
+export async function GET() {
+  return NextResponse.json({
+    categories,
+    totalIcons: icons.length
+  });
 }
-```
-
-**GET /api/v1/proxy/:slug**
-
-```typescript
-Path Parameters:
-- slug: string - Icon slug
-
-Response: SVG content (proxied from external source for referenced icons)
 ```
 
 #### Authentication
 
-- **API Key**: Required for all endpoints
-- **Rate Limiting**: 1,000 requests/day per key (free tier)
-- **Header**: `X-API-Key: {key}`
-- **Future tiers**: 10,000/day (pro), unlimited (enterprise)
+- **API Key**: Not required for initial version (public access)
+- **Rate Limiting**: Consider adding in future if needed
 
 #### Error Responses
 
@@ -1082,36 +953,14 @@ interface ErrorResponse {
   error: string;
   message: string;
   statusCode: number;
-  details?: any;
 }
 ```
 
 ---
 
-### 3.6 Icon Customization API
-
-**Dynamic SVG Generation** (Hosted Icons Only):
-
-- **Color customization**: Apply hex color to SVG paths
-- **Size customization**: Scale viewBox and dimensions
-- **Format**: Return optimized SVG markup
-
-**Example Request**:
-
-```
-GET /api/v1/icons/lucide-database/svg?color=3B82F6&size=32
-```
-
-**Implementation Notes**:
-
-- Server-side SVG manipulation using `cheerio`
-- Cache generated variants in Redis
-- Validate color codes to prevent injection
-- Only works for `storageType: 'hosted'` and `colorizable: true`
-
 ---
 
-### 3.7 Web Interface (Manual Search)
+### 3.6 Web Interface (Manual Search)
 
 #### Pages Structure
 
@@ -1130,12 +979,11 @@ GET /api/v1/icons/lucide-database/svg?color=3B82F6&size=32
 - Grid view with icon preview
 - Click to copy D2 syntax
 - Icon detail modal with:
-  - Multiple size previews
+  - Icon preview
   - Copy URL button
   - Copy D2 syntax button
   - Attribution info and license
   - Source link
-  - Related icons
   - Storage type indicator
 
 **Browse by Category** (`/categories`)
@@ -1145,26 +993,16 @@ GET /api/v1/icons/lucide-database/svg?color=3B82F6&size=32
 **API Documentation** (`/docs`)
 - Interactive API explorer
 - Code examples (cURL, JavaScript, Python)
-- Authentication guide
-- Rate limit information
-- Proxy vs. direct URL explanation
-
-**Account/API Keys** (`/dashboard`)
-- Generate/revoke API keys
-- View usage statistics
-- Upgrade plan options (future)
+- Hosted vs. referenced URL explanation
 
 #### D2 Integration Example
 
 ```d2
-# Direct URL (works for both hosted and referenced)
-database.icon: https://icons.aidiagrammaker.com/cdn/lucide-database.svg
+# Hosted icon (local)
+database.icon: https://icons.aidiagrammaker.com/icons/custom-aws-rds.svg
 
-# Proxied third-party icon
-userService.icon: https://icons.aidiagrammaker.com/proxy/heroicons-user.svg
-
-# With customization (only for hosted icons)
-database.icon: https://icons.aidiagrammaker.com/cdn/custom-aws-rds.svg?color=3B82F6&size=32
+# Referenced icon (external CDN)
+userService.icon: https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/user.svg
 ```
 
 ---
@@ -1177,111 +1015,61 @@ database.icon: https://icons.aidiagrammaker.com/cdn/custom-aws-rds.svg?color=3B8
 - **Framework**: Next.js 15 with App Router
 - **UI**: Shadcn UI + Tailwind CSS (consistent with main app)
 - **State**: React 19 with URL state management via `nuqs`
-- **Search UX**: Client-side debounced search with instant results
+- **Search UX**: Client-side search with instant results
 
 #### Backend (Next.js API Routes)
 - **API Routes**: Next.js 15 API routes with route handlers
-- **Database**: PostgreSQL (extend existing Prisma setup)
-- **Caching**: Redis for search results and icon metadata
-- **CDN**: Vercel Edge Network for icon delivery
-- **Blob Storage**: Vercel Blob for hosted SVG files
+- **Data Storage**: JSON files (icons.json, categories.json)
+- **In-Memory Index**: Fast keyword search index built at startup
+- **Static Files**: Hosted SVGs served from public directory
 
 #### Icon Storage
-- **Hosted SVGs**: Vercel Blob Storage + database backup
-- **Referenced SVGs**: Metadata in database, external URLs
-- **CDN URLs**: 
-  - Hosted: `https://icons.aidiagrammaker.com/cdn/{icon-id}.svg`
-  - Proxied: `https://icons.aidiagrammaker.com/proxy/{icon-slug}.svg`
+- **Hosted SVGs**: `public/icons/` directory served as static files
+- **Referenced SVGs**: External CDN URLs stored in JSON
+- **Icon URLs**: 
+  - Hosted: `https://icons.aidiagrammaker.com/icons/{icon-id}.svg`
+  - Referenced: Direct external URLs (e.g., `https://cdn.jsdelivr.net/npm/...`)
 
-### 4.2 Database Schema (Prisma)
+### 4.2 Data Structure (JSON Files)
 
-```prisma
-model Icon {
-  id            String   @id @default(cuid())
-  name          String   @db.VarChar(255)
-  slug          String   @unique @db.VarChar(255)
-  aliases       String[]
-  category      String   @db.VarChar(100)
-  subcategories String[]
-  tags          String[]
-  
-  source        String   @db.VarChar(255)
-  sourceUrl     String?  @db.VarChar(512)
-  license       String   @db.VarChar(100)
-  
-  // Storage strategy
-  storageType   StorageType @default(REFERENCED)
-  svgData       String?  @db.Text          // Only for hosted icons
-  externalUrl   String?  @db.VarChar(512)  // Only for referenced icons
-  cdnUrl        String   @db.VarChar(512)  // Our URL (proxy or direct)
-  
-  // SVG metadata
-  viewBox       String?  @db.VarChar(100)
-  defaultSize   Int?     @default(24)
-  colorizable   Boolean  @default(false)
-  
-  // Analytics
-  popularity    Int      @default(0)
-  usageCount    Int      @default(0)
-  searchCount   Int      @default(0)
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  
-  variants      IconVariant[]
-  
-  @@index([category])
-  @@index([slug])
-  @@index([storageType])
-  @@fulltext([name, aliases, tags])
-}
+**icons.json** - Main icon index:
 
-enum StorageType {
-  HOSTED      // We host the SVG file
-  REFERENCED  // External URL reference
-}
+```json
+[
+  {
+    "id": "lucide-database",
+    "name": "Database",
+    "keywords": ["database", "db", "storage", "sql", "data", "persistence"],
+    "category": "database",
+    "source": "Lucide Icons",
+    "sourceUrl": "https://lucide.dev/icons/database",
+    "license": "MIT",
+    "storageType": "referenced",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/database.svg"
+  },
+  {
+    "id": "custom-aws-rds",
+    "name": "AWS RDS Database",
+    "keywords": ["aws", "rds", "database", "cloud", "managed", "postgres", "mysql"],
+    "category": "cloud",
+    "source": "AI Diagram Maker Custom",
+    "license": "Proprietary",
+    "storageType": "hosted",
+    "url": "https://icons.aidiagrammaker.com/icons/custom-aws-rds.svg"
+  }
+]
+```
 
-model IconVariant {
-  id       String @id @default(cuid())
-  iconId   String
-  icon     Icon   @relation(fields: [iconId], references: [id], onDelete: Cascade)
-  
-  type     String @db.VarChar(50) // 'primary', 'secondary', 'grayscale'
-  svgData  String @db.Text
-  cdnUrl   String @db.VarChar(512)
-  
-  @@unique([iconId, type])
-  @@index([iconId])
-}
+**categories.json** - Category index:
 
-model ApiKey {
-  id          String   @id @default(cuid())
-  key         String   @unique @db.VarChar(64)
-  name        String   @db.VarChar(255)
-  userId      String?  // Optional: link to main app user
-  
-  requestCount Int     @default(0)
-  dailyLimit   Int     @default(1000)
-  
-  isActive    Boolean  @default(true)
-  lastUsedAt  DateTime?
-  createdAt   DateTime @default(now())
-  expiresAt   DateTime?
-  
-  @@index([key])
-}
-
-model SearchLog {
-  id        String   @id @default(cuid())
-  query     String   @db.VarChar(255)
-  apiKey    String?  @db.VarChar(64)
-  results   Int      // Number of results returned
-  responseTime Int   // Milliseconds
-  createdAt DateTime @default(now())
-  
-  @@index([query])
-  @@index([createdAt])
-}
+```json
+[
+  { "name": "database", "count": 245 },
+  { "name": "server", "count": 189 },
+  { "name": "cloud", "count": 312 },
+  { "name": "user", "count": 156 },
+  { "name": "brand", "count": 2900 }
+]
 ```
 
 ### 4.3 Architecture Diagram
@@ -1290,55 +1078,59 @@ model SearchLog {
 ┌─────────────────────────────────────────────────────────────┐
 │                     User Facing Layer                        │
 ├─────────────────────────────────────────────────────────────┤
-│  Web UI (Next.js)  │  REST API  │  Proxy Service  │  CDN    │
-└──────┬──────────────┴─────┬──────┴────────┬────────┴─────┬──┘
-       │                    │               │              │
-       │                    │               │              │
-┌──────▼────────────────────▼───────────────▼──────────────▼──┐
+│  Web UI (Next.js)  │  REST API  │  Static File Server       │
+└──────┬──────────────┴─────┬──────┴────────┬─────────────────┘
+       │                    │               │
+       │                    │               │
+┌──────▼────────────────────▼───────────────▼─────────────────┐
 │                     Data Layer                               │
 ├─────────────────────────────────────────────────────────────┤
-│  PostgreSQL        │  Redis Cache  │  Vercel Blob Storage   │
-│  (Icon Metadata)   │  (Search)     │  (Hosted SVGs)         │
+│  JSON Files        │  In-Memory Index  │  public/icons/     │
+│  (icons.json)      │  (Keyword Search) │  (Hosted SVGs)     │
 └─────────────────────────────────────────────────────────────┘
-       │                    │
-       │                    │
-┌──────▼────────────────────▼──────────────────────────────────┐
+       │
+       │
+┌──────▼──────────────────────────────────────────────────────┐
 │                  External Sources                             │
-├──────────────────────────────────────────────────────────────┤
+├─────────────────────────────────────────────────────────────┤
 │  jsdelivr CDN  │  icons.terrastruct.com  │  Google Fonts    │
 │  (Lucide, etc) │  (Terrastruct icons)    │  (Material)      │
-└──────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ### 4.4 Search Implementation
 
-**PostgreSQL Full-Text Search**:
+**In-Memory Keyword Index**:
 
-```sql
--- Create search index
-CREATE INDEX icon_search_idx ON "Icon" 
-USING GIN (to_tsvector('english', 
-  name || ' ' || array_to_string(aliases, ' ') || ' ' || array_to_string(tags, ' ')
-));
+The search index is built at application startup from the JSON file:
 
--- Search query with ranking
-SELECT id, name, category, storage_type,
-  ts_rank(to_tsvector('english', name || ' ' || array_to_string(aliases, ' ')), 
-          plainto_tsquery('english', $1)) as rank
-FROM "Icon"
-WHERE to_tsvector('english', name || ' ' || array_to_string(aliases, ' ')) 
-      @@ plainto_tsquery('english', $1)
-ORDER BY rank DESC, popularity DESC
-LIMIT 20;
+```typescript
+// lib/icon-data.ts
+
+// Map: keyword -> Icon[]
+const iconSearchIndex = new Map<string, Icon[]>();
+
+// Build index
+icons.forEach(icon => {
+  // Index by all keywords
+  icon.keywords.forEach(keyword => {
+    const normalized = keyword.toLowerCase();
+    if (!iconSearchIndex.has(normalized)) {
+      iconSearchIndex.set(normalized, []);
+    }
+    iconSearchIndex.get(normalized)!.push(icon);
+  });
+  
+  // Index by name
+  const normalizedName = icon.name.toLowerCase();
+  if (!iconSearchIndex.has(normalizedName)) {
+    iconSearchIndex.set(normalizedName, []);
+  }
+  iconSearchIndex.get(normalizedName)!.push(icon);
+});
 ```
 
-**Caching Strategy**:
-
-- Cache key: `search:{query}:{category}:{page}:{storageType}`
-- TTL: 1 hour for search results
-- TTL: 24 hours for icon metadata
-- TTL: 7 days for proxied SVG content
-- Invalidate on icon updates
+**No Caching Needed**: All data is in-memory for instant search results
 
 ---
 
@@ -1373,18 +1165,18 @@ to enhance visual clarity.
 ### Icon Property Syntax
 
 \`\`\`d2
-# Basic icon
-database.icon: https://icons.aidiagrammaker.com/cdn/lucide-database.svg
+# Hosted icon
+database.icon: https://icons.aidiagrammaker.com/icons/custom-aws-rds.svg
 
-# Icon with color customization (hosted icons only)
-customNode.icon: https://icons.aidiagrammaker.com/cdn/custom-aws-rds.svg?color=3B82F6
+# Referenced external icon
+server.icon: https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/server.svg
 
 # Multiple nodes with icons
 server: Web Server {
-  icon: https://icons.aidiagrammaker.com/proxy/lucide-server.svg
+  icon: https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/server.svg
 }
 database: PostgreSQL {
-  icon: https://icons.aidiagrammaker.com/cdn/database-postgres.svg?color=10B981
+  icon: https://icons.aidiagrammaker.com/icons/database-postgres.svg
   shape: cylinder
 }
 \`\`\`
@@ -1416,11 +1208,10 @@ When generating diagrams, automatically suggest icons based on node context:
 
 ```typescript
 export class IconService {
-  private apiKey: string;
   private baseUrl = 'https://icons.aidiagrammaker.com/api/v1';
-  private cache = new Map<string, SearchResult>();
+  private cache = new Map<string, any>();
   
-  async searchIcons(query: string, options?: SearchOptions): Promise<SearchResponse> {
+  async searchIcons(query: string, options?: SearchOptions): Promise<any> {
     const cacheKey = `${query}-${JSON.stringify(options)}`;
     
     if (this.cache.has(cacheKey)) {
@@ -1433,9 +1224,7 @@ export class IconService {
       ...options
     });
     
-    const response = await fetch(`${this.baseUrl}/icons/search?${params}`, {
-      headers: { 'X-API-Key': this.apiKey }
-    });
+    const response = await fetch(`${this.baseUrl}/icons/search?${params}`);
     
     const result = await response.json();
     this.cache.set(cacheKey, result);
@@ -1452,7 +1241,7 @@ export class IconService {
     if (results.results.length === 0) return null;
     
     // Return the best match
-    return results.results[0].icon.cdnUrl;
+    return results.results[0].url;
   }
   
   async suggestIconForNode(
@@ -1545,17 +1334,13 @@ export class IconService {
 ```json
 {
   "name": "get_icon_url",
-  "description": "Get the CDN URL for a specific icon by ID",
+  "description": "Get the URL for a specific icon by ID",
   "inputSchema": {
     "type": "object",
     "properties": {
       "iconId": {
         "type": "string",
         "description": "Icon identifier"
-      },
-      "color": {
-        "type": "string",
-        "description": "Optional hex color (without #) - only for hosted icons"
       }
     },
     "required": ["iconId"]
@@ -1569,28 +1354,25 @@ export class IconService {
 
 ### Performance
 
-- **Search Response Time**: <100ms p95 latency
-- **CDN Delivery**: <50ms p95 for icon SVGs
-- **Proxy Latency**: <200ms p95 for referenced icons (with caching)
+- **Search Response Time**: <10ms (in-memory search)
+- **Static File Delivery**: <50ms p95 for hosted SVGs
+- **External URL Response**: Depends on external CDN (typically <100ms)
 - **Uptime**: 99.9% availability
-- **Concurrent Users**: Support 1,000+ simultaneous searches
+- **Concurrent Users**: Support 1,000+ simultaneous searches (no database bottleneck)
 
 ### Security
 
-- **API Key Storage**: Hashed with bcrypt
-- **Rate Limiting**: Redis-based, per-key tracking
 - **Input Validation**: Sanitize all search queries
-- **SVG Sanitization**: Strip malicious scripts from uploaded/imported SVGs
-- **CORS**: Restrict to aidiagrammaker.com domains
-- **Proxy Security**: Validate external URLs before fetching
+- **SVG Sanitization**: Strip malicious scripts from hosted SVGs during import
+- **CORS**: Restrict to aidiagrammaker.com domains (if needed)
+- **Static Files**: Read-only access to public icons directory
 
 ### Scalability
 
-- **Database**: Connection pooling, read replicas for search
-- **Caching**: Redis cluster for high-throughput caching
-- **CDN**: Edge caching for global distribution
-- **Search**: Indexed full-text search, pagination
-- **Blob Storage**: Vercel's global CDN for hosted icons
+- **In-Memory Search**: Lightning-fast, no database queries
+- **Static Files**: Vercel's global CDN for hosted icons
+- **Stateless API**: Horizontally scalable Next.js API routes
+- **JSON Data**: Small footprint (~5-10MB for 10,000 icons)
 
 ### Compliance
 
@@ -1603,28 +1385,26 @@ export class IconService {
 
 ## 8. Launch Plan
 
-### Phase 1: MVP (Weeks 1-4)
+### Phase 1: MVP (Weeks 1-2)
 
 - Set up Next.js 15 project with Shadcn UI
-- Design and implement database schema
 - Build import scripts for Lucide + Heroicons
-- Import 5,000 icons (mix of hosted and referenced)
-- Build REST API (search, get icon, categories, proxy)
+- Import 5,000 icons to JSON file (mix of hosted and referenced)
+- Build in-memory search index
+- Build REST API (search, get icon, categories)
 - Create web interface with search and browse
 - Deploy to icons.aidiagrammaker.com subdomain
 
-### Phase 2: Integration (Weeks 5-6)
+### Phase 2: Integration (Weeks 3-4)
 
 - Integrate IconService into AI Diagram Maker
 - Update D2 language instructions with icon guidelines
 - Implement auto-icon suggestion in diagram generation
 - Add icon preview in diagram editor UI
 
-### Phase 3: Expansion (Weeks 7-12)
+### Phase 3: Expansion (Weeks 5-8)
 
 - Import additional icon libraries (Material, Simple Icons)
-- Implement icon customization API for hosted icons
-- Add usage analytics and popularity ranking
 - Build API documentation portal
 - Launch public beta
 
@@ -1633,9 +1413,6 @@ export class IconService {
 - MCP server implementation
 - Custom icon upload and management
 - Advanced search with AI embeddings
-- Icon variant generation
-- Enterprise features (custom branding, private icons)
-- Migration tool: convert popular referenced icons to hosted
 
 ---
 
@@ -1645,18 +1422,16 @@ export class IconService {
 
 - **Icon Library**: 5,000+ icons across 20+ categories
 - **Storage Mix**: 70% referenced, 30% hosted
-- **API Adoption**: 50+ active API keys
 - **Search Quality**: 85%+ of searches return relevant results in top 3
 - **Integration**: 70%+ of AI-generated diagrams include icons
-- **Performance**: 95th percentile API response time <100ms
+- **Performance**: <10ms in-memory search response time
 
 ### Long-term Goals (12 Months)
 
 - **Icon Library**: 10,000+ icons with custom additions
 - **API Usage**: 10,000+ API requests/day
 - **User Engagement**: 1,000+ monthly active users on web interface
-- **Revenue**: API monetization strategy generating $500/month
-- **Icon Hosting**: Migrate 50% of popular icons to hosted storage
+- **Icon Hosting**: Host 50% of most-used icons locally
 
 ---
 
@@ -1665,23 +1440,20 @@ export class IconService {
 ### Technical Decisions
 
 1. **Icon format variations**: Should we support PNG fallbacks for older browsers?
-2. **Vector optimization**: Implement server-side SVGO optimization for all imported icons?
-3. **Color palette extraction**: Auto-detect dominant colors in icons?
-4. **Referenced icon reliability**: Monitor uptime of external CDNs and auto-migrate critical icons?
+2. **Vector optimization**: Implement SVGO optimization during import for hosted icons?
+3. **Referenced icon reliability**: Monitor uptime of external CDNs and migrate critical icons to hosted?
 
 ### Product Features
 
 1. **Icon sets**: Create curated icon collections for specific use cases (AWS architecture, microservices, etc.)?
-2. **User uploads**: Allow users to upload private icon libraries?
-3. **Icon editor**: Simple web-based SVG editor for customization?
-4. **Integration marketplace**: Partner with other diagramming tools?
-5. **Icon versioning**: Track icon updates from third-party sources?
+2. **User uploads**: Allow users to upload custom icons (would require database)?
+3. **Icon versioning**: Track icon updates from third-party sources?
 
 ### Business Model
 
-1. **Free tier limits**: Adjust based on actual usage patterns
-2. **Premium features**: What should be behind paywall? (Custom hosting, unlimited hosted icons, priority support)
-3. **Enterprise offering**: Custom icon libraries, SSO, SLA guarantees, private hosting?
+1. **Keep it simple**: Free for all users initially
+2. **Premium features** (future): Custom icon hosting, private icon collections
+3. **Enterprise offering** (future): Custom icon libraries, dedicated support
 
 ---
 
@@ -1693,11 +1465,10 @@ export class IconService {
 |---------|----------------------|--------------------------|
 | Icon Count | ~500 curated | 5,000-10,000 target |
 | Search API | ❌ None | ✅ REST + future MCP |
-| Web Search | ✅ Browse only | ✅ Smart search with tags |
-| Customization | ❌ Static URLs | ✅ Color/size API (hosted) |
+| Web Search | ✅ Browse only | ✅ Smart keyword search |
 | D2 Integration | ✅ Native support | ✅ Native + AI-suggested |
 | Storage Strategy | ✅ Hosted | ✅ Hybrid (hosted + referenced) |
-| Usage Tracking | ❌ | ✅ Analytics |
+| Data Storage | Unknown | ✅ JSON files (simple, fast) |
 | Documentation | ✅ Basic | ✅ Interactive API docs |
 
 ### B. Initial Icon Categories
@@ -1744,3 +1515,4 @@ export class IconService {
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | 2026-01-31 | Raja | Initial PRD with hybrid storage strategy and batch import pipeline |
+| 1.1 | 2026-01-31 | Raja | Simplified: No database, minimal metadata, JSON-based storage, in-memory search |
