@@ -44,6 +44,9 @@ This folder contains documentation and analysis reports related to user conversi
 - **[Conversion-Analysis-Summary.md](./Conversion-Analysis-Summary.md)**  
   Comprehensive summary of user conversion analysis, including credit usage patterns, error rates, and engagement metrics.
 
+- **[prompt_analysis_report.md](./prompt_analysis_report.md)**  
+  Detailed analysis report of user prompts and conversation patterns.
+
 ### 📚 Guides
 
 - **[User-Conversion-Analysis-Guide.md](./User-Conversion-Analysis-Guide.md)**  
@@ -68,10 +71,10 @@ Analysis scripts are located in the `scripts/diagram-conversation-analysis/` fol
 
 ## SQL Queries
 
-SQL queries for data extraction are in `sql-queries/` folder:
+SQL queries for data extraction are in `scripts/diagram-conversation-analysis/sql-queries/` folder:
 
-- `sql-queries/user-conversion-analysis.sql` - Main conversion analysis query
-- `sql-queries/extract-user-prompts.sql` - User prompt extraction query
+- `scripts/diagram-conversation-analysis/sql-queries/user-conversion-analysis.sql` - Main conversion analysis query
+- `scripts/diagram-conversation-analysis/sql-queries/extract-user-prompts.sql` - User prompt extraction query
 
 ## Quick Start
 

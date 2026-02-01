@@ -40,9 +40,9 @@ NC='\033[0m' # No Color
 
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")"
 DATA_DIR="$PROJECT_ROOT/data"
-SQL_FILE="$PROJECT_ROOT/sql-queries/user-conversion-analysis.sql"
+SQL_FILE="$SCRIPT_DIR/sql-queries/user-conversion-analysis.sql"
 OUTPUT_CSV="$DATA_DIR/conversation_data.csv"
 ANALYSIS_SCRIPT="$SCRIPT_DIR/analyze-user-conversion.py"
 
