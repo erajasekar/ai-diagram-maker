@@ -45,5 +45,5 @@ next-env.d.ts
 
 # diagram exports
 /diagram-exports/
-
+/data/
 

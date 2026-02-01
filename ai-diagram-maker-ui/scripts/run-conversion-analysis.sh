@@ -5,7 +5,10 @@
 # This script extracts data from the database and runs analysis
 # 
 # Usage:
-#   ./scripts/run-conversion-analysis.sh
+#   ./scripts/run-conversion-analysis.sh [--force-export]
+#
+# Options:
+#   --force-export    Force re-export data even if CSV exists
 #
 # Prerequisites:
 #   - DATABASE_URL environment variable set
@@ -14,6 +17,19 @@
 # ========================================
 
 set -e  # Exit on error
+
+# Parse command line arguments
+FORCE_EXPORT=false
+for arg in "$@"; do
+    case $arg in
+        --force-export)
+            FORCE_EXPORT=true
+            shift
+            ;;
+        *)
+            ;;
+    esac
+done
 
 # Colors for output
 RED='\033[0;31m'
@@ -85,41 +101,83 @@ mkdir -p "$DATA_DIR"
 echo -e "${GREEN}✓ Data directory ready${NC}"
 echo ""
 
-# Extract main query from SQL file
-# (Everything up to the first supplementary query comment)
-echo -e "${YELLOW}Extracting data from database...${NC}"
-echo -e "${BLUE}This may take a few moments...${NC}"
-echo ""
-
-# Extract the main query (lines 15-123 in the SQL file - the first complete query)
-# This avoids the commented supplementary queries later in the file
-# Remove the semicolon (handle both Unix and Windows line endings)
-MAIN_QUERY=$(sed -n '15,123p' "$SQL_FILE" | sed 's/\r$//' | sed 's/;$//')
-
-if [ -z "$MAIN_QUERY" ]; then
-    echo -e "${RED}✗ Could not extract query from SQL file${NC}"
-    exit 1
-fi
-
-# Run the query and export to CSV (query already has ORDER BY)
-psql "$DATABASE_URL" -c "COPY (
+# Check if data already exists
+if [ -f "$OUTPUT_CSV" ] && [ -s "$OUTPUT_CSV" ] && [ "$FORCE_EXPORT" = false ]; then
+    RECORD_COUNT=$(wc -l < "$OUTPUT_CSV" | tr -d ' ')
+    RECORD_COUNT=$((RECORD_COUNT - 1))  # Subtract header row
+    
+    echo -e "${BLUE}ℹ️  Found existing data file${NC}"
+    echo -e "  📁 File: $OUTPUT_CSV"
+    echo -e "  📊 Records: $RECORD_COUNT"
+    echo -e "  💡 Use --force-export to re-export from database"
+    echo ""
+    echo -e "${GREEN}✓ Using existing data${NC}"
+    echo ""
+elif [ -f "$OUTPUT_CSV" ] && [ -s "$OUTPUT_CSV" ] && [ "$FORCE_EXPORT" = true ]; then
+    echo -e "${YELLOW}Force re-exporting data from database...${NC}"
+    echo -e "${BLUE}This may take a few moments...${NC}"
+    echo ""
+    
+    # Extract and export
+    MAIN_QUERY=$(sed -n '15,123p' "$SQL_FILE" | sed 's/\r$//' | sed 's/;$//')
+    
+    if [ -z "$MAIN_QUERY" ]; then
+        echo -e "${RED}✗ Could not extract query from SQL file${NC}"
+        exit 1
+    fi
+    
+    psql "$DATABASE_URL" -c "COPY (
 $MAIN_QUERY
 ) TO STDOUT WITH CSV HEADER" > "$OUTPUT_CSV"
-
-# Check if export was successful
-if [ ! -f "$OUTPUT_CSV" ] || [ ! -s "$OUTPUT_CSV" ]; then
-    echo -e "${RED}✗ Failed to export data${NC}"
-    exit 1
+    
+    if [ ! -f "$OUTPUT_CSV" ] || [ ! -s "$OUTPUT_CSV" ]; then
+        echo -e "${RED}✗ Failed to export data${NC}"
+        exit 1
+    fi
+    
+    RECORD_COUNT=$(wc -l < "$OUTPUT_CSV" | tr -d ' ')
+    RECORD_COUNT=$((RECORD_COUNT - 1))
+    
+    echo -e "${GREEN}✓ Data extracted successfully${NC}"
+    echo -e "  📁 File: $OUTPUT_CSV"
+    echo -e "  📊 Records: $RECORD_COUNT"
+    echo ""
+else
+    # No existing data, extract from database
+    echo -e "${YELLOW}Extracting data from database...${NC}"
+    echo -e "${BLUE}This may take a few moments...${NC}"
+    echo ""
+    
+    # Extract the main query (lines 15-123 in the SQL file - the first complete query)
+    # This avoids the commented supplementary queries later in the file
+    # Remove the semicolon (handle both Unix and Windows line endings)
+    MAIN_QUERY=$(sed -n '15,123p' "$SQL_FILE" | sed 's/\r$//' | sed 's/;$//')
+    
+    if [ -z "$MAIN_QUERY" ]; then
+        echo -e "${RED}✗ Could not extract query from SQL file${NC}"
+        exit 1
+    fi
+    
+    # Run the query and export to CSV (query already has ORDER BY)
+    psql "$DATABASE_URL" -c "COPY (
+$MAIN_QUERY
+) TO STDOUT WITH CSV HEADER" > "$OUTPUT_CSV"
+    
+    # Check if export was successful
+    if [ ! -f "$OUTPUT_CSV" ] || [ ! -s "$OUTPUT_CSV" ]; then
+        echo -e "${RED}✗ Failed to export data${NC}"
+        exit 1
+    fi
+    
+    # Count records
+    RECORD_COUNT=$(wc -l < "$OUTPUT_CSV" | tr -d ' ')
+    RECORD_COUNT=$((RECORD_COUNT - 1))  # Subtract header row
+    
+    echo -e "${GREEN}✓ Data extracted successfully${NC}"
+    echo -e "  📁 File: $OUTPUT_CSV"
+    echo -e "  📊 Records: $RECORD_COUNT"
+    echo ""
 fi
-
-# Count records
-RECORD_COUNT=$(wc -l < "$OUTPUT_CSV" | tr -d ' ')
-RECORD_COUNT=$((RECORD_COUNT - 1))  # Subtract header row
-
-echo -e "${GREEN}✓ Data extracted successfully${NC}"
-echo -e "  📁 File: $OUTPUT_CSV"
-echo -e "  📊 Records: $RECORD_COUNT"
-echo ""
 
 # Run analysis
 echo -e "${YELLOW}Running automated analysis...${NC}"

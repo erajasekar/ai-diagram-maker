@@ -41,8 +41,11 @@ def analyze_credit_impact(df):
     free_users = df[df['user_type'] == 'FREE'].copy()
     
     if len(free_users) == 0:
-        print("No free users found in dataset")
-        return
+        print("\nNo free users found in dataset")
+        return {
+            'near_limit_pct': 0,
+            'exceeded_pct': 0
+        }
     
     # Group by credit status
     credit_analysis = free_users.groupby('credit_status').agg({
@@ -203,14 +206,18 @@ def analyze_engagement(df):
     
     # One-time users analysis
     free_users = user_metrics[user_metrics['user_type'] == 'FREE']
-    one_time_users = len(free_users[free_users['total_conversations'] == 1])
-    one_time_pct = one_time_users / len(free_users) * 100
-    
-    print(f"\n🚪 One-Time Free Users: {one_time_users} ({one_time_pct:.1f}%)")
-    
-    if one_time_pct > 40:
-        print("\n⚠️  WARNING: High one-time user rate!")
-        print("   💡 Consider: Improve onboarding, reduce time-to-value, add examples")
+    if len(free_users) > 0:
+        one_time_users = len(free_users[free_users['total_conversations'] == 1])
+        one_time_pct = one_time_users / len(free_users) * 100
+        
+        print(f"\n🚪 One-Time Free Users: {one_time_users} ({one_time_pct:.1f}%)")
+        
+        if one_time_pct > 40:
+            print("\n⚠️  WARNING: High one-time user rate!")
+            print("   💡 Consider: Improve onboarding, reduce time-to-value, add examples")
+    else:
+        print(f"\n🚪 One-Time Free Users: N/A (no free users in dataset)")
+        one_time_pct = 0
     
     return {
         'one_time_user_pct': one_time_pct,
@@ -477,12 +484,24 @@ def main():
     # Generate action items
     generate_action_items(metrics)
     
-    # Save metrics
+    # Save metrics - convert numpy types to native Python types
+    def convert_to_native(obj):
+        """Convert numpy types to native Python types for JSON serialization"""
+        if isinstance(obj, (np.integer, np.int64, np.int32)):
+            return int(obj)
+        elif isinstance(obj, (np.floating, np.float64, np.float32)):
+            return float(obj)
+        elif isinstance(obj, dict):
+            return {k: convert_to_native(v) for k, v in obj.items()}
+        elif isinstance(obj, (list, tuple)):
+            return [convert_to_native(item) for item in obj]
+        else:
+            return obj
+    
     metrics_output = {
         'analysis_date': datetime.now().isoformat(),
         'data_source': csv_path,
-        'metrics': {k: float(v) if isinstance(v, (int, float, np.number)) else v 
-                   for k, v in metrics.items()}
+        'metrics': convert_to_native(metrics)
     }
     
     output_path = 'analysis_results.json'
