@@ -83,15 +83,15 @@
 
 ### Implementation for User Story 1
 
-- [ ] T027 [P] [US1] Implement icon storage service in lib/services/icon-storage.ts (loads all icons-*.json files, merges in memory)
-- [ ] T028 [US1] Implement in-memory search index builder in lib/utils/search-index.ts (builds keywordMap, categoryMap, sourceMap at startup)
-- [ ] T029 [US1] Implement search algorithm with ranking in lib/services/icon-search.ts (tokenize query, lookup in index, rank by relevance)
-- [ ] T030 [US1] Add search filters (category, source, limit) in lib/services/icon-search.ts
-- [ ] T031 [US1] Implement POST /api/icons/search endpoint in app/api/icons/search/route.ts (validate SearchRequest, call search service, return SearchResult)
-- [ ] T032 [US1] Add API key authentication to search endpoint in app/api/icons/search/route.ts
-- [ ] T033 [US1] Add request validation with Zod in app/api/icons/search/route.ts
-- [ ] T034 [US1] Add error handling (400, 401, 500) with ApiError format in app/api/icons/search/route.ts
-- [ ] T035 [US1] Add performance timing (measure search execution time) in lib/services/icon-search.ts
+- [X] T027 [P] [US1] Implement icon storage service in lib/services/icon-storage.ts (loads all icons-*.json files, merges in memory)
+- [X] T028 [US1] Implement in-memory search index builder in lib/utils/search-index.ts (builds keywordMap, categoryMap, sourceMap at startup)
+- [X] T029 [US1] Implement search algorithm with ranking in lib/services/icon-search.ts (tokenize query, lookup in index, rank by relevance)
+- [X] T030 [US1] Add search filters (category, source, limit) in lib/services/icon-search.ts
+- [X] T031 [US1] Implement POST /api/icons/search endpoint in app/api/icons/search/route.ts (validate SearchRequest, call search service, return SearchResult)
+- [X] T032 [US1] Add API key authentication to search endpoint in app/api/icons/search/route.ts
+- [X] T033 [US1] Add request validation with Zod in app/api/icons/search/route.ts
+- [X] T034 [US1] Add error handling (400, 401, 500) with ApiError format in app/api/icons/search/route.ts
+- [X] T035 [US1] Add performance timing (measure search execution time) in lib/services/icon-search.ts
 
 **Checkpoint**: Icon search API complete - can search icons via REST API
 
@@ -105,12 +105,12 @@
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] Implement getIconById function in lib/services/icon-storage.ts (lookup in iconData map)
-- [ ] T037 [US3] Implement listCategories function in lib/services/icon-storage.ts (returns categories with counts)
-- [ ] T038 [US3] Implement GET /api/icons/[id]/route.ts endpoint (validate ID, call getIconById, return Icon or 404)
-- [ ] T039 [US3] Add API key authentication to icon detail endpoint in app/api/icons/[id]/route.ts
-- [ ] T040 [US3] Implement GET /api/categories endpoint in app/api/categories/route.ts (call listCategories, return categories)
-- [ ] T041 [US3] Add API key authentication to categories endpoint in app/api/categories/route.ts
+- [X] T036 [US3] Implement getIconById function in lib/services/icon-storage.ts (lookup in iconData map)
+- [X] T037 [US3] Implement listCategories function in lib/services/icon-storage.ts (returns categories with counts)
+- [X] T038 [US3] Implement GET /api/icons/[id]/route.ts endpoint (validate ID, call getIconById, return Icon or 404)
+- [X] T039 [US3] Add API key authentication to icon detail endpoint in app/api/icons/[id]/route.ts
+- [X] T040 [US3] Implement GET /api/categories endpoint in app/api/categories/route.ts (call listCategories, return categories)
+- [X] T041 [US3] Add API key authentication to categories endpoint in app/api/categories/route.ts
 
 **Checkpoint**: All core API endpoints complete - full REST API functional
 
@@ -120,19 +120,19 @@
 
 **Purpose**: Prepare for production deployment to Vercel
 
-- [ ] T042 Create root layout with metadata in app/layout.tsx
-- [ ] T043 Create home page with API documentation links in app/page.tsx
-- [ ] T044 Add global styles in app/globals.css
-- [ ] T045 [P] Create comprehensive README.md with setup instructions, API usage examples, deployment guide
-- [ ] T046 [P] Create API documentation in docs/api.md with curl examples for all endpoints
-- [ ] T047 [P] Create deployment guide in docs/deployment.md (Vercel-specific instructions)
-- [ ] T048 Verify search index builds correctly at application startup (add console logs)
-- [ ] T049 [P] Add health check endpoint GET /api/health in app/api/health/route.ts
-- [ ] T050 Validate all environment variables are documented in .env.example
-- [ ] T051 Run build command (npm run build) and fix any TypeScript/build errors
-- [ ] T052 Test all API endpoints locally with valid/invalid API keys
-- [ ] T053 Verify Vercel deployment configuration (vercel.json if needed)
-- [ ] T054 Create sample .env.local with placeholder values for local development
+- [X] T042 Create root layout with metadata in app/layout.tsx
+- [X] T043 Create home page with API documentation links in app/page.tsx
+- [X] T044 Add global styles in app/globals.css
+- [X] T045 [P] Create comprehensive README.md with setup instructions, API usage examples, deployment guide
+- [X] T046 [P] Create API documentation in docs/api.md with curl examples for all endpoints
+- [X] T047 [P] Create deployment guide in docs/deployment.md (Vercel-specific instructions)
+- [X] T048 Verify search index builds correctly at application startup (add console logs)
+- [X] T049 [P] Add health check endpoint GET /api/health in app/api/health/route.ts
+- [X] T050 Validate all environment variables are documented in .env.example
+- [X] T051 Run build command (npm run build) and fix any TypeScript/build errors
+- [X] T052 Test all API endpoints locally with valid/invalid API keys
+- [X] T053 Verify Vercel deployment configuration (vercel.json if needed)
+- [X] T054 Create sample .env.local with placeholder values for local development
 
 ---
 
