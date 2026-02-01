@@ -1,0 +1,429 @@
+{
+  "info": {
+    "name": "Icon Search Tool API",
+    "description": "Complete API collection for testing Icon Search Tool endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "icon-search-tool"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "value",
+        "value": "{{API_KEY}}",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "API_KEY",
+      "value": "dev-test-key-12345",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Get Health Status",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/health",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Check API health status. No authentication required."
+          },
+          "response": []
+        }
+      ],
+      "description": "Health check endpoints (no authentication required)"
+    },
+    {
+      "name": "Search Icons",
+      "item": [
+        {
+          "name": "Search - Basic Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 10\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Basic icon search with query and limit"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - With Category Filter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"category\": \"other\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Search with category filter"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - With Source Filter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"postgresql\",\n  \"source\": \"terrastruct\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Search with source filter (terrastruct, local, or custom)"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - With Pagination",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 5,\n  \"offset\": 0\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Search with pagination (offset and limit)"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - All Filters Combined",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database server\",\n  \"category\": \"other\",\n  \"source\": \"terrastruct\",\n  \"limit\": 10,\n  \"offset\": 0\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Search with all filters combined"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - No Auth (Should Fail)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Test authentication - should return 401 Unauthorized"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - Empty Query (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Test validation - empty query should return 400 Bad Request"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - Invalid Limit (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 200\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Test validation - limit > 100 should return 400 Bad Request"
+          },
+          "response": []
+        }
+      ],
+      "description": "Search icons by keywords with various filters"
+    },
+    {
+      "name": "Icon Details",
+      "item": [
+        {
+          "name": "Get Icon by ID - PostgreSQL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/terrastruct-postgresql-c26c23",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "terrastruct-postgresql-c26c23"]
+            },
+            "description": "Get specific icon metadata by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icon by ID - MySQL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/terrastruct-mysql-9edb3c",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "terrastruct-mysql-9edb3c"]
+            },
+            "description": "Get MySQL icon metadata"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icon - Not Found (Should Fail)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/nonexistent-icon-id",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "nonexistent-icon-id"]
+            },
+            "description": "Test 404 handling - nonexistent icon should return 404"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icon - No Auth (Should Fail)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/terrastruct-postgresql-c26c23",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "terrastruct-postgresql-c26c23"]
+            },
+            "description": "Test authentication - should return 401 Unauthorized"
+          },
+          "response": []
+        }
+      ],
+      "description": "Get icon details by ID"
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/categories",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Get all icon categories with counts"
+          },
+          "response": []
+        },
+        {
+          "name": "List Categories - No Auth (Should Fail)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/categories",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Test authentication - should return 401 Unauthorized"
+          },
+          "response": []
+        }
+      ],
+      "description": "Get category list and statistics"
+    },
+    {
+      "name": "Test Workflow",
+      "item": [
+        {
+          "name": "1. Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/health",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Step 1: Verify API is healthy"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Search for Database Icons",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/search",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "search"]
+            },
+            "description": "Step 2: Search for database icons"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Specific Icon",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/icons/terrastruct-postgresql-c26c23",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "icons", "terrastruct-postgresql-c26c23"]
+            },
+            "description": "Step 3: Get details of a specific icon"
+          },
+          "response": []
+        },
+        {
+          "name": "4. List All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/categories",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Step 4: Get all categories"
+          },
+          "response": []
+        }
+      ],
+      "description": "Complete workflow to test all endpoints in sequence"
+    }
+  ]
+}

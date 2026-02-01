@@ -43,23 +43,45 @@ The API will be available at `http://localhost:3000`
 
 ### Testing the API
 
+#### Option 1: Using Postman (Recommended)
+
+Import the included Postman collection for easy testing:
+
+```bash
+# 1. Import postman-collection.json into Postman
+# 2. Import postman-environment.json for local testing
+# 3. Select "Icon Search Tool - Local" environment
+# 4. Run any request to test
+
+# See POSTMAN-GUIDE.md for detailed instructions
+```
+
+#### Option 2: Using curl
+
 ```bash
 # Search for icons
 curl -X POST http://localhost:3000/api/icons/search \
-  -H "x-api-key: your-api-key" \
+  -H "x-api-key: dev-test-key-12345" \
   -H "Content-Type: application/json" \
   -d '{"query":"database","limit":5}'
 
 # Get icon by ID
-curl http://localhost:3000/api/icons/terrastruct-database-001 \
-  -H "x-api-key: your-api-key"
+curl http://localhost:3000/api/icons/terrastruct-postgresql-c26c23 \
+  -H "x-api-key: dev-test-key-12345"
 
 # List all categories
 curl http://localhost:3000/api/categories \
-  -H "x-api-key: your-api-key"
+  -H "x-api-key: dev-test-key-12345"
 
 # Health check (no auth required)
 curl http://localhost:3000/api/health
+```
+
+#### Option 3: Using test script
+
+```bash
+# Automated testing script
+./test-api.sh
 ```
 
 ## API Endpoints

@@ -1,0 +1,19 @@
+{
+  "id": "icon-search-tool-local",
+  "name": "Icon Search Tool - Local",
+  "values": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "API_KEY",
+      "value": "dev-test-key-12345",
+      "type": "secret",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

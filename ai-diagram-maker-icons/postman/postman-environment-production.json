@@ -1,0 +1,19 @@
+{
+  "id": "icon-search-tool-production",
+  "name": "Icon Search Tool - Production",
+  "values": [
+    {
+      "key": "BASE_URL",
+      "value": "https://icons.aidiagrammaker.com",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "API_KEY",
+      "value": "your-production-api-key-here",
+      "type": "secret",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
