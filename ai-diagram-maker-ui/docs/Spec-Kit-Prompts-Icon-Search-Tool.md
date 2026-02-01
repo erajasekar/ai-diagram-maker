@@ -80,7 +80,6 @@ The goal is to transform text-only diagrams into visual, professional diagrams b
 - Icon Storage: Hybrid strategy
   - Referenced: icons.terrastruct.com (~500 icons)
   - Hosted: Custom icons in public/icons/ directory
-  - NO other third-party sources (no Lucide, Heroicons, etc.)
 - API Design: Simple RESTful endpoints with Next.js 15 API routes, stateless and horizontally scalable
 - Configuration: Use centralized configuration with lazy loading, never hardcode environment variables
 - TypeScript: Strict mode enabled, no `any` types without justification
@@ -207,7 +206,7 @@ This tool will:
 
 REQUIREMENT: Maintain a searchable library with two types of icons
 
-**Icon Sources (Two Only):**
+**Icon Sources (Two):**
 
 A. **Referenced Icons from icons.terrastruct.com**
 - Import all icons from https://icons.terrastruct.com/ (approximately 500+ icons)
@@ -221,20 +220,20 @@ B. **Hosted Custom Icons**
 - Full control over these icons (can modify, optimize, etc.)
 - Example: Company logos, specialized diagram icons not in Terrastruct
 
-**NO other third-party sources**: No Lucide, Heroicons, Simple Icons, Material Design Icons, etc.
+**other third-party sources**: we will support other third party sources later. we want to design this generically so that it is easy to add other sources later. If possible we can model local as of the storage provider
 
 **Icon Metadata (for both types):**
 - Unique identifier for referencing
 - Human-readable display name
 - Search keywords including synonyms and common aliases (e.g., "database" also matches "db", "storage", "data")
 - Category classification (database, server, cloud, user, network, business, development, etc.)
-- Storage type indicator: "hosted" (local) or "referenced" (Terrastruct)
+- Storage source indicator: This will tell us which thrid party source icon is referenced or value can be local for locally mananged icons. 
 - Icon URL (local or Terrastruct based on storage type)
 - Attribution and license information
 
 Example icon metadata:
-- **Terrastruct icon**: Name: "Database", Keywords: [database, db, storage, data, sql], Category: database, Storage: referenced, URL: https://icons.terrastruct.com/essentials/database.svg
-- **Custom icon**: Name: "AI Assistant", Keywords: [ai, assistant, bot, chatbot], Category: business, Storage: hosted, URL: https://icons.aidiagrammaker.com/icons/ai-assistant.svg
+- **Terrastruct icon**: Name: "Database", Keywords: [database, db, storage, data, sql], Category: database, Storage: terrastruct, URL: https://icons.terrastruct.com/essentials/database.svg
+- **Custom icon**: Name: "AI Assistant", Keywords: [ai, assistant, bot, chatbot], Category: business, Storage: local, URL: https://icons.aidiagrammaker.com/icons/ai-assistant.svg
 
 **2. Icon Import Pipeline**
 
@@ -247,10 +246,10 @@ REQUIREMENT: Automated process to import and manage icons from both sources
   - Assign appropriate category
   - Generate synonyms and aliases that users might search for
   - Use AI to improve keyword quality (e.g., GPT-4 to suggest additional search terms)
-- Store metadata with storageType: "referenced" and Terrastruct URL
+- Store metadata with storageSource: "terrastruct" and Terrastruct URL
 - Do NOT download or store the actual SVG files
 
-**For Custom Icons (Hosted):**
+**For Custom Icons (Locally stored):**
 - Support adding custom icons to public/icons/ directory
 - For each custom icon, either:
   - Manually specify metadata (keywords, category, name)
@@ -260,7 +259,7 @@ REQUIREMENT: Automated process to import and manage icons from both sources
 
 **Pipeline Output:**
 - Single consolidated icons.json file with all icons from both sources
-- Each icon record includes storageType field to distinguish hosted vs. referenced
+- Each icon record includes storageSource field to indicate where it is stored
 - categories.json file with category index and counts
 - Support manual overrides for special cases where AI-generated metadata isn't accurate
 
@@ -283,7 +282,7 @@ REQUIREMENT: Search that feels instant (sub-10ms response time)
 
 - Search should support filters:
   - Filter by category
-  - Filter by storage type (hosted, referenced, or all)
+  - Filter by storage source
   - Limit number of results
   - Sort by relevance
 
@@ -315,15 +314,8 @@ REQUIREMENT: User-friendly website for manual icon browsing and search
 - **Browse by category**: See all categories, click to view all icons in that category
 - **API documentation**: Show developers how to use the API with code examples
 
-Storage type badges should clearly distinguish:
-- "Terrastruct" badge for referenced icons from icons.terrastruct.com
-- "Custom" badge for hosted icons from our CDN
-
 Key user flows:
-1. User types "database" → sees icons from both sources with badges → clicks icon → copies D2 syntax
-2. User filters by "Custom" → sees only hosted icons → finds branded icon → copies URL
-3. User browses "Cloud" category → finds AWS icon (Terrastruct badge) → copies URL
-4. Developer reads API docs → makes API call with storageType filter → receives JSON with icon URLs
+1. User types "database" → sees icons from all sources → clicks icon → copies url of icon
 
 **6. AI Diagram Maker Integration**
 
@@ -351,23 +343,6 @@ REQUIREMENT: Seamless integration with AI Diagram Maker for automatic icon inser
 
 - **Fallback Behavior**: If no good match found, diagram generates without icon (graceful degradation)
 
-**Success Metrics:**
-
-Launch goals (3 months):
-- **Primary Goal**: 70% of AI Diagram Maker generated diagrams automatically include appropriate icons
-- All 500+ icons from third-party source searchable with rich metadata
-- 50+ custom hosted icons for AI Diagram Maker branding and specialized needs
-- 85% of searches (API + manual) return relevant icon in top 3 results
-- <10ms API response time for icon searches
-- 99.9% API uptime (critical for AI Diagram Maker integration)
-
-Long-term goals (12 months):
-- 80%+ of AI Diagram Maker diagrams include icons
-- 1,000+ total icons (third-party + custom)
-- 10,000+ API requests per day
-- Support multiple diagram formats beyond current implementation
-- Rich library of custom diagram-specific icons
-- Integration with multiple LLM code generators
 
 **Non-Functional Requirements:**
 
@@ -378,8 +353,16 @@ Long-term goals (12 months):
 - **Security**: Prevent malicious SVG content, validate all user inputs
 - **Legal**: Properly attribute icon sources, respect licenses
 
+**Scope for V1 **
+
+ - Automate creating icon metadata from terrastruct
+ - Create local icons and automate creating metadata.
+ - REST api to do semantic search of icons.
+ - We can do basic api key based authentication. we can simply store api key in env file.
+
 **Out of Scope for V1:**
 
+- Web interface will be added later.
 - User authentication and API keys (public API for simplicity)
 - User-uploaded custom icons via web interface (admin-only process)
 - AI semantic search using embeddings (keyword search sufficient for V1)
@@ -418,18 +401,17 @@ Define HOW to build it with specific technology choices and architecture decisio
 **Core Technology Stack:**
 
 **Frontend Framework:**
-- Next.js 15 with App Router for server and client components
+- Next.js latest version with App Router for server and client components
 - TypeScript with strict mode enabled
-- React 19 for UI components
+- React latest version for UI components
 - Shadcn UI component library (consistent with main AI Diagram Maker app)
 - Tailwind CSS for styling
 - Radix UI primitives for accessible components
-- nuqs for URL-based state management
 
 **Backend:**
-- Next.js 15 API routes as the backend
+- Next.js latest API routes as the backend
 - Stateless RESTful API design
-- No database required - use JSON files for data storage
+- No database required for now - use JSON files for data storage
 - Server-side rendering where beneficial
 
 **Data Storage Strategy:**
