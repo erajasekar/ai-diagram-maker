@@ -3,7 +3,7 @@
 **Feature Branch**: `001-icon-search-tool`  
 **Created**: February 1, 2026  
 **Status**: Draft  
-**Input**: User description: "Build an Icon Search Tool (icons.aidiagrammaker.com) that enables AI Diagram Maker to automatically include contextually appropriate icons when generating diagrams, while also supporting manual search for users and integration with LLM code generators."
+**Input**: User description: "Build an Icon Search Tool (icons.aidiagrammaker.com) that provides a fast, searchable API for discovering icons based on multi-word queries, returning icon URLs and useful metadata. All diagram generation and integration logic will be handled by external applications."
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -63,26 +63,6 @@ As an application integrating with the icon service, when I have already identif
 1. **Given** an icon exists with a specific identifier, **When** I request the icon by ID via the API, **Then** I receive the complete metadata including name, keywords, category, storage source, URL, and attribution
 2. **Given** I request a non-existent icon ID, **When** the request is processed, **Then** I receive HTTP 404 with a clear error message
 3. **Given** I need to see all available categories, **When** I request the categories endpoint, **Then** I receive a list of all categories with icon counts for each
-
----
-
-### User Story 4 - Contextual Icon Discovery for Diagram Nodes (Priority: P1)
-
-As AI Diagram Maker generating a diagram, when I create a node with a name like "userDatabase", "apiGateway", or "Admin Panel", I need to extract relevant keywords from the node context and discover the most appropriate icon so that the diagram is visually enhanced without manual intervention.
-
-**Why this priority**: This is the primary business value. AI Diagram Maker should automatically make diagrams more readable and professional-looking. This story is P1 alongside the search API because it represents the complete end-to-end value.
-
-**Independent Test**: Can be tested by generating diagrams with various node types and verifying that 70%+ of nodes receive contextually appropriate icons. Delivers value by automating visual enhancement of diagrams.
-
-**Acceptance Scenarios**:
-
-1. **Given** I am generating a diagram with a node named "userDB" or "database", **When** I analyze the node context, **Then** I identify "database" as the key concept and query the icon API
-2. **Given** the icon API returns multiple database icons, **When** I select the best match, **Then** I choose the highest-ranked result and insert the icon URL into the diagram code
-3. **Given** a node named "API Gateway" or "apiServer", **When** I extract keywords, **Then** I identify "api", "gateway", or "server" and retrieve appropriate gateway/server icons
-4. **Given** a node with type metadata (e.g., type: "storage"), **When** node name is ambiguous, **Then** I use the type field to inform icon selection
-5. **Given** no good icon match is found for a node, **When** search returns empty or low-confidence results, **Then** the diagram generates without an icon for that node (graceful degradation)
-6. **Given** I successfully insert an icon, **When** generating diagram code, **Then** the icon URL is correctly formatted in the diagram syntax
-7. **Given** I need to track success, **When** diagrams are generated over time, **Then** 70% or more of generated diagrams include at least one automatically selected icon
 
 ---
 
@@ -161,12 +141,6 @@ As AI Diagram Maker generating a diagram, when I create a node with a name like 
 - **FR-028**: API MUST return HTTP 404 for requests for non-existent icons
 - **FR-029**: API MUST return HTTP 200 with empty result set when search finds no matches
 
-#### Integration Support
-
-- **FR-030**: System MUST provide icon URLs in a format compatible with diagram code syntax (e.g., "database.icon: https://icons.terrastruct.com/essentials/database.svg")
-- **FR-031**: For AI Diagram Maker integration, system MUST support querying icons based on diagram node context including node name, node type, and node description
-- **FR-032**: System MUST implement graceful degradation where diagrams can be generated without icons when no suitable match is found
-
 ### Key Entities
 
 - **Icon**: Represents a visual graphic that can be inserted into diagrams. Key attributes include:
@@ -200,16 +174,15 @@ As AI Diagram Maker generating a diagram, when I create a node with a name like 
 
 ### Measurable Outcomes
 
-- **SC-001**: AI Diagram Maker successfully integrates with the Icon Search Tool and 70% or more of automatically generated diagrams include at least one contextually appropriate icon
-- **SC-002**: Icon search API responds to queries in under 10 milliseconds for 95% of requests
-- **SC-003**: System maintains 99.9% uptime, ensuring icons are available when needed
-- **SC-004**: When users search for common concepts (database, server, user, cloud), relevant icons appear in the top 3 results at least 90% of the time
-- **SC-005**: Synonym search works correctly, where searching "db" returns the same database icons as searching "database" 100% of the time
-- **SC-006**: Icon import pipeline successfully imports and catalogues all 500+ icons from Terrastruct with properly generated metadata
-- **SC-007**: Custom icons can be added and become searchable within the system with complete metadata
-- **SC-008**: Search with multiple keywords (e.g., "cloud storage") returns icons matching both concepts with better relevance than single-keyword searches
-- **SC-009**: System supports concurrent usage by at least 1,000 users without performance degradation
-- **SC-010**: API provides clear, actionable error messages for common failure scenarios (invalid API key, icon not found, malformed query)
+- **SC-001**: Icon search API responds to queries in under 10 milliseconds for 95% of requests
+- **SC-002**: System maintains 99.9% uptime, ensuring icons are available when needed
+- **SC-003**: When users search for common concepts (database, server, user, cloud), relevant icons appear in the top 3 results at least 90% of the time
+- **SC-004**: Synonym search works correctly, where searching "db" returns the same database icons as searching "database" 100% of the time
+- **SC-005**: Icon import pipeline successfully imports and catalogues all 500+ icons from Terrastruct with properly generated metadata
+- **SC-006**: Custom icons can be added and become searchable within the system with complete metadata
+- **SC-007**: Search with multiple keywords (e.g., "cloud storage") returns icons matching both concepts with better relevance than single-keyword searches
+- **SC-008**: System supports concurrent usage by at least 1,000 users without performance degradation
+- **SC-009**: API provides clear, actionable error messages for common failure scenarios (invalid API key, icon not found, malformed query)
 
 ## Assumptions
 
@@ -221,7 +194,7 @@ As AI Diagram Maker generating a diagram, when I create a node with a name like 
 - Single administrative user manages icon imports; no multi-user import coordination needed for V1
 - SVG is the icon format for all sources
 - Storage of icon metadata in a file-based format (JSON) is acceptable for V1; database not required
-- Integration with AI Diagram Maker will be handled by AI Diagram Maker's codebase, not within the Icon Search Tool itself
+- All diagram generation and integration logic will be handled by external applications consuming this API
 
 ## Dependencies
 
@@ -241,7 +214,6 @@ The following features are explicitly excluded from the initial version and may 
 - MCP server protocol integration
 - Rate limiting and usage analytics
 - Icon customization features (colors, sizes, styles)
-- Support for multiple diagram formats beyond current AI Diagram Maker needs
 - Advanced features: icon collections, user favorites, search history
 - Social features: sharing, commenting, ratings
 - Multiple third-party icon sources (Terrastruct only for V1, but designed to support more)
