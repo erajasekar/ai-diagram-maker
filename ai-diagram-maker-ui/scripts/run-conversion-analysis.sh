@@ -1,3 +1,4 @@
+#!/bin/bash
 # ========================================
 # Run Conversion Analysis
 # ========================================
@@ -90,18 +91,19 @@ echo -e "${YELLOW}Extracting data from database...${NC}"
 echo -e "${BLUE}This may take a few moments...${NC}"
 echo ""
 
-# Extract just the main query (between first set of === markers)
-MAIN_QUERY=$(sed -n '/^SELECT/,/ORDER BY/p' "$SQL_FILE" | head -n -1)
+# Extract the main query (lines 15-123 in the SQL file - the first complete query)
+# This avoids the commented supplementary queries later in the file
+# Remove the semicolon (handle both Unix and Windows line endings)
+MAIN_QUERY=$(sed -n '15,123p' "$SQL_FILE" | sed 's/\r$//' | sed 's/;$//')
 
 if [ -z "$MAIN_QUERY" ]; then
     echo -e "${RED}✗ Could not extract query from SQL file${NC}"
     exit 1
 fi
 
-# Run the query and export to CSV
+# Run the query and export to CSV (query already has ORDER BY)
 psql "$DATABASE_URL" -c "COPY (
 $MAIN_QUERY
-ORDER BY u.id, dc.\"createdAt\" ASC
 ) TO STDOUT WITH CSV HEADER" > "$OUTPUT_CSV"
 
 # Check if export was successful
