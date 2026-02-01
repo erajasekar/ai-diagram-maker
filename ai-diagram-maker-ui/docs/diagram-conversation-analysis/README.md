@@ -54,17 +54,17 @@ This folder contains documentation and analysis reports related to user conversi
 
 ## Related Scripts
 
-Analysis scripts are located in the `scripts/` folder at the project root:
+Analysis scripts are located in the `scripts/diagram-conversation-analysis/` folder:
 
-- `scripts/run-conversion-analysis.sh` - Main script to extract data and run analysis
-- `scripts/analyze-user-conversion.py` - Python script for automated analysis
-- `scripts/analyze-capability-requests-simple.py` - Detailed capability question analysis
-- `scripts/analyze-howto-requests.py` - How-to question analysis
-- `scripts/analyze-need-requests.py` - Need/want request analysis
-- `scripts/analyze-export-requests.py` - Export/download request analysis
-- `scripts/analyze-import-requests.py` - Import/upload request analysis (HIGHEST VOLUME)
-- `scripts/analyze-share-requests.py` - Share/collaboration request analysis
-- `scripts/analyze-style-requests.py` - Style/customization request analysis
+- `scripts/diagram-conversation-analysis/run-conversion-analysis.sh` - Main script to extract data and run analysis
+- `scripts/diagram-conversation-analysis/analyze-user-conversion.py` - Python script for automated analysis
+- `scripts/diagram-conversation-analysis/analyze-capability-requests-simple.py` - Detailed capability question analysis
+- `scripts/diagram-conversation-analysis/analyze-howto-requests.py` - How-to question analysis
+- `scripts/diagram-conversation-analysis/analyze-need-requests.py` - Need/want request analysis
+- `scripts/diagram-conversation-analysis/analyze-export-requests.py` - Export/download request analysis
+- `scripts/diagram-conversation-analysis/analyze-import-requests.py` - Import/upload request analysis (HIGHEST VOLUME)
+- `scripts/diagram-conversation-analysis/analyze-share-requests.py` - Share/collaboration request analysis
+- `scripts/diagram-conversation-analysis/analyze-style-requests.py` - Style/customization request analysis
 
 ## SQL Queries
 
@@ -82,16 +82,16 @@ To run a complete conversion analysis:
 export DATABASE_URL='your-connection-string'
 
 # Run the main analysis
-./scripts/run-conversion-analysis.sh
+./scripts/diagram-conversation-analysis/run-conversion-analysis.sh
 
 # Run specific deep-dive analyses
-python3 scripts/analyze-capability-requests-simple.py data/conversation_data.csv
-python3 scripts/analyze-howto-requests.py data/conversation_data.csv
-python3 scripts/analyze-need-requests.py data/conversation_data.csv
-python3 scripts/analyze-export-requests.py data/conversation_data.csv
-python3 scripts/analyze-import-requests.py data/conversation_data.csv
-python3 scripts/analyze-share-requests.py data/conversation_data.csv
-python3 scripts/analyze-style-requests.py data/conversation_data.csv
+python3 scripts/diagram-conversation-analysis/analyze-capability-requests-simple.py data/conversation_data.csv
+python3 scripts/diagram-conversation-analysis/analyze-howto-requests.py data/conversation_data.csv
+python3 scripts/diagram-conversation-analysis/analyze-need-requests.py data/conversation_data.csv
+python3 scripts/diagram-conversation-analysis/analyze-export-requests.py data/conversation_data.csv
+python3 scripts/diagram-conversation-analysis/analyze-import-requests.py data/conversation_data.csv
+python3 scripts/diagram-conversation-analysis/analyze-share-requests.py data/conversation_data.csv
+python3 scripts/diagram-conversation-analysis/analyze-style-requests.py data/conversation_data.csv
 ```
 
 ## ⚡ Quick Start
@@ -168,7 +168,7 @@ To refresh the analysis with new data:
 
 ```bash
 # Force re-export from database
-./scripts/run-conversion-analysis.sh --force-export
+./scripts/diagram-conversation-analysis/run-conversion-analysis.sh --force-export
 ```
 
 ---
