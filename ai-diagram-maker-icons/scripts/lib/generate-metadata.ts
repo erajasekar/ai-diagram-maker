@@ -50,7 +50,9 @@ function generateMetadataFallback(iconName: string): MetadataGenerationResult {
   const nameTokens = cleanName
     .toLowerCase()
     .split(/\s+/)
-    .filter((t) => t.length > 2);
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2)
+    .filter((t) => t.length <= 30);
 
   // Add common synonyms based on keywords
   const keywords = new Set(nameTokens);
@@ -83,8 +85,19 @@ function generateMetadataFallback(iconName: string): MetadataGenerationResult {
   // Determine category based on keywords
   const category = determineCategory(Array.from(keywords));
 
+  const normalizedKeywords = Array.from(keywords)
+    .map((k) => k.trim())
+    .filter(Boolean)
+    .filter((k) => k.length >= 2)
+    .filter((k) => k.length <= 30)
+    .slice(0, 15); // Limit to 15 keywords
+
+  if (normalizedKeywords.length === 0) {
+    normalizedKeywords.push("icon");
+  }
+
   return {
-    keywords: Array.from(keywords).slice(0, 15), // Limit to 15 keywords
+    keywords: normalizedKeywords,
     category,
     suggestedName: cleanName,
   };

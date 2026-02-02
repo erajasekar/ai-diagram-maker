@@ -10,9 +10,18 @@
  */
 
 import { generateIconId } from "@/lib/utils/id-generator";
+import { createHash } from "crypto";
+import { promises as fs } from "fs";
 import { generateMetadataWithAI } from "./lib/generate-metadata";
 import { saveIconsToFile } from "./lib/save-icons";
 import type { Icon } from "@/lib/types/icon";
+
+function generateTerrastructIconId(name: string, url: string): string {
+  const base = generateIconId("terrastruct", name);
+  const slug = base.split("-").slice(1, -1).join("-");
+  const urlHash = createHash("md5").update(url).digest("hex").substring(0, 6);
+  return `terrastruct-${slug}-${urlHash}`;
+}
 
 /**
  * Fetch Terrastruct icon list
@@ -20,29 +29,59 @@ import type { Icon } from "@/lib/types/icon";
  * In production, implement web scraping or API integration
  */
 async function fetchTerrastructIcons(): Promise<string[]> {
-  // TODO: Implement actual scraping of icons.terrastruct.com
-  // For now, return sample icon URLs for testing
-  
-  console.log("⚠️  Using sample icon list (implement scraping for production)");
-  
-  return [
-    "https://icons.terrastruct.com/dev/postgresql.svg",
-    "https://icons.terrastruct.com/dev/mysql.svg",
-    "https://icons.terrastruct.com/dev/mongodb.svg",
-    "https://icons.terrastruct.com/dev/redis.svg",
-    "https://icons.terrastruct.com/essentials%2F117-database.svg"
-  ];
+  const urlsPath = "data/terrastruct-icon-urls.txt";
+
+  let fileContent = "";
+  try {
+    fileContent = await fs.readFile(urlsPath, "utf-8");
+  } catch {
+    throw new Error(
+      `Could not read ${urlsPath}. Run: npm run scrape:terrastruct (or tsx scripts/scrape-terrastruct-urls.ts) first.`
+    );
+  }
+
+  const urls = fileContent
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .filter((url) => url.startsWith("https://icons.terrastruct.com/") && url.toLowerCase().endsWith(".svg"));
+
+  const uniqueUrls = Array.from(new Set(urls)).sort((a, b) => a.localeCompare(b));
+
+  if (uniqueUrls.length === 0) {
+    throw new Error(`No valid Terrastruct .svg URLs found in ${urlsPath}`);
+  }
+
+  return uniqueUrls;
 }
 
 /**
  * Extract icon name from URL
  */
 function extractIconName(url: string): string {
-  const filename = url.split("/").pop() || "";
+  let rawPath = "";
+  try {
+    rawPath = new URL(url).pathname.replace(/^\//, "");
+  } catch {
+    rawPath = url.split("/").pop() || "";
+  }
+
+  let decodedPath = rawPath;
+  try {
+    decodedPath = decodeURIComponent(rawPath);
+  } catch {
+    decodedPath = rawPath;
+  }
+
+  const filename = decodedPath.split("/").pop() || decodedPath;
+
   return filename
-    .replace(".svg", "")
-    .replace(/-/g, " ")
+    .replace(/\.(svg|png|jpg|jpeg)$/i, "")
+    .replace(/[-_]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
     .split(" ")
+    .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
@@ -66,7 +105,7 @@ async function importTerrastructIcons() {
     for (let i = 0; i < iconUrls.length; i++) {
       const url = iconUrls[i];
       const name = extractIconName(url);
-      
+
       process.stdout.write(`  Processing ${i + 1}/${iconUrls.length}: ${name}...`);
 
       // Generate AI metadata
@@ -74,7 +113,7 @@ async function importTerrastructIcons() {
 
       // Create icon object
       const icon: Icon = {
-        id: generateIconId("terrastruct", name),
+        id: generateTerrastructIconId(name, url),
         name: metadata.suggestedName || name,
         keywords: metadata.keywords,
         category: metadata.category,
@@ -98,7 +137,7 @@ async function importTerrastructIcons() {
     // Step 4: Summary
     console.log("\n✅ Import complete!");
     console.log(`   Total icons: ${icons.length}`);
-    
+
     // Count by category
     const categoryCounts = icons.reduce((acc, icon) => {
       acc[icon.category] = (acc[icon.category] || 0) + 1;

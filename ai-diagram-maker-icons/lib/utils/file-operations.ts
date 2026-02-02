@@ -13,9 +13,15 @@ export async function readJsonFile<T>(filePath: string): Promise<T> {
     const fileContent = await fs.readFile(absolutePath, "utf-8");
     return JSON.parse(fileContent) as T;
   } catch (error) {
+    const errnoError = error as NodeJS.ErrnoException;
+    if (errnoError?.code === "ENOENT") {
+      throw errnoError;
+    }
+
     if (error instanceof Error) {
       throw new Error(`Failed to read JSON file ${filePath}: ${error.message}`);
     }
+
     throw error;
   }
 }

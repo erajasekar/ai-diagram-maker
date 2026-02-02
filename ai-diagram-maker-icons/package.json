@@ -12,6 +12,7 @@
     "test": "vitest",
     "test:watch": "vitest --watch",
     "test:coverage": "vitest --coverage",
+    "scrape:terrastruct": "tsx scripts/scrape-terrastruct-urls.ts",
     "import:terrastruct": "tsx scripts/import-terrastruct.ts",
     "import:custom": "tsx scripts/import-custom.ts"
   },
