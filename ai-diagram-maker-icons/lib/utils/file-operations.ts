@@ -1,5 +1,5 @@
 import { promises as fs } from "fs";
-import { join } from "path";
+import { join, isAbsolute } from "path";
 
 /**
  * Read and parse a JSON file
@@ -9,7 +9,7 @@ import { join } from "path";
  */
 export async function readJsonFile<T>(filePath: string): Promise<T> {
   try {
-    const absolutePath = filePath.startsWith("/") ? filePath : join(process.cwd(), filePath);
+    const absolutePath = isAbsolute(filePath) ? filePath : join(process.cwd(), filePath);
     const fileContent = await fs.readFile(absolutePath, "utf-8");
     return JSON.parse(fileContent) as T;
   } catch (error) {
@@ -33,7 +33,7 @@ export async function writeJsonFile<T>(
   pretty = true
 ): Promise<void> {
   try {
-    const absolutePath = filePath.startsWith("/") ? filePath : join(process.cwd(), filePath);
+    const absolutePath = isAbsolute(filePath) ? filePath : join(process.cwd(), filePath);
     const jsonContent = pretty ? JSON.stringify(data, null, 2) : JSON.stringify(data);
     await fs.writeFile(absolutePath, jsonContent, "utf-8");
   } catch (error) {
