@@ -11,14 +11,18 @@ import { ZodError } from "zod";
  * 
  * Requires API key authentication via x-api-key header
  * 
+ * Query searches across: name, keywords, and subcategory (fuzzy matched)
+ * 
  * Request body:
  * {
- *   "query": "database server",
- *   "category": "database",      // optional
- *   "source": "terrastruct",     // optional
+ *   "query": "database server",  // searches name, keywords, subcategory
+ *   "category": "database",      // optional filter
+ *   "source": "terrastruct",     // optional filter
  *   "limit": 10,                 // optional, default 20
  *   "offset": 0                  // optional, default 0
  * }
+ * 
+ * Note: subcategory is NOT a filter parameter - it's automatically searched
  * 
  * Response:
  * {

@@ -29,9 +29,11 @@ paths:
     post:
       summary: Search icons by keywords
       description: |
-        Search for icons using keyword queries. Supports multi-word searches,
-        category filtering, and storage source filtering. Returns ranked results
-        based on relevance (exact name matches rank highest).
+        Search for icons using keyword queries. The query searches across icon names,
+        keywords, and subcategories using fuzzy matching for typo tolerance.
+        
+        Supports category and storage source filtering. Returns ranked results
+        based on relevance (name matches rank highest, then keywords, then subcategory).
         
         Uses POST method to support complex search criteria and avoid URL length
         limitations for long queries or multiple filters.
@@ -81,6 +83,7 @@ paths:
                         name: PostgreSQL Database
                         keywords: [database, db, postgres, postgresql, sql, storage]
                         category: database
+                        subcategory: database-relational
                         storageSource: terrastruct
                         url: https://icons.terrastruct.com/dev/postgresql.svg
                         attribution: Terrastruct
@@ -164,6 +167,7 @@ paths:
                 name: PostgreSQL Database
                 keywords: [database, db, postgres, postgresql, sql, storage, data]
                 category: database
+                subcategory: database-relational
                 storageSource: terrastruct
                 url: https://icons.terrastruct.com/dev/postgresql.svg
                 attribution: Terrastruct
@@ -268,19 +272,21 @@ components:
           type: string
           minLength: 1
           maxLength: 200
-          description: Search query string (keywords, icon names, synonyms)
+          description: |
+            Search query string that searches across icon names, keywords, and subcategories.
+            Supports fuzzy matching for typo tolerance (e.g., "lamda" matches "lambda").
           example: "database server"
         
         category:
           type: string
-          description: Filter results by category
+          description: Optional filter to restrict results to a specific category
           enum: [database, server, cloud, user, network, business, development]
           example: "database"
         
         source:
           type: string
           enum: [terrastruct, local, custom]
-          description: Filter results by storage source
+          description: Optional filter to restrict results by storage source
           example: "terrastruct"
         
         limit:
@@ -340,6 +346,14 @@ components:
           description: Category classification
           enum: [database, server, cloud, user, network, business, development]
           example: "database"
+        
+        subcategory:
+          type: string
+          pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          description: |
+            Detailed subcategory (lowercase kebab-case).
+            This field is searchable via the query parameter but not available as a filter.
+          example: "database-relational"
         
         storageSource:
           type: string

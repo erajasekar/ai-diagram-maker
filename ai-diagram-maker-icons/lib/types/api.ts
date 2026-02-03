@@ -4,23 +4,20 @@ import { IconSchema } from "./icon";
 /**
  * Search request schema
  * Represents a POST request body to search for icons
+ * 
+ * Note: subcategory is NOT a filter - it's used for fuzzy search matching only
  */
 export const SearchRequestSchema = z.object({
   query: z
     .string()
     .min(1, "Query must be at least 1 character")
     .max(200, "Query must not exceed 200 characters")
-    .describe("Search query string"),
+    .describe("Search query string (searches name, keywords, and subcategory)"),
   
   category: z
     .string()
     .optional()
     .describe("Filter by category (e.g., aws, azure, dev)"),
-  
-  subcategory: z
-    .string()
-    .optional()
-    .describe("Filter by subcategory (e.g., aws-analytics, aws-compute)"),
   
   source: z
     .enum(["terrastruct", "local", "custom"])

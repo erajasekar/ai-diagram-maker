@@ -100,16 +100,7 @@ class IconSearchService {
       }
     }
 
-    // Filter by subcategory
-    if (request.subcategory) {
-      const subcategoryIcons = this.searchIndex.subcategoryMap.get(request.subcategory);
-      if (subcategoryIcons) {
-        filteredIds = filteredIds.filter(id => subcategoryIcons.has(id));
-      } else {
-        // Subcategory doesn't exist or has no icons
-        filteredIds = [];
-      }
-    }
+    // Note: subcategory filter removed - subcategory is only used for search matching
 
     // Filter by source
     if (request.source) {
