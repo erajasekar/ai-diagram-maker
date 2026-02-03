@@ -27,7 +27,16 @@ export const IconSchema = z.object({
   category: z
     .string()
     .min(1, "Category is required")
-    .describe("Category classification"),
+    .max(50, "Category must not exceed 50 characters")
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Category must be lowercase alphanumeric with hyphens")
+    .describe("Primary category (e.g., aws, azure, gcp, dev, tech, infra, arrows)"),
+  
+  subcategory: z
+    .string()
+    .min(1, "Subcategory is required")
+    .max(100, "Subcategory must not exceed 100 characters")
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Subcategory must be lowercase alphanumeric with hyphens")
+    .describe("Detailed subcategory (e.g., aws-analytics, aws-compute, dev-docker, arrows-curved)"),
   
   storageSource: z
     .enum(["terrastruct", "local", "custom"])

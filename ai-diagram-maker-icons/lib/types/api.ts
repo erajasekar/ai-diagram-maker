@@ -15,7 +15,12 @@ export const SearchRequestSchema = z.object({
   category: z
     .string()
     .optional()
-    .describe("Filter by category"),
+    .describe("Filter by category (e.g., aws, azure, dev)"),
+  
+  subcategory: z
+    .string()
+    .optional()
+    .describe("Filter by subcategory (e.g., aws-analytics, aws-compute)"),
   
   source: z
     .enum(["terrastruct", "local", "custom"])
@@ -69,13 +74,38 @@ export const SearchResultSchema = z.object({
 export type SearchResult = z.infer<typeof SearchResultSchema>;
 
 /**
+ * Subcategory schema
+ * Represents a subcategory within a category
+ */
+export const SubcategorySchema = z.object({
+  id: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Subcategory ID must be lowercase kebab-case")
+    .describe("Subcategory identifier"),
+  
+  name: z
+    .string()
+    .min(1)
+    .max(100)
+    .describe("Human-readable display name"),
+  
+  iconCount: z
+    .number()
+    .int()
+    .min(0)
+    .describe("Number of icons in this subcategory"),
+});
+
+export type Subcategory = z.infer<typeof SubcategorySchema>;
+
+/**
  * Category schema
  * Represents a classification grouping for icons
  */
 export const CategorySchema = z.object({
   id: z
     .string()
-    .regex(/^[a-z0-9-]+$/, "Category ID must be lowercase kebab-case")
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Category ID must be lowercase kebab-case")
     .describe("Category identifier"),
   
   name: z
@@ -89,6 +119,11 @@ export const CategorySchema = z.object({
     .int()
     .min(0)
     .describe("Number of icons in this category"),
+  
+  subcategories: z
+    .array(SubcategorySchema)
+    .optional()
+    .describe("Optional array of subcategories within this category"),
 });
 
 export type Category = z.infer<typeof CategorySchema>;

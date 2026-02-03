@@ -12,6 +12,9 @@ export interface SearchIndex {
   /** Category → Icon IDs mapping */
   categoryMap: Map<string, Set<string>>;
   
+  /** Subcategory → Icon IDs mapping */
+  subcategoryMap: Map<string, Set<string>>;
+  
   /** Storage Source → Icon IDs mapping */
   sourceMap: Map<string, Set<string>>;
   
@@ -34,6 +37,7 @@ export function buildSearchIndex(icons: Icon[]): SearchIndex {
   const index: SearchIndex = {
     keywordMap: new Map(),
     categoryMap: new Map(),
+    subcategoryMap: new Map(),
     sourceMap: new Map(),
     iconData: new Map(),
     totalIcons: 0,
@@ -78,6 +82,12 @@ export function buildSearchIndex(icons: Icon[]): SearchIndex {
     }
     index.categoryMap.get(icon.category)!.add(icon.id);
 
+    // Build subcategory index
+    if (!index.subcategoryMap.has(icon.subcategory)) {
+      index.subcategoryMap.set(icon.subcategory, new Set());
+    }
+    index.subcategoryMap.get(icon.subcategory)!.add(icon.id);
+
     // Build source index
     if (!index.sourceMap.has(icon.storageSource)) {
       index.sourceMap.set(icon.storageSource, new Set());
@@ -91,6 +101,7 @@ export function buildSearchIndex(icons: Icon[]): SearchIndex {
   console.log(`[SearchIndex] Built index for ${icons.length} icons in ${buildTime}ms`);
   console.log(`[SearchIndex] Keywords indexed: ${index.keywordMap.size}`);
   console.log(`[SearchIndex] Categories indexed: ${index.categoryMap.size}`);
+  console.log(`[SearchIndex] Subcategories indexed: ${index.subcategoryMap.size}`);
   console.log(`[SearchIndex] Sources indexed: ${index.sourceMap.size}`);
 
   return index;
@@ -113,8 +124,9 @@ export function estimateIndexSize(index: SearchIndex): number {
   // Icon data: ~2KB per icon (rough estimate)
   size += index.iconData.size * 2048;
   
-  // Category and source maps (smaller)
+  // Category, subcategory, and source maps (smaller)
   size += index.categoryMap.size * 100;
+  size += index.subcategoryMap.size * 100;
   size += index.sourceMap.size * 100;
   
   return size;
@@ -132,6 +144,7 @@ export function getIndexStats(index: SearchIndex) {
     totalIcons: index.totalIcons,
     keywordsCount: index.keywordMap.size,
     categoriesCount: index.categoryMap.size,
+    subcategoriesCount: index.subcategoryMap.size,
     sourcesCount: index.sourceMap.size,
     estimatedMemoryMB: memoryMB,
     lastBuiltAt: index.lastBuiltAt.toISOString(),

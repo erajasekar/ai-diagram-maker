@@ -100,6 +100,17 @@ class IconSearchService {
       }
     }
 
+    // Filter by subcategory
+    if (request.subcategory) {
+      const subcategoryIcons = this.searchIndex.subcategoryMap.get(request.subcategory);
+      if (subcategoryIcons) {
+        filteredIds = filteredIds.filter(id => subcategoryIcons.has(id));
+      } else {
+        // Subcategory doesn't exist or has no icons
+        filteredIds = [];
+      }
+    }
+
     // Filter by source
     if (request.source) {
       const sourceIcons = this.searchIndex.sourceMap.get(request.source);
@@ -214,6 +225,7 @@ class IconSearchService {
       totalIcons: this.searchIndex.totalIcons,
       keywordsIndexed: this.searchIndex.keywordMap.size,
       categoriesIndexed: this.searchIndex.categoryMap.size,
+      subcategoriesIndexed: this.searchIndex.subcategoryMap.size,
       sourcesIndexed: this.searchIndex.sourceMap.size,
       lastBuiltAt: this.searchIndex.lastBuiltAt.toISOString(),
     };

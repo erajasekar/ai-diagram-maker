@@ -10,6 +10,7 @@
  */
 
 import { generateIconId } from "@/lib/utils/id-generator";
+import { extractCategoriesFromUrl } from "@/lib/utils/category-extractor";
 import { createHash } from "crypto";
 import { promises as fs } from "fs";
 import { generateMetadataWithAI } from "./lib/generate-metadata";
@@ -108,7 +109,10 @@ async function importTerrastructIcons() {
 
       process.stdout.write(`  Processing ${i + 1}/${iconUrls.length}: ${name}...`);
 
-      // Generate AI metadata
+      // Extract category and subcategory from URL (no manual mapping!)
+      const { category, subcategory } = extractCategoriesFromUrl(url);
+      
+      // Generate AI metadata for keywords
       const metadata = await generateMetadataWithAI(name);
 
       // Create icon object
@@ -116,7 +120,8 @@ async function importTerrastructIcons() {
         id: generateTerrastructIconId(name, url),
         name: metadata.suggestedName || name,
         keywords: metadata.keywords,
-        category: metadata.category,
+        category,
+        subcategory,
         storageSource: "terrastruct",
         url,
         attribution: "Terrastruct",
@@ -149,6 +154,20 @@ async function importTerrastructIcons() {
       .sort(([, a], [, b]) => b - a)
       .forEach(([category, count]) => {
         console.log(`     - ${category}: ${count}`);
+      });
+
+    // Count by subcategory (show top 10)
+    const subcategoryCounts = icons.reduce((acc, icon) => {
+      acc[icon.subcategory] = (acc[icon.subcategory] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    console.log("\n   Top subcategories:");
+    Object.entries(subcategoryCounts)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 10)
+      .forEach(([subcategory, count]) => {
+        console.log(`     - ${subcategory}: ${count}`);
       });
 
   } catch (error) {
