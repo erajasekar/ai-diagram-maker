@@ -1,6 +1,7 @@
 import { Icon } from "../types/icon";
 import { Category } from "../types/api";
 import { IconsDataFile, CategoriesDataFile } from "../types/storage";
+import { IconsDataFileSchema, CategoriesDataFileSchema } from "../types/storage";
 import { readJsonFile } from "../utils/file-operations";
 import path from "path";
 
@@ -42,10 +43,11 @@ class IconStorageService {
     // Load all icon source files
     for (const source of sources) {
       const filePath = path.join(dataDir, `icons-${source}.json`);
-      
+
       try {
-        const data = await readJsonFile<IconsDataFile>(filePath);
-        
+        const rawData = await readJsonFile<IconsDataFile>(filePath);
+        const data = IconsDataFileSchema.parse(rawData);
+
         // Validate no duplicate IDs across sources
         for (const icon of data.icons) {
           if (iconIds.has(icon.id)) {
@@ -72,7 +74,8 @@ class IconStorageService {
     // Load categories
     try {
       const categoriesPath = path.join(dataDir, "categories.json");
-      const categoriesData = await readJsonFile<CategoriesDataFile>(categoriesPath);
+      const rawCategoriesData = await readJsonFile<CategoriesDataFile>(categoriesPath);
+      const categoriesData = CategoriesDataFileSchema.parse(rawCategoriesData);
       this.categories = categoriesData.categories;
       console.log(`[IconStorage] Loaded ${this.categories.length} categories`);
     } catch (error) {
@@ -106,10 +109,10 @@ class IconStorageService {
    */
   async listCategories(): Promise<Category[]> {
     await this.initialize();
-    
+
     // Compute icon counts by category
     const categoryCounts = new Map<string, number>();
-    
+
     for (const icon of this.iconData.values()) {
       const count = categoryCounts.get(icon.category) || 0;
       categoryCounts.set(icon.category, count + 1);

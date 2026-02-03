@@ -16,6 +16,7 @@ import { promises as fs } from "fs";
 import { generateMetadataWithAI } from "./lib/generate-metadata";
 import { saveIconsToFile } from "./lib/save-icons";
 import type { Icon } from "@/lib/types/icon";
+import { IconCategorySchema } from "@/lib/types/icon";
 
 function generateTerrastructIconId(name: string, url: string): string {
   const base = generateIconId("terrastruct", name);
@@ -87,6 +88,27 @@ function extractIconName(url: string): string {
     .join(" ");
 }
 
+function normalizeTerrastructUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== "icons.terrastruct.com") {
+      return url;
+    }
+
+    const match = parsed.pathname.match(/^\/(icons|images)\/([^/]+)$/);
+    if (!match) {
+      return url;
+    }
+
+    const root = match[1];
+    const file = match[2];
+    parsed.pathname = `/${root}%2F${file}`;
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 /**
  * Main import function
  */
@@ -104,14 +126,18 @@ async function importTerrastructIcons() {
     const icons: Icon[] = [];
 
     for (let i = 0; i < iconUrls.length; i++) {
-      const url = iconUrls[i];
+      const url = normalizeTerrastructUrl(iconUrls[i]);
       const name = extractIconName(url);
 
       process.stdout.write(`  Processing ${i + 1}/${iconUrls.length}: ${name}...`);
 
       // Extract category and subcategory from URL (no manual mapping!)
-      const { category, subcategory } = extractCategoriesFromUrl(url);
-      
+      const extractedCategories = extractCategoriesFromUrl(url);
+      const category = IconCategorySchema.safeParse(extractedCategories.category).success
+        ? IconCategorySchema.parse(extractedCategories.category)
+        : "icons";
+      const subcategory = extractedCategories.subcategory;
+
       // Generate AI metadata for keywords
       const metadata = await generateMetadataWithAI(name);
 

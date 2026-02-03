@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { IconSchema } from "./icon";
+import { IconCategorySchema } from "./icon";
 
 /**
  * Search request schema
@@ -13,17 +14,16 @@ export const SearchRequestSchema = z.object({
     .min(1, "Query must be at least 1 character")
     .max(200, "Query must not exceed 200 characters")
     .describe("Search query string (searches name, keywords, and subcategory)"),
-  
-  category: z
-    .string()
+
+  category: IconCategorySchema
     .optional()
     .describe("Filter by category (e.g., aws, azure, dev)"),
-  
+
   source: z
     .enum(["terrastruct", "local", "custom"])
     .optional()
     .describe("Filter by storage source"),
-  
+
   limit: z
     .number()
     .int()
@@ -31,7 +31,7 @@ export const SearchRequestSchema = z.object({
     .max(100, "Limit must not exceed 100")
     .default(20)
     .describe("Maximum results to return"),
-  
+
   offset: z
     .number()
     .int()
@@ -51,17 +51,17 @@ export const SearchResultSchema = z.object({
   icons: z
     .array(IconSchema)
     .describe("Array of matched Icon entities"),
-  
+
   total: z
     .number()
     .int()
     .min(0)
     .describe("Total number of matches (for pagination)"),
-  
+
   query: z
     .string()
     .describe("Original search query"),
-  
+
   took: z
     .number()
     .min(0)
@@ -79,13 +79,13 @@ export const SubcategorySchema = z.object({
     .string()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Subcategory ID must be lowercase kebab-case")
     .describe("Subcategory identifier"),
-  
+
   name: z
     .string()
     .min(1)
     .max(100)
     .describe("Human-readable display name"),
-  
+
   iconCount: z
     .number()
     .int()
@@ -104,19 +104,19 @@ export const CategorySchema = z.object({
     .string()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Category ID must be lowercase kebab-case")
     .describe("Category identifier"),
-  
+
   name: z
     .string()
     .min(1)
     .max(50)
     .describe("Human-readable display name"),
-  
+
   iconCount: z
     .number()
     .int()
     .min(0)
     .describe("Number of icons in this category"),
-  
+
   subcategories: z
     .array(SubcategorySchema)
     .optional()
@@ -133,11 +133,11 @@ export const ApiErrorSchema = z.object({
   error: z
     .enum(["UNAUTHORIZED", "NOT_FOUND", "INVALID_REQUEST", "INTERNAL_ERROR"])
     .describe("Error code"),
-  
+
   message: z
     .string()
     .describe("Human-readable error message"),
-  
+
   details: z
     .record(z.any())
     .optional()
