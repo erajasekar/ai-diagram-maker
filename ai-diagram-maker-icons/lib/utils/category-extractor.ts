@@ -41,24 +41,24 @@ export function extractCategoriesFromUrl(url: string): CategoryResult {
     // Parse URL and extract path
     const urlObj = new URL(url);
     const pathname = decodeURIComponent(urlObj.pathname);
-    
+
     // Split path into segments, removing empty strings
     const segments = pathname
       .split("/")
       .filter(Boolean)
       .filter((seg) => !seg.match(/\.(svg|png|jpg|jpeg)$/i)); // Remove filename
-    
+
     if (segments.length === 0) {
       return { category: "other", subcategory: "other" };
     }
-    
+
     // First segment is always the category
     const category = normalizeCategory(segments[0]);
-    
+
     // Second segment (if exists) is the subcategory basis
     // If no second segment, use category as subcategory
     let subcategory: string;
-    
+
     if (segments.length >= 2) {
       // Combine category + second segment for subcategory
       const secondSegment = normalizeCategory(segments[1]);
@@ -67,9 +67,9 @@ export function extractCategoriesFromUrl(url: string): CategoryResult {
       // Single-level category (e.g., dev/docker.svg)
       subcategory = category;
     }
-    
+
     return { category, subcategory };
-    
+
   } catch (error) {
     console.warn(`Failed to extract categories from URL: ${url}`, error);
     return { category: "other", subcategory: "other" };
@@ -80,11 +80,11 @@ export function extractCategoriesFromUrl(url: string): CategoryResult {
  * Extract categories from custom/local icon metadata
  * For custom icons, use AI-generated or manual category assignments
  * 
- * @param name - Icon name or path
+ * @param _name - Icon name or path (currently unused, reserved for future enhancements)
  * @param metadata - Optional metadata hints (folder structure, tags)
  */
 export function extractCategoriesFromMetadata(
-  name: string,
+  _name: string,
   metadata?: { folder?: string; tags?: string[] }
 ): CategoryResult {
   // If metadata provides folder structure, use it
@@ -95,7 +95,7 @@ export function extractCategoriesFromMetadata(
       subcategory: normalized,
     };
   }
-  
+
   // Default for custom icons without metadata
   return {
     category: "custom",
@@ -111,17 +111,17 @@ export function extractUniqueCategories(icons: Array<{ category: string; subcate
   const categories = new Set<string>();
   const subcategories = new Set<string>();
   const categoryToSubcategories = new Map<string, Set<string>>();
-  
+
   icons.forEach((icon) => {
     categories.add(icon.category);
     subcategories.add(icon.subcategory);
-    
+
     if (!categoryToSubcategories.has(icon.category)) {
       categoryToSubcategories.set(icon.category, new Set());
     }
     categoryToSubcategories.get(icon.category)!.add(icon.subcategory);
   });
-  
+
   return {
     categories: Array.from(categories).sort(),
     subcategories: Array.from(subcategories).sort(),

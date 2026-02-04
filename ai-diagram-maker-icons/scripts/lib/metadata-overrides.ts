@@ -4,7 +4,7 @@
  */
 
 import { fileExists, readJsonFile } from "@/lib/utils/file-operations";
-import type { Icon } from "@/lib/types/icon";
+import type { Icon, IconCategory } from "@/lib/types/icon";
 
 /**
  * Metadata override structure
@@ -12,7 +12,7 @@ import type { Icon } from "@/lib/types/icon";
 export interface MetadataOverride {
   name?: string;
   keywords?: string[];
-  category?: string;
+  category?: IconCategory;
   attribution?: string;
   license?: string;
 }
@@ -39,7 +39,7 @@ export async function loadMetadataOverrides(
 
   try {
     const overrides = await readJsonFile<MetadataOverridesFile>(filePath);
-    
+
     for (const [key, override] of Object.entries(overrides)) {
       overrideMap.set(key, override);
     }

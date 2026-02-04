@@ -3,14 +3,14 @@
  * Assigns categories to icons based on keywords and metadata
  */
 
-import type { Icon } from "@/lib/types/icon";
+import type { Icon, IconCategory } from "@/lib/types/icon";
 
 /**
  * Assign category to an icon based on its keywords and name
  * @param icon - Icon to categorize
  * @returns Category name
  */
-export function assignCategory(icon: Partial<Icon>): string {
+export function assignCategory(icon: Partial<Icon>): IconCategory {
   const keywords = (icon.keywords || []).map((k) => k.toLowerCase());
   const name = (icon.name || "").toLowerCase();
   const allTokens = [...keywords, ...name.split(/\s+/)];
@@ -21,10 +21,10 @@ export function assignCategory(icon: Partial<Icon>): string {
 /**
  * Determine category from a list of tokens
  */
-function determineCategoryFromTokens(tokens: string[]): string {
+function determineCategoryFromTokens(tokens: string[]): IconCategory {
   const tokenSet = new Set(tokens);
 
-  // Database category
+  // Database category -> infra
   if (
     hasAnyToken(tokenSet, [
       "database",
@@ -42,10 +42,10 @@ function determineCategoryFromTokens(tokens: string[]): string {
       "mariadb",
     ])
   ) {
-    return "database";
+    return "infra";
   }
 
-  // Server category
+  // Server category -> infra
   if (
     hasAnyToken(tokenSet, [
       "server",
@@ -58,29 +58,24 @@ function determineCategoryFromTokens(tokens: string[]): string {
       "node",
     ])
   ) {
-    return "server";
+    return "infra";
   }
 
-  // Cloud category
-  if (
-    hasAnyToken(tokenSet, [
-      "cloud",
-      "aws",
-      "azure",
-      "gcp",
-      "google",
-      "amazon",
-      "microsoft",
-      "s3",
-      "ec2",
-      "lambda",
-      "cloudfront",
-    ])
-  ) {
-    return "cloud";
+  // Cloud category -> check specific provider
+  if (hasAnyToken(tokenSet, ["aws", "amazon", "s3", "ec2", "lambda", "cloudfront"])) {
+    return "aws";
+  }
+  if (hasAnyToken(tokenSet, ["azure", "microsoft"])) {
+    return "azure";
+  }
+  if (hasAnyToken(tokenSet, ["gcp", "google"])) {
+    return "gcp";
+  }
+  if (hasAnyToken(tokenSet, ["cloud"])) {
+    return "infra";
   }
 
-  // User category
+  // User category -> essentials
   if (
     hasAnyToken(tokenSet, [
       "user",
@@ -93,10 +88,10 @@ function determineCategoryFromTokens(tokens: string[]): string {
       "customer",
     ])
   ) {
-    return "user";
+    return "essentials";
   }
 
-  // Network category
+  // Network category -> infra
   if (
     hasAnyToken(tokenSet, [
       "network",
@@ -111,10 +106,10 @@ function determineCategoryFromTokens(tokens: string[]): string {
       "balancer",
     ])
   ) {
-    return "network";
+    return "infra";
   }
 
-  // Business category
+  // Business category -> essentials
   if (
     hasAnyToken(tokenSet, [
       "business",
@@ -126,10 +121,10 @@ function determineCategoryFromTokens(tokens: string[]): string {
       "building",
     ])
   ) {
-    return "business";
+    return "essentials";
   }
 
-  // Development category
+  // Development category -> dev
   if (
     hasAnyToken(tokenSet, [
       "code",
@@ -145,10 +140,10 @@ function determineCategoryFromTokens(tokens: string[]): string {
       "deployment",
     ])
   ) {
-    return "development";
+    return "dev";
   }
 
-  // Security category
+  // Security category -> essentials
   if (
     hasAnyToken(tokenSet, [
       "security",
@@ -163,11 +158,11 @@ function determineCategoryFromTokens(tokens: string[]): string {
       "authorization",
     ])
   ) {
-    return "security";
+    return "essentials";
   }
 
   // Default category
-  return "other";
+  return "icons";
 }
 
 /**
@@ -182,7 +177,7 @@ function hasAnyToken(tokenSet: Set<string>, tokens: string[]): boolean {
  * @param icons - Array of icons to categorize
  * @returns Icons with assigned categories
  */
-export function categorizeIcons(icons: Partial<Icon>[]): Array<Partial<Icon> & { category: string }> {
+export function categorizeIcons(icons: Partial<Icon>[]): Array<Partial<Icon> & { category: IconCategory }> {
   return icons.map((icon) => ({
     ...icon,
     category: assignCategory(icon),

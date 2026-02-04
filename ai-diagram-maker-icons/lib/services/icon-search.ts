@@ -30,6 +30,7 @@ class IconSearchService {
   private fuse: Fuse<Icon> | null = null;
   private initPromise: Promise<void> | null = null;
   private isInitialized = false;
+  private lastBuiltAt: Date | null = null;
 
   /**
    * Initialize search index
@@ -54,6 +55,8 @@ class IconSearchService {
     this.allIcons = await iconStorage.getAllIcons();
 
     this.fuse = new Fuse(this.allIcons, FUSE_OPTIONS);
+
+    this.lastBuiltAt = new Date();
 
     console.log("[IconSearch] Search service initialized");
   }
@@ -123,6 +126,7 @@ class IconSearchService {
       fuseIndexSize:
         (this.fuse.getIndex() as unknown as FuseIndexWithOptionalSize).size?.() ??
         this.allIcons.length,
+      lastBuiltAt: this.lastBuiltAt?.toISOString() ?? new Date().toISOString(),
     };
   }
 }
