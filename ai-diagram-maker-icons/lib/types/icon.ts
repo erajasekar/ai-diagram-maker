@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { extractCategoriesFromUrl } from "../utils/category-extractor";
+
+const TERRASTRUCT_DOMAIN = "icons.terrastruct.com";
+const TERRASTRUCT_PATH_PATTERN = /^\/(icons|images)\/([^/]+)$/;
+
 export const ICON_CATEGORIES = [
   "arrows",
   "aws",
@@ -50,10 +54,8 @@ export const IconSchema = z.object({
     .describe("Search terms including synonyms"),
 
   category: z
-    .string()
-    .min(1, "Category is required")
-    .describe("Primary category (normalized to a constrained enum)")
-    .optional(),
+    .enum(ICON_CATEGORIES)
+    .describe("Primary category (normalized to a constrained enum)"),
 
   subcategory: z
     .string()
@@ -98,8 +100,8 @@ export const IconSchema = z.object({
   if (icon.storageSource === "terrastruct") {
     try {
       const parsed = new URL(url);
-      if (parsed.hostname === "icons.terrastruct.com") {
-        const match = parsed.pathname.match(/^\/(icons|images)\/([^/]+)$/);
+      if (parsed.hostname === TERRASTRUCT_DOMAIN) {
+        const match = parsed.pathname.match(TERRASTRUCT_PATH_PATTERN);
         if (match) {
           const root = match[1];
           const file = match[2];
