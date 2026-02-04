@@ -158,7 +158,7 @@ function determineCategoryFromTokens(tokens: string[]): IconCategory {
       "authorization",
     ])
   ) {
-    return "essentials";
+    return "infra";
   }
 
   // Default category
