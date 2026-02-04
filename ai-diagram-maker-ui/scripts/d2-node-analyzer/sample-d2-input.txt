@@ -1,0 +1,393 @@
+```d2
+title: {
+  label: |md
+    # Social Media Platform Class Diagram
+    *Instagram-like application structure*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+User: {
+  shape: class
+  style.fill: "#d86f6f"
+  style.stroke: "#32439a"
+  +userId: string
+  +username: string
+  +email: string
+  +passwordHash: string
+  +bio: string
+  +profilePicture: string
+  +login(): bool
+  +logout(): void
+  +updateProfile(): void
+  +changePassword(): bool
+# Attributes
+
+# Methods
+}
+
+Post: {
+  shape: class
+  style.fill: "#419daf"
+  style.stroke: "#c7c7c7"
+  +postId: string
+  +caption: string
+  +imageUrl: string
+  +timestamp: DateTime
+  +likesCount: int
+  +create(): bool
+  +edit(): bool
+  +delete(): bool
+  +like(): void
+  +unlike(): void
+# Attributes
+
+# Methods
+}
+
+Comment: {
+  shape: class
+  
+  # Attributes
+  +commentId: string
+  +text: string
+  +timestamp: DateTime
+  
+  # Methods
+  +addComment(): bool
+  +editComment(): bool
+  +deleteComment(): bool
+}
+
+Follow: {
+  shape: class
+  
+  # Attributes
+  +followId: string
+  +followDate: DateTime
+  
+  # Methods
+  +follow(): bool
+  +unfollow(): bool
+}
+
+Story: {
+  shape: class
+  
+  # Attributes
+  +storyId: string
+  +mediaUrl: string
+  +expiryTime: DateTime
+  +viewCount: int
+  
+  # Methods
+  +post(): bool
+  +view(): void
+  +delete(): bool
+}
+
+# Relationships
+User <-> Post: "creates (1:many)1" {
+  style.stroke-dash: 5
+  style.stroke: "#e29d9d"
+  style.stroke-width: 3
+}
+User -> Comment: "writes (1:many)"
+User -- Follow: "initiates (1:many)" {
+  style.stroke: "#78f476"
+}
+User -> Story: "posts (1:many)"
+Post -> Comment: "has (1:many)"
+Follow -> User: "follows (many:1)"
+
+# Layout
+direction: right
+```
+
+```
+title: {
+  label: |md
+    # Blogging System ERD
+    *Entity Relationship Diagram showing database structure*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# Define entities as SQL tables
+users: {
+  shape: sql_table
+  style.fill: "#506ced"
+  style.stroke-width: 3
+  id: int {constraint: primary_key}
+  username: varchar(50) {constraint: unique}
+  email: varchar(255) {constraint: unique}
+  password_hash: varchar(255)
+  first_name: varchar(100)
+  last_name: varchar(100)
+  created_at: timestamp
+  updated_at: timestamp
+}
+
+posts: {
+  shape: sql_table
+  style.fill: "#0A0F25"
+  id: int {constraint: primary_key}
+  title: varchar(255)
+  content: text
+  slug: varchar(255) {constraint: unique}
+  status: enum('draft', 'published')
+  user_id: int {constraint: foreign_key}
+  published_at: timestamp
+  created_at: timestamp
+  updated_at: timestamp
+}
+
+comments: {
+  shape: sql_table
+  style.fill: "#0A0F25"
+  id: int {constraint: primary_key}
+  content: text
+  post_id: int {constraint: foreign_key}
+  user_id: int {constraint: foreign_key}
+  created_at: timestamp
+  updated_at: timestamp
+}
+
+tags: {
+  shape: sql_table
+  style.fill: "#0A0F25"
+  id: int {constraint: primary_key}
+  name: varchar(100) {constraint: unique}
+  slug: varchar(100) {constraint: unique}
+  created_at: timestamp
+}
+
+post_tags: {
+  shape: sql_table
+  style.fill: "#0A0F25"
+  post_id: int {constraint: foreign_key}
+  tag_id: int {constraint: foreign_key}
+  created_at: timestamp
+}
+
+# Define relationships with cardinality only
+users <-> posts: "1:N" {
+  style.stroke: "#000000"
+  style.stroke-width: 1
+  style.stroke-dash: 5
+}
+users -- comments: "1:N" {
+  style.stroke: "#ff7575"
+  style.stroke-width: 2
+  style.stroke-dash: 1
+}
+posts -- comments: "1:N" {
+  style.stroke: "#000000"
+  style.stroke-width: 1
+}
+posts -> post_tags: "1:N"
+tags -> post_tags: "1:N"
+
+# Add notes about the system
+notes: {
+  label: |md
+    **Key Relationships:**
+    - Users can write multiple posts (1:N)
+    - Users can comment on multiple posts (1:N)
+    - Posts can have multiple comments (1:N)
+    - Posts can have multiple tags (M:N via junction table)
+    - Tags can be applied to multiple posts (M:N)
+    
+    **Business Rules:**
+    - Posts have draft/published status
+    - Slugs are unique for SEO-friendly URLs
+    - Junction table handles many-to-many tag relationships
+  |
+  near: bottom-right
+  style.fill: "#FFEBEE"
+  style.stroke: "#666666"
+}
+
+direction: down
+
+**: {
+  style.font-size: 28
+}
+
+(* -> *)[*]: {
+  style.font-size: 18
+}
+
+(* -- *)[*]: {
+  style.font-size: 20
+}
+
+```
+
+title: {
+  label: |md
+    # Fixed Diagram
+    *All syntax errors corrected*
+  |
+  near: top-center
+  style.fill: "#C8E6C9"
+}
+
+Start: {
+  shape: oval2
+  style.fill: "#e1f5fe"
+}
+
+Process: {
+  shape: rectangle
+  style.fill: "#f3e5f5"
+}
+
+Decision: {
+  shape: diamond
+  style.fill: "#fff3e0"
+}
+
+End: {
+  shape: oval
+  style.fill: "#e8f5e8"
+}
+
+Start -> Process: "Begin"
+Process -> Decision: "Evaluate" 
+Decision -> End: "Yes"
+Decision -> Process: "No"
+
+title: {
+  label: |md
+    # User Authentication Sequence
+    *Communication flow between users*
+  |
+  near: top-center
+  style.fill: "#FFF9C4"
+}
+
+shape: sequence_diagram1
+
+Alice -> Bob: "Hello Bob, how are you?"
+Bob --> Alice: "Great!"
+Alice -> Bob: "Can you help me with this?"
+Bob -> Charlie: "Can you help Alice?"
+Charlie --> Bob: "Sure!"
+Bob --> Alice: "Charlie will help you"
+
+```d2
+title: {
+  label: |md
+    # Simple Layered Architecture
+    *Banking Application - Console-based System*
+  |
+  near: top-center
+  style.fill: "#e2ec89"
+  style.stroke: "#666666"
+}
+
+# Define the three architectural layers
+presentation: Presentation Layer {
+  style.fill: "#8eb9d7"
+  style.stroke: "#e5aeae"
+  style.stroke-width: 3
+
+  ui: User Interface {
+    shape: parallelogram
+    style.fill: "#50718b"
+    style.stroke: "#ff5252"
+    style.stroke-width: 2
+    label: |md
+      **Console UI**
+      - User input/output
+      - Menu navigation
+      - main.py
+    |
+  }
+}
+
+business: Business Logic Layer {
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+  
+  auth: Authentication {
+    shape: rectangle
+    style.fill: "#C8E6C8"
+    style.stroke: "#666666"
+  }
+  
+  account_ops: Account Operations {
+    shape: rectangle
+    style.fill: "#C8E6C8"
+    style.stroke: "#666666"
+  }
+  
+  rules: Business Rules {
+    shape: rectangle
+    style.fill: "#C8E6C8"
+    style.stroke: "#666666"
+    label: |md
+      **Business Rules**
+      client.py, bank.py
+    |
+  }
+}
+
+data: Data Layer {
+  style.fill: "#E0F7FA"
+  style.stroke: "#666666"
+  
+  storage: In-Memory Storage {
+    shape: cylinder
+    style.fill: "#B2EBF2"
+    style.stroke: "#666666"
+    label: |md
+      **Data Storage**
+      - Bank.clients list
+      - Client.account dict
+    |
+  }
+}
+
+# Communication flow
+presentation.ui -> business.auth: "User commands"
+presentation.ui -> business.account_ops: "Trigger operations"
+
+business.auth -> business.rules: "Validate"
+business.account_ops -> business.rules: "Apply rules"
+
+business.rules <-> data.storage: "Read/Write account data" {
+  style.stroke-dash: 5
+  style.stroke-width: 3
+}
+data.storage -> business.rules: "Return account info"
+
+business.rules -- presentation.ui: "Operation results" {
+  style.stroke-dash: 1
+  style.stroke-width: 2
+  style.stroke: "#df9090"
+}
+
+# Add flow annotations
+flow_note: {
+  shape: rectangle
+  style.fill: "#FFF3E0"
+  style.stroke: "#666666"
+  near: bottom-right
+  label: |md
+    **Communication Flow:**
+    1. User → Business Logic
+    2. Business Logic → Data
+    3. Data → Business Logic
+    4. Business Logic → User
+  |
+}
+
+# Set vertical layout
+direction: down
+```
