@@ -1,6 +1,6 @@
 ================================================================================
 D2 NODE ANALYSIS REPORT
-Generated: 2026-02-04 13:43:39
+Generated: 2026-02-04 13:41:03
 ================================================================================
 
 
@@ -201,11 +201,14 @@ Node Labels - Unique Count:
 
 Connection References - Usage Count:
 ----------------------------------------
-  Business Rules                           : 5
-  User Interface                           : 3
-  Account Operations                       : 2
-  Authentication                           : 2
-  In-Memory Storage                        : 2
+  Business Logic Layer                     : 5
+  Business Rules                           : 2
+  User Interface                           : 2
+  Account Operations                       : 1
+  Authentication                           : 1
+  Data Layer                               : 1
+  In-Memory Storage                        : 1
+  Presentation Layer                       : 1
 
 
 ================================================================================
@@ -248,13 +251,13 @@ Most Referenced in Connections:
 ----------------------------------------
   Bob                                      : 6
   User                                     : 5
-  Business Rules                           : 5
+  Business Logic Layer                     : 5
   Alice                                    : 4
   posts                                    : 3
   Process                                  : 3
   Decision                                 : 3
-  User Interface                           : 3
   Post                                     : 2
   Comment                                  : 2
+  Follow                                   : 2
 
 ================================================================================
