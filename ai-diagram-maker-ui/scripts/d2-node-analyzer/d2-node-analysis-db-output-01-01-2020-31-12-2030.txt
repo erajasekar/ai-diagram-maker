@@ -1,0 +1,2184 @@
+DB mode: DiagramRevision (storageType='database')
+Date range (createdAt): 01/01/2020 - 31/12/2030
+DiagramIds with any revision in range: 100
+Latest revisions fetched (with diagramCode): 100
+diagramId=cmhodpf8n0007vneccgndxdbc version=7 createdAt=2025-11-07T05:43:44.837Z
+diagramId=cmhodydu50003vnl40pf6kbcb version=3 createdAt=2025-11-07T04:59:10.176Z
+diagramId=cmhoere2u0001vntw1og0hjkd version=7 createdAt=2025-11-07T05:48:51.511Z
+diagramId=cmhomfma50001vnx0sqmmf1fo version=1 createdAt=2025-11-07T08:56:18.868Z
+diagramId=cmhomkhqg0007vnx0r3tfsdvx version=1 createdAt=2025-11-07T09:00:06.217Z
+diagramId=cmhomrr2b000dvnx0y7x6axwu version=3 createdAt=2025-11-07T09:06:33.153Z
+diagramId=cmhomteud000nvnx0zi8idjhf version=1 createdAt=2025-11-07T09:07:02.467Z
+diagramId=cmhomw1qi000tvnx0w2cm6bbc version=3 createdAt=2025-11-07T09:10:28.094Z
+diagramId=cmhon24bt0013vnx05hyfvuda version=1 createdAt=2025-11-07T09:13:48.580Z
+diagramId=cmhon64s80019vnx0gjf0g7hy version=1 createdAt=2025-11-07T09:16:55.804Z
+diagramId=cmhonaa42001fvnx0o6fqpvsb version=1 createdAt=2025-11-07T09:20:09.328Z
+diagramId=cmhonfug9001lvnx0wq0xln9k version=1 createdAt=2025-11-07T09:24:28.974Z
+diagramId=cmhonjwk90001vnocff818j2y version=1 createdAt=2025-11-07T09:27:38.336Z
+diagramId=cmhonr8kk0007vnocnhpc4qp8 version=8 createdAt=2025-11-07T09:35:12.084Z
+diagramId=cmhoo7ca20001vn5oj1d7ueoy version=1 createdAt=2025-11-07T09:45:51.794Z
+diagramId=cmhor7k6t0001vndcjfy0l5m9 version=1 createdAt=2025-11-07T11:10:01.392Z
+diagramId=cmhotq5w00001vnrguf5d8y3g version=1 createdAt=2025-11-07T12:20:28.374Z
+diagramId=cmhotyemr0007vnrg3ebfirhg version=1 createdAt=2025-11-07T12:26:53.016Z
+diagramId=cmhotzb2w000dvnrgg7ieancf version=1 createdAt=2025-11-07T12:27:35.207Z
+diagramId=cmhovinja0001vnpk4ru9qz06 version=3 createdAt=2025-11-07T13:11:18.839Z
+diagramId=cmhovkiev000bvnpk4r0i4p7j version=3 createdAt=2025-11-07T13:12:20.434Z
+diagramId=cmhovo0re000pvnpk0t7uv0uy version=3 createdAt=2025-11-07T13:15:03.605Z
+diagramId=cmhoweufq0013vnpk5nk5d4q0 version=2 createdAt=2025-11-07T13:36:00.307Z
+diagramId=cmhpsyowy0001vnyoraepxtrj version=1 createdAt=2025-11-08T04:46:53.013Z
+diagramId=cmi5srtj90001vnz8ydqosi1n version=1 createdAt=2025-11-19T09:25:50.892Z
+diagramId=cmi5ssucn0007vnz8amhrsyzf version=3 createdAt=2025-11-19T09:41:20.397Z
+diagramId=cmi5td6o90005vnbon6lezxes version=1 createdAt=2025-11-19T09:42:27.733Z
+diagramId=cmi5tgsr3000bvnbor8vzks0x version=2 createdAt=2025-11-19T09:46:29.700Z
+diagramId=cmi5tleb7000lvnbotgrnaxca version=1 createdAt=2025-11-19T09:48:50.792Z
+diagramId=cmi5vede4000rvnbo4pv3foeb version=1 createdAt=2025-11-19T10:39:22.207Z
+diagramId=cmi5vgip00001vn34oulbknnk version=1 createdAt=2025-11-19T10:41:02.444Z
+diagramId=cmi5vjgjw0007vn341ltkqbdd version=1 createdAt=2025-11-19T10:43:19.759Z
+diagramId=cmi5vmu29000dvn34vnpk0aad version=1 createdAt=2025-11-19T10:45:57.169Z
+diagramId=cmi5vzizy0001vna4x9wx2pkp version=1 createdAt=2025-11-19T10:55:49.310Z
+diagramId=cmi5w09vm0007vna42aw8udly version=1 createdAt=2025-11-19T10:56:24.121Z
+diagramId=cmi69o4vq0001vnosl3q6ki8j version=1 createdAt=2025-11-19T17:18:52.751Z
+diagramId=cmi69v4ob0007vnosjmlx89ee version=1 createdAt=2025-11-19T17:24:19.512Z
+diagramId=cmi69zw3v000dvnosxf150pa3 version=1 createdAt=2025-11-19T17:28:01.504Z
+diagramId=cmi6a5u0e000jvnosk5qaem4g version=1 createdAt=2025-11-19T17:32:39.349Z
+diagramId=cmi6at31i000pvnoscx6xnp98 version=1 createdAt=2025-11-19T17:50:43.144Z
+diagramId=cmi6azb28000vvnos2uqijsdn version=1 createdAt=2025-11-19T17:55:33.491Z
+diagramId=cmi6bbus20003vnes0zgb9yx3 version=1 createdAt=2025-11-19T18:05:19.086Z
+diagramId=cmi6bhuiu0009vnesp7fje6ju version=1 createdAt=2025-11-19T18:09:58.610Z
+diagramId=cmi6bmqvx0001vn9sef0du54r version=1 createdAt=2025-11-19T18:13:47.669Z
+diagramId=cmi6bqdrk0007vn9sxtspf8qg version=1 createdAt=2025-11-19T18:16:36.700Z
+diagramId=cmi6btc2q000dvn9ssvdp83nc version=1 createdAt=2025-11-19T18:18:54.456Z
+diagramId=cmi6bv8ud000jvn9sawcc4n2o version=1 createdAt=2025-11-19T18:20:23.622Z
+diagramId=cmi6c0sg0000pvn9szjva5f22 version=2 createdAt=2025-11-19T18:25:30.970Z
+diagramId=cmi6c6tk7000zvn9syqnnrrkf version=1 createdAt=2025-11-19T18:29:23.755Z
+diagramId=cmi6cgsae0015vn9sf77b14l0 version=1 createdAt=2025-11-19T18:37:08.697Z
+diagramId=cmi6clen7001bvn9s6xcv10h8 version=1 createdAt=2025-11-19T18:40:44.361Z
+diagramId=cmi6deuhs001hvn9sj3ofu7u0 version=1 createdAt=2025-11-19T19:03:38.674Z
+diagramId=cmi6donh3001nvn9sgvtk13al version=1 createdAt=2025-11-19T19:11:15.639Z
+diagramId=cmi7i0f5r0001vncc7occmq16 version=1 createdAt=2025-11-20T14:00:08.931Z
+diagramId=cmi7i3edt0007vncc7vhx9vpy version=1 createdAt=2025-11-20T14:02:27.961Z
+diagramId=cmi7i5h09000dvncc926lj155 version=1 createdAt=2025-11-20T14:04:04.523Z
+diagramId=cmi7kwpz80001vnzg16d553ga version=1 createdAt=2025-11-20T15:21:15.340Z
+diagramId=cmi7ky1kn0007vnzgn5h2zzqb version=1 createdAt=2025-11-20T15:22:17.074Z
+diagramId=cmi7mfev8000dvnzgkx6q13v9 version=1 createdAt=2025-11-20T16:03:47.377Z
+diagramId=cmi8ff5j60001vnokql6xqeuq version=1 createdAt=2025-11-21T05:35:23.401Z
+diagramId=cmi93mulz0001vnvo70rhigel version=2 createdAt=2025-11-21T16:53:27.928Z
+diagramId=cmi93x1bd0009vnvol9ebihd5 version=3 createdAt=2025-11-21T17:02:13.938Z
+diagramId=cmi948qs4000jvnvouv338bgu version=4 createdAt=2025-11-21T17:15:41.400Z
+diagramId=cmi95pijg000xvnvo0htwm92y version=2 createdAt=2025-11-21T17:51:32.364Z
+diagramId=cmi95rv7h0015vnvokit671yq version=1 createdAt=2025-11-21T17:53:07.253Z
+diagramId=cmi95ryp0001bvnvoedpfcs9i version=1 createdAt=2025-11-21T17:53:13.229Z
+diagramId=cmi96y9sy0001vni8fc9bjqk1 version=3 createdAt=2025-11-21T18:26:49.658Z
+diagramId=cmi9wmw9z0001vnokq5iwtken version=110 createdAt=2026-01-12T05:31:42.598Z
+diagramId=cmi9wvx760009vnoke36eijjw version=333 createdAt=2026-01-19T15:18:12.995Z
+diagramId=cmi9wwvgw000hvnoklktsesq2 version=296 createdAt=2026-01-07T06:57:41.044Z
+diagramId=cmie408op0001vnwch13q6l5a version=130 createdAt=2025-12-20T18:21:53.197Z
+diagramId=cmigv5eee0001vn3wopavry44 version=12 createdAt=2025-12-04T13:06:03.220Z
+diagramId=cmigvi6240007vn3w2ory50o8 version=231 createdAt=2026-01-07T06:50:27.334Z
+diagramId=cmj3ypsp80027vn90nv4i4en3 version=7 createdAt=2026-01-07T06:52:56.893Z
+diagramId=cmj6zw5w5000lvnaslwd558m7 version=64 createdAt=2025-12-19T07:30:48.236Z
+diagramId=cmjgp8qgv0001vnocq07q8wqg version=8 createdAt=2025-12-22T05:14:42.494Z
+diagramId=cmjgpevsg000rvnocvnfw0zjo version=25 createdAt=2026-01-07T05:26:46.432Z
+diagramId=cmjgq2uif001dvnocdwcykeq0 version=34 createdAt=2025-12-22T08:45:26.524Z
+diagramId=cmjgvh8f0000dvny0kmuaw1hn version=2 createdAt=2025-12-22T08:06:56.574Z
+diagramId=cmk0rwsfu0001vnj0md01oo4b version=31 createdAt=2026-01-07T18:38:09.378Z
+diagramId=cmk0rz9uh0009vnj0b4doesb8 version=3 createdAt=2026-01-05T06:25:09.231Z
+diagramId=cmk0s4dwz000jvnj00nc31o5n version=6 createdAt=2026-01-05T06:30:12.066Z
+diagramId=cmkcfrtsn0003vnokto206f7k version=1 createdAt=2026-01-13T10:15:44.549Z
+diagramId=cmkcfzv9u0001vn0ko730857h version=1 createdAt=2026-01-13T10:21:59.404Z
+diagramId=cmkcger7v0001vntk5gmbjhxb version=24 createdAt=2026-01-20T16:00:44.265Z
+diagramId=cmkcgf5o70007vntk9ccu2287 version=1 createdAt=2026-01-13T10:33:52.897Z
+diagramId=cmkdqxs180003vn2swtdz7ihc version=14 createdAt=2026-01-22T08:36:42.158Z
+diagramId=cmkdqymah000bvn2sih544d8g version=8 createdAt=2026-01-20T07:57:22.090Z
+diagramId=cmkdrm9bc000jvn2s30hii4xr version=9 createdAt=2026-01-20T15:47:18.089Z
+diagramId=cmkh7wjw00001vnw8tcqw3cd2 version=4 createdAt=2026-01-20T15:44:39.243Z
+diagramId=cmki0j7vv0001vn5cs803xqcl version=2 createdAt=2026-01-17T07:56:24.547Z
+diagramId=cmki1p5fa0009vn5cscsdn1yw version=2 createdAt=2026-01-17T08:29:06.691Z
+diagramId=cmki2vykh0001vn3829uqscix version=10 createdAt=2026-01-19T14:36:10.719Z
+diagramId=cmki2xwbh0009vn38vmrt3ea7 version=2 createdAt=2026-01-17T09:04:03.823Z
+diagramId=cmki31blr000hvn38mp0sbjy3 version=3 createdAt=2026-01-17T09:07:11.804Z
+diagramId=cmki37q3s000tvn38h5xig88c version=2 createdAt=2026-01-17T09:10:57.559Z
+diagramId=cmki3a1960011vn38ovq5a6w2 version=2 createdAt=2026-01-17T09:12:48.778Z
+diagramId=cmki3diq30019vn382r7t4kzf version=2 createdAt=2026-01-17T09:15:50.630Z
+diagramId=cmklzhrh50007vnrgbb73fqfk version=1 createdAt=2026-01-20T02:37:43.302Z
+diagramId=cmkozr8gp0001vnm0v212o659 version=7 createdAt=2026-01-22T08:23:17.000Z
+
+================================================================================
+D2 NODE ANALYSIS REPORT
+Generated: 2026-02-04 17:15:38
+================================================================================
+
+
+================================================================================
+DIAGRAM #1: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #2: Fixed Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #3: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #4: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #5: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #6: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #7: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #8: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #9: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #10: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #11: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #12: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #13: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #14: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #15: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #16: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #17: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #18: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #19: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #20: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #21: Fixed Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #22: Fixed Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #23: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #24: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #25: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #26: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #27: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #28: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #29: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #30: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #31: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #32: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #33: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #34: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #35: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #36: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #37: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #38: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #39: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #40: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #41: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #42: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #43: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #44: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #45: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #46: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #47: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #48: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #49: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #50: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #51: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #52: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #53: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #54: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #55: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #56: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #57: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #58: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #59: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #60: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #61: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #62: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #63: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 0
+Total Connection References: 0
+
+Node Labels - Unique Count:
+----------------------------------------
+
+
+================================================================================
+DIAGRAM #64: Simple Layered Architecture
+================================================================================
+Total Unique Node Labels: 10
+Total Connection References: 14
+
+Node Labels - Unique Count:
+----------------------------------------
+  Account Operations                       : 1
+  Account Operations2                      : 1
+  Authentication                           : 1
+  Business Logic Layer                     : 1
+  Business Rules                           : 1
+  Data Layer                               : 1
+  In-Memory Storage                        : 2
+  Presentation Layer                       : 1
+  User Interface                           : 1
+  flow_note                                : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Business Logic Layer                     : 5
+  Business Rules                           : 2
+  User Interface                           : 2
+  Account Operations                       : 1
+  Authentication                           : 1
+  Data Layer                               : 1
+  In-Memory Storage                        : 1
+  Presentation Layer                       : 1
+
+
+================================================================================
+DIAGRAM #65: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #66: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Node Fields - Inner Structure:
+----------------------------------------
+  Decision:
+    - Decision
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #67: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #68: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #69: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #70: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #71: Voice-Enabled Conversation System
+================================================================================
+Total Unique Node Labels: 11
+Total Connection References: 68
+
+Node Labels - Unique Count:
+----------------------------------------
+  Agentforce_Agent                         : 1
+  CWC_Client                               : 1
+  Chatbot_Integration                      : 1
+  Config_API                               : 1
+  Conversation_Service                     : 1
+  End_User                                 : 1
+  LiveKit                                  : 1
+  MCS                                      : 1
+  MIAW_API                                 : 1
+  Routing_Connect                          : 1
+  SCRT2_Event_Router                       : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  CWC_Client                               : 14
+  Chatbot_Integration                      : 12
+  End_User                                 : 7
+  Agentforce_Agent                         : 6
+  Conversation_Service                     : 6
+  MCS                                      : 6
+  LiveKit                                  : 5
+  SCRT2_Event_Router                       : 5
+  MIAW_API                                 : 4
+  Config_API                               : 2
+  Routing_Connect                          : 1
+
+
+================================================================================
+DIAGRAM #72: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 5
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+  StartNew1                                : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #73: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #74: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #75: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #76: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #77: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #78: Simple Layered Architecture
+================================================================================
+Total Unique Node Labels: 9
+Total Connection References: 14
+
+Node Labels - Unique Count:
+----------------------------------------
+  Account Operations                       : 1
+  Authentication                           : 1
+  Business Logic Layer                     : 1
+  Business Rules                           : 1
+  Data Layer                               : 1
+  In-Memory Storage                        : 1
+  Presentation Layer                       : 1
+  User Interface                           : 1
+  flow_note                                : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Business Logic Layer                     : 5
+  Business Rules                           : 2
+  User Interface                           : 2
+  Account Operations                       : 1
+  Authentication                           : 1
+  Data Layer                               : 1
+  In-Memory Storage                        : 1
+  Presentation Layer                       : 1
+
+
+================================================================================
+DIAGRAM #79: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #80: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #81: SaaS Application Architecture
+================================================================================
+Total Unique Node Labels: 9
+Total Connection References: 16
+
+Node Labels - Unique Count:
+----------------------------------------
+  Microservices                            : 1
+  MongoDB Database                         : 1
+  Node.js API Gateway                      : 1
+  Notification Service                     : 1
+  Payment Service                          : 1
+  React Frontend                           : 1
+  Redis Cache                              : 1
+  Stripe API                               : 1
+  User Service                             : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Node.js API Gateway                      : 4
+  Microservices                            : 3
+  Payment Service                          : 3
+  MongoDB Database                         : 2
+  React Frontend                           : 1
+  Redis Cache                              : 1
+  Stripe API                               : 1
+  User Service                             : 1
+
+
+================================================================================
+DIAGRAM #82: eCommerce Checkout Sequence
+================================================================================
+Total Unique Node Labels: 8
+Total Connection References: 60
+
+Node Labels - Unique Count:
+----------------------------------------
+  API_Gateway                              : 1
+  Cart_Service                             : 1
+  Customer                                 : 1
+  Database                                 : 1
+  Frontend                                 : 1
+  Inventory_Service                        : 1
+  Order_Service                            : 1
+  Payment_Gateway                          : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  API_Gateway                              : 12
+  Frontend                                 : 11
+  Database                                 : 10
+  Order_Service                            : 9
+  Inventory_Service                        : 7
+  Customer                                 : 5
+  Cart_Service                             : 4
+  Payment_Gateway                          : 2
+
+
+================================================================================
+DIAGRAM #83: User Onboarding Process
+================================================================================
+Total Unique Node Labels: 12
+Total Connection References: 24
+
+Node Labels - Unique Count:
+----------------------------------------
+  Create User Account                      : 1
+  End                                      : 1
+  Info Valid?                              : 1
+  Redirect to Dashboard                    : 1
+  Send Verification Email                  : 1
+  Show Error Message                       : 1
+  Show Welcome Screen                      : 1
+  User Clicks "Sign Up"                    : 1
+  User Enters: • Email • Password • Name   : 1
+  Wait for Email Verification              : 1
+  signup_page                              : 1
+  start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Info Valid?                              : 3
+  User Enters: • Email • Password • Name   : 3
+  Create User Account                      : 2
+  Redirect to Dashboard                    : 2
+  Send Verification Email                  : 2
+  Show Error Message                       : 2
+  Show Welcome Screen                      : 2
+  signup_page                              : 2
+  User Clicks "Sign Up"                    : 2
+  Wait for Email Verification              : 2
+  End                                      : 1
+  start                                    : 1
+
+
+================================================================================
+DIAGRAM #84: Machine Learning Pipeline
+================================================================================
+Total Unique Node Labels: 10
+Total Connection References: 18
+
+Node Labels - Unique Count:
+----------------------------------------
+  API Endpoint                             : 1
+  Accuracy Good?                           : 1
+  Data Augmentation                        : 1
+  Data Preprocessing                       : 1
+  Image Data Ingestion                     : 1
+  Image Resizing                           : 1
+  Model Deployment                         : 1
+  Model Evaluation                         : 1
+  Model Training                           : 1
+  preprocessing_steps                      : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Accuracy Good?                           : 3
+  Model Training                           : 3
+  Data Augmentation                        : 2
+  Data Preprocessing                       : 2
+  Model Deployment                         : 2
+  Model Evaluation                         : 2
+  API Endpoint                             : 1
+  Image Data Ingestion                     : 1
+  Image Resizing                           : 1
+  preprocessing_steps                      : 1
+
+
+================================================================================
+DIAGRAM #85: Customer Support Process Flowchart
+================================================================================
+Total Unique Node Labels: 11
+Total Connection References: 24
+
+Node Labels - Unique Count:
+----------------------------------------
+  Agent Attempts Resolution                : 1
+  Agent Checks Knowledge Base              : 1
+  Auto-Assign to Tier 1 Agent              : 1
+  Customer Submits Support Ticket          : 1
+  Escalate to Tier 2 Engineer              : 1
+  Known Issue?                             : 1
+  Resolved Within 1 Hour?                  : 1
+  Send KB Link to Customer                 : 1
+  Start                                    : 1
+  Ticket Closed                            : 1
+  Tier 2 Fixes Issue & Notifies Customer   : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Known Issue?                             : 3
+  Resolved Within 1 Hour?                  : 3
+  Ticket Closed                            : 3
+  Agent Attempts Resolution                : 2
+  Agent Checks Knowledge Base              : 2
+  Auto-Assign to Tier 1 Agent              : 2
+  Customer Submits Support Ticket          : 2
+  Escalate to Tier 2 Engineer              : 2
+  Send KB Link to Customer                 : 2
+  Tier 2 Fixes Issue & Notifies Customer   : 2
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #86: AI Diagram Maker vs Draw.io
+================================================================================
+Total Unique Node Labels: 17
+Total Connection References: 20
+
+Node Labels - Unique Count:
+----------------------------------------
+  AI Code Generation                       : 1
+  AI Diagram Maker                         : 2
+  AI Maker Process                         : 1
+  Best Use Cases                           : 1
+  Customization                            : 1
+  D2 Language Output                       : 1
+  Draw.io                                  : 2
+  Draw.io Process                          : 1
+  Key Differences                          : 1
+  Learning Curve                           : 1
+  Manual Drawing                           : 1
+  Speed                                    : 1
+  Text/Voice Input                         : 1
+  Visual Diagram Files                     : 1
+  Visual Editor                            : 1
+  Workflow Comparison                      : 1
+  features                                 : 2
+
+Node Fields - Inner Structure:
+----------------------------------------
+  AI Diagram Maker:
+    - case1
+    - case2
+    - case3
+    - case4
+
+  AI Maker Process:
+    - step1
+    - step2
+    - step3
+    - step4
+
+  Customization:
+    - ai_custom
+    - drawio_custom
+
+  Draw.io:
+    - case1
+    - case2
+    - case3
+    - case4
+
+  Draw.io Process:
+    - step1
+    - step2
+    - step3
+    - step4
+
+  features:
+    - speed
+    - consistency
+    - automation
+    - text_based
+    - control
+    - templates
+    - formats
+    - manual
+
+  Learning Curve:
+    - ai_learning
+    - drawio_learning
+
+  Speed:
+    - ai_speed
+    - drawio_speed
+
+Connection References - Usage Count:
+----------------------------------------
+  AI Diagram Maker                         : 6
+  Draw.io                                  : 6
+  Key Differences                          : 2
+  Manual Drawing                           : 2
+  AI Code Generation                       : 1
+  AI Maker Process                         : 1
+  Draw.io Process                          : 1
+  Visual Editor                            : 1
+
+
+================================================================================
+DIAGRAM #87: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+SUMMARY
+================================================================================
+Total Diagrams Analyzed: 87
+Total Unique Node Labels Across All Diagrams: 95
+
+All Node Labels:
+----------------------------------------
+  AI Code Generation                       : 1
+  AI Diagram Maker                         : 2
+  AI Maker Process                         : 1
+  API Endpoint                             : 1
+  API_Gateway                              : 1
+  Account Operations                       : 2
+  Account Operations2                      : 1
+  Accuracy Good?                           : 1
+  Agent Attempts Resolution                : 1
+  Agent Checks Knowledge Base              : 1
+  Agentforce_Agent                         : 1
+  Alice                                    : 12
+  Authentication                           : 2
+  Auto-Assign to Tier 1 Agent              : 1
+  Best Use Cases                           : 1
+  Bob                                      : 12
+  Business Logic Layer                     : 2
+  Business Rules                           : 2
+  CWC_Client                               : 1
+  Cart_Service                             : 1
+  Charlie                                  : 12
+  Chatbot_Integration                      : 1
+  Config_API                               : 1
+  Conversation_Service                     : 1
+  Create User Account                      : 1
+  Customer                                 : 1
+  Customer Submits Support Ticket          : 1
+  Customization                            : 1
+  D2 Language Output                       : 1
+  Data Augmentation                        : 1
+  Data Layer                               : 2
+  Data Preprocessing                       : 1
+  Database                                 : 1
+  Decision                                 : 65
+  Draw.io                                  : 2
+  Draw.io Process                          : 1
+  End                                      : 66
+  End_User                                 : 1
+  Escalate to Tier 2 Engineer              : 1
+  Frontend                                 : 1
+  Image Data Ingestion                     : 1
+  Image Resizing                           : 1
+  In-Memory Storage                        : 3
+  Info Valid?                              : 1
+  Inventory_Service                        : 1
+  Key Differences                          : 1
+  Known Issue?                             : 1
+  Learning Curve                           : 1
+  LiveKit                                  : 1
+  MCS                                      : 1
+  MIAW_API                                 : 1
+  Manual Drawing                           : 1
+  Microservices                            : 1
+  Model Deployment                         : 1
+  Model Evaluation                         : 1
+  Model Training                           : 1
+  MongoDB Database                         : 1
+  Node.js API Gateway                      : 1
+  Notification Service                     : 1
+  Order_Service                            : 1
+  Payment Service                          : 1
+  Payment_Gateway                          : 1
+  Presentation Layer                       : 2
+  Process                                  : 65
+  React Frontend                           : 1
+  Redirect to Dashboard                    : 1
+  Redis Cache                              : 1
+  Resolved Within 1 Hour?                  : 1
+  Routing_Connect                          : 1
+  SCRT2_Event_Router                       : 1
+  Send KB Link to Customer                 : 1
+  Send Verification Email                  : 1
+  Show Error Message                       : 1
+  Show Welcome Screen                      : 1
+  Speed                                    : 1
+  Start                                    : 20
+  StartNew                                 : 46
+  StartNew1                                : 1
+  Stripe API                               : 1
+  Text/Voice Input                         : 1
+  Ticket Closed                            : 1
+  Tier 2 Fixes Issue & Notifies Customer   : 1
+  User Clicks "Sign Up"                    : 1
+  User Enters: • Email • Password • Name   : 1
+  User Interface                           : 2
+  User Service                             : 1
+  Visual Diagram Files                     : 1
+  Visual Editor                            : 1
+  Wait for Email Verification              : 1
+  Workflow Comparison                      : 1
+  features                                 : 2
+  flow_note                                : 2
+  preprocessing_steps                      : 1
+  signup_page                              : 1
+  start                                    : 1
+
+Most Referenced in Connections:
+----------------------------------------
+  Process                                  : 195
+  Decision                                 : 195
+  Bob                                      : 72
+  End                                      : 66
+  Alice                                    : 48
+  StartNew                                 : 46
+  Charlie                                  : 24
+  Start                                    : 20
+  CWC_Client                               : 14
+  Chatbot_Integration                      : 12
+
+================================================================================
