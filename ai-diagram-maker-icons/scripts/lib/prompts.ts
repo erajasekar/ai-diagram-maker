@@ -55,22 +55,3 @@ export function buildMetadataGenerationPrompt(
 
   return prompt;
 }
-
-/**
- * Example prompts for testing
- */
-export const EXAMPLE_PROMPTS = {
-  database: buildMetadataGenerationPrompt("PostgreSQL", {
-    source: "terrastruct",
-    existingCategory: "database",
-  }),
-  cloud: buildMetadataGenerationPrompt("AWS Lambda", {
-    source: "terrastruct",
-    existingCategory: "cloud",
-  }),
-  simple: buildMetadataGenerationPrompt("arrow-right"),
-  complex: buildMetadataGenerationPrompt("Kubernetes Cluster", {
-    source: "terrastruct",
-    url: "https://icons.terrastruct.com/dev/kubernetes.svg",
-  }),
-};

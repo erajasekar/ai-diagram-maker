@@ -27,12 +27,3 @@ export function generateIconId(source: string, name: string): string {
 
   return `${source}-${slug}-${hash}`;
 }
-
-/**
- * Validate icon ID format
- * @param id - Icon ID to validate
- * @returns true if ID matches expected format
- */
-export function isValidIconId(id: string): boolean {
-  return /^[a-z0-9-]+$/.test(id);
-}
