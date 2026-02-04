@@ -6,7 +6,7 @@ Get started with AI-powered icon metadata generation in 5 minutes.
 
 - Node.js 18+ installed
 - npm or yarn package manager
-- Anthropic API key (optional, fallback available without it)
+- An API key (optional): **OpenAI** or **Anthropic** — provider is chosen by which key you set; fallback available without a key
 
 ## Step 1: Install Dependencies
 
@@ -14,23 +14,26 @@ Get started with AI-powered icon metadata generation in 5 minutes.
 npm install
 ```
 
-This installs the Vercel AI SDK packages (`ai` and `@ai-sdk/anthropic`) required for Claude API integration with structured output.
+This installs the Vercel AI SDK packages (`ai`, `@ai-sdk/anthropic`, `@ai-sdk/openai`) for OpenAI or Anthropic with structured output.
 
-## Step 2: Get an Anthropic API Key (Optional)
+## Step 2: Get an API Key (Optional)
 
-1. Go to https://console.anthropic.com/
-2. Sign up or log in
-3. Navigate to API Keys section
-4. Create a new API key
-5. Copy the key (starts with `sk-ant-...`)
+**Provider is chosen by which env var you set:**
 
-**Note**: The system works without an API key using rule-based fallbacks, but AI generation provides much better results.
+- **OpenAI** (gpt-4o-mini): set `OPENAI_API_KEY` — get a key at https://platform.openai.com/api-keys
+- **Anthropic** (claude-3-5-haiku): set `ANTHROPIC_API_KEY` or `CLAUDE_API_KEY` — get a key at https://console.anthropic.com/
+
+If both are set, OpenAI is used. The system works without any key using rule-based fallbacks, but AI generation gives better results.
 
 ## Step 3: Set Environment Variable
 
 ### Option A: Export in Terminal (Temporary)
 
 ```bash
+# Use OpenAI (e.g. to compare cost/quality)
+export OPENAI_API_KEY="sk-your-key-here"
+
+# Or use Anthropic
 export ANTHROPIC_API_KEY="sk-ant-your-key-here"
 ```
 
@@ -39,8 +42,9 @@ export ANTHROPIC_API_KEY="sk-ant-your-key-here"
 Create a file `.env.local` in the project root:
 
 ```bash
-# .env.local
-ANTHROPIC_API_KEY=sk-ant-your-key-here
+# .env.local — use one of these to choose provider
+OPENAI_API_KEY=sk-your-key-here
+# ANTHROPIC_API_KEY=sk-ant-your-key-here
 ```
 
 Then load it before running scripts:
@@ -76,7 +80,7 @@ npm run test:llm
 ```
 🧪 Testing LLM Metadata Generation
 ============================================================
-API Key: ✓ Found
+Provider: OpenAI (gpt-4o-mini)
 ============================================================
 
 Test 1/5: PostgreSQL
@@ -103,7 +107,7 @@ Fallback/Failed: 0
 ```
 🧪 Testing LLM Metadata Generation
 ============================================================
-API Key: ✗ Not found (will use fallback)
+Provider: None (fallback)
 ============================================================
 
 Test 1/5: PostgreSQL
@@ -116,8 +120,8 @@ Test 1/5: PostgreSQL
 
 ...
 
-💡 Tip: Set ANTHROPIC_API_KEY to test AI generation
-   export ANTHROPIC_API_KEY="your-key-here"
+💡 Tip: Set an API key to test AI generation:
+   export OPENAI_API_KEY="your-key"   # or ANTHROPIC_API_KEY
 ```
 
 ## Step 5: Import Icons with AI Metadata

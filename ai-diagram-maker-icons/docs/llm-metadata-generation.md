@@ -4,7 +4,7 @@ This document explains the AI-powered metadata generation system for icon import
 
 ## Overview
 
-The icon import system uses Claude (via Vercel AI SDK) to generate rich, searchable metadata for icons. This includes:
+The icon import system uses an LLM (OpenAI or Anthropic, via Vercel AI SDK) to generate rich, searchable metadata for icons. The provider is chosen by which API key is set. This includes:
 - **Keywords**: 3-6 high-quality search terms including synonyms, abbreviations, and related concepts (AI-generated)
 - **Suggested Names**: Clean, human-readable icon names (AI-generated)
 - **Categories**: Intelligent categorization inferred from keywords using rule-based logic
@@ -19,7 +19,7 @@ The icon import system uses Claude (via Vercel AI SDK) to generate rich, searcha
    - User prompt builder adds context (URL, source, category hints)
 
 2. **Metadata Generator** (`scripts/lib/generate-metadata.ts`)
-   - Claude API integration using **Vercel AI SDK**
+   - **OpenAI** (gpt-4o-mini) or **Anthropic** (claude-3-5-haiku) via Vercel AI SDK; provider chosen by `OPENAI_API_KEY` vs `ANTHROPIC_API_KEY`/`CLAUDE_API_KEY`
    - **Structured output** with Zod schema (3-6 keywords)
    - Graceful fallback to heuristic generation if API unavailable
    - Category inference from generated keywords using rule-based logic
@@ -67,19 +67,63 @@ npm install ai @ai-sdk/anthropic
 
 The Vercel AI SDK provides structured output with Zod schemas for type-safe AI responses.
 
-### 2. Configure API Key
+### 2. Configure API Key and Provider
 
-Set one of these environment variables:
+The provider is chosen by **which API key is set** (no config file needed):
+
+| Set this env var | Provider | Default model |
+|------------------|----------|----------------|
+| `OPENAI_API_KEY` | OpenAI | gpt-4o-mini |
+| `ANTHROPIC_API_KEY` or `CLAUDE_API_KEY` | Anthropic | claude-3-5-haiku |
+
+If **both** are set, **OpenAI is used** (so set only the one you want).
 
 ```bash
-export ANTHROPIC_API_KEY="your-api-key-here"
+# Use OpenAI (GPT-4o mini) — e.g. in .env.local
+export OPENAI_API_KEY="sk-your-key"
+
+# Or use Anthropic (Claude 3.5 Haiku)
+export ANTHROPIC_API_KEY="sk-ant-your-key"
 # or
-export CLAUDE_API_KEY="your-api-key-here"
+export CLAUDE_API_KEY="sk-ant-your-key"
 ```
 
-You can get an API key from: https://console.anthropic.com/
+- OpenAI key: https://platform.openai.com/api-keys  
+- Anthropic key: https://console.anthropic.com/
 
-### 3. Run Import Scripts
+### 3. Model Override (Optional)
+
+To use a different model for the chosen provider, set:
+
+```bash
+# When using Anthropic (e.g. Sonnet for higher quality)
+export METADATA_LLM_MODEL="claude-sonnet-4-5-20250929"
+
+# When using OpenAI (e.g. gpt-4o for higher quality)
+export METADATA_LLM_MODEL="gpt-4o"
+```
+
+Leave unset to use the default for that provider (`gpt-4o-mini` or `claude-3-5-haiku`).
+
+### 4. Cost comparison (Haiku vs GPT-4o mini vs Gemini Flash)
+
+Approximate **per-million-token** API pricing (input / output). Check each provider’s pricing page for current numbers.
+
+| Model | Provider | Input (per 1M tokens) | Output (per 1M tokens) | Relative cost |
+|-------|----------|------------------------|------------------------|---------------|
+| **GPT-4o mini** | OpenAI | ~$0.15 | ~$0.60 | **Cheapest** |
+| **Gemini 2.0 Flash** | Google | ~$0.075–0.30 | ~$0.30–0.90 | **Very low** (Flash-Lite lowest) |
+| **Claude 3.5 Haiku** | Anthropic | ~$0.80 | ~$4.00 | Low (default in this project) |
+
+**Rough cost for this use case** (one icon ≈ 400 input + 80 output tokens):
+
+- **GPT-4o mini**: ~\$0.0001 per icon → **~\$0.10 per 1,000 icons**
+- **Gemini 2.0 Flash**: ~\$0.00005–0.0001 per icon → **~\$0.05–0.10 per 1,000 icons**
+- **Claude 3.5 Haiku**: ~\$0.0007 per icon → **~\$0.70 per 1,000 icons**
+
+The project supports **OpenAI (gpt-4o-mini)** and **Anthropic (claude-3-5-haiku)**; set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` to choose. Gemini is not yet supported.
+
+### 5. Run Import Scripts
 
 ```bash
 # Import Terrastruct icons with AI metadata

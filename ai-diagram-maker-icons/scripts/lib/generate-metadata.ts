@@ -1,10 +1,12 @@
 /**
  * AI metadata generation using Vercel AI SDK
  * Generates keywords for icons based on their names using structured output
+ * Provider is chosen by which API key is set: OPENAI_API_KEY → OpenAI (gpt-4o-mini), else Anthropic (claude-3-5-haiku).
  */
 
 import { generateObject } from "ai";
 import { anthropic } from "@ai-sdk/anthropic";
+import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 import {
   METADATA_GENERATION_SYSTEM_PROMPT,
@@ -29,11 +31,32 @@ interface MetadataGenerationResult {
   suggestedName?: string;
 }
 
+type LLMProvider = "openai" | "anthropic";
+
+const DEFAULT_MODEL: Record<LLMProvider, string> = {
+  openai: "gpt-4o-mini",
+  anthropic: "claude-haiku-4-5-20251001",
+};
+
 /**
- * Check if API key is available
+ * Choose provider by which API key is set.
+ * OPENAI_API_KEY → OpenAI; ANTHROPIC_API_KEY or CLAUDE_API_KEY → Anthropic.
+ * OpenAI takes precedence if multiple are set.
  */
-function hasApiKey(): boolean {
-  return !!(process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_API_KEY);
+function getProvider(): LLMProvider | null {
+  if (process.env.OPENAI_API_KEY?.trim()) return "openai";
+  if (
+    process.env.ANTHROPIC_API_KEY?.trim() ||
+    process.env.CLAUDE_API_KEY?.trim()
+  )
+    return "anthropic";
+  return null;
+}
+
+function getModel(provider: LLMProvider): string {
+  return (
+    process.env.METADATA_LLM_MODEL?.trim() || DEFAULT_MODEL[provider]
+  );
 }
 
 /**
@@ -50,25 +73,28 @@ export async function generateMetadataWithAI(
     existingCategory?: string;
   }
 ): Promise<MetadataGenerationResult> {
-  // If no API key, use fallback heuristic generation
-  if (!hasApiKey()) {
+  const provider = getProvider();
+  if (!provider) {
     console.warn(
-      "RAJA: No ANTHROPIC_API_KEY or CLAUDE_API_KEY found, using fallback metadata generation"
+      "RAJA: No OPENAI_API_KEY, ANTHROPIC_API_KEY or CLAUDE_API_KEY found, using fallback metadata generation"
     );
     return generateMetadataFallback(iconName);
   }
+
+  const model = getModel(provider);
+  const modelInstance =
+    provider === "openai" ? openai(model) : anthropic(model);
 
   try {
     // Build the prompt with context
     const userPrompt = buildMetadataGenerationPrompt(iconName, context);
 
-    // Use Vercel AI SDK with structured output
     const result = await generateObject({
-      model: anthropic("claude-sonnet-4-5-20250929"),
+      model: modelInstance,
       schema: KeywordGenerationSchema,
       system: METADATA_GENERATION_SYSTEM_PROMPT,
       prompt: userPrompt,
-      temperature: 0.3, // Lower temperature for more consistent results
+      temperature: 0.3,
     });
 
     // Normalize keywords

@@ -2,10 +2,11 @@
 
 /**
  * Test script for LLM metadata generation
- * Tests the Claude API integration with sample icons
- * 
- * Usage: 
- *   ANTHROPIC_API_KEY="your-key" tsx scripts/test-llm-metadata.ts
+ * Tests AI metadata generation with sample icons (OpenAI or Anthropic by API key).
+ *
+ * Usage:
+ *   OPENAI_API_KEY="your-key" npm run test:llm   # use GPT-4o mini
+ *   ANTHROPIC_API_KEY="your-key" npm run test:llm   # use Claude 3.5 Haiku
  */
 
 import { generateMetadataWithAI } from "./lib/generate-metadata";
@@ -57,9 +58,11 @@ async function runTests() {
   console.log("🧪 Testing LLM Metadata Generation\n");
   console.log("=" .repeat(60));
 
-  // Check for API key
-  const hasApiKey = !!(process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_API_KEY);
-  console.log(`API Key: ${hasApiKey ? "✓ Found" : "✗ Not found (will use fallback)"}`);
+  // Provider chosen by which API key is set (OPENAI_API_KEY → OpenAI, else Anthropic)
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim() || process.env.CLAUDE_API_KEY?.trim();
+  const provider = openaiKey ? "OpenAI (gpt-4o-mini)" : anthropicKey ? "Anthropic (claude-3-5-haiku)" : null;
+  console.log(`Provider: ${provider ?? "None (fallback)"}`);
   console.log("=" .repeat(60) + "\n");
 
   let successCount = 0;
@@ -102,7 +105,7 @@ async function runTests() {
       console.log(`  Category (inferred): ${result.category}`);
 
       // Detect if fallback was used (heuristic: < 5 keywords usually means fallback)
-      if (result.keywords.length < 5 && hasApiKey) {
+      if (result.keywords.length < 5 && provider) {
         console.log("  ⚠️  Possibly using fallback (low keyword count)");
         fallbackCount++;
       } else {
@@ -123,9 +126,10 @@ async function runTests() {
   console.log(`Successful: ${successCount}`);
   console.log(`Fallback/Failed: ${fallbackCount}`);
 
-  if (!hasApiKey) {
-    console.log("\n💡 Tip: Set ANTHROPIC_API_KEY to test AI generation");
-    console.log("   export ANTHROPIC_API_KEY=\"your-key-here\"");
+  if (!provider) {
+    console.log("\n💡 Tip: Set an API key to test AI generation:");
+    console.log("   export OPENAI_API_KEY=\"your-key\"   # use GPT-4o mini");
+    console.log("   export ANTHROPIC_API_KEY=\"your-key\"   # use Claude 3.5 Haiku");
   }
 
   console.log("\n✅ Test complete!\n");
