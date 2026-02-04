@@ -1,7 +1,27 @@
 /**
- * AI metadata generation using Claude API
- * Generates keywords and categories for icons based on their names
+ * AI metadata generation using Vercel AI SDK
+ * Generates keywords for icons based on their names using structured output
  */
+
+import { generateObject } from "ai";
+import { anthropic } from "@ai-sdk/anthropic";
+import { z } from "zod";
+import {
+  METADATA_GENERATION_SYSTEM_PROMPT,
+  buildMetadataGenerationPrompt,
+} from "./prompts";
+
+// Zod schema for structured output
+const KeywordGenerationSchema = z.object({
+  keywords: z
+    .array(z.string().min(2).max(30))
+    .min(3)
+    .max(6)
+    .describe("3-6 searchable keywords for finding this icon"),
+  suggestedName: z
+    .string()
+    .describe("Clean, human-readable name for the icon"),
+});
 
 interface MetadataGenerationResult {
   keywords: string[];
@@ -10,27 +30,63 @@ interface MetadataGenerationResult {
 }
 
 /**
- * Generate metadata for an icon using Claude API
+ * Check if API key is available
+ */
+function hasApiKey(): boolean {
+  return !!(process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_API_KEY);
+}
+
+/**
+ * Generate metadata for an icon using Vercel AI SDK with structured output
  * @param iconName - Name or filename of the icon
- * @returns Generated keywords and category
+ * @param context - Optional context for better metadata generation
+ * @returns Generated keywords and suggested name
  */
 export async function generateMetadataWithAI(
-  iconName: string
+  iconName: string,
+  context?: {
+    url?: string;
+    source?: string;
+    existingCategory?: string;
+  }
 ): Promise<MetadataGenerationResult> {
-  const claudeApiKey = process.env.CLAUDE_API_KEY;
-
-  // If no Claude API key, use fallback heuristic generation
-  if (!claudeApiKey) {
-    console.warn("No CLAUDE_API_KEY found, using fallback metadata generation");
+  // If no API key, use fallback heuristic generation
+  if (!hasApiKey()) {
+    console.warn(
+      "RAJA: No ANTHROPIC_API_KEY or CLAUDE_API_KEY found, using fallback metadata generation"
+    );
     return generateMetadataFallback(iconName);
   }
 
   try {
-    // TODO: Implement actual Claude API call when needed
-    // For now, use fallback
-    return generateMetadataFallback(iconName);
+    // Build the prompt with context
+    const userPrompt = buildMetadataGenerationPrompt(iconName, context);
+
+    // Use Vercel AI SDK with structured output
+    const result = await generateObject({
+      model: anthropic("claude-sonnet-4-5-20250929"),
+      schema: KeywordGenerationSchema,
+      system: METADATA_GENERATION_SYSTEM_PROMPT,
+      prompt: userPrompt,
+      temperature: 0.3, // Lower temperature for more consistent results
+    });
+
+    // Normalize keywords
+    const normalizedKeywords = result.object.keywords
+      .map((k) => k.toLowerCase().trim())
+      .filter(Boolean)
+      .filter((k) => k.length >= 2 && k.length <= 30);
+
+    // Determine category from keywords using existing fallback logic
+    const category = determineCategory(normalizedKeywords);
+
+    return {
+      keywords: normalizedKeywords,
+      category,
+      suggestedName: result.object.suggestedName || iconName,
+    };
   } catch (error) {
-    console.error(`Failed to generate AI metadata for ${iconName}:`, error);
+    console.error(`RAJA: Failed to generate AI metadata for ${iconName}:`, error);
     return generateMetadataFallback(iconName);
   }
 }

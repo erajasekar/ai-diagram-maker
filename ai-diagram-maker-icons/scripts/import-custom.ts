@@ -116,8 +116,12 @@ async function importCustomIcons() {
       // Check for manual overrides
       const override = overrides[filename] || {};
 
-      // Generate AI metadata (if not overridden)
-      const aiMetadata = await generateMetadataWithAI(name);
+      // Generate AI metadata (if not overridden) with context
+      const aiMetadata = await generateMetadataWithAI(name, {
+        url: `/icons/custom/${filename}`,
+        source: "custom",
+        existingCategory: override.category,
+      });
 
       const categoryCandidate = override.category || aiMetadata.category;
       const category = IconCategorySchema.safeParse(categoryCandidate).success

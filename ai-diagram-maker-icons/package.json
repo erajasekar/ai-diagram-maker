@@ -18,7 +18,8 @@
     "scrape:terrastruct": "tsx scripts/scrape-terrastruct-urls.ts",
     "import:terrastruct": "tsx scripts/import-terrastruct.ts",
     "import:custom": "tsx scripts/import-custom.ts",
-    "validate:icon-urls": "tsx scripts/validate-icon-urls.ts"
+    "validate:icon-urls": "tsx scripts/validate-icon-urls.ts",
+    "test:llm": "tsx scripts/test-llm-metadata.ts"
   },
   "dependencies": {
     "next": "^15.1.6",
@@ -29,7 +30,9 @@
     "@radix-ui/react-slot": "^1.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^2.6.0"
+    "tailwind-merge": "^2.6.0",
+    "ai": "^4.1.8",
+    "@ai-sdk/anthropic": "^1.0.8"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

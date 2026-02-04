@@ -182,10 +182,20 @@ curl -H "x-api-key: your-api-key-here" https://icons.aidiagrammaker.com/api/icon
 ### Import Terrastruct Icons
 
 ```bash
+# Import with AI-powered metadata generation
 npm run import:terrastruct
 ```
 
-Fetches all icons from [icons.terrastruct.com](https://icons.terrastruct.com) and generates metadata using Claude AI.
+Fetches all icons from [icons.terrastruct.com](https://icons.terrastruct.com) and generates rich metadata using Claude AI.
+
+**Features:**
+- 🤖 **AI-Generated Keywords**: Claude (via Vercel AI SDK) creates 3-6 high-quality search terms
+- 🔒 **Type-Safe Output**: Structured output with Zod schemas ensures consistent quality
+- 📁 **Smart Categorization**: Intelligent category inference from AI-generated keywords
+- 🔄 **Graceful Fallback**: Works without API key using rule-based heuristics
+- ⚡ **One-Time Processing**: Results cached in JSON files for fast runtime performance
+
+See [LLM Metadata Setup Guide](./docs/SETUP-LLM-METADATA.md) for configuration details.
 
 ### Import Custom Icons
 
@@ -194,6 +204,15 @@ npm run import:custom
 ```
 
 Scans `public/icons/custom/` directory and generates metadata for custom branded icons.
+
+### Test AI Metadata Generation
+
+```bash
+# Test the LLM integration
+npm run test:llm
+```
+
+Runs sample metadata generation to verify Claude API integration.
 
 ## Project Structure
 
@@ -306,8 +325,14 @@ See `.env.example` for a complete reference.
 
 ## Documentation
 
+### Getting Started
+- [LLM Metadata Setup Guide](./docs/SETUP-LLM-METADATA.md) - Quick setup for AI metadata generation
 - [API Documentation](./docs/api.md) - Detailed API reference
 - [Deployment Guide](./docs/deployment.md) - Deployment instructions
+
+### Technical Deep Dives
+- [LLM Metadata Generation](./docs/llm-metadata-generation.md) - AI-powered metadata system
+- [Fuzzy Search Implementation](./docs/fuzzy-search-implementation.md) - Search algorithm details
 - [Architecture](./specs/001-icon-search-tool/plan.md) - Technical architecture
 - [Data Model](./specs/001-icon-search-tool/data-model.md) - Entity definitions
 

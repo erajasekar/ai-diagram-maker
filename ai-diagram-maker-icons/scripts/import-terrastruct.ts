@@ -138,8 +138,12 @@ async function importTerrastructIcons() {
         : "icons";
       const subcategory = extractedCategories.subcategory;
 
-      // Generate AI metadata for keywords
-      const metadata = await generateMetadataWithAI(name);
+      // Generate AI metadata for keywords with context
+      const metadata = await generateMetadataWithAI(name, {
+        url,
+        source: "terrastruct",
+        existingCategory: category,
+      });
 
       // Create icon object
       const icon: Icon = {
