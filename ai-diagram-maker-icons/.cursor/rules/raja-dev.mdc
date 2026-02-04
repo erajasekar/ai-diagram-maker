@@ -1,8 +1,6 @@
 ---
-name: raja-dev
-description: This is a new rule
+alwaysApply: true
 ---
-
 # Overview
 
 * Always understand existing code structure and follow the same structure.
