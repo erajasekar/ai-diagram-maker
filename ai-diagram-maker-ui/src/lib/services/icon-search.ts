@@ -11,14 +11,14 @@ import { getCachedIcon, cacheIcon } from '@/lib/utils/icon-cache';
  */
 function isPersonName(query: string): boolean {
     const normalizedQuery = query.toLowerCase();
-    
+
     // Common person names in diagrams
     const commonNames = [
         'alice', 'bob', 'charlie', 'david', 'eve', 'frank',
         'user', 'client', 'customer', 'actor', 'participant',
         'admin', 'developer', 'manager', 'operator'
     ];
-    
+
     return commonNames.includes(normalizedQuery);
 }
 
@@ -27,12 +27,12 @@ function isPersonName(query: string): boolean {
  */
 function getFallbackTerms(query: string): string[] {
     const normalizedQuery = query.toLowerCase();
-    
+
     // Person names → user/person icon
     if (isPersonName(normalizedQuery)) {
         return ['user', 'person', 'profile', 'account'];
     }
-    
+
     // No generic fallbacks for other terms
     // Let API fuzzy search handle technical terms
     return [];
@@ -132,13 +132,13 @@ export async function searchIcon(query: string): Promise<string | null> {
     // If no result, try context-aware fallbacks
     if (!iconUrl) {
         const fallbackTerms = getFallbackTerms(normalizedQuery);
-        
+
         if (fallbackTerms.length > 0) {
             console.log(`🔄 Trying fallback terms for "${normalizedQuery}": ${fallbackTerms.join(', ')}`);
-            
+
             for (const fallbackTerm of fallbackTerms) {
                 iconUrl = await searchIconWithRetry(fallbackTerm);
-                
+
                 if (iconUrl) {
                     console.log(`✅ Icon found using fallback "${fallbackTerm}": ${iconUrl}`);
                     break;
