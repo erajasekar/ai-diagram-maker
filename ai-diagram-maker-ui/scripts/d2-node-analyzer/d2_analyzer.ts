@@ -254,106 +254,25 @@ export class D2NodeAnalyzer {
    */
   formatResults(results: DiagramResult[]): string {
     const output: string[] = [];
-    const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
 
-    output.push("=".repeat(80));
-    output.push("D2 NODE ANALYSIS REPORT");
-    output.push(`Generated: ${now}`);
-    output.push("=".repeat(80));
-    output.push("");
-
-    for (const result of results) {
-      output.push(`\n${"=".repeat(80)}`);
-      output.push(`DIAGRAM #${result.diagram_number}: ${result.diagram_title}`);
-      output.push("=".repeat(80));
-      output.push(`Total Unique Node Labels: ${result.total_unique_nodes}`);
-      output.push(`Total Connection References: ${result.total_references}`);
-      output.push("");
-
-      // Node Labels
-      output.push("Node Labels - Unique Count:");
-      output.push("-".repeat(40));
-      const sortedLabels = Object.keys(result.label_counts).sort();
-      for (const label of sortedLabels) {
-        output.push(`  ${label.padEnd(40)} : ${result.label_counts[label]}`);
-      }
-      output.push("");
-
-      // Node Fields
-      if (Object.keys(result.node_fields).length > 0) {
-        const hasFields = Object.values(result.node_fields).some(fields => fields.length > 0);
-        if (hasFields) {
-          output.push("Node Fields - Inner Structure:");
-          output.push("-".repeat(40));
-          const sortedNodeIds = Object.keys(result.node_fields).sort();
-          for (const nodeId of sortedNodeIds) {
-            const fields = result.node_fields[nodeId];
-            if (fields.length > 0) {
-              const nodeLabel = result.node_map[nodeId] || nodeId;
-              output.push(`  ${nodeLabel}:`);
-              for (const field of fields) {
-                output.push(`    - ${field}`);
-              }
-              output.push("");
-            }
-          }
-        }
-      }
-
-      // Reference Counts
-      if (Object.keys(result.reference_counts).length > 0) {
-        output.push("Connection References - Usage Count:");
-        output.push("-".repeat(40));
-        const sortedRefs = Object.entries(result.reference_counts)
-          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-        for (const [label, count] of sortedRefs) {
-          output.push(`  ${label.padEnd(40)} : ${count}`);
-        }
-        output.push("");
-      }
-    }
-
-    // Summary
-    output.push(`\n${"=".repeat(80)}`);
-    output.push("SUMMARY");
-    output.push("=".repeat(80));
-    output.push(`Total Diagrams Analyzed: ${results.length}`);
-
+    // Aggregate all labels across diagrams
     const allLabels = new Map<string, number>();
-    const allReferences = new Map<string, number>();
     for (const result of results) {
       for (const [label, count] of Object.entries(result.label_counts)) {
         allLabels.set(label, (allLabels.get(label) || 0) + count);
       }
-      for (const [label, count] of Object.entries(result.reference_counts)) {
-        allReferences.set(label, (allReferences.get(label) || 0) + count);
-      }
     }
 
-    output.push(`Total Unique Node Labels Across All Diagrams: ${allLabels.size}`);
-    output.push("");
+    // Output only "All Node Labels:" sorted by count (descending)
     output.push("All Node Labels:");
     output.push("-".repeat(40));
 
-    const sortedAllLabels = [...allLabels.keys()].sort();
-    for (const label of sortedAllLabels) {
-      output.push(`  ${label.padEnd(40)} : ${allLabels.get(label)}`);
+    const sortedAllLabels = [...allLabels.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    
+    for (const [label, count] of sortedAllLabels) {
+      output.push(`  ${label.padEnd(40)} : ${count}`);
     }
-
-    if (allReferences.size > 0) {
-      output.push("");
-      output.push("Most Referenced in Connections:");
-      output.push("-".repeat(40));
-      const top10 = [...allReferences.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10);
-      for (const [label, count] of top10) {
-        output.push(`  ${label.padEnd(40)} : ${count}`);
-      }
-    }
-
-    output.push("");
-    output.push("=".repeat(80));
 
     return output.join("\n");
   }
