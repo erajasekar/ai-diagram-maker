@@ -1,0 +1,371 @@
+DB mode: DiagramRevision (storageType='database')
+Date range (createdAt): 01/01/2020 - 31/12/2030
+DiagramIds with any revision in range: 15
+Latest revisions fetched (with diagramCode): 15
+diagramId=cmk7m2hw1000904ee4lbkgjyg version=3 createdAt=2026-01-10T01:13:16.346Z
+diagramId=cmk7m2ym3000n04eefpxabirk version=11 createdAt=2026-01-10T01:17:43.159Z
+diagramId=cmk7merft001d04ee30m6xkp9 version=4 createdAt=2026-01-10T01:25:58.819Z
+diagramId=cmk7mn6bu001p04eeaehq207w version=9 createdAt=2026-01-22T00:18:13.001Z
+diagramId=cmk7mttp1002904eepwxyrn5s version=8 createdAt=2026-01-10T01:48:48.463Z
+diagramId=cmk7ndobg000fzwecm2a9kkpc version=6 createdAt=2026-01-10T01:51:58.996Z
+diagramId=cmkbs0acj0001x6fnacuxd4oe version=6 createdAt=2026-01-13T00:27:55.592Z
+diagramId=cmkbxdtw200012vfmscmth1jv version=1 createdAt=2026-01-13T01:40:57.566Z
+diagramId=cmkbxfgbq00072vfme55o6bjk version=1 createdAt=2026-01-13T01:42:13.248Z
+diagramId=cmkbxl8il000d2vfm0d2rhyhb version=1 createdAt=2026-01-13T01:46:43.123Z
+diagramId=cmkbymv7g00012medz6onglk2 version=2 createdAt=2026-01-13T02:16:38.322Z
+diagramId=cmkbyo243000b2medr7gab9ty version=1 createdAt=2026-01-13T02:16:54.351Z
+diagramId=cmketxbon00010dgyusd3b95u version=1 createdAt=2026-01-15T02:27:27.146Z
+diagramId=cmkk693qu0001ynfn4wih89ai version=1 createdAt=2026-01-18T20:11:22.988Z
+diagramId=cmklzatzn00014jecmnduyrjv version=3 createdAt=2026-01-22T00:21:49.106Z
+
+================================================================================
+D2 NODE ANALYSIS REPORT
+Generated: 2026-02-04 23:31:54
+================================================================================
+
+
+================================================================================
+DIAGRAM #1: Fixed Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #2: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #3: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #4: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 0
+Total Connection References: 0
+
+Node Labels - Unique Count:
+----------------------------------------
+
+
+================================================================================
+DIAGRAM #5: BabyNameScraper Project Architecture
+================================================================================
+Total Unique Node Labels: 14
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alphabet.java                            : 1
+  BabyName.java                            : 1
+  BabyNameScraper                          : 1
+  BabyNameScraper.java                     : 1
+  Gender.java                              : 1
+  NumerologicalValue.java                  : 1
+  NumerologyUtil.java                      : 1
+  babynamefinder                           : 1
+  babynamescraper                          : 1
+  com.erajasekar                           : 1
+  notes                                    : 1
+  numerology                               : 1
+  pom.xml                                  : 1
+  src/main/java                            : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  BabyNameScraper                          : 6
+  BabyNameScraper.java                     : 2
+  NumerologyUtil.java                      : 2
+  BabyName.java                            : 1
+  pom.xml                                  : 1
+
+
+================================================================================
+DIAGRAM #6: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 0
+Total Connection References: 0
+
+Node Labels - Unique Count:
+----------------------------------------
+
+
+================================================================================
+DIAGRAM #7: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #8: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #9: System Architecture Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  StartNew                                 : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  StartNew                                 : 1
+
+
+================================================================================
+DIAGRAM #10: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #11: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #12: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #13: Untitled Diagram
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+DIAGRAM #14: User Authentication Sequence
+================================================================================
+Total Unique Node Labels: 3
+Total Connection References: 12
+
+Node Labels - Unique Count:
+----------------------------------------
+  Alice                                    : 1
+  Bob                                      : 1
+  Charlie                                  : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Bob                                      : 6
+  Alice                                    : 4
+  Charlie                                  : 2
+
+
+================================================================================
+DIAGRAM #15: Simple Process Flowchart
+================================================================================
+Total Unique Node Labels: 4
+Total Connection References: 8
+
+Node Labels - Unique Count:
+----------------------------------------
+  Decision                                 : 1
+  End                                      : 1
+  Process                                  : 1
+  Start                                    : 1
+
+Connection References - Usage Count:
+----------------------------------------
+  Decision                                 : 3
+  Process                                  : 3
+  End                                      : 1
+  Start                                    : 1
+
+
+================================================================================
+SUMMARY
+================================================================================
+Total Diagrams Analyzed: 15
+Total Unique Node Labels Across All Diagrams: 22
+
+All Node Labels:
+----------------------------------------
+  Alice                                    : 2
+  Alphabet.java                            : 1
+  BabyName.java                            : 1
+  BabyNameScraper                          : 1
+  BabyNameScraper.java                     : 1
+  Bob                                      : 2
+  Charlie                                  : 2
+  Decision                                 : 10
+  End                                      : 10
+  Gender.java                              : 1
+  NumerologicalValue.java                  : 1
+  NumerologyUtil.java                      : 1
+  Process                                  : 10
+  Start                                    : 9
+  StartNew                                 : 1
+  babynamefinder                           : 1
+  babynamescraper                          : 1
+  com.erajasekar                           : 1
+  notes                                    : 1
+  numerology                               : 1
+  pom.xml                                  : 1
+  src/main/java                            : 1
+
+Most Referenced in Connections:
+----------------------------------------
+  Process                                  : 30
+  Decision                                 : 30
+  Bob                                      : 12
+  End                                      : 10
+  Start                                    : 9
+  Alice                                    : 8
+  BabyNameScraper                          : 6
+  Charlie                                  : 4
+  BabyNameScraper.java                     : 2
+  NumerologyUtil.java                      : 2
+
+================================================================================

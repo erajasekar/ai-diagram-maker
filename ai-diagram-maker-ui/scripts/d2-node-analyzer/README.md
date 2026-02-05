@@ -1,141 +1,232 @@
 # D2 Node Analyzer
 
-TypeScript tool for analyzing D2 diagram code and extracting node labels, fields, and connection references.
+Analyze D2 diagram node usage patterns across your database.
 
 ## Quick Start
 
-```bash
-# From parent directory (ai-diagram-maker-ui)
-npx tsx scripts/d2-node-analyzer/analyze-d2-nodes.ts
+### Option 1: Complete Workflow (Recommended)
 
-# Or from this directory
-cd scripts/d2-node-analyzer
-npx tsx analyze-d2-nodes.ts
-```
-
-## What It Does
-
-✅ Extracts node labels from D2 diagrams  
-✅ Extracts inner fields from classes/tables  
-✅ Counts unique nodes separately from connection references  
-✅ Extracts diagram titles from markdown blocks  
-✅ Auto-detects multiple diagrams without separators  
-✅ Counts implicit nodes (sequence diagram participants)  
-✅ Generates detailed per-diagram reports with summary
-
-## Usage
+Run both fetch and analysis in one command:
 
 ```bash
-# Default: reads sample-d2-input.txt, writes to d2-node-analysis-output.txt
-npx tsx analyze-d2-nodes.ts
+# Load environment variables
+set -a && source .env.local && set +a
 
-# Custom files
-npx tsx analyze-d2-nodes.ts -i myfile.txt -o results.txt
-
-# Help
-npx tsx analyze-d2-nodes.ts --help
+# Run complete analysis
+./scripts/d2-node-analyzer/run-analysis.sh 01-01-2020 31-12-2030
 ```
 
-## Options
+### Option 2: Step-by-Step
 
-- `-i, --input <file>` - Input file with D2 code (default: sample-d2-input.txt)
-- `-o, --output <file>` - Output file for results (default: d2-node-analysis-output.txt)
-- `-s, --separator <string>` - Diagram separator (default: ---DIAGRAM_SEPARATOR---)
-- `-h, --help` - Show help
+Run fetch and analysis separately for more control:
 
-## Example Output
+```bash
+# Step 1: Fetch diagrams from database
+set -a && source .env.local && set +a
+./scripts/d2-node-analyzer/fetch-diagrams.sh 01-01-2020 31-12-2030
 
-```
-================================================================================
-D2 NODE ANALYSIS REPORT
-Generated: 2026-02-04 12:30:45
-================================================================================
-
-================================================================================
-DIAGRAM #1: User Management System
-================================================================================
-Total Unique Node Labels: 5
-Total Connection References: 12
-
-Node Labels - Unique Count:
-----------------------------------------
-  User                                     : 1
-  Post                                     : 1
-  Comment                                  : 1
-  ...
-
-Node Fields - Inner Structure:
-----------------------------------------
-  User:
-    - id
-    - username
-    - email
-  ...
+# Step 2: Analyze the fetched diagrams
+tsx scripts/d2-node-analyzer/analyze-d2-nodes.ts -i scripts/d2-node-analyzer/d2-diagrams-01-01-2020-31-12-2030.txt
 ```
 
-## Project Structure
+## Scripts
+
+### 1. `run-analysis.sh` - Complete Workflow
+
+Runs both fetch and analysis steps automatically.
+
+**Usage:**
+```bash
+./scripts/d2-node-analyzer/run-analysis.sh START_DATE END_DATE
+```
+
+**Example:**
+```bash
+./scripts/d2-node-analyzer/run-analysis.sh 01-02-2026 04-02-2026
+```
+
+---
+
+### 2. `fetch-diagrams.sh` - Fetch from Database
+
+Fetches diagram codes from the database using raw SQL (via psql).
+
+**Usage:**
+```bash
+./scripts/d2-node-analyzer/fetch-diagrams.sh START_DATE END_DATE [OUTPUT_FILE]
+```
+
+**Arguments:**
+- `START_DATE`: Date in format DD-MM-YYYY (e.g., 01-01-2020)
+- `END_DATE`: Date in format DD-MM-YYYY (e.g., 31-12-2030)
+- `OUTPUT_FILE`: (Optional) Custom output file path
+
+**Output:**
+- Text file with diagram codes separated by `---DIAGRAM_SEPARATOR---`
+- Default: `d2-diagrams-DD-MM-YYYY-DD-MM-YYYY.txt`
+
+**Prerequisites:**
+- `DATABASE_URL` environment variable
+- `psql` installed
+
+**Example:**
+```bash
+./scripts/d2-node-analyzer/fetch-diagrams.sh 01-01-2026 31-01-2026
+./scripts/d2-node-analyzer/fetch-diagrams.sh 01-01-2026 31-01-2026 custom-output.txt
+```
+
+---
+
+### 3. `analyze-d2-nodes.ts` - Analyze Diagrams
+
+Analyzes D2 diagram codes and counts node label usage.
+
+**Usage:**
+```bash
+tsx scripts/d2-node-analyzer/analyze-d2-nodes.ts [options]
+```
+
+**Options:**
+- `-i, --input <file>`: Input file with D2 code (default: sample-d2-input.txt)
+- `-o, --output <file>`: Output file for results (default: d2-node-analysis-output.txt)
+- `-s, --separator <string>`: Diagram separator (default: ---DIAGRAM_SEPARATOR---)
+- `--source <file|db>`: Source type - 'file' or 'db' (default: file)
+- `--start <iso-date>`: Start date for db mode (ISO format)
+- `--end <iso-date>`: End date for db mode (ISO format)
+- `-h, --help`: Show help
+
+**Examples:**
+
+**Analyze from file** (recommended):
+```bash
+tsx scripts/d2-node-analyzer/analyze-d2-nodes.ts -i d2-diagrams-01-01-2020-31-12-2030.txt
+```
+
+**Analyze from database** (legacy, may hit connection limits):
+```bash
+tsx scripts/d2-node-analyzer/analyze-d2-nodes.ts --source db --start 2026-02-01T00:00:00.000Z --end 2026-02-04T23:59:59.999Z
+```
+
+---
+
+## Prerequisites
+
+### For Database Fetching
+
+1. **PostgreSQL Client**
+   ```bash
+   # macOS
+   brew install postgresql
+   
+   # Ubuntu
+   sudo apt-get install postgresql-client
+   ```
+
+2. **Environment Variables**
+   ```bash
+   # Load from .env.local
+   set -a && source .env.local && set +a
+   
+   # Or set manually
+   export DATABASE_URL='postgresql://...'
+   ```
+
+### For Analysis
+
+1. **Node.js and tsx**
+   ```bash
+   npm install -g tsx
+   # Or use npx tsx
+   ```
+
+## Output Files
 
 ```
-d2-node-analyzer/
-├── analyze-d2-nodes.ts       # Main CLI entry point
-├── d2_analyzer.ts            # Core analysis logic
-├── d2_splitter.ts            # Diagram splitting utilities
-├── sample-d2-input.txt       # Sample input
-└── README.md                 # This file
-```
-
-## Dependencies
-
-Uses parent project's dependencies (no local node_modules needed):
-- `tsx` - TypeScript execution
-- TypeScript runtime from `ai-diagram-maker-ui`
-
-**Why no package.json/node_modules here?**  
-This folder reuses dependencies from the parent `ai-diagram-maker-ui` project to avoid duplication. No local `package.json`, `node_modules`, or `package-lock.json` needed!
-
-## API Usage
-
-Import as a module in your own TypeScript code:
-
-```typescript
-import { D2NodeAnalyzer } from './scripts/d2-node-analyzer/d2_analyzer.js';
-import { autoSplitDiagrams } from './scripts/d2-node-analyzer/d2_splitter.js';
-
-const analyzer = new D2NodeAnalyzer();
-const diagrams = autoSplitDiagrams(d2Content);
-const results = analyzer.analyzeMultipleDiagrams(diagrams);
-const report = analyzer.formatResults(results);
+scripts/d2-node-analyzer/
+├── d2-diagrams-DD-MM-YYYY-DD-MM-YYYY.txt    # Fetched diagram codes
+└── d2-node-analysis-DD-MM-YYYY-DD-MM-YYYY.txt  # Analysis results
 ```
 
 ## Features
 
-### Diagram Types Supported
+- ✅ Extracts unique node labels from D2 diagrams
+- ✅ Counts nested field usage within nodes
+- ✅ Analyzes multiple diagrams in batch
+- ✅ Filters out ERD and class diagrams
+- ✅ Skips empty diagrams
+- ✅ Provides detailed statistics
+- ✅ No database connection limits (uses raw SQL)
 
-- **Class Diagrams** - Extracts classes and their attributes/methods
-- **ERD Diagrams** - Extracts tables and database fields with constraints
-- **Flowcharts** - Extracts process nodes (Start, Process, Decision, End)
-- **Sequence Diagrams** - Extracts participants (even if only in connections)
-- **Architecture Diagrams** - Extracts layers and components
+## Workflow Benefits
 
-### Auto-Detection
+### Why Split Fetch and Analysis?
 
-The tool automatically detects separate diagrams by:
-- Title blocks (title: { ... })
-- Markdown fences (```d2)
-- Natural diagram boundaries
+1. **No Connection Limits**: Raw SQL via `psql` avoids Prisma/Supabase connection pooling issues
+2. **Reusable Data**: Fetch once, analyze many times
+3. **Fast Iteration**: Modify analysis without re-querying database
+4. **Simple Setup**: No service role keys needed
+5. **Portable**: Text files can be shared and archived
 
-No manual separators needed!
+## Common Use Cases
 
-## Verified Results
+### Analyze Recent Activity
+```bash
+./scripts/d2-node-analyzer/run-analysis.sh 01-02-2026 04-02-2026
+```
 
-Tested on 5 different diagram types:
-- ✅ 27 total unique nodes detected
-- ✅ All fields extracted correctly
-- ✅ Connection references tracked
-- ✅ Diagram titles captured
+### Analyze All Historical Data
+```bash
+./scripts/d2-node-analyzer/run-analysis.sh 01-01-2020 31-12-2030
+```
+
+### Re-analyze Existing Data
+```bash
+# Already have the fetched data, just re-run analysis
+tsx scripts/d2-node-analyzer/analyze-d2-nodes.ts -i d2-diagrams-01-01-2020-31-12-2030.txt
+```
+
+## Troubleshooting
+
+### Database Connection Error
+```bash
+# Verify DATABASE_URL is set
+echo $DATABASE_URL
+
+# Load environment variables
+set -a && source .env.local && set +a
+
+# Test connection
+psql "$DATABASE_URL" -c "SELECT 1;"
+```
+
+### No Diagrams Found
+- Check date range (dates are UTC)
+- Verify diagrams exist with `storageType = 'database'`
+- Ensure `diagramCode` is not null
+
+### Invalid Date Format
+Dates must be `DD-MM-YYYY`:
+- ✅ Correct: `01-01-2020`
+- ❌ Wrong: `2020-01-01`
 
 ## Documentation
 
-- **README-TYPESCRIPT.md** - Detailed TypeScript documentation
-- **PROJECT_STRUCTURE.md** - Module architecture details
-- **PYTHON_VS_TYPESCRIPT.md** - Comparison guide (historical reference)
+For detailed information, see [D2 Node Analyzer Workflow Guide](../../docs/d2-node-analyzer-workflow.md)
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `run-analysis.sh` | Complete workflow runner |
+| `fetch-diagrams.sh` | Fetch diagrams from database |
+| `analyze-d2-nodes.ts` | Analyze diagram nodes |
+| `d2_analyzer.js` | Core analysis logic |
+| `d2_splitter.js` | Diagram splitting utilities |
+| `README.md` | This file |
+
+## Notes
+
+- Dates are interpreted as UTC timestamps
+- Only latest revision per diagram is analyzed
+- ERD/UML class diagrams are automatically filtered
+- Empty diagrams (< 3 lines) are automatically skipped
