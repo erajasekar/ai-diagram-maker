@@ -342,7 +342,12 @@
         "arrow",
         "navigation",
         "interface",
-        "arrows"
+        "arrows",
+        "start",
+        "begin",
+        "initial",
+        "launch",
+        "flowchart"
       ],
       "category": "arrows",
       "subcategory": "arrows",
@@ -1201,7 +1206,17 @@
         "identity",
         "authentication",
         "cloud",
-        "service"
+        "service",
+        "person",
+        "profile",
+        "account",
+        "alice",
+        "bob",
+        "charlie",
+        "participant",
+        "actor",
+        "client",
+        "customer"
       ],
       "category": "aws",
       "subcategory": "aws-general",
@@ -19195,7 +19210,12 @@
         "azure",
         "learning",
         "knowledge",
-        "cloud"
+        "cloud",
+        "decision",
+        "choice",
+        "branch",
+        "conditional",
+        "if"
       ],
       "category": "azure",
       "subcategory": "azure-other-category-service-icon",
@@ -22985,7 +23005,13 @@
         "configuration",
         "gear",
         "essentials",
-        "icon"
+        "icon",
+        "process",
+        "task",
+        "action",
+        "work",
+        "activity",
+        "operation"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -23041,7 +23067,12 @@
         "icon",
         "essentials",
         "warning",
-        "traffic"
+        "traffic",
+        "end",
+        "finish",
+        "terminate",
+        "complete",
+        "final"
       ],
       "category": "essentials",
       "subcategory": "essentials",
