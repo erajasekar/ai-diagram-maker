@@ -1,0 +1,64 @@
+All Node Labels:
+----------------------------------------
+  API Gateway                              : 2
+  Application Load Balancer                : 2
+  AWS Cloud                                : 2
+  User                                     : 2
+  VPC                                      : 2
+  Amazon CloudFront                        : 1
+  Amazon RDS PostgreSQL                    : 1
+  API Servers                              : 1
+  Application                              : 1
+  approval_gate                            : 1
+  AWS WAF                                  : 1
+  Azure API Management                     : 1
+  Azure Cache for Redis                    : 1
+  Azure Function                           : 1
+  Azure Monitor                            : 1
+  Azure SQL Database                       : 1
+  Azure Subscription                       : 1
+  cd_server                                : 1
+  Chat Servers                             : 1
+  ci_server                                : 1
+  Client Applications                      : 1
+  Cloud SQL (PostgreSQL)                   : 1
+  CloudWatch Logs                          : 1
+  container_registry                       : 1
+  Data Layer                               : 1
+  developer                                : 1
+  docker_build                             : 1
+  EC2 Auto Scaling Group                   : 1
+  EC2 Instance 1                           : 1
+  EC2 Instance 2                           : 1
+  EC2 Instance 3                           : 1
+  ECS Cluster                              : 1
+  ECS Service                              : 1
+  ECS Task 1                               : 1
+  ECS Task 2                               : 1
+  GCE VM Instance                          : 1
+  git_repo                                 : 1
+  Google Cloud Load Balancer               : 1
+  Google Cloud Storage                     : 1
+  HTTP Client                              : 1
+  KV Store 1                               : 1
+  KV Store 2                               : 1
+  KV Store 3                               : 1
+  Load Balancer                            : 1
+  Message Queue (RabbitMQ)                 : 1
+  Mobile App                               : 1
+  notes                                    : 1
+  Notification Servers                     : 1
+  Notification Service                     : 1
+  Presence Servers                         : 1
+  Private Subnets                          : 1
+  production_env                           : 1
+  Public Subnets                           : 1
+  Push Notifications                       : 1
+  Real-Time Services                       : 1
+  Security Groups                          : 1
+  staging_env                              : 1
+  test_runner                              : 1
+  User Service                             : 1
+  Users                                    : 1
+  VPC Link                                 : 1
+  VPC Network                              : 1
