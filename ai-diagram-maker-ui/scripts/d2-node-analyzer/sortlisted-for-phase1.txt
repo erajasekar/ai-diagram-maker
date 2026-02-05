@@ -1,0 +1,959 @@
+title: {
+  label: |md
+    # Mobile App Architecture
+    *Event-driven microservices with message queue*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# Define main components with contextual shapes and colors
+mobile_app: Mobile App {
+  shape: rectangle
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+  style.border-radius: 8
+  style.shadow: true
+}
+
+api_gateway: API Gateway {
+  shape: hexagon
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+  style.shadow: true
+}
+
+user_service: User Service {
+  shape: rectangle
+  style.fill: "#BBDEFB"
+  style.stroke: "#666666"
+  style.border-radius: 5
+  style.shadow: true
+}
+
+notification_service: Notification Service {
+  shape: rectangle
+  style.fill: "#F3E5F5"
+  style.stroke: "#666666"
+  style.border-radius: 5
+  style.shadow: true
+}
+
+message_queue: Message Queue\n(RabbitMQ) {
+  shape: queue
+  style.fill: "#FFF3E0"
+  style.stroke: "#666666"
+  style.shadow: true
+}
+
+push_notifications: Push Notifications {
+  shape: cloud
+  style.fill: "#FFEBEE"
+  style.stroke: "#666666"
+  style.shadow: true
+}
+
+# Define connections with labels
+mobile_app -> api_gateway: "HTTP/HTTPS Requests" {
+  style.stroke: "#666666"
+  style.stroke-width: 2
+}
+
+api_gateway -> user_service: "Forward User Requests" {
+  style.stroke: "#2196F3"
+  style.stroke-width: 2
+}
+
+api_gateway -> notification_service: "Forward Notification Requests" {
+  style.stroke: "#9C27B0"
+  style.stroke-width: 2
+}
+
+user_service -> message_queue: "Publish Events" {
+  style.stroke: "#FF9800"
+  style.stroke-width: 2
+  style.animated: true
+}
+
+message_queue -> notification_service: "Subscribe & Consume" {
+  style.stroke: "#FF9800"
+  style.stroke-width: 2
+  style.animated: true
+}
+
+notification_service -> push_notifications: "Send Push Notifications" {
+  style.stroke: "#E91E63"
+  style.stroke-width: 2
+}
+
+# Set layout direction
+direction: right
+
+---DIAGRAM_SEPARATOR---
+
+title: {
+  label: |md
+    # CI/CD Pipeline Architecture
+    *Automated deployment workflow from code to production*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# Define main components with icons
+developer: {
+  label: "👨‍💻 Developer"
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+git_repo: {
+  label: "📦 Git Repository"
+  shape: cylinder
+  style.fill: "#E0F7FA"
+  style.stroke: "#666666"
+}
+
+ci_server: {
+  label: "⚙️ CI Server"
+  shape: rectangle
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+}
+
+test_runner: {
+  label: "🧪 Test Runner"
+  shape: rectangle
+  style.fill: "#FFF3E0"
+  style.stroke: "#666666"
+}
+
+docker_build: {
+  label: "🐳 Docker Build"
+  shape: rectangle
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+}
+
+container_registry: {
+  label: "📚 Container Registry"
+  shape: cylinder
+  style.fill: "#E0F7FA"
+  style.stroke: "#666666"
+}
+
+cd_server: {
+  label: "🚀 CD Server"
+  shape: rectangle
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+}
+
+staging_env: {
+  label: "🔧 Staging Environment"
+  shape: cloud
+  style.fill: "#FFF3E0"
+  style.stroke: "#666666"
+}
+
+approval_gate: {
+  label: "✅ Manual Approval"
+  shape: diamond
+  style.fill: "#F3E5F5"
+  style.stroke: "#666666"
+}
+
+production_env: {
+  label: "🌐 Production Environment"
+  shape: cloud
+  style.fill: "#C8E6C8"
+  style.stroke: "#666666"
+}
+
+# Define the workflow connections
+developer -> git_repo: "1. Push code"
+git_repo -> ci_server: "2. Trigger build"
+ci_server -> test_runner: "3. Run tests"
+test_runner -> docker_build: "4. Tests pass ✓"
+docker_build -> container_registry: "5. Push image"
+container_registry -> cd_server: "6. Pull image"
+cd_server -> staging_env: "7. Deploy to staging"
+staging_env -> approval_gate: "8. Request approval"
+approval_gate -> production_env: "9. Deploy to prod"
+
+# Set layout direction
+direction: down
+
+---DIAGRAM_SEPARATOR---
+
+title: {
+  label: |md
+    # Azure API Management Architecture
+    *Request flow through Azure services*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# Azure Subscription container
+azure_subscription: Azure Subscription {
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
+  style.stroke-width: 2
+  
+  # API Management
+  apim: Azure API Management {
+    shape: hexagon
+    style.fill: "#BBDEFB"
+    style.stroke: "#666666"
+  }
+  
+  # Azure Function
+  function: Azure Function {
+    shape: rectangle
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  # Azure Cache for Redis
+  redis: Azure Cache for Redis {
+    shape: cylinder
+    style.fill: "#FFEBEE"
+    style.stroke: "#666666"
+  }
+  
+  # Azure SQL Database
+  sql_db: Azure SQL Database {
+    shape: cylinder
+    style.fill: "#E0F7FA"
+    style.stroke: "#666666"
+  }
+  
+  # Azure Monitor
+  monitor: Azure Monitor {
+    shape: rectangle
+    style.fill: "#F3E5F5"
+    style.stroke: "#666666"
+  }
+  
+  # Connections within subscription
+  apim -> function: "1. Trigger function"
+  function -> redis: "2. Read cached data"
+  function -> sql_db: "3. Write data"
+  
+  # Monitoring connections
+  apim -> monitor: "Track API calls"
+  function -> monitor: "Track execution"
+  redis -> monitor: "Track cache operations"
+  sql_db -> monitor: "Track database operations"
+}
+
+# External HTTP request
+client: HTTP Client {
+  shape: person
+  style.fill: "#FFF3E0"
+  style.stroke: "#666666"
+}
+
+# Client to API Management
+client -> azure_subscription.apim: "HTTP Request"
+
+# Layout direction
+direction: right
+
+---DIAGRAM_SEPARATOR---
+
+title: {
+  label: |md
+    # Google Cloud Platform Architecture
+    *User request flow through GCP services*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# External user
+user: User {
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+# Google Cloud Load Balancer
+load_balancer: Google Cloud Load Balancer {
+  shape: hexagon
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+}
+
+# VPC Network container
+vpc: VPC Network {
+  style.fill: "#E1F5FE"
+  style.stroke: "#666666"
+  
+  # GCE VM Instance
+  gce_instance: GCE VM Instance {
+    shape: rectangle
+    style.fill: "#BBDEFB"
+    style.stroke: "#666666"
+    
+    application: Application {
+      shape: rectangle
+      style.fill: "#90CAF9"
+      style.stroke: "#666666"
+    }
+  }
+}
+
+# Cloud SQL Database
+cloud_sql: Cloud SQL (PostgreSQL) {
+  shape: cylinder
+  style.fill: "#E0F7FA"
+  style.stroke: "#666666"
+}
+
+# Google Cloud Storage
+gcs: Google Cloud Storage {
+  shape: cylinder
+  style.fill: "#B2EBF2"
+  style.stroke: "#666666"
+}
+
+# Traffic flow connections
+user -> load_balancer: "1. HTTPS Request"
+load_balancer -> vpc.gce_instance.application: "2. Route traffic"
+vpc.gce_instance.application -> cloud_sql: "3. Database queries\n(PostgreSQL)"
+vpc.gce_instance.application -> gcs: "4. File uploads"
+
+# Set layout direction
+direction: down
+
+---DIAGRAM_SEPARATOR---
+
+title: {
+  label: |md
+    # AWS Web Application Architecture
+    *CloudFront CDN → ALB → EC2 → RDS*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# User
+user: User {
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+# AWS Cloud boundary
+aws_cloud: AWS Cloud {
+  style.fill: "#FFF3E0"
+  style.stroke: "#FF9900"
+  style.stroke-width: 2
+  
+  # CloudFront CDN
+  cloudfront: Amazon CloudFront {
+    shape: cloud
+    style.fill: "#FFEBEE"
+    style.stroke: "#666666"
+  }
+  
+  # VPC boundary
+  vpc: VPC {
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+    style.stroke-width: 2
+    
+    # Application Load Balancer
+    alb: Application Load Balancer {
+      shape: hexagon
+      style.fill: "#F3E5F5"
+      style.stroke: "#666666"
+    }
+    
+    # EC2 Instances
+    ec2_group: EC2 Auto Scaling Group {
+      style.fill: "#E3F2FD"
+      style.stroke: "#666666"
+      
+      ec2_1: EC2 Instance 1 {
+        shape: rectangle
+        style.fill: "#BBDEFB"
+        style.stroke: "#666666"
+      }
+      
+      ec2_2: EC2 Instance 2 {
+        shape: rectangle
+        style.fill: "#BBDEFB"
+        style.stroke: "#666666"
+      }
+      
+      ec2_3: EC2 Instance 3 {
+        shape: rectangle
+        style.fill: "#BBDEFB"
+        style.stroke: "#666666"
+      }
+    }
+    
+    # RDS Database
+    rds: Amazon RDS PostgreSQL {
+      shape: cylinder
+      style.fill: "#E0F7FA"
+      style.stroke: "#666666"
+    }
+  }
+}
+
+# Connections
+user -> aws_cloud.cloudfront: "HTTPS Request"
+aws_cloud.cloudfront -> aws_cloud.vpc.alb: "Route to Origin"
+aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_1: "Distribute Traffic"
+aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_2: "Distribute Traffic"
+aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_3: "Distribute Traffic"
+aws_cloud.vpc.ec2_group.ec2_1 -> aws_cloud.vpc.rds: "Read/Write Data"
+aws_cloud.vpc.ec2_group.ec2_2 -> aws_cloud.vpc.rds: "Read/Write Data"
+aws_cloud.vpc.ec2_group.ec2_3 -> aws_cloud.vpc.rds: "Read/Write Data"
+
+# Set layout direction
+direction: down
+
+---DIAGRAM_SEPARATOR---
+
+title: {
+  label: |md
+    # AWS API Gateway to ECS Architecture
+    *Secure request routing pattern*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# External actors
+client: Client Applications {
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+# AWS Cloud boundary
+aws: AWS Cloud {
+  style.fill: "#FFF3E0"
+  style.stroke: "#FF9900"
+  style.stroke-width: 3
+  
+  # API Gateway
+  api_gateway: API Gateway {
+    shape: hexagon
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  # VPC boundary
+  vpc: VPC {
+    style.fill: "#E3F2FD"
+    style.stroke: "#1976D2"
+    style.stroke-width: 2
+    
+    # Public subnets
+    public_subnet: Public Subnets {
+      style.fill: "#BBDEFB"
+      style.stroke: "#666666"
+      
+      alb: Application Load Balancer {
+        shape: rectangle
+        style.fill: "#90CAF9"
+        style.stroke: "#666666"
+      }
+    }
+    
+    # Private subnets
+    private_subnet: Private Subnets {
+      style.fill: "#C8E6C8"
+      style.stroke: "#666666"
+      
+      ecs_cluster: ECS Cluster {
+        style.fill: "#A5D6A7"
+        style.stroke: "#666666"
+        
+        ecs_service: ECS Service {
+          style.fill: "#81C784"
+          style.stroke: "#666666"
+        }
+        
+        task1: ECS Task 1 {
+          shape: rectangle
+          style.fill: "#66BB6A"
+          style.stroke: "#666666"
+        }
+        
+        task2: ECS Task 2 {
+          shape: rectangle
+          style.fill: "#66BB6A"
+          style.stroke: "#666666"
+        }
+      }
+    }
+  }
+  
+  # Security and networking components
+  waf: AWS WAF {
+    shape: rectangle
+    style.fill: "#F3E5F5"
+    style.stroke: "#666666"
+  }
+  
+  vpc_link: VPC Link {
+    shape: rectangle
+    style.fill: "#FFE0B2"
+    style.stroke: "#666666"
+  }
+  
+  security_group: Security Groups {
+    shape: rectangle
+    style.fill: "#F3E5F5"
+    style.stroke: "#666666"
+  }
+  
+  # Monitoring
+  cloudwatch: CloudWatch Logs {
+    shape: cylinder
+    style.fill: "#E0F7FA"
+    style.stroke: "#666666"
+  }
+}
+
+# Connections - Request flow
+client -> aws.waf: "1. HTTPS Requests"
+aws.waf -> aws.api_gateway: "2. Filtered traffic"
+aws.api_gateway -> aws.vpc_link: "3. Route to VPC"
+aws.vpc_link -> aws.vpc.public_subnet.alb: "4. Forward via VPC Link"
+aws.vpc.public_subnet.alb -> aws.vpc.private_subnet.ecs_cluster.ecs_service: "5. Load balance"
+aws.vpc.private_subnet.ecs_cluster.ecs_service -> aws.vpc.private_subnet.ecs_cluster.task1: "6a. Route traffic"
+aws.vpc.private_subnet.ecs_cluster.ecs_service -> aws.vpc.private_subnet.ecs_cluster.task2: "6b. Route traffic"
+
+# Security connections
+aws.security_group -> aws.vpc.public_subnet.alb: "Controls ALB access"
+aws.security_group -> aws.vpc.private_subnet.ecs_cluster: "Controls ECS access"
+
+# Monitoring connections
+aws.api_gateway -> aws.cloudwatch: "API logs"
+aws.vpc.public_subnet.alb -> aws.cloudwatch: "Access logs"
+aws.vpc.private_subnet.ecs_cluster.ecs_service -> aws.cloudwatch: "Container logs"
+
+# Notes
+notes: {
+  shape: rectangle
+  label: |md
+    **Security Features:**
+    - WAF protects API Gateway
+    - VPC Link for private connectivity
+    - Security Groups restrict traffic
+    - ALB in public subnet, ECS in private
+    - End-to-end TLS encryption
+  |
+  near: bottom-right
+  style.fill: "#FFEBEE"
+  style.stroke: "#666666"
+}
+
+direction: down
+
+---DIAGRAM_SEPARATOR---
+
+title: {
+  label: |md
+    # Real-Time Communication System Architecture
+    *WebSocket and HTTP-based messaging platform*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# User layer
+user: Users {
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+# Load balancer
+load_balancer: Load Balancer {
+  shape: hexagon
+  style.fill: "#F3E5F5"
+  style.stroke: "#666666"
+}
+
+# API Servers
+api_servers: API Servers {
+  shape: rectangle
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+}
+
+# Real-time services container
+realtime_services: Real-Time Services {
+  style.fill: "#FFF3E0"
+  style.stroke: "#FF9800"
+  style.stroke-dash: 5
+  
+  chat_servers: Chat Servers {
+    shape: rectangle
+    style.fill: "#FFE0B2"
+    style.stroke: "#666666"
+  }
+  
+  presence_servers: Presence Servers {
+    shape: rectangle
+    style.fill: "#FFE0B2"
+    style.stroke: "#666666"
+  }
+}
+
+# Notification servers
+notification_servers: Notification Servers {
+  shape: rectangle
+  style.fill: "#F3E5F5"
+  style.stroke: "#666666"
+}
+
+# Data layer container
+data_layer: Data Layer {
+  style.fill: "#E0F2F1"
+  style.stroke: "#009688"
+  style.stroke-dash: 5
+  
+  kv_store_1: KV Store 1 {
+    shape: cylinder
+    style.fill: "#B2EBF2"
+    style.stroke: "#666666"
+  }
+  
+  kv_store_2: KV Store 2 {
+    shape: cylinder
+    style.fill: "#B2EBF2"
+    style.stroke: "#666666"
+  }
+  
+  kv_store_3: KV Store 3 {
+    shape: cylinder
+    style.fill: "#B2EBF2"
+    style.stroke: "#666666"
+  }
+}
+
+# User connections
+user -> load_balancer: "HTTP Requests\n(Login, Signup, Profile)" {
+  style.stroke: "#666666"
+  style.stroke-width: 2
+}
+
+user -> realtime_services.chat_servers: "WebSocket\n(Real-time Chat)" {
+  style.stroke: "#FF9800"
+  style.stroke-width: 2
+}
+
+user -> realtime_services.presence_servers: "WebSocket\n(Presence Updates)" {
+  style.stroke: "#FF9800"
+  style.stroke-width: 2
+}
+
+# Load balancer to API servers
+load_balancer -> api_servers: "Distribute HTTP\nRequests" {
+  style.stroke: "#666666"
+  style.stroke-width: 2
+}
+
+# API servers to notification servers
+api_servers -> notification_servers: "Trigger\nNotifications" {
+  style.stroke: "#9C27B0"
+  style.stroke-width: 2
+}
+
+# Real-time services to notification servers
+realtime_services.chat_servers -> notification_servers: "Message\nAlerts" {
+  style.stroke: "#9C27B0"
+  style.stroke-width: 2
+}
+
+realtime_services.presence_servers -> notification_servers: "Status\nAlerts" {
+  style.stroke: "#9C27B0"
+  style.stroke-width: 2
+}
+
+# Notification servers to users (push notifications)
+notification_servers -> user: "Push Notifications" {
+  style.stroke: "#9C27B0"
+  style.stroke-width: 2
+  style.stroke-dash: 3
+}
+
+# Connections to data layer
+api_servers -> data_layer.kv_store_1: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+api_servers -> data_layer.kv_store_2: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+api_servers -> data_layer.kv_store_3: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+realtime_services.chat_servers -> data_layer.kv_store_1: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+realtime_services.chat_servers -> data_layer.kv_store_2: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+realtime_services.chat_servers -> data_layer.kv_store_3: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+realtime_services.presence_servers -> data_layer.kv_store_1: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+realtime_services.presence_servers -> data_layer.kv_store_2: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+realtime_services.presence_servers -> data_layer.kv_store_3: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+notification_servers -> data_layer.kv_store_1: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+notification_servers -> data_layer.kv_store_2: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+notification_servers -> data_layer.kv_store_3: "Read/Write" {
+  style.stroke: "#009688"
+  style.stroke-width: 2
+}
+
+# Layout direction
+direction: down
+
+All Node Labels:
+----------------------------------------
+  notes                                    : 413
+  legend                                   : 311
+  start                                    : 160
+  User                                     : 147
+  Start                                    : 114
+  end                                      : 100
+  Database                                 : 88
+  End                                      : 82
+  API Gateway                              : 79
+  user                                     : 57
+  step1                                    : 46
+  step2                                    : 44
+  step3                                    : 42
+  External Services                        : 41
+  Customer                                 : 40
+  Admin                                    : 39
+  step4                                    : 37
+  Data Layer                               : 36
+  Notification Service                     : 36
+  admin                                    : 34
+  Client                                   : 32
+  Mobile App                               : 31
+  database                                 : 30
+  Data Sources                             : 29
+  External Systems                         : 29
+  step5                                    : 29
+  output                                   : 28
+  Login API                                : 26
+  Student                                  : 26
+  Home Page                                : 25
+  Login Page                               : 25
+  input                                    : 24
+  benefits                                 : 23
+  note                                     : 23
+  phase1                                   : 23
+  step6                                    : 23
+  Payment Gateway                          : 22
+  Application Layer                        : 21
+  Database Layer                           : 21
+  Payment Service                          : 21
+  phase2                                   : 21
+  Presentation Layer                       : 21
+  Redis Cache                              : 21
+  Authentication Service                   : 20
+  phase3                                   : 20
+  User Service                             : 19
+  Web Application                          : 19
+  Backend Services                         : 18
+  END                                      : 18
+  Login                                    : 18
+  notas                                    : 18
+  phase4                                   : 18
+  START                                    : 18
+  api_gateway                              : 17
+  Internet                                 : 17
+  step7                                    : 17
+  t1                                       : 17
+  timeline                                 : 17
+  End Users                                : 16
+  Frontend Layer                           : 16
+  metrics                                  : 16
+  student                                  : 16
+  t2                                       : 16
+  User Database                            : 16
+  User Interface                           : 16
+  CI/CD Pipeline                           : 15
+  features                                 : 15
+  t3                                       : 15
+  Authentication                           : 14
+  caption                                  : 14
+  Clinical Features                        : 14
+  Dashboard                                : 14
+  example                                  : 14
+  Load Balancer                            : 14
+  step8                                    : 14
+  summary                                  : 14
+  t4                                       : 14
+  ""                                       : 13
+  Client Layer                             : 13
+  customer                                 : 13
+  Data Storage                             : 13
+  Email Service                            : 13
+  End User                                 : 13
+  implementation                           : 13
+  Message Queue                            : 13
+  monitoring                               : 13
+  Order Service                            : 13
+  Administrator                            : 12
+  Application Load Balancer                : 12
+  Data Collection                          : 12
+  Email                                    : 12
+  evaluation                               : 12
+  Frontend                                 : 12
+  System                                   : 12
+  t5                                       : 12
+  validation                               : 12
+  Business Logic Layer                     : 11
+  Client Applications                      : 11
+  comparison                               : 11
+  init                                     : 11
+  Integration Layer                        : 11
+  internet                                 : 11
+  Management                               : 11
+  Patient                                  : 11
+  step9                                    : 11
+  system                                   : 11
+  t7                                       : 11
+  tech_stack                               : 11
+  User Management                          : 11
+  Users                                    : 11
+  Auth Service                             : 10
+  Data Storage Layer                       : 10
+  Employee                                 : 10
+  inicio                                   : 10
+  ISP Connection 1                         : 10
+  ISP Connection 2                         : 10
+  Logout                                   : 10
+  payment_gateway                          : 10
+  phase5                                   : 10
+  PostgreSQL                               : 10
+  preprocessing                            : 10
+  process_notes                            : 10
+  Security Layer                           : 10
+  stage1                                   : 10
+  stage2                                   : 10
+  stage3                                   : 10
+  Storage Layer                            : 10
+  t6                                       : 10
+  t8                                       : 10
+  User Login                               : 10
+  Vector Database                          : 10
+  All Node Labels:
+----------------------------------------
+  API Gateway                              : 2
+  Application Load Balancer                : 2
+  AWS Cloud                                : 2
+  User                                     : 2
+  VPC                                      : 2
+  Amazon CloudFront                        : 1
+  Amazon RDS PostgreSQL                    : 1
+  API Servers                              : 1
+  Application                              : 1
+  approval_gate                            : 1
+  AWS WAF                                  : 1
+  Azure API Management                     : 1
+  Azure Cache for Redis                    : 1
+  Azure Function                           : 1
+  Azure Monitor                            : 1
+  Azure SQL Database                       : 1
+  Azure Subscription                       : 1
+  cd_server                                : 1
+  Chat Servers                             : 1
+  ci_server                                : 1
+  Client Applications                      : 1
+  Cloud SQL (PostgreSQL)                   : 1
+  CloudWatch Logs                          : 1
+  container_registry                       : 1
+  Data Layer                               : 1
+  developer                                : 1
+  docker_build                             : 1
+  EC2 Auto Scaling Group                   : 1
+  EC2 Instance 1                           : 1
+  EC2 Instance 2                           : 1
+  EC2 Instance 3                           : 1
+  ECS Cluster                              : 1
+  ECS Service                              : 1
+  ECS Task 1                               : 1
+  ECS Task 2                               : 1
+  GCE VM Instance                          : 1
+  git_repo                                 : 1
+  Google Cloud Load Balancer               : 1
+  Google Cloud Storage                     : 1
+  HTTP Client                              : 1
+  KV Store 1                               : 1
+  KV Store 2                               : 1
+  KV Store 3                               : 1
+  Load Balancer                            : 1
+  Message Queue (RabbitMQ)                 : 1
+  Mobile App                               : 1
+  notes                                    : 1
+  Notification Servers                     : 1
+  Notification Service                     : 1
+  Presence Servers                         : 1
+  Private Subnets                          : 1
+  production_env                           : 1
+  Public Subnets                           : 1
+  Push Notifications                       : 1
+  Real-Time Services                       : 1
+  Security Groups                          : 1
+  staging_env                              : 1
+  test_runner                              : 1
+  User Service                             : 1
+  Users                                    : 1
+  VPC Link                                 : 1
+  VPC Network                              : 1
