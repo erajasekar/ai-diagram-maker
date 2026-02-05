@@ -47,7 +47,11 @@ export async function enrichD2WithIcons(
         let iconCount = 0;
         const failedNodes: string[] = [];
 
-        for (const node of nodesToEnrich) {
+        // Sort nodes by their first appearance in the code (range.start)
+        // This ensures Alice -> Bob inserts Alice's block before Bob's
+        const sortedNodes = [...nodesToEnrich].sort((a, b) => a.range.start - b.range.start);
+
+        for (const node of sortedNodes) {
             const query = node.label || node.id;
             const iconUrl = iconResults.get(query);
 

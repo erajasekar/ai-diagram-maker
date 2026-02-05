@@ -223,6 +223,9 @@ export const useChatInterface = ({
         // Update streaming code
         onStreamingD2Code(enrichedCode);
 
+        // Update the processed D2 code with icons
+        onD2CodeProcessed(enrichedCode, D2CodeSource.STREAMED_D2_CODE);
+
         // Re-render with icons
         await onRenderD2(enrichedCode);
       }
@@ -232,7 +235,7 @@ export const useChatInterface = ({
     } finally {
       onSetStreamingState({ isAutoFixingError: false });
     }
-  }, [iconsEnabled, onRenderD2, onStreamingD2Code, onSetStreamingState]);
+  }, [iconsEnabled, onRenderD2, onStreamingD2Code, onSetStreamingState, onD2CodeProcessed]);
 
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {

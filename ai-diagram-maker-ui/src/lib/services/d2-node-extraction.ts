@@ -71,9 +71,31 @@ export function extractNodesForEnrichment(d2Code: string): NodeInfo[] {
             continue;
         }
 
-        // Match node definitions outside blocks (edges, simple nodes)
-        // Skip edges (contain -> or <-)
-        if (trimmedLine.includes('->') || trimmedLine.includes('<-')) {
+        // Extract nodes from edges (for sequence diagrams, etc.)
+        if (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('-->') || trimmedLine.includes('<--')) {
+            const edgeMatch = trimmedLine.match(/^([^-<>]+?)(?:\s*(?:->|<-|-->|<--)\s*([^-<>:]+?)(?::|$))/);
+            if (edgeMatch) {
+                const sourceNode = edgeMatch[1].trim();
+                const targetNode = edgeMatch[2]?.trim();
+
+                // Add source node if valid and not already added
+                if (sourceNode && !isSpecialConstruct(sourceNode) && !nodes.some(n => n.id === sourceNode)) {
+                    nodes.push({
+                        id: sourceNode,
+                        label: sourceNode,
+                        range: { start: i, end: i }
+                    });
+                }
+
+                // Add target node if valid and not already added
+                if (targetNode && !isSpecialConstruct(targetNode) && !nodes.some(n => n.id === targetNode)) {
+                    nodes.push({
+                        id: targetNode,
+                        label: targetNode,
+                        range: { start: i, end: i }
+                    });
+                }
+            }
             continue;
         }
 
@@ -116,6 +138,7 @@ function isSpecialConstruct(nodeId: string): boolean {
 
 /**
  * Insert icon URL into D2 node definition
+ * Creates a node block if it doesn't exist (for sequence diagrams, etc.)
  */
 export function insertIconIntoNode(
     d2Code: string,
@@ -126,11 +149,14 @@ export function insertIconIntoNode(
     const escapedNodeId = escapeRegexChars(nodeId);
     const nodePattern = new RegExp(`^\\s*${escapedNodeId}\\s*:\\s*\\{`);
 
+    let nodeBlockFound = false;
+
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
 
         // Find the node block definition
         if (nodePattern.test(line)) {
+            nodeBlockFound = true;
             const indent = line.match(/^\s*/)?.[0] || '';
             const blockIndent = indent + '  ';
 
@@ -164,19 +190,87 @@ export function insertIconIntoNode(
             if (iconLineIndex !== -1) {
                 lines[iconLineIndex] = `${blockIndent}icon: ${iconUrl}`;
             } else {
-                // Add icon property
-                // If there's a shape property, add icon after it
+                // Add icon property only - D2 will overlay it on the existing shape
+                // Don't add shape: image or width/height as those affect the node, not the icon
                 const insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
                 lines.splice(insertIndex, 0, `${blockIndent}icon: ${iconUrl}`);
-
-                // Add shape: image if not present
-                if (shapeLineIndex === -1) {
-                    lines.splice(insertIndex, 0, `${blockIndent}shape: image`);
-                }
             }
 
             break;
         }
+    }
+
+    // If no node block found, create one before the first edge reference
+    if (!nodeBlockFound) {
+        // Find where to insert the node definition
+        let insertIndex = 0;
+        let foundShapeDefinition = false;
+        let foundTitle = false;
+        let lastNodeBlock = -1;
+
+        for (let i = 0; i < lines.length; i++) {
+            const trimmed = lines[i].trim();
+
+            // Skip title blocks
+            if (trimmed.startsWith('title:')) {
+                foundTitle = true;
+                // Find the end of title block
+                let braceCount = (trimmed.match(/{/g) || []).length;
+                if (braceCount > 0) {
+                    for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
+                        braceCount += (lines[j].match(/{/g) || []).length;
+                        braceCount -= (lines[j].match(/}/g) || []).length;
+                        if (braceCount === 0) {
+                            insertIndex = j + 1;
+                            break;
+                        }
+                    }
+                }
+                continue;
+            }
+
+            // Skip shape definitions
+            if (trimmed.startsWith('shape:')) {
+                foundShapeDefinition = true;
+                insertIndex = i + 1;
+                continue;
+            }
+
+            // Track existing node blocks (to insert after the last one)
+            if (trimmed.match(/^[A-Za-z]\w*:\s*{/)) {
+                let braceCount = (trimmed.match(/{/g) || []).length;
+                if (braceCount > 0) {
+                    for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
+                        braceCount += (lines[j].match(/{/g) || []).length;
+                        braceCount -= (lines[j].match(/}/g) || []).length;
+                        if (braceCount === 0) {
+                            lastNodeBlock = j;
+                            insertIndex = j + 1;
+                            break;
+                        }
+                    }
+                }
+                continue;
+            }
+
+            // Insert before first edge that references this node (only if no node blocks found)
+            if (lastNodeBlock === -1 && trimmed.includes(nodeId) && (trimmed.includes('->') || trimmed.includes('<-') || trimmed.includes('-->') || trimmed.includes('<--'))) {
+                if (!foundShapeDefinition && !foundTitle) {
+                    insertIndex = i;
+                }
+                break;
+            }
+        }
+
+        // Create node block with icon
+        const newBlock = [
+            '',
+            `${nodeId}: {`,
+            `  icon: ${iconUrl}`,
+            `}`
+        ];
+
+        lines.splice(insertIndex, 0, ...newBlock);
     }
 
     return lines.join('\n');
