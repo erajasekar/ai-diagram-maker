@@ -2,9 +2,9 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
-import { 
-  extractStreamingD2Code, 
-  extractD2CodeFromMarkdown, 
+import {
+  extractStreamingD2Code,
+  extractD2CodeFromMarkdown,
   isAutoFixMessage,
   extractTextFromMessageParts,
   getTextWithoutD2Code
@@ -13,6 +13,8 @@ import { isD2CodeComplete } from '@/lib/d2-parser';
 import { D2CodeSource } from '@/lib/diagram-types';
 import { createConversationAction } from '@/app/actions/diagram-actions';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
+import { enrichD2WithIcons } from '@/lib/services/d2-icon-enrichment';
+import { initializeIconCache } from '@/lib/utils/icon-cache';
 
 interface UseChatInterfaceProps {
   currentD2CodeRef: React.RefObject<string>;
@@ -34,6 +36,7 @@ interface UseChatInterfaceProps {
   viewMode: "chat" | "code";
   onViewModeChange: (mode: "chat" | "code") => void;
   onDiagramRendered?: () => void; // Called after successful LLM diagram compilation
+  iconsEnabled: boolean;
 }
 
 interface UseChatInterfaceReturn {
@@ -69,19 +72,25 @@ export const useChatInterface = ({
   lastUserPromptRef,
   viewMode,
   onViewModeChange,
-  onDiagramRendered
+  onDiagramRendered,
+  iconsEnabled
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null!);
-  
+
   // Track uploaded files for conversation type detection (similar to code2PromptMetadataRef)
   const uploadedFilesRef = useRef<{
     hasImages: boolean;
     hasDocuments: boolean;
     fileTypes: string[];
   } | null>(null);
+
+  // Initialize icon cache on mount
+  useEffect(() => {
+    initializeIconCache();
+  }, []);
 
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
@@ -94,7 +103,7 @@ export const useChatInterface = ({
     }),
     onFinish: async ({ message }) => {
       console.log("Message finished:", message);
-      
+
       // Reset streaming state
       onSetStreamingState({
         isStreamingD2: false,
@@ -102,22 +111,22 @@ export const useChatInterface = ({
         streamingD2Html: "",
         isAutoFixingError: false
       });
-      
+
       // Check if we have streaming D2 code to process
       const fullText = extractTextFromMessageParts(message.parts);
-      
+
       const d2Code = extractD2CodeFromMarkdown(fullText);
       if (d2Code) {
         onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         onViewModeChange("chat");
-        
+
         // Compile first to get any errors, then save to database
         if (lastUserPromptRef.current) {
           const currentWorkspaceId = currentWorkspaceIdRef?.current;
-          
+
           // Compile the D2 code and get compilation error if any
           const compilationError = await onCompileD2(d2Code, true);
-          
+
           // If compilation was successful (no error), trigger fit-to-page
           if (!compilationError && onDiagramRendered) {
             // Small delay to ensure DOM is updated with new SVG
@@ -125,19 +134,19 @@ export const useChatInterface = ({
               onDiagramRendered();
             }, 100);
           }
-          
+
           // Save with uploaded files metadata for conversation type detection
           onSaveDiagram(
-            d2Code, 
-            message, 
-            lastUserPromptRef.current, 
-            D2CodeSource.TEXT_MARKDOWN_BLOCK, 
-            currentWorkspaceId, 
+            d2Code,
+            message,
+            lastUserPromptRef.current,
+            D2CodeSource.TEXT_MARKDOWN_BLOCK,
+            currentWorkspaceId,
             false, // revisionOnly = false (include conversation)
             compilationError,
             uploadedFilesRef.current // Pass file upload metadata
           ).catch(error => console.error('Background database save failed:', error));
-          
+
           // Clear uploaded files ref after save (like code2prompt metadata)
           uploadedFilesRef.current = null;
         }
@@ -145,7 +154,7 @@ export const useChatInterface = ({
         // ✅ NEW: Track conversation even if there's NO diagram/D2 code
         // This ensures all chat interactions are tracked for token accounting
         const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
-        
+
         // Only track if message has token usage metadata
         if (metadata && metadata.totalTokens && metadata.totalTokens > 0 && lastUserPromptRef.current) {
           try {
@@ -153,7 +162,7 @@ export const useChatInterface = ({
             const outputTokens = metadata.outputTokens || 0;
             const cachedInputTokens = metadata.cachedInputTokens || 0;
             const cacheWriteInputTokens = metadata.cacheWriteInputTokens || 0;
-            
+
             // Calculate credits for this conversation
             const creditCalculation = calculateAICredits(
               metadata.model || 'claude-sonnet-4.5',
@@ -162,10 +171,10 @@ export const useChatInterface = ({
               cachedInputTokens,
               cacheWriteInputTokens
             );
-            
+
             // Extract response text (without D2 code blocks)
             const llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
-            
+
             // Save conversation record without diagram
             // Note: diagramId is intentionally undefined (NULL) since there's no diagram
             await createConversationAction({
@@ -196,34 +205,67 @@ export const useChatInterface = ({
 
   const isLoading = status === "submitted" || status === "streaming";
 
+  // Icon enrichment callback
+  const enrichAndRenderWithIcons = useCallback(async (d2Code: string) => {
+    if (!iconsEnabled) {
+      return;
+    }
+
+    try {
+      console.log('🎨 Starting icon enrichment...');
+      onSetStreamingState({ isAutoFixingError: true });
+
+      const { enrichedCode, iconCount } = await enrichD2WithIcons(d2Code);
+
+      if (iconCount > 0) {
+        console.log(`✅ Added ${iconCount} icons to diagram`);
+
+        // Update streaming code
+        onStreamingD2Code(enrichedCode);
+
+        // Re-render with icons
+        await onRenderD2(enrichedCode);
+      }
+    } catch (error) {
+      console.error('Icon enrichment failed:', error);
+      // Graceful degradation - base diagram already rendered
+    } finally {
+      onSetStreamingState({ isAutoFixingError: false });
+    }
+  }, [iconsEnabled, onRenderD2, onStreamingD2Code, onSetStreamingState]);
+
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {
     if (messages.length === 0) return;
-    
+
     const lastMessage = messages[messages.length - 1];
     if (lastMessage.role !== 'assistant') return;
-    
+
     // Get the current streaming text from the last assistant message
     const currentText = extractTextFromMessageParts(lastMessage.parts);
-    
+
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
       setStreamingMessageText(currentText);
-      
+
       if (currentText) {
         const extractedD2Code = extractStreamingD2Code(currentText);
 
         if (extractedD2Code.trim()) {
           onStreamingD2Code(extractedD2Code);
           onSetStreamingState({ isStreamingD2: true });
-          
+
           if (extractedD2Code.endsWith('\n')) {
             const isComplete = isD2CodeComplete(extractedD2Code);
             if (isComplete) {
-              onRenderD2(extractedD2Code);
+              // Render base diagram first
+              onRenderD2(extractedD2Code).then(() => {
+                // Then enrich with icons if enabled
+                enrichAndRenderWithIcons(extractedD2Code);
+              });
             }
           }
-          
+
           // Auto-switch to chat view when D2 streaming starts
           if (viewMode !== "chat") {
             onViewModeChange("chat");
@@ -236,10 +278,10 @@ export const useChatInterface = ({
           });
         }
       }
-      
+
       onSetStreamingState({ streamingMessageText: currentText });
     }
-  }, [messages, streamingMessageText, viewMode, onStreamingD2Code, onSetStreamingState, onRenderD2, onViewModeChange]);
+  }, [messages, streamingMessageText, viewMode, onStreamingD2Code, onSetStreamingState, onRenderD2, onViewModeChange, enrichAndRenderWithIcons]);
 
   // Monitor when streaming should end
   useEffect(() => {
@@ -256,17 +298,17 @@ export const useChatInterface = ({
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() && !files?.length) return;
-    
+
     // Track uploaded files for conversation type detection
     if (files && files.length > 0) {
       const fileTypes: string[] = [];
       let hasImages = false;
       let hasDocuments = false;
-      
+
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         fileTypes.push(file.type);
-        
+
         if (file.type.startsWith('image/')) {
           hasImages = true;
         } else if (
@@ -277,15 +319,15 @@ export const useChatInterface = ({
           hasDocuments = true;
         }
       }
-      
+
       uploadedFilesRef.current = { hasImages, hasDocuments, fileTypes };
     }
-    
-    sendMessage({ 
+
+    sendMessage({
       text: input,
       files: files
     });
-    
+
     setInput("");
     setFiles(undefined);
     if (fileInputRef.current) {
@@ -294,8 +336,8 @@ export const useChatInterface = ({
   }, [input, files, sendMessage]);
 
   const append = useCallback(async (message: { role: "user"; content: string }) => {
-    sendMessage({ 
-      role: "user", 
+    sendMessage({
+      role: "user",
       parts: [{ type: "text", text: message.content }]
     });
   }, [sendMessage]);
@@ -310,11 +352,11 @@ export const useChatInterface = ({
     if (!files) return;
     const newFiles = Array.from(files);
     newFiles.splice(index, 1);
-    
+
     const dt = new DataTransfer();
     newFiles.forEach(file => dt.items.add(file));
     setFiles(dt.files.length > 0 ? dt.files : undefined);
-    
+
     if (fileInputRef.current && dt.files.length === 0) {
       fileInputRef.current.value = '';
     }

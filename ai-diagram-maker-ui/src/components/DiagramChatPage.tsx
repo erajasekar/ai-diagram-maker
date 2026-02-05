@@ -25,6 +25,7 @@ import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
+import { ICONS_ENABLED_STORAGE_KEY } from '@/lib/constants/icons';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -47,7 +48,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [fontSizeEditorOpen, setFontSizeEditorOpen] = useState(false); // Font size editor state
+  const [iconsEnabled, setIconsEnabled] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(ICONS_ENABLED_STORAGE_KEY) === 'true';
+    }
+    return false;
+  });
   const router = useRouter();
+
+  // Persist icons enabled state to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(ICONS_ENABLED_STORAGE_KEY, String(iconsEnabled));
+    }
+  }, [iconsEnabled]);
 
   // Determine if this is a new diagram
   const isNewDiagram = diagramId === "new" || !diagramId;
@@ -158,7 +172,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       // Automatically fit diagram to screen after LLM response completes
       console.log('🎯 Auto-fitting diagram to screen after LLM response');
       zoomControls.fitToPage();
-    }
+    },
+    iconsEnabled
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -670,6 +685,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   diagramTitle={diagramTitle.title}
                   onTitleUpdate={handleTitleUpdate}
                   canEditTitle={!!d2Processor.currentDiagramId}
+                  iconsEnabled={iconsEnabled}
+                  onIconsToggle={setIconsEnabled}
                 />
                 <div ref={chatEndRef} />
               </>

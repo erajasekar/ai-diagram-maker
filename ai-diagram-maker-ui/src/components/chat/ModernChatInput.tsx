@@ -1,6 +1,6 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText, Code2, Zap } from "lucide-react";
+import { Send, Paperclip, X, FileImage, FileText, Code2, Zap, Sparkles } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
@@ -19,6 +19,8 @@ interface ModernChatInputProps {
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams
+  iconsEnabled: boolean;
+  onIconsToggle: (enabled: boolean) => void;
 }
 
 export const ModernChatInput = ({
@@ -32,7 +34,9 @@ export const ModernChatInput = ({
   onRemoveFile,
   onTriggerFileInput,
   onTriggerCodeUpload,
-  showCodeUpload = true // Default to true (enabled) for backward compatibility
+  showCodeUpload = true, // Default to true (enabled) for backward compatibility
+  iconsEnabled,
+  onIconsToggle
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -142,7 +146,7 @@ export const ModernChatInput = ({
 
           {/* Bottom Controls Bar */}
           <div className="flex items-center justify-between px-3 pb-3">
-            {/* Left side - Attach and Code buttons */}
+            {/* Left side - Attach, Code, and Icons buttons */}
             <div className="flex items-center gap-1">
               <Button
                 type="button"
@@ -173,6 +177,25 @@ export const ModernChatInput = ({
                 title={!showCodeUpload ? "Code upload is only available when creating a new diagram" : "Generate diagram from code repository"}
               >
                 <Code2 className="w-4 h-4" />
+              </Button>
+              <Button
+                type="button"
+                variant={iconsEnabled ? "default" : "ghost"}
+                size="sm"
+                onClick={() => onIconsToggle(!iconsEnabled)}
+                disabled={!hasCredits}
+                className={cn(
+                  "h-8 w-8 p-0 rounded-full transition-all duration-200",
+                  "hover:bg-muted/80 hover:scale-105",
+                  "disabled:opacity-50 disabled:cursor-not-allowed",
+                  iconsEnabled && "bg-primary/10 hover:bg-primary/20"
+                )}
+                title={iconsEnabled ? "Icons enabled" : "Add icons to shapes"}
+              >
+                <Sparkles className={cn(
+                  "w-4 h-4",
+                  iconsEnabled && "text-primary"
+                )} />
               </Button>
             </div>
 

@@ -30,6 +30,9 @@ interface ChatInterfaceProps {
   diagramTitle: string;
   onTitleUpdate: (newTitle: string) => Promise<void>;
   canEditTitle: boolean;
+  // Icon management props
+  iconsEnabled: boolean;
+  onIconsToggle: (enabled: boolean) => void;
 }
 
 export const ChatInterface = ({
@@ -48,7 +51,9 @@ export const ChatInterface = ({
   workspaceName,
   diagramTitle,
   onTitleUpdate,
-  canEditTitle
+  canEditTitle,
+  iconsEnabled,
+  onIconsToggle
 }: ChatInterfaceProps) => {
   return (
     <div className="flex flex-col h-full">
@@ -165,6 +170,8 @@ export const ChatInterface = ({
           onTriggerFileInput={onTriggerFileInput}
           onTriggerCodeUpload={onTriggerCodeUpload}
           showCodeUpload={showCodeUpload}
+          iconsEnabled={iconsEnabled}
+          onIconsToggle={onIconsToggle}
         />
       </div>
     </div>

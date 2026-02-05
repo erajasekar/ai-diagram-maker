@@ -1,0 +1,93 @@
+/**
+ * Icon Search API Route - Proxies requests to the external icon search service
+ */
+
+import { NextRequest, NextResponse } from 'next/server';
+
+const ICON_SEARCH_API_URL = 'http://localhost:3001/api/icons/search';
+const ICON_API_KEY = process.env.ICON_API_KEY || '';
+const TIMEOUT_MS = 5000;
+
+export async function GET(request: NextRequest) {
+    try {
+        const searchParams = request.nextUrl.searchParams;
+        const query = searchParams.get('q');
+        const limit = searchParams.get('limit') || '1';
+
+        if (!query) {
+            return NextResponse.json(
+                { error: 'Query parameter "q" is required' },
+                { status: 400 }
+            );
+        }
+
+        if (!ICON_API_KEY) {
+            console.error('❌ ICON_API_KEY environment variable not set');
+            return NextResponse.json(
+                { error: 'Icon API key not configured' },
+                { status: 500 }
+            );
+        }
+
+        console.log(`🔍 Icon search request: query="${query}", limit=${limit}`);
+
+        // Create abort controller for timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+        try {
+            const response = await fetch(ICON_SEARCH_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': ICON_API_KEY,
+                },
+                body: JSON.stringify({
+                    query,
+                    limit: parseInt(limit),
+                }),
+                signal: controller.signal,
+            });
+
+            clearTimeout(timeoutId);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error(`❌ Icon search failed: ${response.status} ${response.statusText}`, errorText);
+                return NextResponse.json(
+                    { error: `Icon search failed: ${response.statusText}`, details: errorText },
+                    { status: response.status }
+                );
+            }
+
+            const data = await response.json();
+            console.log(`✅ Icon search success: found ${data.icons?.length || 0} results for "${query}"`);
+
+            // Normalize response format: API returns 'icons' but client expects 'results'
+            return NextResponse.json({
+                results: data.icons || [],
+                total: data.total,
+                query: data.query,
+                took: data.took
+            });
+        } catch (fetchError) {
+            clearTimeout(timeoutId);
+
+            if (fetchError instanceof Error && fetchError.name === 'AbortError') {
+                console.error(`⏱️ Icon search timeout for "${query}"`);
+                return NextResponse.json(
+                    { error: 'Icon search timeout' },
+                    { status: 504 }
+                );
+            }
+
+            throw fetchError;
+        }
+    } catch (error) {
+        console.error('❌ Icon search API error:', error);
+        return NextResponse.json(
+            { error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' },
+            { status: 500 }
+        );
+    }
+}
