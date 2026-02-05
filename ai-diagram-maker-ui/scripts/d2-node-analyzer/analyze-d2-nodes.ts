@@ -188,6 +188,9 @@ async function loadDiagramsFromDb(options: Options): Promise<{ diagrams: string[
       diagramCode: {
         not: null,
       },
+      NOT: {
+        diagramCode: '',
+      },
     },
     orderBy: [{ diagramId: 'asc' }, { version: 'desc' }],
     select: {
