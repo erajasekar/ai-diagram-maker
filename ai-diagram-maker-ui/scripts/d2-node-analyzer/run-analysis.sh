@@ -89,7 +89,14 @@ echo -e "${BLUE}STEP 2: Analyzing D2 Diagrams${NC}"
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 
-if ! tsx "$ANALYZE_SCRIPT" -i "$DIAGRAMS_FILE" -o "$ANALYSIS_FILE"; then
+# Check if tsx is available, otherwise use npx
+if command -v tsx &> /dev/null; then
+    TSX_CMD="tsx"
+else
+    TSX_CMD="npx tsx"
+fi
+
+if ! $TSX_CMD "$ANALYZE_SCRIPT" -i "$DIAGRAMS_FILE" -o "$ANALYSIS_FILE"; then
     echo -e "${RED}✗ Failed to analyze diagrams${NC}"
     exit 1
 fi

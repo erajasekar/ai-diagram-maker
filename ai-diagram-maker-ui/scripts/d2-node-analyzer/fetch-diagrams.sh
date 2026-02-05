@@ -110,6 +110,17 @@ if ! command -v psql &> /dev/null; then
     exit 1
 fi
 echo -e "${GREEN}✓ psql installed${NC}"
+
+# Check if python3 is installed
+if ! command -v python3 &> /dev/null; then
+    echo -e "${RED}✗ python3 not found${NC}"
+    echo ""
+    echo "Please install Python 3:"
+    echo "  macOS: brew install python3"
+    echo "  Ubuntu: sudo apt-get install python3"
+    exit 1
+fi
+echo -e "${GREEN}✓ python3 installed${NC}"
 echo ""
 
 # Display configuration
@@ -126,6 +137,7 @@ echo -e "${BLUE}This may take a few moments...${NC}"
 echo ""
 
 # SQL query to fetch latest diagram revisions in date range
+# Note: No semicolon at end - will be wrapped in COPY command
 SQL_QUERY="
 WITH date_range_diagrams AS (
   -- Get distinct diagramIds where any revision was created in the date range
@@ -151,49 +163,29 @@ latest_revisions AS (
 SELECT 
   \"diagramCode\"
 FROM latest_revisions
-ORDER BY \"diagramId\";
+ORDER BY \"diagramId\"
 "
 
-# Execute query and save results
-TEMP_FILE=$(mktemp)
-psql "$DATABASE_URL" -t -A -c "$SQL_QUERY" > "$TEMP_FILE"
+# Execute query and save results using COPY with custom delimiter
+# Using tilde (~) as delimiter to avoid conflicts with D2 code content
+echo -e "${YELLOW}Formatting output...${NC}"
 
-# Check if query was successful
-if [ ! -f "$TEMP_FILE" ] || [ ! -s "$TEMP_FILE" ]; then
+PYTHON_FORMATTER="$SCRIPT_DIR/format-diagrams.py"
+
+# Stream directly from psql through Python formatter to output file
+# Use tilde (~) as delimiter instead of comma to avoid issues with commas in D2 code
+# Note: CSV format with doublequote escaping (standard CSV) - quotes are escaped as ""
+psql "$DATABASE_URL" -c "COPY (${SQL_QUERY}) TO STDOUT WITH (FORMAT CSV, DELIMITER '~')" | \
+    python3 "$PYTHON_FORMATTER" "$SEPARATOR" "~" > "$OUTPUT_FILE"
+
+# Check if output was created
+if [ ! -f "$OUTPUT_FILE" ] || [ ! -s "$OUTPUT_FILE" ]; then
     echo -e "${RED}✗ Failed to fetch diagrams or no diagrams found${NC}"
-    rm -f "$TEMP_FILE"
     exit 1
 fi
 
-# Count diagrams
-DIAGRAM_COUNT=$(grep -c "^" "$TEMP_FILE" || echo 0)
-
-if [ "$DIAGRAM_COUNT" -eq 0 ]; then
-    echo -e "${YELLOW}⚠ No diagrams found in date range${NC}"
-    rm -f "$TEMP_FILE"
-    exit 0
-fi
-
-# Format output with separators
-echo -e "${YELLOW}Formatting output...${NC}"
-
-# Read temp file and add separators
-{
-    first=true
-    while IFS= read -r line; do
-        if [ "$first" = true ]; then
-            first=false
-        else
-            echo ""
-            echo "$SEPARATOR"
-            echo ""
-        fi
-        echo "$line"
-    done < "$TEMP_FILE"
-} > "$OUTPUT_FILE"
-
-# Clean up
-rm -f "$TEMP_FILE"
+# Count diagrams by counting separators + 1
+DIAGRAM_COUNT=$(($(grep -c "^${SEPARATOR}$" "$OUTPUT_FILE" || echo 0) + 1))
 
 echo -e "${GREEN}✓ Diagrams fetched successfully${NC}"
 echo ""

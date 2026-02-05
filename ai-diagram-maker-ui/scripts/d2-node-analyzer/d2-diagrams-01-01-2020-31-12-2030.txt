@@ -1,3189 +1,840 @@
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # Fixed Diagram
-
----DIAGRAM_SEPARATOR---
-
     *All syntax errors corrected*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#C8E6C9"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval2
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate" 
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No"
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # Simple Process Flowchart
-
----DIAGRAM_SEPARATOR---
-
     *Basic workflow with decision point*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -- Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process <-> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision <- Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke-dash: 5
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 **: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 40
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 30
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -- *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 30
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* <- *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 30
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* <-> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 30
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # User Authentication Sequence
-
----DIAGRAM_SEPARATOR---
-
     *Communication flow between users*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#FFF9C4"
-
----DIAGRAM_SEPARATOR---
-
 }
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 shape: sequence_diagram
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Alice <- Bob: "Hello Bob, how are you?"
-
----DIAGRAM_SEPARATOR---
-
 Bob --> Alice: "Great!"
-
----DIAGRAM_SEPARATOR---
-
 Alice -> Bob: "Can you help me with this?"
-
----DIAGRAM_SEPARATOR---
-
 Bob -> Charlie: "Can you help Alice?"
-
----DIAGRAM_SEPARATOR---
-
 Charlie --> Bob: "Sure!"
-
----DIAGRAM_SEPARATOR---
-
 Bob --> Alice: "Charlie will help you"
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 **: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -- *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 
 
 ---DIAGRAM_SEPARATOR---
 
 **: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 28
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 18
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -- *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # Blogging System ERD
-
----DIAGRAM_SEPARATOR---
-
     *Entity Relationship Diagram showing database structure*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 # Define entities as SQL tables
-
----DIAGRAM_SEPARATOR---
-
 users: {
-
----DIAGRAM_SEPARATOR---
-
   shape: sql_table
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#0A0F25"
-
----DIAGRAM_SEPARATOR---
-
   id: int {constraint: primary_key}
-
----DIAGRAM_SEPARATOR---
-
   username: varchar(50) {constraint: unique}
-
----DIAGRAM_SEPARATOR---
-
   email: varchar(255) {constraint: unique}
-
----DIAGRAM_SEPARATOR---
-
   password_hash: varchar(255)
-
----DIAGRAM_SEPARATOR---
-
   first_name: varchar(100)
-
----DIAGRAM_SEPARATOR---
-
   last_name: varchar(100)
-
----DIAGRAM_SEPARATOR---
-
   created_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
   updated_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 posts: {
-
----DIAGRAM_SEPARATOR---
-
   shape: sql_table
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#0A0F25"
-
----DIAGRAM_SEPARATOR---
-
   id: int {constraint: primary_key}
-
----DIAGRAM_SEPARATOR---
-
   title: varchar(255)
-
----DIAGRAM_SEPARATOR---
-
   content: text
-
----DIAGRAM_SEPARATOR---
-
   slug: varchar(255) {constraint: unique}
-
----DIAGRAM_SEPARATOR---
-
   status: enum('draft', 'published')
-
----DIAGRAM_SEPARATOR---
-
   user_id: int {constraint: foreign_key}
-
----DIAGRAM_SEPARATOR---
-
   published_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
   created_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
   updated_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 comments: {
-
----DIAGRAM_SEPARATOR---
-
   shape: sql_table
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#0A0F25"
-
----DIAGRAM_SEPARATOR---
-
   id: int {constraint: primary_key}
-
----DIAGRAM_SEPARATOR---
-
   content: text
-
----DIAGRAM_SEPARATOR---
-
   post_id: int {constraint: foreign_key}
-
----DIAGRAM_SEPARATOR---
-
   user_id: int {constraint: foreign_key}
-
----DIAGRAM_SEPARATOR---
-
   created_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
   updated_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 tags: {
-
----DIAGRAM_SEPARATOR---
-
   shape: sql_table
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#0A0F25"
-
----DIAGRAM_SEPARATOR---
-
   id: int {constraint: primary_key}
-
----DIAGRAM_SEPARATOR---
-
   name: varchar(100) {constraint: unique}
-
----DIAGRAM_SEPARATOR---
-
   slug: varchar(100) {constraint: unique}
-
----DIAGRAM_SEPARATOR---
-
   created_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 post_tags: {
-
----DIAGRAM_SEPARATOR---
-
   shape: sql_table
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#0A0F25"
-
----DIAGRAM_SEPARATOR---
-
   post_id: int {constraint: foreign_key}
-
----DIAGRAM_SEPARATOR---
-
   tag_id: int {constraint: foreign_key}
-
----DIAGRAM_SEPARATOR---
-
   created_at: timestamp
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 # Define relationships with cardinality only
-
----DIAGRAM_SEPARATOR---
-
 users -> posts: "1:N"
-
----DIAGRAM_SEPARATOR---
-
 users -> comments: "1:N"
-
----DIAGRAM_SEPARATOR---
-
 posts -- comments: "1:N" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#000000"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke-width: 1
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 posts -> post_tags: "1:N"
-
----DIAGRAM_SEPARATOR---
-
 tags -> post_tags: "1:N"
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 # Add notes about the system
-
----DIAGRAM_SEPARATOR---
-
 notes: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     **Key Relationships:**
-
----DIAGRAM_SEPARATOR---
-
     - Users can write multiple posts (1:N)
-
----DIAGRAM_SEPARATOR---
-
     - Users can comment on multiple posts (1:N)
-
----DIAGRAM_SEPARATOR---
-
     - Posts can have multiple comments (1:N)
-
----DIAGRAM_SEPARATOR---
-
     - Posts can have multiple tags (M:N via junction table)
-
----DIAGRAM_SEPARATOR---
-
     - Tags can be applied to multiple posts (M:N)
-
----DIAGRAM_SEPARATOR---
-
     
-
----DIAGRAM_SEPARATOR---
-
     **Business Rules:**
-
----DIAGRAM_SEPARATOR---
-
     - Posts have draft/published status
-
----DIAGRAM_SEPARATOR---
-
     - Slugs are unique for SEO-friendly URLs
-
----DIAGRAM_SEPARATOR---
-
     - Junction table handles many-to-many tag relationships
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: bottom-right
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#FFEBEE"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
 }
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 direction: down
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # Social Media Platform Class Diagram
-
----DIAGRAM_SEPARATOR---
-
     *Instagram-like application structure*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 User: {
-
----DIAGRAM_SEPARATOR---
-
   shape: class
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Attributes
-
----DIAGRAM_SEPARATOR---
-
   +userId: string
-
----DIAGRAM_SEPARATOR---
-
   +username: string
-
----DIAGRAM_SEPARATOR---
-
   +email: string
-
----DIAGRAM_SEPARATOR---
-
   +passwordHash: string
-
----DIAGRAM_SEPARATOR---
-
   +bio: string
-
----DIAGRAM_SEPARATOR---
-
   +profilePicture: string
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Methods
-
----DIAGRAM_SEPARATOR---
-
   +login(): bool
-
----DIAGRAM_SEPARATOR---
-
   +logout(): void
-
----DIAGRAM_SEPARATOR---
-
   +updateProfile(): void
-
----DIAGRAM_SEPARATOR---
-
   +changePassword(): bool
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Post: {
-
----DIAGRAM_SEPARATOR---
-
   shape: class
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Attributes
-
----DIAGRAM_SEPARATOR---
-
   +postId: string
-
----DIAGRAM_SEPARATOR---
-
   +caption: string
-
----DIAGRAM_SEPARATOR---
-
   +imageUrl: string
-
----DIAGRAM_SEPARATOR---
-
   +timestamp: DateTime
-
----DIAGRAM_SEPARATOR---
-
   +likesCount: int
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Methods
-
----DIAGRAM_SEPARATOR---
-
   +create(): bool
-
----DIAGRAM_SEPARATOR---
-
   +edit(): bool
-
----DIAGRAM_SEPARATOR---
-
   +delete(): bool
-
----DIAGRAM_SEPARATOR---
-
   +like(): void
-
----DIAGRAM_SEPARATOR---
-
   +unlike(): void
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Comment: {
-
----DIAGRAM_SEPARATOR---
-
   shape: class
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Attributes
-
----DIAGRAM_SEPARATOR---
-
   +commentId: string
-
----DIAGRAM_SEPARATOR---
-
   +text: string
-
----DIAGRAM_SEPARATOR---
-
   +timestamp: DateTime
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Methods
-
----DIAGRAM_SEPARATOR---
-
   +addComment(): bool
-
----DIAGRAM_SEPARATOR---
-
   +editComment(): bool
-
----DIAGRAM_SEPARATOR---
-
   +deleteComment(): bool
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Follow: {
-
----DIAGRAM_SEPARATOR---
-
   shape: class
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Attributes
-
----DIAGRAM_SEPARATOR---
-
   +followId: string
-
----DIAGRAM_SEPARATOR---
-
   +followDate: DateTime
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Methods
-
----DIAGRAM_SEPARATOR---
-
   +follow(): bool
-
----DIAGRAM_SEPARATOR---
-
   +unfollow(): bool
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Story: {
-
----DIAGRAM_SEPARATOR---
-
   shape: class
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Attributes
-
----DIAGRAM_SEPARATOR---
-
   +storyId: string
-
----DIAGRAM_SEPARATOR---
-
   +mediaUrl: string
-
----DIAGRAM_SEPARATOR---
-
   +expiryTime: DateTime
-
----DIAGRAM_SEPARATOR---
-
   +viewCount: int
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Methods
-
----DIAGRAM_SEPARATOR---
-
   +post(): bool
-
----DIAGRAM_SEPARATOR---
-
   +view(): void
-
----DIAGRAM_SEPARATOR---
-
   +delete(): bool
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 # Relationships
-
----DIAGRAM_SEPARATOR---
-
 User -> Post: "creates (1:many)"
-
----DIAGRAM_SEPARATOR---
-
 User -> Comment: "writes (1:many)"
-
----DIAGRAM_SEPARATOR---
-
 User -> Follow: "initiates (1:many)"
-
----DIAGRAM_SEPARATOR---
-
 User -> Story: "posts (1:many)"
-
----DIAGRAM_SEPARATOR---
-
 Post -> Comment: "has (1:many)"
-
----DIAGRAM_SEPARATOR---
-
 Follow -> User: "follows (many:1)"
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 # Layout
-
----DIAGRAM_SEPARATOR---
-
 direction: right
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 **: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 8
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* <-> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # BabyNameScraper Project Architecture
-
----DIAGRAM_SEPARATOR---
-
     *Java Maven project for baby name numerology analysis*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 # Project root
-
----DIAGRAM_SEPARATOR---
-
 project: BabyNameScraper {
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#E3F2FD"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Source directory
-
----DIAGRAM_SEPARATOR---
-
   src: src/main/java {
-
----DIAGRAM_SEPARATOR---
-
     style.fill: "#BBDEFB"
-
----DIAGRAM_SEPARATOR---
-
     style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
     
-
----DIAGRAM_SEPARATOR---
-
     # Main package container
-
----DIAGRAM_SEPARATOR---
-
     erajasekar: com.erajasekar {
-
----DIAGRAM_SEPARATOR---
-
       style.fill: "#90CAF9"
-
----DIAGRAM_SEPARATOR---
-
       style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
       
-
----DIAGRAM_SEPARATOR---
-
       # Numerology package
-
----DIAGRAM_SEPARATOR---
-
       numerology: numerology {
-
----DIAGRAM_SEPARATOR---
-
         style.fill: "#E8F5E8"
-
----DIAGRAM_SEPARATOR---
-
         style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         
-
----DIAGRAM_SEPARATOR---
-
         util: NumerologyUtil.java {
-
----DIAGRAM_SEPARATOR---
-
           shape: document
-
----DIAGRAM_SEPARATOR---
-
           style.fill: "#C8E6C8"
-
----DIAGRAM_SEPARATOR---
-
           style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         }
-
----DIAGRAM_SEPARATOR---
-
         
-
----DIAGRAM_SEPARATOR---
-
         alphabet: Alphabet.java {
-
----DIAGRAM_SEPARATOR---
-
           shape: document
-
----DIAGRAM_SEPARATOR---
-
           style.fill: "#C8E6C8"
-
----DIAGRAM_SEPARATOR---
-
           style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         }
-
----DIAGRAM_SEPARATOR---
-
         
-
----DIAGRAM_SEPARATOR---
-
         value: NumerologicalValue.java {
-
----DIAGRAM_SEPARATOR---
-
           shape: document
-
----DIAGRAM_SEPARATOR---
-
           style.fill: "#C8E6C8"
-
----DIAGRAM_SEPARATOR---
-
           style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         }
-
----DIAGRAM_SEPARATOR---
-
       }
-
----DIAGRAM_SEPARATOR---
-
       
-
----DIAGRAM_SEPARATOR---
-
       # Baby name finder package
-
----DIAGRAM_SEPARATOR---
-
       babynamefinder: babynamefinder {
-
----DIAGRAM_SEPARATOR---
-
         style.fill: "#FFF3E0"
-
----DIAGRAM_SEPARATOR---
-
         style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         
-
----DIAGRAM_SEPARATOR---
-
         gender: Gender.java {
-
----DIAGRAM_SEPARATOR---
-
           shape: document
-
----DIAGRAM_SEPARATOR---
-
           style.fill: "#FFE0B2"
-
----DIAGRAM_SEPARATOR---
-
           style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         }
-
----DIAGRAM_SEPARATOR---
-
         
-
----DIAGRAM_SEPARATOR---
-
         babyname: BabyName.java {
-
----DIAGRAM_SEPARATOR---
-
           shape: document
-
----DIAGRAM_SEPARATOR---
-
           style.fill: "#FFE0B2"
-
----DIAGRAM_SEPARATOR---
-
           style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         }
-
----DIAGRAM_SEPARATOR---
-
       }
-
----DIAGRAM_SEPARATOR---
-
       
-
----DIAGRAM_SEPARATOR---
-
       # Baby name scraper package
-
----DIAGRAM_SEPARATOR---
-
       babynamescraper: babynamescraper {
-
----DIAGRAM_SEPARATOR---
-
         style.fill: "#F3E5F5"
-
----DIAGRAM_SEPARATOR---
-
         style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         
-
----DIAGRAM_SEPARATOR---
-
         scraper: BabyNameScraper.java {
-
----DIAGRAM_SEPARATOR---
-
           shape: document
-
----DIAGRAM_SEPARATOR---
-
           style.fill: "#E1BEE7"
-
----DIAGRAM_SEPARATOR---
-
           style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
         }
-
----DIAGRAM_SEPARATOR---
-
       }
-
----DIAGRAM_SEPARATOR---
-
     }
-
----DIAGRAM_SEPARATOR---
-
   }
-
----DIAGRAM_SEPARATOR---
-
   
-
----DIAGRAM_SEPARATOR---
-
   # Maven configuration
-
----DIAGRAM_SEPARATOR---
-
   pom: pom.xml {
-
----DIAGRAM_SEPARATOR---
-
     shape: document
-
----DIAGRAM_SEPARATOR---
-
     style.fill: "#FFEBEE"
-
----DIAGRAM_SEPARATOR---
-
     style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
   }
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 # Dependencies and relationships
-
----DIAGRAM_SEPARATOR---
-
 project.src.erajasekar.babynamescraper.scraper -> project.src.erajasekar.babynamefinder.babyname: "uses"
-
----DIAGRAM_SEPARATOR---
-
 project.src.erajasekar.babynamescraper.scraper -> project.src.erajasekar.numerology.util: "calculates with"
-
----DIAGRAM_SEPARATOR---
-
 project.src.erajasekar.babynamefinder.babyname -> project.src.erajasekar.babynamefinder.gender: "has"
-
----DIAGRAM_SEPARATOR---
-
 project.src.erajasekar.numerology.util -> project.src.erajasekar.numerology.alphabet: "uses"
-
----DIAGRAM_SEPARATOR---
-
 project.src.erajasekar.numerology.util -> project.src.erajasekar.numerology.value: "produces"
-
----DIAGRAM_SEPARATOR---
-
 project.pom <- project.src: "builds" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke-dash: 5
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 # Annotations
-
----DIAGRAM_SEPARATOR---
-
 notes: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#666666"
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     **Package Responsibilities:**
-
----DIAGRAM_SEPARATOR---
-
     
-
----DIAGRAM_SEPARATOR---
-
     **numerology** - Core calculation logic
-
----DIAGRAM_SEPARATOR---
-
     - Alphabet mappings
-
----DIAGRAM_SEPARATOR---
-
     - Numerological value computation
-
----DIAGRAM_SEPARATOR---
-
     
-
----DIAGRAM_SEPARATOR---
-
     **babynamefinder** - Domain models
-
----DIAGRAM_SEPARATOR---
-
     - Baby name entities
-
----DIAGRAM_SEPARATOR---
-
     - Gender enumeration
-
----DIAGRAM_SEPARATOR---
-
     
-
----DIAGRAM_SEPARATOR---
-
     **babynamescraper** - Entry point
-
----DIAGRAM_SEPARATOR---
-
     - Web scraping with jsoup
-
----DIAGRAM_SEPARATOR---
-
     - Orchestrates name analysis
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: bottom-right
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 direction: down
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 **: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 22
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (*.* -> *.*)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (*.* <- *.*)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 39
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 
 
 ---DIAGRAM_SEPARATOR---
 
 **: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 20
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 (* -> *)[*]: {
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 17
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # Simple Process Flowchart
-
----DIAGRAM_SEPARATOR---
-
     *Basic workflow with decision point*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 30
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
   style.font-size: 30
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # Simple Process Flowchart
-
----DIAGRAM_SEPARATOR---
-
     *Basic workflow with decision point*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # System Architecture Diagram
-
----DIAGRAM_SEPARATOR---
-
     *Web application infrastructure*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#E3F2FD"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 StartNew: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 StartNew -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: "title label without markdown"
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: "title label without markdown"
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: "title label without markdown"
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: "Simple Process Flowchart raja"
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#f3e5f5"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate"
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # User Authentication Sequence
-
----DIAGRAM_SEPARATOR---
-
     *Communication flow between users*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#FFF9C4"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 shape: sequence_diagram
 
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
-
 Alice -> Bob: "Hello Bob, how are you?"
-
----DIAGRAM_SEPARATOR---
-
 Bob --> Alice: "Great!"
-
----DIAGRAM_SEPARATOR---
-
 Alice -> Bob: "Can you help me with this?"
-
----DIAGRAM_SEPARATOR---
-
 Bob -> Charlie: "Can you help Alice?"
-
----DIAGRAM_SEPARATOR---
-
 Charlie --> Bob: "Sure!"
-
----DIAGRAM_SEPARATOR---
-
 Bob --> Alice: "Charlie will help you"
 
 ---DIAGRAM_SEPARATOR---
 
 title: {
-
----DIAGRAM_SEPARATOR---
-
   label: |md
-
----DIAGRAM_SEPARATOR---
-
     # Simple Process Flowchart
-
----DIAGRAM_SEPARATOR---
-
     *Basic workflow with decision point*
-
----DIAGRAM_SEPARATOR---
-
   |
-
----DIAGRAM_SEPARATOR---
-
   near: top-center
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#F9FBE7"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e1f5fe"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Process: {
-
----DIAGRAM_SEPARATOR---
-
   shape: rectangle
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#b71546"
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#000000"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Decision: {
-
----DIAGRAM_SEPARATOR---
-
   shape: diamond
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#fff3e0"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 End: {
-
----DIAGRAM_SEPARATOR---
-
   shape: oval
-
----DIAGRAM_SEPARATOR---
-
   style.fill: "#e8f5e8"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
-
-
----DIAGRAM_SEPARATOR---
 
 Start -> Process: "Begin"
-
----DIAGRAM_SEPARATOR---
-
 Process -> Decision: "Evaluate" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke-dash: 5
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> End: "Yes" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#4caf50"
-
----DIAGRAM_SEPARATOR---
-
 }
-
----DIAGRAM_SEPARATOR---
-
 Decision -> Process: "No" {
-
----DIAGRAM_SEPARATOR---
-
   style.stroke: "#f44336"
-
----DIAGRAM_SEPARATOR---
-
 }

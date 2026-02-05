@@ -122,7 +122,17 @@ tsx scripts/d2-node-analyzer/analyze-d2-nodes.ts --source db --start 2026-02-01T
    sudo apt-get install postgresql-client
    ```
 
-2. **Environment Variables**
+2. **Python 3**
+   ```bash
+   # macOS
+   brew install python3
+   
+   # Ubuntu
+   sudo apt-get install python3
+   ```
+   Note: Python is used to properly parse CSV output from the database.
+
+3. **Environment Variables**
    ```bash
    # Load from .env.local
    set -a && source .env.local && set +a
@@ -219,6 +229,7 @@ For detailed information, see [D2 Node Analyzer Workflow Guide](../../docs/d2-no
 |------|---------|
 | `run-analysis.sh` | Complete workflow runner |
 | `fetch-diagrams.sh` | Fetch diagrams from database |
+| `format-diagrams.py` | CSV formatter helper (used by fetch script) |
 | `analyze-d2-nodes.ts` | Analyze diagram nodes |
 | `d2_analyzer.js` | Core analysis logic |
 | `d2_splitter.js` | Diagram splitting utilities |
