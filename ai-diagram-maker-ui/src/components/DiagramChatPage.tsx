@@ -48,13 +48,18 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [fontSizeEditorOpen, setFontSizeEditorOpen] = useState(false); // Font size editor state
-  const [iconsEnabled, setIconsEnabled] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem(ICONS_ENABLED_STORAGE_KEY) === 'true';
-    }
-    return false;
-  });
+  const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const router = useRouter();
+
+  // Hydrate icons enabled state from localStorage after mount (client-side only)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(ICONS_ENABLED_STORAGE_KEY);
+      if (stored === 'true') {
+        setIconsEnabled(true);
+      }
+    }
+  }, []); // Run once on mount
 
   // Persist icons enabled state to localStorage
   useEffect(() => {
