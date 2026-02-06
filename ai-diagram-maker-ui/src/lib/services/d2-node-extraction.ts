@@ -11,6 +11,18 @@ import {
 } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
+ * Extract leaf node name from compound D2 path
+ * e.g., "vpc.gce_instance.application" -> "application"
+ */
+function extractLeafNodeName(nodeId: string): string {
+    if (nodeId.includes('.')) {
+        const parts = nodeId.split('.');
+        return parts[parts.length - 1];
+    }
+    return nodeId;
+}
+
+/**
  * Extract nodes from D2 code for icon enrichment
  * Simplified parser that focuses on basic node definitions
  */
@@ -52,15 +64,17 @@ export function extractNodesForEnrichment(d2Code: string): NodeInfo[] {
             const match = trimmedLine.match(/^([^:{]+):\s*{/);
             if (match) {
                 const nodeId = match[1].trim();
+                const leafNode = extractLeafNodeName(nodeId);
 
                 // Skip special constructs
-                if (isSpecialConstruct(nodeId)) {
+                if (isSpecialConstruct(leafNode)) {
                     continue;
                 }
 
+                // Use leaf node for icon enrichment (handles compound paths)
                 nodes.push({
-                    id: nodeId,
-                    label: nodeId,
+                    id: leafNode,
+                    label: leafNode,
                     range: { start: i, end: i }
                 });
             }
@@ -84,20 +98,24 @@ export function extractNodesForEnrichment(d2Code: string): NodeInfo[] {
                 const sourceNode = edgeMatch[1].trim();
                 const targetNode = edgeMatch[2]?.trim();
 
+                // Extract leaf names for compound paths
+                const sourceLeaf = extractLeafNodeName(sourceNode);
+                const targetLeaf = targetNode ? extractLeafNodeName(targetNode) : null;
+
                 // Add source node if valid and not already added
-                if (sourceNode && !isSpecialConstruct(sourceNode) && !nodes.some(n => n.id === sourceNode)) {
+                if (sourceLeaf && !isSpecialConstruct(sourceLeaf) && !nodes.some(n => n.id === sourceLeaf)) {
                     nodes.push({
-                        id: sourceNode,
-                        label: sourceNode,
+                        id: sourceLeaf,
+                        label: sourceLeaf,
                         range: { start: i, end: i }
                     });
                 }
 
                 // Add target node if valid and not already added
-                if (targetNode && !isSpecialConstruct(targetNode) && !nodes.some(n => n.id === targetNode)) {
+                if (targetLeaf && !isSpecialConstruct(targetLeaf) && !nodes.some(n => n.id === targetLeaf)) {
                     nodes.push({
-                        id: targetNode,
-                        label: targetNode,
+                        id: targetLeaf,
+                        label: targetLeaf,
                         range: { start: i, end: i }
                     });
                 }
@@ -198,12 +216,12 @@ export function insertIconIntoNode(
 
             // If icon already exists, update it
             if (iconLineIndex !== -1) {
-                lines[iconLineIndex] = `${blockIndent}icon: ${iconUrl}`;
+                lines[iconLineIndex] = `${blockIndent}icon: "${iconUrl}"`;
             } else {
                 // Add icon property only - D2 will overlay it on the existing shape
                 // Don't add shape: image or width/height as those affect the node, not the icon
                 const insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
-                lines.splice(insertIndex, 0, `${blockIndent}icon: ${iconUrl}`);
+                lines.splice(insertIndex, 0, `${blockIndent}icon: "${iconUrl}"`);
             }
 
             break;
@@ -285,8 +303,8 @@ export function insertIconIntoNode(
         // Create node block with icon
         // Add blank line before for better formatting, unless at start of file
         const newBlock = insertIndex > 0
-            ? ['', `${nodeId}: {`, `  icon: ${iconUrl}`, `}`]
-            : [`${nodeId}: {`, `  icon: ${iconUrl}`, `}`];
+            ? ['', `${nodeId}: {`, `  icon: "${iconUrl}"`, `}`]
+            : [`${nodeId}: {`, `  icon: "${iconUrl}"`, `}`];
 
         // Safety check: make sure we're not inserting in the middle of another structure
         if (insertIndex < lines.length) {

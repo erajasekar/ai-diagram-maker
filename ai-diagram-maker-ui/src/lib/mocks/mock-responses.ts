@@ -294,7 +294,7 @@ gcs: Google Cloud Storage {
 # Traffic flow connections
 user -> load_balancer: "1. HTTPS Request"
 load_balancer -> vpc.gce_instance.application: "2. Route traffic"
-vpc.gce_instance.application -> cloud_sql: "3. Database queries\n(PostgreSQL)"
+vpc.gce_instance.application -> cloud_sql: "3. Database queries (PostgreSQL)"
 vpc.gce_instance.application -> gcs: "4. File uploads"
 
 # Set layout direction
@@ -725,7 +725,7 @@ This diagram has intentional syntax errors for testing auto-fix functionality.`,
     delayMs: 100
   },
   {
-    id: "autofix-d2", 
+    id: "autofix-d2",
     prompt: "[AUTO_ERROR_FIX]",
     response: `I'll fix the syntax errors in the D2 code.
 
@@ -740,7 +740,7 @@ title: {
 }
 
 Start: {
-  shape: oval2
+  shape: oval
   style.fill: "#e1f5fe"
 }
 
@@ -858,37 +858,37 @@ const AUTO_FIX_MAPPINGS: Record<string, string> = {
  */
 export function findMockResponse(prompt: string): MockResponse {
   const normalizedPrompt = prompt.toLowerCase().trim();
-  
+
   console.log("=== Mock Response Matching ===");
   console.log("Input prompt:", prompt);
   console.log("Normalized prompt:", normalizedPrompt);
   console.log("Current context:", mockContext);
-  
+
   // Check if this is an auto-fix request
   const isAutoFixRequest = prompt.startsWith('[AUTO_ERROR_FIX]');
-  
+
   if (isAutoFixRequest) {
     console.log("🔧 Auto-fix request detected");
-    
+
     // Find the corresponding fix mock based on the last invalid mock used
     if (mockContext.lastMockId && AUTO_FIX_MAPPINGS[mockContext.lastMockId]) {
       const fixMockId = AUTO_FIX_MAPPINGS[mockContext.lastMockId];
       const fixMock = MOCK_RESPONSES.find(r => r.id === fixMockId);
-      
+
       if (fixMock) {
         console.log(`✓ Auto-fix mapping found: ${mockContext.lastMockId} -> ${fixMockId}`);
-        
+
         // Update context
         mockContext = {
           lastMockId: fixMockId,
           lastUserPrompt: prompt,
           isAutoFixRequest: true
         };
-        
+
         return fixMock;
       }
     }
-    
+
     console.log("⚠️ No auto-fix mapping found, using generic auto-fix response");
     // Return a generic auto-fix response if no mapping found
     const genericFix = MOCK_RESPONSES.find(r => r.id === "autofix-d2");
@@ -901,20 +901,20 @@ export function findMockResponse(prompt: string): MockResponse {
       return genericFix;
     }
   }
-  
+
   // Regular prompt matching - try exact match first, then keyword matching
   let bestMatch: MockResponse | null = null;
   let bestScore = 0;
-  
+
   for (const mockResponse of MOCK_RESPONSES) {
     const mockPrompt = mockResponse.prompt.toLowerCase();
     console.log(`Checking against: "${mockResponse.prompt}" (${mockResponse.id})`);
-    
+
     // Skip empty prompts (like default) and auto-fix prompts when not in auto-fix mode
     if (mockPrompt === "" || mockPrompt.startsWith('[auto_error_fix]')) {
       continue;
     }
-    
+
     // Check for exact match first (highest priority)
     if (mockPrompt === normalizedPrompt) {
       console.log(`✓ Exact match found: ${mockResponse.id}`);
@@ -922,7 +922,7 @@ export function findMockResponse(prompt: string): MockResponse {
       bestScore = 100;
       break; // Exact match wins, stop searching
     }
-    
+
     // Check for high-confidence substring match
     if (normalizedPrompt.includes(mockPrompt) || mockPrompt.includes(normalizedPrompt)) {
       console.log(`✓ Substring match found: ${mockResponse.id}`);
@@ -932,46 +932,46 @@ export function findMockResponse(prompt: string): MockResponse {
       }
       continue;
     }
-    
+
     // Keyword matching with scoring
     const keywords = mockPrompt.split(' ').filter(word => word.length > 2);
     const matchedKeywords = keywords.filter(keyword => normalizedPrompt.includes(keyword));
-    
+
     if (matchedKeywords.length > 0) {
       // Score based on percentage of keywords matched and keyword specificity
       const keywordScore = (matchedKeywords.length / keywords.length) * 50;
-      
+
       // Bonus for longer, more specific keywords
       const specificityBonus = matchedKeywords.reduce((sum, keyword) => {
         return sum + Math.min(keyword.length * 2, 20);
       }, 0) / matchedKeywords.length;
-      
+
       const totalScore = keywordScore + specificityBonus;
-      
+
       console.log(`Keyword match: ${mockResponse.id} (score: ${totalScore.toFixed(1)}, keywords: ${matchedKeywords.join(', ')})`);
-      
+
       if (totalScore > bestScore) {
         bestMatch = mockResponse;
         bestScore = totalScore;
       }
     }
   }
-  
+
   if (bestMatch) {
     console.log(`✓ Best match selected: ${bestMatch.id} (score: ${bestScore.toFixed(1)})`);
-    
+
     // Update context for potential auto-fix scenarios
     mockContext = {
       lastMockId: bestMatch.id,
       lastUserPrompt: prompt,
       isAutoFixRequest: false
     };
-    
+
     return bestMatch;
   }
-  
+
   console.log("No match found, using default response");
-  
+
   // Update context even for default response
   const defaultResponse = MOCK_RESPONSES.find(r => r.id === "default") || MOCK_RESPONSES[0];
   mockContext = {
@@ -979,7 +979,7 @@ export function findMockResponse(prompt: string): MockResponse {
     lastUserPrompt: prompt,
     isAutoFixRequest: false
   };
-  
+
   return defaultResponse;
 }
 
@@ -1005,28 +1005,28 @@ export function extractUserPrompt(messages: CustomUIMessage[]): string {
   console.log("=== Extracting User Prompt ===");
   console.log("Messages array length:", messages.length);
   //console.log("Messages structure:", JSON.stringify(messages, null, 2));
-  
+
   // Find the last user message
   for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i];
-    
+
     if (message.role === 'user') {
       // Extract text from parts array (AI SDK UIMessage format)
       let content = '';
-      
+
       if (message.parts && Array.isArray(message.parts)) {
         // Filter for text parts and extract text content
-        const textParts = message.parts.filter((part): part is { type: 'text'; text: string } => 
+        const textParts = message.parts.filter((part): part is { type: 'text'; text: string } =>
           part.type === 'text' && 'text' in part
         );
         content = textParts.map(part => part.text).join(' ');
       }
-      
+
       console.log("Extracted content:", content);
       return content || '';
     }
   }
-  
+
   console.log("No user message found");
   return '';
 }
