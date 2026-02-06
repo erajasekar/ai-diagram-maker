@@ -7,38 +7,6 @@ import { ICON_ENRICHMENT_CONFIG } from '@/lib/constants/icons';
 import { getCachedIcon, cacheIcon } from '@/lib/utils/icon-cache';
 
 /**
- * Detect if query is likely a person name
- */
-function isPersonName(query: string): boolean {
-    const normalizedQuery = query.toLowerCase();
-
-    // Common person names in diagrams
-    const commonNames = [
-        'alice', 'bob', 'charlie', 'david', 'eve', 'frank',
-        'user', 'client', 'customer', 'actor', 'participant',
-        'admin', 'developer', 'manager', 'operator'
-    ];
-
-    return commonNames.includes(normalizedQuery);
-}
-
-/**
- * Get fallback search terms based on query context
- */
-function getFallbackTerms(query: string): string[] {
-    const normalizedQuery = query.toLowerCase();
-
-    // Person names → user/person icon
-    if (isPersonName(normalizedQuery)) {
-        return ['user', 'person', 'profile', 'account'];
-    }
-
-    // No generic fallbacks for other terms
-    // Let API fuzzy search handle technical terms
-    return [];
-}
-
-/**
  * Search for an icon using the semantic search API (via Next.js API route)
  */
 async function searchIconAPI(query: string): Promise<string | null> {
@@ -102,26 +70,8 @@ export async function searchIcon(query: string): Promise<string | null> {
 
     console.log(`🔍 Searching icon for: "${normalizedQuery}"`);
 
-    // Try primary search with API fuzzy matching
-    let iconUrl = await searchIconAPI(normalizedQuery);
-
-    // If no result, try context-aware fallbacks
-    if (!iconUrl) {
-        const fallbackTerms = getFallbackTerms(normalizedQuery);
-
-        if (fallbackTerms.length > 0) {
-            console.log(`🔄 Trying fallback terms for "${normalizedQuery}": ${fallbackTerms.join(', ')}`);
-
-            for (const fallbackTerm of fallbackTerms) {
-                iconUrl = await searchIconAPI(fallbackTerm);
-
-                if (iconUrl) {
-                    console.log(`✅ Icon found using fallback "${fallbackTerm}": ${iconUrl}`);
-                    break;
-                }
-            }
-        }
-    }
+    // Search using API fuzzy matching
+    const iconUrl = await searchIconAPI(normalizedQuery);
 
     if (iconUrl) {
         console.log(`✅ Icon found for "${normalizedQuery}": ${iconUrl}`);
