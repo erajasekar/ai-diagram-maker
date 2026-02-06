@@ -5,6 +5,13 @@
 
 import { Icon, IconCategory, ICON_CATEGORIES } from "@/lib/types/icon";
 import { generateIconId } from "@/lib/utils/id-generator";
+import {
+  WHITESPACE_TO_DASH_REGEX,
+  INVALID_FILENAME_CHARS_REGEX,
+  DASH_UNDERSCORE_TO_SPACE_REGEX,
+  ICON_FILE_EXTENSION_REGEX,
+  createIconUrlPattern
+} from "@/lib/utils/regex-constants";
 import { promises as fs } from "fs";
 import { join, parse } from "path";
 
@@ -28,8 +35,8 @@ export function generateLocalIconUrl(
   // Normalize filename
   const normalizedFilename = filename
     .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-_.]/g, "");
+    .replace(WHITESPACE_TO_DASH_REGEX, "-")
+    .replace(INVALID_FILENAME_CHARS_REGEX, "");
 
   return `/icons/${category}/${normalizedFilename}`;
 }
@@ -43,8 +50,8 @@ export function generateLocalIconPath(
 ): string {
   const normalizedFilename = filename
     .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-_.]/g, "");
+    .replace(WHITESPACE_TO_DASH_REGEX, "-")
+    .replace(INVALID_FILENAME_CHARS_REGEX, "");
 
   return join("public", "icons", category, normalizedFilename);
 }
@@ -116,7 +123,7 @@ export async function scanPublicIconsDirectory(): Promise<Icon[]> {
           const ext = parse(entry.name).ext.toLowerCase();
           if ([".svg", ".png", ".jpg", ".jpeg"].includes(ext)) {
             const name = parse(entry.name).name
-              .replace(/[-_]/g, " ")
+              .replace(DASH_UNDERSCORE_TO_SPACE_REGEX, " ")
               .split(" ")
               .map(word => word.charAt(0).toUpperCase() + word.slice(1))
               .join(" ");
@@ -154,7 +161,7 @@ export async function getIconFilesForCategory(
   try {
     const entries = await fs.readdir(categoryDir, { withFileTypes: true });
     return entries
-      .filter(entry => entry.isFile() && /\.(svg|png|jpg|jpeg)$/i.test(entry.name))
+      .filter(entry => entry.isFile() && ICON_FILE_EXTENSION_REGEX.test(entry.name))
       .map(entry => entry.name)
       .sort();
   } catch {
@@ -193,7 +200,7 @@ export async function validateLocalIcons(icons: Icon[]): Promise<ValidationResul
     }
 
     // Validate URL format
-    const expectedUrlPattern = new RegExp(`^/icons/${icon.category}/.+\\.(svg|png|jpg|jpeg)$`);
+    const expectedUrlPattern = createIconUrlPattern(icon.category);
     if (!expectedUrlPattern.test(icon.url)) {
       warnings.push(
         `Icon "${icon.name}" (${icon.id}) has non-standard URL format: ${icon.url}`

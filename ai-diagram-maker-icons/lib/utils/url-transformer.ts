@@ -1,4 +1,5 @@
 import { Icon } from "../types/icon";
+import { TRAILING_SLASH_REGEX, RELATIVE_PATH_START_REGEX } from "./regex-constants";
 
 /**
  * Get the application domain URL from environment variables
@@ -18,7 +19,7 @@ function getAppUrl(): string {
   }
   
   // Remove trailing slash if present
-  return appUrl.replace(/\/$/, "");
+  return appUrl.replace(TRAILING_SLASH_REGEX, "");
 }
 
 /**
@@ -30,7 +31,7 @@ function getAppUrl(): string {
  */
 export function transformIconUrl(icon: Icon): Icon {
   // Only transform local icons with relative paths
-  if (icon.storageSource === "local" && icon.url.startsWith("/")) {
+  if (icon.storageSource === "local" && RELATIVE_PATH_START_REGEX.test(icon.url)) {
     const appUrl = getAppUrl();
     return {
       ...icon,

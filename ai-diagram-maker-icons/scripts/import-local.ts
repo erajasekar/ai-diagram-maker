@@ -17,6 +17,10 @@ import { saveIconsToFile } from "./lib/save-icons";
 import { fileExists, readJsonFile } from "@/lib/utils/file-operations";
 import type { Icon } from "@/lib/types/icon";
 import { IconCategorySchema } from "@/lib/types/icon";
+import {
+  ICON_FILE_EXTENSION_REGEX,
+  DASH_UNDERSCORE_TO_SPACE_REGEX
+} from "@/lib/utils/regex-constants";
 
 interface LocalMetadataOverride {
   name?: string;
@@ -69,7 +73,7 @@ async function scanLocalIcons(dir: string = "public/icons"): Promise<ScannedIcon
         } else if (entry.isFile()) {
           // Check if it's an icon file
           const ext = path.extname(entry.name).toLowerCase();
-          if ([".svg", ".png", ".jpg", ".jpeg"].includes(ext)) {
+          if (['.svg', '.png', '.jpg', '.jpeg'].includes(ext) || ICON_FILE_EXTENSION_REGEX.test(entry.name)) {
             const relativePath = path.relative("public/icons", fullPath);
             icons.push({
               filename: entry.name,
@@ -93,8 +97,8 @@ async function scanLocalIcons(dir: string = "public/icons"): Promise<ScannedIcon
  */
 function extractIconName(filename: string): string {
   return filename
-    .replace(/\.(svg|png|jpg|jpeg)$/i, "")
-    .replace(/[-_]/g, " ")
+    .replace(ICON_FILE_EXTENSION_REGEX, "")
+    .replace(DASH_UNDERSCORE_TO_SPACE_REGEX, " ")
     .split(" ")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
