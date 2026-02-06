@@ -1,1 +1,25 @@
-{"version":"1.0","source":"local","generatedAt":"2026-02-01T19:21:08Z","iconCount":0,"icons":[]}
+{
+  "version": "1.0",
+  "source": "local",
+  "generatedAt": "2026-02-06T04:19:48.994Z",
+  "iconCount": 1,
+  "icons": [
+    {
+      "id": "local-essentials-036-play-button-7e8a71",
+      "name": "Essentials 036 Play Button",
+      "keywords": [
+        "essentials",
+        "036",
+        "play",
+        "button"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/essentials_036-play button.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-06T04:19:48.992Z"
+    }
+  ]
+}

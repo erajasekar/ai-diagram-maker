@@ -1,12 +1,12 @@
 #!/usr/bin/env tsx
 
 /**
- * Custom Icon Import Script
+ * Local Icon Import Script
  * 
  * Scans public/icons/ directory and generates metadata
- * Supports manual metadata overrides via custom-metadata.json
+ * Supports manual metadata overrides via local-metadata.json
  * 
- * Usage: npm run import:custom
+ * Usage: npm run import:local
  */
 
 import { promises as fs } from "fs";
@@ -18,7 +18,7 @@ import { fileExists, readJsonFile } from "@/lib/utils/file-operations";
 import type { Icon } from "@/lib/types/icon";
 import { IconCategorySchema } from "@/lib/types/icon";
 
-interface CustomMetadataOverride {
+interface LocalMetadataOverride {
   name?: string;
   keywords?: string[];
   category?: string;
@@ -26,16 +26,16 @@ interface CustomMetadataOverride {
 }
 
 /**
- * Load custom metadata overrides from file
+ * Load local metadata overrides from file
  */
-async function loadMetadataOverrides(): Promise<Record<string, CustomMetadataOverride>> {
-  const overridePath = "public/icons/custom-metadata.json";
+async function loadMetadataOverrides(): Promise<Record<string, LocalMetadataOverride>> {
+  const overridePath = "public/icons/local-metadata.json";
 
   if (await fileExists(overridePath)) {
     try {
-      return await readJsonFile<Record<string, CustomMetadataOverride>>(overridePath);
+      return await readJsonFile<Record<string, LocalMetadataOverride>>(overridePath);
     } catch (error) {
-      console.warn("Could not load custom-metadata.json:", error);
+      console.warn("Could not load local-metadata.json:", error);
     }
   }
 
@@ -51,7 +51,7 @@ interface ScannedIcon {
 /**
  * Recursively scan icons directory
  */
-async function scanCustomIcons(dir: string = "public/icons"): Promise<ScannedIcon[]> {
+async function scanLocalIcons(dir: string = "public/icons"): Promise<ScannedIcon[]> {
   const icons: ScannedIcon[] = [];
 
   async function scanDirectory(currentDir: string) {
@@ -103,21 +103,21 @@ function extractIconName(filename: string): string {
 /**
  * Main import function
  */
-async function importCustomIcons() {
-  console.log("🚀 Starting custom icon import...\n");
+async function importLocalIcons() {
+  console.log("🚀 Starting local icon import...\n");
 
   try {
-    // Step 1: Scan custom icons directory
+    // Step 1: Scan local icons directory
     console.log("📂 Scanning public/icons/...");
-    const iconFiles = await scanCustomIcons();
+    const iconFiles = await scanLocalIcons();
 
     if (iconFiles.length === 0) {
-      console.log("⚠️  No custom icons found in public/icons/");
+      console.log("⚠️  No local icons found in public/icons/");
       console.log("   Add SVG, PNG, or JPG files to this directory and run again.");
       return;
     }
 
-    console.log(`✓ Found ${iconFiles.length} custom icons\n`);
+    console.log(`✓ Found ${iconFiles.length} local icons\n`);
 
     // Step 2: Load metadata overrides
     console.log("📋 Loading metadata overrides...");
@@ -127,11 +127,11 @@ async function importCustomIcons() {
     if (overrideCount > 0) {
       console.log(`✓ Loaded ${overrideCount} metadata overrides\n`);
     } else {
-      console.log("ℹ️  No metadata overrides found (create custom-metadata.json to add)\n");
+      console.log("ℹ️  No metadata overrides found (create local-metadata.json to add)\n");
     }
 
     // Step 3: Generate metadata for each icon
-    console.log("🤖 Generating metadata for custom icons...");
+    console.log("🤖 Generating metadata for local icons...");
     const icons: Icon[] = [];
 
     for (let i = 0; i < iconFiles.length; i++) {
@@ -174,7 +174,7 @@ async function importCustomIcons() {
         subcategory,
         storageSource: "local",
         url: `/icons/${relativePath}`,
-        attribution: "Custom",
+        attribution: "Local",
         license: "Proprietary",
         importedAt: new Date().toISOString(),
       };
@@ -183,15 +183,15 @@ async function importCustomIcons() {
       process.stdout.write(" ✓\n");
     }
 
-    console.log(`\n✓ Generated metadata for ${icons.length} custom icons\n`);
+    console.log(`\n✓ Generated metadata for ${icons.length} local icons\n`);
 
     // Step 4: Save to file
-    console.log("💾 Saving icons to data/icons-custom.json...");
+    console.log("💾 Saving icons to data/icons-local.json...");
     await saveIconsToFile("local", icons);
 
     // Step 5: Summary
     console.log("\n✅ Import complete!");
-    console.log(`   Total custom icons: ${icons.length}`);
+    console.log(`   Total local icons: ${icons.length}`);
 
     // Count by category
     const categoryCounts = icons.reduce((acc, icon) => {
@@ -199,7 +199,7 @@ async function importCustomIcons() {
       return acc;
     }, {} as Record<string, number>);
 
-    console.log("\n   Custom icons by category:");
+    console.log("\n   Local icons by category:");
     Object.entries(categoryCounts)
       .sort(([, a], [, b]) => b - a)
       .forEach(([category, count]) => {
@@ -230,7 +230,7 @@ async function importCustomIcons() {
 
 // Run if executed directly
 if (require.main === module) {
-  importCustomIcons();
+  importLocalIcons();
 }
 
-export { importCustomIcons };
+export { importLocalIcons };

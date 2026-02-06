@@ -73,7 +73,7 @@ export const mockIcons: Icon[] = [
     subcategory: "version-control",
     storageSource: "local",
     url: "/icons/github.svg",
-    attribution: "Custom",
+    attribution: "Local",
     license: "CC0",
     importedAt: "2024-01-01T00:00:00.000Z",
   },

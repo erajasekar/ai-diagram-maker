@@ -1,26 +1,26 @@
 #!/usr/bin/env tsx
 
 /**
- * Sync Custom Icons Script
+ * Sync Local Icons Script
  * 
- * Scans public/icons directory and syncs with data/icons-custom.json
+ * Scans public/icons directory and syncs with data/icons-local.json
  * Generates metadata for new icons and validates existing ones
  * 
- * Usage: npm run sync:custom
+ * Usage: npm run sync:local
  */
 
 import {
   scanPublicIconsDirectory,
-  validateCustomIcons,
+  validateLocalIcons,
   type ValidationResult,
-} from "./lib/custom-icon-helper";
+} from "./lib/local-icon-helper";
 import { saveIconsToFile } from "./lib/save-icons";
 import type { Icon } from "@/lib/types/icon";
 import { promises as fs } from "fs";
 
-async function loadExistingCustomIcons(): Promise<Icon[]> {
+async function loadExistingLocalIcons(): Promise<Icon[]> {
   try {
-    const content = await fs.readFile("data/icons-custom.json", "utf-8");
+    const content = await fs.readFile("data/icons-local.json", "utf-8");
     const data = JSON.parse(content);
     return data.icons || [];
   } catch {
@@ -28,8 +28,8 @@ async function loadExistingCustomIcons(): Promise<Icon[]> {
   }
 }
 
-async function syncCustomIcons() {
-  console.log("🔄 Starting custom icon sync...\n");
+async function syncLocalIcons() {
+  console.log("🔄 Starting local icon sync...\n");
 
   try {
     // Step 1: Scan filesystem for icons
@@ -45,7 +45,7 @@ async function syncCustomIcons() {
 
     // Step 2: Load existing metadata
     console.log("📥 Loading existing metadata...");
-    const existingIcons = await loadExistingCustomIcons();
+    const existingIcons = await loadExistingLocalIcons();
     console.log(`✓ Found ${existingIcons.length} icons in metadata\n`);
 
     // Step 3: Merge icons (filesystem is source of truth for new files)
@@ -93,7 +93,7 @@ async function syncCustomIcons() {
 
     // Step 4: Validate merged icons
     console.log("✅ Validating icons...");
-    const validation: ValidationResult = await validateCustomIcons(mergedIcons);
+    const validation: ValidationResult = await validateLocalIcons(mergedIcons);
 
     if (validation.errors.length > 0) {
       console.log("\n❌ Validation errors:");
@@ -112,7 +112,7 @@ async function syncCustomIcons() {
     }
 
     // Step 5: Save to file
-    console.log("💾 Saving to data/icons-custom.json...");
+    console.log("💾 Saving to data/icons-local.json...");
     await saveIconsToFile("local", mergedIcons);
 
     // Step 6: Summary
@@ -156,7 +156,7 @@ async function syncCustomIcons() {
 
 // Run if executed directly
 if (require.main === module) {
-  syncCustomIcons();
+  syncLocalIcons();
 }
 
-export { syncCustomIcons };
+export { syncLocalIcons };

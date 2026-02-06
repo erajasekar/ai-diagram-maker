@@ -1,6 +1,6 @@
 /**
- * Custom Icon Helper
- * Utilities for managing custom icons with proper URL structure
+ * Local Icon Helper
+ * Utilities for managing local icons with proper URL structure
  */
 
 import { Icon, IconCategory, ICON_CATEGORIES } from "@/lib/types/icon";
@@ -8,7 +8,7 @@ import { generateIconId } from "@/lib/utils/id-generator";
 import { promises as fs } from "fs";
 import { join, parse } from "path";
 
-export interface CustomIconInput {
+export interface LocalIconInput {
   name: string;
   category: IconCategory;
   subcategory?: string;
@@ -19,9 +19,9 @@ export interface CustomIconInput {
 }
 
 /**
- * Generate URL path for custom icon based on category structure
+ * Generate URL path for local icon based on category structure
  */
-export function generateCustomIconUrl(
+export function generateLocalIconUrl(
   category: IconCategory,
   filename: string
 ): string {
@@ -35,9 +35,9 @@ export function generateCustomIconUrl(
 }
 
 /**
- * Generate file path for custom icon in public directory
+ * Generate file path for local icon in public directory
  */
-export function generateCustomIconPath(
+export function generateLocalIconPath(
   category: IconCategory,
   filename: string
 ): string {
@@ -50,10 +50,10 @@ export function generateCustomIconPath(
 }
 
 /**
- * Create a custom icon metadata object
+ * Create a local icon metadata object
  */
-export function createCustomIcon(input: CustomIconInput): Icon {
-  const url = generateCustomIconUrl(
+export function createLocalIcon(input: LocalIconInput): Icon {
+  const url = generateLocalIconUrl(
     input.category,
     input.filename
   );
@@ -121,7 +121,7 @@ export async function scanPublicIconsDirectory(): Promise<Icon[]> {
               .map(word => word.charAt(0).toUpperCase() + word.slice(1))
               .join(" ");
 
-            const icon = createCustomIcon({
+            const icon = createLocalIcon({
               name,
               category: category as IconCategory,
               subcategory: category, // Use category as subcategory by default
@@ -171,12 +171,12 @@ export interface ValidationResult {
   warnings: string[];
 }
 
-export async function validateCustomIcons(icons: Icon[]): Promise<ValidationResult> {
+export async function validateLocalIcons(icons: Icon[]): Promise<ValidationResult> {
   const errors: string[] = [];
   const warnings: string[] = [];
 
   for (const icon of icons) {
-    // Only validate local/custom icons
+    // Only validate local icons
     if (icon.storageSource !== "local") {
       continue;
     }
