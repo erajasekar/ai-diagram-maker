@@ -3,6 +3,7 @@ import { Category } from "../types/api";
 import { IconsDataFile, CategoriesDataFile } from "../types/storage";
 import { IconsDataFileSchema, CategoriesDataFileSchema } from "../types/storage";
 import { readJsonFile } from "../utils/file-operations";
+import { transformIconUrl, transformIconUrls } from "../utils/url-transformer";
 import path from "path";
 
 /**
@@ -88,20 +89,24 @@ class IconStorageService {
 
   /**
    * Get all icons as an array
+   * URLs are transformed to full URLs with domain for local icons
    */
   async getAllIcons(): Promise<Icon[]> {
     await this.initialize();
-    return Array.from(this.iconData.values());
+    const icons = Array.from(this.iconData.values());
+    return transformIconUrls(icons);
   }
 
   /**
    * Get icon by ID
+   * URL is transformed to full URL with domain for local icons
    * @param id Icon ID
    * @returns Icon if found, undefined otherwise
    */
   async getIconById(id: string): Promise<Icon | undefined> {
     await this.initialize();
-    return this.iconData.get(id);
+    const icon = this.iconData.get(id);
+    return icon ? transformIconUrl(icon) : undefined;
   }
 
   /**
