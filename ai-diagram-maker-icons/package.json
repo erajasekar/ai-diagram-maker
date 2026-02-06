@@ -18,6 +18,7 @@
     "scrape:terrastruct": "tsx scripts/scrape-terrastruct-urls.ts",
     "import:terrastruct": "tsx scripts/import-terrastruct.ts",
     "import:custom": "tsx scripts/import-custom.ts",
+    "sync:custom": "tsx scripts/sync-custom-icons.ts",
     "validate:icon-urls": "tsx scripts/validate-icon-urls.ts",
     "test:llm": "tsx scripts/test-llm-metadata.ts"
   },
