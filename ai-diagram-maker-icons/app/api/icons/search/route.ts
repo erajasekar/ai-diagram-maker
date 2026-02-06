@@ -17,10 +17,15 @@ import { ZodError } from "zod";
  * {
  *   "query": "database server",  // searches name, keywords, subcategory
  *   "category": "database",      // optional filter
- *   "source": "terrastruct",     // optional filter
+ *   "source": "terrastruct",     // optional filter - see priority behavior below
  *   "limit": 10,                 // optional, default 20
  *   "offset": 0                  // optional, default 0
  * }
+ * 
+ * Source Priority Behavior:
+ * - If "source" is specified: searches only that source
+ * - If "source" is omitted: uses priority order (custom -> terrastruct -> local)
+ *   Returns results from first source with matches
  * 
  * Note: subcategory is NOT a filter parameter - it's automatically searched
  * 

@@ -3,12 +3,20 @@
  * Centralizes access to application configuration
  */
 
+import { StorageSource } from "../types/icon";
+
 interface Config {
   apiKey: string;
   nodeEnv: string;
   port: number;
   terrastructIconsUrl: string;
   claudeApiKey?: string;
+  /**
+   * Priority order for searching across storage sources
+   * When no source is specified in search request, sources are searched in this order
+   * Returns results from the first source that has matches
+   */
+  searchSourcePriority: StorageSource[];
 }
 
 /**
@@ -22,6 +30,10 @@ export function loadConfig(): Config {
   const terrastructIconsUrl = process.env.TERRASTRUCT_ICONS_URL || "https://icons.terrastruct.com";
   const claudeApiKey = process.env.CLAUDE_API_KEY;
 
+  // Default search source priority: custom -> terrastruct -> local
+  // Search custom first (highest priority), if no results, try terrastruct, then local
+  const searchSourcePriority: StorageSource[] = ["custom", "terrastruct", "local"];
+
   // Validate required variables
   if (!apiKey && nodeEnv !== "test") {
     throw new Error("API_KEY environment variable is required");
@@ -33,6 +45,7 @@ export function loadConfig(): Config {
     port,
     terrastructIconsUrl,
     claudeApiKey,
+    searchSourcePriority,
   };
 }
 

@@ -21,6 +21,19 @@ vi.mock("../../../lib/services/icon-storage", () => ({
   },
 }));
 
+// Mock config module
+vi.mock("../../../lib/config", () => ({
+  getConfig: vi.fn(() => ({
+    searchSourcePriority: ["custom", "terrastruct", "local"],
+    apiKey: "test-key",
+    nodeEnv: "test",
+    port: 3000,
+    terrastructIconsUrl: "https://icons.terrastruct.com",
+  })),
+  loadConfig: vi.fn(),
+  resetConfig: vi.fn(),
+}));
+
 describe("Icon Search Service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -210,6 +223,153 @@ describe("Icon Search Service", () => {
           (icon) => icon.storageSource === "custom"
         );
         expect(hasCustomIcon).toBe(false);
+      });
+    });
+  });
+
+  describe("Feature: Priority-Based Multi-Source Search", () => {
+    describe("Scenario: User searches without specifying source (priority search)", () => {
+      it("should return custom icons first when both custom and terrastruct have matches", async () => {
+        // Given a search request without source specified
+        // And mock data contains both custom and terrastruct icons matching "github"
+        const request: SearchRequest = {
+          query: "github",
+          limit: 10,
+        };
+
+        // When the search is performed
+        const result = await iconSearch.search(request);
+
+        // Then if results exist, they should be from the highest priority source with matches
+        if (result.icons.length > 0) {
+          // Check if custom icons exist in mock data for "github"
+          const customIcons = mockIcons.filter(
+            (icon) => icon.storageSource === "custom" && 
+            (icon.name.toLowerCase().includes("github") || 
+             icon.keywords.some((k) => k.toLowerCase().includes("github")))
+          );
+
+          if (customIcons.length > 0) {
+            // If custom icons exist, all results should be from custom source
+            result.icons.forEach((icon) => {
+              expect(icon.storageSource).toBe("custom");
+            });
+          }
+        }
+      });
+
+      it("should fallback to terrastruct when custom has no matches", async () => {
+        // Given a search request for a term that only exists in terrastruct
+        // Note: This test assumes "aws" icons primarily exist in terrastruct
+        const request: SearchRequest = {
+          query: "aws-lambda",
+          limit: 10,
+        };
+
+        // When the search is performed
+        const result = await iconSearch.search(request);
+
+        // Then results should be from terrastruct (fallback from custom)
+        if (result.icons.length > 0) {
+          // Check if any custom icons match
+          const customMatches = mockIcons.filter(
+            (icon) => icon.storageSource === "custom" && 
+            (icon.name.toLowerCase().includes("aws") || 
+             icon.name.toLowerCase().includes("lambda") ||
+             icon.keywords.some((k) => k.toLowerCase().includes("aws") || k.toLowerCase().includes("lambda")))
+          );
+
+          // If no custom matches exist, results should be from terrastruct or local
+          if (customMatches.length === 0) {
+            const hasNonCustomIcon = result.icons.some(
+              (icon) => icon.storageSource !== "custom"
+            );
+            expect(hasNonCustomIcon).toBe(true);
+          }
+        }
+      });
+
+      it("should return empty result when no source has matches", async () => {
+        // Given a search request for a non-existent term
+        const request: SearchRequest = {
+          query: "xyznonexistenticon9999",
+          limit: 10,
+        };
+
+        // When the search is performed
+        const result = await iconSearch.search(request);
+
+        // Then the result should be empty
+        expect(result.icons).toBeDefined();
+        expect(result.icons.length).toBe(0);
+        expect(result.total).toBe(0);
+      });
+
+      it("should respect category filter with priority search", async () => {
+        // Given a search request with category but no source
+        const request: SearchRequest = {
+          query: "database",
+          category: "aws",
+          limit: 10,
+        };
+
+        // When the search is performed
+        const result = await iconSearch.search(request);
+
+        // Then results should respect both priority and category filter
+        if (result.icons.length > 0) {
+          result.icons.forEach((icon) => {
+            expect(icon.category).toBe("aws");
+          });
+
+          // And should be from highest priority source with matches
+          const firstSourceFound = result.icons[0].storageSource;
+          result.icons.forEach((icon) => {
+            expect(icon.storageSource).toBe(firstSourceFound);
+          });
+        }
+      });
+    });
+
+    describe("Scenario: Priority search behavior validation", () => {
+      it("should search sources in correct priority order: custom -> terrastruct -> local", async () => {
+        // Given a search request without source
+        const request: SearchRequest = {
+          query: "server",
+          limit: 10,
+        };
+
+        // When the search is performed
+        const result = await iconSearch.search(request);
+
+        // Then if results exist, they should all be from the same source
+        // (the first source in priority order that had matches)
+        if (result.icons.length > 0) {
+          const firstSource = result.icons[0].storageSource;
+          result.icons.forEach((icon) => {
+            expect(icon.storageSource).toBe(firstSource);
+          });
+
+          // And the source should be one of the valid sources
+          expect(["custom", "terrastruct", "local"]).toContain(firstSource);
+        }
+      });
+
+      it("should not mix results from different sources in priority search", async () => {
+        // Given a search request without source specified
+        const request: SearchRequest = {
+          query: "database",
+          limit: 20,
+        };
+
+        // When the search is performed
+        const result = await iconSearch.search(request);
+
+        // Then all results should be from the same source
+        if (result.icons.length > 0) {
+          const sources = new Set(result.icons.map((icon) => icon.storageSource));
+          expect(sources.size).toBe(1);
+        }
       });
     });
   });

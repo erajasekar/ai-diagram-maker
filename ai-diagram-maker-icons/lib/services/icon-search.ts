@@ -1,8 +1,9 @@
 import Fuse from "fuse.js";
 import type { IFuseOptions } from "fuse.js";
-import { Icon } from "../types/icon";
+import { Icon, StorageSource } from "../types/icon";
 import { SearchRequest, SearchResult } from "../types/api";
 import { iconStorage } from "./icon-storage";
+import { getConfig } from "../config";
 
 const FUSE_OPTIONS: IFuseOptions<Icon> = {
   threshold: 0.4,
@@ -78,19 +79,72 @@ class IconSearchService {
     const offset = request.offset || 0;
     const limit = request.limit || 20;
 
-    // Apply filters by narrowing the search corpus (recommended by design doc)
+    // If source is specified, use single-source search (current behavior)
+    if (request.source) {
+      return this._searchSingleSource(request, request.source, offset, limit, startTime);
+    }
+
+    // If no source specified, use priority-based multi-source search
+    const config = getConfig();
+    const searchSourcePriority = config.searchSourcePriority;
+
+    console.log(`RAJA [IconSearch] No source specified, using priority order: ${searchSourcePriority.join(" -> ")}`);
+
+    // Search sources in priority order, return results from first source with matches
+    for (const source of searchSourcePriority) {
+      const result = await this._searchSingleSource(request, source, offset, limit, startTime);
+      
+      if (result.total > 0) {
+        console.log(`RAJA [IconSearch] Found ${result.total} results in source: ${source}`);
+        return result;
+      }
+      
+      console.log(`RAJA [IconSearch] No results in source: ${source}, trying next...`);
+    }
+
+    // If no results found in any source, return empty result
+    const took = performance.now() - startTime;
+    console.log(`RAJA [IconSearch] No results found in any source`);
+    
+    return {
+      icons: [],
+      total: 0,
+      query: request.query,
+      took: parseFloat(took.toFixed(2)),
+    };
+  }
+
+  /**
+   * Search for icons in a specific source
+   * @param request Search request with query and filters
+   * @param source Storage source to search in
+   * @param offset Pagination offset
+   * @param limit Maximum results to return
+   * @param startTime Performance timing start
+   * @returns SearchResult with matched icons and metadata
+   * @private
+   */
+  private async _searchSingleSource(
+    request: SearchRequest,
+    source: StorageSource,
+    offset: number,
+    limit: number,
+    startTime: number
+  ): Promise<SearchResult> {
+    // Apply filters by narrowing the search corpus
     let iconsToSearch = this.allIcons;
 
+    // Filter by source
+    iconsToSearch = iconsToSearch.filter((icon) => icon.storageSource === source);
+
+    // Filter by category if specified
     if (request.category) {
       iconsToSearch = iconsToSearch.filter((icon) => icon.category === request.category);
     }
 
-    if (request.source) {
-      iconsToSearch = iconsToSearch.filter((icon) => icon.storageSource === request.source);
-    }
-
+    // Create Fuse instance for filtered icons or reuse main index
     const fuse = iconsToSearch === this.allIcons
-      ? this.fuse
+      ? this.fuse!
       : new Fuse(iconsToSearch, FUSE_OPTIONS);
 
     const results = fuse.search(request.query);
