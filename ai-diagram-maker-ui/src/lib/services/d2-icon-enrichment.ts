@@ -11,30 +11,50 @@ import {
 } from './d2-node-extraction';
 
 /**
+ * Extract edges from D2 code for validation purposes
+ * Detects all edge definitions including multi-line edges with blocks
+ */
+function extractEdgesForValidation(d2Code: string): string[] {
+    const edges: string[] = [];
+    const lines = d2Code.split('\n');
+
+    for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+
+        // Look for lines that contain edge operators at the start
+        // This matches: NodeA -> NodeB (with any label/block after)
+        const edgeMatch = trimmed.match(/^([A-Za-z_][\w\-]*)\s*(->|<-|-->|<--)\s*([A-Za-z_][\w\-]*)/);
+
+        if (edgeMatch) {
+            const [, source, operator, target] = edgeMatch;
+            // Create a unique identifier for this edge (source -> target)
+            const edgeId = `${source} ${operator} ${target}`;
+            edges.push(`Line ${i + 1}: ${edgeId}`);
+        }
+    }
+
+    return edges;
+}
+
+/**
  * Enrich D2 code with icons for all nodes
  */
 export async function enrichD2WithIcons(
     d2Code: string,
     onProgress?: IconProgressCallback
 ): Promise<IconEnrichmentResult> {
-    console.log('🎨 Starting icon enrichment...');
-
     try {
         // Extract nodes from D2 code
         const nodes = extractNodesForEnrichment(d2Code);
 
         if (nodes.length === 0) {
-            console.log('No nodes found for icon enrichment');
             return { enrichedCode: d2Code, iconCount: 0 };
         }
-
-        console.log(`Found ${nodes.length} nodes for icon enrichment`);
 
         // Filter nodes that already have icons
         const nodesToEnrich = nodes.filter(node => !nodeHasIcon(d2Code, node.id));
 
         if (nodesToEnrich.length === 0) {
-            console.log('All nodes already have icons');
             return { enrichedCode: d2Code, iconCount: 0 };
         }
 
@@ -47,21 +67,35 @@ export async function enrichD2WithIcons(
         let iconCount = 0;
         const failedNodes: string[] = [];
 
-        // Sort nodes by their first appearance in the code (range.start)
-        // This ensures Alice -> Bob inserts Alice's block before Bob's
-        const sortedNodes = [...nodesToEnrich].sort((a, b) => a.range.start - b.range.start);
+        // Sort nodes by their appearance in REVERSE order (bottom to top)
+        // This ensures that when we insert node blocks, we don't shift line numbers
+        // of nodes we haven't processed yet (nodes earlier in the file)
+        const sortedNodes = [...nodesToEnrich].sort((a, b) => b.range.start - a.range.start);
+
+        // Extract edges from original code for validation
+        const originalEdges = extractEdgesForValidation(d2Code);
 
         for (const node of sortedNodes) {
             const query = node.label || node.id;
             const iconUrl = iconResults.get(query);
 
             if (iconUrl) {
+                const previousCode = enrichedCode;
                 enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl);
+
+                // Validate that we didn't corrupt edges
+                const newEdges = extractEdgesForValidation(enrichedCode);
+
+                if (newEdges.length < originalEdges.length) {
+                    // Rollback this node's icon insertion
+                    enrichedCode = previousCode;
+                    failedNodes.push(node.id);
+                    continue;
+                }
+
                 iconCount++;
-                console.log(`✓ Added icon for "${node.id}"`);
             } else {
                 failedNodes.push(node.id);
-                console.log(`✗ No icon found for "${node.id}"`);
             }
 
             // Call progress callback
@@ -70,15 +104,12 @@ export async function enrichD2WithIcons(
             }
         }
 
-        console.log(`✅ Icon enrichment complete: ${iconCount}/${nodesToEnrich.length} icons added`);
-
         return {
             enrichedCode,
             iconCount,
             failedNodes: failedNodes.length > 0 ? failedNodes : undefined
         };
     } catch (error) {
-        console.error('Icon enrichment failed:', error);
         return { enrichedCode: d2Code, iconCount: 0 };
     }
 }
@@ -90,8 +121,6 @@ export async function enrichD2WithIconsProgressive(
     d2Code: string,
     onProgress?: IconProgressCallback
 ): Promise<IconEnrichmentResult> {
-    console.log('🎨 Starting progressive icon enrichment...');
-
     try {
         const nodes = extractNodesForEnrichment(d2Code);
 
@@ -126,15 +155,12 @@ export async function enrichD2WithIconsProgressive(
             }
         }
 
-        console.log(`✅ Progressive enrichment complete: ${iconCount} icons added`);
-
         return {
             enrichedCode,
             iconCount,
             failedNodes: failedNodes.length > 0 ? failedNodes : undefined
         };
     } catch (error) {
-        console.error('Progressive icon enrichment failed:', error);
         return { enrichedCode: d2Code, iconCount: 0 };
     }
 }

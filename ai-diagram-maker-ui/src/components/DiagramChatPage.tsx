@@ -175,7 +175,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     onViewModeChange: setViewMode,
     onDiagramRendered: () => {
       // Automatically fit diagram to screen after LLM response completes
-      console.log('🎯 Auto-fitting diagram to screen after LLM response');
       zoomControls.fitToPage();
     },
     iconsEnabled

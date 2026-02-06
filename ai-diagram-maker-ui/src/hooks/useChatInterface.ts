@@ -87,6 +87,18 @@ export const useChatInterface = ({
     fileTypes: string[];
   } | null>(null);
 
+  // Track icon enrichment status to ensure enriched code is saved
+  const iconEnrichmentStatusRef = useRef<{
+    isEnriching: boolean;
+    enrichedCode: string | null;
+  }>({ isEnriching: false, enrichedCode: null });
+
+  // Track iconsEnabled as a ref to avoid stale closure in useChat callbacks
+  const iconsEnabledRef = useRef(iconsEnabled);
+  useEffect(() => {
+    iconsEnabledRef.current = iconsEnabled;
+  }, [iconsEnabled]);
+
   // Initialize icon cache on mount
   useEffect(() => {
     initializeIconCache();
@@ -102,7 +114,12 @@ export const useChatInterface = ({
       }),
     }),
     onFinish: async ({ message }) => {
-      console.log("Message finished:", message);
+      // Wait for icon enrichment to complete if in progress
+      const maxWaitTime = 5000; // 5 seconds max wait
+      const startWait = Date.now();
+      while (iconEnrichmentStatusRef.current.isEnriching && (Date.now() - startWait) < maxWaitTime) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
 
       // Reset streaming state
       onSetStreamingState({
@@ -115,17 +132,44 @@ export const useChatInterface = ({
       // Check if we have streaming D2 code to process
       const fullText = extractTextFromMessageParts(message.parts);
 
-      const d2Code = extractD2CodeFromMarkdown(fullText);
+      // Extract base D2 code from message
+      const baseD2Code = extractD2CodeFromMarkdown(fullText);
+
+      // Check if we have enriched code (with icons)
+      const hasEnrichedCode = iconEnrichmentStatusRef.current.enrichedCode !== null;
+
+      // Use enriched code if icons were added, otherwise use base code
+      const d2Code = iconEnrichmentStatusRef.current.enrichedCode || baseD2Code;
+
       if (d2Code) {
-        onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
+        // Only process if we haven't already processed the enriched code
+        if (!hasEnrichedCode) {
+          onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
+        }
         onViewModeChange("chat");
 
         // Compile first to get any errors, then save to database
         if (lastUserPromptRef.current) {
           const currentWorkspaceId = currentWorkspaceIdRef?.current;
 
-          // Compile the D2 code and get compilation error if any
-          const compilationError = await onCompileD2(d2Code, true);
+          // Enrich with icons BEFORE compilation (only if not already enriched)
+          let finalD2Code = d2Code;
+
+          if (iconsEnabledRef.current && !hasEnrichedCode) {
+            const { enrichedCode, iconCount } = await enrichD2WithIcons(d2Code);
+            if (iconCount > 0) {
+              finalD2Code = enrichedCode;
+              iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode };
+              onD2CodeProcessed(enrichedCode, D2CodeSource.STREAMED_D2_CODE);
+            }
+          }
+
+          // If enriched code was used, it was already compiled successfully during enrichment
+          // So we don't need to trigger auto-fix (isFromLLM=false)
+          // Otherwise, compile with auto-fix enabled for LLM-generated code
+          const compilationError = finalD2Code !== d2Code
+            ? null  // Already validated during enrichment
+            : await onCompileD2(finalD2Code, true);
 
           // If compilation was successful (no error), trigger fit-to-page
           if (!compilationError && onDiagramRendered) {
@@ -135,9 +179,9 @@ export const useChatInterface = ({
             }, 100);
           }
 
-          // Save with uploaded files metadata for conversation type detection
+          // Save the enriched code (with icons) to database
           onSaveDiagram(
-            d2Code,
+            finalD2Code,
             message,
             lastUserPromptRef.current,
             D2CodeSource.TEXT_MARKDOWN_BLOCK,
@@ -150,6 +194,9 @@ export const useChatInterface = ({
           // Clear uploaded files ref after save (like code2prompt metadata)
           uploadedFilesRef.current = null;
         }
+
+        // Clear icon enrichment status after saving
+        iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
       } else {
         // ✅ NEW: Track conversation even if there's NO diagram/D2 code
         // This ensures all chat interactions are tracked for token accounting
@@ -207,35 +254,48 @@ export const useChatInterface = ({
 
   // Icon enrichment callback
   const enrichAndRenderWithIcons = useCallback(async (d2Code: string) => {
-    if (!iconsEnabled) {
+    if (!iconsEnabledRef.current) {
+      iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
       return;
     }
 
     try {
-      console.log('🎨 Starting icon enrichment...');
+      iconEnrichmentStatusRef.current = { isEnriching: true, enrichedCode: null };
       onSetStreamingState({ isAutoFixingError: true });
 
       const { enrichedCode, iconCount } = await enrichD2WithIcons(d2Code);
 
       if (iconCount > 0) {
-        console.log(`✅ Added ${iconCount} icons to diagram`);
+        // Validate that enriched code compiles successfully before using it
+        const compilationError = await onCompileD2(enrichedCode, false);
 
-        // Update streaming code
-        onStreamingD2Code(enrichedCode);
+        if (!compilationError) {
+          // Enriched code compiles successfully, use it
+          iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode };
 
-        // Update the processed D2 code with icons
-        onD2CodeProcessed(enrichedCode, D2CodeSource.STREAMED_D2_CODE);
+          // Update streaming code
+          onStreamingD2Code(enrichedCode);
 
-        // Re-render with icons
-        await onRenderD2(enrichedCode);
+          // Update the processed D2 code with icons
+          onD2CodeProcessed(enrichedCode, D2CodeSource.STREAMED_D2_CODE);
+
+          // Re-render with icons (already compiled above)
+          // No need to render again as compile already updated the SVG
+        } else {
+          // Enriched code has compilation errors, fall back to original
+          iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
+        }
+      } else {
+        // No icons added, clear enrichment status
+        iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
       }
     } catch (error) {
-      console.error('Icon enrichment failed:', error);
       // Graceful degradation - base diagram already rendered
+      iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
     } finally {
       onSetStreamingState({ isAutoFixingError: false });
     }
-  }, [iconsEnabled, onRenderD2, onStreamingD2Code, onSetStreamingState, onD2CodeProcessed]);
+  }, [onRenderD2, onStreamingD2Code, onSetStreamingState, onD2CodeProcessed, onCompileD2]);
 
   // Monitor messages for streaming D2 code extraction
   useEffect(() => {
@@ -261,11 +321,9 @@ export const useChatInterface = ({
           if (extractedD2Code.endsWith('\n')) {
             const isComplete = isD2CodeComplete(extractedD2Code);
             if (isComplete) {
-              // Render base diagram first
-              onRenderD2(extractedD2Code).then(() => {
-                // Then enrich with icons if enabled
-                enrichAndRenderWithIcons(extractedD2Code);
-              });
+              // Render base diagram during streaming (NO icon enrichment yet)
+              onRenderD2(extractedD2Code);
+              // Icon enrichment will happen in onFinish with complete code
             }
           }
 

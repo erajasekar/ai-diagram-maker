@@ -147,15 +147,19 @@ export function insertIconIntoNode(
 ): string {
     const lines = d2Code.split('\n');
     const escapedNodeId = escapeRegexChars(nodeId);
-    const nodePattern = new RegExp(`^\\s*${escapedNodeId}\\s*:\\s*\\{`);
+
+    // Look for exact node block: NodeId: { at start of line
+    // Allow for any identifier pattern (letters, numbers, underscores, hyphens)
+    const nodePattern = new RegExp(`^\\s*(${escapedNodeId})\\s*:\\s*\\{`);
 
     let nodeBlockFound = false;
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
+        const nodeMatch = line.match(nodePattern);
 
-        // Find the node block definition
-        if (nodePattern.test(line)) {
+        // Find the node block definition (exact match, not part of edge)
+        if (nodeMatch && nodeMatch[1] === nodeId) {
             nodeBlockFound = true;
             const indent = line.match(/^\s*/)?.[0] || '';
             const blockIndent = indent + '  ';
@@ -237,7 +241,9 @@ export function insertIconIntoNode(
             }
 
             // Track existing node blocks (to insert after the last one)
-            if (trimmed.match(/^[A-Za-z]\w*:\s*{/)) {
+            // Match any identifier followed by : { (more flexible pattern)
+            const nodeBlockMatch = trimmed.match(/^([A-Za-z_][\w\-]*)\s*:\s*\{/);
+            if (nodeBlockMatch) {
                 let braceCount = (trimmed.match(/{/g) || []).length;
                 if (braceCount > 0) {
                     for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
@@ -254,21 +260,44 @@ export function insertIconIntoNode(
             }
 
             // Insert before first edge that references this node (only if no node blocks found)
-            if (lastNodeBlock === -1 && trimmed.includes(nodeId) && (trimmed.includes('->') || trimmed.includes('<-') || trimmed.includes('-->') || trimmed.includes('<--'))) {
-                if (!foundShapeDefinition && !foundTitle) {
-                    insertIndex = i;
+            // Make sure we don't insert at a line that IS an edge (check line doesn't start with edge)
+            if (lastNodeBlock === -1 && !trimmed.match(/^[A-Za-z_][\w\-]*\s*(?:->|<-|-->|<--)/)) {
+                // Only set insertIndex if this line references the node in a non-edge context
+                // This is conservative - we'll default to inserting at the end if uncertain
+                const isEdgeLine = trimmed.includes('->') || trimmed.includes('<-') ||
+                    trimmed.includes('-->') || trimmed.includes('<--');
+
+                if (!isEdgeLine && trimmed.includes(nodeId) && trimmed.includes(':')) {
+                    if (!foundShapeDefinition && !foundTitle) {
+                        insertIndex = i;
+                    }
+                    break;
                 }
-                break;
             }
         }
 
         // Create node block with icon
-        const newBlock = [
-            '',
-            `${nodeId}: {`,
-            `  icon: ${iconUrl}`,
-            `}`
-        ];
+        // Add blank line before for better formatting, unless at start of file
+        const newBlock = insertIndex > 0
+            ? ['', `${nodeId}: {`, `  icon: ${iconUrl}`, `}`]
+            : [`${nodeId}: {`, `  icon: ${iconUrl}`, `}`];
+
+        // Safety check: make sure we're not inserting in the middle of another structure
+        if (insertIndex < lines.length) {
+            const lineAtInsert = lines[insertIndex]?.trim() || '';
+
+            // Don't insert if we're about to break an edge or other statement
+            const isUnsafeLocation = lineAtInsert.includes('->') ||
+                lineAtInsert.includes('<-') ||
+                lineAtInsert.includes('-->') ||
+                lineAtInsert.includes('<--') ||
+                lineAtInsert.includes('}') && !lineAtInsert.startsWith('}');
+
+            if (isUnsafeLocation) {
+                // Find a safer location (end of file or after last closing brace)
+                insertIndex = lines.length;
+            }
+        }
 
         lines.splice(insertIndex, 0, ...newBlock);
     }
