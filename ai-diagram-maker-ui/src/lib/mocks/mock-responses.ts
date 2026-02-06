@@ -130,6 +130,105 @@ This architecture shows the flow from frontend through API gateway to backend se
     delayMs: 100
   },
   {
+    id: "create-aws-lb-ec2",
+    prompt: "create aws-lb-ec2",
+    response: `I'll create an AWS web application architecture diagram showing CloudFront CDN distribution through Application Load Balancer to EC2 instances with RDS database.
+
+\`\`\`d2
+title: {
+  label: |md
+    # AWS Web Application Architecture
+    *CloudFront CDN → ALB → EC2 → RDS*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# User
+user: User {
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+# AWS Cloud boundary
+aws_cloud: AWS Cloud {
+  style.fill: "#FFF3E0"
+  style.stroke: "#FF9900"
+  style.stroke-width: 2
+  
+  # CloudFront CDN
+  cloudfront: Amazon CloudFront {
+    shape: cloud
+    style.fill: "#FFEBEE"
+    style.stroke: "#666666"
+  }
+  
+  # VPC boundary
+  vpc: VPC {
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+    style.stroke-width: 2
+    
+    # Application Load Balancer
+    alb: Application Load Balancer {
+      shape: hexagon
+      style.fill: "#F3E5F5"
+      style.stroke: "#666666"
+    }
+    
+    # EC2 Instances
+    ec2_group: EC2 Auto Scaling Group {
+      style.fill: "#E3F2FD"
+      style.stroke: "#666666"
+      
+      ec2_1: EC2 Instance 1 {
+        shape: rectangle
+        style.fill: "#BBDEFB"
+        style.stroke: "#666666"
+      }
+      
+      ec2_2: EC2 Instance 2 {
+        shape: rectangle
+        style.fill: "#BBDEFB"
+        style.stroke: "#666666"
+      }
+      
+      ec2_3: EC2 Instance 3 {
+        shape: rectangle
+        style.fill: "#BBDEFB"
+        style.stroke: "#666666"
+      }
+    }
+    
+    # RDS Database
+    rds: Amazon RDS PostgreSQL {
+      shape: cylinder
+      style.fill: "#E0F7FA"
+      style.stroke: "#666666"
+    }
+  }
+}
+
+# Connections
+user -> aws_cloud.cloudfront: "HTTPS Request"
+aws_cloud.cloudfront -> aws_cloud.vpc.alb: "Route to Origin"
+aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_1: "Distribute Traffic"
+aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_2: "Distribute Traffic"
+aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_3: "Distribute Traffic"
+aws_cloud.vpc.ec2_group.ec2_1 -> aws_cloud.vpc.rds: "Read/Write Data"
+aws_cloud.vpc.ec2_group.ec2_2 -> aws_cloud.vpc.rds: "Read/Write Data"
+aws_cloud.vpc.ec2_group.ec2_3 -> aws_cloud.vpc.rds: "Read/Write Data"
+
+# Set layout direction
+direction: down
+\`\`\`
+
+This AWS architecture diagram shows a highly available web application setup with CloudFront for content delivery, an Application Load Balancer distributing traffic across multiple EC2 instances in an Auto Scaling Group, and an RDS PostgreSQL database for data persistence.`,
+    delayMs: 100
+  },
+  {
     id: "modify-existing-diagram",
     prompt: "add a load balancer",
     response: `I'll add a load balancer to the existing architecture to improve scalability and reliability.
