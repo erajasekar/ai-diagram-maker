@@ -16756,9 +16756,9 @@
       "keywords": [
         "information",
         "azure",
-        "icon",
-        "service",
-        "cloud"
+        "info",
+        "help",
+        "details"
       ],
       "category": "azure",
       "subcategory": "azure-general-service-icons",
@@ -19209,13 +19209,11 @@
         "education",
         "azure",
         "learning",
-        "knowledge",
-        "cloud",
-        "decision",
-        "choice",
-        "branch",
-        "conditional",
-        "if"
+        "training",
+        "academic",
+        "school",
+        "student",
+        "teaching"
       ],
       "category": "azure",
       "subcategory": "azure-other-category-service-icon",

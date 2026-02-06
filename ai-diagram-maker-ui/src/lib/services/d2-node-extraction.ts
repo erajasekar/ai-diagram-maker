@@ -3,6 +3,12 @@
  */
 
 import type { NodeInfo } from '@/types/icons';
+import {
+    EDGE_ARROW_TYPES_REGEX,
+    EDGE_NODE_EXTRACTION_REGEX,
+    NODE_BLOCK_REGEX,
+    ICON_PROPERTY_REGEX
+} from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Extract nodes from D2 code for icon enrichment
@@ -72,8 +78,8 @@ export function extractNodesForEnrichment(d2Code: string): NodeInfo[] {
         }
 
         // Extract nodes from edges (for sequence diagrams, etc.)
-        if (trimmedLine.includes('->') || trimmedLine.includes('<-') || trimmedLine.includes('-->') || trimmedLine.includes('<--')) {
-            const edgeMatch = trimmedLine.match(/^([^-<>]+?)(?:\s*(?:->|<-|-->|<--)\s*([^-<>:]+?)(?::|$))/);
+        if (EDGE_ARROW_TYPES_REGEX.test(trimmedLine)) {
+            const edgeMatch = trimmedLine.match(EDGE_NODE_EXTRACTION_REGEX);
             if (edgeMatch) {
                 const sourceNode = edgeMatch[1].trim();
                 const targetNode = edgeMatch[2]?.trim();
@@ -174,7 +180,7 @@ export function insertIconIntoNode(
             for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
                 const blockLine = lines[j].trim();
 
-                if (blockLine.startsWith('icon:')) {
+                if (ICON_PROPERTY_REGEX.test(blockLine)) {
                     iconLineIndex = j;
                 }
                 if (blockLine.startsWith('shape:')) {
@@ -242,7 +248,7 @@ export function insertIconIntoNode(
 
             // Track existing node blocks (to insert after the last one)
             // Match any identifier followed by : { (more flexible pattern)
-            const nodeBlockMatch = trimmed.match(/^([A-Za-z_][\w\-]*)\s*:\s*\{/);
+            const nodeBlockMatch = trimmed.match(NODE_BLOCK_REGEX);
             if (nodeBlockMatch) {
                 let braceCount = (trimmed.match(/{/g) || []).length;
                 if (braceCount > 0) {
@@ -287,10 +293,7 @@ export function insertIconIntoNode(
             const lineAtInsert = lines[insertIndex]?.trim() || '';
 
             // Don't insert if we're about to break an edge or other statement
-            const isUnsafeLocation = lineAtInsert.includes('->') ||
-                lineAtInsert.includes('<-') ||
-                lineAtInsert.includes('-->') ||
-                lineAtInsert.includes('<--') ||
+            const isUnsafeLocation = EDGE_ARROW_TYPES_REGEX.test(lineAtInsert) ||
                 lineAtInsert.includes('}') && !lineAtInsert.startsWith('}');
 
             if (isUnsafeLocation) {
@@ -327,7 +330,7 @@ export function nodeHasIcon(d2Code: string, nodeId: string): boolean {
             for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
                 const blockLine = lines[j].trim();
 
-                if (blockLine.startsWith('icon:')) {
+                if (ICON_PROPERTY_REGEX.test(blockLine)) {
                     return true;
                 }
 

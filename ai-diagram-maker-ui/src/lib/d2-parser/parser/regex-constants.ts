@@ -120,3 +120,16 @@ export const UNDIRECTED_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*--\s*\*(?:\.\*)?\)\[\
 
 /** Extracts font-size for bidirectional arrows (<->) - matches all variants */
 export const BIDIRECTIONAL_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*<->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
+
+// Icon enrichment regex patterns
+/** Matches edge arrows in node extraction (includes all arrow types) */
+export const EDGE_ARROW_TYPES_REGEX = /->|<-|-->|<--/;
+
+/** Extracts nodes from edge definitions for icon enrichment */
+export const EDGE_NODE_EXTRACTION_REGEX = /^([^-<>]+?)(?:\s*(?:->|<-|-->|<--)\s*([^-<>:]+?)(?::|$))/;
+
+/** Matches node block definition with colon and opening brace */
+export const NODE_BLOCK_REGEX = /^([A-Za-z_][\w\-]*)\s*:\s*\{/;
+
+/** Matches icon property line in D2 */
+export const ICON_PROPERTY_REGEX = /^\s*icon:/;

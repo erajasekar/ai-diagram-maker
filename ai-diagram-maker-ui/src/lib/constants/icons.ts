@@ -4,6 +4,8 @@
 
 /**
  * Icon cache configuration
+ * Note: Caching is fully implemented in @/lib/utils/icon-cache.ts
+ * This config is used by the cache utility to store/retrieve icon search results
  */
 export const ICON_CACHE_CONFIG = {
     STORAGE_KEY: 'icon-search-cache',
@@ -15,8 +17,6 @@ export const ICON_CACHE_CONFIG = {
  * Icon enrichment configuration
  */
 export const ICON_ENRICHMENT_CONFIG = {
-    MAX_RETRIES: 2,
-    RETRY_DELAY_MS: 500,
     PARALLEL_REQUESTS: true,
     TIMEOUT_MS: 5000,
 } as const;

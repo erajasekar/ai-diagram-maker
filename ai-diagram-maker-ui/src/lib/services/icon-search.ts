@@ -84,30 +84,6 @@ async function searchIconAPI(query: string): Promise<string | null> {
 }
 
 /**
- * Search for icon with retry logic
- */
-async function searchIconWithRetry(
-    query: string,
-    maxRetries: number = ICON_ENRICHMENT_CONFIG.MAX_RETRIES
-): Promise<string | null> {
-    for (let attempt = 0; attempt < maxRetries; attempt++) {
-        const result = await searchIconAPI(query);
-
-        if (result !== null) {
-            return result;
-        }
-
-        if (attempt < maxRetries - 1) {
-            await new Promise(resolve =>
-                setTimeout(resolve, ICON_ENRICHMENT_CONFIG.RETRY_DELAY_MS)
-            );
-        }
-    }
-
-    return null;
-}
-
-/**
  * Search for icon URL with caching and intelligent fallbacks
  */
 export async function searchIcon(query: string): Promise<string | null> {
@@ -127,7 +103,7 @@ export async function searchIcon(query: string): Promise<string | null> {
     console.log(`🔍 Searching icon for: "${normalizedQuery}"`);
 
     // Try primary search with API fuzzy matching
-    let iconUrl = await searchIconWithRetry(normalizedQuery);
+    let iconUrl = await searchIconAPI(normalizedQuery);
 
     // If no result, try context-aware fallbacks
     if (!iconUrl) {
@@ -137,7 +113,7 @@ export async function searchIcon(query: string): Promise<string | null> {
             console.log(`🔄 Trying fallback terms for "${normalizedQuery}": ${fallbackTerms.join(', ')}`);
 
             for (const fallbackTerm of fallbackTerms) {
-                iconUrl = await searchIconWithRetry(fallbackTerm);
+                iconUrl = await searchIconAPI(fallbackTerm);
 
                 if (iconUrl) {
                     console.log(`✅ Icon found using fallback "${fallbackTerm}": ${iconUrl}`);
