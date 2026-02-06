@@ -20,7 +20,7 @@ export const SearchRequestSchema = z.object({
     .describe("Filter by category (e.g., aws, azure, dev)"),
 
   source: z
-    .enum(["terrastruct", "local", "custom"])
+    .enum(["terrastruct", "local"])
     .optional()
     .describe("Filter by storage source"),
 

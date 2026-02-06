@@ -24,7 +24,7 @@ vi.mock("../../../lib/services/icon-storage", () => ({
 // Mock config module
 vi.mock("../../../lib/config", () => ({
   getConfig: vi.fn(() => ({
-    searchSourcePriority: ["custom", "terrastruct", "local"],
+    searchSourcePriority: ["local", "terrastruct"],
     apiKey: "test-key",
     nodeEnv: "test",
     port: 3000,
@@ -218,20 +218,20 @@ describe("Icon Search Service", () => {
         // When the search is performed
         const result = await iconSearch.search(request);
 
-        // Then no custom source icons should be returned
-        const hasCustomIcon = result.icons.some(
-          (icon) => icon.storageSource === "custom"
+        // Then no local source icons should be returned
+        const hasLocalIcon = result.icons.some(
+          (icon) => icon.storageSource === "local"
         );
-        expect(hasCustomIcon).toBe(false);
+        expect(hasLocalIcon).toBe(false);
       });
     });
   });
 
   describe("Feature: Priority-Based Multi-Source Search", () => {
     describe("Scenario: User searches without specifying source (priority search)", () => {
-      it("should return custom icons first when both custom and terrastruct have matches", async () => {
+      it("should return local icons first when both local and terrastruct have matches", async () => {
         // Given a search request without source specified
-        // And mock data contains both custom and terrastruct icons matching "github"
+        // And mock data contains both local and terrastruct icons matching "github"
         const request: SearchRequest = {
           query: "github",
           limit: 10,
@@ -242,23 +242,23 @@ describe("Icon Search Service", () => {
 
         // Then if results exist, they should be from the highest priority source with matches
         if (result.icons.length > 0) {
-          // Check if custom icons exist in mock data for "github"
-          const customIcons = mockIcons.filter(
-            (icon) => icon.storageSource === "custom" && 
+          // Check if local icons exist in mock data for "github"
+          const localIcons = mockIcons.filter(
+            (icon) => icon.storageSource === "local" && 
             (icon.name.toLowerCase().includes("github") || 
              icon.keywords.some((k) => k.toLowerCase().includes("github")))
           );
 
-          if (customIcons.length > 0) {
-            // If custom icons exist, all results should be from custom source
+          if (localIcons.length > 0) {
+            // If local icons exist, all results should be from local source
             result.icons.forEach((icon) => {
-              expect(icon.storageSource).toBe("custom");
+              expect(icon.storageSource).toBe("local");
             });
           }
         }
       });
 
-      it("should fallback to terrastruct when custom has no matches", async () => {
+      it("should fallback to terrastruct when local has no matches", async () => {
         // Given a search request for a term that only exists in terrastruct
         // Note: This test assumes "aws" icons primarily exist in terrastruct
         const request: SearchRequest = {
@@ -269,22 +269,22 @@ describe("Icon Search Service", () => {
         // When the search is performed
         const result = await iconSearch.search(request);
 
-        // Then results should be from terrastruct (fallback from custom)
+        // Then results should be from terrastruct (fallback from local)
         if (result.icons.length > 0) {
-          // Check if any custom icons match
-          const customMatches = mockIcons.filter(
-            (icon) => icon.storageSource === "custom" && 
+          // Check if any local icons match
+          const localMatches = mockIcons.filter(
+            (icon) => icon.storageSource === "local" && 
             (icon.name.toLowerCase().includes("aws") || 
              icon.name.toLowerCase().includes("lambda") ||
              icon.keywords.some((k) => k.toLowerCase().includes("aws") || k.toLowerCase().includes("lambda")))
           );
 
-          // If no custom matches exist, results should be from terrastruct or local
-          if (customMatches.length === 0) {
-            const hasNonCustomIcon = result.icons.some(
-              (icon) => icon.storageSource !== "custom"
+          // If no local matches exist, results should be from terrastruct
+          if (localMatches.length === 0) {
+            const hasNonLocalIcon = result.icons.some(
+              (icon) => icon.storageSource !== "local"
             );
-            expect(hasNonCustomIcon).toBe(true);
+            expect(hasNonLocalIcon).toBe(true);
           }
         }
       });
@@ -332,7 +332,7 @@ describe("Icon Search Service", () => {
     });
 
     describe("Scenario: Priority search behavior validation", () => {
-      it("should search sources in correct priority order: custom -> terrastruct -> local", async () => {
+      it("should search sources in correct priority order: local -> terrastruct", async () => {
         // Given a search request without source
         const request: SearchRequest = {
           query: "server",
@@ -351,7 +351,7 @@ describe("Icon Search Service", () => {
           });
 
           // And the source should be one of the valid sources
-          expect(["custom", "terrastruct", "local"]).toContain(firstSource);
+          expect(["local", "terrastruct"]).toContain(firstSource);
         }
       });
 

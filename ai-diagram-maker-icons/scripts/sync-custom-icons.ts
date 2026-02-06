@@ -113,7 +113,7 @@ async function syncCustomIcons() {
 
     // Step 5: Save to file
     console.log("💾 Saving to data/icons-custom.json...");
-    await saveIconsToFile("custom", mergedIcons);
+    await saveIconsToFile("local", mergedIcons);
 
     // Step 6: Summary
     console.log("\n✅ Sync complete!");

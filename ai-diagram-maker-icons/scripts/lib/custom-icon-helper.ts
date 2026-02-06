@@ -59,7 +59,7 @@ export function createCustomIcon(input: CustomIconInput): Icon {
   );
 
   const icon: Icon = {
-    id: generateIconId("custom", input.name),
+    id: generateIconId("local", input.name),
     name: input.name,
     keywords: input.keywords || [input.name.toLowerCase()],
     category: input.category,
@@ -177,7 +177,7 @@ export async function validateCustomIcons(icons: Icon[]): Promise<ValidationResu
 
   for (const icon of icons) {
     // Only validate local/custom icons
-    if (icon.storageSource !== "local" && icon.storageSource !== "custom") {
+    if (icon.storageSource !== "local") {
       continue;
     }
 

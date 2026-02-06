@@ -30,9 +30,9 @@ export function loadConfig(): Config {
   const terrastructIconsUrl = process.env.TERRASTRUCT_ICONS_URL || "https://icons.terrastruct.com";
   const claudeApiKey = process.env.CLAUDE_API_KEY;
 
-  // Default search source priority: custom -> terrastruct -> local
-  // Search custom first (highest priority), if no results, try terrastruct, then local
-  const searchSourcePriority: StorageSource[] = ["custom", "terrastruct", "local"];
+  // Default search source priority: local -> terrastruct
+  // Search local first (highest priority), if no results, try terrastruct
+  const searchSourcePriority: StorageSource[] = ["local", "terrastruct"];
 
   // Validate required variables
   if (!apiKey && nodeEnv !== "test") {

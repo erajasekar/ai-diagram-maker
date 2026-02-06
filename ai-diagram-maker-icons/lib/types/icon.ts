@@ -63,7 +63,7 @@ export const IconSchema = z.object({
     .optional(),
 
   storageSource: z
-    .enum(["terrastruct", "local", "custom"])
+    .enum(["terrastruct", "local"])
     .describe("Indicates where icon is stored"),
 
   url: z
@@ -144,4 +144,4 @@ export type Icon = z.infer<typeof IconSchema>;
 /**
  * Storage source types
  */
-export type StorageSource = "terrastruct" | "local" | "custom";
+export type StorageSource = "terrastruct" | "local";

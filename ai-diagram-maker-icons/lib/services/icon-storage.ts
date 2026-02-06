@@ -36,7 +36,7 @@ class IconStorageService {
 
   private async _doInitialize(): Promise<void> {
     const dataDir = path.join(process.cwd(), "data");
-    const sources = ["terrastruct", "custom", "local"];
+    const sources = ["terrastruct", "local"];
     const allIcons: Icon[] = [];
     const iconIds = new Set<string>();
 

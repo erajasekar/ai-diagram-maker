@@ -49,7 +49,7 @@ const testCases = [
     name: "User Profile",
     context: {
       url: "/icons/custom/user-profile.svg",
-      source: "custom" as const,
+      source: "local" as const,
     },
   },
 ];

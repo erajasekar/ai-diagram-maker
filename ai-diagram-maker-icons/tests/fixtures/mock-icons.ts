@@ -71,7 +71,7 @@ export const mockIcons: Icon[] = [
     keywords: ["github", "git", "version-control", "repository"],
     category: "dev",
     subcategory: "version-control",
-    storageSource: "custom",
+    storageSource: "local",
     url: "/icons/github.svg",
     attribution: "Custom",
     license: "CC0",

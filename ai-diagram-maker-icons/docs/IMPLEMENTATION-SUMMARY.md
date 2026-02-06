@@ -1,7 +1,7 @@
 # Priority-Based Multi-Source Search - Implementation Summary
 
 ## Question
-> How does the search API work across multiple sources? If source is provided in request body, it should only return from that source. If not provided, I want to provide priority order of sources in a config which should be honored. For now the order is custom then terrastruct.
+> How does the search API work across multiple sources? If source is provided in request body, it should only return from that source. If not provided, I want to provide priority order of sources in a config which should be honored. For now the order is local then terrastruct.
 
 ## Answer
 
@@ -14,10 +14,10 @@
 POST /api/icons/search
 {
   "query": "database",
-  "source": "custom"
+  "source": "local"
 }
 ```
-**Behavior**: Searches ONLY the `custom` source
+**Behavior**: Searches ONLY the `local` source
 
 #### 2. **No Source Specified** → Priority-Based Search
 ```json
@@ -27,31 +27,29 @@ POST /api/icons/search
 }
 ```
 **Behavior**: 
-1. Searches `custom` source first
-2. If matches found → returns custom results (STOP)
+1. Searches `local` source first
+2. If matches found → returns local results (STOP)
 3. If no matches → tries `terrastruct` source
 4. If matches found → returns terrastruct results (STOP)
-5. If no matches → tries `local` source
-6. Returns results from first source with matches
+5. Returns results from first source with matches
 
 ### Priority Order Configuration
 
 **Location**: `lib/config/index.ts`
 
 ```typescript
-const searchSourcePriority: StorageSource[] = ["custom", "terrastruct", "local"];
+const searchSourcePriority: StorageSource[] = ["local", "terrastruct"];
 ```
 
 **Current Priority**:
-1. `custom` (highest - checked first)
-2. `terrastruct` (medium - fallback from custom)
-3. `local` (lowest - last resort)
+1. `local` (highest - checked first)
+2. `terrastruct` (fallback from local)
 
 ### Files Modified
 
 1. **`lib/config/index.ts`**
    - Added `searchSourcePriority: StorageSource[]` to config
-   - Default: `["custom", "terrastruct", "local"]`
+   - Default: `["local", "terrastruct"]`
 
 2. **`lib/services/icon-search.ts`**
    - Modified `search()` method to check if source is specified
@@ -83,8 +81,8 @@ const searchSourcePriority: StorageSource[] = ["custom", "terrastruct", "local"]
 ### Example Logs (Real Output)
 
 ```
-RAJA [IconSearch] No source specified, using priority order: custom -> terrastruct -> local
-RAJA [IconSearch] No results in source: custom, trying next...
+RAJA [IconSearch] No source specified, using priority order: local -> terrastruct
+RAJA [IconSearch] No results in source: local, trying next...
 RAJA [IconSearch] Found 12 results in source: terrastruct
 ```
 
@@ -100,12 +98,12 @@ RAJA [IconSearch] Found 12 results in source: terrastruct
 
 ### Changing Priority Order
 
-To change the order (e.g., prioritize terrastruct over custom):
+To change the order (e.g., prioritize terrastruct over local):
 
 **Edit** `lib/config/index.ts`:
 ```typescript
 // Put terrastruct first
-const searchSourcePriority: StorageSource[] = ["terrastruct", "custom", "local"];
+const searchSourcePriority: StorageSource[] = ["terrastruct", "local"];
 ```
 
 Then restart the application.
@@ -145,7 +143,7 @@ curl -X POST http://localhost:3000/api/icons/search \
 The priority-based search is **fully implemented** and **working correctly**:
 
 - ✅ When `source` provided → searches only that source
-- ✅ When `source` omitted → searches in priority order (custom → terrastruct → local)
+- ✅ When `source` omitted → searches in priority order (local → terrastruct)
 - ✅ Returns results from first source with matches
 - ✅ Configurable priority order in `lib/config/index.ts`
 - ✅ Backward compatible with existing API

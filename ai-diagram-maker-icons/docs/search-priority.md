@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Icon Search API supports searching across multiple icon sources (custom, terrastruct, local) with intelligent priority-based routing. This document explains how the search behavior works depending on whether a source is specified in the request.
+The Icon Search API supports searching across multiple icon sources (local, terrastruct) with intelligent priority-based routing. This document explains how the search behavior works depending on whether a source is specified in the request.
 
 ## Search Behavior
 
@@ -14,7 +14,7 @@ When you provide a `source` parameter in your search request, the API searches *
 POST /api/icons/search
 {
   "query": "database",
-  "source": "custom"
+  "source": "local"
 }
 ```
 
@@ -45,9 +45,8 @@ POST /api/icons/search
 The default priority order is configured in `lib/config/index.ts`:
 
 ```
-1. custom      (highest priority)
-2. terrastruct (medium priority)
-3. local       (lowest priority)
+1. local       (highest priority)
+2. terrastruct (fallback)
 ```
 
 ### How Priority Search Works
@@ -56,16 +55,12 @@ The default priority order is configured in `lib/config/index.ts`:
 Query: "database"
 No source specified
 
-Step 1: Search "custom" source
+Step 1: Search "local" source
   ├─ Found 5 matches? ✅ Return these 5 results (STOP)
   └─ Found 0 matches? ❌ Continue to next source
 
 Step 2: Search "terrastruct" source
   ├─ Found 12 matches? ✅ Return these 12 results (STOP)
-  └─ Found 0 matches? ❌ Continue to next source
-
-Step 3: Search "local" source
-  ├─ Found 3 matches? ✅ Return these 3 results (STOP)
   └─ Found 0 matches? ❌ Return empty result
 ```
 
@@ -73,25 +68,24 @@ Step 3: Search "local" source
 
 ### Benefits
 
-1. **Custom Icons First**: Your custom-uploaded icons take precedence over default libraries
+1. **Local Icons First**: Your locally-hosted icons take precedence over external libraries
 2. **Consistent Results**: Same query always returns from the same source (deterministic)
 3. **Performance**: Stops searching as soon as matches are found
 4. **Flexibility**: Override priority by specifying source explicitly
 
 ### Use Cases
 
-#### Use Case 1: Custom Overrides
-You have a custom "aws-lambda" icon that you prefer over the terrastruct version:
+#### Use Case 1: Local Overrides
+You have a local "aws-lambda" icon that you prefer over the terrastruct version:
 
-- Search without source → Returns your custom icon first
+- Search without source → Returns your local icon first
 - Want terrastruct version? → Specify `"source": "terrastruct"`
 
 #### Use Case 2: Fallback Strategy
-Your custom library is specialized, terrastruct is comprehensive:
+Your local library is specialized, terrastruct is comprehensive:
 
-- Search for niche icon → Custom source checked first
-- Not in custom? → Automatically falls back to terrastruct
-- Not in terrastruct? → Falls back to local
+- Search for niche icon → Local source checked first
+- Not in local? → Automatically falls back to terrastruct
 
 ## Configuration
 
@@ -100,7 +94,7 @@ Your custom library is specialized, terrastruct is comprehensive:
 Located in `lib/config/index.ts`:
 
 ```typescript
-const searchSourcePriority: StorageSource[] = ["custom", "terrastruct", "local"];
+const searchSourcePriority: StorageSource[] = ["local", "terrastruct"];
 ```
 
 ### Changing Priority Order
@@ -111,10 +105,10 @@ To modify the priority order:
 2. Update the `searchSourcePriority` array in `loadConfig()`
 3. Restart the application
 
-Example - Prioritize terrastruct over custom:
+Example - Prioritize terrastruct over local:
 
 ```typescript
-const searchSourcePriority: StorageSource[] = ["terrastruct", "custom", "local"];
+const searchSourcePriority: StorageSource[] = ["terrastruct", "local"];
 ```
 
 ### Future: Environment Variable Configuration
@@ -125,12 +119,12 @@ To make this configurable via environment variables:
 const priorityEnv = process.env.SEARCH_SOURCE_PRIORITY;
 const searchSourcePriority: StorageSource[] = priorityEnv 
   ? priorityEnv.split(',') as StorageSource[]
-  : ["custom", "terrastruct", "local"];
+  : ["local", "terrastruct"];
 ```
 
 Then set in `.env`:
 ```
-SEARCH_SOURCE_PRIORITY=custom,terrastruct,local
+SEARCH_SOURCE_PRIORITY=local,terrastruct
 ```
 
 ## API Examples
@@ -153,9 +147,9 @@ curl -X POST https://your-api.com/api/icons/search \
 {
   "icons": [
     {
-      "id": "custom-database-xyz",
+      "id": "local-database-xyz",
       "name": "Database Server",
-      "storageSource": "custom",
+      "storageSource": "local",
       ...
     }
   ],
@@ -165,7 +159,7 @@ curl -X POST https://your-api.com/api/icons/search \
 }
 ```
 
-Note: Result came from "custom" source (highest priority).
+Note: Result came from "local" source (highest priority).
 
 ### Example 2: Specific Source Search
 
@@ -214,17 +208,16 @@ curl -X POST https://your-api.com/api/icons/search \
 ```
 
 **Behavior:**
-1. Search custom source + aws category
+1. Search local source + aws category
 2. If no results, search terrastruct source + aws category
-3. If no results, search local source + aws category
 
 ## Debug Logging
 
 The search service logs its priority decisions with the "RAJA" prefix for easy filtering:
 
 ```
-RAJA [IconSearch] No source specified, using priority order: custom -> terrastruct -> local
-RAJA [IconSearch] No results in source: custom, trying next...
+RAJA [IconSearch] No source specified, using priority order: local -> terrastruct
+RAJA [IconSearch] No results in source: local, trying next...
 RAJA [IconSearch] Found 12 results in source: terrastruct
 ```
 
@@ -244,7 +237,7 @@ tail -f logs/application.log | grep "RAJA"
 
 **Configuration** (`lib/config/index.ts`):
 - Defines `searchSourcePriority` array
-- Default: `["custom", "terrastruct", "local"]`
+- Default: `["local", "terrastruct"]`
 
 **Search Service** (`lib/services/icon-search.ts`):
 - `search()` - Main entry point
@@ -284,7 +277,7 @@ async search(request: SearchRequest): Promise<SearchResult> {
 ```typescript
 // Test 1: Verify priority order
 const result = await search({ query: "database" }); // No source
-expect(result.icons[0].storageSource).toBe("custom");
+expect(result.icons[0].storageSource).toBe("local");
 
 // Test 2: Verify fallback
 // Assuming "rare-icon" only exists in terrastruct
@@ -331,14 +324,11 @@ POST /api/icons/search
 **A:** Currently not supported in a single request. You need to make separate requests for each source:
 
 ```bash
-# Request 1: Custom source
-curl -X POST .../search -d '{"query": "db", "source": "custom"}'
+# Request 1: Local source
+curl -X POST .../search -d '{"query": "db", "source": "local"}'
 
 # Request 2: Terrastruct source  
 curl -X POST .../search -d '{"query": "db", "source": "terrastruct"}'
-
-# Request 3: Local source
-curl -X POST .../search -d '{"query": "db", "source": "local"}'
 ```
 
 ### Q: Can I customize priority per request?
@@ -349,9 +339,9 @@ curl -X POST .../search -d '{"query": "db", "source": "local"}'
 
 **A:** No. Pagination (`offset`, `limit`) works within results from a single source. Priority determines which source to use, then pagination applies to that source's results.
 
-### Q: What if multiple sources have the same icon?
+### Q: What if both sources have the same icon?
 
-**A:** Only the icon from the highest-priority source is returned. Lower-priority duplicates are never shown.
+**A:** Only the icon from the highest-priority source (local) is returned. The terrastruct version is never shown.
 
 ## Related Documentation
 

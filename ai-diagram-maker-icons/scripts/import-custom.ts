@@ -151,7 +151,7 @@ async function importCustomIcons() {
       // Generate AI metadata (if not overridden) with context
       const aiMetadata = await generateMetadataWithAI(name, {
         url: `/icons/${relativePath}`,
-        source: "custom",
+        source: "local",
         existingCategory: override.category || categoryFromPath,
       });
 
@@ -167,12 +167,12 @@ async function importCustomIcons() {
 
       // Create icon object (manual overrides take precedence)
       const icon: Icon = {
-        id: generateIconId("custom", name),
+        id: generateIconId("local", name),
         name: override.name || aiMetadata.suggestedName || name,
         keywords: override.keywords || aiMetadata.keywords,
         category,
         subcategory,
-        storageSource: "custom",
+        storageSource: "local",
         url: `/icons/${relativePath}`,
         attribution: "Custom",
         license: "Proprietary",
@@ -187,7 +187,7 @@ async function importCustomIcons() {
 
     // Step 4: Save to file
     console.log("💾 Saving icons to data/icons-custom.json...");
-    await saveIconsToFile("custom", icons);
+    await saveIconsToFile("local", icons);
 
     // Step 5: Summary
     console.log("\n✅ Import complete!");

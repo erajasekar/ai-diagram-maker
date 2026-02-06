@@ -9,10 +9,10 @@ import type { Category } from "@/lib/types/api";
 
 /**
  * Generate categories from all icon sources
- * @param sources - Array of source names (e.g., ['terrastruct', 'custom'])
+ * @param sources - Array of source names (e.g., ['terrastruct', 'local'])
  * @returns Array of categories with icon counts
  */
-export async function generateCategories(sources: string[] = ["terrastruct", "custom"]): Promise<Category[]> {
+export async function generateCategories(sources: string[] = ["terrastruct", "local"]): Promise<Category[]> {
   const categoryMap = new Map<string, number>();
 
   // Read each source file

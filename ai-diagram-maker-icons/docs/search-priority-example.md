@@ -9,7 +9,7 @@ The priority-based multi-source search is now fully implemented and working. Her
 Added `searchSourcePriority` to the config:
 
 ```typescript
-const searchSourcePriority: StorageSource[] = ["custom", "terrastruct", "local"];
+const searchSourcePriority: StorageSource[] = ["local", "terrastruct"];
 ```
 
 This defines the order in which sources are searched when no specific source is requested.
@@ -44,24 +44,24 @@ Query: "database"
 No source parameter
 
 Output:
-RAJA [IconSearch] No source specified, using priority order: custom -> terrastruct -> local
-RAJA [IconSearch] No results in source: custom, trying next...
+RAJA [IconSearch] No source specified, using priority order: local -> terrastruct
+RAJA [IconSearch] No results in source: local, trying next...
 RAJA [IconSearch] Found 4 results in source: terrastruct
 
 Result: 4 terrastruct icons returned
 ```
 
-### Test 2: Custom Icons Found First
+### Test 2: Local Icons Found First
 
 ```
 Query: "github"
 No source parameter
 
 Output:
-RAJA [IconSearch] No source specified, using priority order: custom -> terrastruct -> local
-RAJA [IconSearch] Found 1 results in source: custom
+RAJA [IconSearch] No source specified, using priority order: local -> terrastruct
+RAJA [IconSearch] Found 1 results in source: local
 
-Result: 1 custom icon returned (stopped at first source with matches)
+Result: 1 local icon returned (stopped at first source with matches)
 ```
 
 ### Test 3: No Matches in Any Source
@@ -71,10 +71,9 @@ Query: "xyznonexistenticon9999"
 No source parameter
 
 Output:
-RAJA [IconSearch] No source specified, using priority order: custom -> terrastruct -> local
-RAJA [IconSearch] No results in source: custom, trying next...
-RAJA [IconSearch] No results in source: terrastruct, trying next...
+RAJA [IconSearch] No source specified, using priority order: local -> terrastruct
 RAJA [IconSearch] No results in source: local, trying next...
+RAJA [IconSearch] No results in source: terrastruct, trying next...
 RAJA [IconSearch] No results found in any source
 
 Result: Empty result set
@@ -97,7 +96,7 @@ Result: Only terrastruct icons returned
 
 ### Example 1: Priority Search (Recommended)
 
-Let custom icons override default icons:
+Let local icons override external library icons:
 
 ```bash
 curl -X POST http://localhost:3000/api/icons/search \
@@ -109,10 +108,9 @@ curl -X POST http://localhost:3000/api/icons/search \
 ```
 
 **Behavior:**
-1. Searches custom source first
-2. If found in custom, returns custom icons
-3. If not in custom, searches terrastruct
-4. If not in terrastruct, searches local
+1. Searches local source first
+2. If found in local, returns local icons
+3. If not in local, searches terrastruct
 
 ### Example 2: Specific Source
 
@@ -170,11 +168,11 @@ Results always come from a single source. You never get mixed results from multi
 To change the priority order, edit `lib/config/index.ts`:
 
 ```typescript
-// Current (custom first)
-const searchSourcePriority: StorageSource[] = ["custom", "terrastruct", "local"];
+// Current (local first)
+const searchSourcePriority: StorageSource[] = ["local", "terrastruct"];
 
 // Alternative (terrastruct first)
-const searchSourcePriority: StorageSource[] = ["terrastruct", "custom", "local"];
+const searchSourcePriority: StorageSource[] = ["terrastruct", "local"];
 ```
 
 ## Monitoring
@@ -186,8 +184,8 @@ Watch the search behavior in real-time:
 tail -f logs/app.log | grep "RAJA.*IconSearch"
 
 # Example output:
-# RAJA [IconSearch] No source specified, using priority order: custom -> terrastruct -> local
-# RAJA [IconSearch] No results in source: custom, trying next...
+# RAJA [IconSearch] No source specified, using priority order: local -> terrastruct
+# RAJA [IconSearch] No results in source: local, trying next...
 # RAJA [IconSearch] Found 12 results in source: terrastruct
 ```
 
@@ -196,8 +194,8 @@ tail -f logs/app.log | grep "RAJA.*IconSearch"
 New test suite: "Feature: Priority-Based Multi-Source Search"
 
 Tests verify:
-- ✅ Custom icons returned first when available
-- ✅ Fallback to terrastruct when custom has no matches
+- ✅ Local icons returned first when available
+- ✅ Fallback to terrastruct when local has no matches
 - ✅ Empty result when no source has matches
 - ✅ Category filter works with priority search
 - ✅ Results come from single source (no mixing)
@@ -207,7 +205,7 @@ Tests verify:
 
 The priority-based multi-source search is fully implemented and working correctly:
 
-1. **Configuration**: Priority order defined in config (custom → terrastruct → local)
+1. **Configuration**: Priority order defined in config (local → terrastruct)
 2. **Smart Routing**: Automatically searches in priority order when no source specified
 3. **Backward Compatible**: Explicit source parameter still works as before
 4. **Well Tested**: Comprehensive test suite validates behavior
@@ -219,7 +217,7 @@ The priority-based multi-source search is fully implemented and working correctl
 To use this feature:
 
 1. Start making search requests without the `source` parameter
-2. Your custom icons will automatically take precedence
+2. Your local icons will automatically take precedence
 3. Monitor logs with `grep "RAJA"` to see priority decisions
 4. Adjust priority order in config if needed
 

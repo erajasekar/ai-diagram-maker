@@ -13,7 +13,7 @@ export const IconsDataFileSchema = z.object({
   
   source: z
     .string()
-    .describe("Source identifier (e.g., 'terrastruct', 'custom')"),
+    .describe("Source identifier (e.g., 'terrastruct', 'local')"),
   
   generatedAt: z
     .string()

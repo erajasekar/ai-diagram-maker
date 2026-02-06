@@ -98,8 +98,8 @@ export function extractCategoriesFromMetadata(
 
   // Default for custom icons without metadata
   return {
-    category: "custom",
-    subcategory: "custom",
+    category: "icons",
+    subcategory: "local",
   };
 }
 
