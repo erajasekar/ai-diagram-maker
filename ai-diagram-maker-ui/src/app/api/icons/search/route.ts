@@ -1,15 +1,21 @@
 /**
  * Icon Search API Route - Proxies requests to the external icon search service
+ * Reads ICON_SEARCH_* from process.env directly so runtime env is always used
+ * (avoids config singleton being cached before env is available).
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 
-const ICON_SEARCH_API_URL = 'http://localhost:3001/api/icons/search';
-const ICON_API_KEY = process.env.ICON_API_KEY || '';
+const ICON_SEARCH_URI = '/api/icons/search';
 const TIMEOUT_MS = 5000;
+
+const DEFAULT_ICON_SEARCH_SERVER_URL = 'http://localhost:3000';
 
 export async function GET(request: NextRequest) {
     try {
+        const serverUrl = process.env.ICON_SEARCH_SERVER_URL?.trim() || DEFAULT_ICON_SEARCH_SERVER_URL;
+        const apiKey = process.env.ICON_SEARCH_API_KEY?.trim() || undefined;
+
         const searchParams = request.nextUrl.searchParams;
         const query = searchParams.get('q');
         const limit = searchParams.get('limit') || '1';
@@ -21,8 +27,8 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        if (!ICON_API_KEY) {
-            console.error('❌ ICON_API_KEY environment variable not set');
+        if (!apiKey) {
+            console.error('❌ ICON_SEARCH_API_KEY environment variable not set');
             return NextResponse.json(
                 { error: 'Icon API key not configured' },
                 { status: 500 }
@@ -36,11 +42,12 @@ export async function GET(request: NextRequest) {
         const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
         try {
-            const response = await fetch(ICON_SEARCH_API_URL, {
+            const iconSearchUrl = `${serverUrl.replace(/\/$/, '')}${ICON_SEARCH_URI}`;
+            const response = await fetch(iconSearchUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'x-api-key': ICON_API_KEY,
+                    'x-api-key': apiKey,
                 },
                 body: JSON.stringify({
                     query,

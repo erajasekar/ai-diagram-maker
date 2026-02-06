@@ -72,6 +72,10 @@ interface EnvironmentConfig {
   // Code2Prompt Configuration
   CODE2PROMPT_SERVER_URL?: string;
   CODE2PROMPT_SERVER_API_KEY?: string;
+
+  // Icon Search Configuration (base URL only; path /api/icons/search is appended in code)
+  ICON_SEARCH_SERVER_URL: string;
+  ICON_SEARCH_API_KEY?: string;
 }
 
 // Configuration validation errors
@@ -175,6 +179,10 @@ function loadConfig(): EnvironmentConfig {
       // Code2Prompt (build-time placeholders)
       CODE2PROMPT_SERVER_URL: undefined,
       CODE2PROMPT_SERVER_API_KEY: undefined,
+
+      // Icon Search (build-time placeholders; base URL only, path /api/icons/search is appended in code)
+      ICON_SEARCH_SERVER_URL: 'http://localhost:3000',
+      ICON_SEARCH_API_KEY: undefined,
     };
   }
 
@@ -264,6 +272,10 @@ function loadConfig(): EnvironmentConfig {
     // Code2Prompt Configuration
     CODE2PROMPT_SERVER_URL: process.env.CODE2PROMPT_SERVER_URL,
     CODE2PROMPT_SERVER_API_KEY: process.env.CODE2PROMPT_SERVER_API_KEY,
+
+    // Icon Search Configuration (base URL only; /api/icons/search is appended in code)
+    ICON_SEARCH_SERVER_URL: process.env.ICON_SEARCH_SERVER_URL || 'http://localhost:3000',
+    ICON_SEARCH_API_KEY: process.env.ICON_SEARCH_API_KEY,
   };
 }
 
@@ -516,6 +528,15 @@ class ConfigProxy {
     return {
       serverUrl: cfg.CODE2PROMPT_SERVER_URL,
       apiKey: cfg.CODE2PROMPT_SERVER_API_KEY,
+    };
+  }
+
+  // Icon Search Configuration
+  get icon() {
+    const cfg = getConfig();
+    return {
+      serverUrl: cfg.ICON_SEARCH_SERVER_URL,
+      apiKey: cfg.ICON_SEARCH_API_KEY,
     };
   }
 }
