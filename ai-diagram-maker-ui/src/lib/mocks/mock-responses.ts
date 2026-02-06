@@ -229,6 +229,377 @@ This AWS architecture diagram shows a highly available web application setup wit
     delayMs: 100
   },
   {
+    id: "create-gcp-lb-storage",
+    prompt: "create gcp-lb-storage",
+    response: `I'll create a Google Cloud Platform architecture diagram showing the user request flow through GCP services including Load Balancer, GCE VM, Cloud SQL, and Cloud Storage.
+
+\`\`\`d2
+title: {
+  label: |md
+    # Google Cloud Platform Architecture
+    *User request flow through GCP services*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# External user
+user: User {
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+# Google Cloud Load Balancer
+load_balancer: Google Cloud Load Balancer {
+  shape: hexagon
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+}
+
+# VPC Network container
+vpc: VPC Network {
+  style.fill: "#E1F5FE"
+  style.stroke: "#666666"
+  
+  # GCE VM Instance
+  gce_instance: GCE VM Instance {
+    shape: rectangle
+    style.fill: "#BBDEFB"
+    style.stroke: "#666666"
+    
+    application: Application {
+      shape: rectangle
+      style.fill: "#90CAF9"
+      style.stroke: "#666666"
+    }
+  }
+}
+
+# Cloud SQL Database
+cloud_sql: Cloud SQL (PostgreSQL) {
+  shape: cylinder
+  style.fill: "#E0F7FA"
+  style.stroke: "#666666"
+}
+
+# Google Cloud Storage
+gcs: Google Cloud Storage {
+  shape: cylinder
+  style.fill: "#B2EBF2"
+  style.stroke: "#666666"
+}
+
+# Traffic flow connections
+user -> load_balancer: "1. HTTPS Request"
+load_balancer -> vpc.gce_instance.application: "2. Route traffic"
+vpc.gce_instance.application -> cloud_sql: "3. Database queries\n(PostgreSQL)"
+vpc.gce_instance.application -> gcs: "4. File uploads"
+
+# Set layout direction
+direction: down
+\`\`\`
+
+This GCP architecture diagram shows a typical web application flow where user requests come through Google Cloud Load Balancer, route to a GCE VM instance running the application inside a VPC Network, which then connects to Cloud SQL for database operations and Google Cloud Storage for file management.`,
+    delayMs: 100
+  },
+  {
+    id: "create-azure-api-management",
+    prompt: "create azure-api-management",
+    response: `I'll create an Azure API Management architecture diagram showing the request flow through Azure services including API Management, Azure Function, Redis cache, SQL Database, and Azure Monitor.
+
+\`\`\`d2
+title: {
+  label: |md
+    # Azure API Management Architecture
+    *Request flow through Azure services*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# Azure Subscription container
+azure_subscription: Azure Subscription {
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
+  style.stroke-width: 2
+  
+  # API Management
+  apim: Azure API Management {
+    shape: hexagon
+    style.fill: "#BBDEFB"
+    style.stroke: "#666666"
+  }
+  
+  # Azure Function
+  function: Azure Function {
+    shape: rectangle
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  # Azure Cache for Redis
+  redis: Azure Cache for Redis {
+    shape: cylinder
+    style.fill: "#FFEBEE"
+    style.stroke: "#666666"
+  }
+  
+  # Azure SQL Database
+  sql_db: Azure SQL Database {
+    shape: cylinder
+    style.fill: "#E0F7FA"
+    style.stroke: "#666666"
+  }
+  
+  # Azure Monitor
+  monitor: Azure Monitor {
+    shape: rectangle
+    style.fill: "#F3E5F5"
+    style.stroke: "#666666"
+  }
+  
+  # Connections within subscription
+  apim -> function: "1. Trigger function"
+  function -> redis: "2. Read cached data"
+  function -> sql_db: "3. Write data"
+  
+  # Monitoring connections
+  apim -> monitor: "Track API calls"
+  function -> monitor: "Track execution"
+  redis -> monitor: "Track cache operations"
+  sql_db -> monitor: "Track database operations"
+}
+
+# External HTTP request
+client: HTTP Client {
+  shape: person
+  style.fill: "#FFF3E0"
+  style.stroke: "#666666"
+}
+
+# Client to API Management
+client -> azure_subscription.apim: "HTTP Request"
+
+# Layout direction
+direction: right
+\`\`\`
+
+This Azure architecture diagram shows an API Management setup where HTTP clients call Azure API Management, which triggers an Azure Function. The function reads from Azure Cache for Redis and writes to Azure SQL Database, while Azure Monitor tracks API calls, function execution, cache operations, and database operations.`,
+    delayMs: 100
+  },
+  {
+    id: "create-mobile-app-arch",
+    prompt: "create mobile-app-arch",
+    response: `I'll create a Mobile App Architecture diagram showing event-driven microservices with a message queue.
+
+\`\`\`d2
+title: {
+  label: |md
+    # Mobile App Architecture
+    *Event-driven microservices with message queue*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# Define main components with contextual shapes and colors
+mobile_app: Mobile App {
+  shape: rectangle
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+  style.border-radius: 8
+  style.shadow: true
+}
+
+api_gateway: API Gateway {
+  shape: hexagon
+  style.fill: "#E8F5E8"
+  style.stroke: "#666666"
+  style.shadow: true
+}
+
+user_service: User Service {
+  shape: rectangle
+  style.fill: "#BBDEFB"
+  style.stroke: "#666666"
+  style.border-radius: 5
+  style.shadow: true
+}
+
+notification_service: Notification Service {
+  shape: rectangle
+  style.fill: "#F3E5F5"
+  style.stroke: "#666666"
+  style.border-radius: 5
+  style.shadow: true
+}
+
+message_queue: Message Queue\\n(RabbitMQ) {
+  shape: queue
+  style.fill: "#FFF3E0"
+  style.stroke: "#666666"
+  style.shadow: true
+}
+
+push_notifications: Push Notifications {
+  shape: cloud
+  style.fill: "#FFEBEE"
+  style.stroke: "#666666"
+  style.shadow: true
+}
+
+# Define connections with labels
+mobile_app -> api_gateway: "HTTP/HTTPS Requests" {
+  style.stroke: "#666666"
+  style.stroke-width: 2
+}
+
+api_gateway -> user_service: "Forward User Requests" {
+  style.stroke: "#2196F3"
+  style.stroke-width: 2
+}
+
+api_gateway -> notification_service: "Forward Notification Requests" {
+  style.stroke: "#9C27B0"
+  style.stroke-width: 2
+}
+
+user_service -> message_queue: "Publish Events" {
+  style.stroke: "#FF9800"
+  style.stroke-width: 2
+  style.animated: true
+}
+
+message_queue -> notification_service: "Subscribe & Consume" {
+  style.stroke: "#FF9800"
+  style.stroke-width: 2
+  style.animated: true
+}
+
+notification_service -> push_notifications: "Send Push Notifications" {
+  style.stroke: "#E91E63"
+  style.stroke-width: 2
+}
+
+# Set layout direction
+direction: right
+\`\`\`
+
+This mobile app architecture diagram shows an event-driven flow: the mobile app calls the API Gateway, which forwards requests to the User Service and Notification Service. The User Service publishes events to a RabbitMQ message queue, which the Notification Service consumes to send push notifications.`,
+    delayMs: 100
+  },
+  {
+    id: "create-aws-api-ecs",
+    prompt: "create aws-api-ec2",
+    response: `I'll create an AWS API Gateway to ECS architecture diagram showing a simplified request routing pattern with WAF, VPC Link, ALB, and ECS tasks.
+
+\`\`\`d2
+title: {
+  label: |md
+    # AWS API Gateway to ECS Architecture
+    *Simplified request routing pattern*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# External actors
+client: Client Applications {
+  shape: person
+  style.fill: "#E3F2FD"
+  style.stroke: "#666666"
+}
+
+# AWS Cloud boundary
+aws: AWS Cloud {
+  style.fill: "#FFF3E0"
+  style.stroke: "#FF9900"
+  style.stroke-width: 3
+  
+  # API Gateway with WAF
+  api_gateway: API Gateway + WAF {
+    shape: hexagon
+    style.fill: "#E8F5E8"
+    style.stroke: "#666666"
+  }
+  
+  # VPC boundary
+  vpc: VPC {
+    style.fill: "#E3F2FD"
+    style.stroke: "#1976D2"
+    style.stroke-width: 2
+    
+    # VPC Link
+    vpc_link: VPC Link {
+      shape: rectangle
+      style.fill: "#FFE0B2"
+      style.stroke: "#666666"
+    }
+    
+    # Application Load Balancer
+    alb: Application Load Balancer {
+      shape: rectangle
+      style.fill: "#90CAF9"
+      style.stroke: "#666666"
+    }
+    
+    # ECS Cluster with tasks
+    ecs: ECS Cluster {
+      style.fill: "#A5D6A7"
+      style.stroke: "#666666"
+      
+      tasks: ECS Tasks {
+        shape: rectangle
+        style.fill: "#66BB6A"
+        style.stroke: "#666666"
+      }
+    }
+  }
+  
+  # Monitoring
+  cloudwatch: CloudWatch Logs {
+    shape: cylinder
+    style.fill: "#E0F7FA"
+    style.stroke: "#666666"
+  }
+}
+
+# Main request flow - simplified to single path
+client -> aws.api_gateway: "HTTPS Requests"
+aws.api_gateway -> aws.vpc.vpc_link: "Route to VPC"
+aws.vpc.vpc_link -> aws.vpc.alb: "Forward"
+aws.vpc.alb -> aws.vpc.ecs.tasks: "Load balance"
+
+# Single monitoring connection
+aws.vpc.ecs.tasks -> aws.cloudwatch: "Logs"
+
+# Simplified notes
+notes: {
+  shape: rectangle
+  label: |md
+    **Key Features:**
+    - WAF integrated with API Gateway
+    - Private VPC connectivity via VPC Link
+    - Load balanced ECS tasks
+    - Centralized logging
+  |
+  near: bottom-right
+  style.fill: "#FFEBEE"
+  style.stroke: "#666666"
+}
+
+direction: down
+\`\`\`
+
+This AWS architecture diagram shows API Gateway with WAF receiving HTTPS requests from clients, routing to the VPC via VPC Link, then through the Application Load Balancer to ECS tasks, with CloudWatch Logs for centralized logging.`,
+    delayMs: 100
+  },
+  {
     id: "modify-existing-diagram",
     prompt: "add a load balancer",
     response: `I'll add a load balancer to the existing architecture to improve scalability and reliability.
