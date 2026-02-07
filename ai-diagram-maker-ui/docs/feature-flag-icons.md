@@ -2,7 +2,9 @@
 
 ## Overview
 
-The "Add icons to shapes" feature is controlled by the `ENABLE_ICONS_FEATURE` environment variable. This allows you to enable the feature in development while keeping it disabled in production.
+The "Add icons to shapes" feature is controlled by the `NEXT_PUBLIC_ENABLE_ICONS_FEATURE` environment variable. This allows you to enable the feature in development while keeping it disabled in production.
+
+> **Note**: The `NEXT_PUBLIC_` prefix is required because this feature flag is used in a client component. Without it, you'll get hydration errors due to server/client mismatches. Next.js only exposes `NEXT_PUBLIC_` prefixed variables to the browser.
 
 ## Quick Setup
 
@@ -11,7 +13,7 @@ The "Add icons to shapes" feature is controlled by the `ENABLE_ICONS_FEATURE` en
 Add this line to your `.env.local` file:
 
 ```bash
-ENABLE_ICONS_FEATURE=true
+NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true
 ```
 
 Then restart your development server:
@@ -25,17 +27,17 @@ npm run dev
 Either omit the variable or explicitly set it to false in your production environment:
 
 ```bash
-ENABLE_ICONS_FEATURE=false
+NEXT_PUBLIC_ENABLE_ICONS_FEATURE=false
 ```
 
 ## What It Does
 
-When `ENABLE_ICONS_FEATURE=true`:
+When `NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true`:
 - The sparkles (✨) button appears in the chat input interface
 - Users can toggle icon integration on/off for their diagram generations
 - The button appears next to the file attachment and code upload buttons
 
-When `ENABLE_ICONS_FEATURE=false` (default):
+When `NEXT_PUBLIC_ENABLE_ICONS_FEATURE=false` (default):
 - The icons button is completely hidden from the UI
 - No icon-related functionality is available to users
 
@@ -73,7 +75,7 @@ When `ENABLE_ICONS_FEATURE=false` (default):
 ## Testing
 
 ### Test Enabled State
-1. Set `ENABLE_ICONS_FEATURE=true` in `.env.local`
+1. Set `NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true` in `.env.local`
 2. Restart dev server: `npm run dev`
 3. Open the app in browser
 4. Verify the sparkles button appears in the chat input
@@ -81,7 +83,7 @@ When `ENABLE_ICONS_FEATURE=false` (default):
 6. Verify the button changes appearance when active
 
 ### Test Disabled State
-1. Set `ENABLE_ICONS_FEATURE=false` in `.env.local`
+1. Set `NEXT_PUBLIC_ENABLE_ICONS_FEATURE=false` in `.env.local`
 2. Restart dev server: `npm run dev`
 3. Open the app in browser
 4. Verify the sparkles button does NOT appear in the chat input
@@ -95,13 +97,13 @@ The feature flag is implemented in three places:
 ```typescript
 interface EnvironmentConfig {
   // ... other config
-  ENABLE_ICONS_FEATURE: boolean;
+  NEXT_PUBLIC_ENABLE_ICONS_FEATURE: boolean;
 }
 
 // In ConfigProxy
 get features() {
   return {
-    iconsEnabled: cfg.ENABLE_ICONS_FEATURE,
+    iconsEnabled: cfg.NEXT_PUBLIC_ENABLE_ICONS_FEATURE,
   };
 }
 ```
@@ -140,11 +142,11 @@ interface ModernChatInputProps {
 
 ### Button Not Appearing
 
-**Problem**: The icons button doesn't show up even with `ENABLE_ICONS_FEATURE=true`
+**Problem**: The icons button doesn't show up even with `NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true`
 
 **Solutions**:
 1. Check if you restarted the dev server after changing `.env.local`
-2. Verify the variable name is exactly `ENABLE_ICONS_FEATURE` (case-sensitive)
+2. Verify the variable name is exactly `NEXT_PUBLIC_ENABLE_ICONS_FEATURE` (case-sensitive)
 3. Check browser console for any errors
 4. Verify `.env.local` is in the project root directory
 
@@ -154,7 +156,7 @@ interface ModernChatInputProps {
 
 **Solutions**:
 1. Check production environment variables
-2. Ensure `ENABLE_ICONS_FEATURE` is not set or is set to `false`
+2. Ensure `NEXT_PUBLIC_ENABLE_ICONS_FEATURE` is not set or is set to `false`
 3. Verify the correct environment file is being used
 4. Clear build cache and rebuild: `rm -rf .next && npm run build`
 
@@ -168,10 +170,10 @@ interface ModernChatInputProps {
 
 Once the icons feature is stable and ready for production:
 
-1. Enable in production by setting `ENABLE_ICONS_FEATURE=true`
+1. Enable in production by setting `NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true`
 2. Monitor for issues over 1-2 weeks
 3. If stable, remove the feature flag:
    - Remove the conditional rendering in `ModernChatInput.tsx`
    - Make `iconsEnabled` and `onIconsToggle` required props again
-   - Remove `ENABLE_ICONS_FEATURE` from config
+   - Remove `NEXT_PUBLIC_ENABLE_ICONS_FEATURE` from config
    - Update documentation

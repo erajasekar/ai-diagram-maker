@@ -21,7 +21,7 @@ Feature flags are managed through environment variables and centralized in `src/
 |---------------------|---------|-------------|
 | `ENABLE_MOCK_RESPONSES` | `false` | Enable mock AI responses for testing |
 | `LLM_CACHING_ENABLED` | `false` | Enable LLM response caching |
-| `ENABLE_ICONS_FEATURE` | `false` | Enable the "Add icons to shapes" feature in chat |
+| `NEXT_PUBLIC_ENABLE_ICONS_FEATURE` | `false` | Enable the "Add icons to shapes" feature in chat |
 
 ## Usage
 
@@ -31,7 +31,7 @@ Add the feature flag to your `.env.local` file:
 
 ```bash
 # Enable icons feature
-ENABLE_ICONS_FEATURE=true
+NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true
 
 # Disable mock responses (default is false anyway)
 ENABLE_MOCK_RESPONSES=false
@@ -85,8 +85,8 @@ interface EnvironmentConfig {
   // Feature Flags
   ENABLE_MOCK_RESPONSES: boolean;
   LLM_CACHING_ENABLED: boolean;
-  ENABLE_ICONS_FEATURE: boolean;
-  ENABLE_MY_NEW_FEATURE: boolean; // Add your new flag here
+  NEXT_PUBLIC_ENABLE_ICONS_FEATURE: boolean;
+  NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE: boolean; // Add your new flag here
 }
 ```
 
@@ -100,8 +100,8 @@ if (isBuildTime()) {
     // ... other config ...
     ENABLE_MOCK_RESPONSES: false,
     LLM_CACHING_ENABLED: false,
-    ENABLE_ICONS_FEATURE: false,
-    ENABLE_MY_NEW_FEATURE: false, // Add default for build time
+    NEXT_PUBLIC_ENABLE_ICONS_FEATURE: false,
+    NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE: false, // Add default for build time
     // ... rest of config ...
   };
 }
@@ -118,8 +118,8 @@ return {
   // Feature Flags
   ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
   LLM_CACHING_ENABLED: parseBoolean(process.env.LLM_CACHING_ENABLED, false),
-  ENABLE_ICONS_FEATURE: parseBoolean(process.env.ENABLE_ICONS_FEATURE, false),
-  ENABLE_MY_NEW_FEATURE: parseBoolean(process.env.ENABLE_MY_NEW_FEATURE, false), // Add here
+  NEXT_PUBLIC_ENABLE_ICONS_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_ICONS_FEATURE, false),
+  NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE, false), // Add here
   
   // ... rest of config ...
 };
@@ -139,8 +139,8 @@ class ConfigProxy {
     return {
       mockResponses: cfg.ENABLE_MOCK_RESPONSES,
       llmCachingEnabled: cfg.LLM_CACHING_ENABLED,
-      iconsEnabled: cfg.ENABLE_ICONS_FEATURE,
-      myNewFeature: cfg.ENABLE_MY_NEW_FEATURE, // Add here with a nice name
+      iconsEnabled: cfg.NEXT_PUBLIC_ENABLE_ICONS_FEATURE,
+      myNewFeature: cfg.NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE, // Add here with a nice name
     };
   }
 }
@@ -159,20 +159,21 @@ const showMyFeature = config.features.myNewFeature;
 ## Best Practices
 
 1. **Default to Disabled**: New features should default to `false` in production
-2. **Clear Naming**: Use descriptive names like `ENABLE_FEATURE_NAME` 
-3. **Documentation**: Update this file when adding new feature flags
-4. **Environment Separation**: 
+2. **Clear Naming**: Use descriptive names like `ENABLE_FEATURE_NAME` or `NEXT_PUBLIC_ENABLE_FEATURE_NAME`
+3. **Use NEXT_PUBLIC_ for Client Components**: If the feature flag is used in a client component ("use client"), prefix it with `NEXT_PUBLIC_` to avoid hydration mismatches. This ensures the variable is available on both server and client.
+4. **Documentation**: Update this file when adding new feature flags
+5. **Environment Separation**: 
    - Use `.env.local` for development
    - Use `.env.prod` for production
    - Never commit `.env` files to git
-5. **Cleanup**: Remove feature flags once features are stable and fully rolled out
-6. **Testing**: Test both enabled and disabled states of features
+6. **Cleanup**: Remove feature flags once features are stable and fully rolled out
+7. **Testing**: Test both enabled and disabled states of features
 
 ## Example: Icons Feature Implementation
 
 The icons feature is a good example of feature flag implementation:
 
-1. **Environment Variable**: `ENABLE_ICONS_FEATURE`
+1. **Environment Variable**: `NEXT_PUBLIC_ENABLE_ICONS_FEATURE`
 2. **Config Access**: `config.features.iconsEnabled`
 3. **Component Usage**: In `ModernChatInput.tsx`:
 
@@ -219,14 +220,14 @@ If you get build errors after adding a feature flag:
 ### Development
 ```bash
 # .env.local
-ENABLE_ICONS_FEATURE=true
+NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true
 ENABLE_MOCK_RESPONSES=false
 ```
 
 ### Production
 ```bash
 # .env.prod or production environment
-ENABLE_ICONS_FEATURE=false
+NEXT_PUBLIC_ENABLE_ICONS_FEATURE=false
 ENABLE_MOCK_RESPONSES=false
 ```
 

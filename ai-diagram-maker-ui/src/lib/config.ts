@@ -31,7 +31,7 @@ interface EnvironmentConfig {
   // Feature Flags
   ENABLE_MOCK_RESPONSES: boolean;
   LLM_CACHING_ENABLED: boolean;
-  ENABLE_ICONS_FEATURE: boolean;
+  NEXT_PUBLIC_ENABLE_ICONS_FEATURE: boolean;
 
   // Database Configuration
   DATABASE_URL?: string;
@@ -145,7 +145,7 @@ function loadConfig(): EnvironmentConfig {
       AI_TEMPERATURE: 0.0,
       ENABLE_MOCK_RESPONSES: false,
       LLM_CACHING_ENABLED: false,
-      ENABLE_ICONS_FEATURE: false,
+      NEXT_PUBLIC_ENABLE_ICONS_FEATURE: false,
       DATABASE_URL: undefined,
       USE_PRISMA_ACCELERATE: false,
       NEXT_PUBLIC_D2_LAYOUT: 'dagre',
@@ -223,7 +223,7 @@ function loadConfig(): EnvironmentConfig {
     // Feature Flags
     ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
     LLM_CACHING_ENABLED: parseBoolean(process.env.LLM_CACHING_ENABLED, false),
-    ENABLE_ICONS_FEATURE: parseBoolean(process.env.ENABLE_ICONS_FEATURE, false),
+    NEXT_PUBLIC_ENABLE_ICONS_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_ICONS_FEATURE, false),
 
     // Database
     DATABASE_URL: process.env.DATABASE_URL,
@@ -423,7 +423,7 @@ class ConfigProxy {
     return {
       mockResponses: cfg.ENABLE_MOCK_RESPONSES,
       llmCachingEnabled: cfg.LLM_CACHING_ENABLED,
-      iconsEnabled: cfg.ENABLE_ICONS_FEATURE,
+      iconsEnabled: cfg.NEXT_PUBLIC_ENABLE_ICONS_FEATURE,
     };
   }
 
