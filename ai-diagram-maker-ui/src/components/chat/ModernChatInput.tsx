@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
+import { config } from "@/lib/config";
 
 interface ModernChatInputProps {
   input: string;
@@ -19,8 +20,8 @@ interface ModernChatInputProps {
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams
-  iconsEnabled: boolean;
-  onIconsToggle: (enabled: boolean) => void;
+  iconsEnabled?: boolean;
+  onIconsToggle?: (enabled: boolean) => void;
 }
 
 export const ModernChatInput = ({
@@ -35,12 +36,15 @@ export const ModernChatInput = ({
   onTriggerFileInput,
   onTriggerCodeUpload,
   showCodeUpload = true, // Default to true (enabled) for backward compatibility
-  iconsEnabled,
+  iconsEnabled = false,
   onIconsToggle
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
+  
+  // Check if icons feature is enabled via feature flag
+  const showIconsButton = config.features.iconsEnabled;
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
@@ -178,25 +182,27 @@ export const ModernChatInput = ({
               >
                 <Code2 className="w-4 h-4" />
               </Button>
-              <Button
-                type="button"
-                variant={iconsEnabled ? "default" : "ghost"}
-                size="sm"
-                onClick={() => onIconsToggle(!iconsEnabled)}
-                disabled={!hasCredits}
-                className={cn(
-                  "h-8 w-8 p-0 rounded-full transition-all duration-200",
-                  "hover:bg-muted/80 hover:scale-105",
-                  "disabled:opacity-50 disabled:cursor-not-allowed",
-                  iconsEnabled && "bg-primary/10 hover:bg-primary/20"
-                )}
-                title={iconsEnabled ? "Icons enabled" : "Add icons to shapes"}
-              >
-                <Sparkles className={cn(
-                  "w-4 h-4",
-                  iconsEnabled && "text-primary"
-                )} />
-              </Button>
+              {showIconsButton && onIconsToggle && (
+                <Button
+                  type="button"
+                  variant={iconsEnabled ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => onIconsToggle(!iconsEnabled)}
+                  disabled={!hasCredits}
+                  className={cn(
+                    "h-8 w-8 p-0 rounded-full transition-all duration-200",
+                    "hover:bg-muted/80 hover:scale-105",
+                    "disabled:opacity-50 disabled:cursor-not-allowed",
+                    iconsEnabled && "bg-primary/10 hover:bg-primary/20"
+                  )}
+                  title={iconsEnabled ? "Icons enabled" : "Add icons to shapes"}
+                >
+                  <Sparkles className={cn(
+                    "w-4 h-4",
+                    iconsEnabled && "text-primary"
+                  )} />
+                </Button>
+              )}
             </div>
 
             {/* Right side - Send/Upgrade button */}
