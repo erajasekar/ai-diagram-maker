@@ -241,3 +241,34 @@ For detailed information, see [D2 Node Analyzer Workflow Guide](../../docs/d2-no
 - Only latest revision per diagram is analyzed
 - ERD/UML class diagrams are automatically filtered
 - Empty diagrams (< 3 lines) are automatically skipped
+
+---
+
+## Icon Availability Automation
+
+### `update-icon-availability.ts` - Automate Icon Availability Check
+
+Automates the process of checking icon availability for D2 nodes listed in the markdown file.
+
+**Quick Start:**
+
+```bash
+# 1. Start the Next.js server (in a separate terminal from project root)
+npm run dev
+
+# 2. Run the script (from project root)
+tsx scripts/d2-node-analyzer/update-icon-availability.ts
+```
+
+**What it does:**
+- Searches for icons for each node name using the icon search API
+- Updates the markdown table with checkboxes and icon URLs
+- Creates a backup file before making changes
+- Processes ~167 nodes (takes about 1-2 minutes)
+
+**Detailed documentation:** See `/docs/scripts/icon-availability-automation.md`
+
+**Files:**
+- `sortlisted-icons-phase1.md` - Main markdown file with node icon availability data
+- `update-icon-availability.ts` - Automation script
+- `sortlisted-icons-phase1.backup.[timestamp].md` - Auto-generated backup files
