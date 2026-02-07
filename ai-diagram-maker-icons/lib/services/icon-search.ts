@@ -88,6 +88,12 @@ class IconSearchService {
     const config = getConfig();
     const searchSourcePriority = config.searchSourcePriority;
 
+    // If searchSourcePriority is empty, search all icons from all sources
+    if (searchSourcePriority.length === 0) {
+      console.log(`RAJA [IconSearch] No source priority set, searching all icons from all sources`);
+      return this._searchAllSources(request, offset, limit, startTime);
+    }
+
     console.log(`RAJA [IconSearch] No source specified, using priority order: ${searchSourcePriority.join(" -> ")}`);
 
     // Search sources in priority order, return results from first source with matches
@@ -109,6 +115,55 @@ class IconSearchService {
     return {
       icons: [],
       total: 0,
+      query: request.query,
+      took: parseFloat(took.toFixed(2)),
+    };
+  }
+
+  /**
+   * Search for icons across all sources
+   * Returns best matching icons from all sources combined
+   * @param request Search request with query and filters
+   * @param offset Pagination offset
+   * @param limit Maximum results to return
+   * @param startTime Performance timing start
+   * @returns SearchResult with matched icons and metadata
+   * @private
+   */
+  private async _searchAllSources(
+    request: SearchRequest,
+    offset: number,
+    limit: number,
+    startTime: number
+  ): Promise<SearchResult> {
+    // Apply filters by narrowing the search corpus
+    let iconsToSearch = this.allIcons;
+
+    // Filter by category if specified (no source filtering)
+    if (request.category) {
+      iconsToSearch = iconsToSearch.filter((icon) => icon.category === request.category);
+    }
+
+    // Create Fuse instance for filtered icons or reuse main index
+    const fuse = iconsToSearch === this.allIcons
+      ? this.fuse!
+      : new Fuse(iconsToSearch, FUSE_OPTIONS);
+
+    const results = fuse.search(request.query);
+
+    const total = results.length;
+
+    const icons = results
+      .slice(offset, offset + limit)
+      .map((result) => result.item);
+
+    const took = performance.now() - startTime;
+
+    console.log(`RAJA [IconSearch] Found ${total} results across all sources`);
+
+    return {
+      icons,
+      total,
       query: request.query,
       took: parseFloat(took.toFixed(2)),
     };

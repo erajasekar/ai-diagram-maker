@@ -32,7 +32,7 @@ export function loadConfig(): Config {
 
   // Default search source priority: local -> terrastruct
   // Search local first (highest priority), if no results, try terrastruct
-  const searchSourcePriority: StorageSource[] = ["local", "terrastruct"];
+  const searchSourcePriority: StorageSource[] = [];
 
   // Validate required variables
   if (!apiKey && nodeEnv !== "test") {

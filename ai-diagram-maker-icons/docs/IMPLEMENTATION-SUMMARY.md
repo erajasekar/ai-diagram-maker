@@ -38,7 +38,7 @@ POST /api/icons/search
 **Location**: `lib/config/index.ts`
 
 ```typescript
-const searchSourcePriority: StorageSource[] = ["local", "terrastruct"];
+const searchSourcePriority: StorageSource[] = [ "terrastruct", "local"];
 ```
 
 **Current Priority**:
