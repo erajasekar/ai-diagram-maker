@@ -48,6 +48,16 @@ The generated markdown file includes:
 
 ## Customization
 
+### Change Domain URL
+
+The script uses `https://icons.aidiagrammaker.com` as the base domain for local icons. To change it, edit the `DOMAIN_URL` constant:
+
+```typescript
+const DOMAIN_URL = "https://icons.aidiagrammaker.com";
+```
+
+**Note**: Terrastruct icons always use their original URLs (`https://icons.terrastruct.com/...`) while local icons use the configured domain.
+
 ### Change Output Location
 
 Edit the `OUTPUT_FILE` constant in the script:
@@ -104,8 +114,8 @@ npm run visualize:icons
 
 ### Images Not Displaying
 
-- **Terrastruct icons**: Check if the URLs are accessible (require internet connection)
-- **Local icons**: Check if the URLs match the Next.js public folder structure (`/icons/...`)
+- **Terrastruct icons**: Check if the URLs are accessible (require internet connection) - uses `https://icons.terrastruct.com/...`
+- **Local icons**: Check if the domain is accessible (require internet connection) - uses `https://icons.aidiagrammaker.com/icons/...`
 
 ### Large File Size
 

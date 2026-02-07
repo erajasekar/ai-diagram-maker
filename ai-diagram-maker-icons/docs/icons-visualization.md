@@ -1,6 +1,6 @@
 # Icons Visualization
 
-Generated on: 2026-02-07T16:49:21.034Z
+Generated on: 2026-02-07T16:56:07.481Z
 
 **Total Icons:** 1872
 - Terrastruct: 1447
@@ -1474,431 +1474,431 @@ Generated on: 2026-02-07T16:49:21.034Z
 
 | Icon | Name | Category | Subcategory | Keywords |
 |------|------|----------|-------------|----------|
-| <img src="/icons/dev/.NET-core.svg" width="24" height="24" alt=".NET Core" /> | .NET Core | dev | dev | .net, core |
-| <img src="/icons/dev/.NET.svg" width="24" height="24" alt=".NET" /> | .NET | dev | dev | .net |
-| <img src="/icons/dev/AArch64.svg" width="24" height="24" alt="AArch64" /> | AArch64 | dev | dev | aarch64 |
-| <img src="/icons/dev/APL.svg" width="24" height="24" alt="APL" /> | APL | dev | dev | apl |
-| <img src="/icons/dev/AWS.svg" width="24" height="24" alt="AWS" /> | AWS | dev | dev | aws, cloud, hosting |
-| <img src="/icons/dev/Adobe-Commerce-(Magneto).svg" width="24" height="24" alt="Adobe Commerce (Magneto)" /> | Adobe Commerce (Magneto) | dev | dev | adobe, commerce, (magneto) |
-| <img src="/icons/dev/Adobe-Illustrator.svg" width="24" height="24" alt="Adobe Illustrator" /> | Adobe Illustrator | dev | dev | adobe, illustrator |
-| <img src="/icons/dev/Adobe-Photoshop.svg" width="24" height="24" alt="Adobe Photoshop" /> | Adobe Photoshop | dev | dev | adobe, photoshop |
-| <img src="/icons/dev/Adobe-Premiere-Pro.svg" width="24" height="24" alt="Adobe Premiere Pro" /> | Adobe Premiere Pro | dev | dev | adobe, premiere, pro |
-| <img src="/icons/dev/Adobe-XD.svg" width="24" height="24" alt="Adobe XD" /> | Adobe XD | dev | dev | adobe, xd |
-| <img src="/icons/dev/AdonisJS.svg" width="24" height="24" alt="AdonisJS" /> | AdonisJS | dev | dev | adonisjs |
-| <img src="/icons/dev/After-Effects.svg" width="24" height="24" alt="After Effects" /> | After Effects | dev | dev | after, effects |
-| <img src="/icons/dev/Akka.svg" width="24" height="24" alt="Akka" /> | Akka | dev | dev | akka |
-| <img src="/icons/dev/Algolia.svg" width="24" height="24" alt="Algolia" /> | Algolia | dev | dev | algolia |
-| <img src="/icons/dev/Alpine.js.svg" width="24" height="24" alt="Alpine.js" /> | Alpine.js | dev | dev | alpine.js |
-| <img src="/icons/dev/Anaconda.svg" width="24" height="24" alt="Anaconda" /> | Anaconda | dev | dev | anaconda |
-| <img src="/icons/dev/Android-Studio.svg" width="24" height="24" alt="Android Studio" /> | Android Studio | dev | dev | android, studio |
-| <img src="/icons/dev/Android.svg" width="24" height="24" alt="Android" /> | Android | dev | dev | android |
-| <img src="/icons/dev/Angular.svg" width="24" height="24" alt="Angular" /> | Angular | dev | dev | angular |
-| <img src="/icons/dev/AngularJS.svg" width="24" height="24" alt="AngularJS" /> | AngularJS | dev | dev | angularjs |
-| <img src="/icons/dev/Ansible.svg" width="24" height="24" alt="Ansible" /> | Ansible | dev | dev | ansible |
-| <img src="/icons/dev/Ant-Design.svg" width="24" height="24" alt="Ant Design" /> | Ant Design | dev | dev | ant, design |
-| <img src="/icons/dev/Apache-Airflow.svg" width="24" height="24" alt="Apache Airflow" /> | Apache Airflow | dev | dev | apache, airflow |
-| <img src="/icons/dev/Apache-Cassandra.svg" width="24" height="24" alt="Apache Cassandra" /> | Apache Cassandra | dev | dev | apache, cassandra |
-| <img src="/icons/dev/Apache-Groovy.svg" width="24" height="24" alt="Apache Groovy" /> | Apache Groovy | dev | dev | apache, groovy |
-| <img src="/icons/dev/Apache-Hadoop.svg" width="24" height="24" alt="Apache Hadoop" /> | Apache Hadoop | dev | dev | apache, hadoop |
-| <img src="/icons/dev/Apache-Kafka.svg" width="24" height="24" alt="Apache Kafka" /> | Apache Kafka | dev | dev | apache, kafka |
-| <img src="/icons/dev/Apache-Maven.svg" width="24" height="24" alt="Apache Maven" /> | Apache Maven | dev | dev | apache, maven |
-| <img src="/icons/dev/Apache-Spark.svg" width="24" height="24" alt="Apache Spark" /> | Apache Spark | dev | dev | apache, spark |
-| <img src="/icons/dev/Apache-Subversion.svg" width="24" height="24" alt="Apache Subversion" /> | Apache Subversion | dev | dev | apache, subversion |
-| <img src="/icons/dev/Apache-Tomcat.svg" width="24" height="24" alt="Apache Tomcat" /> | Apache Tomcat | dev | dev | apache, tomcat |
-| <img src="/icons/dev/Apache.svg" width="24" height="24" alt="Apache" /> | Apache | dev | dev | apache |
-| <img src="/icons/dev/Appcelerator.svg" width="24" height="24" alt="Appcelerator" /> | Appcelerator | dev | dev | appcelerator |
-| <img src="/icons/dev/Apple-Safari.svg" width="24" height="24" alt="Apple Safari" /> | Apple Safari | dev | dev | apple, safari |
-| <img src="/icons/dev/Apple.svg" width="24" height="24" alt="Apple" /> | Apple | dev | dev | apple |
-| <img src="/icons/dev/Appwrite.svg" width="24" height="24" alt="Appwrite" /> | Appwrite | dev | dev | appwrite |
-| <img src="/icons/dev/Arch-Linux.svg" width="24" height="24" alt="Arch Linux" /> | Arch Linux | dev | dev | arch, linux |
-| <img src="/icons/dev/Arduino.svg" width="24" height="24" alt="Arduino" /> | Arduino | dev | dev | arduino |
-| <img src="/icons/dev/Argo-CD.svg" width="24" height="24" alt="Argo CD" /> | Argo CD | dev | dev | argo, cd |
-| <img src="/icons/dev/Astro.svg" width="24" height="24" alt="Astro" /> | Astro | dev | dev | astro |
-| <img src="/icons/dev/Atom.svg" width="24" height="24" alt="Atom" /> | Atom | dev | dev | atom |
-| <img src="/icons/dev/Autodesk-Maya.svg" width="24" height="24" alt="Autodesk Maya" /> | Autodesk Maya | dev | dev | autodesk, maya |
-| <img src="/icons/dev/Autodesk-ShotGrid.svg" width="24" height="24" alt="Autodesk ShotGrid" /> | Autodesk ShotGrid | dev | dev | autodesk, shotgrid |
-| <img src="/icons/dev/Awk.svg" width="24" height="24" alt="Awk" /> | Awk | dev | dev | awk |
-| <img src="/icons/dev/Azios.svg" width="24" height="24" alt="Azios" /> | Azios | dev | dev | azios |
-| <img src="/icons/dev/Azure-Devops.svg" width="24" height="24" alt="Azure Devops" /> | Azure Devops | dev | dev | azure, devops, cloud, hosting |
-| <img src="/icons/dev/Azure-SQL-Database.svg" width="24" height="24" alt="Azure SQL Database" /> | Azure SQL Database | dev | dev | azure, sql, database, db, storage, data, cloud, hosting |
-| <img src="/icons/dev/Azure.svg" width="24" height="24" alt="Azure" /> | Azure | dev | dev | azure, cloud, hosting |
-| <img src="/icons/dev/Babel.svg" width="24" height="24" alt="Babel" /> | Babel | dev | dev | babel |
-| <img src="/icons/dev/Backbone.js.svg" width="24" height="24" alt="Backbone.js" /> | Backbone.js | dev | dev | backbone.js |
-| <img src="/icons/dev/Ballerina.svg" width="24" height="24" alt="Ballerina" /> | Ballerina | dev | dev | ballerina |
-| <img src="/icons/dev/Bamboo.svg" width="24" height="24" alt="Bamboo" /> | Bamboo | dev | dev | bamboo |
-| <img src="/icons/dev/Bash.svg" width="24" height="24" alt="Bash" /> | Bash | dev | dev | bash |
-| <img src="/icons/dev/Behance.svg" width="24" height="24" alt="Behance" /> | Behance | dev | dev | behance |
-| <img src="/icons/dev/BitBucket.svg" width="24" height="24" alt="BitBucket" /> | BitBucket | dev | dev | bitbucket |
-| <img src="/icons/dev/Blender.svg" width="24" height="24" alt="Blender" /> | Blender | dev | dev | blender |
-| <img src="/icons/dev/Bootstrap.svg" width="24" height="24" alt="Bootstrap" /> | Bootstrap | dev | dev | bootstrap |
-| <img src="/icons/dev/Bower.svg" width="24" height="24" alt="Bower" /> | Bower | dev | dev | bower |
-| <img src="/icons/dev/BrowserStack.svg" width="24" height="24" alt="BrowserStack" /> | BrowserStack | dev | dev | browserstack |
-| <img src="/icons/dev/Bulma.svg" width="24" height="24" alt="Bulma" /> | Bulma | dev | dev | bulma |
-| <img src="/icons/dev/Bun.svg" width="24" height="24" alt="Bun" /> | Bun | dev | dev | bun |
-| <img src="/icons/dev/C#-(CSharp).svg" width="24" height="24" alt="C# (CSharp)" /> | C# (CSharp) | dev | dev | c#, (csharp) |
-| <img src="/icons/dev/C++-(CPlusPlus).svg" width="24" height="24" alt="C++ (CPlusPlus)" /> | C++ (CPlusPlus) | dev | dev | c++, (cplusplus) |
-| <img src="/icons/dev/C.svg" width="24" height="24" alt="C" /> | C | dev | dev | icon |
-| <img src="/icons/dev/CLion.svg" width="24" height="24" alt="CLion" /> | CLion | dev | dev | clion |
-| <img src="/icons/dev/CMake.svg" width="24" height="24" alt="CMake" /> | CMake | dev | dev | cmake |
-| <img src="/icons/dev/CSS3.svg" width="24" height="24" alt="CSS3" /> | CSS3 | dev | dev | css3 |
-| <img src="/icons/dev/Cairo-Graphics.svg" width="24" height="24" alt="Cairo Graphics" /> | Cairo Graphics | dev | dev | cairo, graphics |
-| <img src="/icons/dev/CakePHP.svg" width="24" height="24" alt="CakePHP" /> | CakePHP | dev | dev | cakephp |
-| <img src="/icons/dev/Canva.svg" width="24" height="24" alt="Canva" /> | Canva | dev | dev | canva |
-| <img src="/icons/dev/Capacitor.svg" width="24" height="24" alt="Capacitor" /> | Capacitor | dev | dev | capacitor |
-| <img src="/icons/dev/CentOS.svg" width="24" height="24" alt="CentOS" /> | CentOS | dev | dev | centos |
-| <img src="/icons/dev/Chrome.svg" width="24" height="24" alt="Chrome" /> | Chrome | dev | dev | chrome |
-| <img src="/icons/dev/CircleCI.svg" width="24" height="24" alt="CircleCI" /> | CircleCI | dev | dev | circleci |
-| <img src="/icons/dev/Clarity.svg" width="24" height="24" alt="Clarity" /> | Clarity | dev | dev | clarity |
-| <img src="/icons/dev/Clojure.svg" width="24" height="24" alt="Clojure" /> | Clojure | dev | dev | clojure |
-| <img src="/icons/dev/ClojureScript.svg" width="24" height="24" alt="ClojureScript" /> | ClojureScript | dev | dev | clojurescript |
-| <img src="/icons/dev/Cloudflare-Workers.svg" width="24" height="24" alt="Cloudflare Workers" /> | Cloudflare Workers | dev | dev | cloudflare, workers |
-| <img src="/icons/dev/Cloudflare.svg" width="24" height="24" alt="Cloudflare" /> | Cloudflare | dev | dev | cloudflare |
-| <img src="/icons/dev/CodeIgniter.svg" width="24" height="24" alt="CodeIgniter" /> | CodeIgniter | dev | dev | codeigniter |
-| <img src="/icons/dev/CodePen.svg" width="24" height="24" alt="CodePen" /> | CodePen | dev | dev | codepen |
-| <img src="/icons/dev/Codeac.svg" width="24" height="24" alt="Codeac" /> | Codeac | dev | dev | codeac |
-| <img src="/icons/dev/Codecov.svg" width="24" height="24" alt="Codecov" /> | Codecov | dev | dev | codecov |
-| <img src="/icons/dev/CoffeeScript.svg" width="24" height="24" alt="CoffeeScript" /> | CoffeeScript | dev | dev | coffeescript |
-| <img src="/icons/dev/Composer.svg" width="24" height="24" alt="Composer" /> | Composer | dev | dev | composer |
-| <img src="/icons/dev/Confluence.svg" width="24" height="24" alt="Confluence" /> | Confluence | dev | dev | confluence |
-| <img src="/icons/dev/Consul.svg" width="24" height="24" alt="Consul" /> | Consul | dev | dev | consul |
-| <img src="/icons/dev/Contao.svg" width="24" height="24" alt="Contao" /> | Contao | dev | dev | contao |
-| <img src="/icons/dev/Core-js.svg" width="24" height="24" alt="Core Js" /> | Core Js | dev | dev | core, js |
-| <img src="/icons/dev/Cosmos-BD.svg" width="24" height="24" alt="Cosmos BD" /> | Cosmos BD | dev | dev | cosmos, bd |
-| <img src="/icons/dev/CouchDB.svg" width="24" height="24" alt="CouchDB" /> | CouchDB | dev | dev | couchdb |
-| <img src="/icons/dev/Crystal.svg" width="24" height="24" alt="Crystal" /> | Crystal | dev | dev | crystal |
-| <img src="/icons/dev/Cucumber.svg" width="24" height="24" alt="Cucumber" /> | Cucumber | dev | dev | cucumber |
-| <img src="/icons/dev/Cypress.svg" width="24" height="24" alt="Cypress" /> | Cypress | dev | dev | cypress |
-| <img src="/icons/dev/D3.js.svg" width="24" height="24" alt="D3.js" /> | D3.js | dev | dev | d3.js |
-| <img src="/icons/dev/DBeaver.svg" width="24" height="24" alt="DBeaver" /> | DBeaver | dev | dev | dbeaver |
-| <img src="/icons/dev/Dart.svg" width="24" height="24" alt="Dart" /> | Dart | dev | dev | dart |
-| <img src="/icons/dev/DataGrip.svg" width="24" height="24" alt="DataGrip" /> | DataGrip | dev | dev | datagrip |
-| <img src="/icons/dev/DataSpell.svg" width="24" height="24" alt="DataSpell" /> | DataSpell | dev | dev | dataspell |
-| <img src="/icons/dev/Debian.svg" width="24" height="24" alt="Debian" /> | Debian | dev | dev | debian |
-| <img src="/icons/dev/Deno.svg" width="24" height="24" alt="Deno" /> | Deno | dev | dev | deno |
-| <img src="/icons/dev/Devicon.svg" width="24" height="24" alt="Devicon" /> | Devicon | dev | dev | devicon |
-| <img src="/icons/dev/Digital-Ocean.svg" width="24" height="24" alt="Digital Ocean" /> | Digital Ocean | dev | dev | digital, ocean |
-| <img src="/icons/dev/Discord.js.svg" width="24" height="24" alt="Discord.js" /> | Discord.js | dev | dev | discord.js |
-| <img src="/icons/dev/Django-REST.svg" width="24" height="24" alt="Django REST" /> | Django REST | dev | dev | django, rest |
-| <img src="/icons/dev/Django.svg" width="24" height="24" alt="Django" /> | Django | dev | dev | django |
-| <img src="/icons/dev/Docker.svg" width="24" height="24" alt="Docker" /> | Docker | dev | dev | docker |
-| <img src="/icons/dev/Doctrine.svg" width="24" height="24" alt="Doctrine" /> | Doctrine | dev | dev | doctrine |
-| <img src="/icons/dev/Dropwizard.svg" width="24" height="24" alt="Dropwizard" /> | Dropwizard | dev | dev | dropwizard |
-| <img src="/icons/dev/Drupal.svg" width="24" height="24" alt="Drupal" /> | Drupal | dev | dev | drupal |
-| <img src="/icons/dev/ESLint.svg" width="24" height="24" alt="ESLint" /> | ESLint | dev | dev | eslint |
-| <img src="/icons/dev/Eclipse-Ceylon.svg" width="24" height="24" alt="Eclipse Ceylon" /> | Eclipse Ceylon | dev | dev | eclipse, ceylon |
-| <img src="/icons/dev/Eclipse-IDE.svg" width="24" height="24" alt="Eclipse IDE" /> | Eclipse IDE | dev | dev | eclipse, ide |
-| <img src="/icons/dev/Eclipse-Vert.x.svg" width="24" height="24" alt="Eclipse Vert.x" /> | Eclipse Vert.x | dev | dev | eclipse, vert.x |
-| <img src="/icons/dev/Elastic-Beats.svg" width="24" height="24" alt="Elastic Beats" /> | Elastic Beats | dev | dev | elastic, beats |
-| <img src="/icons/dev/Elastic-Search.svg" width="24" height="24" alt="Elastic Search" /> | Elastic Search | dev | dev | elastic, search |
-| <img src="/icons/dev/Electron.svg" width="24" height="24" alt="Electron" /> | Electron | dev | dev | electron |
-| <img src="/icons/dev/Eleventy-(11ty).svg" width="24" height="24" alt="Eleventy (11ty)" /> | Eleventy (11ty) | dev | dev | eleventy, (11ty) |
-| <img src="/icons/dev/Elixir.svg" width="24" height="24" alt="Elixir" /> | Elixir | dev | dev | elixir |
-| <img src="/icons/dev/Elm.svg" width="24" height="24" alt="Elm" /> | Elm | dev | dev | elm |
-| <img src="/icons/dev/Embedded-C.svg" width="24" height="24" alt="Embedded C" /> | Embedded C | dev | dev | embedded |
-| <img src="/icons/dev/Ember.js.svg" width="24" height="24" alt="Ember.js" /> | Ember.js | dev | dev | ember.js |
-| <img src="/icons/dev/Envoy.svg" width="24" height="24" alt="Envoy" /> | Envoy | dev | dev | envoy |
-| <img src="/icons/dev/Erlang.svg" width="24" height="24" alt="Erlang" /> | Erlang | dev | dev | erlang |
-| <img src="/icons/dev/Express.svg" width="24" height="24" alt="Express" /> | Express | dev | dev | express |
-| <img src="/icons/dev/FSharp-(F#).svg" width="24" height="24" alt="FSharp (F#)" /> | FSharp (F#) | dev | dev | fsharp, (f#) |
-| <img src="/icons/dev/Facebook.svg" width="24" height="24" alt="Facebook" /> | Facebook | dev | dev | facebook |
-| <img src="/icons/dev/FastAPI.svg" width="24" height="24" alt="FastAPI" /> | FastAPI | dev | dev | fastapi |
-| <img src="/icons/dev/Fastify.svg" width="24" height="24" alt="Fastify" /> | Fastify | dev | dev | fastify |
-| <img src="/icons/dev/Fauna.svg" width="24" height="24" alt="Fauna" /> | Fauna | dev | dev | fauna |
-| <img src="/icons/dev/Feathers.svg" width="24" height="24" alt="Feathers" /> | Feathers | dev | dev | feathers |
-| <img src="/icons/dev/Fedora.svg" width="24" height="24" alt="Fedora" /> | Fedora | dev | dev | fedora |
-| <img src="/icons/dev/Figma.svg" width="24" height="24" alt="Figma" /> | Figma | dev | dev | figma |
-| <img src="/icons/dev/FileZilla.svg" width="24" height="24" alt="FileZilla" /> | FileZilla | dev | dev | filezilla |
-| <img src="/icons/dev/Firebase.svg" width="24" height="24" alt="Firebase" /> | Firebase | dev | dev | firebase |
-| <img src="/icons/dev/Firefox.svg" width="24" height="24" alt="Firefox" /> | Firefox | dev | dev | firefox |
-| <img src="/icons/dev/Flask.svg" width="24" height="24" alt="Flask" /> | Flask | dev | dev | flask |
-| <img src="/icons/dev/Flutter.svg" width="24" height="24" alt="Flutter" /> | Flutter | dev | dev | flutter |
-| <img src="/icons/dev/Fortran.svg" width="24" height="24" alt="Fortran" /> | Fortran | dev | dev | fortran |
-| <img src="/icons/dev/Foundation.svg" width="24" height="24" alt="Foundation" /> | Foundation | dev | dev | foundation |
-| <img src="/icons/dev/GCC.svg" width="24" height="24" alt="GCC" /> | GCC | dev | dev | gcc |
-| <img src="/icons/dev/GIMP.svg" width="24" height="24" alt="GIMP" /> | GIMP | dev | dev | gimp |
-| <img src="/icons/dev/GNU-Emacs.svg" width="24" height="24" alt="GNU Emacs" /> | GNU Emacs | dev | dev | gnu, emacs |
-| <img src="/icons/dev/Gatling.svg" width="24" height="24" alt="Gatling" /> | Gatling | dev | dev | gatling |
-| <img src="/icons/dev/Gatsby.svg" width="24" height="24" alt="Gatsby" /> | Gatsby | dev | dev | gatsby |
-| <img src="/icons/dev/Gazebo.svg" width="24" height="24" alt="Gazebo" /> | Gazebo | dev | dev | gazebo |
-| <img src="/icons/dev/Gentoo.svg" width="24" height="24" alt="Gentoo" /> | Gentoo | dev | dev | gentoo |
-| <img src="/icons/dev/Ghost.svg" width="24" height="24" alt="Ghost" /> | Ghost | dev | dev | ghost |
-| <img src="/icons/dev/Git.svg" width="24" height="24" alt="Git" /> | Git | dev | dev | git |
-| <img src="/icons/dev/GitBook.svg" width="24" height="24" alt="GitBook" /> | GitBook | dev | dev | gitbook |
-| <img src="/icons/dev/GitHub-Actions.svg" width="24" height="24" alt="GitHub Actions" /> | GitHub Actions | dev | dev | github, actions |
-| <img src="/icons/dev/GitHub-Codespaces.svg" width="24" height="24" alt="GitHub Codespaces" /> | GitHub Codespaces | dev | dev | github, codespaces |
-| <img src="/icons/dev/GitHub.svg" width="24" height="24" alt="GitHub" /> | GitHub | dev | dev | github |
-| <img src="/icons/dev/GitLab.svg" width="24" height="24" alt="GitLab" /> | GitLab | dev | dev | gitlab |
-| <img src="/icons/dev/Gitpod.svg" width="24" height="24" alt="Gitpod" /> | Gitpod | dev | dev | gitpod |
-| <img src="/icons/dev/Gitter.svg" width="24" height="24" alt="Gitter" /> | Gitter | dev | dev | gitter |
-| <img src="/icons/dev/Go.svg" width="24" height="24" alt="Go" /> | Go | dev | dev | go |
-| <img src="/icons/dev/GoLand.svg" width="24" height="24" alt="GoLand" /> | GoLand | dev | dev | goland |
-| <img src="/icons/dev/Godot-Engine.svg" width="24" height="24" alt="Godot Engine" /> | Godot Engine | dev | dev | godot, engine |
-| <img src="/icons/dev/Google-Cloud.svg" width="24" height="24" alt="Google Cloud" /> | Google Cloud | dev | dev | google, cloud, hosting |
-| <img src="/icons/dev/Google.svg" width="24" height="24" alt="Google" /> | Google | dev | dev | google |
-| <img src="/icons/dev/Gradle.svg" width="24" height="24" alt="Gradle" /> | Gradle | dev | dev | gradle |
-| <img src="/icons/dev/Grafana.svg" width="24" height="24" alt="Grafana" /> | Grafana | dev | dev | grafana |
-| <img src="/icons/dev/Grails.svg" width="24" height="24" alt="Grails" /> | Grails | dev | dev | grails |
-| <img src="/icons/dev/GraphQL.svg" width="24" height="24" alt="GraphQL" /> | GraphQL | dev | dev | graphql |
-| <img src="/icons/dev/Grunt.js.svg" width="24" height="24" alt="Grunt.js" /> | Grunt.js | dev | dev | grunt.js |
-| <img src="/icons/dev/Gulp.js.svg" width="24" height="24" alt="Gulp.js" /> | Gulp.js | dev | dev | gulp.js |
-| <img src="/icons/dev/HTML5.svg" width="24" height="24" alt="HTML5" /> | HTML5 | dev | dev | html5 |
-| <img src="/icons/dev/Handlebars.svg" width="24" height="24" alt="Handlebars" /> | Handlebars | dev | dev | handlebars |
-| <img src="/icons/dev/Hardhat.svg" width="24" height="24" alt="Hardhat" /> | Hardhat | dev | dev | hardhat |
-| <img src="/icons/dev/Harvester.svg" width="24" height="24" alt="Harvester" /> | Harvester | dev | dev | harvester |
-| <img src="/icons/dev/HashiCorp-Terraform.svg" width="24" height="24" alt="HashiCorp Terraform" /> | HashiCorp Terraform | dev | dev | hashicorp, terraform |
-| <img src="/icons/dev/HashiCorp-Vagrant.svg" width="24" height="24" alt="HashiCorp Vagrant" /> | HashiCorp Vagrant | dev | dev | hashicorp, vagrant |
-| <img src="/icons/dev/HashiCorp-Vault.svg" width="24" height="24" alt="HashiCorp Vault" /> | HashiCorp Vault | dev | dev | hashicorp, vault |
-| <img src="/icons/dev/Haskell.svg" width="24" height="24" alt="Haskell" /> | Haskell | dev | dev | haskell |
-| <img src="/icons/dev/Haxe.svg" width="24" height="24" alt="Haxe" /> | Haxe | dev | dev | haxe |
-| <img src="/icons/dev/Helm.svg" width="24" height="24" alt="Helm" /> | Helm | dev | dev | helm |
-| <img src="/icons/dev/Heroku.svg" width="24" height="24" alt="Heroku" /> | Heroku | dev | dev | heroku |
-| <img src="/icons/dev/Hibernate.svg" width="24" height="24" alt="Hibernate" /> | Hibernate | dev | dev | hibernate |
-| <img src="/icons/dev/Homebrew.svg" width="24" height="24" alt="Homebrew" /> | Homebrew | dev | dev | homebrew |
-| <img src="/icons/dev/Hugo.svg" width="24" height="24" alt="Hugo" /> | Hugo | dev | dev | hugo |
-| <img src="/icons/dev/IBM-SPSS-Statistics.svg" width="24" height="24" alt="IBM SPSS Statistics" /> | IBM SPSS Statistics | dev | dev | ibm, spss, statistics |
-| <img src="/icons/dev/IFTTT.svg" width="24" height="24" alt="IFTTT" /> | IFTTT | dev | dev | ifttt |
-| <img src="/icons/dev/InfluxDB.svg" width="24" height="24" alt="InfluxDB" /> | InfluxDB | dev | dev | influxdb |
-| <img src="/icons/dev/Inkscape-.svg" width="24" height="24" alt="Inkscape" /> | Inkscape | dev | dev | inkscape |
-| <img src="/icons/dev/Insomnia.svg" width="24" height="24" alt="Insomnia" /> | Insomnia | dev | dev | insomnia |
-| <img src="/icons/dev/IntelliJ-IDEA.svg" width="24" height="24" alt="IntelliJ IDEA" /> | IntelliJ IDEA | dev | dev | intellij, idea |
-| <img src="/icons/dev/Internet-Explorer-10-(ie10).svg" width="24" height="24" alt="Internet Explorer 10 (ie10)" /> | Internet Explorer 10 (ie10) | dev | dev | internet, explorer, 10, (ie10) |
-| <img src="/icons/dev/Ionic.svg" width="24" height="24" alt="Ionic" /> | Ionic | dev | dev | ionic |
-| <img src="/icons/dev/JSON.svg" width="24" height="24" alt="JSON" /> | JSON | dev | dev | json |
-| <img src="/icons/dev/JUnit.svg" width="24" height="24" alt="JUnit" /> | JUnit | dev | dev | junit |
-| <img src="/icons/dev/Jaeger-Tracing.svg" width="24" height="24" alt="Jaeger Tracing" /> | Jaeger Tracing | dev | dev | jaeger, tracing |
-| <img src="/icons/dev/Jamstack.svg" width="24" height="24" alt="Jamstack" /> | Jamstack | dev | dev | jamstack |
-| <img src="/icons/dev/Jasmine.svg" width="24" height="24" alt="Jasmine" /> | Jasmine | dev | dev | jasmine |
-| <img src="/icons/dev/Java.svg" width="24" height="24" alt="Java" /> | Java | dev | dev | java |
-| <img src="/icons/dev/JavaScript.svg" width="24" height="24" alt="JavaScript" /> | JavaScript | dev | dev | javascript |
-| <img src="/icons/dev/Jeet.svg" width="24" height="24" alt="Jeet" /> | Jeet | dev | dev | jeet |
-| <img src="/icons/dev/Jekyll.svg" width="24" height="24" alt="Jekyll" /> | Jekyll | dev | dev | jekyll |
-| <img src="/icons/dev/Jenkins.svg" width="24" height="24" alt="Jenkins" /> | Jenkins | dev | dev | jenkins |
-| <img src="/icons/dev/Jest.svg" width="24" height="24" alt="Jest" /> | Jest | dev | dev | jest |
-| <img src="/icons/dev/JetBrains.svg" width="24" height="24" alt="JetBrains" /> | JetBrains | dev | dev | jetbrains |
-| <img src="/icons/dev/Jira-Align.svg" width="24" height="24" alt="Jira Align" /> | Jira Align | dev | dev | jira, align |
-| <img src="/icons/dev/Jira.svg" width="24" height="24" alt="Jira" /> | Jira | dev | dev | jira |
-| <img src="/icons/dev/Jule.svg" width="24" height="24" alt="Jule" /> | Jule | dev | dev | jule |
-| <img src="/icons/dev/Julia.svg" width="24" height="24" alt="Julia" /> | Julia | dev | dev | julia |
-| <img src="/icons/dev/Jupyter.svg" width="24" height="24" alt="Jupyter" /> | Jupyter | dev | dev | jupyter |
-| <img src="/icons/dev/K3OS.svg" width="24" height="24" alt="K3OS" /> | K3OS | dev | dev | k3os |
-| <img src="/icons/dev/K3s.svg" width="24" height="24" alt="K3s" /> | K3s | dev | dev | k3s |
-| <img src="/icons/dev/Kaggle.svg" width="24" height="24" alt="Kaggle" /> | Kaggle | dev | dev | kaggle |
-| <img src="/icons/dev/Karate-Labs.svg" width="24" height="24" alt="Karate Labs" /> | Karate Labs | dev | dev | karate, labs |
-| <img src="/icons/dev/Karma.svg" width="24" height="24" alt="Karma" /> | Karma | dev | dev | karma |
-| <img src="/icons/dev/Keras.svg" width="24" height="24" alt="Keras" /> | Keras | dev | dev | keras |
-| <img src="/icons/dev/Kibana.svg" width="24" height="24" alt="Kibana" /> | Kibana | dev | dev | kibana |
-| <img src="/icons/dev/Knex.js.svg" width="24" height="24" alt="Knex.js" /> | Knex.js | dev | dev | knex.js |
-| <img src="/icons/dev/Knockout.svg" width="24" height="24" alt="Knockout" /> | Knockout | dev | dev | knockout |
-| <img src="/icons/dev/Kotlin.svg" width="24" height="24" alt="Kotlin" /> | Kotlin | dev | dev | kotlin |
-| <img src="/icons/dev/Krakenjs.svg" width="24" height="24" alt="Krakenjs" /> | Krakenjs | dev | dev | krakenjs |
-| <img src="/icons/dev/Ktor.svg" width="24" height="24" alt="Ktor" /> | Ktor | dev | dev | ktor |
-| <img src="/icons/dev/Kubernetes.svg" width="24" height="24" alt="Kubernetes" /> | Kubernetes | dev | dev | kubernetes |
-| <img src="/icons/dev/LLVM.svg" width="24" height="24" alt="LLVM" /> | LLVM | dev | dev | llvm |
-| <img src="/icons/dev/LaTeX.svg" width="24" height="24" alt="LaTeX" /> | LaTeX | dev | dev | latex |
-| <img src="/icons/dev/LabVIEW.svg" width="24" height="24" alt="LabVIEW" /> | LabVIEW | dev | dev | labview |
-| <img src="/icons/dev/Laravel.svg" width="24" height="24" alt="Laravel" /> | Laravel | dev | dev | laravel |
-| <img src="/icons/dev/Less.js.svg" width="24" height="24" alt="Less.js" /> | Less.js | dev | dev | less.js |
-| <img src="/icons/dev/LinkedIn.svg" width="24" height="24" alt="LinkedIn" /> | LinkedIn | dev | dev | linkedin |
-| <img src="/icons/dev/Linux.svg" width="24" height="24" alt="Linux" /> | Linux | dev | dev | linux |
-| <img src="/icons/dev/Liquibase.svg" width="24" height="24" alt="Liquibase" /> | Liquibase | dev | dev | liquibase |
-| <img src="/icons/dev/Livewire.svg" width="24" height="24" alt="Livewire" /> | Livewire | dev | dev | livewire |
-| <img src="/icons/dev/Logstash.svg" width="24" height="24" alt="Logstash" /> | Logstash | dev | dev | logstash |
-| <img src="/icons/dev/Lua.svg" width="24" height="24" alt="Lua" /> | Lua | dev | dev | lua |
-| <img src="/icons/dev/Lumen.svg" width="24" height="24" alt="Lumen" /> | Lumen | dev | dev | lumen |
-| <img src="/icons/dev/MATLAB.svg" width="24" height="24" alt="MATLAB" /> | MATLAB | dev | dev | matlab |
-| <img src="/icons/dev/MODX.svg" width="24" height="24" alt="MODX" /> | MODX | dev | dev | modx |
-| <img src="/icons/dev/MS-DOS.svg" width="24" height="24" alt="MS DOS" /> | MS DOS | dev | dev | ms, dos |
-| <img src="/icons/dev/Markdown.svg" width="24" height="24" alt="Markdown" /> | Markdown | dev | dev | markdown |
-| <img src="/icons/dev/Material-UI.svg" width="24" height="24" alt="Material UI" /> | Material UI | dev | dev | material, ui |
-| <img src="/icons/dev/Materialize.svg" width="24" height="24" alt="Materialize" /> | Materialize | dev | dev | materialize |
-| <img src="/icons/dev/Matplotlib.svg" width="24" height="24" alt="Matplotlib" /> | Matplotlib | dev | dev | matplotlib |
-| <img src="/icons/dev/Meteor.js.svg" width="24" height="24" alt="Meteor.js" /> | Meteor.js | dev | dev | meteor.js |
-| <img src="/icons/dev/Microsoft-SQL-Server.svg" width="24" height="24" alt="Microsoft SQL Server" /> | Microsoft SQL Server | dev | dev | microsoft, sql, server, compute, instance |
-| <img src="/icons/dev/Minitab.svg" width="24" height="24" alt="Minitab" /> | Minitab | dev | dev | minitab |
-| <img src="/icons/dev/MobX.svg" width="24" height="24" alt="MobX" /> | MobX | dev | dev | mobx |
-| <img src="/icons/dev/Mocha.svg" width="24" height="24" alt="Mocha" /> | Mocha | dev | dev | mocha |
-| <img src="/icons/dev/Moleculer.svg" width="24" height="24" alt="Moleculer" /> | Moleculer | dev | dev | moleculer |
-| <img src="/icons/dev/MongoDB.svg" width="24" height="24" alt="MongoDB" /> | MongoDB | dev | dev | mongodb |
-| <img src="/icons/dev/Mongoose.js.svg" width="24" height="24" alt="Mongoose.js" /> | Mongoose.js | dev | dev | mongoose.js |
-| <img src="/icons/dev/Moodle.svg" width="24" height="24" alt="Moodle" /> | Moodle | dev | dev | moodle |
-| <img src="/icons/dev/MySQL.svg" width="24" height="24" alt="MySQL" /> | MySQL | dev | dev | mysql |
-| <img src="/icons/dev/NGINX.svg" width="24" height="24" alt="NGINX" /> | NGINX | dev | dev | nginx |
-| <img src="/icons/dev/NHibernate.svg" width="24" height="24" alt="NHibernate" /> | NHibernate | dev | dev | nhibernate |
-| <img src="/icons/dev/NPM.svg" width="24" height="24" alt="NPM" /> | NPM | dev | dev | npm |
-| <img src="/icons/dev/NW.js-(node-webkit).svg" width="24" height="24" alt="NW.js (node Webkit)" /> | NW.js (node Webkit) | dev | dev | nw.js, (node, webkit) |
-| <img src="/icons/dev/Nano.svg" width="24" height="24" alt="Nano" /> | Nano | dev | dev | nano |
-| <img src="/icons/dev/Nerog.svg" width="24" height="24" alt="Nerog" /> | Nerog | dev | dev | nerog |
-| <img src="/icons/dev/Nest.js.svg" width="24" height="24" alt="Nest.js" /> | Nest.js | dev | dev | nest.js |
-| <img src="/icons/dev/NetworkX.svg" width="24" height="24" alt="NetworkX" /> | NetworkX | dev | dev | networkx |
-| <img src="/icons/dev/New4j.svg" width="24" height="24" alt="New4j" /> | New4j | dev | dev | new4j |
-| <img src="/icons/dev/Next.js.svg" width="24" height="24" alt="Next.js" /> | Next.js | dev | dev | next.js |
-| <img src="/icons/dev/Nim.svg" width="24" height="24" alt="Nim" /> | Nim | dev | dev | nim |
-| <img src="/icons/dev/Nimble.svg" width="24" height="24" alt="Nimble" /> | Nimble | dev | dev | nimble |
-| <img src="/icons/dev/NixOS.svg" width="24" height="24" alt="NixOS" /> | NixOS | dev | dev | nixos |
-| <img src="/icons/dev/Node.js.svg" width="24" height="24" alt="Node.js" /> | Node.js | dev | dev | node.js |
-| <img src="/icons/dev/Nodemon.svg" width="24" height="24" alt="Nodemon" /> | Nodemon | dev | dev | nodemon |
-| <img src="/icons/dev/NuGet.svg" width="24" height="24" alt="NuGet" /> | NuGet | dev | dev | nuget |
-| <img src="/icons/dev/NumPy.svg" width="24" height="24" alt="NumPy" /> | NumPy | dev | dev | numpy |
-| <img src="/icons/dev/Nuxt-JS.svg" width="24" height="24" alt="Nuxt JS" /> | Nuxt JS | dev | dev | nuxt, js |
-| <img src="/icons/dev/OCaml.svg" width="24" height="24" alt="OCaml" /> | OCaml | dev | dev | ocaml |
-| <img src="/icons/dev/Objective-C.svg" width="24" height="24" alt="Objective C" /> | Objective C | dev | dev | objective |
-| <img src="/icons/dev/Oh-my-zsh.svg" width="24" height="24" alt="Oh My Zsh" /> | Oh My Zsh | dev | dev | oh, my, zsh |
-| <img src="/icons/dev/Okta.svg" width="24" height="24" alt="Okta" /> | Okta | dev | dev | okta |
-| <img src="/icons/dev/OpenAL.svg" width="24" height="24" alt="OpenAL" /> | OpenAL | dev | dev | openal |
-| <img src="/icons/dev/OpenAPI.svg" width="24" height="24" alt="OpenAPI" /> | OpenAPI | dev | dev | openapi |
-| <img src="/icons/dev/OpenCL.svg" width="24" height="24" alt="OpenCL" /> | OpenCL | dev | dev | opencl |
-| <img src="/icons/dev/OpenCV.svg" width="24" height="24" alt="OpenCV" /> | OpenCV | dev | dev | opencv |
-| <img src="/icons/dev/OpenGL.svg" width="24" height="24" alt="OpenGL" /> | OpenGL | dev | dev | opengl |
-| <img src="/icons/dev/OpenStack.svg" width="24" height="24" alt="OpenStack" /> | OpenStack | dev | dev | openstack |
-| <img src="/icons/dev/OpenTelemetry.svg" width="24" height="24" alt="OpenTelemetry" /> | OpenTelemetry | dev | dev | opentelemetry |
-| <img src="/icons/dev/Opera.svg" width="24" height="24" alt="Opera" /> | Opera | dev | dev | opera |
-| <img src="/icons/dev/Oracle.svg" width="24" height="24" alt="Oracle" /> | Oracle | dev | dev | oracle |
-| <img src="/icons/dev/PHP.svg" width="24" height="24" alt="PHP" /> | PHP | dev | dev | php |
-| <img src="/icons/dev/Packer.svg" width="24" height="24" alt="Packer" /> | Packer | dev | dev | packer |
-| <img src="/icons/dev/Pandas.svg" width="24" height="24" alt="Pandas" /> | Pandas | dev | dev | pandas |
-| <img src="/icons/dev/Perl.svg" width="24" height="24" alt="Perl" /> | Perl | dev | dev | perl |
-| <img src="/icons/dev/Phalcon.svg" width="24" height="24" alt="Phalcon" /> | Phalcon | dev | dev | phalcon |
-| <img src="/icons/dev/Phoenix-Framework.svg" width="24" height="24" alt="Phoenix Framework" /> | Phoenix Framework | dev | dev | phoenix, framework |
-| <img src="/icons/dev/Photon-Engine-.svg" width="24" height="24" alt="Photon Engine" /> | Photon Engine | dev | dev | photon, engine |
-| <img src="/icons/dev/PhpStorm.svg" width="24" height="24" alt="PhpStorm" /> | PhpStorm | dev | dev | phpstorm |
-| <img src="/icons/dev/Playwrite.svg" width="24" height="24" alt="Playwrite" /> | Playwrite | dev | dev | playwrite |
-| <img src="/icons/dev/Ploty.svg" width="24" height="24" alt="Ploty" /> | Ploty | dev | dev | ploty |
-| <img src="/icons/dev/Podman.svg" width="24" height="24" alt="Podman" /> | Podman | dev | dev | podman |
-| <img src="/icons/dev/Polygon.svg" width="24" height="24" alt="Polygon" /> | Polygon | dev | dev | polygon |
-| <img src="/icons/dev/Portainer.svg" width="24" height="24" alt="Portainer" /> | Portainer | dev | dev | portainer |
-| <img src="/icons/dev/PostCSS.svg" width="24" height="24" alt="PostCSS" /> | PostCSS | dev | dev | postcss |
-| <img src="/icons/dev/PostgresSQL.svg" width="24" height="24" alt="PostgresSQL" /> | PostgresSQL | dev | dev | postgressql |
-| <img src="/icons/dev/Postman.svg" width="24" height="24" alt="Postman" /> | Postman | dev | dev | postman |
-| <img src="/icons/dev/Powershell.svg" width="24" height="24" alt="Powershell" /> | Powershell | dev | dev | powershell |
-| <img src="/icons/dev/Processing.svg" width="24" height="24" alt="Processing" /> | Processing | dev | dev | processing |
-| <img src="/icons/dev/Prometheus.svg" width="24" height="24" alt="Prometheus" /> | Prometheus | dev | dev | prometheus |
-| <img src="/icons/dev/Protractor-Test.svg" width="24" height="24" alt="Protractor Test" /> | Protractor Test | dev | dev | protractor, test |
-| <img src="/icons/dev/PuTTY.svg" width="24" height="24" alt="PuTTY" /> | PuTTY | dev | dev | putty |
-| <img src="/icons/dev/PureScript.svg" width="24" height="24" alt="PureScript" /> | PureScript | dev | dev | purescript |
-| <img src="/icons/dev/PyCharm.svg" width="24" height="24" alt="PyCharm" /> | PyCharm | dev | dev | pycharm |
-| <img src="/icons/dev/PyScript.svg" width="24" height="24" alt="PyScript" /> | PyScript | dev | dev | pyscript |
-| <img src="/icons/dev/PyTorch.svg" width="24" height="24" alt="PyTorch" /> | PyTorch | dev | dev | pytorch |
-| <img src="/icons/dev/Python-Poetry.svg" width="24" height="24" alt="Python Poetry" /> | Python Poetry | dev | dev | python, poetry |
-| <img src="/icons/dev/Python.svg" width="24" height="24" alt="Python" /> | Python | dev | dev | python |
-| <img src="/icons/dev/Qodana.svg" width="24" height="24" alt="Qodana" /> | Qodana | dev | dev | qodana |
-| <img src="/icons/dev/Qt-Framework.svg" width="24" height="24" alt="Qt Framework" /> | Qt Framework | dev | dev | qt, framework |
-| <img src="/icons/dev/Quarkus.svg" width="24" height="24" alt="Quarkus" /> | Quarkus | dev | dev | quarkus |
-| <img src="/icons/dev/Quasar.svg" width="24" height="24" alt="Quasar" /> | Quasar | dev | dev | quasar |
-| <img src="/icons/dev/Qwik.svg" width="24" height="24" alt="Qwik" /> | Qwik | dev | dev | qwik |
-| <img src="/icons/dev/R-.svg" width="24" height="24" alt="R" /> | R | dev | dev | icon |
-| <img src="/icons/dev/RSpec.svg" width="24" height="24" alt="RSpec" /> | RSpec | dev | dev | rspec |
-| <img src="/icons/dev/RStudio.svg" width="24" height="24" alt="RStudio" /> | RStudio | dev | dev | rstudio |
-| <img src="/icons/dev/RabbitMQ.svg" width="24" height="24" alt="RabbitMQ" /> | RabbitMQ | dev | dev | rabbitmq |
-| <img src="/icons/dev/Rancher.svg" width="24" height="24" alt="Rancher" /> | Rancher | dev | dev | rancher |
-| <img src="/icons/dev/Raspberry-Pi.svg" width="24" height="24" alt="Raspberry Pi" /> | Raspberry Pi | dev | dev | raspberry, pi |
-| <img src="/icons/dev/Reach.svg" width="24" height="24" alt="Reach" /> | Reach | dev | dev | reach |
-| <img src="/icons/dev/React-Bootstrap.svg" width="24" height="24" alt="React Bootstrap" /> | React Bootstrap | dev | dev | react, bootstrap |
-| <img src="/icons/dev/React.svg" width="24" height="24" alt="React" /> | React | dev | dev | react |
-| <img src="/icons/dev/Realm.svg" width="24" height="24" alt="Realm" /> | Realm | dev | dev | realm |
-| <img src="/icons/dev/Red-Hat.svg" width="24" height="24" alt="Red Hat" /> | Red Hat | dev | dev | red, hat |
-| <img src="/icons/dev/RedCube's-epic-Compiler-Thingy-programming-(ReCT).svg" width="24" height="24" alt="RedCube's Epic Compiler Thingy Programming (ReCT)" /> | RedCube's Epic Compiler Thingy Programming (ReCT) | dev | dev | redcube's, epic, compiler, thingy, programming, (rect) |
-| <img src="/icons/dev/Redis.svg" width="24" height="24" alt="Redis" /> | Redis | dev | dev | redis |
-| <img src="/icons/dev/Redux.svg" width="24" height="24" alt="Redux" /> | Redux | dev | dev | redux |
-| <img src="/icons/dev/Ren'Py.svg" width="24" height="24" alt="Ren'Py" /> | Ren'Py | dev | dev | ren'py |
-| <img src="/icons/dev/Rider.svg" width="24" height="24" alt="Rider" /> | Rider | dev | dev | rider |
-| <img src="/icons/dev/Robot-Operating-System-(ROS).svg" width="24" height="24" alt="Robot Operating System (ROS)" /> | Robot Operating System (ROS) | dev | dev | robot, operating, system, (ros) |
-| <img src="/icons/dev/RocksDB.svg" width="24" height="24" alt="RocksDB" /> | RocksDB | dev | dev | rocksdb |
-| <img src="/icons/dev/Rollup.js.svg" width="24" height="24" alt="Rollup.js" /> | Rollup.js | dev | dev | rollup.js |
-| <img src="/icons/dev/Ruby-on-Rails.svg" width="24" height="24" alt="Ruby On Rails" /> | Ruby On Rails | dev | dev | ruby, on, rails |
-| <img src="/icons/dev/Ruby.svg" width="24" height="24" alt="Ruby" /> | Ruby | dev | dev | ruby |
-| <img src="/icons/dev/RubyMine.svg" width="24" height="24" alt="RubyMine" /> | RubyMine | dev | dev | rubymine |
-| <img src="/icons/dev/Rust.svg" width="24" height="24" alt="Rust" /> | Rust | dev | dev | rust |
-| <img src="/icons/dev/SQL-Developer.svg" width="24" height="24" alt="SQL Developer" /> | SQL Developer | dev | dev | sql, developer |
-| <img src="/icons/dev/SQLAlchemy.svg" width="24" height="24" alt="SQLAlchemy" /> | SQLAlchemy | dev | dev | sqlalchemy |
-| <img src="/icons/dev/SQLite.svg" width="24" height="24" alt="SQLite" /> | SQLite | dev | dev | sqlite |
-| <img src="/icons/dev/SSH.svg" width="24" height="24" alt="SSH" /> | SSH | dev | dev | ssh |
-| <img src="/icons/dev/Salesforce.svg" width="24" height="24" alt="Salesforce" /> | Salesforce | dev | dev | salesforce |
-| <img src="/icons/dev/Sanity.svg" width="24" height="24" alt="Sanity" /> | Sanity | dev | dev | sanity |
-| <img src="/icons/dev/Sass.svg" width="24" height="24" alt="Sass" /> | Sass | dev | dev | sass |
-| <img src="/icons/dev/Scala.svg" width="24" height="24" alt="Scala" /> | Scala | dev | dev | scala |
-| <img src="/icons/dev/Scalingo.svg" width="24" height="24" alt="Scalingo" /> | Scalingo | dev | dev | scalingo |
-| <img src="/icons/dev/Selenium.svg" width="24" height="24" alt="Selenium" /> | Selenium | dev | dev | selenium |
-| <img src="/icons/dev/Sema-Software.svg" width="24" height="24" alt="Sema Software" /> | Sema Software | dev | dev | sema, software |
-| <img src="/icons/dev/Sequelize.svg" width="24" height="24" alt="Sequelize" /> | Sequelize | dev | dev | sequelize |
-| <img src="/icons/dev/Shopware.svg" width="24" height="24" alt="Shopware" /> | Shopware | dev | dev | shopware |
-| <img src="/icons/dev/Simple-DirectMedia-Layer-(SDL).svg" width="24" height="24" alt="Simple DirectMedia Layer (SDL)" /> | Simple DirectMedia Layer (SDL) | dev | dev | simple, directmedia, layer, (sdl) |
-| <img src="/icons/dev/Sketch.svg" width="24" height="24" alt="Sketch" /> | Sketch | dev | dev | sketch |
-| <img src="/icons/dev/Slack.svg" width="24" height="24" alt="Slack" /> | Slack | dev | dev | slack |
-| <img src="/icons/dev/Socket.io.svg" width="24" height="24" alt="Socket.io" /> | Socket.io | dev | dev | socket.io |
-| <img src="/icons/dev/Solid.js.svg" width="24" height="24" alt="Solid.js" /> | Solid.js | dev | dev | solid.js |
-| <img src="/icons/dev/Solidity.svg" width="24" height="24" alt="Solidity" /> | Solidity | dev | dev | solidity |
-| <img src="/icons/dev/SonarQube.svg" width="24" height="24" alt="SonarQube" /> | SonarQube | dev | dev | sonarqube |
-| <img src="/icons/dev/Sourcetree.svg" width="24" height="24" alt="Sourcetree" /> | Sourcetree | dev | dev | sourcetree |
-| <img src="/icons/dev/Splunk.svg" width="24" height="24" alt="Splunk" /> | Splunk | dev | dev | splunk |
-| <img src="/icons/dev/Spring.svg" width="24" height="24" alt="Spring" /> | Spring | dev | dev | spring |
-| <img src="/icons/dev/Stack-Overflow.svg" width="24" height="24" alt="Stack Overflow" /> | Stack Overflow | dev | dev | stack, overflow |
-| <img src="/icons/dev/Stata.svg" width="24" height="24" alt="Stata" /> | Stata | dev | dev | stata |
-| <img src="/icons/dev/Storybook.svg" width="24" height="24" alt="Storybook" /> | Storybook | dev | dev | storybook |
-| <img src="/icons/dev/Streamlit.svg" width="24" height="24" alt="Streamlit" /> | Streamlit | dev | dev | streamlit |
-| <img src="/icons/dev/Stylus.svg" width="24" height="24" alt="Stylus" /> | Stylus | dev | dev | stylus |
-| <img src="/icons/dev/Svelte.svg" width="24" height="24" alt="Svelte" /> | Svelte | dev | dev | svelte |
-| <img src="/icons/dev/Swagger.svg" width="24" height="24" alt="Swagger" /> | Swagger | dev | dev | swagger |
-| <img src="/icons/dev/Swift.svg" width="24" height="24" alt="Swift" /> | Swift | dev | dev | swift |
-| <img src="/icons/dev/Symfony.svg" width="24" height="24" alt="Symfony" /> | Symfony | dev | dev | symfony |
-| <img src="/icons/dev/TYPO3.svg" width="24" height="24" alt="TYPO3" /> | TYPO3 | dev | dev | typo3 |
-| <img src="/icons/dev/Tailwind-CSS.svg" width="24" height="24" alt="Tailwind CSS" /> | Tailwind CSS | dev | dev | tailwind, css |
-| <img src="/icons/dev/Tauri.svg" width="24" height="24" alt="Tauri" /> | Tauri | dev | dev | tauri |
-| <img src="/icons/dev/TeX.svg" width="24" height="24" alt="TeX" /> | TeX | dev | dev | tex |
-| <img src="/icons/dev/TensorFlow.svg" width="24" height="24" alt="TensorFlow" /> | TensorFlow | dev | dev | tensorflow |
-| <img src="/icons/dev/The-Algorithms.svg" width="24" height="24" alt="The Algorithms" /> | The Algorithms | dev | dev | the, algorithms |
-| <img src="/icons/dev/Three.js.svg" width="24" height="24" alt="Three.js" /> | Three.js | dev | dev | three.js |
-| <img src="/icons/dev/Titanium-SDK.svg" width="24" height="24" alt="Titanium SDK" /> | Titanium SDK | dev | dev | titanium, sdk |
-| <img src="/icons/dev/TortoiseGit.svg" width="24" height="24" alt="TortoiseGit" /> | TortoiseGit | dev | dev | tortoisegit |
-| <img src="/icons/dev/Tower.svg" width="24" height="24" alt="Tower" /> | Tower | dev | dev | tower |
-| <img src="/icons/dev/Traefik-Mesh.svg" width="24" height="24" alt="Traefik Mesh" /> | Traefik Mesh | dev | dev | traefik, mesh |
-| <img src="/icons/dev/Traefik-Proxy.svg" width="24" height="24" alt="Traefik Proxy" /> | Traefik Proxy | dev | dev | traefik, proxy |
-| <img src="/icons/dev/Travis-CI.svg" width="24" height="24" alt="Travis CI" /> | Travis CI | dev | dev | travis, ci |
-| <img src="/icons/dev/Trello.svg" width="24" height="24" alt="Trello" /> | Trello | dev | dev | trello |
-| <img src="/icons/dev/Twitter.svg" width="24" height="24" alt="Twitter" /> | Twitter | dev | dev | twitter |
-| <img src="/icons/dev/TypeScript.svg" width="24" height="24" alt="TypeScript" /> | TypeScript | dev | dev | typescript |
-| <img src="/icons/dev/UNIX.svg" width="24" height="24" alt="UNIX" /> | UNIX | dev | dev | unix |
-| <img src="/icons/dev/Ubuntu.svg" width="24" height="24" alt="Ubuntu" /> | Ubuntu | dev | dev | ubuntu |
-| <img src="/icons/dev/Unified-Modelling-Language-(UML).svg" width="24" height="24" alt="Unified Modelling Language (UML)" /> | Unified Modelling Language (UML) | dev | dev | unified, modelling, language, (uml) |
-| <img src="/icons/dev/Unity.svg" width="24" height="24" alt="Unity" /> | Unity | dev | dev | unity |
-| <img src="/icons/dev/Unreal-Engine.svg" width="24" height="24" alt="Unreal Engine" /> | Unreal Engine | dev | dev | unreal, engine |
-| <img src="/icons/dev/V8.svg" width="24" height="24" alt="V8" /> | V8 | dev | dev | v8 |
-| <img src="/icons/dev/Vala.svg" width="24" height="24" alt="Vala" /> | Vala | dev | dev | vala |
-| <img src="/icons/dev/Vercel.svg" width="24" height="24" alt="Vercel" /> | Vercel | dev | dev | vercel |
-| <img src="/icons/dev/Veutify.svg" width="24" height="24" alt="Veutify" /> | Veutify | dev | dev | veutify |
-| <img src="/icons/dev/Vim.svg" width="24" height="24" alt="Vim" /> | Vim | dev | dev | vim |
-| <img src="/icons/dev/Visual-Studio-Code-(VS-Code).svg" width="24" height="24" alt="Visual Studio Code (VS Code)" /> | Visual Studio Code (VS Code) | dev | dev | visual, studio, code, (vs, code) |
-| <img src="/icons/dev/Visual-Studio.svg" width="24" height="24" alt="Visual Studio" /> | Visual Studio | dev | dev | visual, studio |
-| <img src="/icons/dev/Vite.js.svg" width="24" height="24" alt="Vite.js" /> | Vite.js | dev | dev | vite.js |
-| <img src="/icons/dev/Vite.svg" width="24" height="24" alt="Vite" /> | Vite | dev | dev | vite |
-| <img src="/icons/dev/Vue-Storefront.svg" width="24" height="24" alt="Vue Storefront" /> | Vue Storefront | dev | dev | vue, storefront |
-| <img src="/icons/dev/Vue.js.svg" width="24" height="24" alt="Vue.js" /> | Vue.js | dev | dev | vue.js |
-| <img src="/icons/dev/Vyper.svg" width="24" height="24" alt="Vyper" /> | Vyper | dev | dev | vyper |
-| <img src="/icons/dev/WebAssembly.svg" width="24" height="24" alt="WebAssembly" /> | WebAssembly | dev | dev | webassembly |
-| <img src="/icons/dev/WebStorm.svg" width="24" height="24" alt="WebStorm" /> | WebStorm | dev | dev | webstorm |
-| <img src="/icons/dev/Webflow.svg" width="24" height="24" alt="Webflow" /> | Webflow | dev | dev | webflow |
-| <img src="/icons/dev/Weblate.svg" width="24" height="24" alt="Weblate" /> | Weblate | dev | dev | weblate |
-| <img src="/icons/dev/Webpack.svg" width="24" height="24" alt="Webpack" /> | Webpack | dev | dev | webpack |
-| <img src="/icons/dev/Windows-11.svg" width="24" height="24" alt="Windows 11" /> | Windows 11 | dev | dev | windows, 11 |
-| <img src="/icons/dev/Windows-8.svg" width="24" height="24" alt="Windows 8" /> | Windows 8 | dev | dev | windows |
-| <img src="/icons/dev/WooCommerce.svg" width="24" height="24" alt="WooCommerce" /> | WooCommerce | dev | dev | woocommerce |
-| <img src="/icons/dev/WordPress.svg" width="24" height="24" alt="WordPress" /> | WordPress | dev | dev | wordpress |
-| <img src="/icons/dev/XML.svg" width="24" height="24" alt="XML" /> | XML | dev | dev | xml |
-| <img src="/icons/dev/Xamarin.svg" width="24" height="24" alt="Xamarin" /> | Xamarin | dev | dev | xamarin |
-| <img src="/icons/dev/Xcode.svg" width="24" height="24" alt="Xcode" /> | Xcode | dev | dev | xcode |
-| <img src="/icons/dev/YAML.svg" width="24" height="24" alt="YAML" /> | YAML | dev | dev | yaml |
-| <img src="/icons/dev/Yarn.svg" width="24" height="24" alt="Yarn" /> | Yarn | dev | dev | yarn |
-| <img src="/icons/dev/Yii-Framework.svg" width="24" height="24" alt="Yii Framework" /> | Yii Framework | dev | dev | yii, framework |
-| <img src="/icons/dev/Yuno-Host.svg" width="24" height="24" alt="Yuno Host" /> | Yuno Host | dev | dev | yuno, host |
-| <img src="/icons/dev/Zend-Framework.svg" width="24" height="24" alt="Zend Framework" /> | Zend Framework | dev | dev | zend, framework |
-| <img src="/icons/dev/Zig.svg" width="24" height="24" alt="Zig" /> | Zig | dev | dev | zig |
-| <img src="/icons/dev/jQuery.svg" width="24" height="24" alt="JQuery" /> | JQuery | dev | dev | jquery |
-| <img src="/icons/dev/openSUSE.svg" width="24" height="24" alt="OpenSUSE" /> | OpenSUSE | dev | dev | opensuse |
-| <img src="/icons/dev/p5-JS.svg" width="24" height="24" alt="P5 JS" /> | P5 JS | dev | dev | p5, js |
-| <img src="/icons/dev/pfSense.svg" width="24" height="24" alt="PfSense" /> | PfSense | dev | dev | pfsense |
-| <img src="/icons/dev/pytest.svg" width="24" height="24" alt="Pytest" /> | Pytest | dev | dev | pytest |
-| <img src="/icons/dev/uWSGI.svg" width="24" height="24" alt="UWSGI" /> | UWSGI | dev | dev | uwsgi |
-| <img src="/icons/dev/vSphere.svg" width="24" height="24" alt="VSphere" /> | VSphere | dev | dev | vsphere |
-| <img src="/icons/essentials/essentials_036-play button.svg" width="24" height="24" alt="Essentials 036 Play Button" /> | Essentials 036 Play Button | essentials | essentials | essentials, 036, play, button |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/.NET-core.svg" width="24" height="24" alt=".NET Core" /> | .NET Core | dev | dev | .net, core |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/.NET.svg" width="24" height="24" alt=".NET" /> | .NET | dev | dev | .net |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/AArch64.svg" width="24" height="24" alt="AArch64" /> | AArch64 | dev | dev | aarch64 |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/APL.svg" width="24" height="24" alt="APL" /> | APL | dev | dev | apl |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/AWS.svg" width="24" height="24" alt="AWS" /> | AWS | dev | dev | aws, cloud, hosting |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Adobe-Commerce-(Magneto).svg" width="24" height="24" alt="Adobe Commerce (Magneto)" /> | Adobe Commerce (Magneto) | dev | dev | adobe, commerce, (magneto) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Adobe-Illustrator.svg" width="24" height="24" alt="Adobe Illustrator" /> | Adobe Illustrator | dev | dev | adobe, illustrator |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Adobe-Photoshop.svg" width="24" height="24" alt="Adobe Photoshop" /> | Adobe Photoshop | dev | dev | adobe, photoshop |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Adobe-Premiere-Pro.svg" width="24" height="24" alt="Adobe Premiere Pro" /> | Adobe Premiere Pro | dev | dev | adobe, premiere, pro |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Adobe-XD.svg" width="24" height="24" alt="Adobe XD" /> | Adobe XD | dev | dev | adobe, xd |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/AdonisJS.svg" width="24" height="24" alt="AdonisJS" /> | AdonisJS | dev | dev | adonisjs |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/After-Effects.svg" width="24" height="24" alt="After Effects" /> | After Effects | dev | dev | after, effects |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Akka.svg" width="24" height="24" alt="Akka" /> | Akka | dev | dev | akka |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Algolia.svg" width="24" height="24" alt="Algolia" /> | Algolia | dev | dev | algolia |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Alpine.js.svg" width="24" height="24" alt="Alpine.js" /> | Alpine.js | dev | dev | alpine.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Anaconda.svg" width="24" height="24" alt="Anaconda" /> | Anaconda | dev | dev | anaconda |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Android-Studio.svg" width="24" height="24" alt="Android Studio" /> | Android Studio | dev | dev | android, studio |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Android.svg" width="24" height="24" alt="Android" /> | Android | dev | dev | android |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Angular.svg" width="24" height="24" alt="Angular" /> | Angular | dev | dev | angular |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/AngularJS.svg" width="24" height="24" alt="AngularJS" /> | AngularJS | dev | dev | angularjs |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ansible.svg" width="24" height="24" alt="Ansible" /> | Ansible | dev | dev | ansible |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ant-Design.svg" width="24" height="24" alt="Ant Design" /> | Ant Design | dev | dev | ant, design |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Airflow.svg" width="24" height="24" alt="Apache Airflow" /> | Apache Airflow | dev | dev | apache, airflow |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Cassandra.svg" width="24" height="24" alt="Apache Cassandra" /> | Apache Cassandra | dev | dev | apache, cassandra |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Groovy.svg" width="24" height="24" alt="Apache Groovy" /> | Apache Groovy | dev | dev | apache, groovy |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Hadoop.svg" width="24" height="24" alt="Apache Hadoop" /> | Apache Hadoop | dev | dev | apache, hadoop |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Kafka.svg" width="24" height="24" alt="Apache Kafka" /> | Apache Kafka | dev | dev | apache, kafka |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Maven.svg" width="24" height="24" alt="Apache Maven" /> | Apache Maven | dev | dev | apache, maven |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Spark.svg" width="24" height="24" alt="Apache Spark" /> | Apache Spark | dev | dev | apache, spark |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Subversion.svg" width="24" height="24" alt="Apache Subversion" /> | Apache Subversion | dev | dev | apache, subversion |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache-Tomcat.svg" width="24" height="24" alt="Apache Tomcat" /> | Apache Tomcat | dev | dev | apache, tomcat |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apache.svg" width="24" height="24" alt="Apache" /> | Apache | dev | dev | apache |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Appcelerator.svg" width="24" height="24" alt="Appcelerator" /> | Appcelerator | dev | dev | appcelerator |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apple-Safari.svg" width="24" height="24" alt="Apple Safari" /> | Apple Safari | dev | dev | apple, safari |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Apple.svg" width="24" height="24" alt="Apple" /> | Apple | dev | dev | apple |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Appwrite.svg" width="24" height="24" alt="Appwrite" /> | Appwrite | dev | dev | appwrite |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Arch-Linux.svg" width="24" height="24" alt="Arch Linux" /> | Arch Linux | dev | dev | arch, linux |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Arduino.svg" width="24" height="24" alt="Arduino" /> | Arduino | dev | dev | arduino |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Argo-CD.svg" width="24" height="24" alt="Argo CD" /> | Argo CD | dev | dev | argo, cd |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Astro.svg" width="24" height="24" alt="Astro" /> | Astro | dev | dev | astro |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Atom.svg" width="24" height="24" alt="Atom" /> | Atom | dev | dev | atom |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Autodesk-Maya.svg" width="24" height="24" alt="Autodesk Maya" /> | Autodesk Maya | dev | dev | autodesk, maya |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Autodesk-ShotGrid.svg" width="24" height="24" alt="Autodesk ShotGrid" /> | Autodesk ShotGrid | dev | dev | autodesk, shotgrid |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Awk.svg" width="24" height="24" alt="Awk" /> | Awk | dev | dev | awk |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Azios.svg" width="24" height="24" alt="Azios" /> | Azios | dev | dev | azios |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Azure-Devops.svg" width="24" height="24" alt="Azure Devops" /> | Azure Devops | dev | dev | azure, devops, cloud, hosting |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Azure-SQL-Database.svg" width="24" height="24" alt="Azure SQL Database" /> | Azure SQL Database | dev | dev | azure, sql, database, db, storage, data, cloud, hosting |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Azure.svg" width="24" height="24" alt="Azure" /> | Azure | dev | dev | azure, cloud, hosting |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Babel.svg" width="24" height="24" alt="Babel" /> | Babel | dev | dev | babel |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Backbone.js.svg" width="24" height="24" alt="Backbone.js" /> | Backbone.js | dev | dev | backbone.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ballerina.svg" width="24" height="24" alt="Ballerina" /> | Ballerina | dev | dev | ballerina |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Bamboo.svg" width="24" height="24" alt="Bamboo" /> | Bamboo | dev | dev | bamboo |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Bash.svg" width="24" height="24" alt="Bash" /> | Bash | dev | dev | bash |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Behance.svg" width="24" height="24" alt="Behance" /> | Behance | dev | dev | behance |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/BitBucket.svg" width="24" height="24" alt="BitBucket" /> | BitBucket | dev | dev | bitbucket |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Blender.svg" width="24" height="24" alt="Blender" /> | Blender | dev | dev | blender |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Bootstrap.svg" width="24" height="24" alt="Bootstrap" /> | Bootstrap | dev | dev | bootstrap |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Bower.svg" width="24" height="24" alt="Bower" /> | Bower | dev | dev | bower |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/BrowserStack.svg" width="24" height="24" alt="BrowserStack" /> | BrowserStack | dev | dev | browserstack |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Bulma.svg" width="24" height="24" alt="Bulma" /> | Bulma | dev | dev | bulma |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Bun.svg" width="24" height="24" alt="Bun" /> | Bun | dev | dev | bun |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/C#-(CSharp).svg" width="24" height="24" alt="C# (CSharp)" /> | C# (CSharp) | dev | dev | c#, (csharp) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/C++-(CPlusPlus).svg" width="24" height="24" alt="C++ (CPlusPlus)" /> | C++ (CPlusPlus) | dev | dev | c++, (cplusplus) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/C.svg" width="24" height="24" alt="C" /> | C | dev | dev | icon |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CLion.svg" width="24" height="24" alt="CLion" /> | CLion | dev | dev | clion |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CMake.svg" width="24" height="24" alt="CMake" /> | CMake | dev | dev | cmake |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CSS3.svg" width="24" height="24" alt="CSS3" /> | CSS3 | dev | dev | css3 |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Cairo-Graphics.svg" width="24" height="24" alt="Cairo Graphics" /> | Cairo Graphics | dev | dev | cairo, graphics |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CakePHP.svg" width="24" height="24" alt="CakePHP" /> | CakePHP | dev | dev | cakephp |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Canva.svg" width="24" height="24" alt="Canva" /> | Canva | dev | dev | canva |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Capacitor.svg" width="24" height="24" alt="Capacitor" /> | Capacitor | dev | dev | capacitor |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CentOS.svg" width="24" height="24" alt="CentOS" /> | CentOS | dev | dev | centos |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Chrome.svg" width="24" height="24" alt="Chrome" /> | Chrome | dev | dev | chrome |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CircleCI.svg" width="24" height="24" alt="CircleCI" /> | CircleCI | dev | dev | circleci |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Clarity.svg" width="24" height="24" alt="Clarity" /> | Clarity | dev | dev | clarity |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Clojure.svg" width="24" height="24" alt="Clojure" /> | Clojure | dev | dev | clojure |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/ClojureScript.svg" width="24" height="24" alt="ClojureScript" /> | ClojureScript | dev | dev | clojurescript |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Cloudflare-Workers.svg" width="24" height="24" alt="Cloudflare Workers" /> | Cloudflare Workers | dev | dev | cloudflare, workers |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Cloudflare.svg" width="24" height="24" alt="Cloudflare" /> | Cloudflare | dev | dev | cloudflare |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CodeIgniter.svg" width="24" height="24" alt="CodeIgniter" /> | CodeIgniter | dev | dev | codeigniter |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CodePen.svg" width="24" height="24" alt="CodePen" /> | CodePen | dev | dev | codepen |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Codeac.svg" width="24" height="24" alt="Codeac" /> | Codeac | dev | dev | codeac |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Codecov.svg" width="24" height="24" alt="Codecov" /> | Codecov | dev | dev | codecov |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CoffeeScript.svg" width="24" height="24" alt="CoffeeScript" /> | CoffeeScript | dev | dev | coffeescript |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Composer.svg" width="24" height="24" alt="Composer" /> | Composer | dev | dev | composer |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Confluence.svg" width="24" height="24" alt="Confluence" /> | Confluence | dev | dev | confluence |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Consul.svg" width="24" height="24" alt="Consul" /> | Consul | dev | dev | consul |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Contao.svg" width="24" height="24" alt="Contao" /> | Contao | dev | dev | contao |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Core-js.svg" width="24" height="24" alt="Core Js" /> | Core Js | dev | dev | core, js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Cosmos-BD.svg" width="24" height="24" alt="Cosmos BD" /> | Cosmos BD | dev | dev | cosmos, bd |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/CouchDB.svg" width="24" height="24" alt="CouchDB" /> | CouchDB | dev | dev | couchdb |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Crystal.svg" width="24" height="24" alt="Crystal" /> | Crystal | dev | dev | crystal |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Cucumber.svg" width="24" height="24" alt="Cucumber" /> | Cucumber | dev | dev | cucumber |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Cypress.svg" width="24" height="24" alt="Cypress" /> | Cypress | dev | dev | cypress |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/D3.js.svg" width="24" height="24" alt="D3.js" /> | D3.js | dev | dev | d3.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/DBeaver.svg" width="24" height="24" alt="DBeaver" /> | DBeaver | dev | dev | dbeaver |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Dart.svg" width="24" height="24" alt="Dart" /> | Dart | dev | dev | dart |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/DataGrip.svg" width="24" height="24" alt="DataGrip" /> | DataGrip | dev | dev | datagrip |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/DataSpell.svg" width="24" height="24" alt="DataSpell" /> | DataSpell | dev | dev | dataspell |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Debian.svg" width="24" height="24" alt="Debian" /> | Debian | dev | dev | debian |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Deno.svg" width="24" height="24" alt="Deno" /> | Deno | dev | dev | deno |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Devicon.svg" width="24" height="24" alt="Devicon" /> | Devicon | dev | dev | devicon |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Digital-Ocean.svg" width="24" height="24" alt="Digital Ocean" /> | Digital Ocean | dev | dev | digital, ocean |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Discord.js.svg" width="24" height="24" alt="Discord.js" /> | Discord.js | dev | dev | discord.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Django-REST.svg" width="24" height="24" alt="Django REST" /> | Django REST | dev | dev | django, rest |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Django.svg" width="24" height="24" alt="Django" /> | Django | dev | dev | django |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Docker.svg" width="24" height="24" alt="Docker" /> | Docker | dev | dev | docker |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Doctrine.svg" width="24" height="24" alt="Doctrine" /> | Doctrine | dev | dev | doctrine |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Dropwizard.svg" width="24" height="24" alt="Dropwizard" /> | Dropwizard | dev | dev | dropwizard |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Drupal.svg" width="24" height="24" alt="Drupal" /> | Drupal | dev | dev | drupal |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/ESLint.svg" width="24" height="24" alt="ESLint" /> | ESLint | dev | dev | eslint |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Eclipse-Ceylon.svg" width="24" height="24" alt="Eclipse Ceylon" /> | Eclipse Ceylon | dev | dev | eclipse, ceylon |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Eclipse-IDE.svg" width="24" height="24" alt="Eclipse IDE" /> | Eclipse IDE | dev | dev | eclipse, ide |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Eclipse-Vert.x.svg" width="24" height="24" alt="Eclipse Vert.x" /> | Eclipse Vert.x | dev | dev | eclipse, vert.x |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Elastic-Beats.svg" width="24" height="24" alt="Elastic Beats" /> | Elastic Beats | dev | dev | elastic, beats |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Elastic-Search.svg" width="24" height="24" alt="Elastic Search" /> | Elastic Search | dev | dev | elastic, search |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Electron.svg" width="24" height="24" alt="Electron" /> | Electron | dev | dev | electron |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Eleventy-(11ty).svg" width="24" height="24" alt="Eleventy (11ty)" /> | Eleventy (11ty) | dev | dev | eleventy, (11ty) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Elixir.svg" width="24" height="24" alt="Elixir" /> | Elixir | dev | dev | elixir |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Elm.svg" width="24" height="24" alt="Elm" /> | Elm | dev | dev | elm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Embedded-C.svg" width="24" height="24" alt="Embedded C" /> | Embedded C | dev | dev | embedded |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ember.js.svg" width="24" height="24" alt="Ember.js" /> | Ember.js | dev | dev | ember.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Envoy.svg" width="24" height="24" alt="Envoy" /> | Envoy | dev | dev | envoy |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Erlang.svg" width="24" height="24" alt="Erlang" /> | Erlang | dev | dev | erlang |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Express.svg" width="24" height="24" alt="Express" /> | Express | dev | dev | express |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/FSharp-(F#).svg" width="24" height="24" alt="FSharp (F#)" /> | FSharp (F#) | dev | dev | fsharp, (f#) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Facebook.svg" width="24" height="24" alt="Facebook" /> | Facebook | dev | dev | facebook |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/FastAPI.svg" width="24" height="24" alt="FastAPI" /> | FastAPI | dev | dev | fastapi |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Fastify.svg" width="24" height="24" alt="Fastify" /> | Fastify | dev | dev | fastify |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Fauna.svg" width="24" height="24" alt="Fauna" /> | Fauna | dev | dev | fauna |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Feathers.svg" width="24" height="24" alt="Feathers" /> | Feathers | dev | dev | feathers |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Fedora.svg" width="24" height="24" alt="Fedora" /> | Fedora | dev | dev | fedora |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Figma.svg" width="24" height="24" alt="Figma" /> | Figma | dev | dev | figma |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/FileZilla.svg" width="24" height="24" alt="FileZilla" /> | FileZilla | dev | dev | filezilla |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Firebase.svg" width="24" height="24" alt="Firebase" /> | Firebase | dev | dev | firebase |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Firefox.svg" width="24" height="24" alt="Firefox" /> | Firefox | dev | dev | firefox |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Flask.svg" width="24" height="24" alt="Flask" /> | Flask | dev | dev | flask |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Flutter.svg" width="24" height="24" alt="Flutter" /> | Flutter | dev | dev | flutter |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Fortran.svg" width="24" height="24" alt="Fortran" /> | Fortran | dev | dev | fortran |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Foundation.svg" width="24" height="24" alt="Foundation" /> | Foundation | dev | dev | foundation |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GCC.svg" width="24" height="24" alt="GCC" /> | GCC | dev | dev | gcc |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GIMP.svg" width="24" height="24" alt="GIMP" /> | GIMP | dev | dev | gimp |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GNU-Emacs.svg" width="24" height="24" alt="GNU Emacs" /> | GNU Emacs | dev | dev | gnu, emacs |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gatling.svg" width="24" height="24" alt="Gatling" /> | Gatling | dev | dev | gatling |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gatsby.svg" width="24" height="24" alt="Gatsby" /> | Gatsby | dev | dev | gatsby |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gazebo.svg" width="24" height="24" alt="Gazebo" /> | Gazebo | dev | dev | gazebo |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gentoo.svg" width="24" height="24" alt="Gentoo" /> | Gentoo | dev | dev | gentoo |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ghost.svg" width="24" height="24" alt="Ghost" /> | Ghost | dev | dev | ghost |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Git.svg" width="24" height="24" alt="Git" /> | Git | dev | dev | git |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GitBook.svg" width="24" height="24" alt="GitBook" /> | GitBook | dev | dev | gitbook |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GitHub-Actions.svg" width="24" height="24" alt="GitHub Actions" /> | GitHub Actions | dev | dev | github, actions |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GitHub-Codespaces.svg" width="24" height="24" alt="GitHub Codespaces" /> | GitHub Codespaces | dev | dev | github, codespaces |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GitHub.svg" width="24" height="24" alt="GitHub" /> | GitHub | dev | dev | github |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GitLab.svg" width="24" height="24" alt="GitLab" /> | GitLab | dev | dev | gitlab |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gitpod.svg" width="24" height="24" alt="Gitpod" /> | Gitpod | dev | dev | gitpod |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gitter.svg" width="24" height="24" alt="Gitter" /> | Gitter | dev | dev | gitter |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Go.svg" width="24" height="24" alt="Go" /> | Go | dev | dev | go |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GoLand.svg" width="24" height="24" alt="GoLand" /> | GoLand | dev | dev | goland |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Godot-Engine.svg" width="24" height="24" alt="Godot Engine" /> | Godot Engine | dev | dev | godot, engine |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Google-Cloud.svg" width="24" height="24" alt="Google Cloud" /> | Google Cloud | dev | dev | google, cloud, hosting |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Google.svg" width="24" height="24" alt="Google" /> | Google | dev | dev | google |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gradle.svg" width="24" height="24" alt="Gradle" /> | Gradle | dev | dev | gradle |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Grafana.svg" width="24" height="24" alt="Grafana" /> | Grafana | dev | dev | grafana |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Grails.svg" width="24" height="24" alt="Grails" /> | Grails | dev | dev | grails |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/GraphQL.svg" width="24" height="24" alt="GraphQL" /> | GraphQL | dev | dev | graphql |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Grunt.js.svg" width="24" height="24" alt="Grunt.js" /> | Grunt.js | dev | dev | grunt.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Gulp.js.svg" width="24" height="24" alt="Gulp.js" /> | Gulp.js | dev | dev | gulp.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/HTML5.svg" width="24" height="24" alt="HTML5" /> | HTML5 | dev | dev | html5 |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Handlebars.svg" width="24" height="24" alt="Handlebars" /> | Handlebars | dev | dev | handlebars |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Hardhat.svg" width="24" height="24" alt="Hardhat" /> | Hardhat | dev | dev | hardhat |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Harvester.svg" width="24" height="24" alt="Harvester" /> | Harvester | dev | dev | harvester |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/HashiCorp-Terraform.svg" width="24" height="24" alt="HashiCorp Terraform" /> | HashiCorp Terraform | dev | dev | hashicorp, terraform |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/HashiCorp-Vagrant.svg" width="24" height="24" alt="HashiCorp Vagrant" /> | HashiCorp Vagrant | dev | dev | hashicorp, vagrant |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/HashiCorp-Vault.svg" width="24" height="24" alt="HashiCorp Vault" /> | HashiCorp Vault | dev | dev | hashicorp, vault |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Haskell.svg" width="24" height="24" alt="Haskell" /> | Haskell | dev | dev | haskell |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Haxe.svg" width="24" height="24" alt="Haxe" /> | Haxe | dev | dev | haxe |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Helm.svg" width="24" height="24" alt="Helm" /> | Helm | dev | dev | helm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Heroku.svg" width="24" height="24" alt="Heroku" /> | Heroku | dev | dev | heroku |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Hibernate.svg" width="24" height="24" alt="Hibernate" /> | Hibernate | dev | dev | hibernate |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Homebrew.svg" width="24" height="24" alt="Homebrew" /> | Homebrew | dev | dev | homebrew |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Hugo.svg" width="24" height="24" alt="Hugo" /> | Hugo | dev | dev | hugo |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/IBM-SPSS-Statistics.svg" width="24" height="24" alt="IBM SPSS Statistics" /> | IBM SPSS Statistics | dev | dev | ibm, spss, statistics |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/IFTTT.svg" width="24" height="24" alt="IFTTT" /> | IFTTT | dev | dev | ifttt |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/InfluxDB.svg" width="24" height="24" alt="InfluxDB" /> | InfluxDB | dev | dev | influxdb |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Inkscape-.svg" width="24" height="24" alt="Inkscape" /> | Inkscape | dev | dev | inkscape |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Insomnia.svg" width="24" height="24" alt="Insomnia" /> | Insomnia | dev | dev | insomnia |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/IntelliJ-IDEA.svg" width="24" height="24" alt="IntelliJ IDEA" /> | IntelliJ IDEA | dev | dev | intellij, idea |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Internet-Explorer-10-(ie10).svg" width="24" height="24" alt="Internet Explorer 10 (ie10)" /> | Internet Explorer 10 (ie10) | dev | dev | internet, explorer, 10, (ie10) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ionic.svg" width="24" height="24" alt="Ionic" /> | Ionic | dev | dev | ionic |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/JSON.svg" width="24" height="24" alt="JSON" /> | JSON | dev | dev | json |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/JUnit.svg" width="24" height="24" alt="JUnit" /> | JUnit | dev | dev | junit |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jaeger-Tracing.svg" width="24" height="24" alt="Jaeger Tracing" /> | Jaeger Tracing | dev | dev | jaeger, tracing |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jamstack.svg" width="24" height="24" alt="Jamstack" /> | Jamstack | dev | dev | jamstack |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jasmine.svg" width="24" height="24" alt="Jasmine" /> | Jasmine | dev | dev | jasmine |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Java.svg" width="24" height="24" alt="Java" /> | Java | dev | dev | java |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/JavaScript.svg" width="24" height="24" alt="JavaScript" /> | JavaScript | dev | dev | javascript |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jeet.svg" width="24" height="24" alt="Jeet" /> | Jeet | dev | dev | jeet |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jekyll.svg" width="24" height="24" alt="Jekyll" /> | Jekyll | dev | dev | jekyll |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jenkins.svg" width="24" height="24" alt="Jenkins" /> | Jenkins | dev | dev | jenkins |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jest.svg" width="24" height="24" alt="Jest" /> | Jest | dev | dev | jest |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/JetBrains.svg" width="24" height="24" alt="JetBrains" /> | JetBrains | dev | dev | jetbrains |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jira-Align.svg" width="24" height="24" alt="Jira Align" /> | Jira Align | dev | dev | jira, align |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jira.svg" width="24" height="24" alt="Jira" /> | Jira | dev | dev | jira |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jule.svg" width="24" height="24" alt="Jule" /> | Jule | dev | dev | jule |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Julia.svg" width="24" height="24" alt="Julia" /> | Julia | dev | dev | julia |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Jupyter.svg" width="24" height="24" alt="Jupyter" /> | Jupyter | dev | dev | jupyter |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/K3OS.svg" width="24" height="24" alt="K3OS" /> | K3OS | dev | dev | k3os |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/K3s.svg" width="24" height="24" alt="K3s" /> | K3s | dev | dev | k3s |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Kaggle.svg" width="24" height="24" alt="Kaggle" /> | Kaggle | dev | dev | kaggle |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Karate-Labs.svg" width="24" height="24" alt="Karate Labs" /> | Karate Labs | dev | dev | karate, labs |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Karma.svg" width="24" height="24" alt="Karma" /> | Karma | dev | dev | karma |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Keras.svg" width="24" height="24" alt="Keras" /> | Keras | dev | dev | keras |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Kibana.svg" width="24" height="24" alt="Kibana" /> | Kibana | dev | dev | kibana |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Knex.js.svg" width="24" height="24" alt="Knex.js" /> | Knex.js | dev | dev | knex.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Knockout.svg" width="24" height="24" alt="Knockout" /> | Knockout | dev | dev | knockout |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Kotlin.svg" width="24" height="24" alt="Kotlin" /> | Kotlin | dev | dev | kotlin |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Krakenjs.svg" width="24" height="24" alt="Krakenjs" /> | Krakenjs | dev | dev | krakenjs |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ktor.svg" width="24" height="24" alt="Ktor" /> | Ktor | dev | dev | ktor |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Kubernetes.svg" width="24" height="24" alt="Kubernetes" /> | Kubernetes | dev | dev | kubernetes |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/LLVM.svg" width="24" height="24" alt="LLVM" /> | LLVM | dev | dev | llvm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/LaTeX.svg" width="24" height="24" alt="LaTeX" /> | LaTeX | dev | dev | latex |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/LabVIEW.svg" width="24" height="24" alt="LabVIEW" /> | LabVIEW | dev | dev | labview |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Laravel.svg" width="24" height="24" alt="Laravel" /> | Laravel | dev | dev | laravel |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Less.js.svg" width="24" height="24" alt="Less.js" /> | Less.js | dev | dev | less.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/LinkedIn.svg" width="24" height="24" alt="LinkedIn" /> | LinkedIn | dev | dev | linkedin |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Linux.svg" width="24" height="24" alt="Linux" /> | Linux | dev | dev | linux |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Liquibase.svg" width="24" height="24" alt="Liquibase" /> | Liquibase | dev | dev | liquibase |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Livewire.svg" width="24" height="24" alt="Livewire" /> | Livewire | dev | dev | livewire |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Logstash.svg" width="24" height="24" alt="Logstash" /> | Logstash | dev | dev | logstash |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Lua.svg" width="24" height="24" alt="Lua" /> | Lua | dev | dev | lua |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Lumen.svg" width="24" height="24" alt="Lumen" /> | Lumen | dev | dev | lumen |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/MATLAB.svg" width="24" height="24" alt="MATLAB" /> | MATLAB | dev | dev | matlab |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/MODX.svg" width="24" height="24" alt="MODX" /> | MODX | dev | dev | modx |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/MS-DOS.svg" width="24" height="24" alt="MS DOS" /> | MS DOS | dev | dev | ms, dos |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Markdown.svg" width="24" height="24" alt="Markdown" /> | Markdown | dev | dev | markdown |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Material-UI.svg" width="24" height="24" alt="Material UI" /> | Material UI | dev | dev | material, ui |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Materialize.svg" width="24" height="24" alt="Materialize" /> | Materialize | dev | dev | materialize |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Matplotlib.svg" width="24" height="24" alt="Matplotlib" /> | Matplotlib | dev | dev | matplotlib |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Meteor.js.svg" width="24" height="24" alt="Meteor.js" /> | Meteor.js | dev | dev | meteor.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Microsoft-SQL-Server.svg" width="24" height="24" alt="Microsoft SQL Server" /> | Microsoft SQL Server | dev | dev | microsoft, sql, server, compute, instance |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Minitab.svg" width="24" height="24" alt="Minitab" /> | Minitab | dev | dev | minitab |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/MobX.svg" width="24" height="24" alt="MobX" /> | MobX | dev | dev | mobx |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Mocha.svg" width="24" height="24" alt="Mocha" /> | Mocha | dev | dev | mocha |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Moleculer.svg" width="24" height="24" alt="Moleculer" /> | Moleculer | dev | dev | moleculer |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/MongoDB.svg" width="24" height="24" alt="MongoDB" /> | MongoDB | dev | dev | mongodb |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Mongoose.js.svg" width="24" height="24" alt="Mongoose.js" /> | Mongoose.js | dev | dev | mongoose.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Moodle.svg" width="24" height="24" alt="Moodle" /> | Moodle | dev | dev | moodle |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/MySQL.svg" width="24" height="24" alt="MySQL" /> | MySQL | dev | dev | mysql |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NGINX.svg" width="24" height="24" alt="NGINX" /> | NGINX | dev | dev | nginx |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NHibernate.svg" width="24" height="24" alt="NHibernate" /> | NHibernate | dev | dev | nhibernate |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NPM.svg" width="24" height="24" alt="NPM" /> | NPM | dev | dev | npm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NW.js-(node-webkit).svg" width="24" height="24" alt="NW.js (node Webkit)" /> | NW.js (node Webkit) | dev | dev | nw.js, (node, webkit) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Nano.svg" width="24" height="24" alt="Nano" /> | Nano | dev | dev | nano |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Nerog.svg" width="24" height="24" alt="Nerog" /> | Nerog | dev | dev | nerog |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Nest.js.svg" width="24" height="24" alt="Nest.js" /> | Nest.js | dev | dev | nest.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NetworkX.svg" width="24" height="24" alt="NetworkX" /> | NetworkX | dev | dev | networkx |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/New4j.svg" width="24" height="24" alt="New4j" /> | New4j | dev | dev | new4j |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Next.js.svg" width="24" height="24" alt="Next.js" /> | Next.js | dev | dev | next.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Nim.svg" width="24" height="24" alt="Nim" /> | Nim | dev | dev | nim |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Nimble.svg" width="24" height="24" alt="Nimble" /> | Nimble | dev | dev | nimble |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NixOS.svg" width="24" height="24" alt="NixOS" /> | NixOS | dev | dev | nixos |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Node.js.svg" width="24" height="24" alt="Node.js" /> | Node.js | dev | dev | node.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Nodemon.svg" width="24" height="24" alt="Nodemon" /> | Nodemon | dev | dev | nodemon |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NuGet.svg" width="24" height="24" alt="NuGet" /> | NuGet | dev | dev | nuget |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/NumPy.svg" width="24" height="24" alt="NumPy" /> | NumPy | dev | dev | numpy |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Nuxt-JS.svg" width="24" height="24" alt="Nuxt JS" /> | Nuxt JS | dev | dev | nuxt, js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OCaml.svg" width="24" height="24" alt="OCaml" /> | OCaml | dev | dev | ocaml |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Objective-C.svg" width="24" height="24" alt="Objective C" /> | Objective C | dev | dev | objective |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Oh-my-zsh.svg" width="24" height="24" alt="Oh My Zsh" /> | Oh My Zsh | dev | dev | oh, my, zsh |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Okta.svg" width="24" height="24" alt="Okta" /> | Okta | dev | dev | okta |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OpenAL.svg" width="24" height="24" alt="OpenAL" /> | OpenAL | dev | dev | openal |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OpenAPI.svg" width="24" height="24" alt="OpenAPI" /> | OpenAPI | dev | dev | openapi |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OpenCL.svg" width="24" height="24" alt="OpenCL" /> | OpenCL | dev | dev | opencl |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OpenCV.svg" width="24" height="24" alt="OpenCV" /> | OpenCV | dev | dev | opencv |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OpenGL.svg" width="24" height="24" alt="OpenGL" /> | OpenGL | dev | dev | opengl |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OpenStack.svg" width="24" height="24" alt="OpenStack" /> | OpenStack | dev | dev | openstack |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/OpenTelemetry.svg" width="24" height="24" alt="OpenTelemetry" /> | OpenTelemetry | dev | dev | opentelemetry |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Opera.svg" width="24" height="24" alt="Opera" /> | Opera | dev | dev | opera |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Oracle.svg" width="24" height="24" alt="Oracle" /> | Oracle | dev | dev | oracle |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PHP.svg" width="24" height="24" alt="PHP" /> | PHP | dev | dev | php |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Packer.svg" width="24" height="24" alt="Packer" /> | Packer | dev | dev | packer |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Pandas.svg" width="24" height="24" alt="Pandas" /> | Pandas | dev | dev | pandas |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Perl.svg" width="24" height="24" alt="Perl" /> | Perl | dev | dev | perl |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Phalcon.svg" width="24" height="24" alt="Phalcon" /> | Phalcon | dev | dev | phalcon |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Phoenix-Framework.svg" width="24" height="24" alt="Phoenix Framework" /> | Phoenix Framework | dev | dev | phoenix, framework |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Photon-Engine-.svg" width="24" height="24" alt="Photon Engine" /> | Photon Engine | dev | dev | photon, engine |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PhpStorm.svg" width="24" height="24" alt="PhpStorm" /> | PhpStorm | dev | dev | phpstorm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Playwrite.svg" width="24" height="24" alt="Playwrite" /> | Playwrite | dev | dev | playwrite |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ploty.svg" width="24" height="24" alt="Ploty" /> | Ploty | dev | dev | ploty |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Podman.svg" width="24" height="24" alt="Podman" /> | Podman | dev | dev | podman |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Polygon.svg" width="24" height="24" alt="Polygon" /> | Polygon | dev | dev | polygon |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Portainer.svg" width="24" height="24" alt="Portainer" /> | Portainer | dev | dev | portainer |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PostCSS.svg" width="24" height="24" alt="PostCSS" /> | PostCSS | dev | dev | postcss |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PostgresSQL.svg" width="24" height="24" alt="PostgresSQL" /> | PostgresSQL | dev | dev | postgressql |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Postman.svg" width="24" height="24" alt="Postman" /> | Postman | dev | dev | postman |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Powershell.svg" width="24" height="24" alt="Powershell" /> | Powershell | dev | dev | powershell |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Processing.svg" width="24" height="24" alt="Processing" /> | Processing | dev | dev | processing |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Prometheus.svg" width="24" height="24" alt="Prometheus" /> | Prometheus | dev | dev | prometheus |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Protractor-Test.svg" width="24" height="24" alt="Protractor Test" /> | Protractor Test | dev | dev | protractor, test |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PuTTY.svg" width="24" height="24" alt="PuTTY" /> | PuTTY | dev | dev | putty |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PureScript.svg" width="24" height="24" alt="PureScript" /> | PureScript | dev | dev | purescript |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PyCharm.svg" width="24" height="24" alt="PyCharm" /> | PyCharm | dev | dev | pycharm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PyScript.svg" width="24" height="24" alt="PyScript" /> | PyScript | dev | dev | pyscript |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/PyTorch.svg" width="24" height="24" alt="PyTorch" /> | PyTorch | dev | dev | pytorch |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Python-Poetry.svg" width="24" height="24" alt="Python Poetry" /> | Python Poetry | dev | dev | python, poetry |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Python.svg" width="24" height="24" alt="Python" /> | Python | dev | dev | python |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Qodana.svg" width="24" height="24" alt="Qodana" /> | Qodana | dev | dev | qodana |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Qt-Framework.svg" width="24" height="24" alt="Qt Framework" /> | Qt Framework | dev | dev | qt, framework |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Quarkus.svg" width="24" height="24" alt="Quarkus" /> | Quarkus | dev | dev | quarkus |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Quasar.svg" width="24" height="24" alt="Quasar" /> | Quasar | dev | dev | quasar |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Qwik.svg" width="24" height="24" alt="Qwik" /> | Qwik | dev | dev | qwik |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/R-.svg" width="24" height="24" alt="R" /> | R | dev | dev | icon |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/RSpec.svg" width="24" height="24" alt="RSpec" /> | RSpec | dev | dev | rspec |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/RStudio.svg" width="24" height="24" alt="RStudio" /> | RStudio | dev | dev | rstudio |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/RabbitMQ.svg" width="24" height="24" alt="RabbitMQ" /> | RabbitMQ | dev | dev | rabbitmq |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Rancher.svg" width="24" height="24" alt="Rancher" /> | Rancher | dev | dev | rancher |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Raspberry-Pi.svg" width="24" height="24" alt="Raspberry Pi" /> | Raspberry Pi | dev | dev | raspberry, pi |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Reach.svg" width="24" height="24" alt="Reach" /> | Reach | dev | dev | reach |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/React-Bootstrap.svg" width="24" height="24" alt="React Bootstrap" /> | React Bootstrap | dev | dev | react, bootstrap |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/React.svg" width="24" height="24" alt="React" /> | React | dev | dev | react |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Realm.svg" width="24" height="24" alt="Realm" /> | Realm | dev | dev | realm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Red-Hat.svg" width="24" height="24" alt="Red Hat" /> | Red Hat | dev | dev | red, hat |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/RedCube's-epic-Compiler-Thingy-programming-(ReCT).svg" width="24" height="24" alt="RedCube's Epic Compiler Thingy Programming (ReCT)" /> | RedCube's Epic Compiler Thingy Programming (ReCT) | dev | dev | redcube's, epic, compiler, thingy, programming, (rect) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Redis.svg" width="24" height="24" alt="Redis" /> | Redis | dev | dev | redis |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Redux.svg" width="24" height="24" alt="Redux" /> | Redux | dev | dev | redux |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ren'Py.svg" width="24" height="24" alt="Ren'Py" /> | Ren'Py | dev | dev | ren'py |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Rider.svg" width="24" height="24" alt="Rider" /> | Rider | dev | dev | rider |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Robot-Operating-System-(ROS).svg" width="24" height="24" alt="Robot Operating System (ROS)" /> | Robot Operating System (ROS) | dev | dev | robot, operating, system, (ros) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/RocksDB.svg" width="24" height="24" alt="RocksDB" /> | RocksDB | dev | dev | rocksdb |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Rollup.js.svg" width="24" height="24" alt="Rollup.js" /> | Rollup.js | dev | dev | rollup.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ruby-on-Rails.svg" width="24" height="24" alt="Ruby On Rails" /> | Ruby On Rails | dev | dev | ruby, on, rails |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ruby.svg" width="24" height="24" alt="Ruby" /> | Ruby | dev | dev | ruby |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/RubyMine.svg" width="24" height="24" alt="RubyMine" /> | RubyMine | dev | dev | rubymine |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Rust.svg" width="24" height="24" alt="Rust" /> | Rust | dev | dev | rust |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/SQL-Developer.svg" width="24" height="24" alt="SQL Developer" /> | SQL Developer | dev | dev | sql, developer |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/SQLAlchemy.svg" width="24" height="24" alt="SQLAlchemy" /> | SQLAlchemy | dev | dev | sqlalchemy |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/SQLite.svg" width="24" height="24" alt="SQLite" /> | SQLite | dev | dev | sqlite |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/SSH.svg" width="24" height="24" alt="SSH" /> | SSH | dev | dev | ssh |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Salesforce.svg" width="24" height="24" alt="Salesforce" /> | Salesforce | dev | dev | salesforce |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Sanity.svg" width="24" height="24" alt="Sanity" /> | Sanity | dev | dev | sanity |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Sass.svg" width="24" height="24" alt="Sass" /> | Sass | dev | dev | sass |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Scala.svg" width="24" height="24" alt="Scala" /> | Scala | dev | dev | scala |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Scalingo.svg" width="24" height="24" alt="Scalingo" /> | Scalingo | dev | dev | scalingo |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Selenium.svg" width="24" height="24" alt="Selenium" /> | Selenium | dev | dev | selenium |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Sema-Software.svg" width="24" height="24" alt="Sema Software" /> | Sema Software | dev | dev | sema, software |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Sequelize.svg" width="24" height="24" alt="Sequelize" /> | Sequelize | dev | dev | sequelize |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Shopware.svg" width="24" height="24" alt="Shopware" /> | Shopware | dev | dev | shopware |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Simple-DirectMedia-Layer-(SDL).svg" width="24" height="24" alt="Simple DirectMedia Layer (SDL)" /> | Simple DirectMedia Layer (SDL) | dev | dev | simple, directmedia, layer, (sdl) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Sketch.svg" width="24" height="24" alt="Sketch" /> | Sketch | dev | dev | sketch |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Slack.svg" width="24" height="24" alt="Slack" /> | Slack | dev | dev | slack |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Socket.io.svg" width="24" height="24" alt="Socket.io" /> | Socket.io | dev | dev | socket.io |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Solid.js.svg" width="24" height="24" alt="Solid.js" /> | Solid.js | dev | dev | solid.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Solidity.svg" width="24" height="24" alt="Solidity" /> | Solidity | dev | dev | solidity |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/SonarQube.svg" width="24" height="24" alt="SonarQube" /> | SonarQube | dev | dev | sonarqube |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Sourcetree.svg" width="24" height="24" alt="Sourcetree" /> | Sourcetree | dev | dev | sourcetree |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Splunk.svg" width="24" height="24" alt="Splunk" /> | Splunk | dev | dev | splunk |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Spring.svg" width="24" height="24" alt="Spring" /> | Spring | dev | dev | spring |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Stack-Overflow.svg" width="24" height="24" alt="Stack Overflow" /> | Stack Overflow | dev | dev | stack, overflow |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Stata.svg" width="24" height="24" alt="Stata" /> | Stata | dev | dev | stata |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Storybook.svg" width="24" height="24" alt="Storybook" /> | Storybook | dev | dev | storybook |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Streamlit.svg" width="24" height="24" alt="Streamlit" /> | Streamlit | dev | dev | streamlit |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Stylus.svg" width="24" height="24" alt="Stylus" /> | Stylus | dev | dev | stylus |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Svelte.svg" width="24" height="24" alt="Svelte" /> | Svelte | dev | dev | svelte |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Swagger.svg" width="24" height="24" alt="Swagger" /> | Swagger | dev | dev | swagger |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Swift.svg" width="24" height="24" alt="Swift" /> | Swift | dev | dev | swift |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Symfony.svg" width="24" height="24" alt="Symfony" /> | Symfony | dev | dev | symfony |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/TYPO3.svg" width="24" height="24" alt="TYPO3" /> | TYPO3 | dev | dev | typo3 |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Tailwind-CSS.svg" width="24" height="24" alt="Tailwind CSS" /> | Tailwind CSS | dev | dev | tailwind, css |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Tauri.svg" width="24" height="24" alt="Tauri" /> | Tauri | dev | dev | tauri |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/TeX.svg" width="24" height="24" alt="TeX" /> | TeX | dev | dev | tex |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/TensorFlow.svg" width="24" height="24" alt="TensorFlow" /> | TensorFlow | dev | dev | tensorflow |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/The-Algorithms.svg" width="24" height="24" alt="The Algorithms" /> | The Algorithms | dev | dev | the, algorithms |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Three.js.svg" width="24" height="24" alt="Three.js" /> | Three.js | dev | dev | three.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Titanium-SDK.svg" width="24" height="24" alt="Titanium SDK" /> | Titanium SDK | dev | dev | titanium, sdk |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/TortoiseGit.svg" width="24" height="24" alt="TortoiseGit" /> | TortoiseGit | dev | dev | tortoisegit |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Tower.svg" width="24" height="24" alt="Tower" /> | Tower | dev | dev | tower |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Traefik-Mesh.svg" width="24" height="24" alt="Traefik Mesh" /> | Traefik Mesh | dev | dev | traefik, mesh |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Traefik-Proxy.svg" width="24" height="24" alt="Traefik Proxy" /> | Traefik Proxy | dev | dev | traefik, proxy |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Travis-CI.svg" width="24" height="24" alt="Travis CI" /> | Travis CI | dev | dev | travis, ci |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Trello.svg" width="24" height="24" alt="Trello" /> | Trello | dev | dev | trello |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Twitter.svg" width="24" height="24" alt="Twitter" /> | Twitter | dev | dev | twitter |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/TypeScript.svg" width="24" height="24" alt="TypeScript" /> | TypeScript | dev | dev | typescript |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/UNIX.svg" width="24" height="24" alt="UNIX" /> | UNIX | dev | dev | unix |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Ubuntu.svg" width="24" height="24" alt="Ubuntu" /> | Ubuntu | dev | dev | ubuntu |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Unified-Modelling-Language-(UML).svg" width="24" height="24" alt="Unified Modelling Language (UML)" /> | Unified Modelling Language (UML) | dev | dev | unified, modelling, language, (uml) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Unity.svg" width="24" height="24" alt="Unity" /> | Unity | dev | dev | unity |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Unreal-Engine.svg" width="24" height="24" alt="Unreal Engine" /> | Unreal Engine | dev | dev | unreal, engine |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/V8.svg" width="24" height="24" alt="V8" /> | V8 | dev | dev | v8 |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vala.svg" width="24" height="24" alt="Vala" /> | Vala | dev | dev | vala |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vercel.svg" width="24" height="24" alt="Vercel" /> | Vercel | dev | dev | vercel |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Veutify.svg" width="24" height="24" alt="Veutify" /> | Veutify | dev | dev | veutify |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vim.svg" width="24" height="24" alt="Vim" /> | Vim | dev | dev | vim |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Visual-Studio-Code-(VS-Code).svg" width="24" height="24" alt="Visual Studio Code (VS Code)" /> | Visual Studio Code (VS Code) | dev | dev | visual, studio, code, (vs, code) |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Visual-Studio.svg" width="24" height="24" alt="Visual Studio" /> | Visual Studio | dev | dev | visual, studio |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vite.js.svg" width="24" height="24" alt="Vite.js" /> | Vite.js | dev | dev | vite.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vite.svg" width="24" height="24" alt="Vite" /> | Vite | dev | dev | vite |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vue-Storefront.svg" width="24" height="24" alt="Vue Storefront" /> | Vue Storefront | dev | dev | vue, storefront |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vue.js.svg" width="24" height="24" alt="Vue.js" /> | Vue.js | dev | dev | vue.js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Vyper.svg" width="24" height="24" alt="Vyper" /> | Vyper | dev | dev | vyper |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/WebAssembly.svg" width="24" height="24" alt="WebAssembly" /> | WebAssembly | dev | dev | webassembly |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/WebStorm.svg" width="24" height="24" alt="WebStorm" /> | WebStorm | dev | dev | webstorm |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Webflow.svg" width="24" height="24" alt="Webflow" /> | Webflow | dev | dev | webflow |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Weblate.svg" width="24" height="24" alt="Weblate" /> | Weblate | dev | dev | weblate |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Webpack.svg" width="24" height="24" alt="Webpack" /> | Webpack | dev | dev | webpack |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Windows-11.svg" width="24" height="24" alt="Windows 11" /> | Windows 11 | dev | dev | windows, 11 |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Windows-8.svg" width="24" height="24" alt="Windows 8" /> | Windows 8 | dev | dev | windows |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/WooCommerce.svg" width="24" height="24" alt="WooCommerce" /> | WooCommerce | dev | dev | woocommerce |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/WordPress.svg" width="24" height="24" alt="WordPress" /> | WordPress | dev | dev | wordpress |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/XML.svg" width="24" height="24" alt="XML" /> | XML | dev | dev | xml |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Xamarin.svg" width="24" height="24" alt="Xamarin" /> | Xamarin | dev | dev | xamarin |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Xcode.svg" width="24" height="24" alt="Xcode" /> | Xcode | dev | dev | xcode |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/YAML.svg" width="24" height="24" alt="YAML" /> | YAML | dev | dev | yaml |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Yarn.svg" width="24" height="24" alt="Yarn" /> | Yarn | dev | dev | yarn |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Yii-Framework.svg" width="24" height="24" alt="Yii Framework" /> | Yii Framework | dev | dev | yii, framework |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Yuno-Host.svg" width="24" height="24" alt="Yuno Host" /> | Yuno Host | dev | dev | yuno, host |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Zend-Framework.svg" width="24" height="24" alt="Zend Framework" /> | Zend Framework | dev | dev | zend, framework |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/Zig.svg" width="24" height="24" alt="Zig" /> | Zig | dev | dev | zig |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/jQuery.svg" width="24" height="24" alt="JQuery" /> | JQuery | dev | dev | jquery |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/openSUSE.svg" width="24" height="24" alt="OpenSUSE" /> | OpenSUSE | dev | dev | opensuse |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/p5-JS.svg" width="24" height="24" alt="P5 JS" /> | P5 JS | dev | dev | p5, js |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/pfSense.svg" width="24" height="24" alt="PfSense" /> | PfSense | dev | dev | pfsense |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/pytest.svg" width="24" height="24" alt="Pytest" /> | Pytest | dev | dev | pytest |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/uWSGI.svg" width="24" height="24" alt="UWSGI" /> | UWSGI | dev | dev | uwsgi |
+| <img src="https://icons.aidiagrammaker.com/icons/dev/vSphere.svg" width="24" height="24" alt="VSphere" /> | VSphere | dev | dev | vsphere |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/essentials_036-play button.svg" width="24" height="24" alt="Essentials 036 Play Button" /> | Essentials 036 Play Button | essentials | essentials | essentials, 036, play, button |
 
 ---
 

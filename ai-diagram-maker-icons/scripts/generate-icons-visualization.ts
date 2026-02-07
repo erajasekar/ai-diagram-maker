@@ -24,6 +24,7 @@ interface IconData {
 const DATA_DIR = path.join(process.cwd(), "data");
 const DOCS_DIR = path.join(process.cwd(), "docs");
 const OUTPUT_FILE = path.join(DOCS_DIR, "icons-visualization.md");
+const DOMAIN_URL = "https://icons.aidiagrammaker.com";
 
 /**
  * Load icon data from JSON file
@@ -42,12 +43,25 @@ function formatKeywords(keywords: string[]): string {
 }
 
 /**
+ * Convert relative URLs to full URLs with domain
+ */
+function getFullUrl(url: string): string {
+  // If URL starts with /, it's a relative path - prepend domain
+  if (url.startsWith("/")) {
+    return `${DOMAIN_URL}${url}`;
+  }
+  // Otherwise return as-is (already full URL)
+  return url;
+}
+
+/**
  * Generate markdown table rows for icons
  */
 function generateIconRows(icons: Icon[]): string {
   return icons
     .map((icon) => {
-      const imageTag = `<img src="${icon.url}" width="24" height="24" alt="${icon.name}" />`;
+      const fullUrl = getFullUrl(icon.url);
+      const imageTag = `<img src="${fullUrl}" width="24" height="24" alt="${icon.name}" />`;
       const keywords = formatKeywords(icon.keywords);
       return `| ${imageTag} | ${icon.name} | ${icon.category} | ${icon.subcategory} | ${keywords} |`;
     })
