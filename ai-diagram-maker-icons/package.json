@@ -20,7 +20,8 @@
     "import:local": "tsx scripts/import-local.ts",
     "sync:local": "tsx scripts/sync-local-icons.ts",
     "validate:icon-urls": "tsx scripts/validate-icon-urls.ts",
-    "test:llm": "tsx scripts/test-llm-metadata.ts"
+    "test:llm": "tsx scripts/test-llm-metadata.ts",
+    "visualize:icons": "tsx scripts/generate-icons-visualization.ts"
   },
   "dependencies": {
     "next": "^15.1.6",
