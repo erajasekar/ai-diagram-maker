@@ -4,12 +4,13 @@ import {
     buildAllowedHosts,
     IMAGE_PROXY_CACHE_CONTROL,
     IMAGE_PROXY_MAX_BYTES,
-    IMAGE_PROXY_RUNTIME,
     IMAGE_PROXY_USER_AGENT,
     parseAndValidateTargetUrl,
 } from '@/lib/server/image-proxy-utils';
 
-export const runtime = IMAGE_PROXY_RUNTIME;
+// Next.js requires this to be statically analyzable at build time.
+// https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config
+export const runtime = 'nodejs';
 
 function jsonError(body: unknown, status: number) {
     return NextResponse.json(body, { status });

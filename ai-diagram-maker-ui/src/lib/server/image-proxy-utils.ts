@@ -2,6 +2,7 @@ export const IMAGE_PROXY_RUNTIME = 'nodejs' as const;
 
 export const DEFAULT_IMAGE_PROXY_ALLOWED_HOSTS = [
     'icons.terrastruct.com',
+    'icons.aidiagrammaker.com',
     'localhost',
     '127.0.0.1',
 ] as const;
