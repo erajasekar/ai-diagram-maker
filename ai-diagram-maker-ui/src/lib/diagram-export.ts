@@ -7,6 +7,7 @@
 
 import type { D2Diagram } from '@/types/drawio';
 import { convertD2ToDrawio } from '@/lib/converters/d2-to-drawio';
+import { inlineExternalImagesInSvg } from '@/lib/export/svg-image-inlining';
 
 /**
  * Aspect ratio options for PNG export
@@ -113,6 +114,10 @@ export const exportPngClientSide = async (
     if (!svgElement) {
       throw new Error('Invalid SVG content - no SVG element found');
     }
+
+    // Inline any external <image> references (icons) as data URIs to avoid
+    // broken icons / CORS issues when rasterizing SVG to canvas.
+    await inlineExternalImagesInSvg(svgElement as SVGSVGElement);
 
     // Get device pixel ratio for high-DPI displays
     const devicePixelRatio = window.devicePixelRatio || 1;
