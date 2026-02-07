@@ -1,9 +1,6073 @@
 {
   "version": "1.0",
   "source": "local",
-  "generatedAt": "2026-02-06T04:19:48.994Z",
-  "iconCount": 1,
+  "generatedAt": "2026-02-07T03:23:04.593Z",
+  "iconCount": 425,
   "icons": [
+    {
+      "id": "local-net-core-7e61b0",
+      "name": ".NET Core",
+      "keywords": [
+        ".net",
+        "core"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/.NET-core.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.573Z"
+    },
+    {
+      "id": "local-net-303cb0",
+      "name": ".NET",
+      "keywords": [
+        ".net"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/.NET.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.573Z"
+    },
+    {
+      "id": "local-aarch64-0f05bd",
+      "name": "AArch64",
+      "keywords": [
+        "aarch64"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/AArch64.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-apl-cd5451",
+      "name": "APL",
+      "keywords": [
+        "apl"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/APL.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-aws-4847e0",
+      "name": "AWS",
+      "keywords": [
+        "aws",
+        "cloud",
+        "hosting"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/AWS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-adobe-commerce-magneto-907758",
+      "name": "Adobe Commerce (Magneto)",
+      "keywords": [
+        "adobe",
+        "commerce",
+        "(magneto)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Adobe-Commerce-(Magneto).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-adobe-illustrator-a417ba",
+      "name": "Adobe Illustrator",
+      "keywords": [
+        "adobe",
+        "illustrator"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Adobe-Illustrator.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-adobe-photoshop-f544f2",
+      "name": "Adobe Photoshop",
+      "keywords": [
+        "adobe",
+        "photoshop"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Adobe-Photoshop.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-adobe-premiere-pro-5cb4bb",
+      "name": "Adobe Premiere Pro",
+      "keywords": [
+        "adobe",
+        "premiere",
+        "pro"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Adobe-Premiere-Pro.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-adobe-xd-d41580",
+      "name": "Adobe XD",
+      "keywords": [
+        "adobe",
+        "xd"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Adobe-XD.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-adonisjs-3169ac",
+      "name": "AdonisJS",
+      "keywords": [
+        "adonisjs"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/AdonisJS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-after-effects-569248",
+      "name": "After Effects",
+      "keywords": [
+        "after",
+        "effects"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/After-Effects.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-akka-1565c9",
+      "name": "Akka",
+      "keywords": [
+        "akka"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Akka.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-algolia-72ceec",
+      "name": "Algolia",
+      "keywords": [
+        "algolia"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Algolia.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-alpine-js-1d3f70",
+      "name": "Alpine.js",
+      "keywords": [
+        "alpine.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Alpine.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-anaconda-853f30",
+      "name": "Anaconda",
+      "keywords": [
+        "anaconda"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Anaconda.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.574Z"
+    },
+    {
+      "id": "local-android-studio-eb0f0f",
+      "name": "Android Studio",
+      "keywords": [
+        "android",
+        "studio"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Android-Studio.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-android-e84e30",
+      "name": "Android",
+      "keywords": [
+        "android"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Android.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-angular-c31c33",
+      "name": "Angular",
+      "keywords": [
+        "angular"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Angular.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-angularjs-5129f9",
+      "name": "AngularJS",
+      "keywords": [
+        "angularjs"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/AngularJS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-ansible-d51d5e",
+      "name": "Ansible",
+      "keywords": [
+        "ansible"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ansible.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-ant-design-abea6f",
+      "name": "Ant Design",
+      "keywords": [
+        "ant",
+        "design"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ant-Design.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-airflow-385904",
+      "name": "Apache Airflow",
+      "keywords": [
+        "apache",
+        "airflow"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Airflow.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-cassandra-b38d7e",
+      "name": "Apache Cassandra",
+      "keywords": [
+        "apache",
+        "cassandra"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Cassandra.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-groovy-23565d",
+      "name": "Apache Groovy",
+      "keywords": [
+        "apache",
+        "groovy"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Groovy.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-hadoop-8f3997",
+      "name": "Apache Hadoop",
+      "keywords": [
+        "apache",
+        "hadoop"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Hadoop.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-kafka-bb2bd9",
+      "name": "Apache Kafka",
+      "keywords": [
+        "apache",
+        "kafka"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Kafka.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-maven-0ece7b",
+      "name": "Apache Maven",
+      "keywords": [
+        "apache",
+        "maven"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Maven.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-spark-2a867b",
+      "name": "Apache Spark",
+      "keywords": [
+        "apache",
+        "spark"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Spark.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-subversion-da30f0",
+      "name": "Apache Subversion",
+      "keywords": [
+        "apache",
+        "subversion"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Subversion.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-tomcat-ae6252",
+      "name": "Apache Tomcat",
+      "keywords": [
+        "apache",
+        "tomcat"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache-Tomcat.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apache-e9713a",
+      "name": "Apache",
+      "keywords": [
+        "apache"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apache.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-appcelerator-b51747",
+      "name": "Appcelerator",
+      "keywords": [
+        "appcelerator"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Appcelerator.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apple-safari-b14db8",
+      "name": "Apple Safari",
+      "keywords": [
+        "apple",
+        "safari"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apple-Safari.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-apple-9f6290",
+      "name": "Apple",
+      "keywords": [
+        "apple"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Apple.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-appwrite-fe92a5",
+      "name": "Appwrite",
+      "keywords": [
+        "appwrite"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Appwrite.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-arch-linux-ad4f3f",
+      "name": "Arch Linux",
+      "keywords": [
+        "arch",
+        "linux"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Arch-Linux.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-arduino-ee5bce",
+      "name": "Arduino",
+      "keywords": [
+        "arduino"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Arduino.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-argo-cd-49fcad",
+      "name": "Argo CD",
+      "keywords": [
+        "argo",
+        "cd"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Argo-CD.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-astro-da5e13",
+      "name": "Astro",
+      "keywords": [
+        "astro"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Astro.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-atom-0d218a",
+      "name": "Atom",
+      "keywords": [
+        "atom"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Atom.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-autodesk-maya-71dff5",
+      "name": "Autodesk Maya",
+      "keywords": [
+        "autodesk",
+        "maya"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Autodesk-Maya.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-autodesk-shotgrid-52cd24",
+      "name": "Autodesk ShotGrid",
+      "keywords": [
+        "autodesk",
+        "shotgrid"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Autodesk-ShotGrid.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-awk-742784",
+      "name": "Awk",
+      "keywords": [
+        "awk"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Awk.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-azios-ad6c11",
+      "name": "Azios",
+      "keywords": [
+        "azios"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Azios.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-azure-devops-bcd39d",
+      "name": "Azure Devops",
+      "keywords": [
+        "azure",
+        "devops",
+        "cloud",
+        "hosting"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Azure-Devops.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-azure-sql-database-7817d2",
+      "name": "Azure SQL Database",
+      "keywords": [
+        "azure",
+        "sql",
+        "database",
+        "db",
+        "storage",
+        "data",
+        "cloud",
+        "hosting"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Azure-SQL-Database.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-azure-3a580f",
+      "name": "Azure",
+      "keywords": [
+        "azure",
+        "cloud",
+        "hosting"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Azure.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-babel-537181",
+      "name": "Babel",
+      "keywords": [
+        "babel"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Babel.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-backbone-js-fd60e7",
+      "name": "Backbone.js",
+      "keywords": [
+        "backbone.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Backbone.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-ballerina-e31f3f",
+      "name": "Ballerina",
+      "keywords": [
+        "ballerina"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ballerina.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-bamboo-515128",
+      "name": "Bamboo",
+      "keywords": [
+        "bamboo"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Bamboo.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-bash-7024ff",
+      "name": "Bash",
+      "keywords": [
+        "bash"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Bash.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-behance-a99d1d",
+      "name": "Behance",
+      "keywords": [
+        "behance"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Behance.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-bitbucket-08606f",
+      "name": "BitBucket",
+      "keywords": [
+        "bitbucket"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/BitBucket.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-blender-482982",
+      "name": "Blender",
+      "keywords": [
+        "blender"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Blender.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-bootstrap-6699fc",
+      "name": "Bootstrap",
+      "keywords": [
+        "bootstrap"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Bootstrap.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.575Z"
+    },
+    {
+      "id": "local-bower-ffd081",
+      "name": "Bower",
+      "keywords": [
+        "bower"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Bower.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-browserstack-450059",
+      "name": "BrowserStack",
+      "keywords": [
+        "browserstack"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/BrowserStack.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-bulma-a54f1d",
+      "name": "Bulma",
+      "keywords": [
+        "bulma"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Bulma.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-bun-71d449",
+      "name": "Bun",
+      "keywords": [
+        "bun"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Bun.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-c-csharp-651473",
+      "name": "C# (CSharp)",
+      "keywords": [
+        "c#",
+        "(csharp)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/C#-(CSharp).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-c-cplusplus-5e1cfb",
+      "name": "C++ (CPlusPlus)",
+      "keywords": [
+        "c++",
+        "(cplusplus)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/C++-(CPlusPlus).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-c-0d61f8",
+      "name": "C",
+      "keywords": [
+        "icon"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/C.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-clion-40b9c8",
+      "name": "CLion",
+      "keywords": [
+        "clion"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CLion.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cmake-df49ad",
+      "name": "CMake",
+      "keywords": [
+        "cmake"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CMake.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-css3-2be256",
+      "name": "CSS3",
+      "keywords": [
+        "css3"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CSS3.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cairo-graphics-f4e1af",
+      "name": "Cairo Graphics",
+      "keywords": [
+        "cairo",
+        "graphics"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Cairo-Graphics.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cakephp-d0eed4",
+      "name": "CakePHP",
+      "keywords": [
+        "cakephp"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CakePHP.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-canva-776828",
+      "name": "Canva",
+      "keywords": [
+        "canva"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Canva.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-capacitor-f2b00b",
+      "name": "Capacitor",
+      "keywords": [
+        "capacitor"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Capacitor.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-centos-aa1fc3",
+      "name": "CentOS",
+      "keywords": [
+        "centos"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CentOS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-chrome-986c37",
+      "name": "Chrome",
+      "keywords": [
+        "chrome"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Chrome.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-circleci-c4c409",
+      "name": "CircleCI",
+      "keywords": [
+        "circleci"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CircleCI.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-clarity-1e8a5f",
+      "name": "Clarity",
+      "keywords": [
+        "clarity"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Clarity.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-clojure-3ce4a9",
+      "name": "Clojure",
+      "keywords": [
+        "clojure"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Clojure.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-clojurescript-4ab6cb",
+      "name": "ClojureScript",
+      "keywords": [
+        "clojurescript"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/ClojureScript.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cloudflare-workers-2a621b",
+      "name": "Cloudflare Workers",
+      "keywords": [
+        "cloudflare",
+        "workers"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Cloudflare-Workers.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cloudflare-3f0717",
+      "name": "Cloudflare",
+      "keywords": [
+        "cloudflare"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Cloudflare.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-codeigniter-8dd99c",
+      "name": "CodeIgniter",
+      "keywords": [
+        "codeigniter"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CodeIgniter.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-codepen-5d2343",
+      "name": "CodePen",
+      "keywords": [
+        "codepen"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CodePen.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-codeac-b6a8c7",
+      "name": "Codeac",
+      "keywords": [
+        "codeac"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Codeac.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-codecov-830956",
+      "name": "Codecov",
+      "keywords": [
+        "codecov"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Codecov.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-coffeescript-e6d24f",
+      "name": "CoffeeScript",
+      "keywords": [
+        "coffeescript"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CoffeeScript.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-composer-bcba23",
+      "name": "Composer",
+      "keywords": [
+        "composer"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Composer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-confluence-1ce38b",
+      "name": "Confluence",
+      "keywords": [
+        "confluence"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Confluence.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-consul-526683",
+      "name": "Consul",
+      "keywords": [
+        "consul"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Consul.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-contao-ee614c",
+      "name": "Contao",
+      "keywords": [
+        "contao"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Contao.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-core-js-03c43b",
+      "name": "Core Js",
+      "keywords": [
+        "core",
+        "js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Core-js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cosmos-bd-351af2",
+      "name": "Cosmos BD",
+      "keywords": [
+        "cosmos",
+        "bd"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Cosmos-BD.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-couchdb-dea8b0",
+      "name": "CouchDB",
+      "keywords": [
+        "couchdb"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/CouchDB.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-crystal-a48296",
+      "name": "Crystal",
+      "keywords": [
+        "crystal"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Crystal.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cucumber-039892",
+      "name": "Cucumber",
+      "keywords": [
+        "cucumber"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Cucumber.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-cypress-598dc6",
+      "name": "Cypress",
+      "keywords": [
+        "cypress"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Cypress.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-d3-js-70f998",
+      "name": "D3.js",
+      "keywords": [
+        "d3.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/D3.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-dbeaver-fb2233",
+      "name": "DBeaver",
+      "keywords": [
+        "dbeaver"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/DBeaver.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-dart-35900d",
+      "name": "Dart",
+      "keywords": [
+        "dart"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Dart.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-datagrip-9b4542",
+      "name": "DataGrip",
+      "keywords": [
+        "datagrip"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/DataGrip.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-dataspell-9858c6",
+      "name": "DataSpell",
+      "keywords": [
+        "dataspell"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/DataSpell.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-debian-6fe8b9",
+      "name": "Debian",
+      "keywords": [
+        "debian"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Debian.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-deno-90a8e1",
+      "name": "Deno",
+      "keywords": [
+        "deno"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Deno.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-devicon-0514cc",
+      "name": "Devicon",
+      "keywords": [
+        "devicon"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Devicon.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-digital-ocean-31ea78",
+      "name": "Digital Ocean",
+      "keywords": [
+        "digital",
+        "ocean"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Digital-Ocean.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-discord-js-4b7d45",
+      "name": "Discord.js",
+      "keywords": [
+        "discord.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Discord.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-django-rest-ba641f",
+      "name": "Django REST",
+      "keywords": [
+        "django",
+        "rest"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Django-REST.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-django-ef0f93",
+      "name": "Django",
+      "keywords": [
+        "django"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Django.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-docker-c5fd21",
+      "name": "Docker",
+      "keywords": [
+        "docker"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Docker.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-doctrine-9fca7f",
+      "name": "Doctrine",
+      "keywords": [
+        "doctrine"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Doctrine.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-dropwizard-c4b323",
+      "name": "Dropwizard",
+      "keywords": [
+        "dropwizard"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Dropwizard.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-drupal-ad6554",
+      "name": "Drupal",
+      "keywords": [
+        "drupal"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Drupal.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-eslint-761789",
+      "name": "ESLint",
+      "keywords": [
+        "eslint"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/ESLint.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-eclipse-ceylon-826fcf",
+      "name": "Eclipse Ceylon",
+      "keywords": [
+        "eclipse",
+        "ceylon"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Eclipse-Ceylon.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-eclipse-ide-e47384",
+      "name": "Eclipse IDE",
+      "keywords": [
+        "eclipse",
+        "ide"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Eclipse-IDE.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-eclipse-vert-x-2a3a97",
+      "name": "Eclipse Vert.x",
+      "keywords": [
+        "eclipse",
+        "vert.x"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Eclipse-Vert.x.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-elastic-beats-726e07",
+      "name": "Elastic Beats",
+      "keywords": [
+        "elastic",
+        "beats"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Elastic-Beats.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-elastic-search-180d9c",
+      "name": "Elastic Search",
+      "keywords": [
+        "elastic",
+        "search"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Elastic-Search.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-electron-0df2da",
+      "name": "Electron",
+      "keywords": [
+        "electron"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Electron.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-eleventy-11ty-936c8a",
+      "name": "Eleventy (11ty)",
+      "keywords": [
+        "eleventy",
+        "(11ty)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Eleventy-(11ty).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-elixir-a12eb0",
+      "name": "Elixir",
+      "keywords": [
+        "elixir"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Elixir.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-elm-3ea724",
+      "name": "Elm",
+      "keywords": [
+        "elm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Elm.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.576Z"
+    },
+    {
+      "id": "local-embedded-c-50100d",
+      "name": "Embedded C",
+      "keywords": [
+        "embedded"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Embedded-C.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-ember-js-400460",
+      "name": "Ember.js",
+      "keywords": [
+        "ember.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ember.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-envoy-82e3a7",
+      "name": "Envoy",
+      "keywords": [
+        "envoy"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Envoy.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-erlang-f7e853",
+      "name": "Erlang",
+      "keywords": [
+        "erlang"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Erlang.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-express-b144fa",
+      "name": "Express",
+      "keywords": [
+        "express"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Express.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-fsharp-f-ef11e5",
+      "name": "FSharp (F#)",
+      "keywords": [
+        "fsharp",
+        "(f#)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/FSharp-(F#).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-facebook-d85544",
+      "name": "Facebook",
+      "keywords": [
+        "facebook"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Facebook.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-fastapi-f275f2",
+      "name": "FastAPI",
+      "keywords": [
+        "fastapi"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/FastAPI.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-fastify-fd5463",
+      "name": "Fastify",
+      "keywords": [
+        "fastify"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Fastify.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-fauna-06f020",
+      "name": "Fauna",
+      "keywords": [
+        "fauna"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Fauna.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-feathers-2f332f",
+      "name": "Feathers",
+      "keywords": [
+        "feathers"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Feathers.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-fedora-f12528",
+      "name": "Fedora",
+      "keywords": [
+        "fedora"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Fedora.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-figma-a86fc3",
+      "name": "Figma",
+      "keywords": [
+        "figma"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Figma.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-filezilla-66597f",
+      "name": "FileZilla",
+      "keywords": [
+        "filezilla"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/FileZilla.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-firebase-035489",
+      "name": "Firebase",
+      "keywords": [
+        "firebase"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Firebase.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-firefox-763f7f",
+      "name": "Firefox",
+      "keywords": [
+        "firefox"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Firefox.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-flask-9784e9",
+      "name": "Flask",
+      "keywords": [
+        "flask"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Flask.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-flutter-c047b1",
+      "name": "Flutter",
+      "keywords": [
+        "flutter"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Flutter.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-fortran-843e35",
+      "name": "Fortran",
+      "keywords": [
+        "fortran"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Fortran.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-foundation-38bd01",
+      "name": "Foundation",
+      "keywords": [
+        "foundation"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Foundation.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gcc-32d8b2",
+      "name": "GCC",
+      "keywords": [
+        "gcc"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GCC.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gimp-b6ef6e",
+      "name": "GIMP",
+      "keywords": [
+        "gimp"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GIMP.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gnu-emacs-993959",
+      "name": "GNU Emacs",
+      "keywords": [
+        "gnu",
+        "emacs"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GNU-Emacs.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gatling-4c13a5",
+      "name": "Gatling",
+      "keywords": [
+        "gatling"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gatling.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gatsby-fd8faf",
+      "name": "Gatsby",
+      "keywords": [
+        "gatsby"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gatsby.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gazebo-59afb9",
+      "name": "Gazebo",
+      "keywords": [
+        "gazebo"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gazebo.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gentoo-082eda",
+      "name": "Gentoo",
+      "keywords": [
+        "gentoo"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gentoo.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-ghost-401357",
+      "name": "Ghost",
+      "keywords": [
+        "ghost"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ghost.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-git-0bcc70",
+      "name": "Git",
+      "keywords": [
+        "git"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Git.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gitbook-cdef36",
+      "name": "GitBook",
+      "keywords": [
+        "gitbook"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GitBook.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-github-actions-f843be",
+      "name": "GitHub Actions",
+      "keywords": [
+        "github",
+        "actions"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GitHub-Actions.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-github-codespaces-477380",
+      "name": "GitHub Codespaces",
+      "keywords": [
+        "github",
+        "codespaces"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GitHub-Codespaces.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-github-d3b7c9",
+      "name": "GitHub",
+      "keywords": [
+        "github"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GitHub.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.577Z"
+    },
+    {
+      "id": "local-gitlab-cf0a69",
+      "name": "GitLab",
+      "keywords": [
+        "gitlab"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GitLab.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-gitpod-44d1a1",
+      "name": "Gitpod",
+      "keywords": [
+        "gitpod"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gitpod.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-gitter-774f6d",
+      "name": "Gitter",
+      "keywords": [
+        "gitter"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gitter.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-go-5f075a",
+      "name": "Go",
+      "keywords": [
+        "go"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Go.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-goland-3af42d",
+      "name": "GoLand",
+      "keywords": [
+        "goland"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GoLand.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-godot-engine-f06b21",
+      "name": "Godot Engine",
+      "keywords": [
+        "godot",
+        "engine"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Godot-Engine.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-google-cloud-56ef26",
+      "name": "Google Cloud",
+      "keywords": [
+        "google",
+        "cloud",
+        "hosting"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Google-Cloud.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-google-8b36e9",
+      "name": "Google",
+      "keywords": [
+        "google"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Google.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-gradle-7b5cc4",
+      "name": "Gradle",
+      "keywords": [
+        "gradle"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gradle.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-grafana-13d976",
+      "name": "Grafana",
+      "keywords": [
+        "grafana"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Grafana.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-grails-93ed6a",
+      "name": "Grails",
+      "keywords": [
+        "grails"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Grails.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-graphql-524de3",
+      "name": "GraphQL",
+      "keywords": [
+        "graphql"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/GraphQL.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-grunt-js-de19a0",
+      "name": "Grunt.js",
+      "keywords": [
+        "grunt.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Grunt.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-gulp-js-5254be",
+      "name": "Gulp.js",
+      "keywords": [
+        "gulp.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Gulp.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-html5-6bff62",
+      "name": "HTML5",
+      "keywords": [
+        "html5"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/HTML5.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-handlebars-ffbd77",
+      "name": "Handlebars",
+      "keywords": [
+        "handlebars"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Handlebars.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-hardhat-db0cb6",
+      "name": "Hardhat",
+      "keywords": [
+        "hardhat"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Hardhat.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-harvester-7410e2",
+      "name": "Harvester",
+      "keywords": [
+        "harvester"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Harvester.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-hashicorp-terraform-a5f53d",
+      "name": "HashiCorp Terraform",
+      "keywords": [
+        "hashicorp",
+        "terraform"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/HashiCorp-Terraform.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-hashicorp-vagrant-36211f",
+      "name": "HashiCorp Vagrant",
+      "keywords": [
+        "hashicorp",
+        "vagrant"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/HashiCorp-Vagrant.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-hashicorp-vault-f0d00e",
+      "name": "HashiCorp Vault",
+      "keywords": [
+        "hashicorp",
+        "vault"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/HashiCorp-Vault.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-haskell-a59b78",
+      "name": "Haskell",
+      "keywords": [
+        "haskell"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Haskell.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-haxe-c24441",
+      "name": "Haxe",
+      "keywords": [
+        "haxe"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Haxe.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-helm-152090",
+      "name": "Helm",
+      "keywords": [
+        "helm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Helm.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-heroku-1a7941",
+      "name": "Heroku",
+      "keywords": [
+        "heroku"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Heroku.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-hibernate-f8cb4b",
+      "name": "Hibernate",
+      "keywords": [
+        "hibernate"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Hibernate.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-homebrew-3da481",
+      "name": "Homebrew",
+      "keywords": [
+        "homebrew"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Homebrew.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-hugo-1b3840",
+      "name": "Hugo",
+      "keywords": [
+        "hugo"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Hugo.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.578Z"
+    },
+    {
+      "id": "local-ibm-spss-statistics-c956ce",
+      "name": "IBM SPSS Statistics",
+      "keywords": [
+        "ibm",
+        "spss",
+        "statistics"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/IBM-SPSS-Statistics.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-ifttt-2d019f",
+      "name": "IFTTT",
+      "keywords": [
+        "ifttt"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/IFTTT.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-influxdb-b5d377",
+      "name": "InfluxDB",
+      "keywords": [
+        "influxdb"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/InfluxDB.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-inkscape-2e0678",
+      "name": "Inkscape",
+      "keywords": [
+        "inkscape"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Inkscape-.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-insomnia-866d81",
+      "name": "Insomnia",
+      "keywords": [
+        "insomnia"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Insomnia.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-intellij-idea-768ddf",
+      "name": "IntelliJ IDEA",
+      "keywords": [
+        "intellij",
+        "idea"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/IntelliJ-IDEA.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-internet-explorer-10-ie10-a3e5f0",
+      "name": "Internet Explorer 10 (ie10)",
+      "keywords": [
+        "internet",
+        "explorer",
+        "10",
+        "(ie10)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Internet-Explorer-10-(ie10).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-ionic-70d481",
+      "name": "Ionic",
+      "keywords": [
+        "ionic"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ionic.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-json-0ecd11",
+      "name": "JSON",
+      "keywords": [
+        "json"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/JSON.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-junit-8965a2",
+      "name": "JUnit",
+      "keywords": [
+        "junit"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/JUnit.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jaeger-tracing-521697",
+      "name": "Jaeger Tracing",
+      "keywords": [
+        "jaeger",
+        "tracing"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jaeger-Tracing.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jamstack-291105",
+      "name": "Jamstack",
+      "keywords": [
+        "jamstack"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jamstack.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jasmine-96a94e",
+      "name": "Jasmine",
+      "keywords": [
+        "jasmine"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jasmine.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-java-d52387",
+      "name": "Java",
+      "keywords": [
+        "java"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Java.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-javascript-686155",
+      "name": "JavaScript",
+      "keywords": [
+        "javascript"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/JavaScript.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jeet-31b36a",
+      "name": "Jeet",
+      "keywords": [
+        "jeet"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jeet.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jekyll-d03db9",
+      "name": "Jekyll",
+      "keywords": [
+        "jekyll"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jekyll.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jenkins-2e5433",
+      "name": "Jenkins",
+      "keywords": [
+        "jenkins"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jenkins.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jest-361a86",
+      "name": "Jest",
+      "keywords": [
+        "jest"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jest.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jetbrains-b6a77f",
+      "name": "JetBrains",
+      "keywords": [
+        "jetbrains"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/JetBrains.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jira-align-147117",
+      "name": "Jira Align",
+      "keywords": [
+        "jira",
+        "align"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jira-Align.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jira-89f846",
+      "name": "Jira",
+      "keywords": [
+        "jira"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jira.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jule-7a9bd5",
+      "name": "Jule",
+      "keywords": [
+        "jule"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jule.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-julia-234452",
+      "name": "Julia",
+      "keywords": [
+        "julia"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Julia.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-jupyter-c6e328",
+      "name": "Jupyter",
+      "keywords": [
+        "jupyter"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Jupyter.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-k3os-519038",
+      "name": "K3OS",
+      "keywords": [
+        "k3os"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/K3OS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-k3s-231e46",
+      "name": "K3s",
+      "keywords": [
+        "k3s"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/K3s.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-kaggle-8fec97",
+      "name": "Kaggle",
+      "keywords": [
+        "kaggle"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Kaggle.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-karate-labs-dd7635",
+      "name": "Karate Labs",
+      "keywords": [
+        "karate",
+        "labs"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Karate-Labs.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-karma-ec775c",
+      "name": "Karma",
+      "keywords": [
+        "karma"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Karma.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-keras-7fee7b",
+      "name": "Keras",
+      "keywords": [
+        "keras"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Keras.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-kibana-5228fd",
+      "name": "Kibana",
+      "keywords": [
+        "kibana"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Kibana.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-knex-js-eb1375",
+      "name": "Knex.js",
+      "keywords": [
+        "knex.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Knex.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-knockout-f9c2a9",
+      "name": "Knockout",
+      "keywords": [
+        "knockout"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Knockout.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-kotlin-539a3a",
+      "name": "Kotlin",
+      "keywords": [
+        "kotlin"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Kotlin.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-krakenjs-2def33",
+      "name": "Krakenjs",
+      "keywords": [
+        "krakenjs"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Krakenjs.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-ktor-09d446",
+      "name": "Ktor",
+      "keywords": [
+        "ktor"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ktor.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-kubernetes-301363",
+      "name": "Kubernetes",
+      "keywords": [
+        "kubernetes"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Kubernetes.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-llvm-66a012",
+      "name": "LLVM",
+      "keywords": [
+        "llvm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/LLVM.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-latex-5766de",
+      "name": "LaTeX",
+      "keywords": [
+        "latex"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/LaTeX.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-labview-a56243",
+      "name": "LabVIEW",
+      "keywords": [
+        "labview"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/LabVIEW.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-laravel-a5c95b",
+      "name": "Laravel",
+      "keywords": [
+        "laravel"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Laravel.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-less-js-db7325",
+      "name": "Less.js",
+      "keywords": [
+        "less.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Less.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-linkedin-e884c5",
+      "name": "LinkedIn",
+      "keywords": [
+        "linkedin"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/LinkedIn.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-linux-edc9f0",
+      "name": "Linux",
+      "keywords": [
+        "linux"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Linux.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-liquibase-251513",
+      "name": "Liquibase",
+      "keywords": [
+        "liquibase"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Liquibase.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-livewire-17b339",
+      "name": "Livewire",
+      "keywords": [
+        "livewire"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Livewire.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-logstash-65859d",
+      "name": "Logstash",
+      "keywords": [
+        "logstash"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Logstash.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.580Z"
+    },
+    {
+      "id": "local-lua-0ae947",
+      "name": "Lua",
+      "keywords": [
+        "lua"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Lua.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-lumen-bab8bf",
+      "name": "Lumen",
+      "keywords": [
+        "lumen"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Lumen.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-matlab-8f6823",
+      "name": "MATLAB",
+      "keywords": [
+        "matlab"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/MATLAB.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-modx-e33a03",
+      "name": "MODX",
+      "keywords": [
+        "modx"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/MODX.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-ms-dos-0a75a4",
+      "name": "MS DOS",
+      "keywords": [
+        "ms",
+        "dos"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/MS-DOS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-markdown-2182a7",
+      "name": "Markdown",
+      "keywords": [
+        "markdown"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Markdown.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-material-ui-8a799c",
+      "name": "Material UI",
+      "keywords": [
+        "material",
+        "ui"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Material-UI.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-materialize-79f7d3",
+      "name": "Materialize",
+      "keywords": [
+        "materialize"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Materialize.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-matplotlib-158738",
+      "name": "Matplotlib",
+      "keywords": [
+        "matplotlib"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Matplotlib.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-meteor-js-1d5b60",
+      "name": "Meteor.js",
+      "keywords": [
+        "meteor.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Meteor.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-microsoft-sql-server-78898e",
+      "name": "Microsoft SQL Server",
+      "keywords": [
+        "microsoft",
+        "sql",
+        "server",
+        "compute",
+        "instance"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Microsoft-SQL-Server.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-minitab-feabb5",
+      "name": "Minitab",
+      "keywords": [
+        "minitab"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Minitab.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-mobx-bb1670",
+      "name": "MobX",
+      "keywords": [
+        "mobx"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/MobX.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-mocha-6d309d",
+      "name": "Mocha",
+      "keywords": [
+        "mocha"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Mocha.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-moleculer-526073",
+      "name": "Moleculer",
+      "keywords": [
+        "moleculer"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Moleculer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-mongodb-206e37",
+      "name": "MongoDB",
+      "keywords": [
+        "mongodb"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/MongoDB.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-mongoose-js-288c55",
+      "name": "Mongoose.js",
+      "keywords": [
+        "mongoose.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Mongoose.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-moodle-f2ecf4",
+      "name": "Moodle",
+      "keywords": [
+        "moodle"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Moodle.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-mysql-62a004",
+      "name": "MySQL",
+      "keywords": [
+        "mysql"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/MySQL.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nginx-b909e8",
+      "name": "NGINX",
+      "keywords": [
+        "nginx"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NGINX.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nhibernate-111bbe",
+      "name": "NHibernate",
+      "keywords": [
+        "nhibernate"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NHibernate.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-npm-00a5cd",
+      "name": "NPM",
+      "keywords": [
+        "npm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NPM.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nw-js-node-webkit-43a0b3",
+      "name": "NW.js (node Webkit)",
+      "keywords": [
+        "nw.js",
+        "(node",
+        "webkit)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NW.js-(node-webkit).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nano-79b048",
+      "name": "Nano",
+      "keywords": [
+        "nano"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Nano.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nerog-0a9cda",
+      "name": "Nerog",
+      "keywords": [
+        "nerog"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Nerog.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nest-js-148e9b",
+      "name": "Nest.js",
+      "keywords": [
+        "nest.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Nest.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-networkx-c2c87f",
+      "name": "NetworkX",
+      "keywords": [
+        "networkx"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NetworkX.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-new4j-ce9380",
+      "name": "New4j",
+      "keywords": [
+        "new4j"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/New4j.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-next-js-d2fcb4",
+      "name": "Next.js",
+      "keywords": [
+        "next.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Next.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nim-e51aa6",
+      "name": "Nim",
+      "keywords": [
+        "nim"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Nim.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nimble-dcd952",
+      "name": "Nimble",
+      "keywords": [
+        "nimble"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Nimble.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nixos-345b8a",
+      "name": "NixOS",
+      "keywords": [
+        "nixos"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NixOS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-node-js-3b2819",
+      "name": "Node.js",
+      "keywords": [
+        "node.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Node.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nodemon-603eec",
+      "name": "Nodemon",
+      "keywords": [
+        "nodemon"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Nodemon.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nuget-200552",
+      "name": "NuGet",
+      "keywords": [
+        "nuget"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NuGet.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-numpy-3b7f94",
+      "name": "NumPy",
+      "keywords": [
+        "numpy"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/NumPy.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-nuxt-js-29b88b",
+      "name": "Nuxt JS",
+      "keywords": [
+        "nuxt",
+        "js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Nuxt-JS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-ocaml-1d1689",
+      "name": "OCaml",
+      "keywords": [
+        "ocaml"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OCaml.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-objective-c-4c082d",
+      "name": "Objective C",
+      "keywords": [
+        "objective"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Objective-C.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-oh-my-zsh-d8b881",
+      "name": "Oh My Zsh",
+      "keywords": [
+        "oh",
+        "my",
+        "zsh"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Oh-my-zsh.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-okta-9eddef",
+      "name": "Okta",
+      "keywords": [
+        "okta"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Okta.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-openal-6eb477",
+      "name": "OpenAL",
+      "keywords": [
+        "openal"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OpenAL.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-openapi-34b471",
+      "name": "OpenAPI",
+      "keywords": [
+        "openapi"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OpenAPI.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-opencl-7982b0",
+      "name": "OpenCL",
+      "keywords": [
+        "opencl"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OpenCL.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-opencv-5bd4c8",
+      "name": "OpenCV",
+      "keywords": [
+        "opencv"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OpenCV.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-opengl-760716",
+      "name": "OpenGL",
+      "keywords": [
+        "opengl"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OpenGL.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-openstack-7ff6cc",
+      "name": "OpenStack",
+      "keywords": [
+        "openstack"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OpenStack.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-opentelemetry-9c17be",
+      "name": "OpenTelemetry",
+      "keywords": [
+        "opentelemetry"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/OpenTelemetry.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-opera-a956e9",
+      "name": "Opera",
+      "keywords": [
+        "opera"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Opera.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-oracle-30162e",
+      "name": "Oracle",
+      "keywords": [
+        "oracle"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Oracle.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-php-2fec39",
+      "name": "PHP",
+      "keywords": [
+        "php"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PHP.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-packer-090992",
+      "name": "Packer",
+      "keywords": [
+        "packer"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Packer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-pandas-251d2b",
+      "name": "Pandas",
+      "keywords": [
+        "pandas"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Pandas.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-perl-0114ad",
+      "name": "Perl",
+      "keywords": [
+        "perl"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Perl.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-phalcon-0c72dd",
+      "name": "Phalcon",
+      "keywords": [
+        "phalcon"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Phalcon.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-phoenix-framework-2375f9",
+      "name": "Phoenix Framework",
+      "keywords": [
+        "phoenix",
+        "framework"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Phoenix-Framework.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-photon-engine-6a028b",
+      "name": "Photon Engine",
+      "keywords": [
+        "photon",
+        "engine"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Photon-Engine-.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.581Z"
+    },
+    {
+      "id": "local-phpstorm-f7ab30",
+      "name": "PhpStorm",
+      "keywords": [
+        "phpstorm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PhpStorm.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-playwrite-3192d1",
+      "name": "Playwrite",
+      "keywords": [
+        "playwrite"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Playwrite.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-ploty-e5db99",
+      "name": "Ploty",
+      "keywords": [
+        "ploty"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ploty.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-podman-455cbd",
+      "name": "Podman",
+      "keywords": [
+        "podman"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Podman.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-polygon-4c0a11",
+      "name": "Polygon",
+      "keywords": [
+        "polygon"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Polygon.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-portainer-b54834",
+      "name": "Portainer",
+      "keywords": [
+        "portainer"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Portainer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-postcss-d5b02d",
+      "name": "PostCSS",
+      "keywords": [
+        "postcss"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PostCSS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-postgressql-b4406b",
+      "name": "PostgresSQL",
+      "keywords": [
+        "postgressql"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PostgresSQL.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-postman-6f061e",
+      "name": "Postman",
+      "keywords": [
+        "postman"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Postman.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-powershell-531b84",
+      "name": "Powershell",
+      "keywords": [
+        "powershell"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Powershell.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-processing-643562",
+      "name": "Processing",
+      "keywords": [
+        "processing"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Processing.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-prometheus-e1723a",
+      "name": "Prometheus",
+      "keywords": [
+        "prometheus"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Prometheus.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-protractor-test-c85aaa",
+      "name": "Protractor Test",
+      "keywords": [
+        "protractor",
+        "test"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Protractor-Test.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-putty-6370f9",
+      "name": "PuTTY",
+      "keywords": [
+        "putty"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PuTTY.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-purescript-c7873b",
+      "name": "PureScript",
+      "keywords": [
+        "purescript"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PureScript.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-pycharm-4149ce",
+      "name": "PyCharm",
+      "keywords": [
+        "pycharm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PyCharm.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-pyscript-57ff58",
+      "name": "PyScript",
+      "keywords": [
+        "pyscript"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PyScript.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-pytorch-95b88f",
+      "name": "PyTorch",
+      "keywords": [
+        "pytorch"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/PyTorch.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-python-poetry-3005c8",
+      "name": "Python Poetry",
+      "keywords": [
+        "python",
+        "poetry"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Python-Poetry.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-python-a7f5f3",
+      "name": "Python",
+      "keywords": [
+        "python"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Python.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-qodana-e0ce33",
+      "name": "Qodana",
+      "keywords": [
+        "qodana"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Qodana.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-qt-framework-db72ee",
+      "name": "Qt Framework",
+      "keywords": [
+        "qt",
+        "framework"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Qt-Framework.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-quarkus-1eff03",
+      "name": "Quarkus",
+      "keywords": [
+        "quarkus"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Quarkus.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-quasar-d19ab7",
+      "name": "Quasar",
+      "keywords": [
+        "quasar"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Quasar.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-qwik-b822f7",
+      "name": "Qwik",
+      "keywords": [
+        "qwik"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Qwik.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-r-345286",
+      "name": "R",
+      "keywords": [
+        "icon"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/R-.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rspec-7dc3d7",
+      "name": "RSpec",
+      "keywords": [
+        "rspec"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/RSpec.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rstudio-0040cd",
+      "name": "RStudio",
+      "keywords": [
+        "rstudio"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/RStudio.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rabbitmq-7eaa99",
+      "name": "RabbitMQ",
+      "keywords": [
+        "rabbitmq"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/RabbitMQ.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rancher-82033d",
+      "name": "Rancher",
+      "keywords": [
+        "rancher"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Rancher.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-raspberry-pi-6409a2",
+      "name": "Raspberry Pi",
+      "keywords": [
+        "raspberry",
+        "pi"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Raspberry-Pi.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-reach-b350f6",
+      "name": "Reach",
+      "keywords": [
+        "reach"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Reach.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-react-bootstrap-59eeea",
+      "name": "React Bootstrap",
+      "keywords": [
+        "react",
+        "bootstrap"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/React-Bootstrap.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-react-50ce2d",
+      "name": "React",
+      "keywords": [
+        "react"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/React.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-realm-ba7b7d",
+      "name": "Realm",
+      "keywords": [
+        "realm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Realm.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-red-hat-1d9fc1",
+      "name": "Red Hat",
+      "keywords": [
+        "red",
+        "hat"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Red-Hat.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-redcube-s-epic-compiler-thingy-programming-rect-d91947",
+      "name": "RedCube's Epic Compiler Thingy Programming (ReCT)",
+      "keywords": [
+        "redcube's",
+        "epic",
+        "compiler",
+        "thingy",
+        "programming",
+        "(rect)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/RedCube's-epic-Compiler-Thingy-programming-(ReCT).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-redis-e11144",
+      "name": "Redis",
+      "keywords": [
+        "redis"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Redis.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-redux-19d891",
+      "name": "Redux",
+      "keywords": [
+        "redux"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Redux.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-ren-py-e7f124",
+      "name": "Ren'Py",
+      "keywords": [
+        "ren'py"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ren'Py.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rider-95116e",
+      "name": "Rider",
+      "keywords": [
+        "rider"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Rider.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-robot-operating-system-ros-0eb664",
+      "name": "Robot Operating System (ROS)",
+      "keywords": [
+        "robot",
+        "operating",
+        "system",
+        "(ros)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Robot-Operating-System-(ROS).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rocksdb-362762",
+      "name": "RocksDB",
+      "keywords": [
+        "rocksdb"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/RocksDB.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rollup-js-bc2f3c",
+      "name": "Rollup.js",
+      "keywords": [
+        "rollup.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Rollup.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-ruby-on-rails-cbbaef",
+      "name": "Ruby On Rails",
+      "keywords": [
+        "ruby",
+        "on",
+        "rails"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ruby-on-Rails.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-ruby-9916d1",
+      "name": "Ruby",
+      "keywords": [
+        "ruby"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ruby.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rubymine-ebebab",
+      "name": "RubyMine",
+      "keywords": [
+        "rubymine"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/RubyMine.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-rust-f5e265",
+      "name": "Rust",
+      "keywords": [
+        "rust"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Rust.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-sql-developer-90ce04",
+      "name": "SQL Developer",
+      "keywords": [
+        "sql",
+        "developer"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/SQL-Developer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-sqlalchemy-d233b9",
+      "name": "SQLAlchemy",
+      "keywords": [
+        "sqlalchemy"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/SQLAlchemy.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-sqlite-497757",
+      "name": "SQLite",
+      "keywords": [
+        "sqlite"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/SQLite.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.582Z"
+    },
+    {
+      "id": "local-ssh-765553",
+      "name": "SSH",
+      "keywords": [
+        "ssh"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/SSH.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-salesforce-4a6dbb",
+      "name": "Salesforce",
+      "keywords": [
+        "salesforce"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Salesforce.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-sanity-ad34a9",
+      "name": "Sanity",
+      "keywords": [
+        "sanity"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Sanity.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-sass-8b8d71",
+      "name": "Sass",
+      "keywords": [
+        "sass"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Sass.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-scala-3012dc",
+      "name": "Scala",
+      "keywords": [
+        "scala"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Scala.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-scalingo-daee82",
+      "name": "Scalingo",
+      "keywords": [
+        "scalingo"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Scalingo.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-selenium-c49dfb",
+      "name": "Selenium",
+      "keywords": [
+        "selenium"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Selenium.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-sema-software-722da3",
+      "name": "Sema Software",
+      "keywords": [
+        "sema",
+        "software"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Sema-Software.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-sequelize-bc6329",
+      "name": "Sequelize",
+      "keywords": [
+        "sequelize"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Sequelize.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-shopware-c67a57",
+      "name": "Shopware",
+      "keywords": [
+        "shopware"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Shopware.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-simple-directmedia-layer-sdl-5e99c2",
+      "name": "Simple DirectMedia Layer (SDL)",
+      "keywords": [
+        "simple",
+        "directmedia",
+        "layer",
+        "(sdl)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Simple-DirectMedia-Layer-(SDL).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-sketch-4dbea7",
+      "name": "Sketch",
+      "keywords": [
+        "sketch"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Sketch.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-slack-3561f3",
+      "name": "Slack",
+      "keywords": [
+        "slack"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Slack.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-socket-io-ac99b8",
+      "name": "Socket.io",
+      "keywords": [
+        "socket.io"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Socket.io.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-solid-js-265295",
+      "name": "Solid.js",
+      "keywords": [
+        "solid.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Solid.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-solidity-a88edf",
+      "name": "Solidity",
+      "keywords": [
+        "solidity"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Solidity.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-sonarqube-1d7b02",
+      "name": "SonarQube",
+      "keywords": [
+        "sonarqube"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/SonarQube.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-sourcetree-6149a4",
+      "name": "Sourcetree",
+      "keywords": [
+        "sourcetree"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Sourcetree.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-splunk-2f9304",
+      "name": "Splunk",
+      "keywords": [
+        "splunk"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Splunk.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-spring-38008d",
+      "name": "Spring",
+      "keywords": [
+        "spring"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Spring.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-stack-overflow-fcb3cd",
+      "name": "Stack Overflow",
+      "keywords": [
+        "stack",
+        "overflow"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Stack-Overflow.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-stata-259a54",
+      "name": "Stata",
+      "keywords": [
+        "stata"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Stata.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-storybook-e52597",
+      "name": "Storybook",
+      "keywords": [
+        "storybook"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Storybook.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-streamlit-92c173",
+      "name": "Streamlit",
+      "keywords": [
+        "streamlit"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Streamlit.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-stylus-f9eccd",
+      "name": "Stylus",
+      "keywords": [
+        "stylus"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Stylus.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-svelte-3f37ce",
+      "name": "Svelte",
+      "keywords": [
+        "svelte"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Svelte.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-swagger-336ff1",
+      "name": "Swagger",
+      "keywords": [
+        "swagger"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Swagger.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-swift-ae832e",
+      "name": "Swift",
+      "keywords": [
+        "swift"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Swift.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-symfony-878d66",
+      "name": "Symfony",
+      "keywords": [
+        "symfony"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Symfony.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-typo3-70a5b5",
+      "name": "TYPO3",
+      "keywords": [
+        "typo3"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/TYPO3.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-tailwind-css-ecaf86",
+      "name": "Tailwind CSS",
+      "keywords": [
+        "tailwind",
+        "css"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Tailwind-CSS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-tauri-3b185c",
+      "name": "Tauri",
+      "keywords": [
+        "tauri"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Tauri.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-tex-cfe630",
+      "name": "TeX",
+      "keywords": [
+        "tex"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/TeX.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-tensorflow-074dd6",
+      "name": "TensorFlow",
+      "keywords": [
+        "tensorflow"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/TensorFlow.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-the-algorithms-5d902f",
+      "name": "The Algorithms",
+      "keywords": [
+        "the",
+        "algorithms"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/The-Algorithms.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.583Z"
+    },
+    {
+      "id": "local-three-js-fa115d",
+      "name": "Three.js",
+      "keywords": [
+        "three.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Three.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-titanium-sdk-b9640f",
+      "name": "Titanium SDK",
+      "keywords": [
+        "titanium",
+        "sdk"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Titanium-SDK.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-tortoisegit-fb3ee4",
+      "name": "TortoiseGit",
+      "keywords": [
+        "tortoisegit"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/TortoiseGit.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-tower-8f8b35",
+      "name": "Tower",
+      "keywords": [
+        "tower"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Tower.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-traefik-mesh-8b3d46",
+      "name": "Traefik Mesh",
+      "keywords": [
+        "traefik",
+        "mesh"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Traefik-Mesh.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-traefik-proxy-dda304",
+      "name": "Traefik Proxy",
+      "keywords": [
+        "traefik",
+        "proxy"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Traefik-Proxy.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-travis-ci-5b4aeb",
+      "name": "Travis CI",
+      "keywords": [
+        "travis",
+        "ci"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Travis-CI.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-trello-9d72bd",
+      "name": "Trello",
+      "keywords": [
+        "trello"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Trello.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-twitter-2491bc",
+      "name": "Twitter",
+      "keywords": [
+        "twitter"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Twitter.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-typescript-558b54",
+      "name": "TypeScript",
+      "keywords": [
+        "typescript"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/TypeScript.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-unix-15395d",
+      "name": "UNIX",
+      "keywords": [
+        "unix"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/UNIX.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-ubuntu-3d9454",
+      "name": "Ubuntu",
+      "keywords": [
+        "ubuntu"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Ubuntu.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-unified-modelling-language-uml-2bf34c",
+      "name": "Unified Modelling Language (UML)",
+      "keywords": [
+        "unified",
+        "modelling",
+        "language",
+        "(uml)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Unified-Modelling-Language-(UML).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-unity-82dd98",
+      "name": "Unity",
+      "keywords": [
+        "unity"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Unity.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-unreal-engine-fb2841",
+      "name": "Unreal Engine",
+      "keywords": [
+        "unreal",
+        "engine"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Unreal-Engine.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-v8-ea7c1b",
+      "name": "V8",
+      "keywords": [
+        "v8"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/V8.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vala-84fa3b",
+      "name": "Vala",
+      "keywords": [
+        "vala"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vala.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vercel-dc173d",
+      "name": "Vercel",
+      "keywords": [
+        "vercel"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vercel.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-veutify-91fd73",
+      "name": "Veutify",
+      "keywords": [
+        "veutify"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Veutify.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vim-944037",
+      "name": "Vim",
+      "keywords": [
+        "vim"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vim.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-visual-studio-code-vs-code-2c4c55",
+      "name": "Visual Studio Code (VS Code)",
+      "keywords": [
+        "visual",
+        "studio",
+        "code",
+        "(vs",
+        "code)"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Visual-Studio-Code-(VS-Code).svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-visual-studio-f84a3e",
+      "name": "Visual Studio",
+      "keywords": [
+        "visual",
+        "studio"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Visual-Studio.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vite-js-e6f135",
+      "name": "Vite.js",
+      "keywords": [
+        "vite.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vite.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vite-1d9db1",
+      "name": "Vite",
+      "keywords": [
+        "vite"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vite.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vue-storefront-6fae0a",
+      "name": "Vue Storefront",
+      "keywords": [
+        "vue",
+        "storefront"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vue-Storefront.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vue-js-75faee",
+      "name": "Vue.js",
+      "keywords": [
+        "vue.js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vue.js.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-vyper-8e4a77",
+      "name": "Vyper",
+      "keywords": [
+        "vyper"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Vyper.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-webassembly-8c7367",
+      "name": "WebAssembly",
+      "keywords": [
+        "webassembly"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/WebAssembly.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-webstorm-2b3b58",
+      "name": "WebStorm",
+      "keywords": [
+        "webstorm"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/WebStorm.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-webflow-68578d",
+      "name": "Webflow",
+      "keywords": [
+        "webflow"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Webflow.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-weblate-c4c1b0",
+      "name": "Weblate",
+      "keywords": [
+        "weblate"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Weblate.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-webpack-c64e0f",
+      "name": "Webpack",
+      "keywords": [
+        "webpack"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Webpack.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-windows-11-8c4731",
+      "name": "Windows 11",
+      "keywords": [
+        "windows",
+        "11"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Windows-11.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-windows-8-7b83a1",
+      "name": "Windows 8",
+      "keywords": [
+        "windows"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Windows-8.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-woocommerce-b6bc1d",
+      "name": "WooCommerce",
+      "keywords": [
+        "woocommerce"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/WooCommerce.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.584Z"
+    },
+    {
+      "id": "local-wordpress-fde316",
+      "name": "WordPress",
+      "keywords": [
+        "wordpress"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/WordPress.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-xml-3501bb",
+      "name": "XML",
+      "keywords": [
+        "xml"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/XML.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-xamarin-1b4419",
+      "name": "Xamarin",
+      "keywords": [
+        "xamarin"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Xamarin.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-xcode-a3b5eb",
+      "name": "Xcode",
+      "keywords": [
+        "xcode"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Xcode.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-yaml-9463f8",
+      "name": "YAML",
+      "keywords": [
+        "yaml"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/YAML.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-yarn-96f47d",
+      "name": "Yarn",
+      "keywords": [
+        "yarn"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Yarn.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-yii-framework-78644a",
+      "name": "Yii Framework",
+      "keywords": [
+        "yii",
+        "framework"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Yii-Framework.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-yuno-host-4c2a93",
+      "name": "Yuno Host",
+      "keywords": [
+        "yuno",
+        "host"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Yuno-Host.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-zend-framework-b8aaaf",
+      "name": "Zend Framework",
+      "keywords": [
+        "zend",
+        "framework"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Zend-Framework.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-zig-f1e1f9",
+      "name": "Zig",
+      "keywords": [
+        "zig"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/Zig.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-jquery-6a2d72",
+      "name": "JQuery",
+      "keywords": [
+        "jquery"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/jQuery.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-opensuse-c12edc",
+      "name": "OpenSUSE",
+      "keywords": [
+        "opensuse"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/openSUSE.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-p5-js-46b599",
+      "name": "P5 JS",
+      "keywords": [
+        "p5",
+        "js"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/p5-JS.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-pfsense-30d82a",
+      "name": "PfSense",
+      "keywords": [
+        "pfsense"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/pfSense.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-pytest-526ee8",
+      "name": "Pytest",
+      "keywords": [
+        "pytest"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/pytest.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-uwsgi-d48913",
+      "name": "UWSGI",
+      "keywords": [
+        "uwsgi"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/uWSGI.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
+    {
+      "id": "local-vsphere-834a44",
+      "name": "VSphere",
+      "keywords": [
+        "vsphere"
+      ],
+      "category": "dev",
+      "subcategory": "dev",
+      "storageSource": "local",
+      "url": "/icons/dev/vSphere.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-07T03:23:04.585Z"
+    },
     {
       "id": "local-essentials-036-play-button-7e8a71",
       "name": "Essentials 036 Play Button",
@@ -19,7 +6083,7 @@
       "url": "/icons/essentials/essentials_036-play button.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-06T04:19:48.992Z"
+      "importedAt": "2026-02-07T03:23:04.585Z"
     }
   ]
 }
