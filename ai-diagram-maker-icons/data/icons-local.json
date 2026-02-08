@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "source": "local",
-  "generatedAt": "2026-02-07T03:23:04.593Z",
-  "iconCount": 425,
+  "generatedAt": "2026-02-08T00:28:15.551Z",
+  "iconCount": 438,
   "icons": [
     {
       "id": "local-net-core-7e61b0",
@@ -17,7 +17,7 @@
       "url": "/icons/dev/.NET-core.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.573Z"
+      "importedAt": "2026-02-08T00:28:15.531Z"
     },
     {
       "id": "local-net-303cb0",
@@ -31,7 +31,7 @@
       "url": "/icons/dev/.NET.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.573Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-aarch64-0f05bd",
@@ -45,7 +45,7 @@
       "url": "/icons/dev/AArch64.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-apl-cd5451",
@@ -59,7 +59,7 @@
       "url": "/icons/dev/APL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-aws-4847e0",
@@ -75,7 +75,7 @@
       "url": "/icons/dev/AWS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-adobe-commerce-magneto-907758",
@@ -91,7 +91,7 @@
       "url": "/icons/dev/Adobe-Commerce-(Magneto).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-adobe-illustrator-a417ba",
@@ -106,7 +106,7 @@
       "url": "/icons/dev/Adobe-Illustrator.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-adobe-photoshop-f544f2",
@@ -121,7 +121,7 @@
       "url": "/icons/dev/Adobe-Photoshop.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-adobe-premiere-pro-5cb4bb",
@@ -137,7 +137,7 @@
       "url": "/icons/dev/Adobe-Premiere-Pro.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-adobe-xd-d41580",
@@ -152,7 +152,7 @@
       "url": "/icons/dev/Adobe-XD.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-adonisjs-3169ac",
@@ -166,7 +166,7 @@
       "url": "/icons/dev/AdonisJS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-after-effects-569248",
@@ -181,7 +181,7 @@
       "url": "/icons/dev/After-Effects.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-akka-1565c9",
@@ -195,7 +195,7 @@
       "url": "/icons/dev/Akka.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-algolia-72ceec",
@@ -209,7 +209,7 @@
       "url": "/icons/dev/Algolia.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-alpine-js-1d3f70",
@@ -223,7 +223,7 @@
       "url": "/icons/dev/Alpine.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-anaconda-853f30",
@@ -237,7 +237,7 @@
       "url": "/icons/dev/Anaconda.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.574Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-android-studio-eb0f0f",
@@ -252,7 +252,7 @@
       "url": "/icons/dev/Android-Studio.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-android-e84e30",
@@ -266,7 +266,7 @@
       "url": "/icons/dev/Android.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.532Z"
     },
     {
       "id": "local-angular-c31c33",
@@ -280,7 +280,7 @@
       "url": "/icons/dev/Angular.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-angularjs-5129f9",
@@ -294,7 +294,7 @@
       "url": "/icons/dev/AngularJS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-ansible-d51d5e",
@@ -308,7 +308,7 @@
       "url": "/icons/dev/Ansible.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-ant-design-abea6f",
@@ -323,7 +323,7 @@
       "url": "/icons/dev/Ant-Design.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-airflow-385904",
@@ -338,7 +338,7 @@
       "url": "/icons/dev/Apache-Airflow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-cassandra-b38d7e",
@@ -353,7 +353,7 @@
       "url": "/icons/dev/Apache-Cassandra.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-groovy-23565d",
@@ -368,7 +368,7 @@
       "url": "/icons/dev/Apache-Groovy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-hadoop-8f3997",
@@ -383,7 +383,7 @@
       "url": "/icons/dev/Apache-Hadoop.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-kafka-bb2bd9",
@@ -398,7 +398,7 @@
       "url": "/icons/dev/Apache-Kafka.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-maven-0ece7b",
@@ -413,7 +413,7 @@
       "url": "/icons/dev/Apache-Maven.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-spark-2a867b",
@@ -428,7 +428,7 @@
       "url": "/icons/dev/Apache-Spark.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-subversion-da30f0",
@@ -443,7 +443,7 @@
       "url": "/icons/dev/Apache-Subversion.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-tomcat-ae6252",
@@ -458,7 +458,7 @@
       "url": "/icons/dev/Apache-Tomcat.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apache-e9713a",
@@ -472,7 +472,7 @@
       "url": "/icons/dev/Apache.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-appcelerator-b51747",
@@ -486,7 +486,7 @@
       "url": "/icons/dev/Appcelerator.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apple-safari-b14db8",
@@ -501,7 +501,7 @@
       "url": "/icons/dev/Apple-Safari.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-apple-9f6290",
@@ -515,7 +515,7 @@
       "url": "/icons/dev/Apple.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-appwrite-fe92a5",
@@ -529,7 +529,7 @@
       "url": "/icons/dev/Appwrite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-arch-linux-ad4f3f",
@@ -544,7 +544,7 @@
       "url": "/icons/dev/Arch-Linux.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-arduino-ee5bce",
@@ -558,7 +558,7 @@
       "url": "/icons/dev/Arduino.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-argo-cd-49fcad",
@@ -573,7 +573,7 @@
       "url": "/icons/dev/Argo-CD.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-astro-da5e13",
@@ -587,7 +587,7 @@
       "url": "/icons/dev/Astro.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-atom-0d218a",
@@ -601,7 +601,7 @@
       "url": "/icons/dev/Atom.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-autodesk-maya-71dff5",
@@ -616,7 +616,7 @@
       "url": "/icons/dev/Autodesk-Maya.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-autodesk-shotgrid-52cd24",
@@ -631,7 +631,7 @@
       "url": "/icons/dev/Autodesk-ShotGrid.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-awk-742784",
@@ -645,7 +645,7 @@
       "url": "/icons/dev/Awk.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-azios-ad6c11",
@@ -659,7 +659,7 @@
       "url": "/icons/dev/Azios.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-azure-devops-bcd39d",
@@ -676,7 +676,7 @@
       "url": "/icons/dev/Azure-Devops.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-azure-sql-database-7817d2",
@@ -697,7 +697,7 @@
       "url": "/icons/dev/Azure-SQL-Database.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-azure-3a580f",
@@ -713,7 +713,7 @@
       "url": "/icons/dev/Azure.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-babel-537181",
@@ -727,7 +727,7 @@
       "url": "/icons/dev/Babel.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-backbone-js-fd60e7",
@@ -741,7 +741,7 @@
       "url": "/icons/dev/Backbone.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-ballerina-e31f3f",
@@ -755,7 +755,7 @@
       "url": "/icons/dev/Ballerina.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-bamboo-515128",
@@ -769,7 +769,7 @@
       "url": "/icons/dev/Bamboo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-bash-7024ff",
@@ -783,7 +783,7 @@
       "url": "/icons/dev/Bash.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-behance-a99d1d",
@@ -797,7 +797,7 @@
       "url": "/icons/dev/Behance.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-bitbucket-08606f",
@@ -811,7 +811,7 @@
       "url": "/icons/dev/BitBucket.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-blender-482982",
@@ -825,7 +825,7 @@
       "url": "/icons/dev/Blender.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-bootstrap-6699fc",
@@ -839,7 +839,7 @@
       "url": "/icons/dev/Bootstrap.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.575Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-bower-ffd081",
@@ -853,7 +853,7 @@
       "url": "/icons/dev/Bower.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-browserstack-450059",
@@ -867,7 +867,7 @@
       "url": "/icons/dev/BrowserStack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-bulma-a54f1d",
@@ -881,7 +881,7 @@
       "url": "/icons/dev/Bulma.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-bun-71d449",
@@ -895,7 +895,7 @@
       "url": "/icons/dev/Bun.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.533Z"
     },
     {
       "id": "local-c-csharp-651473",
@@ -910,7 +910,7 @@
       "url": "/icons/dev/C#-(CSharp).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-c-cplusplus-5e1cfb",
@@ -925,7 +925,7 @@
       "url": "/icons/dev/C++-(CPlusPlus).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-c-0d61f8",
@@ -939,7 +939,7 @@
       "url": "/icons/dev/C.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-clion-40b9c8",
@@ -953,7 +953,7 @@
       "url": "/icons/dev/CLion.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cmake-df49ad",
@@ -967,7 +967,7 @@
       "url": "/icons/dev/CMake.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-css3-2be256",
@@ -981,7 +981,7 @@
       "url": "/icons/dev/CSS3.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cairo-graphics-f4e1af",
@@ -996,7 +996,7 @@
       "url": "/icons/dev/Cairo-Graphics.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cakephp-d0eed4",
@@ -1010,7 +1010,7 @@
       "url": "/icons/dev/CakePHP.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-canva-776828",
@@ -1024,7 +1024,7 @@
       "url": "/icons/dev/Canva.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-capacitor-f2b00b",
@@ -1038,7 +1038,7 @@
       "url": "/icons/dev/Capacitor.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-centos-aa1fc3",
@@ -1052,7 +1052,7 @@
       "url": "/icons/dev/CentOS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-chrome-986c37",
@@ -1066,7 +1066,7 @@
       "url": "/icons/dev/Chrome.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-circleci-c4c409",
@@ -1080,7 +1080,7 @@
       "url": "/icons/dev/CircleCI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-clarity-1e8a5f",
@@ -1094,7 +1094,7 @@
       "url": "/icons/dev/Clarity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-clojure-3ce4a9",
@@ -1108,7 +1108,7 @@
       "url": "/icons/dev/Clojure.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-clojurescript-4ab6cb",
@@ -1122,7 +1122,7 @@
       "url": "/icons/dev/ClojureScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cloudflare-workers-2a621b",
@@ -1137,7 +1137,7 @@
       "url": "/icons/dev/Cloudflare-Workers.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cloudflare-3f0717",
@@ -1151,7 +1151,7 @@
       "url": "/icons/dev/Cloudflare.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-codeigniter-8dd99c",
@@ -1165,7 +1165,7 @@
       "url": "/icons/dev/CodeIgniter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-codepen-5d2343",
@@ -1179,7 +1179,7 @@
       "url": "/icons/dev/CodePen.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-codeac-b6a8c7",
@@ -1193,7 +1193,7 @@
       "url": "/icons/dev/Codeac.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-codecov-830956",
@@ -1207,7 +1207,7 @@
       "url": "/icons/dev/Codecov.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-coffeescript-e6d24f",
@@ -1221,7 +1221,7 @@
       "url": "/icons/dev/CoffeeScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-composer-bcba23",
@@ -1235,7 +1235,7 @@
       "url": "/icons/dev/Composer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-confluence-1ce38b",
@@ -1249,7 +1249,7 @@
       "url": "/icons/dev/Confluence.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-consul-526683",
@@ -1263,7 +1263,7 @@
       "url": "/icons/dev/Consul.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-contao-ee614c",
@@ -1277,7 +1277,7 @@
       "url": "/icons/dev/Contao.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-core-js-03c43b",
@@ -1292,7 +1292,7 @@
       "url": "/icons/dev/Core-js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cosmos-bd-351af2",
@@ -1307,7 +1307,7 @@
       "url": "/icons/dev/Cosmos-BD.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-couchdb-dea8b0",
@@ -1321,7 +1321,7 @@
       "url": "/icons/dev/CouchDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-crystal-a48296",
@@ -1335,7 +1335,7 @@
       "url": "/icons/dev/Crystal.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cucumber-039892",
@@ -1349,7 +1349,7 @@
       "url": "/icons/dev/Cucumber.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-cypress-598dc6",
@@ -1363,7 +1363,7 @@
       "url": "/icons/dev/Cypress.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-d3-js-70f998",
@@ -1377,7 +1377,7 @@
       "url": "/icons/dev/D3.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-dbeaver-fb2233",
@@ -1391,7 +1391,7 @@
       "url": "/icons/dev/DBeaver.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-dart-35900d",
@@ -1405,7 +1405,7 @@
       "url": "/icons/dev/Dart.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-datagrip-9b4542",
@@ -1419,7 +1419,7 @@
       "url": "/icons/dev/DataGrip.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-dataspell-9858c6",
@@ -1433,7 +1433,7 @@
       "url": "/icons/dev/DataSpell.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-debian-6fe8b9",
@@ -1447,7 +1447,7 @@
       "url": "/icons/dev/Debian.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-deno-90a8e1",
@@ -1461,7 +1461,7 @@
       "url": "/icons/dev/Deno.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-devicon-0514cc",
@@ -1475,7 +1475,7 @@
       "url": "/icons/dev/Devicon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-digital-ocean-31ea78",
@@ -1490,7 +1490,7 @@
       "url": "/icons/dev/Digital-Ocean.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-discord-js-4b7d45",
@@ -1504,7 +1504,7 @@
       "url": "/icons/dev/Discord.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-django-rest-ba641f",
@@ -1519,7 +1519,7 @@
       "url": "/icons/dev/Django-REST.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-django-ef0f93",
@@ -1533,7 +1533,7 @@
       "url": "/icons/dev/Django.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-docker-c5fd21",
@@ -1547,7 +1547,7 @@
       "url": "/icons/dev/Docker.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-doctrine-9fca7f",
@@ -1561,7 +1561,7 @@
       "url": "/icons/dev/Doctrine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-dropwizard-c4b323",
@@ -1575,7 +1575,7 @@
       "url": "/icons/dev/Dropwizard.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-drupal-ad6554",
@@ -1589,7 +1589,7 @@
       "url": "/icons/dev/Drupal.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-eslint-761789",
@@ -1603,7 +1603,7 @@
       "url": "/icons/dev/ESLint.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-eclipse-ceylon-826fcf",
@@ -1618,7 +1618,7 @@
       "url": "/icons/dev/Eclipse-Ceylon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-eclipse-ide-e47384",
@@ -1633,7 +1633,7 @@
       "url": "/icons/dev/Eclipse-IDE.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-eclipse-vert-x-2a3a97",
@@ -1648,7 +1648,7 @@
       "url": "/icons/dev/Eclipse-Vert.x.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-elastic-beats-726e07",
@@ -1663,7 +1663,7 @@
       "url": "/icons/dev/Elastic-Beats.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-elastic-search-180d9c",
@@ -1678,7 +1678,7 @@
       "url": "/icons/dev/Elastic-Search.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-electron-0df2da",
@@ -1692,7 +1692,7 @@
       "url": "/icons/dev/Electron.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-eleventy-11ty-936c8a",
@@ -1707,7 +1707,7 @@
       "url": "/icons/dev/Eleventy-(11ty).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-elixir-a12eb0",
@@ -1721,7 +1721,7 @@
       "url": "/icons/dev/Elixir.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-elm-3ea724",
@@ -1735,7 +1735,7 @@
       "url": "/icons/dev/Elm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.576Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-embedded-c-50100d",
@@ -1749,7 +1749,7 @@
       "url": "/icons/dev/Embedded-C.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-ember-js-400460",
@@ -1763,7 +1763,7 @@
       "url": "/icons/dev/Ember.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-envoy-82e3a7",
@@ -1777,7 +1777,7 @@
       "url": "/icons/dev/Envoy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-erlang-f7e853",
@@ -1791,7 +1791,7 @@
       "url": "/icons/dev/Erlang.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-express-b144fa",
@@ -1805,7 +1805,7 @@
       "url": "/icons/dev/Express.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-fsharp-f-ef11e5",
@@ -1820,7 +1820,7 @@
       "url": "/icons/dev/FSharp-(F#).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.534Z"
     },
     {
       "id": "local-facebook-d85544",
@@ -1834,7 +1834,7 @@
       "url": "/icons/dev/Facebook.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-fastapi-f275f2",
@@ -1848,7 +1848,7 @@
       "url": "/icons/dev/FastAPI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-fastify-fd5463",
@@ -1862,7 +1862,7 @@
       "url": "/icons/dev/Fastify.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-fauna-06f020",
@@ -1876,7 +1876,7 @@
       "url": "/icons/dev/Fauna.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-feathers-2f332f",
@@ -1890,7 +1890,7 @@
       "url": "/icons/dev/Feathers.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-fedora-f12528",
@@ -1904,7 +1904,7 @@
       "url": "/icons/dev/Fedora.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-figma-a86fc3",
@@ -1918,7 +1918,7 @@
       "url": "/icons/dev/Figma.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-filezilla-66597f",
@@ -1932,7 +1932,7 @@
       "url": "/icons/dev/FileZilla.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-firebase-035489",
@@ -1946,7 +1946,7 @@
       "url": "/icons/dev/Firebase.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-firefox-763f7f",
@@ -1960,7 +1960,7 @@
       "url": "/icons/dev/Firefox.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-flask-9784e9",
@@ -1974,7 +1974,7 @@
       "url": "/icons/dev/Flask.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-flutter-c047b1",
@@ -1988,7 +1988,7 @@
       "url": "/icons/dev/Flutter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-fortran-843e35",
@@ -2002,7 +2002,7 @@
       "url": "/icons/dev/Fortran.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-foundation-38bd01",
@@ -2016,7 +2016,7 @@
       "url": "/icons/dev/Foundation.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-gcc-32d8b2",
@@ -2030,7 +2030,7 @@
       "url": "/icons/dev/GCC.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-gimp-b6ef6e",
@@ -2044,7 +2044,7 @@
       "url": "/icons/dev/GIMP.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.535Z"
     },
     {
       "id": "local-gnu-emacs-993959",
@@ -2059,7 +2059,7 @@
       "url": "/icons/dev/GNU-Emacs.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gatling-4c13a5",
@@ -2073,7 +2073,7 @@
       "url": "/icons/dev/Gatling.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gatsby-fd8faf",
@@ -2087,7 +2087,7 @@
       "url": "/icons/dev/Gatsby.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gazebo-59afb9",
@@ -2101,7 +2101,7 @@
       "url": "/icons/dev/Gazebo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gentoo-082eda",
@@ -2115,7 +2115,7 @@
       "url": "/icons/dev/Gentoo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-ghost-401357",
@@ -2129,7 +2129,7 @@
       "url": "/icons/dev/Ghost.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-git-0bcc70",
@@ -2143,7 +2143,7 @@
       "url": "/icons/dev/Git.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gitbook-cdef36",
@@ -2157,7 +2157,7 @@
       "url": "/icons/dev/GitBook.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-github-actions-f843be",
@@ -2172,7 +2172,7 @@
       "url": "/icons/dev/GitHub-Actions.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-github-codespaces-477380",
@@ -2187,7 +2187,7 @@
       "url": "/icons/dev/GitHub-Codespaces.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-github-d3b7c9",
@@ -2201,7 +2201,7 @@
       "url": "/icons/dev/GitHub.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.577Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gitlab-cf0a69",
@@ -2215,7 +2215,7 @@
       "url": "/icons/dev/GitLab.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gitpod-44d1a1",
@@ -2229,7 +2229,7 @@
       "url": "/icons/dev/Gitpod.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gitter-774f6d",
@@ -2243,7 +2243,7 @@
       "url": "/icons/dev/Gitter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-go-5f075a",
@@ -2257,7 +2257,7 @@
       "url": "/icons/dev/Go.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-goland-3af42d",
@@ -2271,7 +2271,7 @@
       "url": "/icons/dev/GoLand.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-godot-engine-f06b21",
@@ -2286,7 +2286,7 @@
       "url": "/icons/dev/Godot-Engine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-google-cloud-56ef26",
@@ -2302,7 +2302,7 @@
       "url": "/icons/dev/Google-Cloud.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-google-8b36e9",
@@ -2316,7 +2316,7 @@
       "url": "/icons/dev/Google.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gradle-7b5cc4",
@@ -2330,7 +2330,7 @@
       "url": "/icons/dev/Gradle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-grafana-13d976",
@@ -2344,7 +2344,7 @@
       "url": "/icons/dev/Grafana.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-grails-93ed6a",
@@ -2358,7 +2358,7 @@
       "url": "/icons/dev/Grails.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-graphql-524de3",
@@ -2372,7 +2372,7 @@
       "url": "/icons/dev/GraphQL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-grunt-js-de19a0",
@@ -2386,7 +2386,7 @@
       "url": "/icons/dev/Grunt.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-gulp-js-5254be",
@@ -2400,7 +2400,7 @@
       "url": "/icons/dev/Gulp.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-html5-6bff62",
@@ -2414,7 +2414,7 @@
       "url": "/icons/dev/HTML5.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-handlebars-ffbd77",
@@ -2428,7 +2428,7 @@
       "url": "/icons/dev/Handlebars.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-hardhat-db0cb6",
@@ -2442,7 +2442,7 @@
       "url": "/icons/dev/Hardhat.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-harvester-7410e2",
@@ -2456,7 +2456,7 @@
       "url": "/icons/dev/Harvester.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-hashicorp-terraform-a5f53d",
@@ -2471,7 +2471,7 @@
       "url": "/icons/dev/HashiCorp-Terraform.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-hashicorp-vagrant-36211f",
@@ -2486,7 +2486,7 @@
       "url": "/icons/dev/HashiCorp-Vagrant.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-hashicorp-vault-f0d00e",
@@ -2501,7 +2501,7 @@
       "url": "/icons/dev/HashiCorp-Vault.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-haskell-a59b78",
@@ -2515,7 +2515,7 @@
       "url": "/icons/dev/Haskell.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-haxe-c24441",
@@ -2529,7 +2529,7 @@
       "url": "/icons/dev/Haxe.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-helm-152090",
@@ -2543,7 +2543,7 @@
       "url": "/icons/dev/Helm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-heroku-1a7941",
@@ -2557,7 +2557,7 @@
       "url": "/icons/dev/Heroku.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-hibernate-f8cb4b",
@@ -2571,7 +2571,7 @@
       "url": "/icons/dev/Hibernate.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.536Z"
     },
     {
       "id": "local-homebrew-3da481",
@@ -2585,7 +2585,7 @@
       "url": "/icons/dev/Homebrew.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-hugo-1b3840",
@@ -2599,7 +2599,7 @@
       "url": "/icons/dev/Hugo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.578Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-ibm-spss-statistics-c956ce",
@@ -2615,7 +2615,7 @@
       "url": "/icons/dev/IBM-SPSS-Statistics.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-ifttt-2d019f",
@@ -2629,7 +2629,7 @@
       "url": "/icons/dev/IFTTT.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-influxdb-b5d377",
@@ -2643,7 +2643,7 @@
       "url": "/icons/dev/InfluxDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-inkscape-2e0678",
@@ -2657,7 +2657,7 @@
       "url": "/icons/dev/Inkscape-.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-insomnia-866d81",
@@ -2671,7 +2671,7 @@
       "url": "/icons/dev/Insomnia.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-intellij-idea-768ddf",
@@ -2686,7 +2686,7 @@
       "url": "/icons/dev/IntelliJ-IDEA.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-internet-explorer-10-ie10-a3e5f0",
@@ -2703,7 +2703,7 @@
       "url": "/icons/dev/Internet-Explorer-10-(ie10).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-ionic-70d481",
@@ -2717,7 +2717,7 @@
       "url": "/icons/dev/Ionic.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-json-0ecd11",
@@ -2731,7 +2731,7 @@
       "url": "/icons/dev/JSON.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-junit-8965a2",
@@ -2745,7 +2745,7 @@
       "url": "/icons/dev/JUnit.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jaeger-tracing-521697",
@@ -2760,7 +2760,7 @@
       "url": "/icons/dev/Jaeger-Tracing.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jamstack-291105",
@@ -2774,7 +2774,7 @@
       "url": "/icons/dev/Jamstack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jasmine-96a94e",
@@ -2788,7 +2788,7 @@
       "url": "/icons/dev/Jasmine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-java-d52387",
@@ -2802,7 +2802,7 @@
       "url": "/icons/dev/Java.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-javascript-686155",
@@ -2816,7 +2816,7 @@
       "url": "/icons/dev/JavaScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jeet-31b36a",
@@ -2830,7 +2830,7 @@
       "url": "/icons/dev/Jeet.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jekyll-d03db9",
@@ -2844,7 +2844,7 @@
       "url": "/icons/dev/Jekyll.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jenkins-2e5433",
@@ -2858,7 +2858,7 @@
       "url": "/icons/dev/Jenkins.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jest-361a86",
@@ -2872,7 +2872,7 @@
       "url": "/icons/dev/Jest.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jetbrains-b6a77f",
@@ -2886,7 +2886,7 @@
       "url": "/icons/dev/JetBrains.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jira-align-147117",
@@ -2901,7 +2901,7 @@
       "url": "/icons/dev/Jira-Align.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jira-89f846",
@@ -2915,7 +2915,7 @@
       "url": "/icons/dev/Jira.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jule-7a9bd5",
@@ -2929,7 +2929,7 @@
       "url": "/icons/dev/Jule.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-julia-234452",
@@ -2943,7 +2943,7 @@
       "url": "/icons/dev/Julia.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-jupyter-c6e328",
@@ -2957,7 +2957,7 @@
       "url": "/icons/dev/Jupyter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-k3os-519038",
@@ -2971,7 +2971,7 @@
       "url": "/icons/dev/K3OS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-k3s-231e46",
@@ -2985,7 +2985,7 @@
       "url": "/icons/dev/K3s.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-kaggle-8fec97",
@@ -2999,7 +2999,7 @@
       "url": "/icons/dev/Kaggle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-karate-labs-dd7635",
@@ -3014,7 +3014,7 @@
       "url": "/icons/dev/Karate-Labs.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-karma-ec775c",
@@ -3028,7 +3028,7 @@
       "url": "/icons/dev/Karma.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-keras-7fee7b",
@@ -3042,7 +3042,7 @@
       "url": "/icons/dev/Keras.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-kibana-5228fd",
@@ -3056,7 +3056,7 @@
       "url": "/icons/dev/Kibana.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-knex-js-eb1375",
@@ -3070,7 +3070,7 @@
       "url": "/icons/dev/Knex.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-knockout-f9c2a9",
@@ -3084,7 +3084,7 @@
       "url": "/icons/dev/Knockout.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-kotlin-539a3a",
@@ -3098,7 +3098,7 @@
       "url": "/icons/dev/Kotlin.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-krakenjs-2def33",
@@ -3112,7 +3112,7 @@
       "url": "/icons/dev/Krakenjs.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-ktor-09d446",
@@ -3126,7 +3126,7 @@
       "url": "/icons/dev/Ktor.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-kubernetes-301363",
@@ -3140,7 +3140,7 @@
       "url": "/icons/dev/Kubernetes.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-llvm-66a012",
@@ -3154,7 +3154,7 @@
       "url": "/icons/dev/LLVM.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-latex-5766de",
@@ -3168,7 +3168,7 @@
       "url": "/icons/dev/LaTeX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-labview-a56243",
@@ -3182,7 +3182,7 @@
       "url": "/icons/dev/LabVIEW.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-laravel-a5c95b",
@@ -3196,7 +3196,7 @@
       "url": "/icons/dev/Laravel.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-less-js-db7325",
@@ -3210,7 +3210,7 @@
       "url": "/icons/dev/Less.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-linkedin-e884c5",
@@ -3224,7 +3224,7 @@
       "url": "/icons/dev/LinkedIn.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-linux-edc9f0",
@@ -3238,7 +3238,7 @@
       "url": "/icons/dev/Linux.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-liquibase-251513",
@@ -3252,7 +3252,7 @@
       "url": "/icons/dev/Liquibase.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-livewire-17b339",
@@ -3266,7 +3266,7 @@
       "url": "/icons/dev/Livewire.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-logstash-65859d",
@@ -3280,7 +3280,7 @@
       "url": "/icons/dev/Logstash.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.580Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-lua-0ae947",
@@ -3294,7 +3294,7 @@
       "url": "/icons/dev/Lua.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-lumen-bab8bf",
@@ -3308,7 +3308,7 @@
       "url": "/icons/dev/Lumen.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-matlab-8f6823",
@@ -3322,7 +3322,7 @@
       "url": "/icons/dev/MATLAB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-modx-e33a03",
@@ -3336,7 +3336,7 @@
       "url": "/icons/dev/MODX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-ms-dos-0a75a4",
@@ -3351,7 +3351,7 @@
       "url": "/icons/dev/MS-DOS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-markdown-2182a7",
@@ -3365,7 +3365,7 @@
       "url": "/icons/dev/Markdown.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-material-ui-8a799c",
@@ -3380,7 +3380,7 @@
       "url": "/icons/dev/Material-UI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-materialize-79f7d3",
@@ -3394,7 +3394,7 @@
       "url": "/icons/dev/Materialize.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-matplotlib-158738",
@@ -3408,7 +3408,7 @@
       "url": "/icons/dev/Matplotlib.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.537Z"
     },
     {
       "id": "local-meteor-js-1d5b60",
@@ -3422,7 +3422,7 @@
       "url": "/icons/dev/Meteor.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-microsoft-sql-server-78898e",
@@ -3440,7 +3440,7 @@
       "url": "/icons/dev/Microsoft-SQL-Server.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-minitab-feabb5",
@@ -3454,7 +3454,7 @@
       "url": "/icons/dev/Minitab.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-mobx-bb1670",
@@ -3468,7 +3468,7 @@
       "url": "/icons/dev/MobX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-mocha-6d309d",
@@ -3482,7 +3482,7 @@
       "url": "/icons/dev/Mocha.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-moleculer-526073",
@@ -3496,7 +3496,7 @@
       "url": "/icons/dev/Moleculer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-mongodb-206e37",
@@ -3510,7 +3510,7 @@
       "url": "/icons/dev/MongoDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-mongoose-js-288c55",
@@ -3524,7 +3524,7 @@
       "url": "/icons/dev/Mongoose.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-moodle-f2ecf4",
@@ -3538,7 +3538,7 @@
       "url": "/icons/dev/Moodle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-mysql-62a004",
@@ -3552,7 +3552,7 @@
       "url": "/icons/dev/MySQL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nginx-b909e8",
@@ -3566,7 +3566,7 @@
       "url": "/icons/dev/NGINX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nhibernate-111bbe",
@@ -3580,7 +3580,7 @@
       "url": "/icons/dev/NHibernate.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-npm-00a5cd",
@@ -3594,7 +3594,7 @@
       "url": "/icons/dev/NPM.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nw-js-node-webkit-43a0b3",
@@ -3610,7 +3610,7 @@
       "url": "/icons/dev/NW.js-(node-webkit).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nano-79b048",
@@ -3624,7 +3624,7 @@
       "url": "/icons/dev/Nano.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nerog-0a9cda",
@@ -3638,7 +3638,7 @@
       "url": "/icons/dev/Nerog.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nest-js-148e9b",
@@ -3652,7 +3652,7 @@
       "url": "/icons/dev/Nest.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-networkx-c2c87f",
@@ -3666,7 +3666,7 @@
       "url": "/icons/dev/NetworkX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-new4j-ce9380",
@@ -3680,7 +3680,7 @@
       "url": "/icons/dev/New4j.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-next-js-d2fcb4",
@@ -3694,7 +3694,7 @@
       "url": "/icons/dev/Next.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nim-e51aa6",
@@ -3708,7 +3708,7 @@
       "url": "/icons/dev/Nim.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nimble-dcd952",
@@ -3722,7 +3722,7 @@
       "url": "/icons/dev/Nimble.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nixos-345b8a",
@@ -3736,7 +3736,7 @@
       "url": "/icons/dev/NixOS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-node-js-3b2819",
@@ -3750,7 +3750,7 @@
       "url": "/icons/dev/Node.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nodemon-603eec",
@@ -3764,7 +3764,7 @@
       "url": "/icons/dev/Nodemon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nuget-200552",
@@ -3778,7 +3778,7 @@
       "url": "/icons/dev/NuGet.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-numpy-3b7f94",
@@ -3792,7 +3792,7 @@
       "url": "/icons/dev/NumPy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-nuxt-js-29b88b",
@@ -3807,7 +3807,7 @@
       "url": "/icons/dev/Nuxt-JS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-ocaml-1d1689",
@@ -3821,7 +3821,7 @@
       "url": "/icons/dev/OCaml.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-objective-c-4c082d",
@@ -3835,7 +3835,7 @@
       "url": "/icons/dev/Objective-C.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-oh-my-zsh-d8b881",
@@ -3851,7 +3851,7 @@
       "url": "/icons/dev/Oh-my-zsh.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-okta-9eddef",
@@ -3865,7 +3865,7 @@
       "url": "/icons/dev/Okta.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-openal-6eb477",
@@ -3879,7 +3879,7 @@
       "url": "/icons/dev/OpenAL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-openapi-34b471",
@@ -3893,7 +3893,7 @@
       "url": "/icons/dev/OpenAPI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-opencl-7982b0",
@@ -3907,7 +3907,7 @@
       "url": "/icons/dev/OpenCL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-opencv-5bd4c8",
@@ -3921,7 +3921,7 @@
       "url": "/icons/dev/OpenCV.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-opengl-760716",
@@ -3935,7 +3935,7 @@
       "url": "/icons/dev/OpenGL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-openstack-7ff6cc",
@@ -3949,7 +3949,7 @@
       "url": "/icons/dev/OpenStack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-opentelemetry-9c17be",
@@ -3963,7 +3963,7 @@
       "url": "/icons/dev/OpenTelemetry.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-opera-a956e9",
@@ -3977,7 +3977,7 @@
       "url": "/icons/dev/Opera.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-oracle-30162e",
@@ -3991,7 +3991,7 @@
       "url": "/icons/dev/Oracle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-php-2fec39",
@@ -4005,7 +4005,7 @@
       "url": "/icons/dev/PHP.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-packer-090992",
@@ -4019,7 +4019,7 @@
       "url": "/icons/dev/Packer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-pandas-251d2b",
@@ -4033,7 +4033,7 @@
       "url": "/icons/dev/Pandas.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-perl-0114ad",
@@ -4047,7 +4047,7 @@
       "url": "/icons/dev/Perl.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-phalcon-0c72dd",
@@ -4061,7 +4061,7 @@
       "url": "/icons/dev/Phalcon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-phoenix-framework-2375f9",
@@ -4076,7 +4076,7 @@
       "url": "/icons/dev/Phoenix-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-photon-engine-6a028b",
@@ -4091,7 +4091,7 @@
       "url": "/icons/dev/Photon-Engine-.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.581Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-phpstorm-f7ab30",
@@ -4105,7 +4105,7 @@
       "url": "/icons/dev/PhpStorm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-playwrite-3192d1",
@@ -4119,7 +4119,7 @@
       "url": "/icons/dev/Playwrite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-ploty-e5db99",
@@ -4133,7 +4133,7 @@
       "url": "/icons/dev/Ploty.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-podman-455cbd",
@@ -4147,7 +4147,7 @@
       "url": "/icons/dev/Podman.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-polygon-4c0a11",
@@ -4161,7 +4161,7 @@
       "url": "/icons/dev/Polygon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-portainer-b54834",
@@ -4175,7 +4175,7 @@
       "url": "/icons/dev/Portainer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-postcss-d5b02d",
@@ -4189,7 +4189,7 @@
       "url": "/icons/dev/PostCSS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-postgressql-b4406b",
@@ -4203,7 +4203,7 @@
       "url": "/icons/dev/PostgresSQL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-postman-6f061e",
@@ -4217,7 +4217,7 @@
       "url": "/icons/dev/Postman.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-powershell-531b84",
@@ -4231,7 +4231,7 @@
       "url": "/icons/dev/Powershell.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-processing-643562",
@@ -4245,7 +4245,7 @@
       "url": "/icons/dev/Processing.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.538Z"
     },
     {
       "id": "local-prometheus-e1723a",
@@ -4259,7 +4259,7 @@
       "url": "/icons/dev/Prometheus.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-protractor-test-c85aaa",
@@ -4274,7 +4274,7 @@
       "url": "/icons/dev/Protractor-Test.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-putty-6370f9",
@@ -4288,7 +4288,7 @@
       "url": "/icons/dev/PuTTY.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-purescript-c7873b",
@@ -4302,7 +4302,7 @@
       "url": "/icons/dev/PureScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-pycharm-4149ce",
@@ -4316,7 +4316,7 @@
       "url": "/icons/dev/PyCharm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-pyscript-57ff58",
@@ -4330,7 +4330,7 @@
       "url": "/icons/dev/PyScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-pytorch-95b88f",
@@ -4344,7 +4344,7 @@
       "url": "/icons/dev/PyTorch.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-python-poetry-3005c8",
@@ -4359,7 +4359,7 @@
       "url": "/icons/dev/Python-Poetry.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-python-a7f5f3",
@@ -4373,7 +4373,7 @@
       "url": "/icons/dev/Python.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-qodana-e0ce33",
@@ -4387,7 +4387,7 @@
       "url": "/icons/dev/Qodana.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-qt-framework-db72ee",
@@ -4402,7 +4402,7 @@
       "url": "/icons/dev/Qt-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-quarkus-1eff03",
@@ -4416,7 +4416,7 @@
       "url": "/icons/dev/Quarkus.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-quasar-d19ab7",
@@ -4430,7 +4430,7 @@
       "url": "/icons/dev/Quasar.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-qwik-b822f7",
@@ -4444,7 +4444,7 @@
       "url": "/icons/dev/Qwik.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-r-345286",
@@ -4458,7 +4458,7 @@
       "url": "/icons/dev/R-.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rspec-7dc3d7",
@@ -4472,7 +4472,7 @@
       "url": "/icons/dev/RSpec.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rstudio-0040cd",
@@ -4486,7 +4486,7 @@
       "url": "/icons/dev/RStudio.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rabbitmq-7eaa99",
@@ -4500,7 +4500,7 @@
       "url": "/icons/dev/RabbitMQ.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rancher-82033d",
@@ -4514,7 +4514,7 @@
       "url": "/icons/dev/Rancher.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-raspberry-pi-6409a2",
@@ -4529,7 +4529,7 @@
       "url": "/icons/dev/Raspberry-Pi.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-reach-b350f6",
@@ -4543,7 +4543,7 @@
       "url": "/icons/dev/Reach.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-react-bootstrap-59eeea",
@@ -4558,7 +4558,7 @@
       "url": "/icons/dev/React-Bootstrap.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-react-50ce2d",
@@ -4572,7 +4572,7 @@
       "url": "/icons/dev/React.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-realm-ba7b7d",
@@ -4586,7 +4586,7 @@
       "url": "/icons/dev/Realm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-red-hat-1d9fc1",
@@ -4601,7 +4601,7 @@
       "url": "/icons/dev/Red-Hat.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-redcube-s-epic-compiler-thingy-programming-rect-d91947",
@@ -4620,7 +4620,7 @@
       "url": "/icons/dev/RedCube's-epic-Compiler-Thingy-programming-(ReCT).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-redis-e11144",
@@ -4634,7 +4634,7 @@
       "url": "/icons/dev/Redis.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-redux-19d891",
@@ -4648,7 +4648,7 @@
       "url": "/icons/dev/Redux.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-ren-py-e7f124",
@@ -4662,7 +4662,7 @@
       "url": "/icons/dev/Ren'Py.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rider-95116e",
@@ -4676,7 +4676,7 @@
       "url": "/icons/dev/Rider.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-robot-operating-system-ros-0eb664",
@@ -4693,7 +4693,7 @@
       "url": "/icons/dev/Robot-Operating-System-(ROS).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rocksdb-362762",
@@ -4707,7 +4707,7 @@
       "url": "/icons/dev/RocksDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rollup-js-bc2f3c",
@@ -4721,7 +4721,7 @@
       "url": "/icons/dev/Rollup.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-ruby-on-rails-cbbaef",
@@ -4737,7 +4737,7 @@
       "url": "/icons/dev/Ruby-on-Rails.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-ruby-9916d1",
@@ -4751,7 +4751,7 @@
       "url": "/icons/dev/Ruby.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rubymine-ebebab",
@@ -4765,7 +4765,7 @@
       "url": "/icons/dev/RubyMine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-rust-f5e265",
@@ -4779,7 +4779,7 @@
       "url": "/icons/dev/Rust.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-sql-developer-90ce04",
@@ -4794,7 +4794,7 @@
       "url": "/icons/dev/SQL-Developer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-sqlalchemy-d233b9",
@@ -4808,7 +4808,7 @@
       "url": "/icons/dev/SQLAlchemy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-sqlite-497757",
@@ -4822,7 +4822,7 @@
       "url": "/icons/dev/SQLite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.582Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-ssh-765553",
@@ -4836,7 +4836,7 @@
       "url": "/icons/dev/SSH.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-salesforce-4a6dbb",
@@ -4850,7 +4850,7 @@
       "url": "/icons/dev/Salesforce.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-sanity-ad34a9",
@@ -4864,7 +4864,7 @@
       "url": "/icons/dev/Sanity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-sass-8b8d71",
@@ -4878,7 +4878,7 @@
       "url": "/icons/dev/Sass.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-scala-3012dc",
@@ -4892,7 +4892,7 @@
       "url": "/icons/dev/Scala.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-scalingo-daee82",
@@ -4906,7 +4906,7 @@
       "url": "/icons/dev/Scalingo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-selenium-c49dfb",
@@ -4920,7 +4920,7 @@
       "url": "/icons/dev/Selenium.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-sema-software-722da3",
@@ -4935,7 +4935,7 @@
       "url": "/icons/dev/Sema-Software.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.539Z"
     },
     {
       "id": "local-sequelize-bc6329",
@@ -4949,7 +4949,7 @@
       "url": "/icons/dev/Sequelize.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-shopware-c67a57",
@@ -4963,7 +4963,7 @@
       "url": "/icons/dev/Shopware.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-simple-directmedia-layer-sdl-5e99c2",
@@ -4980,7 +4980,7 @@
       "url": "/icons/dev/Simple-DirectMedia-Layer-(SDL).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-sketch-4dbea7",
@@ -4994,7 +4994,7 @@
       "url": "/icons/dev/Sketch.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-slack-3561f3",
@@ -5008,7 +5008,7 @@
       "url": "/icons/dev/Slack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-socket-io-ac99b8",
@@ -5022,7 +5022,7 @@
       "url": "/icons/dev/Socket.io.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-solid-js-265295",
@@ -5036,7 +5036,7 @@
       "url": "/icons/dev/Solid.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-solidity-a88edf",
@@ -5050,7 +5050,7 @@
       "url": "/icons/dev/Solidity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-sonarqube-1d7b02",
@@ -5064,7 +5064,7 @@
       "url": "/icons/dev/SonarQube.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.540Z"
     },
     {
       "id": "local-sourcetree-6149a4",
@@ -5078,7 +5078,7 @@
       "url": "/icons/dev/Sourcetree.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.541Z"
     },
     {
       "id": "local-splunk-2f9304",
@@ -5092,7 +5092,7 @@
       "url": "/icons/dev/Splunk.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.541Z"
     },
     {
       "id": "local-spring-38008d",
@@ -5106,7 +5106,7 @@
       "url": "/icons/dev/Spring.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.541Z"
     },
     {
       "id": "local-stack-overflow-fcb3cd",
@@ -5121,7 +5121,7 @@
       "url": "/icons/dev/Stack-Overflow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.541Z"
     },
     {
       "id": "local-stata-259a54",
@@ -5135,7 +5135,7 @@
       "url": "/icons/dev/Stata.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.541Z"
     },
     {
       "id": "local-storybook-e52597",
@@ -5149,7 +5149,7 @@
       "url": "/icons/dev/Storybook.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.541Z"
     },
     {
       "id": "local-streamlit-92c173",
@@ -5163,7 +5163,7 @@
       "url": "/icons/dev/Streamlit.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.541Z"
     },
     {
       "id": "local-stylus-f9eccd",
@@ -5177,7 +5177,7 @@
       "url": "/icons/dev/Stylus.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-svelte-3f37ce",
@@ -5191,7 +5191,7 @@
       "url": "/icons/dev/Svelte.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-swagger-336ff1",
@@ -5205,7 +5205,7 @@
       "url": "/icons/dev/Swagger.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-swift-ae832e",
@@ -5219,7 +5219,7 @@
       "url": "/icons/dev/Swift.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-symfony-878d66",
@@ -5233,7 +5233,7 @@
       "url": "/icons/dev/Symfony.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-typo3-70a5b5",
@@ -5247,7 +5247,7 @@
       "url": "/icons/dev/TYPO3.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-tailwind-css-ecaf86",
@@ -5262,7 +5262,7 @@
       "url": "/icons/dev/Tailwind-CSS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-tauri-3b185c",
@@ -5276,7 +5276,7 @@
       "url": "/icons/dev/Tauri.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-tex-cfe630",
@@ -5290,7 +5290,7 @@
       "url": "/icons/dev/TeX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-tensorflow-074dd6",
@@ -5304,7 +5304,7 @@
       "url": "/icons/dev/TensorFlow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-the-algorithms-5d902f",
@@ -5319,7 +5319,7 @@
       "url": "/icons/dev/The-Algorithms.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.583Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-three-js-fa115d",
@@ -5333,7 +5333,7 @@
       "url": "/icons/dev/Three.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-titanium-sdk-b9640f",
@@ -5348,7 +5348,7 @@
       "url": "/icons/dev/Titanium-SDK.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-tortoisegit-fb3ee4",
@@ -5362,7 +5362,7 @@
       "url": "/icons/dev/TortoiseGit.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-tower-8f8b35",
@@ -5376,7 +5376,7 @@
       "url": "/icons/dev/Tower.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-traefik-mesh-8b3d46",
@@ -5391,7 +5391,7 @@
       "url": "/icons/dev/Traefik-Mesh.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-traefik-proxy-dda304",
@@ -5406,7 +5406,7 @@
       "url": "/icons/dev/Traefik-Proxy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-travis-ci-5b4aeb",
@@ -5421,7 +5421,7 @@
       "url": "/icons/dev/Travis-CI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-trello-9d72bd",
@@ -5435,7 +5435,7 @@
       "url": "/icons/dev/Trello.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-twitter-2491bc",
@@ -5449,7 +5449,7 @@
       "url": "/icons/dev/Twitter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-typescript-558b54",
@@ -5463,7 +5463,7 @@
       "url": "/icons/dev/TypeScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-unix-15395d",
@@ -5477,7 +5477,7 @@
       "url": "/icons/dev/UNIX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-ubuntu-3d9454",
@@ -5491,7 +5491,7 @@
       "url": "/icons/dev/Ubuntu.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-unified-modelling-language-uml-2bf34c",
@@ -5508,7 +5508,7 @@
       "url": "/icons/dev/Unified-Modelling-Language-(UML).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-unity-82dd98",
@@ -5522,7 +5522,7 @@
       "url": "/icons/dev/Unity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-unreal-engine-fb2841",
@@ -5537,7 +5537,7 @@
       "url": "/icons/dev/Unreal-Engine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-v8-ea7c1b",
@@ -5551,7 +5551,7 @@
       "url": "/icons/dev/V8.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-vala-84fa3b",
@@ -5565,7 +5565,7 @@
       "url": "/icons/dev/Vala.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-vercel-dc173d",
@@ -5579,7 +5579,7 @@
       "url": "/icons/dev/Vercel.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-veutify-91fd73",
@@ -5593,7 +5593,7 @@
       "url": "/icons/dev/Veutify.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-vim-944037",
@@ -5607,7 +5607,7 @@
       "url": "/icons/dev/Vim.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-visual-studio-code-vs-code-2c4c55",
@@ -5625,7 +5625,7 @@
       "url": "/icons/dev/Visual-Studio-Code-(VS-Code).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-visual-studio-f84a3e",
@@ -5640,7 +5640,7 @@
       "url": "/icons/dev/Visual-Studio.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-vite-js-e6f135",
@@ -5654,7 +5654,7 @@
       "url": "/icons/dev/Vite.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-vite-1d9db1",
@@ -5668,7 +5668,7 @@
       "url": "/icons/dev/Vite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.542Z"
     },
     {
       "id": "local-vue-storefront-6fae0a",
@@ -5683,7 +5683,7 @@
       "url": "/icons/dev/Vue-Storefront.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-vue-js-75faee",
@@ -5697,7 +5697,7 @@
       "url": "/icons/dev/Vue.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-vyper-8e4a77",
@@ -5711,7 +5711,7 @@
       "url": "/icons/dev/Vyper.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-webassembly-8c7367",
@@ -5725,7 +5725,7 @@
       "url": "/icons/dev/WebAssembly.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-webstorm-2b3b58",
@@ -5739,7 +5739,7 @@
       "url": "/icons/dev/WebStorm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-webflow-68578d",
@@ -5753,7 +5753,7 @@
       "url": "/icons/dev/Webflow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-weblate-c4c1b0",
@@ -5767,7 +5767,7 @@
       "url": "/icons/dev/Weblate.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-webpack-c64e0f",
@@ -5781,7 +5781,7 @@
       "url": "/icons/dev/Webpack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-windows-11-8c4731",
@@ -5796,7 +5796,7 @@
       "url": "/icons/dev/Windows-11.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-windows-8-7b83a1",
@@ -5810,7 +5810,7 @@
       "url": "/icons/dev/Windows-8.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-woocommerce-b6bc1d",
@@ -5824,7 +5824,7 @@
       "url": "/icons/dev/WooCommerce.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.584Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-wordpress-fde316",
@@ -5838,7 +5838,7 @@
       "url": "/icons/dev/WordPress.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-xml-3501bb",
@@ -5852,7 +5852,7 @@
       "url": "/icons/dev/XML.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-xamarin-1b4419",
@@ -5866,7 +5866,7 @@
       "url": "/icons/dev/Xamarin.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-xcode-a3b5eb",
@@ -5880,7 +5880,7 @@
       "url": "/icons/dev/Xcode.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-yaml-9463f8",
@@ -5894,7 +5894,7 @@
       "url": "/icons/dev/YAML.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-yarn-96f47d",
@@ -5908,7 +5908,7 @@
       "url": "/icons/dev/Yarn.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-yii-framework-78644a",
@@ -5923,7 +5923,7 @@
       "url": "/icons/dev/Yii-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-yuno-host-4c2a93",
@@ -5938,7 +5938,7 @@
       "url": "/icons/dev/Yuno-Host.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-zend-framework-b8aaaf",
@@ -5953,7 +5953,7 @@
       "url": "/icons/dev/Zend-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-zig-f1e1f9",
@@ -5967,7 +5967,7 @@
       "url": "/icons/dev/Zig.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-jquery-6a2d72",
@@ -5981,7 +5981,7 @@
       "url": "/icons/dev/jQuery.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-opensuse-c12edc",
@@ -5995,7 +5995,7 @@
       "url": "/icons/dev/openSUSE.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-p5-js-46b599",
@@ -6010,7 +6010,7 @@
       "url": "/icons/dev/p5-JS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-pfsense-30d82a",
@@ -6024,7 +6024,7 @@
       "url": "/icons/dev/pfSense.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-pytest-526ee8",
@@ -6038,7 +6038,7 @@
       "url": "/icons/dev/pytest.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-uwsgi-d48913",
@@ -6052,7 +6052,7 @@
       "url": "/icons/dev/uWSGI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
       "id": "local-vsphere-834a44",
@@ -6066,24 +6066,215 @@
       "url": "/icons/dev/vSphere.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
     },
     {
-      "id": "local-essentials-036-play-button-7e8a71",
-      "name": "Essentials 036 Play Button",
+      "id": "local-admin-user-4cf7dc",
+      "name": "Admin User",
       "keywords": [
-        "essentials",
-        "036",
-        "play",
-        "button"
+        "admin",
+        "user",
+        "account",
+        "profile"
       ],
       "category": "essentials",
       "subcategory": "essentials",
       "storageSource": "local",
-      "url": "/icons/essentials/essentials_036-play button.svg",
+      "url": "/icons/essentials/admin-user.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-07T03:23:04.585Z"
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-customer-ce2660",
+      "name": "Customer",
+      "keywords": [
+        "customer"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/customer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-data-layer-254a5f",
+      "name": "Data Layer",
+      "keywords": [
+        "data",
+        "layer"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/data-layer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-data-sources-361538",
+      "name": "Data Sources",
+      "keywords": [
+        "data",
+        "sources"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/data-sources.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-external-services-2f9b41",
+      "name": "External Services",
+      "keywords": [
+        "external",
+        "services"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/external-services.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-home-page-cfe6e3",
+      "name": "Home Page",
+      "keywords": [
+        "home",
+        "page"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/home-page.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-input-324118",
+      "name": "Input",
+      "keywords": [
+        "input"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/input.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-login-99dea7",
+      "name": "Login",
+      "keywords": [
+        "login"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/login.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-notification-service-9ad9ac",
+      "name": "Notification Service",
+      "keywords": [
+        "notification",
+        "service"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/notification-service.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-process-b6ec7a",
+      "name": "Process",
+      "keywords": [
+        "process"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/process.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-start-a6122a",
+      "name": "Start",
+      "keywords": [
+        "start"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/start.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-step-forward-7a9e87",
+      "name": "Step Forward",
+      "keywords": [
+        "step",
+        "forward"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/step-forward.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-tags-189f63",
+      "name": "Tags",
+      "keywords": [
+        "tags"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/tags.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
+    },
+    {
+      "id": "local-user-benefits-d382af",
+      "name": "User Benefits",
+      "keywords": [
+        "user",
+        "benefits",
+        "account",
+        "profile"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/user-benefits.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-08T00:28:15.543Z"
     }
   ]
 }
