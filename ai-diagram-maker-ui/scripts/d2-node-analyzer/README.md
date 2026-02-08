@@ -253,18 +253,25 @@ Automates the process of checking icon availability for D2 nodes listed in the m
 **Quick Start:**
 
 ```bash
-# 1. Start the Next.js server (in a separate terminal from project root)
+# 1. Start the Next.js server (in a separate terminal)
 npm run dev
 
-# 2. Run the script (from project root)
-tsx scripts/d2-node-analyzer/update-icon-availability.ts
+# 2. Run the icon availability script
+npm run update-icon-availability
 ```
 
 **What it does:**
-- Searches for icons for each node name using the icon search API
+- Searches for icons using local icon search API
+- Automatically replaces localhost URLs with production domain (`https://icons.aidiagrammaker.com`)
 - Updates the markdown table with checkboxes and icon URLs
 - Creates a backup file before making changes
 - Processes ~167 nodes (takes about 1-2 minutes)
+
+**How it works:**
+1. Calls local API at `http://localhost:3000` for icon search
+2. Gets icon URL from API response
+3. Replaces any `http://localhost:*` URLs with `https://icons.aidiagrammaker.com`
+4. Saves the production URL in the markdown table
 
 **Detailed documentation:** See `/docs/scripts/icon-availability-automation.md`
 

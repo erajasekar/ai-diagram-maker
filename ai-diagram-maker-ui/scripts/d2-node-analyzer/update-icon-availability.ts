@@ -20,7 +20,8 @@ const __dirname = path.dirname(__filename);
 
 // Configuration
 const MARKDOWN_FILE = path.join(__dirname, 'sortlisted-icons-phase1.md');
-const API_BASE_URL = 'http://localhost:3000'; // Adjust if your Next.js server runs on a different port
+const API_BASE_URL = process.env.ICON_API_URL || 'http://localhost:3000';
+const PRODUCTION_ICON_DOMAIN = 'https://icons.aidiagrammaker.com';
 const BACKUP_FILE = path.join(__dirname, `sortlisted-icons-phase1.backup.${Date.now()}.md`);
 
 interface IconSearchResult {
@@ -42,6 +43,14 @@ interface TableRow {
     present: string;
     url: string;
     matched: string;
+}
+
+/**
+ * Replace localhost URL with production domain
+ */
+function replaceLocalhostWithProduction(url: string): string {
+    // Replace any localhost URL (with any port) with production domain
+    return url.replace(/http:\/\/localhost:\d+/g, PRODUCTION_ICON_DOMAIN);
 }
 
 /**
@@ -76,7 +85,16 @@ async function searchIconAPI(query: string): Promise<string | null> {
             return null;
         }
 
-        const iconUrl = results[0].url;
+        let iconUrl = results[0].url;
+        
+        // Replace localhost with production domain
+        const originalUrl = iconUrl;
+        iconUrl = replaceLocalhostWithProduction(iconUrl);
+        
+        if (originalUrl !== iconUrl) {
+            console.log(`RAJA: 🔄 Replaced localhost URL with production domain`);
+        }
+        
         console.log(`RAJA: ✅ Icon found for "${query}": ${iconUrl}`);
         return iconUrl;
     } catch (error) {
@@ -246,17 +264,21 @@ async function checkServerHealth(): Promise<boolean> {
  */
 async function main(): Promise<void> {
     try {
-        console.log('RAJA: Checking if Next.js server is running...');
+        console.log(`RAJA: Using API endpoint: ${API_BASE_URL}`);
+        console.log(`RAJA: Icon URLs will use domain: ${PRODUCTION_ICON_DOMAIN}`);
+        console.log('RAJA: Checking if icon search API is accessible...');
+        
         const isHealthy = await checkServerHealth();
         
         if (!isHealthy) {
-            console.error('\n⚠️  ERROR: Next.js server is not running or not accessible!');
-            console.error(`Please start the Next.js server first: npm run dev`);
-            console.error(`Expected server at: ${API_BASE_URL}\n`);
+            console.error('\n⚠️  ERROR: Icon search API is not accessible!');
+            console.error(`Expected API at: ${API_BASE_URL}`);
+            console.error(`\nMake sure your Next.js server is running:`);
+            console.error(`npm run dev\n`);
             process.exit(1);
         }
 
-        console.log('RAJA: ✅ Server is running\n');
+        console.log('RAJA: ✅ API is accessible\n');
         await processMarkdownFile();
     } catch (error) {
         if (error instanceof Error) {

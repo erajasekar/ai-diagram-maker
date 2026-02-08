@@ -18,6 +18,7 @@ node_modules/
 .env
 .env.local
 .env.development.local
+.env.prod
 .env.test.local
 .env.production.local
 

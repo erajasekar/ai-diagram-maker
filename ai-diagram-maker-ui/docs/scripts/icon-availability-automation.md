@@ -15,8 +15,8 @@ The script `update-icon-availability.ts` automates the process of checking icon 
 ## Prerequisites
 
 1. **Node.js 18+** - The script uses the native `fetch` API
-2. **tsx** - TypeScript execution environment (`npm install -g tsx` or use via npx)
-3. **Next.js server running** - The script calls the icon search API endpoint
+2. **tsx** - TypeScript execution environment (already in project dependencies)
+3. **Next.js server running** - The script calls the local icon search API endpoint
 
 ## Instructions
 
@@ -36,14 +36,16 @@ The server should start on `http://localhost:3000` (default port).
 From the project root, run:
 
 ```bash
-# Run with tsx
-tsx scripts/d2-node-analyzer/update-icon-availability.ts
-
-# Or if you don't have tsx installed globally, use npx
-npx tsx scripts/d2-node-analyzer/update-icon-availability.ts
+npm run update-icon-availability
 ```
 
-### Step 3: Monitor the Progress
+The script will:
+1. Call the local API at `http://localhost:3000/api/icons/search`
+2. Search for each icon
+3. Replace any localhost URLs in responses with `https://icons.aidiagrammaker.com`
+4. Save the production URLs to the markdown file
+
+### Monitor the Progress
 
 The script will:
 - Create a backup file with timestamp (e.g., `sortlisted-icons-phase1.backup.1234567890.md`)
@@ -66,7 +68,7 @@ RAJA: ❌ No icon found for "legend"
 ...
 ```
 
-### Step 4: Review the Results
+### Review the Results
 
 After completion, the script shows a summary:
 
@@ -82,7 +84,7 @@ Backup file: /path/to/sortlisted-icons-phase1.backup.1707321600000.md
 ============================================================
 ```
 
-### Step 5: Manual Verification
+### Manual Verification
 
 Open the updated `sortlisted-icons-phase1.md` file and:
 
@@ -97,26 +99,31 @@ The updated table will have this format:
 ```markdown
 | Nodes | Present | URL | Matched |
 |-------|---------|-----|---------|
-| notes | - [x] | <img src="https://icons.terrastruct.com/..." width="24" height="24" /> | - [ ] |
+| notes | - [x] | <img src="https://icons.aidiagrammaker.com/icons/dev/..." width="24" height="24" /> | - [ ] |
 | legend | - [ ] | | - [ ] |
 ```
 
 - **Nodes**: The D2 node name
 - **Present**: Checkbox - `- [x]` if icon found, `- [ ]` if not found
 - **URL**: Image tag with icon URL (empty if not found)
+  - URLs are automatically converted from localhost to production domain
+  - Example: `http://localhost:3000/icons/...` → `https://icons.aidiagrammaker.com/icons/...`
 - **Matched**: Checkbox - `- [ ]` (unchecked) for manual verification
 
 ## Troubleshooting
 
-### Error: Next.js server is not running
+### Error: Icon search API is not accessible
 
 ```
-⚠️  ERROR: Next.js server is not running or not accessible!
-Please start the Next.js server first: npm run dev
-Expected server at: http://localhost:3000
+⚠️  ERROR: Icon search API is not accessible!
+Expected API at: http://localhost:3000
 ```
 
-**Solution**: Start the Next.js development server before running the script.
+**Solution**: Make sure your Next.js development server is running:
+
+```bash
+npm run dev
+```
 
 ### Error: Cannot find module
 
@@ -135,10 +142,11 @@ node --version
 
 ### Different Port
 
-If your Next.js server runs on a different port (e.g., 3001), edit the script:
+If your Next.js server runs on a different port (e.g., 3001):
 
-```javascript
-const API_BASE_URL = 'http://localhost:3001'; // Change the port here
+```bash
+# Set environment variable
+ICON_API_URL=http://localhost:3001 npm run update-icon-availability
 ```
 
 ### Rate Limiting
