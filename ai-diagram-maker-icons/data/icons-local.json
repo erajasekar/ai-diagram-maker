@@ -6179,7 +6179,9 @@
       "keywords": [
         "check",
         "list",
-        "icon"
+        "icon",
+        "features",
+        "evaluatiion"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -6498,7 +6500,8 @@
       "name": "Notification Service",
       "keywords": [
         "notification",
-        "service"
+        "service",
+        "push notifications"
       ],
       "category": "essentials",
       "subcategory": "essentials",
