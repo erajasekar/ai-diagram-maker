@@ -1,10 +1,10 @@
 # Icons Visualization
 
-Generated on: 2026-02-07T16:56:07.481Z
+Generated on: 2026-02-08T03:40:00.580Z
 
-**Total Icons:** 1872
+**Total Icons:** 1912
 - Terrastruct: 1447
-- Local: 425
+- Local: 465
 
 ---
 
@@ -1146,7 +1146,7 @@ Generated on: 2026-02-07T16:56:07.481Z
 | <img src="https://icons.terrastruct.com/dev%2Frails.svg" width="24" height="24" alt="rails" /> | rails | dev | dev | rails, ruby on rails, web framework, dev, application |
 | <img src="https://icons.terrastruct.com/dev%2Freact.svg" width="24" height="24" alt="react" /> | react | dev | dev | react, javascript, frontend, web development, dev |
 | <img src="https://icons.terrastruct.com/dev%2Fredhat.svg" width="24" height="24" alt="redhat" /> | redhat | dev | dev | redhat, rhel, linux, open source, dev |
-| <img src="https://icons.terrastruct.com/dev%2Fredis.svg" width="24" height="24" alt="redis" /> | redis | dev | dev | redis, cache, database, dev, in-memory |
+| <img src="https://icons.terrastruct.com/dev%2Fredis.svg" width="24" height="24" alt="redis" /> | redis | dev | dev | redis, redis cache, cache, database, dev, in-memory |
 | <img src="https://icons.terrastruct.com/dev%2Fredux.svg" width="24" height="24" alt="redux" /> | redux | dev | dev | redux, state management, js, javascript, dev |
 | <img src="https://icons.terrastruct.com/dev%2Fruby.svg" width="24" height="24" alt="ruby" /> | ruby | dev | dev | ruby, dev, programming, scripting, language |
 | <img src="https://icons.terrastruct.com/dev%2Frust.svg" width="24" height="24" alt="rust" /> | rust | dev | dev | rust, programming, systems language, dev, software development |
@@ -1469,8 +1469,8 @@ Generated on: 2026-02-07T16:56:07.481Z
 ## Local Icons
 
 **Source:** local  
-**Count:** 425  
-**Generated At:** 2026-02-07T03:23:04.593Z
+**Count:** 465  
+**Generated At:** 2026-02-08T03:37:12.549Z
 
 | Icon | Name | Category | Subcategory | Keywords |
 |------|------|----------|-------------|----------|
@@ -1898,7 +1898,47 @@ Generated on: 2026-02-07T16:56:07.481Z
 | <img src="https://icons.aidiagrammaker.com/icons/dev/pytest.svg" width="24" height="24" alt="Pytest" /> | Pytest | dev | dev | pytest |
 | <img src="https://icons.aidiagrammaker.com/icons/dev/uWSGI.svg" width="24" height="24" alt="UWSGI" /> | UWSGI | dev | dev | uwsgi |
 | <img src="https://icons.aidiagrammaker.com/icons/dev/vSphere.svg" width="24" height="24" alt="VSphere" /> | VSphere | dev | dev | vsphere |
-| <img src="https://icons.aidiagrammaker.com/icons/essentials/essentials_036-play button.svg" width="24" height="24" alt="Essentials 036 Play Button" /> | Essentials 036 Play Button | essentials | essentials | essentials, 036, play, button |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/admin-user.svg" width="24" height="24" alt="Admin User" /> | Admin User | essentials | essentials | admin, user, account, profile |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/admin.svg" width="24" height="24" alt="Admin" /> | Admin | essentials | essentials | admin |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/application-layer.svg" width="24" height="24" alt="Application Layer" /> | Application Layer | essentials | essentials | application, layer |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/authentication-service.svg" width="24" height="24" alt="Authentication Service" /> | Authentication Service | essentials | essentials | authentication, service |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/backend-services.svg" width="24" height="24" alt="Backend Services" /> | Backend Services | essentials | essentials | backend, services |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/captions.svg" width="24" height="24" alt="Captions" /> | Captions | essentials | essentials | captions |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/cart-order.svg" width="24" height="24" alt="Cart Order" /> | Cart Order | essentials | essentials | cart, order |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/check-list-icon.svg" width="24" height="24" alt="Check List Icon" /> | Check List Icon | essentials | essentials | check, list, icon |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/ci-cd-pipeline.svg" width="24" height="24" alt="Ci Cd Pipeline" /> | Ci Cd Pipeline | essentials | essentials | ci, cd, pipeline |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/client-layer.svg" width="24" height="24" alt="Client Layer" /> | Client Layer | essentials | essentials | client, layer |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/customer copy.svg" width="24" height="24" alt="Customer Copy" /> | Customer Copy | essentials | essentials | customer, copy |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/customer.svg" width="24" height="24" alt="Customer" /> | Customer | essentials | essentials | customer |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/dashboard-report-icon.svg" width="24" height="24" alt="Dashboard Report Icon" /> | Dashboard Report Icon | essentials | essentials | dashboard, report, icon |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/data-layer.svg" width="24" height="24" alt="Data Layer" /> | Data Layer | essentials | essentials | data, layer |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/data-sources.svg" width="24" height="24" alt="Data Sources" /> | Data Sources | essentials | essentials | data, sources |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/data-storage.svg" width="24" height="24" alt="Data Storage" /> | Data Storage | essentials | essentials | data, storage |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/database-layer.svg" width="24" height="24" alt="Database Layer" /> | Database Layer | essentials | essentials | database, layer, db, storage, data |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/email-service.svg" width="24" height="24" alt="Email Service" /> | Email Service | essentials | essentials | email, service |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/end-user.svg" width="24" height="24" alt="End User" /> | End User | essentials | essentials | end, user, account, profile |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/external-services.svg" width="24" height="24" alt="External Services" /> | External Services | essentials | essentials | external, services |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/frontend-layer.svg" width="24" height="24" alt="Frontend Layer" /> | Frontend Layer | essentials | essentials | frontend, layer |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/home-page.svg" width="24" height="24" alt="Home Page" /> | Home Page | essentials | essentials | home, page |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/implementation-cube.svg" width="24" height="24" alt="Implementation Cube" /> | Implementation Cube | essentials | essentials | implementation, cube |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/input.svg" width="24" height="24" alt="Input" /> | Input | essentials | essentials | input |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/load-balancer.svg" width="24" height="24" alt="Load Balancer" /> | Load Balancer | essentials | essentials | load, balancer |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/login.svg" width="24" height="24" alt="Login" /> | Login | essentials | essentials | login |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/message-queue.svg" width="24" height="24" alt="Message Queue" /> | Message Queue | essentials | essentials | message, queue |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/monitoring-alert.svg" width="24" height="24" alt="Monitoring Alert" /> | Monitoring Alert | essentials | essentials | monitoring, alert |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/notification-service.svg" width="24" height="24" alt="Notification Service" /> | Notification Service | essentials | essentials | notification, service |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/payment-service.svg" width="24" height="24" alt="Payment Service" /> | Payment Service | essentials | essentials | payment, service |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/presentation-layer.svg" width="24" height="24" alt="Presentation Layer" /> | Presentation Layer | essentials | essentials | presentation, layer |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/process.svg" width="24" height="24" alt="Process" /> | Process | essentials | essentials | process |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/realtime-icon.svg" width="24" height="24" alt="Realtime Icon" /> | Realtime Icon | essentials | essentials | realtime, icon |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/start.svg" width="24" height="24" alt="Start" /> | Start | essentials | essentials | start |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/step-forward.svg" width="24" height="24" alt="Step Forward" /> | Step Forward | essentials | essentials | step, forward |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/tags.svg" width="24" height="24" alt="Tags" /> | Tags | essentials | essentials | tags |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/timeline.svg" width="24" height="24" alt="Timeline" /> | Timeline | essentials | essentials | timeline |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/user-benefits.svg" width="24" height="24" alt="User Benefits" /> | User Benefits | essentials | essentials | user, benefits, account, profile |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/user-interface-ui-icon.svg" width="24" height="24" alt="User Interface Ui Icon" /> | User Interface Ui Icon | essentials | essentials | user, interface, ui, icon, account, profile |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/user-service.svg" width="24" height="24" alt="User Service" /> | User Service | essentials | essentials | user, service, account, profile |
+| <img src="https://icons.aidiagrammaker.com/icons/essentials/web-application-icon.svg" width="24" height="24" alt="Web Application Icon" /> | Web Application Icon | essentials | essentials | web, application, icon |
 
 ---
 
