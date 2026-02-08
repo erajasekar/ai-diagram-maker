@@ -105,6 +105,44 @@ function extractIconName(filename: string): string {
 }
 
 /**
+ * Merge keywords and remove duplicates
+ */
+function mergeKeywords(...keywordArrays: (string[] | undefined)[]): string[] {
+  const allKeywords = keywordArrays
+    .filter((arr): arr is string[] => Array.isArray(arr))
+    .flat()
+    .map(keyword => keyword.toLowerCase().trim())
+    .filter(keyword => keyword.length > 0);
+  
+  // Remove duplicates using Set
+  return Array.from(new Set(allKeywords));
+}
+
+/**
+ * Load existing icons from data file
+ */
+async function loadExistingIcons(): Promise<Map<string, Icon>> {
+  const dataPath = "data/icons-local.json";
+  const iconMap = new Map<string, Icon>();
+
+  if (await fileExists(dataPath)) {
+    try {
+      const data = await readJsonFile<{ icons: Icon[] }>(dataPath);
+      if (data.icons && Array.isArray(data.icons)) {
+        data.icons.forEach(icon => {
+          iconMap.set(icon.url, icon);
+        });
+        console.log(`✓ Loaded ${iconMap.size} existing icons from data file\n`);
+      }
+    } catch (error) {
+      console.warn("Could not load existing icons-local.json:", error);
+    }
+  }
+
+  return iconMap;
+}
+
+/**
  * Main import function
  */
 async function importLocalIcons() {
@@ -123,7 +161,11 @@ async function importLocalIcons() {
 
     console.log(`✓ Found ${iconFiles.length} local icons\n`);
 
-    // Step 2: Load metadata overrides
+    // Step 2: Load existing icons
+    console.log("📖 Loading existing icon data...");
+    const existingIcons = await loadExistingIcons();
+
+    // Step 3: Load metadata overrides
     console.log("📋 Loading metadata overrides...");
     const overrides = await loadMetadataOverrides();
     const overrideCount = Object.keys(overrides).length;
@@ -134,7 +176,7 @@ async function importLocalIcons() {
       console.log("ℹ️  No metadata overrides found (create local-metadata.json to add)\n");
     }
 
-    // Step 3: Generate metadata for each icon
+    // Step 4: Generate metadata for each icon
     console.log("🤖 Generating metadata for local icons...");
     const icons: Icon[] = [];
 
@@ -169,15 +211,26 @@ async function importLocalIcons() {
         ? subcategoryCandidate
         : category;
 
-      // Create icon object (manual overrides take precedence)
+      // Get existing icon to preserve manually added keywords
+      const iconUrl = `/icons/${relativePath}`;
+      const existingIcon = existingIcons.get(iconUrl);
+
+      // Merge keywords: existing + override + AI-generated (no duplicates)
+      const mergedKeywords = mergeKeywords(
+        existingIcon?.keywords,
+        override.keywords,
+        aiMetadata.keywords
+      );
+
+      // Create icon object (manual overrides take precedence, keywords are merged)
       const icon: Icon = {
         id: generateIconId("local", name),
         name: override.name || aiMetadata.suggestedName || name,
-        keywords: override.keywords || aiMetadata.keywords,
+        keywords: mergedKeywords,
         category,
         subcategory,
         storageSource: "local",
-        url: `/icons/${relativePath}`,
+        url: iconUrl,
         attribution: "Local",
         license: "Proprietary",
         importedAt: new Date().toISOString(),
@@ -189,11 +242,11 @@ async function importLocalIcons() {
 
     console.log(`\n✓ Generated metadata for ${icons.length} local icons\n`);
 
-    // Step 4: Save to file
+    // Step 5: Save to file
     console.log("💾 Saving icons to data/icons-local.json...");
     await saveIconsToFile("local", icons);
 
-    // Step 5: Summary
+    // Step 6: Summary
     console.log("\n✅ Import complete!");
     console.log(`   Total local icons: ${icons.length}`);
 
