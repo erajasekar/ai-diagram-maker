@@ -20739,6 +20739,7 @@
       "name": "redis",
       "keywords": [
         "redis",
+        "redis cache",
         "cache",
         "database",
         "dev",
