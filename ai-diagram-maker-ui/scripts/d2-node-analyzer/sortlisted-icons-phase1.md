@@ -34,7 +34,6 @@
 | client | - [x] | <img src="https://icons.terrastruct.com/aws%2F_General%2FClient_light-bg.svg" width="24" height="24" /> | - [ ] |
 | client applications | - [x] | <img src="https://icons.terrastruct.com/aws%2FBusiness%20Applications%2FBusiness-Applications.svg" width="24" height="24" /> | - [ ] |
 | client layer | - [x] | <img src="https://icons.terrastruct.com/aws%2F_General%2FClient_light-bg.svg" width="24" height="24" /> | - [ ] |
-| clinical features | - [ ] |  | - [ ] |
 | cloud sql | - [x] | <img src="https://icons.terrastruct.com/gcp%2FProducts%20and%20services%2FDatabases%2FCloud%20SQL.svg" width="24" height="24" /> | - [ ] |
 | cloudwatch logs | - [x] | <img src="https://icons.terrastruct.com/aws%2FManagement%20%26%20Governance%2FAmazon-CloudWatch_Event-Event-Based_light-bg.svg" width="24" height="24" /> | - [ ] |
 | comparison | - [x] | <img src="https://icons.terrastruct.com/essentials%2F075-equal.svg" width="24" height="24" /> | - [ ] |
@@ -116,9 +115,7 @@
 | step | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/step-forward.svg" width="24" height="24" /> | - [ ] |
 | storage layer | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/data-storage.svg" width="24" height="24" /> | - [ ] |
 | student | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/student.svg" width="24" height="24" /> | - [ ] |
-| summary | - [ ] |  | - [ ] |
 | system | - [x] | <img src="https://icons.aidiagrammaker.com/icons/dev/Robot-Operating-System-(ROS).svg" width="24" height="24" /> | - [ ] |
-| tech_stack | - [ ] |  | - [ ] |
 | timeline | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/timeline.svg" width="24" height="24" /> | - [ ] |
 | user | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/user-benefits.svg" width="24" height="24" /> | - [ ] |
 | user database | - [x] | <img src="https://icons.aidiagrammaker.com/icons/dev/Azure-SQL-Database.svg" width="24" height="24" /> | - [ ] |
