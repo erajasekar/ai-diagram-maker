@@ -7,7 +7,10 @@ import {
     EDGE_ARROW_TYPES_REGEX,
     EDGE_NODE_EXTRACTION_REGEX,
     NODE_BLOCK_REGEX,
-    ICON_PROPERTY_REGEX
+    ICON_PROPERTY_REGEX,
+    NODE_BLOCK_WITH_LABEL_REGEX,
+    buildNodeBlockPattern,
+    buildNodeIdExtractionPattern
 } from '@/lib/d2-parser/parser/regex-constants';
 
 /**
@@ -60,10 +63,12 @@ export function extractNodesForEnrichment(d2Code: string): NodeInfo[] {
         if (trimmedLine.endsWith('{')) {
             insideBlock += 1;
 
-            // Extract node ID from block definition
-            const match = trimmedLine.match(/^([^:{]+):\s*{/);
+            // Extract node ID and label from block definition using regex constant
+            // Pattern: nodeId: Label Text {
+            const match = trimmedLine.match(NODE_BLOCK_WITH_LABEL_REGEX);
             if (match) {
                 const nodeId = match[1].trim();
+                const labelText = match[2]?.trim();
                 const leafNode = extractLeafNodeName(nodeId);
 
                 // Skip special constructs
@@ -71,10 +76,12 @@ export function extractNodesForEnrichment(d2Code: string): NodeInfo[] {
                     continue;
                 }
 
-                // Use leaf node for icon enrichment (handles compound paths)
+                // Use actual label for icon search if available, otherwise use node ID
+                const searchLabel = labelText || leafNode;
+
                 nodes.push({
                     id: leafNode,
-                    label: leafNode,
+                    label: searchLabel,
                     range: { start: i, end: i }
                 });
             }
@@ -172,9 +179,8 @@ export function insertIconIntoNode(
     const lines = d2Code.split('\n');
     const escapedNodeId = escapeRegexChars(nodeId);
 
-    // Look for exact node block: NodeId: { at start of line
-    // Allow for any identifier pattern (letters, numbers, underscores, hyphens)
-    const nodePattern = new RegExp(`^\\s*(${escapedNodeId})\\s*:\\s*\\{`);
+    // Use regex builder function to match node block with optional label
+    const nodePattern = buildNodeBlockPattern(escapedNodeId);
 
     let nodeBlockFound = false;
 
@@ -182,49 +188,54 @@ export function insertIconIntoNode(
         const line = lines[i];
         const nodeMatch = line.match(nodePattern);
 
-        // Find the node block definition (exact match, not part of edge)
-        if (nodeMatch && nodeMatch[1] === nodeId) {
-            nodeBlockFound = true;
-            const indent = line.match(/^\s*/)?.[0] || '';
-            const blockIndent = indent + '  ';
+        // Find the node block definition (extract node ID to verify exact match)
+        if (nodeMatch) {
+            // Extract the actual node ID from the line to verify it's an exact match
+            const nodeIdExtractionPattern = buildNodeIdExtractionPattern(escapedNodeId);
+            const lineNodeIdMatch = line.match(nodeIdExtractionPattern);
+            if (lineNodeIdMatch && lineNodeIdMatch[1] === nodeId) {
+                nodeBlockFound = true;
+                const indent = line.match(/^\s*/)?.[0] || '';
+                const blockIndent = indent + '  ';
 
-            // Check if icon already exists in the block
-            let iconLineIndex = -1;
-            let shapeLineIndex = -1;
-            let blockEndIndex = -1;
-            let braceCount = 1;
+                // Check if icon already exists in the block
+                let iconLineIndex = -1;
+                let shapeLineIndex = -1;
+                let blockEndIndex = -1;
+                let braceCount = 1;
 
-            // Find the end of this block and check for existing icon/shape
-            for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
-                const blockLine = lines[j].trim();
+                // Find the end of this block and check for existing icon/shape
+                for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
+                    const blockLine = lines[j].trim();
 
-                if (ICON_PROPERTY_REGEX.test(blockLine)) {
-                    iconLineIndex = j;
+                    if (ICON_PROPERTY_REGEX.test(blockLine)) {
+                        iconLineIndex = j;
+                    }
+                    if (blockLine.startsWith('shape:')) {
+                        shapeLineIndex = j;
+                    }
+
+                    braceCount += (blockLine.match(/{/g) || []).length;
+                    braceCount -= (blockLine.match(/}/g) || []).length;
+
+                    if (braceCount === 0) {
+                        blockEndIndex = j;
+                        break;
+                    }
                 }
-                if (blockLine.startsWith('shape:')) {
-                    shapeLineIndex = j;
+
+                // If icon already exists, update it
+                if (iconLineIndex !== -1) {
+                    lines[iconLineIndex] = `${blockIndent}icon: "${iconUrl}"`;
+                } else {
+                    // Add icon property only - D2 will overlay it on the existing shape
+                    // Don't add shape: image or width/height as those affect the node, not the icon
+                    const insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
+                    lines.splice(insertIndex, 0, `${blockIndent}icon: "${iconUrl}"`);
                 }
 
-                braceCount += (blockLine.match(/{/g) || []).length;
-                braceCount -= (blockLine.match(/}/g) || []).length;
-
-                if (braceCount === 0) {
-                    blockEndIndex = j;
-                    break;
-                }
+                break;
             }
-
-            // If icon already exists, update it
-            if (iconLineIndex !== -1) {
-                lines[iconLineIndex] = `${blockIndent}icon: "${iconUrl}"`;
-            } else {
-                // Add icon property only - D2 will overlay it on the existing shape
-                // Don't add shape: image or width/height as those affect the node, not the icon
-                const insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
-                lines.splice(insertIndex, 0, `${blockIndent}icon: "${iconUrl}"`);
-            }
-
-            break;
         }
     }
 
@@ -339,27 +350,34 @@ function escapeRegexChars(str: string): string {
 export function nodeHasIcon(d2Code: string, nodeId: string): boolean {
     const lines = d2Code.split('\n');
     const escapedNodeId = escapeRegexChars(nodeId);
-    const nodePattern = new RegExp(`^\\s*${escapedNodeId}\\s*:\\s*\\{`);
+    // Use regex builder function to match node block with optional label
+    const nodePattern = buildNodeBlockPattern(escapedNodeId);
 
     for (let i = 0; i < lines.length; i++) {
-        if (nodePattern.test(lines[i])) {
-            // Found the node block, check inside for icon property
-            let braceCount = 1;
-            for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
-                const blockLine = lines[j].trim();
+        const line = lines[i];
+        if (nodePattern.test(line)) {
+            // Verify exact match by extracting the node ID
+            const nodeIdExtractionPattern = buildNodeIdExtractionPattern(escapedNodeId);
+            const nodeIdMatch = line.match(nodeIdExtractionPattern);
+            if (nodeIdMatch && nodeIdMatch[1] === nodeId) {
+                // Found the node block, check inside for icon property
+                let braceCount = 1;
+                for (let j = i + 1; j < lines.length && braceCount > 0; j++) {
+                    const blockLine = lines[j].trim();
 
-                if (ICON_PROPERTY_REGEX.test(blockLine)) {
-                    return true;
+                    if (ICON_PROPERTY_REGEX.test(blockLine)) {
+                        return true;
+                    }
+
+                    braceCount += (blockLine.match(/{/g) || []).length;
+                    braceCount -= (blockLine.match(/}/g) || []).length;
+
+                    if (braceCount === 0) {
+                        break;
+                    }
                 }
-
-                braceCount += (blockLine.match(/{/g) || []).length;
-                braceCount -= (blockLine.match(/}/g) || []).length;
-
-                if (braceCount === 0) {
-                    break;
-                }
+                break;
             }
-            break;
         }
     }
 
