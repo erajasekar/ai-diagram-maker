@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "source": "local",
-  "generatedAt": "2026-02-09T01:37:35.619Z",
-  "iconCount": 466,
+  "generatedAt": "2026-02-09T02:51:17.533Z",
+  "iconCount": 476,
   "icons": [
     {
       "id": "local-net-core-7e61b0",
@@ -29,11 +29,11 @@
       "url": "/icons/dev/.NET-core.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:11.885Z"
+      "importedAt": "2026-02-09T02:47:00.695Z"
     },
     {
       "id": "local-net-303cb0",
-      "name": ".net",
+      "name": ".NET",
       "keywords": [
         ".net",
         "dotnet",
@@ -44,7 +44,8 @@
         ".net api",
         ".net component",
         "api",
-        "service"
+        "service",
+        "csharp"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -52,7 +53,7 @@
       "url": "/icons/dev/.NET.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:13.128Z"
+      "importedAt": "2026-02-09T02:47:01.735Z"
     },
     {
       "id": "local-aarch64-0f05bd",
@@ -76,7 +77,7 @@
       "url": "/icons/dev/AArch64.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:14.362Z"
+      "importedAt": "2026-02-09T02:47:02.717Z"
     },
     {
       "id": "local-apl-cd5451",
@@ -99,7 +100,7 @@
       "url": "/icons/dev/APL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:15.249Z"
+      "importedAt": "2026-02-09T02:47:03.675Z"
     },
     {
       "id": "local-aws-4847e0",
@@ -115,7 +116,9 @@
         "aws api",
         "aws component",
         "cloud service",
-        "service"
+        "service",
+        "infrastructure as a service",
+        "iaas"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -123,7 +126,7 @@
       "url": "/icons/dev/AWS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:16.435Z"
+      "importedAt": "2026-02-09T02:47:04.374Z"
     },
     {
       "id": "local-adobe-commerce-magneto-907758",
@@ -154,7 +157,7 @@
       "url": "/icons/dev/Adobe-Commerce-(Magneto).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:17.726Z"
+      "importedAt": "2026-02-09T02:47:05.400Z"
     },
     {
       "id": "local-adobe-illustrator-a417ba",
@@ -182,7 +185,7 @@
       "url": "/icons/dev/Adobe-Illustrator.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:18.238Z"
+      "importedAt": "2026-02-09T02:47:06.425Z"
     },
     {
       "id": "local-adobe-photoshop-f544f2",
@@ -202,7 +205,8 @@
         "photoshop service",
         "photoshop api",
         "photoshop component",
-        "design software"
+        "design software",
+        "design tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -210,7 +214,7 @@
       "url": "/icons/dev/Adobe-Photoshop.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:20.551Z"
+      "importedAt": "2026-02-09T02:47:06.951Z"
     },
     {
       "id": "local-adobe-premiere-pro-5cb4bb",
@@ -241,11 +245,11 @@
       "url": "/icons/dev/Adobe-Premiere-Pro.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:21.218Z"
+      "importedAt": "2026-02-09T02:47:07.413Z"
     },
     {
       "id": "local-adobe-xd-d41580",
-      "name": "adobe xd",
+      "name": "Adobe XD",
       "keywords": [
         "adobe",
         "xd",
@@ -270,7 +274,7 @@
       "url": "/icons/dev/Adobe-XD.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:22.507Z"
+      "importedAt": "2026-02-09T02:47:08.013Z"
     },
     {
       "id": "local-adonisjs-3169ac",
@@ -293,7 +297,7 @@
       "url": "/icons/dev/AdonisJS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:23.149Z"
+      "importedAt": "2026-02-09T02:47:09.041Z"
     },
     {
       "id": "local-after-effects-569248",
@@ -320,7 +324,7 @@
       "url": "/icons/dev/After-Effects.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:23.770Z"
+      "importedAt": "2026-02-09T02:47:09.595Z"
     },
     {
       "id": "local-akka-1565c9",
@@ -335,7 +339,8 @@
         "akka api",
         "akka component",
         "concurrency",
-        "dev"
+        "dev",
+        "microservice"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -343,7 +348,7 @@
       "url": "/icons/dev/Akka.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:24.255Z"
+      "importedAt": "2026-02-09T02:47:10.096Z"
     },
     {
       "id": "local-algolia-72ceec",
@@ -367,11 +372,11 @@
       "url": "/icons/dev/Algolia.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:24.863Z"
+      "importedAt": "2026-02-09T02:47:10.605Z"
     },
     {
       "id": "local-alpine-js-1d3f70",
-      "name": "alpine.js",
+      "name": "Alpine.js",
       "keywords": [
         "alpine.js",
         "alpine",
@@ -383,7 +388,9 @@
         "alpine.js component",
         "alpinejs",
         "js framework",
-        "web development"
+        "web development",
+        "javascript framework",
+        "component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -391,7 +398,7 @@
       "url": "/icons/dev/Alpine.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:25.557Z"
+      "importedAt": "2026-02-09T02:47:11.105Z"
     },
     {
       "id": "local-anaconda-853f30",
@@ -404,7 +411,9 @@
         "dev",
         "anaconda service",
         "anaconda api",
-        "anaconda component"
+        "anaconda component",
+        "machine learning",
+        "data analysis"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -412,7 +421,7 @@
       "url": "/icons/dev/Anaconda.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:25.998Z"
+      "importedAt": "2026-02-09T02:47:12.082Z"
     },
     {
       "id": "local-android-studio-eb0f0f",
@@ -438,7 +447,7 @@
       "url": "/icons/dev/Android-Studio.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:26.566Z"
+      "importedAt": "2026-02-09T02:47:12.566Z"
     },
     {
       "id": "local-android-e84e30",
@@ -454,7 +463,8 @@
         "android component",
         "android os",
         "mobile app",
-        "application"
+        "application",
+        "android app"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -462,7 +472,7 @@
       "url": "/icons/dev/Android.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:27.057Z"
+      "importedAt": "2026-02-09T02:47:14.054Z"
     },
     {
       "id": "local-angular-c31c33",
@@ -478,7 +488,8 @@
         "angular api",
         "angular component",
         "angularjs",
-        "web framework"
+        "web framework",
+        "component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -486,7 +497,7 @@
       "url": "/icons/dev/Angular.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:27.563Z"
+      "importedAt": "2026-02-09T02:47:14.510Z"
     },
     {
       "id": "local-angularjs-5129f9",
@@ -502,7 +513,9 @@
         "angularjs component",
         "ng",
         "javascript",
-        "web framework"
+        "web framework",
+        "frontend framework",
+        "javascript framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -510,7 +523,7 @@
       "url": "/icons/dev/AngularJS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:28.123Z"
+      "importedAt": "2026-02-09T02:47:15.127Z"
     },
     {
       "id": "local-ansible-d51d5e",
@@ -532,7 +545,7 @@
       "url": "/icons/dev/Ansible.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:28.571Z"
+      "importedAt": "2026-02-09T02:47:15.556Z"
     },
     {
       "id": "local-ant-design-abea6f",
@@ -559,7 +572,7 @@
       "url": "/icons/dev/Ant-Design.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:29.072Z"
+      "importedAt": "2026-02-09T02:47:16.009Z"
     },
     {
       "id": "local-apache-airflow-385904",
@@ -585,7 +598,7 @@
       "url": "/icons/dev/Apache-Airflow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:29.622Z"
+      "importedAt": "2026-02-09T02:47:16.545Z"
     },
     {
       "id": "local-apache-cassandra-b38d7e",
@@ -612,7 +625,7 @@
       "url": "/icons/dev/Apache-Cassandra.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:30.116Z"
+      "importedAt": "2026-02-09T02:47:17.177Z"
     },
     {
       "id": "local-apache-groovy-23565d",
@@ -630,7 +643,9 @@
         "groovy service",
         "groovy api",
         "groovy component",
-        "groovy script"
+        "groovy script",
+        "groovy language",
+        "scripting language"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -638,7 +653,7 @@
       "url": "/icons/dev/Apache-Groovy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:30.778Z"
+      "importedAt": "2026-02-09T02:47:18.079Z"
     },
     {
       "id": "local-apache-hadoop-8f3997",
@@ -665,7 +680,7 @@
       "url": "/icons/dev/Apache-Hadoop.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:31.355Z"
+      "importedAt": "2026-02-09T02:47:18.644Z"
     },
     {
       "id": "local-apache-kafka-bb2bd9",
@@ -683,7 +698,8 @@
         "apache component",
         "kafka service",
         "kafka api",
-        "kafka component"
+        "kafka component",
+        "event streaming"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -691,7 +707,7 @@
       "url": "/icons/dev/Apache-Kafka.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:31.879Z"
+      "importedAt": "2026-02-09T02:47:19.224Z"
     },
     {
       "id": "local-apache-maven-0ece7b",
@@ -709,7 +725,8 @@
         "maven service",
         "maven api",
         "maven component",
-        "project management"
+        "project management",
+        "software project"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -717,7 +734,7 @@
       "url": "/icons/dev/Apache-Maven.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:32.461Z"
+      "importedAt": "2026-02-09T02:47:19.755Z"
     },
     {
       "id": "local-apache-spark-2a867b",
@@ -735,7 +752,8 @@
         "spark service",
         "spark api",
         "spark component",
-        "data analytics"
+        "data analytics",
+        "analytics"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -743,7 +761,7 @@
       "url": "/icons/dev/Apache-Spark.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:32.965Z"
+      "importedAt": "2026-02-09T02:47:20.250Z"
     },
     {
       "id": "local-apache-subversion-da30f0",
@@ -770,7 +788,7 @@
       "url": "/icons/dev/Apache-Subversion.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:33.435Z"
+      "importedAt": "2026-02-09T02:47:20.679Z"
     },
     {
       "id": "local-apache-tomcat-ae6252",
@@ -797,7 +815,7 @@
       "url": "/icons/dev/Apache-Tomcat.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:34.343Z"
+      "importedAt": "2026-02-09T02:47:21.205Z"
     },
     {
       "id": "local-apache-e9713a",
@@ -820,11 +838,11 @@
       "url": "/icons/dev/Apache.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:35.003Z"
+      "importedAt": "2026-02-09T02:47:21.648Z"
     },
     {
       "id": "local-appcelerator-b51747",
-      "name": "appcelerator",
+      "name": "Appcelerator",
       "keywords": [
         "appcelerator",
         "mobile",
@@ -845,7 +863,7 @@
       "url": "/icons/dev/Appcelerator.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:36.402Z"
+      "importedAt": "2026-02-09T02:47:22.211Z"
     },
     {
       "id": "local-apple-safari-b14db8",
@@ -863,7 +881,8 @@
         "safari service",
         "safari api",
         "safari component",
-        "safari browser"
+        "safari browser",
+        "client"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -871,7 +890,7 @@
       "url": "/icons/dev/Apple-Safari.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:36.905Z"
+      "importedAt": "2026-02-09T02:47:22.706Z"
     },
     {
       "id": "local-apple-9f6290",
@@ -896,7 +915,7 @@
       "url": "/icons/dev/Apple.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:37.387Z"
+      "importedAt": "2026-02-09T02:47:23.220Z"
     },
     {
       "id": "local-appwrite-fe92a5",
@@ -910,7 +929,8 @@
         "appwrite service",
         "appwrite api",
         "appwrite component",
-        "service"
+        "service",
+        "authentication service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -918,11 +938,11 @@
       "url": "/icons/dev/Appwrite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:37.894Z"
+      "importedAt": "2026-02-09T02:47:23.683Z"
     },
     {
       "id": "local-arch-linux-ad4f3f",
-      "name": "Arch Linux",
+      "name": "arch linux",
       "keywords": [
         "arch",
         "linux",
@@ -937,7 +957,8 @@
         "linux service",
         "linux api",
         "linux component",
-        "software"
+        "software",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -945,7 +966,7 @@
       "url": "/icons/dev/Arch-Linux.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:38.411Z"
+      "importedAt": "2026-02-09T02:47:24.223Z"
     },
     {
       "id": "local-arduino-ee5bce",
@@ -959,7 +980,8 @@
         "arduino service",
         "arduino api",
         "arduino component",
-        "embedded system"
+        "embedded system",
+        "hardware"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -967,7 +989,7 @@
       "url": "/icons/dev/Arduino.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:38.879Z"
+      "importedAt": "2026-02-09T02:47:24.683Z"
     },
     {
       "id": "local-argo-cd-49fcad",
@@ -985,7 +1007,8 @@
         "cd service",
         "cd api",
         "cd component",
-        "gitops"
+        "gitops",
+        "dev"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -993,7 +1016,7 @@
       "url": "/icons/dev/Argo-CD.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:39.402Z"
+      "importedAt": "2026-02-09T02:47:25.164Z"
     },
     {
       "id": "local-astro-da5e13",
@@ -1010,7 +1033,8 @@
         "astro component",
         "frontend",
         "javascript",
-        "web"
+        "web",
+        "astro framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1018,7 +1042,7 @@
       "url": "/icons/dev/Astro.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:39.878Z"
+      "importedAt": "2026-02-09T02:47:25.676Z"
     },
     {
       "id": "local-atom-0d218a",
@@ -1034,7 +1058,8 @@
         "atom component",
         "atom icon",
         "web development",
-        "dev"
+        "dev",
+        "component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1042,7 +1067,7 @@
       "url": "/icons/dev/Atom.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:40.386Z"
+      "importedAt": "2026-02-09T02:47:26.159Z"
     },
     {
       "id": "local-autodesk-maya-71dff5",
@@ -1060,7 +1085,8 @@
         "maya service",
         "maya api",
         "maya component",
-        "graphics"
+        "graphics",
+        "software"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1068,7 +1094,7 @@
       "url": "/icons/dev/Autodesk-Maya.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:40.892Z"
+      "importedAt": "2026-02-09T02:47:26.663Z"
     },
     {
       "id": "local-autodesk-shotgrid-52cd24",
@@ -1095,7 +1121,7 @@
       "url": "/icons/dev/Autodesk-ShotGrid.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:41.396Z"
+      "importedAt": "2026-02-09T02:47:27.209Z"
     },
     {
       "id": "local-awk-742784",
@@ -1109,7 +1135,8 @@
         "awk service",
         "awk api",
         "awk component",
-        "data manipulation"
+        "data manipulation",
+        "command line"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1117,7 +1144,7 @@
       "url": "/icons/dev/Awk.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:41.890Z"
+      "importedAt": "2026-02-09T02:47:27.710Z"
     },
     {
       "id": "local-azios-ad6c11",
@@ -1139,7 +1166,7 @@
       "url": "/icons/dev/Azios.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:42.519Z"
+      "importedAt": "2026-02-09T02:47:28.191Z"
     },
     {
       "id": "local-azure-devops-bcd39d",
@@ -1160,7 +1187,8 @@
         "devops api",
         "devops component",
         "cloud service",
-        "dev"
+        "dev",
+        "ci cd"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1168,7 +1196,7 @@
       "url": "/icons/dev/Azure-Devops.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:43.050Z"
+      "importedAt": "2026-02-09T02:47:28.647Z"
     },
     {
       "id": "local-azure-sql-database-7817d2",
@@ -1206,7 +1234,7 @@
       "url": "/icons/dev/Azure-SQL-Database.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:43.601Z"
+      "importedAt": "2026-02-09T02:47:29.077Z"
     },
     {
       "id": "local-azure-3a580f",
@@ -1230,7 +1258,7 @@
       "url": "/icons/dev/Azure.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:44.037Z"
+      "importedAt": "2026-02-09T02:47:29.665Z"
     },
     {
       "id": "local-babel-537181",
@@ -1245,7 +1273,9 @@
         "babel api",
         "babel component",
         "transpiler",
-        "js"
+        "js",
+        "babel.js",
+        "compiler"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1253,11 +1283,11 @@
       "url": "/icons/dev/Babel.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:44.711Z"
+      "importedAt": "2026-02-09T02:47:30.173Z"
     },
     {
       "id": "local-backbone-js-fd60e7",
-      "name": "Backbone.js",
+      "name": "backbone.js",
       "keywords": [
         "backbone.js",
         "backbone",
@@ -1266,7 +1296,9 @@
         "dev",
         "backbone.js service",
         "backbone.js api",
-        "backbone.js component"
+        "backbone.js component",
+        "web development",
+        "mvc framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1274,7 +1306,7 @@
       "url": "/icons/dev/Backbone.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:45.127Z"
+      "importedAt": "2026-02-09T02:47:30.799Z"
     },
     {
       "id": "local-ballerina-e31f3f",
@@ -1297,7 +1329,7 @@
       "url": "/icons/dev/Ballerina.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:45.674Z"
+      "importedAt": "2026-02-09T02:47:31.257Z"
     },
     {
       "id": "local-bamboo-515128",
@@ -1322,7 +1354,7 @@
       "url": "/icons/dev/Bamboo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:46.221Z"
+      "importedAt": "2026-02-09T02:47:31.842Z"
     },
     {
       "id": "local-bash-7024ff",
@@ -1345,7 +1377,7 @@
       "url": "/icons/dev/Bash.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:46.745Z"
+      "importedAt": "2026-02-09T02:47:32.320Z"
     },
     {
       "id": "local-behance-a99d1d",
@@ -1367,7 +1399,7 @@
       "url": "/icons/dev/Behance.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:47.345Z"
+      "importedAt": "2026-02-09T02:47:32.750Z"
     },
     {
       "id": "local-bitbucket-08606f",
@@ -1390,7 +1422,7 @@
       "url": "/icons/dev/BitBucket.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:47.933Z"
+      "importedAt": "2026-02-09T02:47:33.254Z"
     },
     {
       "id": "local-blender-482982",
@@ -1413,7 +1445,7 @@
       "url": "/icons/dev/Blender.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:48.414Z"
+      "importedAt": "2026-02-09T02:47:33.833Z"
     },
     {
       "id": "local-bootstrap-6699fc",
@@ -1428,7 +1460,8 @@
         "bootstrap api",
         "bootstrap component",
         "front-end framework",
-        "web development"
+        "web development",
+        "frontend framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1436,7 +1469,7 @@
       "url": "/icons/dev/Bootstrap.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:48.881Z"
+      "importedAt": "2026-02-09T02:47:34.377Z"
     },
     {
       "id": "local-bower-ffd081",
@@ -1453,7 +1486,8 @@
         "bower component",
         "frontend",
         "dependency management",
-        "module"
+        "module",
+        "bower package manager"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1461,7 +1495,7 @@
       "url": "/icons/dev/Bower.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:49.364Z"
+      "importedAt": "2026-02-09T02:47:34.994Z"
     },
     {
       "id": "local-browserstack-450059",
@@ -1476,7 +1510,8 @@
         "browserstack api",
         "browserstack component",
         "bs",
-        "service"
+        "service",
+        "web testing"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1484,7 +1519,7 @@
       "url": "/icons/dev/BrowserStack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:49.914Z"
+      "importedAt": "2026-02-09T02:47:35.439Z"
     },
     {
       "id": "local-bulma-a54f1d",
@@ -1497,7 +1532,10 @@
         "dev",
         "bulma service",
         "bulma api",
-        "bulma component"
+        "bulma component",
+        "bulma css",
+        "frontend framework",
+        "web development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1505,7 +1543,7 @@
       "url": "/icons/dev/Bulma.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:50.398Z"
+      "importedAt": "2026-02-09T02:47:35.900Z"
     },
     {
       "id": "local-bun-71d449",
@@ -1528,7 +1566,7 @@
       "url": "/icons/dev/Bun.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:50.820Z"
+      "importedAt": "2026-02-09T02:47:36.351Z"
     },
     {
       "id": "local-c-csharp-651473",
@@ -1548,7 +1586,9 @@
         "(csharp) component",
         "programming language",
         "software development",
-        "application"
+        "application",
+        "software",
+        "language"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1556,11 +1596,11 @@
       "url": "/icons/dev/C#-(CSharp).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:51.316Z"
+      "importedAt": "2026-02-09T02:47:36.916Z"
     },
     {
       "id": "local-c-cplusplus-5e1cfb",
-      "name": "C++ (CPlusPlus)",
+      "name": "c++ (cplusplus)",
       "keywords": [
         "c++",
         "(cplusplus)",
@@ -1576,7 +1616,8 @@
         "(cplusplus) component",
         "development",
         "software",
-        "language"
+        "language",
+        "compiler"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1584,7 +1625,7 @@
       "url": "/icons/dev/C++-(CPlusPlus).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:51.975Z"
+      "importedAt": "2026-02-09T02:47:37.409Z"
     },
     {
       "id": "local-c-0d61f8",
@@ -1603,7 +1644,7 @@
       "url": "/icons/dev/C.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:52.521Z"
+      "importedAt": "2026-02-09T02:47:37.902Z"
     },
     {
       "id": "local-clion-40b9c8",
@@ -1626,7 +1667,7 @@
       "url": "/icons/dev/CLion.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:52.986Z"
+      "importedAt": "2026-02-09T02:47:38.375Z"
     },
     {
       "id": "local-cmake-df49ad",
@@ -1649,7 +1690,7 @@
       "url": "/icons/dev/CMake.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:53.668Z"
+      "importedAt": "2026-02-09T02:47:38.859Z"
     },
     {
       "id": "local-css3-2be256",
@@ -1672,7 +1713,7 @@
       "url": "/icons/dev/CSS3.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:54.169Z"
+      "importedAt": "2026-02-09T02:47:39.394Z"
     },
     {
       "id": "local-cairo-graphics-f4e1af",
@@ -1699,7 +1740,7 @@
       "url": "/icons/dev/Cairo-Graphics.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:54.711Z"
+      "importedAt": "2026-02-09T02:47:40.012Z"
     },
     {
       "id": "local-cakephp-d0eed4",
@@ -1712,7 +1753,8 @@
         "dev",
         "cakephp service",
         "cakephp api",
-        "cakephp component"
+        "cakephp component",
+        "application framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1720,7 +1762,7 @@
       "url": "/icons/dev/CakePHP.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:55.234Z"
+      "importedAt": "2026-02-09T02:47:40.499Z"
     },
     {
       "id": "local-canva-776828",
@@ -1737,7 +1779,8 @@
         "design tool",
         "graphic design",
         "visual content",
-        "design service"
+        "design service",
+        "dev component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1745,7 +1788,7 @@
       "url": "/icons/dev/Canva.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:55.718Z"
+      "importedAt": "2026-02-09T02:47:40.928Z"
     },
     {
       "id": "local-capacitor-f2b00b",
@@ -1760,7 +1803,8 @@
         "capacitor api",
         "capacitor component",
         "component",
-        "power supply"
+        "power supply",
+        "electronics"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1768,7 +1812,7 @@
       "url": "/icons/dev/Capacitor.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:56.329Z"
+      "importedAt": "2026-02-09T02:47:41.309Z"
     },
     {
       "id": "local-centos-aa1fc3",
@@ -1790,7 +1834,7 @@
       "url": "/icons/dev/CentOS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:56.803Z"
+      "importedAt": "2026-02-09T02:47:41.797Z"
     },
     {
       "id": "local-chrome-986c37",
@@ -1806,7 +1850,9 @@
         "chrome api",
         "chrome component",
         "google chrome",
-        "client component"
+        "client component",
+        "client",
+        "frontend"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1814,7 +1860,7 @@
       "url": "/icons/dev/Chrome.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:57.429Z"
+      "importedAt": "2026-02-09T02:47:42.263Z"
     },
     {
       "id": "local-circleci-c4c409",
@@ -1836,7 +1882,7 @@
       "url": "/icons/dev/CircleCI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:57.870Z"
+      "importedAt": "2026-02-09T02:47:42.776Z"
     },
     {
       "id": "local-clarity-1e8a5f",
@@ -1853,7 +1899,8 @@
         "clarity framework",
         "development",
         "ui component",
-        "design system"
+        "design system",
+        "clarity icon"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1861,7 +1908,7 @@
       "url": "/icons/dev/Clarity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:58.387Z"
+      "importedAt": "2026-02-09T02:47:43.289Z"
     },
     {
       "id": "local-clojure-3ce4a9",
@@ -1884,7 +1931,7 @@
       "url": "/icons/dev/Clojure.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:58.979Z"
+      "importedAt": "2026-02-09T02:47:43.870Z"
     },
     {
       "id": "local-clojurescript-4ab6cb",
@@ -1898,7 +1945,9 @@
         "clojurescript service",
         "clojurescript api",
         "clojurescript component",
-        "development"
+        "development",
+        "language",
+        "script"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1906,7 +1955,7 @@
       "url": "/icons/dev/ClojureScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:33:59.559Z"
+      "importedAt": "2026-02-09T02:47:44.345Z"
     },
     {
       "id": "local-cloudflare-workers-2a621b",
@@ -1924,7 +1973,8 @@
         "workers api",
         "workers component",
         "edge",
-        "cloud service"
+        "cloud service",
+        "microservice"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -1932,11 +1982,11 @@
       "url": "/icons/dev/Cloudflare-Workers.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:00.037Z"
+      "importedAt": "2026-02-09T02:47:44.820Z"
     },
     {
       "id": "local-cloudflare-3f0717",
-      "name": "Cloudflare",
+      "name": "cloudflare",
       "keywords": [
         "cloudflare",
         "cdn",
@@ -1956,7 +2006,7 @@
       "url": "/icons/dev/Cloudflare.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:00.529Z"
+      "importedAt": "2026-02-09T02:47:45.293Z"
     },
     {
       "id": "local-codeigniter-8dd99c",
@@ -1979,7 +2029,7 @@
       "url": "/icons/dev/CodeIgniter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:01.006Z"
+      "importedAt": "2026-02-09T02:47:45.950Z"
     },
     {
       "id": "local-codepen-5d2343",
@@ -2002,7 +2052,7 @@
       "url": "/icons/dev/CodePen.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:01.498Z"
+      "importedAt": "2026-02-09T02:47:46.462Z"
     },
     {
       "id": "local-codeac-b6a8c7",
@@ -2017,7 +2067,8 @@
         "codeac service",
         "codeac api",
         "codeac component",
-        "code component"
+        "code component",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2025,7 +2076,7 @@
       "url": "/icons/dev/Codeac.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:01.968Z"
+      "importedAt": "2026-02-09T02:47:46.931Z"
     },
     {
       "id": "local-codecov-830956",
@@ -2048,7 +2099,7 @@
       "url": "/icons/dev/Codecov.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:02.524Z"
+      "importedAt": "2026-02-09T02:47:47.486Z"
     },
     {
       "id": "local-coffeescript-e6d24f",
@@ -2062,7 +2113,8 @@
         "coffeescript service",
         "coffeescript api",
         "coffeescript component",
-        "programming language"
+        "programming language",
+        "javascript"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2070,7 +2122,7 @@
       "url": "/icons/dev/CoffeeScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:03.201Z"
+      "importedAt": "2026-02-09T02:47:48.125Z"
     },
     {
       "id": "local-composer-bcba23",
@@ -2094,7 +2146,7 @@
       "url": "/icons/dev/Composer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:03.881Z"
+      "importedAt": "2026-02-09T02:47:48.655Z"
     },
     {
       "id": "local-confluence-1ce38b",
@@ -2116,7 +2168,7 @@
       "url": "/icons/dev/Confluence.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:04.420Z"
+      "importedAt": "2026-02-09T02:47:49.176Z"
     },
     {
       "id": "local-consul-526683",
@@ -2131,7 +2183,9 @@
         "consul api",
         "consul component",
         "api",
-        "dev"
+        "dev",
+        "configuration management",
+        "microservice"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2139,7 +2193,7 @@
       "url": "/icons/dev/Consul.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:04.990Z"
+      "importedAt": "2026-02-09T02:47:49.740Z"
     },
     {
       "id": "local-contao-ee614c",
@@ -2160,7 +2214,7 @@
       "url": "/icons/dev/Contao.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:05.443Z"
+      "importedAt": "2026-02-09T02:47:50.232Z"
     },
     {
       "id": "local-core-js-03c43b",
@@ -2180,7 +2234,8 @@
         "js api",
         "js component",
         "core js",
-        "frontend"
+        "frontend",
+        "web development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2188,11 +2243,11 @@
       "url": "/icons/dev/Core-js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:05.848Z"
+      "importedAt": "2026-02-09T02:47:50.761Z"
     },
     {
       "id": "local-cosmos-bd-351af2",
-      "name": "cosmos bd",
+      "name": "cosmos db",
       "keywords": [
         "cosmos",
         "bd",
@@ -2209,7 +2264,10 @@
         "bd component",
         "cosmos database",
         "data service",
-        "data layer"
+        "data layer",
+        "cosmos db",
+        "nosql",
+        "cloud"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2217,7 +2275,7 @@
       "url": "/icons/dev/Cosmos-BD.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:06.468Z"
+      "importedAt": "2026-02-09T02:47:51.273Z"
     },
     {
       "id": "local-couchdb-dea8b0",
@@ -2239,7 +2297,7 @@
       "url": "/icons/dev/CouchDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:07.017Z"
+      "importedAt": "2026-02-09T02:47:51.786Z"
     },
     {
       "id": "local-crystal-a48296",
@@ -2264,7 +2322,7 @@
       "url": "/icons/dev/Crystal.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:07.604Z"
+      "importedAt": "2026-02-09T02:47:52.298Z"
     },
     {
       "id": "local-cucumber-039892",
@@ -2280,7 +2338,8 @@
         "cucumber component",
         "cucumber testing",
         "behavior driven development",
-        "testing framework"
+        "testing framework",
+        "test framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2288,7 +2347,7 @@
       "url": "/icons/dev/Cucumber.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:08.196Z"
+      "importedAt": "2026-02-09T02:47:52.914Z"
     },
     {
       "id": "local-cypress-598dc6",
@@ -2310,7 +2369,7 @@
       "url": "/icons/dev/Cypress.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:08.805Z"
+      "importedAt": "2026-02-09T02:47:53.463Z"
     },
     {
       "id": "local-d3-js-70f998",
@@ -2324,7 +2383,8 @@
         "d3.js service",
         "d3.js api",
         "d3.js component",
-        "d3"
+        "d3",
+        "graph"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2332,7 +2392,7 @@
       "url": "/icons/dev/D3.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:09.271Z"
+      "importedAt": "2026-02-09T02:47:53.929Z"
     },
     {
       "id": "local-dbeaver-fb2233",
@@ -2355,7 +2415,7 @@
       "url": "/icons/dev/DBeaver.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:09.764Z"
+      "importedAt": "2026-02-09T02:47:54.381Z"
     },
     {
       "id": "local-dart-35900d",
@@ -2372,7 +2432,8 @@
         "dart component",
         "dart language",
         "software development",
-        "mobile development"
+        "mobile development",
+        "programming language"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2380,7 +2441,7 @@
       "url": "/icons/dev/Dart.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:10.364Z"
+      "importedAt": "2026-02-09T02:47:54.961Z"
     },
     {
       "id": "local-datagrip-9b4542",
@@ -2396,7 +2457,10 @@
         "datagrip component",
         "db",
         "development",
-        "data management"
+        "data management",
+        "database management",
+        "db tool",
+        "sql client"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2404,7 +2468,7 @@
       "url": "/icons/dev/DataGrip.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:10.825Z"
+      "importedAt": "2026-02-09T02:47:55.473Z"
     },
     {
       "id": "local-dataspell-9858c6",
@@ -2427,7 +2491,7 @@
       "url": "/icons/dev/DataSpell.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:11.484Z"
+      "importedAt": "2026-02-09T02:47:55.997Z"
     },
     {
       "id": "local-debian-6fe8b9",
@@ -2441,7 +2505,8 @@
         "debian service",
         "debian api",
         "debian component",
-        "distribution"
+        "distribution",
+        "debian server"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2449,7 +2514,7 @@
       "url": "/icons/dev/Debian.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:12.024Z"
+      "importedAt": "2026-02-09T02:47:56.496Z"
     },
     {
       "id": "local-deno-90a8e1",
@@ -2464,7 +2529,9 @@
         "deno api",
         "deno component",
         "deno runtime",
-        "server"
+        "server",
+        "javascript runtime",
+        "module"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2472,7 +2539,7 @@
       "url": "/icons/dev/Deno.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:12.485Z"
+      "importedAt": "2026-02-09T02:47:56.968Z"
     },
     {
       "id": "local-devicon-0514cc",
@@ -2487,7 +2554,9 @@
         "devicon api",
         "devicon component",
         "developer icon",
-        "software development"
+        "software development",
+        "dev tools",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2495,7 +2564,7 @@
       "url": "/icons/dev/Devicon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:12.969Z"
+      "importedAt": "2026-02-09T02:47:57.482Z"
     },
     {
       "id": "local-digital-ocean-31ea78",
@@ -2523,7 +2592,7 @@
       "url": "/icons/dev/Digital-Ocean.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:13.472Z"
+      "importedAt": "2026-02-09T02:47:58.033Z"
     },
     {
       "id": "local-discord-js-4b7d45",
@@ -2539,7 +2608,8 @@
         "discord.js component",
         "js",
         "chat",
-        "communication"
+        "communication",
+        "bot service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2547,7 +2617,7 @@
       "url": "/icons/dev/Discord.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:13.951Z"
+      "importedAt": "2026-02-09T02:47:58.610Z"
     },
     {
       "id": "local-django-rest-ba641f",
@@ -2564,7 +2634,8 @@
         "django component",
         "rest service",
         "rest api",
-        "rest component"
+        "rest component",
+        "django rest api"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2572,7 +2643,7 @@
       "url": "/icons/dev/Django-REST.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:14.453Z"
+      "importedAt": "2026-02-09T02:47:59.012Z"
     },
     {
       "id": "local-django-ef0f93",
@@ -2587,7 +2658,8 @@
         "django service",
         "django api",
         "django component",
-        "api"
+        "api",
+        "service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2595,7 +2667,7 @@
       "url": "/icons/dev/Django.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:14.965Z"
+      "importedAt": "2026-02-09T02:47:59.567Z"
     },
     {
       "id": "local-docker-c5fd21",
@@ -2609,6 +2681,7 @@
         "docker service",
         "docker api",
         "docker component",
+        "docker build",
         "containerization"
       ],
       "category": "dev",
@@ -2617,7 +2690,7 @@
       "url": "/icons/dev/Docker.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:15.477Z"
+      "importedAt": "2026-02-09T02:47:59.969Z"
     },
     {
       "id": "local-doctrine-9fca7f",
@@ -2633,7 +2706,8 @@
         "doctrine component",
         "php",
         "dev",
-        "data layer"
+        "data layer",
+        "doctrine orm"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2641,11 +2715,11 @@
       "url": "/icons/dev/Doctrine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:16.078Z"
+      "importedAt": "2026-02-09T02:48:00.491Z"
     },
     {
       "id": "local-dropwizard-c4b323",
-      "name": "Dropwizard",
+      "name": "dropwizard",
       "keywords": [
         "dropwizard",
         "dw",
@@ -2657,7 +2731,9 @@
         "dropwizard component",
         "java framework",
         "microservice",
-        "service"
+        "service",
+        "web framework",
+        "api"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2665,7 +2741,7 @@
       "url": "/icons/dev/Dropwizard.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:16.977Z"
+      "importedAt": "2026-02-09T02:48:00.967Z"
     },
     {
       "id": "local-drupal-ad6554",
@@ -2686,7 +2762,7 @@
       "url": "/icons/dev/Drupal.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:17.432Z"
+      "importedAt": "2026-02-09T02:48:01.516Z"
     },
     {
       "id": "local-eslint-761789",
@@ -2709,7 +2785,7 @@
       "url": "/icons/dev/ESLint.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:17.887Z"
+      "importedAt": "2026-02-09T02:48:01.964Z"
     },
     {
       "id": "local-eclipse-ceylon-826fcf",
@@ -2727,7 +2803,8 @@
         "ceylon service",
         "ceylon api",
         "ceylon component",
-        "development"
+        "development",
+        "software development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2735,11 +2812,11 @@
       "url": "/icons/dev/Eclipse-Ceylon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:18.474Z"
+      "importedAt": "2026-02-09T02:48:02.436Z"
     },
     {
       "id": "local-eclipse-ide-e47384",
-      "name": "Eclipse IDE",
+      "name": "eclipse ide",
       "keywords": [
         "eclipse",
         "ide",
@@ -2756,7 +2833,8 @@
         "ide component",
         "java ide",
         "development environment",
-        "dev tool"
+        "dev tool",
+        "software development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2764,7 +2842,7 @@
       "url": "/icons/dev/Eclipse-IDE.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:18.954Z"
+      "importedAt": "2026-02-09T02:48:02.978Z"
     },
     {
       "id": "local-eclipse-vert-x-2a3a97",
@@ -2791,7 +2869,7 @@
       "url": "/icons/dev/Eclipse-Vert.x.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:19.526Z"
+      "importedAt": "2026-02-09T02:48:03.499Z"
     },
     {
       "id": "local-elastic-beats-726e07",
@@ -2818,7 +2896,7 @@
       "url": "/icons/dev/Elastic-Beats.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:20.309Z"
+      "importedAt": "2026-02-09T02:48:04.128Z"
     },
     {
       "id": "local-elastic-search-180d9c",
@@ -2846,7 +2924,7 @@
       "url": "/icons/dev/Elastic-Search.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:20.802Z"
+      "importedAt": "2026-02-09T02:48:04.685Z"
     },
     {
       "id": "local-electron-0df2da",
@@ -2861,7 +2939,8 @@
         "electron api",
         "electron component",
         "electron framework",
-        "gui"
+        "gui",
+        "nodejs"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2869,7 +2948,7 @@
       "url": "/icons/dev/Electron.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:21.188Z"
+      "importedAt": "2026-02-09T02:48:05.133Z"
     },
     {
       "id": "local-eleventy-11ty-936c8a",
@@ -2887,7 +2966,8 @@
         "(11ty) service",
         "(11ty) api",
         "(11ty) component",
-        "web development"
+        "web development",
+        "javascript"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2895,7 +2975,7 @@
       "url": "/icons/dev/Eleventy-(11ty).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:21.729Z"
+      "importedAt": "2026-02-09T02:48:05.665Z"
     },
     {
       "id": "local-elixir-a12eb0",
@@ -2911,7 +2991,8 @@
         "elixir api",
         "elixir component",
         "elixir language",
-        "developer"
+        "developer",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -2919,7 +3000,7 @@
       "url": "/icons/dev/Elixir.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:22.130Z"
+      "importedAt": "2026-02-09T02:48:06.103Z"
     },
     {
       "id": "local-elm-3ea724",
@@ -2941,7 +3022,7 @@
       "url": "/icons/dev/Elm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:22.567Z"
+      "importedAt": "2026-02-09T02:48:06.635Z"
     },
     {
       "id": "local-embedded-c-50100d",
@@ -2965,7 +3046,7 @@
       "url": "/icons/dev/Embedded-C.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:23.088Z"
+      "importedAt": "2026-02-09T02:48:07.116Z"
     },
     {
       "id": "local-ember-js-400460",
@@ -2987,7 +3068,7 @@
       "url": "/icons/dev/Ember.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:23.564Z"
+      "importedAt": "2026-02-09T02:48:07.697Z"
     },
     {
       "id": "local-envoy-82e3a7",
@@ -3001,9 +3082,9 @@
         "envoy api",
         "envoy component",
         "envoy proxy",
-        "api gateway",
         "dev",
-        "microservice"
+        "microservice",
+        "api gateway"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3011,7 +3092,7 @@
       "url": "/icons/dev/Envoy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:24.084Z"
+      "importedAt": "2026-02-09T02:48:08.155Z"
     },
     {
       "id": "local-erlang-f7e853",
@@ -3026,7 +3107,8 @@
         "erlang api",
         "erlang component",
         "language",
-        "runtime"
+        "runtime",
+        "service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3034,7 +3116,7 @@
       "url": "/icons/dev/Erlang.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:24.560Z"
+      "importedAt": "2026-02-09T02:48:08.644Z"
     },
     {
       "id": "local-express-b144fa",
@@ -3058,11 +3140,11 @@
       "url": "/icons/dev/Express.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:24.999Z"
+      "importedAt": "2026-02-09T02:48:09.063Z"
     },
     {
       "id": "local-fsharp-f-ef11e5",
-      "name": "fsharp (f#)",
+      "name": "fsharp",
       "keywords": [
         "fsharp",
         "(f#)",
@@ -3084,7 +3166,7 @@
       "url": "/icons/dev/FSharp-(F#).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:25.707Z"
+      "importedAt": "2026-02-09T02:48:09.562Z"
     },
     {
       "id": "local-facebook-d85544",
@@ -3107,7 +3189,7 @@
       "url": "/icons/dev/Facebook.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:26.168Z"
+      "importedAt": "2026-02-09T02:48:10.118Z"
     },
     {
       "id": "local-fastapi-f275f2",
@@ -3130,11 +3212,11 @@
       "url": "/icons/dev/FastAPI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:26.668Z"
+      "importedAt": "2026-02-09T02:48:10.572Z"
     },
     {
       "id": "local-fastify-fd5463",
-      "name": "fastify",
+      "name": "Fastify",
       "keywords": [
         "fastify",
         "node.js",
@@ -3146,7 +3228,8 @@
         "fastify component",
         "nodejs",
         "service",
-        "microservice"
+        "microservice",
+        "fastify framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3154,7 +3237,7 @@
       "url": "/icons/dev/Fastify.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:27.221Z"
+      "importedAt": "2026-02-09T02:48:11.139Z"
     },
     {
       "id": "local-fauna-06f020",
@@ -3177,7 +3260,7 @@
       "url": "/icons/dev/Fauna.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:27.650Z"
+      "importedAt": "2026-02-09T02:48:11.634Z"
     },
     {
       "id": "local-feathers-2f332f",
@@ -3193,7 +3276,8 @@
         "feathers component",
         "feathers framework",
         "frontend",
-        "web development"
+        "web development",
+        "ui component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3201,7 +3285,7 @@
       "url": "/icons/dev/Feathers.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:28.177Z"
+      "importedAt": "2026-02-09T02:48:12.126Z"
     },
     {
       "id": "local-fedora-f12528",
@@ -3216,7 +3300,8 @@
         "fedora service",
         "fedora api",
         "fedora component",
-        "linux distribution"
+        "linux distribution",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3224,7 +3309,7 @@
       "url": "/icons/dev/Fedora.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:28.670Z"
+      "importedAt": "2026-02-09T02:48:12.676Z"
     },
     {
       "id": "local-figma-a86fc3",
@@ -3241,7 +3326,9 @@
         "design tool",
         "ui/ux",
         "prototyping",
-        "collaboration"
+        "collaboration",
+        "ui design",
+        "design service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3249,7 +3336,7 @@
       "url": "/icons/dev/Figma.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:29.128Z"
+      "importedAt": "2026-02-09T02:48:13.290Z"
     },
     {
       "id": "local-filezilla-66597f",
@@ -3263,7 +3350,9 @@
         "filezilla service",
         "filezilla api",
         "filezilla component",
-        "transfer service"
+        "transfer service",
+        "dev tool",
+        "file transfer client"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3271,7 +3360,7 @@
       "url": "/icons/dev/FileZilla.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:29.710Z"
+      "importedAt": "2026-02-09T02:48:13.726Z"
     },
     {
       "id": "local-firebase-035489",
@@ -3285,7 +3374,9 @@
         "firebase service",
         "firebase api",
         "firebase component",
-        "real-time database"
+        "real-time database",
+        "firestore",
+        "dev service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3293,7 +3384,7 @@
       "url": "/icons/dev/Firebase.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:30.326Z"
+      "importedAt": "2026-02-09T02:48:14.215Z"
     },
     {
       "id": "local-firefox-763f7f",
@@ -3308,7 +3399,8 @@
         "firefox api",
         "firefox component",
         "client",
-        "frontend"
+        "frontend",
+        "internet"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3316,7 +3408,7 @@
       "url": "/icons/dev/Firefox.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:30.852Z"
+      "importedAt": "2026-02-09T02:48:14.828Z"
     },
     {
       "id": "local-flask-9784e9",
@@ -3330,7 +3422,8 @@
         "flask service",
         "flask api",
         "flask component",
-        "microservice"
+        "microservice",
+        "flask framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3338,7 +3431,7 @@
       "url": "/icons/dev/Flask.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:31.443Z"
+      "importedAt": "2026-02-09T02:48:15.331Z"
     },
     {
       "id": "local-flutter-c047b1",
@@ -3362,7 +3455,7 @@
       "url": "/icons/dev/Flutter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:31.896Z"
+      "importedAt": "2026-02-09T02:48:15.815Z"
     },
     {
       "id": "local-fortran-843e35",
@@ -3386,7 +3479,7 @@
       "url": "/icons/dev/Fortran.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:32.524Z"
+      "importedAt": "2026-02-09T02:48:16.466Z"
     },
     {
       "id": "local-foundation-38bd01",
@@ -3408,7 +3501,7 @@
       "url": "/icons/dev/Foundation.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:33.043Z"
+      "importedAt": "2026-02-09T02:48:16.975Z"
     },
     {
       "id": "local-gcc-32d8b2",
@@ -3430,7 +3523,7 @@
       "url": "/icons/dev/GCC.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:33.670Z"
+      "importedAt": "2026-02-09T02:48:17.489Z"
     },
     {
       "id": "local-gimp-b6ef6e",
@@ -3454,7 +3547,7 @@
       "url": "/icons/dev/GIMP.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:34.220Z"
+      "importedAt": "2026-02-09T02:48:17.944Z"
     },
     {
       "id": "local-gnu-emacs-993959",
@@ -3472,7 +3565,8 @@
         "emacs service",
         "emacs api",
         "emacs component",
-        "editor component"
+        "editor component",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3480,7 +3574,7 @@
       "url": "/icons/dev/GNU-Emacs.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:34.749Z"
+      "importedAt": "2026-02-09T02:48:18.479Z"
     },
     {
       "id": "local-gatling-4c13a5",
@@ -3502,7 +3596,7 @@
       "url": "/icons/dev/Gatling.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:35.228Z"
+      "importedAt": "2026-02-09T02:48:18.896Z"
     },
     {
       "id": "local-gatsby-fd8faf",
@@ -3517,7 +3611,8 @@
         "gatsby api",
         "gatsby component",
         "jamstack",
-        "web development"
+        "web development",
+        "gatsbyjs"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3525,7 +3620,7 @@
       "url": "/icons/dev/Gatsby.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:35.669Z"
+      "importedAt": "2026-02-09T02:48:19.405Z"
     },
     {
       "id": "local-gazebo-59afb9",
@@ -3547,7 +3642,7 @@
       "url": "/icons/dev/Gazebo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:36.158Z"
+      "importedAt": "2026-02-09T02:48:19.947Z"
     },
     {
       "id": "local-gentoo-082eda",
@@ -3569,7 +3664,7 @@
       "url": "/icons/dev/Gentoo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:36.702Z"
+      "importedAt": "2026-02-09T02:48:20.461Z"
     },
     {
       "id": "local-ghost-401357",
@@ -3585,7 +3680,9 @@
         "ghost component",
         "ghost icon",
         "software",
-        "dev tool"
+        "dev tool",
+        "mascot",
+        "symbol"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3593,7 +3690,7 @@
       "url": "/icons/dev/Ghost.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:37.196Z"
+      "importedAt": "2026-02-09T02:48:20.970Z"
     },
     {
       "id": "local-git-0bcc70",
@@ -3607,7 +3704,8 @@
         "git service",
         "git api",
         "git component",
-        "source control"
+        "source control",
+        "source code"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3615,7 +3713,7 @@
       "url": "/icons/dev/Git.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:37.728Z"
+      "importedAt": "2026-02-09T02:48:21.586Z"
     },
     {
       "id": "local-gitbook-cdef36",
@@ -3628,7 +3726,8 @@
         "content management",
         "gitbook service",
         "gitbook api",
-        "gitbook component"
+        "gitbook component",
+        "documentation service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3636,7 +3735,7 @@
       "url": "/icons/dev/GitBook.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:38.208Z"
+      "importedAt": "2026-02-09T02:48:22.024Z"
     },
     {
       "id": "local-github-actions-f843be",
@@ -3657,7 +3756,8 @@
         "actions api",
         "actions component",
         "ci/cd",
-        "workflow"
+        "workflow",
+        "ci cd"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3665,7 +3765,7 @@
       "url": "/icons/dev/GitHub-Actions.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:38.757Z"
+      "importedAt": "2026-02-09T02:48:22.504Z"
     },
     {
       "id": "local-github-codespaces-477380",
@@ -3686,7 +3786,9 @@
         "dev environment",
         "code editor",
         "git",
-        "development service"
+        "development service",
+        "development",
+        "cloud ide"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3694,7 +3796,7 @@
       "url": "/icons/dev/GitHub-Codespaces.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:39.292Z"
+      "importedAt": "2026-02-09T02:48:23.017Z"
     },
     {
       "id": "local-github-d3b7c9",
@@ -3716,7 +3818,7 @@
       "url": "/icons/dev/GitHub.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:39.850Z"
+      "importedAt": "2026-02-09T02:48:23.513Z"
     },
     {
       "id": "local-gitlab-cf0a69",
@@ -3739,7 +3841,7 @@
       "url": "/icons/dev/GitLab.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:40.375Z"
+      "importedAt": "2026-02-09T02:48:23.945Z"
     },
     {
       "id": "local-gitpod-44d1a1",
@@ -3756,7 +3858,8 @@
         "dev environment",
         "cloud ide",
         "development",
-        "git"
+        "git",
+        "coding"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3764,11 +3867,11 @@
       "url": "/icons/dev/Gitpod.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:40.934Z"
+      "importedAt": "2026-02-09T02:48:24.519Z"
     },
     {
       "id": "local-gitter-774f6d",
-      "name": "gitter",
+      "name": "Gitter",
       "keywords": [
         "gitter",
         "chat",
@@ -3787,11 +3890,11 @@
       "url": "/icons/dev/Gitter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:41.545Z"
+      "importedAt": "2026-02-09T02:48:25.032Z"
     },
     {
       "id": "local-go-5f075a",
-      "name": "Go",
+      "name": "go programming language",
       "keywords": [
         "go",
         "golang",
@@ -3811,7 +3914,7 @@
       "url": "/icons/dev/Go.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:42.062Z"
+      "importedAt": "2026-02-09T02:48:25.515Z"
     },
     {
       "id": "local-goland-3af42d",
@@ -3833,7 +3936,7 @@
       "url": "/icons/dev/GoLand.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:42.567Z"
+      "importedAt": "2026-02-09T02:48:25.914Z"
     },
     {
       "id": "local-godot-engine-f06b21",
@@ -3853,7 +3956,8 @@
         "engine component",
         "godot engine",
         "game development",
-        "gdn"
+        "gdn",
+        "game framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3861,7 +3965,7 @@
       "url": "/icons/dev/Godot-Engine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:43.116Z"
+      "importedAt": "2026-02-09T02:48:26.396Z"
     },
     {
       "id": "local-google-cloud-56ef26",
@@ -3880,7 +3984,8 @@
         "cloud service",
         "cloud api",
         "cloud component",
-        "infrastructure"
+        "infrastructure",
+        "devops"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3888,7 +3993,7 @@
       "url": "/icons/dev/Google-Cloud.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:43.595Z"
+      "importedAt": "2026-02-09T02:48:26.994Z"
     },
     {
       "id": "local-google-8b36e9",
@@ -3912,7 +4017,7 @@
       "url": "/icons/dev/Google.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:44.381Z"
+      "importedAt": "2026-02-09T02:48:27.526Z"
     },
     {
       "id": "local-gradle-7b5cc4",
@@ -3935,7 +4040,7 @@
       "url": "/icons/dev/Gradle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:44.969Z"
+      "importedAt": "2026-02-09T02:48:27.993Z"
     },
     {
       "id": "local-grafana-13d976",
@@ -3950,7 +4055,8 @@
         "grafana api",
         "grafana component",
         "dev",
-        "data visualization"
+        "data visualization",
+        "visualization"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -3958,7 +4064,7 @@
       "url": "/icons/dev/Grafana.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:48.345Z"
+      "importedAt": "2026-02-09T02:48:28.583Z"
     },
     {
       "id": "local-grails-93ed6a",
@@ -3980,7 +4086,7 @@
       "url": "/icons/dev/Grails.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:48.790Z"
+      "importedAt": "2026-02-09T02:48:29.029Z"
     },
     {
       "id": "local-graphql-524de3",
@@ -4003,7 +4109,7 @@
       "url": "/icons/dev/GraphQL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:49.225Z"
+      "importedAt": "2026-02-09T02:48:29.470Z"
     },
     {
       "id": "local-grunt-js-de19a0",
@@ -4027,7 +4133,7 @@
       "url": "/icons/dev/Grunt.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:49.630Z"
+      "importedAt": "2026-02-09T02:48:29.922Z"
     },
     {
       "id": "local-gulp-js-5254be",
@@ -4050,7 +4156,7 @@
       "url": "/icons/dev/Gulp.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:50.161Z"
+      "importedAt": "2026-02-09T02:48:30.411Z"
     },
     {
       "id": "local-html5-6bff62",
@@ -4075,7 +4181,7 @@
       "url": "/icons/dev/HTML5.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:50.634Z"
+      "importedAt": "2026-02-09T02:48:30.956Z"
     },
     {
       "id": "local-handlebars-ffbd77",
@@ -4089,7 +4195,8 @@
         "handlebars service",
         "handlebars api",
         "handlebars component",
-        "view layer"
+        "view layer",
+        "frontend"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4097,7 +4204,7 @@
       "url": "/icons/dev/Handlebars.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:51.111Z"
+      "importedAt": "2026-02-09T02:48:31.407Z"
     },
     {
       "id": "local-hardhat-db0cb6",
@@ -4111,7 +4218,8 @@
         "dev",
         "hardhat service",
         "hardhat api",
-        "hardhat component"
+        "hardhat component",
+        "build tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4119,7 +4227,7 @@
       "url": "/icons/dev/Hardhat.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:51.696Z"
+      "importedAt": "2026-02-09T02:48:31.980Z"
     },
     {
       "id": "local-harvester-7410e2",
@@ -4146,7 +4254,7 @@
       "url": "/icons/dev/Harvester.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:52.244Z"
+      "importedAt": "2026-02-09T02:48:32.550Z"
     },
     {
       "id": "local-hashicorp-terraform-a5f53d",
@@ -4164,7 +4272,8 @@
         "terraform service",
         "terraform api",
         "terraform component",
-        "automation"
+        "automation",
+        "configuration management"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4172,7 +4281,7 @@
       "url": "/icons/dev/HashiCorp-Terraform.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:52.956Z"
+      "importedAt": "2026-02-09T02:48:33.088Z"
     },
     {
       "id": "local-hashicorp-vagrant-36211f",
@@ -4189,7 +4298,8 @@
         "vagrant service",
         "vagrant api",
         "vagrant component",
-        "development environment"
+        "development environment",
+        "devops"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4197,7 +4307,7 @@
       "url": "/icons/dev/HashiCorp-Vagrant.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:53.569Z"
+      "importedAt": "2026-02-09T02:48:33.565Z"
     },
     {
       "id": "local-hashicorp-vault-f0d00e",
@@ -4224,11 +4334,11 @@
       "url": "/icons/dev/HashiCorp-Vault.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:54.242Z"
+      "importedAt": "2026-02-09T02:48:34.127Z"
     },
     {
       "id": "local-haskell-a59b78",
-      "name": "Haskell",
+      "name": "haskell",
       "keywords": [
         "haskell",
         "functional programming",
@@ -4246,7 +4356,7 @@
       "url": "/icons/dev/Haskell.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:54.899Z"
+      "importedAt": "2026-02-09T02:48:34.690Z"
     },
     {
       "id": "local-haxe-c24441",
@@ -4261,7 +4371,9 @@
         "haxe api",
         "haxe component",
         "haxe compiler",
-        "programming"
+        "programming",
+        "haxe framework",
+        "cross-platform"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4269,7 +4381,7 @@
       "url": "/icons/dev/Haxe.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:55.509Z"
+      "importedAt": "2026-02-09T02:48:35.206Z"
     },
     {
       "id": "local-helm-152090",
@@ -4293,7 +4405,7 @@
       "url": "/icons/dev/Helm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:56.126Z"
+      "importedAt": "2026-02-09T02:48:35.796Z"
     },
     {
       "id": "local-heroku-1a7941",
@@ -4308,7 +4420,9 @@
         "heroku api",
         "heroku component",
         "platform as a service",
-        "cloud"
+        "cloud",
+        "application deployment",
+        "devops"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4316,7 +4430,7 @@
       "url": "/icons/dev/Heroku.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:56.644Z"
+      "importedAt": "2026-02-09T02:48:36.210Z"
     },
     {
       "id": "local-hibernate-f8cb4b",
@@ -4331,7 +4445,9 @@
         "hibernate api",
         "hibernate component",
         "object-relational mapping",
-        "java framework"
+        "java framework",
+        "java hibernate",
+        "object relational mapping"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4339,7 +4455,7 @@
       "url": "/icons/dev/Hibernate.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:57.063Z"
+      "importedAt": "2026-02-09T02:48:36.842Z"
     },
     {
       "id": "local-homebrew-3da481",
@@ -4353,7 +4469,8 @@
         "homebrew service",
         "homebrew api",
         "homebrew component",
-        "dev"
+        "dev",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4361,11 +4478,11 @@
       "url": "/icons/dev/Homebrew.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:57.563Z"
+      "importedAt": "2026-02-09T02:48:37.306Z"
     },
     {
       "id": "local-hugo-1b3840",
-      "name": "hugo",
+      "name": "Hugo",
       "keywords": [
         "hugo",
         "static site generator",
@@ -4378,7 +4495,8 @@
         "hugo static site generator",
         "static site",
         "web development",
-        "content management"
+        "content management",
+        "website generator"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4386,7 +4504,7 @@
       "url": "/icons/dev/Hugo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:58.177Z"
+      "importedAt": "2026-02-09T02:48:37.796Z"
     },
     {
       "id": "local-ibm-spss-statistics-c956ce",
@@ -4415,7 +4533,7 @@
       "url": "/icons/dev/IBM-SPSS-Statistics.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:58.741Z"
+      "importedAt": "2026-02-09T02:48:38.277Z"
     },
     {
       "id": "local-ifttt-2d019f",
@@ -4437,11 +4555,11 @@
       "url": "/icons/dev/IFTTT.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:59.335Z"
+      "importedAt": "2026-02-09T02:48:38.880Z"
     },
     {
       "id": "local-influxdb-b5d377",
-      "name": "influxdb",
+      "name": "InfluxDB",
       "keywords": [
         "influxdb",
         "time series",
@@ -4461,7 +4579,7 @@
       "url": "/icons/dev/InfluxDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:34:59.988Z"
+      "importedAt": "2026-02-09T02:48:39.339Z"
     },
     {
       "id": "local-inkscape-2e0678",
@@ -4484,7 +4602,7 @@
       "url": "/icons/dev/Inkscape-.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:00.474Z"
+      "importedAt": "2026-02-09T02:48:39.809Z"
     },
     {
       "id": "local-insomnia-866d81",
@@ -4507,7 +4625,7 @@
       "url": "/icons/dev/Insomnia.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:01.132Z"
+      "importedAt": "2026-02-09T02:48:40.281Z"
     },
     {
       "id": "local-intellij-idea-768ddf",
@@ -4530,7 +4648,9 @@
         "ide",
         "java",
         "dev environment",
-        "programming tool"
+        "programming tool",
+        "development environment",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4538,11 +4658,11 @@
       "url": "/icons/dev/IntelliJ-IDEA.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:01.717Z"
+      "importedAt": "2026-02-09T02:48:40.732Z"
     },
     {
       "id": "local-internet-explorer-10-ie10-a3e5f0",
-      "name": "internet explorer 10 (ie10)",
+      "name": "internet explorer 10",
       "keywords": [
         "internet",
         "explorer",
@@ -4571,7 +4691,7 @@
       "url": "/icons/dev/Internet-Explorer-10-(ie10).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:02.209Z"
+      "importedAt": "2026-02-09T02:48:41.284Z"
     },
     {
       "id": "local-ionic-70d481",
@@ -4587,7 +4707,8 @@
         "ionic component",
         "ionic framework",
         "mobile app",
-        "development"
+        "development",
+        "mobile"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4595,7 +4716,7 @@
       "url": "/icons/dev/Ionic.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:02.784Z"
+      "importedAt": "2026-02-09T02:48:41.710Z"
     },
     {
       "id": "local-json-0ecd11",
@@ -4611,7 +4732,8 @@
         "json component",
         "data format",
         "data exchange",
-        "serialization"
+        "serialization",
+        "data structure"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4619,7 +4741,7 @@
       "url": "/icons/dev/JSON.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:03.262Z"
+      "importedAt": "2026-02-09T02:48:42.223Z"
     },
     {
       "id": "local-junit-8965a2",
@@ -4633,7 +4755,9 @@
         "unit test",
         "junit service",
         "junit api",
-        "junit component"
+        "junit component",
+        "testing framework",
+        "test suite"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4641,7 +4765,7 @@
       "url": "/icons/dev/JUnit.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:03.743Z"
+      "importedAt": "2026-02-09T02:48:42.738Z"
     },
     {
       "id": "local-jaeger-tracing-521697",
@@ -4666,7 +4790,7 @@
       "url": "/icons/dev/Jaeger-Tracing.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:04.265Z"
+      "importedAt": "2026-02-09T02:48:43.293Z"
     },
     {
       "id": "local-jamstack-291105",
@@ -4680,7 +4804,8 @@
         "jamstack service",
         "jamstack api",
         "jamstack component",
-        "static site"
+        "static site",
+        "javascript api markup"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4688,7 +4813,7 @@
       "url": "/icons/dev/Jamstack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:04.715Z"
+      "importedAt": "2026-02-09T02:48:43.838Z"
     },
     {
       "id": "local-jasmine-96a94e",
@@ -4710,11 +4835,11 @@
       "url": "/icons/dev/Jasmine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:05.196Z"
+      "importedAt": "2026-02-09T02:48:44.254Z"
     },
     {
       "id": "local-java-d52387",
-      "name": "java",
+      "name": "Java",
       "keywords": [
         "java",
         "jdk",
@@ -4724,7 +4849,8 @@
         "java service",
         "java api",
         "java component",
-        "java development kit"
+        "java development kit",
+        "java programming"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4732,7 +4858,7 @@
       "url": "/icons/dev/Java.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:05.797Z"
+      "importedAt": "2026-02-09T02:48:44.730Z"
     },
     {
       "id": "local-javascript-686155",
@@ -4746,7 +4872,8 @@
         "javascript service",
         "javascript api",
         "javascript component",
-        "development"
+        "development",
+        "web development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4754,7 +4881,7 @@
       "url": "/icons/dev/JavaScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:06.381Z"
+      "importedAt": "2026-02-09T02:48:45.240Z"
     },
     {
       "id": "local-jeet-31b36a",
@@ -4770,7 +4897,8 @@
         "jeet component",
         "jeet framework",
         "css",
-        "frontend"
+        "frontend",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4778,7 +4906,7 @@
       "url": "/icons/dev/Jeet.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:06.943Z"
+      "importedAt": "2026-02-09T02:48:45.781Z"
     },
     {
       "id": "local-jekyll-d03db9",
@@ -4793,7 +4921,8 @@
         "jekyll api",
         "jekyll component",
         "blogging",
-        "website generator"
+        "website generator",
+        "jekyll site"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4801,7 +4930,7 @@
       "url": "/icons/dev/Jekyll.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:07.428Z"
+      "importedAt": "2026-02-09T02:48:46.270Z"
     },
     {
       "id": "local-jenkins-2e5433",
@@ -4816,7 +4945,8 @@
         "jenkins service",
         "jenkins api",
         "jenkins component",
-        "continuous integration"
+        "continuous integration",
+        "build server"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4824,7 +4954,7 @@
       "url": "/icons/dev/Jenkins.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:08.008Z"
+      "importedAt": "2026-02-09T02:48:46.803Z"
     },
     {
       "id": "local-jest-361a86",
@@ -4839,7 +4969,9 @@
         "jest api",
         "jest component",
         "test framework",
-        "unit testing"
+        "unit testing",
+        "testing framework",
+        "test runner"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4847,7 +4979,7 @@
       "url": "/icons/dev/Jest.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:08.536Z"
+      "importedAt": "2026-02-09T02:48:47.389Z"
     },
     {
       "id": "local-jetbrains-b6a77f",
@@ -4871,7 +5003,7 @@
       "url": "/icons/dev/JetBrains.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:09.089Z"
+      "importedAt": "2026-02-09T02:48:48.021Z"
     },
     {
       "id": "local-jira-align-147117",
@@ -4889,7 +5021,8 @@
         "jira component",
         "align service",
         "align api",
-        "align component"
+        "align component",
+        "team collaboration"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4897,7 +5030,7 @@
       "url": "/icons/dev/Jira-Align.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:09.851Z"
+      "importedAt": "2026-02-09T02:48:48.609Z"
     },
     {
       "id": "local-jira-89f846",
@@ -4912,7 +5045,8 @@
         "jira api",
         "jira component",
         "issue tracking",
-        "dev tool"
+        "dev tool",
+        "task management"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4920,7 +5054,7 @@
       "url": "/icons/dev/Jira.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:10.362Z"
+      "importedAt": "2026-02-09T02:48:49.219Z"
     },
     {
       "id": "local-jule-7a9bd5",
@@ -4945,7 +5079,7 @@
       "url": "/icons/dev/Jule.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:10.886Z"
+      "importedAt": "2026-02-09T02:48:49.746Z"
     },
     {
       "id": "local-julia-234452",
@@ -4959,7 +5093,8 @@
         "julia service",
         "julia api",
         "julia component",
-        "julia language"
+        "julia language",
+        "machine learning"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -4967,7 +5102,7 @@
       "url": "/icons/dev/Julia.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:11.567Z"
+      "importedAt": "2026-02-09T02:48:50.261Z"
     },
     {
       "id": "local-jupyter-c6e328",
@@ -4989,7 +5124,7 @@
       "url": "/icons/dev/Jupyter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:12.104Z"
+      "importedAt": "2026-02-09T02:48:50.854Z"
     },
     {
       "id": "local-k3os-519038",
@@ -5011,7 +5146,7 @@
       "url": "/icons/dev/K3OS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:12.715Z"
+      "importedAt": "2026-02-09T02:48:51.379Z"
     },
     {
       "id": "local-k3s-231e46",
@@ -5025,7 +5160,9 @@
         "dev",
         "k3s service",
         "k3s api",
-        "k3s component"
+        "k3s component",
+        "container orchestration",
+        "microservice"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5033,7 +5170,7 @@
       "url": "/icons/dev/K3s.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:13.524Z"
+      "importedAt": "2026-02-09T02:48:52.025Z"
     },
     {
       "id": "local-kaggle-8fec97",
@@ -5047,7 +5184,8 @@
         "kaggle service",
         "kaggle api",
         "kaggle component",
-        "competition"
+        "competition",
+        "data competition"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5055,7 +5193,7 @@
       "url": "/icons/dev/Kaggle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:14.049Z"
+      "importedAt": "2026-02-09T02:48:52.611Z"
     },
     {
       "id": "local-karate-labs-dd7635",
@@ -5074,7 +5212,9 @@
         "labs api",
         "labs component",
         "development",
-        "testing service"
+        "testing service",
+        "test automation",
+        "software testing"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5082,7 +5222,7 @@
       "url": "/icons/dev/Karate-Labs.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:14.560Z"
+      "importedAt": "2026-02-09T02:48:53.134Z"
     },
     {
       "id": "local-karma-ec775c",
@@ -5097,7 +5237,8 @@
         "karma api",
         "karma component",
         "karma framework",
-        "development"
+        "development",
+        "quality assurance"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5105,7 +5246,7 @@
       "url": "/icons/dev/Karma.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:15.077Z"
+      "importedAt": "2026-02-09T02:48:53.668Z"
     },
     {
       "id": "local-keras-7fee7b",
@@ -5127,7 +5268,7 @@
       "url": "/icons/dev/Keras.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:15.568Z"
+      "importedAt": "2026-02-09T02:48:54.163Z"
     },
     {
       "id": "local-kibana-5228fd",
@@ -5150,7 +5291,7 @@
       "url": "/icons/dev/Kibana.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:16.081Z"
+      "importedAt": "2026-02-09T02:48:54.765Z"
     },
     {
       "id": "local-knex-js-eb1375",
@@ -5165,7 +5306,8 @@
         "knex.js service",
         "knex.js api",
         "knex.js component",
-        "database module"
+        "database module",
+        "database query"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5173,7 +5315,7 @@
       "url": "/icons/dev/Knex.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:16.743Z"
+      "importedAt": "2026-02-09T02:48:55.286Z"
     },
     {
       "id": "local-knockout-f9c2a9",
@@ -5197,7 +5339,7 @@
       "url": "/icons/dev/Knockout.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:17.215Z"
+      "importedAt": "2026-02-09T02:48:55.786Z"
     },
     {
       "id": "local-kotlin-539a3a",
@@ -5213,7 +5355,9 @@
         "kotlin component",
         "kotlin programming",
         "programming language",
-        "mobile development"
+        "mobile development",
+        "kotlin language",
+        "software development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5221,7 +5365,7 @@
       "url": "/icons/dev/Kotlin.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:17.942Z"
+      "importedAt": "2026-02-09T02:48:56.430Z"
     },
     {
       "id": "local-krakenjs-2def33",
@@ -5236,7 +5380,8 @@
         "krakenjs api",
         "krakenjs component",
         "dev",
-        "javascript framework"
+        "javascript framework",
+        "node.js"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5244,7 +5389,7 @@
       "url": "/icons/dev/Krakenjs.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:18.625Z"
+      "importedAt": "2026-02-09T02:48:57.017Z"
     },
     {
       "id": "local-ktor-09d446",
@@ -5259,7 +5404,9 @@
         "ktor api",
         "ktor component",
         "microservice",
-        "application"
+        "application",
+        "http client",
+        "server"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5267,7 +5414,7 @@
       "url": "/icons/dev/Ktor.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:19.130Z"
+      "importedAt": "2026-02-09T02:48:57.629Z"
     },
     {
       "id": "local-kubernetes-301363",
@@ -5290,7 +5437,7 @@
       "url": "/icons/dev/Kubernetes.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:19.756Z"
+      "importedAt": "2026-02-09T02:48:58.144Z"
     },
     {
       "id": "local-llvm-66a012",
@@ -5313,7 +5460,7 @@
       "url": "/icons/dev/LLVM.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:20.275Z"
+      "importedAt": "2026-02-09T02:48:58.607Z"
     },
     {
       "id": "local-latex-5766de",
@@ -5327,7 +5474,8 @@
         "latex service",
         "latex api",
         "latex component",
-        "scientific"
+        "scientific",
+        "text formatting"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5335,7 +5483,7 @@
       "url": "/icons/dev/LaTeX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:20.755Z"
+      "importedAt": "2026-02-09T02:48:59.085Z"
     },
     {
       "id": "local-labview-a56243",
@@ -5360,7 +5508,7 @@
       "url": "/icons/dev/LabVIEW.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:21.216Z"
+      "importedAt": "2026-02-09T02:48:59.550Z"
     },
     {
       "id": "local-laravel-a5c95b",
@@ -5381,7 +5529,7 @@
       "url": "/icons/dev/Laravel.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:21.726Z"
+      "importedAt": "2026-02-09T02:49:00.191Z"
     },
     {
       "id": "local-less-js-db7325",
@@ -5404,7 +5552,7 @@
       "url": "/icons/dev/Less.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:22.257Z"
+      "importedAt": "2026-02-09T02:49:00.772Z"
     },
     {
       "id": "local-linkedin-e884c5",
@@ -5427,7 +5575,7 @@
       "url": "/icons/dev/LinkedIn.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:22.743Z"
+      "importedAt": "2026-02-09T02:49:01.318Z"
     },
     {
       "id": "local-linux-edc9f0",
@@ -5442,7 +5590,8 @@
         "linux api",
         "linux component",
         "unix",
-        "kernel"
+        "kernel",
+        "server"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5450,7 +5599,7 @@
       "url": "/icons/dev/Linux.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:23.177Z"
+      "importedAt": "2026-02-09T02:49:01.829Z"
     },
     {
       "id": "local-liquibase-251513",
@@ -5464,7 +5613,10 @@
         "liquibase service",
         "liquibase api",
         "liquibase component",
-        "database migration"
+        "database migration",
+        "dev",
+        "schema management",
+        "change management"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5472,7 +5624,7 @@
       "url": "/icons/dev/Liquibase.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:23.672Z"
+      "importedAt": "2026-02-09T02:49:02.331Z"
     },
     {
       "id": "local-livewire-17b339",
@@ -5497,7 +5649,7 @@
       "url": "/icons/dev/Livewire.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:24.393Z"
+      "importedAt": "2026-02-09T02:49:02.822Z"
     },
     {
       "id": "local-logstash-65859d",
@@ -5512,7 +5664,8 @@
         "logstash service",
         "logstash api",
         "logstash component",
-        "data processing"
+        "data processing",
+        "data ingestion"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5520,7 +5673,7 @@
       "url": "/icons/dev/Logstash.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:24.826Z"
+      "importedAt": "2026-02-09T02:49:03.366Z"
     },
     {
       "id": "local-lua-0ae947",
@@ -5536,7 +5689,8 @@
         "lua component",
         "lua programming",
         "scripting language",
-        "programming language"
+        "programming language",
+        "lua module"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5544,7 +5698,7 @@
       "url": "/icons/dev/Lua.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:25.389Z"
+      "importedAt": "2026-02-09T02:49:03.962Z"
     },
     {
       "id": "local-lumen-bab8bf",
@@ -5560,7 +5714,8 @@
         "lumen component",
         "lumen framework",
         "php",
-        "microservice"
+        "microservice",
+        "php framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5568,7 +5723,7 @@
       "url": "/icons/dev/Lumen.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:26.028Z"
+      "importedAt": "2026-02-09T02:49:04.591Z"
     },
     {
       "id": "local-matlab-8f6823",
@@ -5590,7 +5745,7 @@
       "url": "/icons/dev/MATLAB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:26.553Z"
+      "importedAt": "2026-02-09T02:49:05.206Z"
     },
     {
       "id": "local-modx-e33a03",
@@ -5603,7 +5758,8 @@
         "dev",
         "modx service",
         "modx api",
-        "modx component"
+        "modx component",
+        "modx cms"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5611,7 +5767,7 @@
       "url": "/icons/dev/MODX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:27.051Z"
+      "importedAt": "2026-02-09T02:49:05.854Z"
     },
     {
       "id": "local-ms-dos-0a75a4",
@@ -5629,7 +5785,8 @@
         "dos service",
         "dos api",
         "dos component",
-        "legacy system"
+        "legacy system",
+        "terminal"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5637,7 +5794,7 @@
       "url": "/icons/dev/MS-DOS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:27.566Z"
+      "importedAt": "2026-02-09T02:49:06.342Z"
     },
     {
       "id": "local-markdown-2182a7",
@@ -5660,11 +5817,11 @@
       "url": "/icons/dev/Markdown.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:28.073Z"
+      "importedAt": "2026-02-09T02:49:06.838Z"
     },
     {
       "id": "local-material-ui-8a799c",
-      "name": "material ui",
+      "name": "Material UI",
       "keywords": [
         "material",
         "ui",
@@ -5679,7 +5836,8 @@
         "material component",
         "ui service",
         "ui api",
-        "ui component"
+        "ui component",
+        "component library"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5687,7 +5845,7 @@
       "url": "/icons/dev/Material-UI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:28.589Z"
+      "importedAt": "2026-02-09T02:49:07.349Z"
     },
     {
       "id": "local-materialize-79f7d3",
@@ -5704,7 +5862,9 @@
         "materialize css",
         "frontend framework",
         "ui library",
-        "web development"
+        "web development",
+        "material design",
+        "ui component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5712,7 +5872,7 @@
       "url": "/icons/dev/Materialize.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:29.033Z"
+      "importedAt": "2026-02-09T02:49:07.859Z"
     },
     {
       "id": "local-matplotlib-158738",
@@ -5727,7 +5887,9 @@
         "matplotlib service",
         "matplotlib api",
         "matplotlib component",
-        "charting library"
+        "charting library",
+        "plotting library",
+        "charting component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5735,11 +5897,11 @@
       "url": "/icons/dev/Matplotlib.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:29.489Z"
+      "importedAt": "2026-02-09T02:49:08.587Z"
     },
     {
       "id": "local-meteor-js-1d5b60",
-      "name": "meteor.js",
+      "name": "Meteor.js",
       "keywords": [
         "meteor.js",
         "meteor",
@@ -5750,7 +5912,8 @@
         "meteor.js api",
         "meteor.js component",
         "meteorjs",
-        "frontend framework"
+        "frontend framework",
+        "application framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5758,7 +5921,7 @@
       "url": "/icons/dev/Meteor.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:30.024Z"
+      "importedAt": "2026-02-09T02:49:09.073Z"
     },
     {
       "id": "local-microsoft-sql-server-78898e",
@@ -5788,7 +5951,7 @@
       "url": "/icons/dev/Microsoft-SQL-Server.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:30.556Z"
+      "importedAt": "2026-02-09T02:49:09.713Z"
     },
     {
       "id": "local-minitab-feabb5",
@@ -5811,7 +5974,7 @@
       "url": "/icons/dev/Minitab.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:31.107Z"
+      "importedAt": "2026-02-09T02:49:10.223Z"
     },
     {
       "id": "local-mobx-bb1670",
@@ -5833,7 +5996,7 @@
       "url": "/icons/dev/MobX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:31.602Z"
+      "importedAt": "2026-02-09T02:49:10.737Z"
     },
     {
       "id": "local-mocha-6d309d",
@@ -5848,7 +6011,8 @@
         "mocha api",
         "mocha component",
         "mocha testing",
-        "mocha framework"
+        "mocha framework",
+        "javascript testing"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5856,7 +6020,7 @@
       "url": "/icons/dev/Mocha.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:32.145Z"
+      "importedAt": "2026-02-09T02:49:11.353Z"
     },
     {
       "id": "local-moleculer-526073",
@@ -5871,7 +6035,8 @@
         "moleculer api",
         "moleculer component",
         "service",
-        "api"
+        "api",
+        "moleculer framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5879,7 +6044,7 @@
       "url": "/icons/dev/Moleculer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:32.693Z"
+      "importedAt": "2026-02-09T02:49:11.964Z"
     },
     {
       "id": "local-mongodb-206e37",
@@ -5894,7 +6059,9 @@
         "mongodb service",
         "mongodb api",
         "mongodb component",
-        "data layer"
+        "data layer",
+        "db",
+        "document database"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -5902,7 +6069,7 @@
       "url": "/icons/dev/MongoDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:33.169Z"
+      "importedAt": "2026-02-09T02:49:12.480Z"
     },
     {
       "id": "local-mongoose-js-288c55",
@@ -5925,7 +6092,7 @@
       "url": "/icons/dev/Mongoose.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:33.627Z"
+      "importedAt": "2026-02-09T02:49:12.993Z"
     },
     {
       "id": "local-moodle-f2ecf4",
@@ -5947,7 +6114,7 @@
       "url": "/icons/dev/Moodle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:34.147Z"
+      "importedAt": "2026-02-09T02:49:13.893Z"
     },
     {
       "id": "local-mysql-62a004",
@@ -5969,7 +6136,7 @@
       "url": "/icons/dev/MySQL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:35.071Z"
+      "importedAt": "2026-02-09T02:49:14.322Z"
     },
     {
       "id": "local-nginx-b909e8",
@@ -5991,11 +6158,11 @@
       "url": "/icons/dev/NGINX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:35.565Z"
+      "importedAt": "2026-02-09T02:49:14.818Z"
     },
     {
       "id": "local-nhibernate-111bbe",
-      "name": "NHibernate",
+      "name": "nhibernate",
       "keywords": [
         "nhibernate",
         "orm",
@@ -6013,7 +6180,7 @@
       "url": "/icons/dev/NHibernate.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:36.164Z"
+      "importedAt": "2026-02-09T02:49:15.221Z"
     },
     {
       "id": "local-npm-00a5cd",
@@ -6036,7 +6203,7 @@
       "url": "/icons/dev/NPM.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:36.646Z"
+      "importedAt": "2026-02-09T02:49:15.756Z"
     },
     {
       "id": "local-nw-js-node-webkit-43a0b3",
@@ -6060,7 +6227,8 @@
         "webkit) component",
         "nodewebkit",
         "dev",
-        "application framework"
+        "application framework",
+        "framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6068,7 +6236,7 @@
       "url": "/icons/dev/NW.js-(node-webkit).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:37.157Z"
+      "importedAt": "2026-02-09T02:49:16.268Z"
     },
     {
       "id": "local-nano-79b048",
@@ -6091,7 +6259,7 @@
       "url": "/icons/dev/Nano.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:37.704Z"
+      "importedAt": "2026-02-09T02:49:16.780Z"
     },
     {
       "id": "local-nerog-0a9cda",
@@ -6106,7 +6274,8 @@
         "nerog api",
         "nerog component",
         "dev tool",
-        "developer"
+        "developer",
+        "application"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6114,7 +6283,7 @@
       "url": "/icons/dev/Nerog.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:38.316Z"
+      "importedAt": "2026-02-09T02:49:17.321Z"
     },
     {
       "id": "local-nest-js-148e9b",
@@ -6131,7 +6300,8 @@
         "nest.js api",
         "nest.js component",
         "nodejs",
-        "api"
+        "api",
+        "javascript framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6139,11 +6309,11 @@
       "url": "/icons/dev/Nest.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:38.795Z"
+      "importedAt": "2026-02-09T02:49:17.803Z"
     },
     {
       "id": "local-networkx-c2c87f",
-      "name": "networkx",
+      "name": "NetworkX",
       "keywords": [
         "networkx",
         "graph",
@@ -6155,7 +6325,8 @@
         "networkx component",
         "network",
         "data structure",
-        "visualization component"
+        "visualization component",
+        "component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6163,7 +6334,7 @@
       "url": "/icons/dev/NetworkX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:39.306Z"
+      "importedAt": "2026-02-09T02:49:18.315Z"
     },
     {
       "id": "local-new4j-ce9380",
@@ -6185,7 +6356,7 @@
       "url": "/icons/dev/New4j.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:39.845Z"
+      "importedAt": "2026-02-09T02:49:18.806Z"
     },
     {
       "id": "local-next-js-d2fcb4",
@@ -6209,7 +6380,7 @@
       "url": "/icons/dev/Next.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:40.298Z"
+      "importedAt": "2026-02-09T02:49:19.339Z"
     },
     {
       "id": "local-nim-e51aa6",
@@ -6222,7 +6393,8 @@
         "software development",
         "nim service",
         "nim api",
-        "nim component"
+        "nim component",
+        "compiler"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6230,7 +6402,7 @@
       "url": "/icons/dev/Nim.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:40.764Z"
+      "importedAt": "2026-02-09T02:49:19.769Z"
     },
     {
       "id": "local-nimble-dcd952",
@@ -6243,7 +6415,8 @@
         "agile",
         "nimble service",
         "nimble api",
-        "nimble component"
+        "nimble component",
+        "nimble dev"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6251,7 +6424,7 @@
       "url": "/icons/dev/Nimble.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:41.289Z"
+      "importedAt": "2026-02-09T02:49:20.274Z"
     },
     {
       "id": "local-nixos-345b8a",
@@ -6273,11 +6446,11 @@
       "url": "/icons/dev/NixOS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:41.798Z"
+      "importedAt": "2026-02-09T02:49:20.773Z"
     },
     {
       "id": "local-node-js-3b2819",
-      "name": "Node.js",
+      "name": "node.js",
       "keywords": [
         "node.js",
         "nodejs",
@@ -6297,7 +6470,7 @@
       "url": "/icons/dev/Node.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:42.321Z"
+      "importedAt": "2026-02-09T02:49:21.388Z"
     },
     {
       "id": "local-nodemon-603eec",
@@ -6312,7 +6485,8 @@
         "nodemon api",
         "nodemon component",
         "dev tool",
-        "process manager"
+        "process manager",
+        "node.js"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6320,7 +6494,7 @@
       "url": "/icons/dev/Nodemon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:42.821Z"
+      "importedAt": "2026-02-09T02:49:21.899Z"
     },
     {
       "id": "local-nuget-200552",
@@ -6334,7 +6508,8 @@
         "nuget service",
         "nuget api",
         "nuget component",
-        "library"
+        "library",
+        "dependency management"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6342,7 +6517,7 @@
       "url": "/icons/dev/NuGet.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:43.311Z"
+      "importedAt": "2026-02-09T02:49:22.411Z"
     },
     {
       "id": "local-numpy-3b7f94",
@@ -6358,7 +6533,8 @@
         "numpy component",
         "numerical computing",
         "data analysis",
-        "library"
+        "library",
+        "data science"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6366,7 +6542,7 @@
       "url": "/icons/dev/NumPy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:43.813Z"
+      "importedAt": "2026-02-09T02:49:23.127Z"
     },
     {
       "id": "local-nuxt-js-29b88b",
@@ -6387,7 +6563,8 @@
         "js component",
         "javascript",
         "web framework",
-        "frontend"
+        "frontend",
+        "javascript framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6395,7 +6572,7 @@
       "url": "/icons/dev/Nuxt-JS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:44.281Z"
+      "importedAt": "2026-02-09T02:49:23.646Z"
     },
     {
       "id": "local-ocaml-1d1689",
@@ -6418,7 +6595,7 @@
       "url": "/icons/dev/OCaml.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:44.933Z"
+      "importedAt": "2026-02-09T02:49:24.151Z"
     },
     {
       "id": "local-objective-c-4c082d",
@@ -6442,7 +6619,7 @@
       "url": "/icons/dev/Objective-C.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:45.391Z"
+      "importedAt": "2026-02-09T02:49:24.584Z"
     },
     {
       "id": "local-oh-my-zsh-d8b881",
@@ -6472,11 +6649,11 @@
       "url": "/icons/dev/Oh-my-zsh.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:45.846Z"
+      "importedAt": "2026-02-09T02:49:25.149Z"
     },
     {
       "id": "local-okta-9eddef",
-      "name": "okta",
+      "name": "Okta",
       "keywords": [
         "okta",
         "identity",
@@ -6488,7 +6665,8 @@
         "okta api",
         "okta component",
         "auth service",
-        "identity management"
+        "identity management",
+        "identity provider"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6496,7 +6674,7 @@
       "url": "/icons/dev/Okta.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:46.354Z"
+      "importedAt": "2026-02-09T02:49:25.689Z"
     },
     {
       "id": "local-openal-6eb477",
@@ -6512,7 +6690,8 @@
         "openal api",
         "openal component",
         "audio library",
-        "audio service"
+        "audio service",
+        "audio api"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6520,11 +6699,11 @@
       "url": "/icons/dev/OpenAL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:46.868Z"
+      "importedAt": "2026-02-09T02:49:26.300Z"
     },
     {
       "id": "local-openapi-34b471",
-      "name": "openapi",
+      "name": "OpenAPI",
       "keywords": [
         "openapi",
         "api",
@@ -6543,7 +6722,7 @@
       "url": "/icons/dev/OpenAPI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:47.305Z"
+      "importedAt": "2026-02-09T02:49:26.863Z"
     },
     {
       "id": "local-opencl-7982b0",
@@ -6564,7 +6743,7 @@
       "url": "/icons/dev/OpenCL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:47.740Z"
+      "importedAt": "2026-02-09T02:49:27.623Z"
     },
     {
       "id": "local-opencv-5bd4c8",
@@ -6578,7 +6757,9 @@
         "opencv service",
         "opencv api",
         "opencv component",
-        "machine learning"
+        "machine learning",
+        "ml",
+        "ai"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6586,7 +6767,7 @@
       "url": "/icons/dev/OpenCV.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:48.251Z"
+      "importedAt": "2026-02-09T02:49:28.146Z"
     },
     {
       "id": "local-opengl-760716",
@@ -6602,7 +6783,10 @@
         "opengl api",
         "opengl component",
         "graphics api",
-        "rendering engine"
+        "rendering engine",
+        "rendering",
+        "3d",
+        "api"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6610,11 +6794,11 @@
       "url": "/icons/dev/OpenGL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:48.761Z"
+      "importedAt": "2026-02-09T02:49:28.640Z"
     },
     {
       "id": "local-openstack-7ff6cc",
-      "name": "openstack",
+      "name": "OpenStack",
       "keywords": [
         "openstack",
         "os",
@@ -6633,7 +6817,7 @@
       "url": "/icons/dev/OpenStack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:49.375Z"
+      "importedAt": "2026-02-09T02:49:29.168Z"
     },
     {
       "id": "local-opentelemetry-9c17be",
@@ -6655,7 +6839,7 @@
       "url": "/icons/dev/OpenTelemetry.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:49.891Z"
+      "importedAt": "2026-02-09T02:49:29.783Z"
     },
     {
       "id": "local-opera-a956e9",
@@ -6679,7 +6863,7 @@
       "url": "/icons/dev/Opera.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:50.362Z"
+      "importedAt": "2026-02-09T02:49:30.296Z"
     },
     {
       "id": "local-oracle-30162e",
@@ -6695,7 +6879,8 @@
         "oracle api",
         "oracle component",
         "oracle db",
-        "data service"
+        "data service",
+        "oracle database"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6703,7 +6888,7 @@
       "url": "/icons/dev/Oracle.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:50.810Z"
+      "importedAt": "2026-02-09T02:49:30.886Z"
     },
     {
       "id": "local-php-2fec39",
@@ -6727,7 +6912,7 @@
       "url": "/icons/dev/PHP.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:51.425Z"
+      "importedAt": "2026-02-09T02:49:31.349Z"
     },
     {
       "id": "local-packer-090992",
@@ -6752,7 +6937,7 @@
       "url": "/icons/dev/Packer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:51.915Z"
+      "importedAt": "2026-02-09T02:49:31.896Z"
     },
     {
       "id": "local-pandas-251d2b",
@@ -6775,7 +6960,7 @@
       "url": "/icons/dev/Pandas.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:52.487Z"
+      "importedAt": "2026-02-09T02:49:32.424Z"
     },
     {
       "id": "local-perl-0114ad",
@@ -6789,7 +6974,8 @@
         "perl service",
         "perl api",
         "perl component",
-        "perl module"
+        "perl module",
+        "software"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6797,7 +6983,7 @@
       "url": "/icons/dev/Perl.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:53.013Z"
+      "importedAt": "2026-02-09T02:49:32.888Z"
     },
     {
       "id": "local-phalcon-0c72dd",
@@ -6811,7 +6997,9 @@
         "phalcon service",
         "phalcon api",
         "phalcon component",
-        "backend"
+        "backend",
+        "web framework",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6819,7 +7007,7 @@
       "url": "/icons/dev/Phalcon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:53.575Z"
+      "importedAt": "2026-02-09T02:49:33.359Z"
     },
     {
       "id": "local-phoenix-framework-2375f9",
@@ -6837,7 +7025,8 @@
         "phoenix component",
         "framework service",
         "framework api",
-        "framework component"
+        "framework component",
+        "backend framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6845,7 +7034,7 @@
       "url": "/icons/dev/Phoenix-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:54.086Z"
+      "importedAt": "2026-02-09T02:49:33.847Z"
     },
     {
       "id": "local-photon-engine-6a028b",
@@ -6865,7 +7054,8 @@
         "engine api",
         "engine component",
         "development",
-        "game development"
+        "game development",
+        "rendering engine"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6873,7 +7063,7 @@
       "url": "/icons/dev/Photon-Engine-.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:54.679Z"
+      "importedAt": "2026-02-09T02:49:34.594Z"
     },
     {
       "id": "local-phpstorm-f7ab30",
@@ -6889,7 +7079,8 @@
         "phpstorm component",
         "php",
         "dev environment",
-        "php development"
+        "php development",
+        "php ide"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6897,7 +7088,7 @@
       "url": "/icons/dev/PhpStorm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:55.234Z"
+      "importedAt": "2026-02-09T02:49:35.089Z"
     },
     {
       "id": "local-playwrite-3192d1",
@@ -6913,7 +7104,8 @@
         "playwrite api",
         "playwrite component",
         "playwrite framework",
-        "test framework"
+        "test framework",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6921,11 +7113,11 @@
       "url": "/icons/dev/Playwrite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:55.736Z"
+      "importedAt": "2026-02-09T02:49:35.636Z"
     },
     {
       "id": "local-ploty-e5db99",
-      "name": "Plotly",
+      "name": "Ploty",
       "keywords": [
         "ploty",
         "plotly",
@@ -6935,7 +7127,9 @@
         "dev",
         "ploty service",
         "ploty api",
-        "ploty component"
+        "ploty component",
+        "charting library",
+        "analytics"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6943,7 +7137,7 @@
       "url": "/icons/dev/Ploty.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:56.219Z"
+      "importedAt": "2026-02-09T02:49:36.156Z"
     },
     {
       "id": "local-podman-455cbd",
@@ -6957,7 +7151,8 @@
         "podman service",
         "podman api",
         "podman component",
-        "devops"
+        "devops",
+        "microservice"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6965,7 +7160,7 @@
       "url": "/icons/dev/Podman.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:56.748Z"
+      "importedAt": "2026-02-09T02:49:36.660Z"
     },
     {
       "id": "local-polygon-4c0a11",
@@ -6981,7 +7176,10 @@
         "polygon component",
         "geometry",
         "vector",
-        "graphic"
+        "graphic",
+        "polygon shape",
+        "geometric",
+        "dev component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -6989,7 +7187,7 @@
       "url": "/icons/dev/Polygon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:57.317Z"
+      "importedAt": "2026-02-09T02:49:37.169Z"
     },
     {
       "id": "local-portainer-b54834",
@@ -7003,7 +7201,8 @@
         "portainer service",
         "portainer api",
         "portainer component",
-        "management service"
+        "management service",
+        "k8s"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7011,7 +7210,7 @@
       "url": "/icons/dev/Portainer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:57.773Z"
+      "importedAt": "2026-02-09T02:49:37.676Z"
     },
     {
       "id": "local-postcss-d5b02d",
@@ -7026,7 +7225,8 @@
         "postcss api",
         "postcss component",
         "css",
-        "web development"
+        "web development",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7034,7 +7234,7 @@
       "url": "/icons/dev/PostCSS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:58.250Z"
+      "importedAt": "2026-02-09T02:49:38.268Z"
     },
     {
       "id": "local-postgressql-b4406b",
@@ -7057,11 +7257,11 @@
       "url": "/icons/dev/PostgresSQL.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:58.695Z"
+      "importedAt": "2026-02-09T02:49:38.770Z"
     },
     {
       "id": "local-postman-6f061e",
-      "name": "postman",
+      "name": "Postman",
       "keywords": [
         "postman",
         "api",
@@ -7080,7 +7280,7 @@
       "url": "/icons/dev/Postman.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:59.238Z"
+      "importedAt": "2026-02-09T02:49:39.222Z"
     },
     {
       "id": "local-powershell-531b84",
@@ -7102,30 +7302,7 @@
       "url": "/icons/dev/Powershell.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:35:59.759Z"
-    },
-    {
-      "id": "local-processing-643562",
-      "name": "processing",
-      "keywords": [
-        "processing",
-        "dev",
-        "workflow",
-        "task",
-        "automation",
-        "processing service",
-        "processing api",
-        "processing component",
-        "process",
-        "data processing"
-      ],
-      "category": "dev",
-      "subcategory": "dev",
-      "storageSource": "local",
-      "url": "/icons/dev/Processing.svg",
-      "attribution": "Local",
-      "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:00.230Z"
+      "importedAt": "2026-02-09T02:49:39.814Z"
     },
     {
       "id": "local-prometheus-e1723a",
@@ -7140,7 +7317,8 @@
         "prometheus service",
         "prometheus api",
         "prometheus component",
-        "service"
+        "service",
+        "dev"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7148,7 +7326,7 @@
       "url": "/icons/dev/Prometheus.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:00.801Z"
+      "importedAt": "2026-02-09T02:49:40.254Z"
     },
     {
       "id": "local-protractor-test-c85aaa",
@@ -7169,7 +7347,8 @@
         "protractor test",
         "testing framework",
         "dev tool",
-        "unit testing"
+        "unit testing",
+        "test automation"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7177,7 +7356,7 @@
       "url": "/icons/dev/Protractor-Test.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:01.364Z"
+      "importedAt": "2026-02-09T02:49:40.736Z"
     },
     {
       "id": "local-putty-6370f9",
@@ -7201,7 +7380,7 @@
       "url": "/icons/dev/PuTTY.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:01.887Z"
+      "importedAt": "2026-02-09T02:49:41.252Z"
     },
     {
       "id": "local-purescript-c7873b",
@@ -7217,7 +7396,8 @@
         "purescript component",
         "fp",
         "language",
-        "compiler"
+        "compiler",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7225,11 +7405,11 @@
       "url": "/icons/dev/PureScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:02.377Z"
+      "importedAt": "2026-02-09T02:49:41.721Z"
     },
     {
       "id": "local-pycharm-4149ce",
-      "name": "pycharm",
+      "name": "PyCharm",
       "keywords": [
         "pycharm",
         "python ide",
@@ -7241,7 +7421,9 @@
         "pycharm component",
         "development environment",
         "code editor",
-        "dev tool"
+        "dev tool",
+        "developer tool",
+        "ide"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7249,7 +7431,7 @@
       "url": "/icons/dev/PyCharm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:02.846Z"
+      "importedAt": "2026-02-09T02:49:42.233Z"
     },
     {
       "id": "local-pyscript-57ff58",
@@ -7263,7 +7445,8 @@
         "pyscript service",
         "pyscript api",
         "pyscript component",
-        "python script"
+        "python script",
+        "python module"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7271,7 +7454,7 @@
       "url": "/icons/dev/PyScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:03.450Z"
+      "importedAt": "2026-02-09T02:49:42.995Z"
     },
     {
       "id": "local-pytorch-95b88f",
@@ -7285,7 +7468,8 @@
         "pytorch service",
         "pytorch api",
         "pytorch component",
-        "framework"
+        "framework",
+        "neural network"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7293,7 +7477,7 @@
       "url": "/icons/dev/PyTorch.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:04.011Z"
+      "importedAt": "2026-02-09T02:49:43.826Z"
     },
     {
       "id": "local-python-poetry-3005c8",
@@ -7319,7 +7503,7 @@
       "url": "/icons/dev/Python-Poetry.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:04.571Z"
+      "importedAt": "2026-02-09T02:49:44.310Z"
     },
     {
       "id": "local-python-a7f5f3",
@@ -7333,7 +7517,9 @@
         "python service",
         "python api",
         "python component",
-        "dev"
+        "dev",
+        "python programming",
+        "software development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7341,11 +7527,11 @@
       "url": "/icons/dev/Python.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:05.103Z"
+      "importedAt": "2026-02-09T02:49:44.844Z"
     },
     {
       "id": "local-qodana-e0ce33",
-      "name": "Qodana",
+      "name": "qodana",
       "keywords": [
         "qodana",
         "dev",
@@ -7364,7 +7550,7 @@
       "url": "/icons/dev/Qodana.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:05.564Z"
+      "importedAt": "2026-02-09T02:49:45.311Z"
     },
     {
       "id": "local-qt-framework-db72ee",
@@ -7382,7 +7568,8 @@
         "qt component",
         "framework service",
         "framework api",
-        "framework component"
+        "framework component",
+        "application"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7390,7 +7577,7 @@
       "url": "/icons/dev/Qt-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:06.170Z"
+      "importedAt": "2026-02-09T02:49:45.873Z"
     },
     {
       "id": "local-quarkus-1eff03",
@@ -7404,7 +7591,8 @@
         "quarkus service",
         "quarkus api",
         "quarkus component",
-        "cloud native"
+        "cloud native",
+        "microservice"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7412,7 +7600,7 @@
       "url": "/icons/dev/Quarkus.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:06.758Z"
+      "importedAt": "2026-02-09T02:49:46.357Z"
     },
     {
       "id": "local-quasar-d19ab7",
@@ -7428,7 +7616,9 @@
         "quasar component",
         "quasar framework",
         "dev",
-        "ui component"
+        "ui component",
+        "ui",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7436,7 +7626,7 @@
       "url": "/icons/dev/Quasar.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:07.296Z"
+      "importedAt": "2026-02-09T02:49:46.833Z"
     },
     {
       "id": "local-qwik-b822f7",
@@ -7460,7 +7650,7 @@
       "url": "/icons/dev/Qwik.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:07.872Z"
+      "importedAt": "2026-02-09T02:49:47.605Z"
     },
     {
       "id": "local-r-345286",
@@ -7474,7 +7664,7 @@
       "url": "/icons/dev/R-.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:08.420Z"
+      "importedAt": "2026-02-09T02:49:48.222Z"
     },
     {
       "id": "local-rspec-7dc3d7",
@@ -7488,7 +7678,8 @@
         "rspec service",
         "rspec api",
         "rspec component",
-        "test framework"
+        "test framework",
+        "specification"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7496,7 +7687,7 @@
       "url": "/icons/dev/RSpec.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:08.858Z"
+      "importedAt": "2026-02-09T02:49:48.705Z"
     },
     {
       "id": "local-rstudio-0040cd",
@@ -7513,7 +7704,7 @@
       "url": "/icons/dev/RStudio.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:09.300Z"
+      "importedAt": "2026-02-09T02:49:49.236Z"
     },
     {
       "id": "local-rabbitmq-7eaa99",
@@ -7535,7 +7726,7 @@
       "url": "/icons/dev/RabbitMQ.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:10.061Z"
+      "importedAt": "2026-02-09T02:49:49.826Z"
     },
     {
       "id": "local-rancher-82033d",
@@ -7549,7 +7740,8 @@
         "rancher service",
         "rancher api",
         "rancher component",
-        "orchestration"
+        "orchestration",
+        "kubernetes"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7557,7 +7749,7 @@
       "url": "/icons/dev/Rancher.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:10.663Z"
+      "importedAt": "2026-02-09T02:49:50.504Z"
     },
     {
       "id": "local-raspberry-pi-6409a2",
@@ -7586,11 +7778,11 @@
       "url": "/icons/dev/Raspberry-Pi.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:11.332Z"
+      "importedAt": "2026-02-09T02:49:51.188Z"
     },
     {
       "id": "local-reach-b350f6",
-      "name": "Reach",
+      "name": "reach",
       "keywords": [
         "reach",
         "development",
@@ -7607,7 +7799,7 @@
       "url": "/icons/dev/Reach.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:11.715Z"
+      "importedAt": "2026-02-09T02:49:51.699Z"
     },
     {
       "id": "local-react-bootstrap-59eeea",
@@ -7633,11 +7825,11 @@
       "url": "/icons/dev/React-Bootstrap.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:12.289Z"
+      "importedAt": "2026-02-09T02:49:52.158Z"
     },
     {
       "id": "local-react-50ce2d",
-      "name": "React",
+      "name": "react",
       "keywords": [
         "react",
         "javascript",
@@ -7657,7 +7849,7 @@
       "url": "/icons/dev/React.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:12.703Z"
+      "importedAt": "2026-02-09T02:49:52.603Z"
     },
     {
       "id": "local-realm-ba7b7d",
@@ -7681,11 +7873,11 @@
       "url": "/icons/dev/Realm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:13.249Z"
+      "importedAt": "2026-02-09T02:49:53.231Z"
     },
     {
       "id": "local-red-hat-1d9fc1",
-      "name": "Red Hat",
+      "name": "red hat",
       "keywords": [
         "red",
         "hat",
@@ -7701,7 +7893,8 @@
         "hat api",
         "hat component",
         "operating system",
-        "enterprise"
+        "enterprise",
+        "platform"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7709,7 +7902,7 @@
       "url": "/icons/dev/Red-Hat.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:13.951Z"
+      "importedAt": "2026-02-09T02:49:53.679Z"
     },
     {
       "id": "local-redcube-s-epic-compiler-thingy-programming-rect-d91947",
@@ -7742,7 +7935,7 @@
       "url": "/icons/dev/RedCube's-epic-Compiler-Thingy-programming-(ReCT).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:14.654Z"
+      "importedAt": "2026-02-09T02:49:54.217Z"
     },
     {
       "id": "local-redis-e11144",
@@ -7757,7 +7950,8 @@
         "redis api",
         "redis component",
         "data store",
-        "cache service"
+        "cache service",
+        "kv store"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7765,7 +7959,7 @@
       "url": "/icons/dev/Redis.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:15.176Z"
+      "importedAt": "2026-02-09T02:49:54.664Z"
     },
     {
       "id": "local-redux-19d891",
@@ -7780,7 +7974,8 @@
         "redux api",
         "redux component",
         "js library",
-        "frontend"
+        "frontend",
+        "store component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7788,7 +7983,7 @@
       "url": "/icons/dev/Redux.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:15.757Z"
+      "importedAt": "2026-02-09T02:49:55.027Z"
     },
     {
       "id": "local-ren-py-e7f124",
@@ -7810,7 +8005,7 @@
       "url": "/icons/dev/Ren'Py.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:16.249Z"
+      "importedAt": "2026-02-09T02:49:55.635Z"
     },
     {
       "id": "local-rider-95116e",
@@ -7824,7 +8019,8 @@
         "rider service",
         "rider api",
         "rider component",
-        "dev"
+        "dev",
+        "rider dev"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7832,7 +8028,7 @@
       "url": "/icons/dev/Rider.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:16.788Z"
+      "importedAt": "2026-02-09T02:49:56.179Z"
     },
     {
       "id": "local-robot-operating-system-ros-0eb664",
@@ -7858,7 +8054,8 @@
         "system component",
         "(ros) service",
         "(ros) api",
-        "software"
+        "software",
+        "middleware"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7866,7 +8063,7 @@
       "url": "/icons/dev/Robot-Operating-System-(ROS).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:17.340Z"
+      "importedAt": "2026-02-09T02:49:56.668Z"
     },
     {
       "id": "local-rocksdb-362762",
@@ -7889,7 +8086,7 @@
       "url": "/icons/dev/RocksDB.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:17.946Z"
+      "importedAt": "2026-02-09T02:49:57.227Z"
     },
     {
       "id": "local-rollup-js-bc2f3c",
@@ -7904,7 +8101,8 @@
         "rollup.js service",
         "rollup.js api",
         "rollup.js component",
-        "dev tool"
+        "dev tool",
+        "build tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7912,7 +8110,7 @@
       "url": "/icons/dev/Rollup.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:18.778Z"
+      "importedAt": "2026-02-09T02:49:57.738Z"
     },
     {
       "id": "local-ruby-on-rails-cbbaef",
@@ -7936,7 +8134,8 @@
         "ruby on rails",
         "ror",
         "mvc",
-        "development"
+        "development",
+        "application framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7944,7 +8143,7 @@
       "url": "/icons/dev/Ruby-on-Rails.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:19.478Z"
+      "importedAt": "2026-02-09T02:49:58.250Z"
     },
     {
       "id": "local-ruby-9916d1",
@@ -7960,7 +8159,8 @@
         "ruby component",
         "ruby programming",
         "scripting language",
-        "software development"
+        "software development",
+        "programming language"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -7968,7 +8168,7 @@
       "url": "/icons/dev/Ruby.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:19.910Z"
+      "importedAt": "2026-02-09T02:49:58.771Z"
     },
     {
       "id": "local-rubymine-ebebab",
@@ -7992,7 +8192,7 @@
       "url": "/icons/dev/RubyMine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:20.365Z"
+      "importedAt": "2026-02-09T02:49:59.379Z"
     },
     {
       "id": "local-rust-f5e265",
@@ -8010,7 +8210,8 @@
         "rust programming",
         "rust language",
         "system programming",
-        "memory safety"
+        "memory safety",
+        "software development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8018,7 +8219,7 @@
       "url": "/icons/dev/Rust.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:20.906Z"
+      "importedAt": "2026-02-09T02:49:59.890Z"
     },
     {
       "id": "local-sql-developer-90ce04",
@@ -8046,7 +8247,7 @@
       "url": "/icons/dev/SQL-Developer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:21.503Z"
+      "importedAt": "2026-02-09T02:50:00.403Z"
     },
     {
       "id": "local-sqlalchemy-d233b9",
@@ -8070,7 +8271,7 @@
       "url": "/icons/dev/SQLAlchemy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:22.303Z"
+      "importedAt": "2026-02-09T02:50:00.888Z"
     },
     {
       "id": "local-sqlite-497757",
@@ -8085,7 +8286,8 @@
         "sqlite api",
         "sqlite component",
         "lightweight database",
-        "data storage"
+        "data storage",
+        "data layer"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8093,7 +8295,7 @@
       "url": "/icons/dev/SQLite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:23.130Z"
+      "importedAt": "2026-02-09T02:50:01.425Z"
     },
     {
       "id": "local-ssh-765553",
@@ -8115,7 +8317,7 @@
       "url": "/icons/dev/SSH.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:23.783Z"
+      "importedAt": "2026-02-09T02:50:01.834Z"
     },
     {
       "id": "local-salesforce-4a6dbb",
@@ -8132,7 +8334,7 @@
       "url": "/icons/dev/Salesforce.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:24.428Z"
+      "importedAt": "2026-02-09T02:50:02.451Z"
     },
     {
       "id": "local-sanity-ad34a9",
@@ -8146,7 +8348,9 @@
         "sanity service",
         "sanity api",
         "sanity component",
-        "sanity cms"
+        "sanity cms",
+        "cms",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8154,7 +8358,7 @@
       "url": "/icons/dev/Sanity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:25.013Z"
+      "importedAt": "2026-02-09T02:50:02.962Z"
     },
     {
       "id": "local-sass-8b8d71",
@@ -8169,7 +8373,8 @@
         "sass service",
         "sass api",
         "sass component",
-        "css preprocessor"
+        "css preprocessor",
+        "frontend"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8177,7 +8382,7 @@
       "url": "/icons/dev/Sass.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:25.532Z"
+      "importedAt": "2026-02-09T02:50:03.466Z"
     },
     {
       "id": "local-scala-3012dc",
@@ -8193,7 +8398,8 @@
         "scala component",
         "scala programming",
         "scala language",
-        "functional programming"
+        "functional programming",
+        "scalable"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8201,7 +8407,7 @@
       "url": "/icons/dev/Scala.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:25.951Z"
+      "importedAt": "2026-02-09T02:50:03.950Z"
     },
     {
       "id": "local-scalingo-daee82",
@@ -8224,7 +8430,7 @@
       "url": "/icons/dev/Scalingo.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:26.511Z"
+      "importedAt": "2026-02-09T02:50:04.597Z"
     },
     {
       "id": "local-selenium-c49dfb",
@@ -8249,7 +8455,7 @@
       "url": "/icons/dev/Selenium.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:27.095Z"
+      "importedAt": "2026-02-09T02:50:05.110Z"
     },
     {
       "id": "local-sema-software-722da3",
@@ -8276,7 +8482,7 @@
       "url": "/icons/dev/Sema-Software.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:27.617Z"
+      "importedAt": "2026-02-09T02:50:05.654Z"
     },
     {
       "id": "local-sequelize-bc6329",
@@ -8290,7 +8496,8 @@
         "sequelize service",
         "sequelize api",
         "sequelize component",
-        "data layer"
+        "data layer",
+        "nodejs"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8298,7 +8505,7 @@
       "url": "/icons/dev/Sequelize.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:28.187Z"
+      "importedAt": "2026-02-09T02:50:06.238Z"
     },
     {
       "id": "local-shopware-c67a57",
@@ -8313,7 +8520,8 @@
         "shopware api",
         "shopware component",
         "online store",
-        "shopping platform"
+        "shopping platform",
+        "shopping service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8321,7 +8529,7 @@
       "url": "/icons/dev/Shopware.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:28.817Z"
+      "importedAt": "2026-02-09T02:50:07.264Z"
     },
     {
       "id": "local-simple-directmedia-layer-sdl-5e99c2",
@@ -8352,7 +8560,7 @@
       "url": "/icons/dev/Simple-DirectMedia-Layer-(SDL).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:29.517Z"
+      "importedAt": "2026-02-09T02:50:07.979Z"
     },
     {
       "id": "local-sketch-4dbea7",
@@ -8369,7 +8577,10 @@
         "design tool",
         "ux",
         "ui",
-        "development"
+        "development",
+        "ui design",
+        "prototyping",
+        "graphic design"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8377,7 +8588,7 @@
       "url": "/icons/dev/Sketch.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:30.236Z"
+      "importedAt": "2026-02-09T02:50:08.457Z"
     },
     {
       "id": "local-slack-3561f3",
@@ -8399,7 +8610,7 @@
       "url": "/icons/dev/Slack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:30.724Z"
+      "importedAt": "2026-02-09T02:50:08.927Z"
     },
     {
       "id": "local-socket-io-ac99b8",
@@ -8422,7 +8633,7 @@
       "url": "/icons/dev/Socket.io.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:31.185Z"
+      "importedAt": "2026-02-09T02:50:09.438Z"
     },
     {
       "id": "local-solid-js-265295",
@@ -8438,7 +8649,8 @@
         "solid.js api",
         "solid.js component",
         "framework",
-        "web development"
+        "web development",
+        "javascript framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8446,7 +8658,7 @@
       "url": "/icons/dev/Solid.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:31.702Z"
+      "importedAt": "2026-02-09T02:50:10.235Z"
     },
     {
       "id": "local-solidity-a88edf",
@@ -8460,7 +8672,8 @@
         "solidity service",
         "solidity api",
         "solidity component",
-        "programming"
+        "programming",
+        "programming language"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8468,11 +8681,11 @@
       "url": "/icons/dev/Solidity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:32.282Z"
+      "importedAt": "2026-02-09T02:50:10.771Z"
     },
     {
       "id": "local-sonarqube-1d7b02",
-      "name": "sonarqube",
+      "name": "SonarQube",
       "keywords": [
         "sonarqube",
         "code quality",
@@ -8491,7 +8704,7 @@
       "url": "/icons/dev/SonarQube.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:32.778Z"
+      "importedAt": "2026-02-09T02:50:11.361Z"
     },
     {
       "id": "local-sourcetree-6149a4",
@@ -8516,7 +8729,7 @@
       "url": "/icons/dev/Sourcetree.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:33.270Z"
+      "importedAt": "2026-02-09T02:50:11.937Z"
     },
     {
       "id": "local-splunk-2f9304",
@@ -8539,7 +8752,7 @@
       "url": "/icons/dev/Splunk.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:33.926Z"
+      "importedAt": "2026-02-09T02:50:12.484Z"
     },
     {
       "id": "local-spring-38008d",
@@ -8554,7 +8767,8 @@
         "spring api",
         "spring component",
         "dependency injection",
-        "microservice"
+        "microservice",
+        "web framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8562,7 +8776,7 @@
       "url": "/icons/dev/Spring.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:34.534Z"
+      "importedAt": "2026-02-09T02:50:13.100Z"
     },
     {
       "id": "local-stack-overflow-fcb3cd",
@@ -8590,7 +8804,7 @@
       "url": "/icons/dev/Stack-Overflow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:35.134Z"
+      "importedAt": "2026-02-09T02:50:13.593Z"
     },
     {
       "id": "local-stata-259a54",
@@ -8613,7 +8827,7 @@
       "url": "/icons/dev/Stata.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:35.608Z"
+      "importedAt": "2026-02-09T02:50:14.122Z"
     },
     {
       "id": "local-storybook-e52597",
@@ -8637,7 +8851,7 @@
       "url": "/icons/dev/Storybook.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:36.072Z"
+      "importedAt": "2026-02-09T02:50:14.698Z"
     },
     {
       "id": "local-streamlit-92c173",
@@ -8660,7 +8874,7 @@
       "url": "/icons/dev/Streamlit.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:36.581Z"
+      "importedAt": "2026-02-09T02:50:15.248Z"
     },
     {
       "id": "local-stylus-f9eccd",
@@ -8676,7 +8890,8 @@
         "stylus component",
         "drawing tool",
         "input device",
-        "dev component"
+        "dev component",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8684,7 +8899,7 @@
       "url": "/icons/dev/Stylus.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:37.093Z"
+      "importedAt": "2026-02-09T02:50:15.726Z"
     },
     {
       "id": "local-svelte-3f37ce",
@@ -8699,7 +8914,8 @@
         "svelte service",
         "svelte api",
         "svelte component",
-        "svelte framework"
+        "svelte framework",
+        "component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8707,7 +8923,7 @@
       "url": "/icons/dev/Svelte.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:37.564Z"
+      "importedAt": "2026-02-09T02:50:16.273Z"
     },
     {
       "id": "local-swagger-336ff1",
@@ -8729,7 +8945,7 @@
       "url": "/icons/dev/Swagger.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:37.993Z"
+      "importedAt": "2026-02-09T02:50:16.727Z"
     },
     {
       "id": "local-swift-ae832e",
@@ -8745,7 +8961,8 @@
         "swift component",
         "swift programming",
         "mobile development",
-        "programming language"
+        "programming language",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8753,7 +8970,7 @@
       "url": "/icons/dev/Swift.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:38.499Z"
+      "importedAt": "2026-02-09T02:50:17.221Z"
     },
     {
       "id": "local-symfony-878d66",
@@ -8774,7 +8991,7 @@
       "url": "/icons/dev/Symfony.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:39.312Z"
+      "importedAt": "2026-02-09T02:50:17.700Z"
     },
     {
       "id": "local-typo3-70a5b5",
@@ -8795,7 +9012,7 @@
       "url": "/icons/dev/TYPO3.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:39.749Z"
+      "importedAt": "2026-02-09T02:50:18.220Z"
     },
     {
       "id": "local-tailwind-css-ecaf86",
@@ -8823,7 +9040,7 @@
       "url": "/icons/dev/Tailwind-CSS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:40.273Z"
+      "importedAt": "2026-02-09T02:50:18.711Z"
     },
     {
       "id": "local-tauri-3b185c",
@@ -8837,7 +9054,8 @@
         "tauri service",
         "tauri api",
         "tauri component",
-        "tauri framework"
+        "tauri framework",
+        "development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8845,7 +9063,7 @@
       "url": "/icons/dev/Tauri.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:40.903Z"
+      "importedAt": "2026-02-09T02:50:19.133Z"
     },
     {
       "id": "local-tex-cfe630",
@@ -8860,7 +9078,8 @@
         "tex service",
         "tex api",
         "tex component",
-        "document preparation"
+        "document preparation",
+        "text processing"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8868,7 +9087,7 @@
       "url": "/icons/dev/TeX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:41.658Z"
+      "importedAt": "2026-02-09T02:50:19.651Z"
     },
     {
       "id": "local-tensorflow-074dd6",
@@ -8891,7 +9110,7 @@
       "url": "/icons/dev/TensorFlow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:42.193Z"
+      "importedAt": "2026-02-09T02:50:20.073Z"
     },
     {
       "id": "local-the-algorithms-5d902f",
@@ -8910,7 +9129,8 @@
         "algorithms api",
         "algorithms component",
         "software engineering",
-        "algorithm library"
+        "algorithm library",
+        "algorithm design"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8918,7 +9138,7 @@
       "url": "/icons/dev/The-Algorithms.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:42.709Z"
+      "importedAt": "2026-02-09T02:50:20.540Z"
     },
     {
       "id": "local-three-js-fa115d",
@@ -8939,7 +9159,7 @@
       "url": "/icons/dev/Three.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:43.340Z"
+      "importedAt": "2026-02-09T02:50:21.087Z"
     },
     {
       "id": "local-titanium-sdk-b9640f",
@@ -8964,7 +9184,7 @@
       "url": "/icons/dev/Titanium-SDK.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:43.840Z"
+      "importedAt": "2026-02-09T02:50:21.702Z"
     },
     {
       "id": "local-tortoisegit-fb3ee4",
@@ -8979,7 +9199,8 @@
         "tortoisegit service",
         "tortoisegit api",
         "tortoisegit component",
-        "git client"
+        "git client",
+        "source control"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -8987,7 +9208,7 @@
       "url": "/icons/dev/TortoiseGit.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:44.424Z"
+      "importedAt": "2026-02-09T02:50:22.292Z"
     },
     {
       "id": "local-tower-8f8b35",
@@ -9009,7 +9230,7 @@
       "url": "/icons/dev/Tower.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:44.860Z"
+      "importedAt": "2026-02-09T02:50:22.826Z"
     },
     {
       "id": "local-traefik-mesh-8b3d46",
@@ -9035,7 +9256,7 @@
       "url": "/icons/dev/Traefik-Mesh.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:45.391Z"
+      "importedAt": "2026-02-09T02:50:23.339Z"
     },
     {
       "id": "local-traefik-proxy-dda304",
@@ -9061,7 +9282,7 @@
       "url": "/icons/dev/Traefik-Proxy.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:45.899Z"
+      "importedAt": "2026-02-09T02:50:23.841Z"
     },
     {
       "id": "local-travis-ci-5b4aeb",
@@ -9088,7 +9309,7 @@
       "url": "/icons/dev/Travis-CI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:46.391Z"
+      "importedAt": "2026-02-09T02:50:24.363Z"
     },
     {
       "id": "local-trello-9d72bd",
@@ -9111,7 +9332,7 @@
       "url": "/icons/dev/Trello.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:46.875Z"
+      "importedAt": "2026-02-09T02:50:24.974Z"
     },
     {
       "id": "local-twitter-2491bc",
@@ -9126,7 +9347,9 @@
         "twitter api",
         "twitter component",
         "api",
-        "service"
+        "service",
+        "tweet",
+        "social network"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9134,7 +9357,7 @@
       "url": "/icons/dev/Twitter.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:47.518Z"
+      "importedAt": "2026-02-09T02:50:25.485Z"
     },
     {
       "id": "local-typescript-558b54",
@@ -9157,7 +9380,7 @@
       "url": "/icons/dev/TypeScript.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:47.959Z"
+      "importedAt": "2026-02-09T02:50:26.049Z"
     },
     {
       "id": "local-unix-15395d",
@@ -9179,7 +9402,7 @@
       "url": "/icons/dev/UNIX.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:48.457Z"
+      "importedAt": "2026-02-09T02:50:26.660Z"
     },
     {
       "id": "local-ubuntu-3d9454",
@@ -9202,7 +9425,7 @@
       "url": "/icons/dev/Ubuntu.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:48.950Z"
+      "importedAt": "2026-02-09T02:50:27.228Z"
     },
     {
       "id": "local-unified-modelling-language-uml-2bf34c",
@@ -9228,7 +9451,8 @@
         "language component",
         "(uml) service",
         "(uml) api",
-        "software design"
+        "software design",
+        "software architecture"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9236,11 +9460,11 @@
       "url": "/icons/dev/Unified-Modelling-Language-(UML).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:49.452Z"
+      "importedAt": "2026-02-09T02:50:27.754Z"
     },
     {
       "id": "local-unity-82dd98",
-      "name": "unity",
+      "name": "Unity",
       "keywords": [
         "unity",
         "game engine",
@@ -9260,7 +9484,7 @@
       "url": "/icons/dev/Unity.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:49.889Z"
+      "importedAt": "2026-02-09T02:50:28.282Z"
     },
     {
       "id": "local-unreal-engine-fb2841",
@@ -9288,7 +9512,7 @@
       "url": "/icons/dev/Unreal-Engine.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:50.495Z"
+      "importedAt": "2026-02-09T02:50:28.806Z"
     },
     {
       "id": "local-v8-ea7c1b",
@@ -9302,7 +9526,9 @@
         "v8 service",
         "v8 api",
         "v8 component",
-        "nodejs"
+        "nodejs",
+        "v8 engine",
+        "compiler"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9310,7 +9536,7 @@
       "url": "/icons/dev/V8.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:50.922Z"
+      "importedAt": "2026-02-09T02:50:29.382Z"
     },
     {
       "id": "local-vala-84fa3b",
@@ -9326,7 +9552,8 @@
         "vala component",
         "vala programming",
         "vala language",
-        "software development"
+        "software development",
+        "programming language"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9334,7 +9561,7 @@
       "url": "/icons/dev/Vala.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:51.489Z"
+      "importedAt": "2026-02-09T02:50:29.893Z"
     },
     {
       "id": "local-vercel-dc173d",
@@ -9358,7 +9585,7 @@
       "url": "/icons/dev/Vercel.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:51.916Z"
+      "importedAt": "2026-02-09T02:50:30.387Z"
     },
     {
       "id": "local-veutify-91fd73",
@@ -9375,7 +9602,9 @@
         "veutify api",
         "veutify component",
         "vue framework",
-        "ui library"
+        "ui library",
+        "vuejs",
+        "component library"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9383,7 +9612,7 @@
       "url": "/icons/dev/Veutify.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:52.556Z"
+      "importedAt": "2026-02-09T02:50:31.006Z"
     },
     {
       "id": "local-vim-944037",
@@ -9406,7 +9635,7 @@
       "url": "/icons/dev/Vim.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:52.994Z"
+      "importedAt": "2026-02-09T02:50:31.533Z"
     },
     {
       "id": "local-visual-studio-code-vs-code-2c4c55",
@@ -9441,11 +9670,11 @@
       "url": "/icons/dev/Visual-Studio-Code-(VS-Code).svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:53.503Z"
+      "importedAt": "2026-02-09T02:50:32.097Z"
     },
     {
       "id": "local-visual-studio-f84a3e",
-      "name": "Visual Studio",
+      "name": "visual studio",
       "keywords": [
         "visual",
         "studio",
@@ -9462,7 +9691,10 @@
         "studio api",
         "studio component",
         "dev environment",
-        "code editor"
+        "code editor",
+        "development environment",
+        "software development",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9470,11 +9702,11 @@
       "url": "/icons/dev/Visual-Studio.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:53.955Z"
+      "importedAt": "2026-02-09T02:50:32.632Z"
     },
     {
       "id": "local-vite-js-e6f135",
-      "name": "Vite.js",
+      "name": "vite.js",
       "keywords": [
         "vite.js",
         "vite",
@@ -9492,7 +9724,7 @@
       "url": "/icons/dev/Vite.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:54.604Z"
+      "importedAt": "2026-02-09T02:50:33.127Z"
     },
     {
       "id": "local-vite-1d9db1",
@@ -9515,7 +9747,7 @@
       "url": "/icons/dev/Vite.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:55.218Z"
+      "importedAt": "2026-02-09T02:50:33.585Z"
     },
     {
       "id": "local-vue-storefront-6fae0a",
@@ -9540,7 +9772,7 @@
       "url": "/icons/dev/Vue-Storefront.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:55.808Z"
+      "importedAt": "2026-02-09T02:50:34.298Z"
     },
     {
       "id": "local-vue-js-75faee",
@@ -9554,7 +9786,8 @@
         "vue.js service",
         "vue.js api",
         "vue.js component",
-        "web development"
+        "web development",
+        "component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9562,7 +9795,7 @@
       "url": "/icons/dev/Vue.js.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:56.336Z"
+      "importedAt": "2026-02-09T02:50:34.876Z"
     },
     {
       "id": "local-vyper-8e4a77",
@@ -9587,7 +9820,7 @@
       "url": "/icons/dev/Vyper.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:56.940Z"
+      "importedAt": "2026-02-09T02:50:35.422Z"
     },
     {
       "id": "local-webassembly-8c7367",
@@ -9609,7 +9842,7 @@
       "url": "/icons/dev/WebAssembly.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:57.405Z"
+      "importedAt": "2026-02-09T02:50:35.842Z"
     },
     {
       "id": "local-webstorm-2b3b58",
@@ -9633,7 +9866,7 @@
       "url": "/icons/dev/WebStorm.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:58.132Z"
+      "importedAt": "2026-02-09T02:50:36.446Z"
     },
     {
       "id": "local-webflow-68578d",
@@ -9649,7 +9882,9 @@
         "webflow component",
         "frontend",
         "development",
-        "dev tool"
+        "dev tool",
+        "webflow design",
+        "webflow platform"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9657,7 +9892,7 @@
       "url": "/icons/dev/Webflow.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:58.701Z"
+      "importedAt": "2026-02-09T02:50:36.958Z"
     },
     {
       "id": "local-weblate-c4c1b0",
@@ -9672,7 +9907,8 @@
         "weblate api",
         "weblate component",
         "dev tool",
-        "translation service"
+        "translation service",
+        "continuous localization"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9680,7 +9916,7 @@
       "url": "/icons/dev/Weblate.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:59.218Z"
+      "importedAt": "2026-02-09T02:50:37.538Z"
     },
     {
       "id": "local-webpack-c64e0f",
@@ -9694,7 +9930,8 @@
         "webpack service",
         "webpack api",
         "webpack component",
-        "frontend"
+        "frontend",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9702,7 +9939,7 @@
       "url": "/icons/dev/Webpack.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:36:59.729Z"
+      "importedAt": "2026-02-09T02:50:38.240Z"
     },
     {
       "id": "local-windows-11-8c4731",
@@ -9722,7 +9959,8 @@
         "11 service",
         "11 api",
         "11 component",
-        "os"
+        "os",
+        "desktop environment"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9730,7 +9968,7 @@
       "url": "/icons/dev/Windows-11.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:00.261Z"
+      "importedAt": "2026-02-09T02:50:38.920Z"
     },
     {
       "id": "local-windows-8-7b83a1",
@@ -9756,11 +9994,11 @@
       "url": "/icons/dev/Windows-8.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:00.828Z"
+      "importedAt": "2026-02-09T02:50:39.417Z"
     },
     {
       "id": "local-woocommerce-b6bc1d",
-      "name": "woocommerce",
+      "name": "WooCommerce",
       "keywords": [
         "woocommerce",
         "ecommerce",
@@ -9771,7 +10009,9 @@
         "woocommerce api",
         "woocommerce component",
         "store",
-        "api"
+        "api",
+        "shopping cart",
+        "payment service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9779,7 +10019,7 @@
       "url": "/icons/dev/WooCommerce.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:01.307Z"
+      "importedAt": "2026-02-09T02:50:40.032Z"
     },
     {
       "id": "local-wordpress-fde316",
@@ -9802,7 +10042,7 @@
       "url": "/icons/dev/WordPress.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:01.883Z"
+      "importedAt": "2026-02-09T02:50:40.644Z"
     },
     {
       "id": "local-xml-3501bb",
@@ -9823,7 +10063,7 @@
       "url": "/icons/dev/XML.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:02.393Z"
+      "importedAt": "2026-02-09T02:50:41.158Z"
     },
     {
       "id": "local-xamarin-1b4419",
@@ -9846,7 +10086,7 @@
       "url": "/icons/dev/Xamarin.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:02.850Z"
+      "importedAt": "2026-02-09T02:50:41.819Z"
     },
     {
       "id": "local-xcode-a3b5eb",
@@ -9860,7 +10100,11 @@
         "macos",
         "xcode service",
         "xcode api",
-        "xcode component"
+        "xcode component",
+        "ios development",
+        "macos development",
+        "development environment",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9868,7 +10112,7 @@
       "url": "/icons/dev/Xcode.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:03.372Z"
+      "importedAt": "2026-02-09T02:50:42.380Z"
     },
     {
       "id": "local-yaml-9463f8",
@@ -9882,7 +10126,8 @@
         "yaml service",
         "yaml api",
         "yaml component",
-        "markup language"
+        "markup language",
+        "file format"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9890,7 +10135,7 @@
       "url": "/icons/dev/YAML.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:03.930Z"
+      "importedAt": "2026-02-09T02:50:42.877Z"
     },
     {
       "id": "local-yarn-96f47d",
@@ -9905,7 +10150,8 @@
         "yarn api",
         "yarn component",
         "yarn package manager",
-        "nodejs"
+        "nodejs",
+        "dev tool"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9913,7 +10159,7 @@
       "url": "/icons/dev/Yarn.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:04.380Z"
+      "importedAt": "2026-02-09T02:50:43.411Z"
     },
     {
       "id": "local-yii-framework-78644a",
@@ -9939,7 +10185,7 @@
       "url": "/icons/dev/Yii-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:04.954Z"
+      "importedAt": "2026-02-09T02:50:43.980Z"
     },
     {
       "id": "local-yuno-host-4c2a93",
@@ -9960,7 +10206,8 @@
         "host api",
         "host component",
         "dev",
-        "platform"
+        "platform",
+        "hosting service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -9968,7 +10215,7 @@
       "url": "/icons/dev/Yuno-Host.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:05.458Z"
+      "importedAt": "2026-02-09T02:50:44.596Z"
     },
     {
       "id": "local-zend-framework-b8aaaf",
@@ -9995,7 +10242,7 @@
       "url": "/icons/dev/Zend-Framework.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:06.070Z"
+      "importedAt": "2026-02-09T02:50:45.048Z"
     },
     {
       "id": "local-zig-f1e1f9",
@@ -10010,7 +10257,8 @@
         "zig api",
         "zig component",
         "zig language",
-        "dev"
+        "dev",
+        "software development"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -10018,7 +10266,7 @@
       "url": "/icons/dev/Zig.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:06.562Z"
+      "importedAt": "2026-02-09T02:50:45.611Z"
     },
     {
       "id": "local-jquery-6a2d72",
@@ -10031,7 +10279,11 @@
         "dev",
         "jquery service",
         "jquery api",
-        "jquery component"
+        "jquery component",
+        "js library",
+        "web development",
+        "client-side",
+        "component"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -10039,7 +10291,7 @@
       "url": "/icons/dev/jQuery.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:07.005Z"
+      "importedAt": "2026-02-09T02:50:46.034Z"
     },
     {
       "id": "local-opensuse-c12edc",
@@ -10054,7 +10306,8 @@
         "opensuse service",
         "opensuse api",
         "opensuse component",
-        "suse"
+        "suse",
+        "distribution"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -10062,11 +10315,11 @@
       "url": "/icons/dev/openSUSE.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:07.464Z"
+      "importedAt": "2026-02-09T02:50:46.561Z"
     },
     {
       "id": "local-p5-js-46b599",
-      "name": "p5.js",
+      "name": "p5 js",
       "keywords": [
         "p5",
         "js",
@@ -10080,7 +10333,8 @@
         "p5 component",
         "js service",
         "js api",
-        "js component"
+        "js component",
+        "creative coding"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -10088,7 +10342,7 @@
       "url": "/icons/dev/p5-JS.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:07.932Z"
+      "importedAt": "2026-02-09T02:50:46.991Z"
     },
     {
       "id": "local-pfsense-30d82a",
@@ -10101,7 +10355,8 @@
         "dev",
         "pfsense service",
         "pfsense api",
-        "pfsense component"
+        "pfsense component",
+        "security service"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -10109,7 +10364,7 @@
       "url": "/icons/dev/pfSense.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:08.526Z"
+      "importedAt": "2026-02-09T02:50:47.608Z"
     },
     {
       "id": "local-pytest-526ee8",
@@ -10126,7 +10381,8 @@
         "pytest component",
         "testing framework",
         "test automation",
-        "test suite"
+        "test suite",
+        "test framework"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -10134,7 +10390,7 @@
       "url": "/icons/dev/pytest.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:09.053Z"
+      "importedAt": "2026-02-09T02:50:48.052Z"
     },
     {
       "id": "local-uwsgi-d48913",
@@ -10149,7 +10405,8 @@
         "uwsgi service",
         "uwsgi api",
         "uwsgi component",
-        "service"
+        "service",
+        "microservice"
       ],
       "category": "dev",
       "subcategory": "dev",
@@ -10157,11 +10414,11 @@
       "url": "/icons/dev/uWSGI.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:09.530Z"
+      "importedAt": "2026-02-09T02:50:48.513Z"
     },
     {
       "id": "local-vsphere-834a44",
-      "name": "vSphere",
+      "name": "vsphere",
       "keywords": [
         "vsphere",
         "vmware",
@@ -10179,7 +10436,7 @@
       "url": "/icons/dev/vSphere.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:10.044Z"
+      "importedAt": "2026-02-09T02:50:48.974Z"
     },
     {
       "id": "local-admin-user-4cf7dc",
@@ -10200,7 +10457,8 @@
         "user component",
         "admin user",
         "user role",
-        "access control"
+        "access control",
+        "user management"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10208,7 +10466,7 @@
       "url": "/icons/essentials/admin-user.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:10.539Z"
+      "importedAt": "2026-02-09T02:50:49.555Z"
     },
     {
       "id": "local-admin-e3afed",
@@ -10223,7 +10481,8 @@
         "admin api",
         "admin component",
         "administration",
-        "user management"
+        "user management",
+        "role management"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10231,7 +10490,7 @@
       "url": "/icons/essentials/admin.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:10.979Z"
+      "importedAt": "2026-02-09T02:50:49.953Z"
     },
     {
       "id": "local-application-layer-22e86f",
@@ -10256,7 +10515,7 @@
       "url": "/icons/essentials/application-layer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:11.511Z"
+      "importedAt": "2026-02-09T02:50:50.450Z"
     },
     {
       "id": "local-authentication-service-5ce936",
@@ -10279,7 +10538,7 @@
       "url": "/icons/essentials/authentication-service.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:12.039Z"
+      "importedAt": "2026-02-09T02:50:51.063Z"
     },
     {
       "id": "local-backend-services-e5d6b6",
@@ -10298,7 +10557,8 @@
         "services service",
         "services api",
         "services component",
-        "microservice"
+        "microservice",
+        "application"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10306,7 +10566,26 @@
       "url": "/icons/essentials/backend-services.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:12.473Z"
+      "importedAt": "2026-02-09T02:50:51.497Z"
+    },
+    {
+      "id": "local-business-suitcase-briefcase-8a96d0",
+      "name": "business suitcase briefcase",
+      "keywords": [
+        "business",
+        "suitcase",
+        "briefcase",
+        "travel",
+        "essentials",
+        "business service"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/business-suitcase-briefcase.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:50:52.116Z"
     },
     {
       "id": "local-captions-72f7d7",
@@ -10320,7 +10599,8 @@
         "captions service",
         "captions api",
         "captions component",
-        "subtitle"
+        "subtitle",
+        "media service"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10328,7 +10608,7 @@
       "url": "/icons/essentials/captions.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:12.964Z"
+      "importedAt": "2026-02-09T02:50:52.625Z"
     },
     {
       "id": "local-cart-order-8a4aab",
@@ -10353,7 +10633,7 @@
       "url": "/icons/essentials/cart-order.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:13.529Z"
+      "importedAt": "2026-02-09T02:50:53.139Z"
     },
     {
       "id": "local-check-list-icon-9691a9",
@@ -10364,6 +10644,7 @@
         "icon",
         "features",
         "evaluation",
+        "validation",
         "checklist",
         "task",
         "to-do",
@@ -10388,7 +10669,7 @@
       "url": "/icons/essentials/check-list-icon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:14.005Z"
+      "importedAt": "2026-02-09T02:50:53.651Z"
     },
     {
       "id": "local-ci-cd-pipeline-cdbebf",
@@ -10419,7 +10700,25 @@
       "url": "/icons/essentials/ci-cd-pipeline.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:14.573Z"
+      "importedAt": "2026-02-09T02:50:54.165Z"
+    },
+    {
+      "id": "local-crescent-moon-phase-f04831",
+      "name": "crescent moon phase",
+      "keywords": [
+        "crescent moon",
+        "moon phase",
+        "night sky",
+        "celestial",
+        "essentials"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/crescent-moon-phase.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:50:54.775Z"
     },
     {
       "id": "local-customer-ce2660",
@@ -10439,7 +10738,7 @@
       "url": "/icons/essentials/customer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:15.068Z"
+      "importedAt": "2026-02-09T02:50:55.343Z"
     },
     {
       "id": "local-dashboard-report-icon-1b3812",
@@ -10468,7 +10767,7 @@
       "url": "/icons/essentials/dashboard-report-icon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:15.558Z"
+      "importedAt": "2026-02-09T02:50:55.803Z"
     },
     {
       "id": "local-data-layer-254a5f",
@@ -10483,7 +10782,9 @@
         "data service",
         "data api",
         "data storage",
-        "data management"
+        "data management",
+        "database",
+        "data component"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10491,7 +10792,7 @@
       "url": "/icons/essentials/data-layer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:16.106Z"
+      "importedAt": "2026-02-09T02:50:56.769Z"
     },
     {
       "id": "local-data-sources-361538",
@@ -10517,7 +10818,7 @@
       "url": "/icons/essentials/data-sources.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:16.619Z"
+      "importedAt": "2026-02-09T02:50:57.235Z"
     },
     {
       "id": "local-data-storage-e1d5ca",
@@ -10536,7 +10837,8 @@
         "storage service",
         "storage layer",
         "database",
-        "local storage"
+        "local storage",
+        "data repository"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10544,7 +10846,7 @@
       "url": "/icons/essentials/data-storage.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:17.278Z"
+      "importedAt": "2026-02-09T02:50:57.850Z"
     },
     {
       "id": "local-database-layer-24b8e6",
@@ -10570,7 +10872,45 @@
       "url": "/icons/essentials/database-layer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:17.740Z"
+      "importedAt": "2026-02-09T02:50:58.359Z"
+    },
+    {
+      "id": "local-deploy-production-launch-dd8c6e",
+      "name": "deploy production launch",
+      "keywords": [
+        "deploy",
+        "production",
+        "launch",
+        "deployment service",
+        "devops",
+        "ci cd"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/deploy-production-launch.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:50:58.860Z"
+    },
+    {
+      "id": "local-developer-672caf",
+      "name": "developer",
+      "keywords": [
+        "developer",
+        "dev",
+        "programmer",
+        "software engineer",
+        "coding",
+        "development"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/developer.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:50:59.397Z"
     },
     {
       "id": "local-email-service-2f2b0e",
@@ -10593,36 +10933,26 @@
       "url": "/icons/essentials/email-service.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:18.236Z"
+      "importedAt": "2026-02-09T02:51:00.101Z"
     },
     {
-      "id": "local-end-user-4bb0db",
-      "name": "end user",
+      "id": "local-employee-person-98a08d",
+      "name": "employee person",
       "keywords": [
-        "end",
+        "employee",
+        "person",
         "user",
-        "account",
-        "profile",
-        "end user",
-        "client",
-        "customer",
-        "essentials",
-        "ui",
-        "end service",
-        "end api",
-        "end component",
-        "user service",
-        "user api",
-        "user component",
-        "end user service"
+        "staff",
+        "employee service",
+        "user component"
       ],
       "category": "essentials",
       "subcategory": "essentials",
       "storageSource": "local",
-      "url": "/icons/essentials/end-user.svg",
+      "url": "/icons/essentials/employee-person.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:18.777Z"
+      "importedAt": "2026-02-09T02:51:00.718Z"
     },
     {
       "id": "local-external-services-2f9b41",
@@ -10642,7 +10972,8 @@
         "services service",
         "services api",
         "services component",
-        "third-party"
+        "third-party",
+        "microservice"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10650,7 +10981,7 @@
       "url": "/icons/essentials/external-services.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:19.252Z"
+      "importedAt": "2026-02-09T02:51:01.120Z"
     },
     {
       "id": "local-frontend-layer-bbf748",
@@ -10667,7 +10998,11 @@
         "frontend layer",
         "user interface",
         "web development",
-        "client component"
+        "client component",
+        "ui layer",
+        "presentation layer",
+        "client",
+        "web application"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10675,7 +11010,7 @@
       "url": "/icons/essentials/frontend-layer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:19.897Z"
+      "importedAt": "2026-02-09T02:51:01.634Z"
     },
     {
       "id": "local-home-page-cfe6e3",
@@ -10703,7 +11038,25 @@
       "url": "/icons/essentials/home-page.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:20.376Z"
+      "importedAt": "2026-02-09T02:51:02.150Z"
+    },
+    {
+      "id": "local-http-client-96b88d",
+      "name": "http client",
+      "keywords": [
+        "http client",
+        "api client",
+        "http request",
+        "web service",
+        "essentials"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/http-client.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:51:02.680Z"
     },
     {
       "id": "local-implementation-cube-1d6b28",
@@ -10730,7 +11083,7 @@
       "url": "/icons/essentials/implementation-cube.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:20.833Z"
+      "importedAt": "2026-02-09T02:51:03.375Z"
     },
     {
       "id": "local-input-324118",
@@ -10745,7 +11098,9 @@
         "input service",
         "input api",
         "input component",
-        "input field"
+        "input field",
+        "user input",
+        "form component"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10753,7 +11108,26 @@
       "url": "/icons/essentials/input.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:21.267Z"
+      "importedAt": "2026-02-09T02:51:03.911Z"
+    },
+    {
+      "id": "local-integration-merge-40b67c",
+      "name": "integration merge",
+      "keywords": [
+        "integration",
+        "merge",
+        "data integration",
+        "data merge",
+        "service",
+        "component"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/integration-merge.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:51:04.507Z"
     },
     {
       "id": "local-load-balancer-50382c",
@@ -10781,7 +11155,7 @@
       "url": "/icons/essentials/load-balancer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:21.758Z"
+      "importedAt": "2026-02-09T02:51:05.221Z"
     },
     {
       "id": "local-login-99dea7",
@@ -10798,7 +11172,9 @@
         "auth",
         "auth service",
         "authentication api",
-        "user component"
+        "user component",
+        "user login",
+        "access control"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10806,7 +11182,26 @@
       "url": "/icons/essentials/login.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:22.159Z"
+      "importedAt": "2026-02-09T02:51:05.733Z"
+    },
+    {
+      "id": "local-logout-0323de",
+      "name": "logout",
+      "keywords": [
+        "logout",
+        "sign out",
+        "authentication",
+        "user",
+        "session",
+        "essentials"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/logout.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:51:06.186Z"
     },
     {
       "id": "local-message-queue-56b625",
@@ -10832,7 +11227,7 @@
       "url": "/icons/essentials/message-queue.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:22.765Z"
+      "importedAt": "2026-02-09T02:51:06.940Z"
     },
     {
       "id": "local-monitoring-alert-5f4cf5",
@@ -10857,7 +11252,44 @@
       "url": "/icons/essentials/monitoring-alert.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:23.668Z"
+      "importedAt": "2026-02-09T02:51:07.423Z"
+    },
+    {
+      "id": "local-monitoring-health-794b14",
+      "name": "monitoring health",
+      "keywords": [
+        "monitoring",
+        "health monitoring",
+        "health service",
+        "system health",
+        "performance monitoring"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/monitoring-health.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:51:07.986Z"
+    },
+    {
+      "id": "local-network-subnet-ad522f",
+      "name": "network subnet",
+      "keywords": [
+        "network",
+        "subnet",
+        "network layer",
+        "ip address",
+        "routing",
+        "essentials"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/network-subnet.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:51:08.457Z"
     },
     {
       "id": "local-notification-service-9ad9ac",
@@ -10882,7 +11314,7 @@
       "url": "/icons/essentials/notification-service.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:24.133Z"
+      "importedAt": "2026-02-09T02:51:08.917Z"
     },
     {
       "id": "local-output-terminal-81baec",
@@ -10908,7 +11340,7 @@
       "url": "/icons/essentials/output-terminal.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:24.656Z"
+      "importedAt": "2026-02-09T02:51:09.386Z"
     },
     {
       "id": "local-payment-gateway-credit-card-icon-7c5530",
@@ -10937,7 +11369,7 @@
       "url": "/icons/essentials/payment-gateway-credit-card-icon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:25.249Z"
+      "importedAt": "2026-02-09T02:51:09.935Z"
     },
     {
       "id": "local-payment-service-fac560",
@@ -10951,7 +11383,8 @@
         "fintech",
         "essentials",
         "payment api",
-        "payment gateway"
+        "payment gateway",
+        "financial"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10959,7 +11392,26 @@
       "url": "/icons/essentials/payment-service.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:25.718Z"
+      "importedAt": "2026-02-09T02:51:10.549Z"
+    },
+    {
+      "id": "local-person-female-0b8c49",
+      "name": "person female",
+      "keywords": [
+        "person",
+        "female",
+        "user",
+        "identity",
+        "profile",
+        "component"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/person-female.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:51:11.045Z"
     },
     {
       "id": "local-presentation-layer-d9b331",
@@ -10976,7 +11428,8 @@
         "presentation api",
         "presentation component",
         "ui layer",
-        "user interface"
+        "user interface",
+        "frontend component"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -10984,7 +11437,7 @@
       "url": "/icons/essentials/presentation-layer.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:28.739Z"
+      "importedAt": "2026-02-09T02:51:11.569Z"
     },
     {
       "id": "local-process-b6ec7a",
@@ -11000,7 +11453,9 @@
         "process api",
         "process component",
         "process flow",
-        "business process"
+        "business process",
+        "service",
+        "module"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -11008,7 +11463,7 @@
       "url": "/icons/essentials/process.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:29.246Z"
+      "importedAt": "2026-02-09T02:51:12.009Z"
     },
     {
       "id": "local-realtime-icon-e609b7",
@@ -11038,7 +11493,26 @@
       "url": "/icons/essentials/realtime-icon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:29.828Z"
+      "importedAt": "2026-02-09T02:51:12.639Z"
+    },
+    {
+      "id": "local-server-system-e33b20",
+      "name": "server system",
+      "keywords": [
+        "server",
+        "server system",
+        "infrastructure",
+        "hosting",
+        "service",
+        "component"
+      ],
+      "category": "essentials",
+      "subcategory": "essentials",
+      "storageSource": "local",
+      "url": "/icons/essentials/server-system.svg",
+      "attribution": "Local",
+      "license": "Proprietary",
+      "importedAt": "2026-02-09T02:51:13.100Z"
     },
     {
       "id": "local-start-a6122a",
@@ -11053,7 +11527,8 @@
         "start service",
         "start api",
         "start component",
-        "service"
+        "service",
+        "startup"
       ],
       "category": "essentials",
       "subcategory": "essentials",
@@ -11061,7 +11536,7 @@
       "url": "/icons/essentials/start.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:30.372Z"
+      "importedAt": "2026-02-09T02:51:13.491Z"
     },
     {
       "id": "local-step-forward-7a9e87",
@@ -11089,7 +11564,7 @@
       "url": "/icons/essentials/step-forward.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:30.850Z"
+      "importedAt": "2026-02-09T02:51:13.904Z"
     },
     {
       "id": "local-student-f5c0a1",
@@ -11108,7 +11583,7 @@
       "url": "/icons/essentials/student.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:31.271Z"
+      "importedAt": "2026-02-09T02:51:14.532Z"
     },
     {
       "id": "local-tags-189f63",
@@ -11131,7 +11606,7 @@
       "url": "/icons/essentials/tags.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:32.878Z"
+      "importedAt": "2026-02-09T02:51:15.053Z"
     },
     {
       "id": "local-timeline-3d1f92",
@@ -11154,7 +11629,7 @@
       "url": "/icons/essentials/timeline.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:33.515Z"
+      "importedAt": "2026-02-09T02:51:15.710Z"
     },
     {
       "id": "local-user-benefits-d382af",
@@ -11183,7 +11658,7 @@
       "url": "/icons/essentials/user-benefits.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:34.084Z"
+      "importedAt": "2026-02-09T02:51:16.134Z"
     },
     {
       "id": "local-user-interface-ui-icon-09306c",
@@ -11217,7 +11692,7 @@
       "url": "/icons/essentials/user-interface-ui-icon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:34.578Z"
+      "importedAt": "2026-02-09T02:51:16.627Z"
     },
     {
       "id": "local-user-service-653647",
@@ -11244,7 +11719,7 @@
       "url": "/icons/essentials/user-service.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:35.050Z"
+      "importedAt": "2026-02-09T02:51:17.036Z"
     },
     {
       "id": "local-web-application-icon-3073ca",
@@ -11278,7 +11753,7 @@
       "url": "/icons/essentials/web-application-icon.svg",
       "attribution": "Local",
       "license": "Proprietary",
-      "importedAt": "2026-02-09T01:37:35.606Z"
+      "importedAt": "2026-02-09T02:51:17.509Z"
     }
   ]
 }

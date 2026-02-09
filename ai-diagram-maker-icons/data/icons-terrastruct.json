@@ -64,6 +64,7 @@
       "name": "client light bg",
       "keywords": [
         "client",
+        "client layer",
         "aws",
         "cloud",
         "frontend",
@@ -5189,6 +5190,7 @@
         "qldb",
         "ledger",
         "database",
+        "vector database",
         "aws",
         "cloud database"
       ],
