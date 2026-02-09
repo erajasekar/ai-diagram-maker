@@ -161,7 +161,7 @@ function isPropertyLine(line: string): boolean {
  */
 function isSpecialConstruct(nodeId: string): boolean {
     const specialConstructs = [
-        'title', 'label', 'style', 'classes', 'vars', 'layers', 'scenarios', 'steps'
+        'title', 'label', 'style', 'classes', 'vars', 'layers', 'scenarios', 'steps', 'notes'
     ];
 
     return specialConstructs.includes(nodeId.toLowerCase());
