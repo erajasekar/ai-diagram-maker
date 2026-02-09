@@ -1,7 +1,8 @@
 # Nodes Icons Availability Analyses
 
 | Nodes | Present | URL | Matched |
-|-------|---------|-----|---------|\n| admin | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/admin.svg" width="24" height="24" /> | - [ ] |
+|-------|---------|-----|---------|
+| admin | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/admin.svg" width="24" height="24" /> | - [ ] |
 | administrator | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/admin.svg" width="24" height="24" /> | - [ ] |
 | amazon cloudfront | - [x] | <img src="https://icons.terrastruct.com/aws%2FNetworking%20%26%20Content%20Delivery%2FAmazon-CloudFront.svg" width="24" height="24" /> | - [ ] |
 | amazon rds postgresql | - [x] | <img src="https://icons.terrastruct.com/aws%2FDatabase%2FAmazon-RDS_PostgreSQL_instance_light-bg.svg" width="24" height="24" /> | - [ ] |
