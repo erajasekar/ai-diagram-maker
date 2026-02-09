@@ -3,7 +3,6 @@
 | Nodes | Present | URL | Matched |
 |-------|---------|-----|---------|
 | notes | - [x] | <img src="https://icons.terrastruct.com/essentials%2F263-notepad.svg" width="24" height="24" /> | - [ ] |
-| legend | - [x] | <img src="https://icons.aidiagrammaker.com/icons/dev/Blender.svg" width="24" height="24" /> | - [ ] |
 | start | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/start.svg" width="24" height="24" /> | - [ ] |
 | user | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/user-service.svg" width="24" height="24" /> | - [ ] |
 | VPC Network | - [x] | <img src="https://icons.terrastruct.com/aws%2FNetworking%20%26%20Content%20Delivery%2FAmazon-VPC_Network-Access-Control-List_light-bg.svg" width="24" height="24" /> | - [ ] |

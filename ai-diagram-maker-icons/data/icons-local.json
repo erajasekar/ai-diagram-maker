@@ -2304,8 +2304,6 @@
         "envoy",
         "proxy",
         "service mesh",
-        "api gateway",
-        "dev",
         "microservices"
       ],
       "category": "dev",
@@ -7011,7 +7009,6 @@
         "traefik",
         "proxy",
         "load balancer",
-        "api gateway",
         "dev",
         "network"
       ],
