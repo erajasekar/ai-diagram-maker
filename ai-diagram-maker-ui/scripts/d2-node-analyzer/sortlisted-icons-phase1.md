@@ -73,7 +73,6 @@
 | home page | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/home-page.svg" width="24" height="24" /> | - [ ] |
 | http client | - [x] | <img src="https://icons.aidiagrammaker.com/icons/dev/Insomnia.svg" width="24" height="24" /> | - [ ] |
 | implementation | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/implementation-cube.svg" width="24" height="24" /> | - [ ] |
-| init | - [x] | <img src="https://icons.aidiagrammaker.com/icons/dev/Minitab.svg" width="24" height="24" /> | - [ ] |
 | input | - [x] | <img src="https://icons.aidiagrammaker.com/icons/essentials/input.svg" width="24" height="24" /> | - [ ] |
 | integration layer | - [x] | <img src="https://icons.terrastruct.com/azure%2FIntegration%20Service%20Color%2FIntegration%20Accounts.svg" width="24" height="24" /> | - [ ] |
 | internet | - [x] | <img src="https://icons.aidiagrammaker.com/icons/dev/Internet-Explorer-10-(ie10).svg" width="24" height="24" /> | - [ ] |
