@@ -118,6 +118,52 @@ export async function generateMetadataWithAI(
 }
 
 /**
+ * Get relevant secondary qualifiers for a token based on common software engineering patterns
+ * @param token - The base keyword token
+ * @returns Array of relevant secondary qualifiers (max 3)
+ */
+function getRelevantQualifiers(token: string): string[] {
+  const qualifierMap: Record<string, string[]> = {
+    // Payment related
+    payment: ["service", "api", "gateway"],
+    billing: ["service", "api", "gateway"],
+    checkout: ["service", "api"],
+    
+    // Authentication related
+    auth: ["service", "api", "gateway"],
+    authentication: ["service", "api", "module"],
+    login: ["service", "api"],
+    
+    // User/Customer related
+    customer: ["service", "api", "component"],
+    user: ["service", "api", "component"],
+    client: ["service", "api", "layer"],
+    
+    // Data related
+    data: ["layer", "service", "api"],
+    database: ["service", "server"],
+    storage: ["service", "layer"],
+    
+    // Order/Transaction related
+    order: ["service", "api", "microservice"],
+    transaction: ["service", "api"],
+    
+    // Messaging/Communication
+    message: ["service", "api", "gateway"],
+    notification: ["service", "api"],
+    email: ["service", "api"],
+    
+    // General services
+    search: ["service", "api"],
+    analytics: ["service", "api"],
+    monitoring: ["service", "api"],
+  };
+  
+  // Return specific qualifiers if defined, otherwise return default set
+  return qualifierMap[token] || ["service", "api", "component"];
+}
+
+/**
  * Fallback heuristic metadata generation
  * Used when Claude API is not available
  */
@@ -139,12 +185,29 @@ function generateMetadataFallback(iconName: string): MetadataGenerationResult {
   // Add common synonyms based on keywords
   const keywords = new Set(nameTokens);
 
+  // Software engineering secondary qualifiers
+  const secondaryQualifiers = ["service", "api", "server", "gateway", "layer", "module", "component", "microservice"];
+  
+  // For each base token, add relevant secondary qualifiers
+  nameTokens.forEach(token => {
+    // Add secondary qualifiers for common software engineering nouns
+    if (!secondaryQualifiers.includes(token)) {
+      // Add the most relevant secondary qualifiers (limit to 3 per token)
+      const relevantQualifiers = getRelevantQualifiers(token);
+      relevantQualifiers.forEach(qualifier => {
+        keywords.add(`${token} ${qualifier}`);
+      });
+    }
+  });
+
   // Add synonyms
   if (nameTokens.some((t) => ["db", "database"].includes(t))) {
     keywords.add("database");
     keywords.add("db");
     keywords.add("storage");
     keywords.add("data");
+    keywords.add("database service");
+    keywords.add("db server");
   }
 
   if (nameTokens.some((t) => ["server", "compute"].includes(t))) {
@@ -156,12 +219,33 @@ function generateMetadataFallback(iconName: string): MetadataGenerationResult {
   if (nameTokens.some((t) => ["cloud", "aws", "azure", "gcp"].includes(t))) {
     keywords.add("cloud");
     keywords.add("hosting");
+    keywords.add("cloud service");
   }
 
   if (nameTokens.some((t) => ["user", "account", "profile"].includes(t))) {
     keywords.add("user");
     keywords.add("account");
     keywords.add("profile");
+    keywords.add("user service");
+  }
+
+  if (nameTokens.some((t) => ["payment", "billing", "checkout"].includes(t))) {
+    keywords.add("payment service");
+    keywords.add("payment api");
+    keywords.add("payment gateway");
+  }
+
+  if (nameTokens.some((t) => ["auth", "authentication", "login"].includes(t))) {
+    keywords.add("auth");
+    keywords.add("authentication");
+    keywords.add("auth service");
+    keywords.add("authentication api");
+  }
+
+  if (nameTokens.some((t) => ["customer", "client"].includes(t))) {
+    keywords.add("customer");
+    keywords.add("client");
+    keywords.add("customer service");
   }
 
   // Determine category based on keywords

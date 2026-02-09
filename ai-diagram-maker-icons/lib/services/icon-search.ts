@@ -63,6 +63,16 @@ class IconSearchService {
   }
 
   /**
+   * Normalize search query by replacing hyphens and underscores with spaces
+   * This allows queries like "payment-service" to match "payment service"
+   * @param query The raw search query
+   * @returns Normalized search query
+   */
+  private normalizeQuery(query: string): string {
+    return query.replace(/[-_]/g, ' ').trim();
+  }
+
+  /**
    * Search for icons based on query and filters
    * @param request Search request with query and filters
    * @returns SearchResult with matched icons and metadata
@@ -76,12 +86,18 @@ class IconSearchService {
       throw new Error("Search index not initialized");
     }
 
+    // Normalize query to handle hyphens and underscores
+    const normalizedQuery = this.normalizeQuery(request.query);
+
     const offset = request.offset || 0;
     const limit = request.limit || 20;
 
+    // Create a normalized request with the updated query
+    const normalizedRequest = { ...request, query: normalizedQuery };
+
     // If source is specified, use single-source search (current behavior)
-    if (request.source) {
-      return this._searchSingleSource(request, request.source, offset, limit, startTime);
+    if (normalizedRequest.source) {
+      return this._searchSingleSource(normalizedRequest, normalizedRequest.source, offset, limit, startTime);
     }
 
     // If no source specified, use priority-based multi-source search
@@ -91,14 +107,14 @@ class IconSearchService {
     // If searchSourcePriority is empty, search all icons from all sources
     if (searchSourcePriority.length === 0) {
       console.log(`RAJA [IconSearch] No source priority set, searching all icons from all sources`);
-      return this._searchAllSources(request, offset, limit, startTime);
+      return this._searchAllSources(normalizedRequest, offset, limit, startTime);
     }
 
     console.log(`RAJA [IconSearch] No source specified, using priority order: ${searchSourcePriority.join(" -> ")}`);
 
     // Search sources in priority order, return results from first source with matches
     for (const source of searchSourcePriority) {
-      const result = await this._searchSingleSource(request, source, offset, limit, startTime);
+      const result = await this._searchSingleSource(normalizedRequest, source, offset, limit, startTime);
       
       if (result.total > 0) {
         console.log(`RAJA [IconSearch] Found ${result.total} results in source: ${source}`);
@@ -115,7 +131,7 @@ class IconSearchService {
     return {
       icons: [],
       total: 0,
-      query: request.query,
+      query: normalizedRequest.query,
       took: parseFloat(took.toFixed(2)),
     };
   }
