@@ -39,6 +39,7 @@ export interface D2Node {
     label?: string;
     labelExplicit?: boolean;
     shape?: string;
+    icon?: string;
     style?: D2Style;
     fields?: D2Field[];
     near?: string;

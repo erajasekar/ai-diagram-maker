@@ -43,6 +43,11 @@ export function generateLayerNodeCode(node: D2Node): string {
         lines.push(`  shape: ${node.shape}`);
     }
 
+    // Add outer icon if exists
+    if (node.icon) {
+        lines.push(`  icon: "${node.icon}"`);
+    }
+
     // Add outer styles
     if (node.style) {
         Object.entries(node.style).forEach(([key, value]) => {
@@ -148,6 +153,11 @@ function generateNestedChildBlock(child: D2Node, nodeId: string, idx: number): s
         lines.push(`    shape: ${child.shape}`);
     }
 
+    // child icon
+    if (child.icon) {
+        lines.push(`    icon: "${child.icon}"`);
+    }
+
     // child styles
     if (child.style) {
         Object.entries(child.style).forEach(([key, value]) => {
@@ -224,6 +234,7 @@ export function generateNodeCode(node: D2Node): string {
     // Check if we can use inline label syntax (label only, no other properties)
     const hasOnlyLabel = node.label &&
         !node.shape &&
+        !node.icon &&
         (!node.style || Object.keys(node.style).length === 0) &&
         (!node.fields || node.fields.length === 0);
 
@@ -240,6 +251,11 @@ export function generateNodeCode(node: D2Node): string {
     // Add shape if exists
     if (node.shape && node.shape !== node.id) {
         lines.push(`  shape: ${node.shape}`);
+    }
+
+    // Add icon if exists
+    if (node.icon) {
+        lines.push(`  icon: "${node.icon}"`);
     }
 
     if (node.label && node.label !== node.id) {

@@ -134,6 +134,9 @@ export const NODE_BLOCK_REGEX = /^([A-Za-z_][\w\-]*)\s*:\s*\{/;
 /** Matches icon property line in D2 */
 export const ICON_PROPERTY_REGEX = /^\s*icon:/;
 
+/** Extracts icon URL from icon property line */
+export const ICON_VALUE_REGEX = /^\s*icon:\s*(?:"([^"]+)"|'([^']+)'|([^\s}]+))/;
+
 /** Extracts node ID and label from block definition (e.g., "nodeId: Label Text {") */
 export const NODE_BLOCK_WITH_LABEL_REGEX = /^([^:{]+):\s*(.+?)\s*\{/;
 

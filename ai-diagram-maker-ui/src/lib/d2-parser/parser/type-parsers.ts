@@ -4,7 +4,7 @@ import type { D2ConnectionType } from '../constants';
 import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
 import { DEFAULT_D2_STYLES, STYLE_PREFIX, SHAPE_PREFIX, LABEL_PREFIX, NEAR_PREFIX, MD_TOKEN, MD_END, COMMENT_HASH, COMMENT_SLASH } from '@/lib/d2-parser/constants';
-import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, EDGE_MATCH_COMPLEX_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, EDGE_MATCH_COMPLEX_REGEX, ICON_VALUE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 // Helper to parse inline style/constraint block content
 function parseInlineConstraint(str: string | undefined): { constraint?: string; style?: D2Style } {
@@ -190,8 +190,8 @@ function createFieldNodeFromMatch(fieldMatch: RegExpMatchArray, fieldType: strin
 /**
  * Parse child node properties from child lines
  */
-function parseChildNodeProperties(childLines: string[]): { shape?: string; label?: string; labelExplicit?: boolean; style: D2Style; markdownContent?: string } {
-    const result: { shape?: string; label?: string; labelExplicit?: boolean; style: D2Style; markdownContent?: string } = { style: {} };
+function parseChildNodeProperties(childLines: string[]): { shape?: string; icon?: string; label?: string; labelExplicit?: boolean; style: D2Style; markdownContent?: string } {
+    const result: { shape?: string; icon?: string; label?: string; labelExplicit?: boolean; style: D2Style; markdownContent?: string } = { style: {} };
     let inMarkdown = false;
     const mdLines: string[] = [];
 
@@ -214,6 +214,11 @@ function parseChildNodeProperties(childLines: string[]): { shape?: string; label
 
         if (t.startsWith(SHAPE_PREFIX)) {
             result.shape = t.replace(SHAPE_PREFIX, '').trim();
+        } else if (t.startsWith('icon:')) {
+            const iconMatch = t.match(ICON_VALUE_REGEX);
+            if (iconMatch) {
+                result.icon = iconMatch[1] || iconMatch[2] || iconMatch[3] || '';
+            }
         } else if (t.startsWith(LABEL_PREFIX) && !t.includes(MD_TOKEN)) {
             result.label = t.replace(LABEL_PREFIX, '').trim().replace(/^['"]|['"]$/g, '');
             result.labelExplicit = true;
@@ -308,6 +313,7 @@ function extractNestedChildren(code: string, parentStartLine: number): D2Node[] 
         // Parse child properties
         const props = parseChildNodeProperties(childLines);
         if (props.shape) childNode.shape = props.shape;
+        if (props.icon) childNode.icon = props.icon;
         if (props.label) {
             childNode.label = props.label;
             childNode.labelExplicit = props.labelExplicit;
@@ -330,6 +336,7 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
     label?: string;
     labelExplicit?: boolean;
     near?: string;
+    icon?: string;
     markdownContent?: string;
     style: D2Style;
     fields: D2Field[];
@@ -340,6 +347,7 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
         label?: string;
         labelExplicit?: boolean;
         near?: string;
+        icon?: string;
         markdownContent?: string;
         style: D2Style;
         fields: D2Field[];
@@ -378,6 +386,11 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
 
         if (line.startsWith(SHAPE_PREFIX)) {
             result.shape = line.replace(SHAPE_PREFIX, '').trim();
+        } else if (line.startsWith('icon:')) {
+            const iconMatch = line.match(ICON_VALUE_REGEX);
+            if (iconMatch) {
+                result.icon = iconMatch[1] || iconMatch[2] || iconMatch[3] || '';
+            }
         } else if (line.startsWith(LABEL_PREFIX) && line.includes(MD_TOKEN)) {
             // Collect multiline markdown for label: |md blocks
             const mdResult = parseMarkdownContent(lines, i);
@@ -584,6 +597,7 @@ function handleLayerNodeExtras(node: D2Node, code: string, startLine: number): v
  */
 function applyNodeProps(node: D2Node, props: ReturnType<typeof parseNodePropertiesFromLines>): void {
     if (props.shape) node.shape = props.shape;
+    if (props.icon) node.icon = props.icon;
     if (props.label) {
         node.label = props.label;
         node.labelExplicit = props.labelExplicit;
