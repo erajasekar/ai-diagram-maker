@@ -68,7 +68,8 @@ export async function GET(request: NextRequest) {
             }
 
             const data = await response.json();
-            console.log(`✅ Icon search success: found ${data.icons?.length || 0} results for "${query}"`);
+            const urls = (data.icons || []).map((i: { url?: string }) => i?.url).filter(Boolean);
+            console.log(`✅ Icon search success: found ${data.icons?.length || 0} results for "${query}", urls: ${urls.join(', ') || '(none)'}`);
 
             // Normalize response format: API returns 'icons' but client expects 'results'
             return NextResponse.json({
