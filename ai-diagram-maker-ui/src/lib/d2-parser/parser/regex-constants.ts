@@ -144,3 +144,9 @@ export const buildNodeBlockPattern = (escapedNodeId: string): RegExp =>
 /** Builds pattern to extract node ID for exact matching */
 export const buildNodeIdExtractionPattern = (escapedNodeId: string): RegExp =>
     new RegExp(`^\\s*(${escapedNodeId})\\s*:`);
+
+/** Regex to check if a line contains any edge arrow types */
+export const HAS_EDGE_ARROW_REGEX = /->/;
+
+/** Matches edge definition at start of line for validation */
+export const EDGE_VALIDATION_REGEX = /^([A-Za-z_][\w\-]*)\s*(->|<-|-->|<--)\s*([A-Za-z_][\w\-]*)/;

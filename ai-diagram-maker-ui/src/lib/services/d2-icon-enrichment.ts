@@ -9,6 +9,10 @@ import {
     insertIconIntoNode,
     nodeHasIcon
 } from './d2-node-extraction';
+import {
+    EDGE_VALIDATION_REGEX,
+    HAS_EDGE_ARROW_REGEX
+} from '@/lib/d2-parser/parser/regex-constants';
 
 /**
  * Extract edges from D2 code for validation purposes
@@ -20,16 +24,11 @@ function extractEdgesForValidation(d2Code: string): string[] {
 
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i].trim();
-
-        // Look for lines that contain edge operators at the start
-        // This matches: NodeA -> NodeB (with any label/block after)
-        const edgeMatch = trimmed.match(/^([A-Za-z_][\w\-]*)\s*(->|<-|-->|<--)\s*([A-Za-z_][\w\-]*)/);
+        const edgeMatch = trimmed.match(EDGE_VALIDATION_REGEX);
 
         if (edgeMatch) {
             const [, source, operator, target] = edgeMatch;
-            // Create a unique identifier for this edge (source -> target)
-            const edgeId = `${source} ${operator} ${target}`;
-            edges.push(`Line ${i + 1}: ${edgeId}`);
+            edges.push(`Line ${i + 1}: ${source} ${operator} ${target}`);
         }
     }
 
@@ -52,7 +51,7 @@ export async function enrichD2WithIcons(
         }
 
         // Filter nodes that already have icons
-        const nodesToEnrich = nodes.filter(node => !nodeHasIcon(d2Code, node.id));
+        const nodesToEnrich = nodes.filter(node => !nodeHasIcon(d2Code, node.id, node.range.start));
 
         if (nodesToEnrich.length === 0) {
             return { enrichedCode: d2Code, iconCount: 0 };
@@ -81,7 +80,7 @@ export async function enrichD2WithIcons(
 
             if (iconUrl) {
                 const previousCode = enrichedCode;
-                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl);
+                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start);
 
                 // Validate that we didn't corrupt edges
                 const newEdges = extractEdgesForValidation(enrichedCode);
@@ -134,8 +133,8 @@ export async function enrichD2WithIconsProgressive(
 
         // Process nodes one by one
         for (const node of nodes) {
-            // Skip if node already has icon
-            if (nodeHasIcon(enrichedCode, node.id)) {
+            // Skip if node already has icon (check specific block)
+            if (nodeHasIcon(enrichedCode, node.id, node.range.start)) {
                 continue;
             }
 
@@ -143,7 +142,7 @@ export async function enrichD2WithIconsProgressive(
             const iconUrl = await searchIcon(query);
 
             if (iconUrl) {
-                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl);
+                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start);
                 iconCount++;
             } else {
                 failedNodes.push(node.id);
