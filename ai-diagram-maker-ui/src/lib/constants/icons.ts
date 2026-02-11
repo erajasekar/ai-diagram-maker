@@ -4,13 +4,11 @@
 
 /**
  * Icon cache configuration
- * Note: Caching is fully implemented in @/lib/utils/icon-cache.ts
- * This config is used by the cache utility to store/retrieve icon search results
+ * Note: Server-side caching is implemented in /src/app/api/icons/search/route.ts
+ * Uses Redis/Memory cache based on CACHE_PROVIDER environment variable
  */
 export const ICON_CACHE_CONFIG = {
-    STORAGE_KEY: 'icon-search-cache',
-    EXPIRY_MS: 7 * 24 * 60 * 60 * 1000, // 7 days
-    MAX_ENTRIES: 500,
+    EXPIRY_MS: 7 * 24 * 60 * 60 * 1000, // 7 days - used for cache TTL
 } as const;
 
 /**

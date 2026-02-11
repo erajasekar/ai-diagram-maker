@@ -1,10 +1,10 @@
 /**
  * Icon search service - handles API communication for icon searches
+ * Server-side caching is handled in the API route using Redis/Memory cache
  */
 
 import type { IconSearchResult } from '@/types/icons';
 import { ICON_ENRICHMENT_CONFIG } from '@/lib/constants/icons';
-import { getCachedIcon, cacheIcon } from '@/lib/utils/icon-cache';
 import { logIconSearchAction, trackMissingIconAction } from '@/app/actions/icon-analytics-actions';
 
 /**
@@ -53,7 +53,8 @@ async function searchIconAPI(query: string): Promise<string | null> {
 }
 
 /**
- * Search for icon URL with caching and intelligent fallbacks
+ * Search for icon URL with server-side caching
+ * Caching is handled in the API route using Redis/Memory cache based on CACHE_PROVIDER
  */
 export async function searchIcon(query: string): Promise<string | null> {
     if (!query || query.trim() === '') {
@@ -62,28 +63,9 @@ export async function searchIcon(query: string): Promise<string | null> {
 
     const normalizedQuery = query.trim();
 
-    // Check cache first
-    const cached = getCachedIcon(normalizedQuery);
-    if (cached !== undefined) {
-        console.log(`💾 Cache hit for "${normalizedQuery}": ${cached ? 'found' : 'no result'}`);
-        
-        // Track analytics even for cached results
-        if (cached) {
-            // Log successful search (async, don't block)
-            logIconSearchAction(normalizedQuery, cached)
-                .catch(err => console.error('Failed to log icon search:', err));
-        } else {
-            // Track missing icon (async, don't block)
-            trackMissingIconAction(normalizedQuery)
-                .catch(err => console.error('Failed to track missing icon:', err));
-        }
-        
-        return cached;
-    }
-
     console.log(`🔍 Searching icon for: "${normalizedQuery}"`);
 
-    // Search using API fuzzy matching
+    // Search using API (which has server-side Redis/Memory cache)
     const iconUrl = await searchIconAPI(normalizedQuery);
 
     if (iconUrl) {
@@ -99,9 +81,6 @@ export async function searchIcon(query: string): Promise<string | null> {
         trackMissingIconAction(normalizedQuery)
             .catch(err => console.error('Failed to track missing icon:', err));
     }
-
-    // Cache result (even if null)
-    cacheIcon(normalizedQuery, iconUrl);
 
     return iconUrl;
 }

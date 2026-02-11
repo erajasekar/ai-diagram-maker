@@ -135,6 +135,7 @@ function shouldUseImageShape(node: NodeContext): boolean {
   
   // Use image shape for very short labels with minimal connections
   // (e.g., "AWS", "DB", "API" - likely logos/icons)
+  // Make sure nodeLabel length and connection count are easily updatable from constants
   if (node.labelLength && node.labelLength <= 3 && node.connectionCount <= 1) {
     return true;
   }

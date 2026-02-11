@@ -14,7 +14,6 @@ import { D2CodeSource } from '@/lib/diagram-types';
 import { createConversationAction } from '@/app/actions/diagram-actions';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
 import { enrichD2WithIcons } from '@/lib/services/d2-icon-enrichment';
-import { initializeIconCache } from '@/lib/utils/icon-cache';
 
 interface UseChatInterfaceProps {
   currentD2CodeRef: React.RefObject<string>;
@@ -98,11 +97,6 @@ export const useChatInterface = ({
   useEffect(() => {
     iconsEnabledRef.current = iconsEnabled;
   }, [iconsEnabled]);
-
-  // Initialize icon cache on mount
-  useEffect(() => {
-    initializeIconCache();
-  }, []);
 
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
