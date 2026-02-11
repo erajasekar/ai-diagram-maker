@@ -71,19 +71,37 @@ Server: {
 
 ## UX Recommendations
 
-### Solution 1: AI-Driven Shape Intelligence ⭐ **PRIMARY RECOMMENDATION**
+> **Architecture Note**: The following solutions are designed around a Hybrid Architecture where icon selection intelligence lives in the Icon Service (AI-powered, globally cached) and shape optimization lives in the UI App (heuristic-based, fast). For detailed architectural analysis, rationale, and implementation specifications, see [`docs/architecture-ai-icon-intelligence.md`](./architecture-ai-icon-intelligence.md).
 
-Let the AI make smart decisions about when to use `shape: image` automatically.
+### Solution 1: Intelligent Icon Enhancement (Hybrid Approach) ⭐ **PRIMARY RECOMMENDATION**
+
+Combine smart icon selection (AI-powered in Icon Service) with heuristic-based shape optimization (in UI App) for optimal results.
+
+#### Architecture Overview
+
+This solution splits responsibilities intelligently:
+
+1. **Icon Selection** → Icon Search Service (AI-powered)
+   - Uses AI to pick the best icon from top N search results
+   - Globally cached for efficiency
+   - Reusable by all applications
+
+2. **Shape Decision** → UI App (Heuristic-based)
+   - Fast, deterministic rules based on node context
+   - Has full D2 diagram structure
+   - No LLM latency or costs
+
+**See detailed architecture analysis**: [`docs/architecture-ai-icon-intelligence.md`](./architecture-ai-icon-intelligence.md)
 
 #### How It Works
 
 1. Keep the existing single toggle button (Sparkles icon)
-2. When icons are enabled, the enrichment service analyzes each node
-3. AI decides intelligently:
-   - **Add `icon` only** - for labeled nodes, containers, or nodes with connections
-   - **Add `icon` + `shape: image`** - for single-purpose nodes, technology logos, minimal labels
+2. When icons are enabled, the enrichment service:
+   - Calls **Smart Icon Search API** to get the best icon for each node
+   - Applies **local heuristic rules** to decide if `shape: image` should be used
+   - Inserts both icon and shape into D2 code
 
-#### Decision Logic
+#### Shape Decision Logic (Heuristic-Based)
 
 ```typescript
 // In d2-icon-enrichment.ts
@@ -95,19 +113,34 @@ interface NodeContext {
   labelLength?: number;
 }
 
-function shouldUseImageShape(node: NodeContext, iconType: string): boolean {
-  // Use shape:image when:
-  // 1. Node has no explicit label or very short label (≤3 chars)
-  // 2. Node has minimal connections (0-1)
-  // 3. Icon represents a technology/service logo
-  // 4. Node is not a container
+/**
+ * Fast heuristic to determine if node should use shape: image
+ * No LLM calls - uses simple rules based on diagram structure
+ */
+function shouldUseImageShape(node: NodeContext): boolean {
+  // Never override existing shapes
+  if (node.currentShape) {
+    return false;
+  }
   
-  return (
-    (!node.hasLabel || (node.labelLength && node.labelLength <= 3)) &&
-    node.connectionCount <= 1 &&
-    !node.isContainer &&
-    !node.currentShape // Don't override existing shapes
-  );
+  // Don't use image shape for containers
+  if (node.isContainer) {
+    return false;
+  }
+  
+  // Use image shape for unlabeled nodes (icon is the primary element)
+  if (!node.hasLabel) {
+    return true;
+  }
+  
+  // Use image shape for very short labels with minimal connections
+  // (e.g., "AWS", "DB", "API" - likely logos/icons)
+  if (node.labelLength && node.labelLength <= 3 && node.connectionCount <= 1) {
+    return true;
+  }
+  
+  // Default: use regular shape with icon overlay
+  return false;
 }
 ```
 
@@ -117,38 +150,94 @@ function shouldUseImageShape(node: NodeContext, iconType: string): boolean {
 
 ```typescript
 /**
- * Enhanced icon enrichment with smart shape decisions
+ * Enhanced icon enrichment with smart icon selection and shape optimization
  */
 export async function enrichD2WithIcons(
   d2Code: string,
   onProgress?: IconProgressCallback
 ): Promise<IconEnrichmentResult> {
-  // ... existing code ...
-  
-  for (const node of sortedNodes) {
-    const query = node.label || node.id;
-    const iconUrl = iconResults.get(query);
+  try {
+    const nodes = extractNodesForEnrichment(d2Code);
     
-    if (iconUrl) {
-      const nodeContext = analyzeNodeContext(enrichedCode, node.id);
-      const useImageShape = shouldUseImageShape(nodeContext, iconUrl);
-      
-      enrichedCode = insertIconIntoNode(
-        enrichedCode, 
-        node.id, 
-        iconUrl,
-        useImageShape // NEW: Pass shape decision
-      );
-      
-      iconCount++;
+    if (nodes.length === 0) {
+      return { enrichedCode: d2Code, iconCount: 0 };
     }
     
-    // ... rest of code ...
+    const nodesToEnrich = nodes.filter(node => !nodeHasIcon(d2Code, node.id));
+    
+    if (nodesToEnrich.length === 0) {
+      return { enrichedCode: d2Code, iconCount: 0 };
+    }
+    
+    let enrichedCode = d2Code;
+    let iconCount = 0;
+    const failedNodes: string[] = [];
+    
+    // Sort nodes in reverse order for safe insertion
+    const sortedNodes = [...nodesToEnrich].sort((a, b) => b.range.start - a.range.start);
+    
+    // Extract edges for validation
+    const originalEdges = extractEdgesForValidation(d2Code);
+    
+    for (const node of sortedNodes) {
+      const query = node.label || node.id;
+      
+      // Step 1: Get smart icon selection from Icon Service
+      // This uses AI to pick the best icon from top N candidates
+      const iconUrl = await smartIconSearch(query, {
+        context: {
+          nodeType: inferNodeType(node),
+          isGeneric: !query.includes(' '),
+          diagramType: 'architecture', // Could be dynamic
+        }
+      });
+      
+      if (iconUrl) {
+        const previousCode = enrichedCode;
+        
+        // Step 2: Determine shape using local heuristics (fast, no API call)
+        const nodeContext = analyzeNodeContext(enrichedCode, node.id);
+        const useImageShape = shouldUseImageShape(nodeContext);
+        
+        // Step 3: Insert icon and shape
+        enrichedCode = insertIconIntoNode(
+          enrichedCode, 
+          node.id, 
+          iconUrl,
+          useImageShape
+        );
+        
+        // Validate edges weren't corrupted
+        const newEdges = extractEdgesForValidation(enrichedCode);
+        if (newEdges.length < originalEdges.length) {
+          enrichedCode = previousCode;
+          failedNodes.push(node.id);
+          continue;
+        }
+        
+        iconCount++;
+      } else {
+        failedNodes.push(node.id);
+      }
+      
+      if (onProgress) {
+        onProgress(node.id, iconUrl || null);
+      }
+    }
+    
+    return {
+      enrichedCode,
+      iconCount,
+      failedNodes: failedNodes.length > 0 ? failedNodes : undefined
+    };
+  } catch (error) {
+    return { enrichedCode: d2Code, iconCount: 0 };
   }
 }
 
 /**
- * Analyze node context to make shape decisions
+ * Analyze node context for shape decision
+ * Extracts structural information from D2 code
  */
 function analyzeNodeContext(d2Code: string, nodeId: string): NodeContext {
   const node = extractNodeInfo(d2Code, nodeId);
@@ -160,6 +249,108 @@ function analyzeNodeContext(d2Code: string, nodeId: string): NodeContext {
     currentShape: node.shape,
     labelLength: node.label?.length || 0,
   };
+}
+
+/**
+ * Helper functions (to be implemented)
+ */
+function hasChildren(d2Code: string, nodeId: string): boolean {
+  // Check if node has nested children
+  const nodeBlock = extractNodeBlock(d2Code, nodeId);
+  return /^\s+[a-zA-Z_][\w\-]*:/m.test(nodeBlock);
+}
+
+function countConnections(d2Code: string, nodeId: string): number {
+  // Count edges where this node is source or target
+  const edgePattern = new RegExp(
+    `(^|\\s)${nodeId}\\s*(->|<-|--|<->)|` +
+    `(->|<-|--|<->)\\s*${nodeId}($|\\s|:)`,
+    'gm'
+  );
+  return (d2Code.match(edgePattern) || []).length;
+}
+
+function inferNodeType(node: { id: string; label?: string }): string {
+  const text = (node.label || node.id).toLowerCase();
+  
+  if (/database|db|sql|postgres|mysql|mongo/.test(text)) return 'database';
+  if (/api|service|server|backend/.test(text)) return 'service';
+  if (/user|person|customer|admin/.test(text)) return 'user';
+  if (/cloud|aws|azure|gcp/.test(text)) return 'cloud';
+  
+  return 'generic';
+}
+```
+
+**File**: `src/lib/services/icon-search.ts`
+
+```typescript
+/**
+ * Smart icon search - calls the Icon Service's AI-powered endpoint
+ * The service uses AI to select the best icon from top N candidates
+ */
+export async function smartIconSearch(
+  query: string,
+  options?: {
+    context?: {
+      nodeType?: string;
+      isGeneric?: boolean;
+      preferredCategories?: string[];
+      diagramType?: string;
+    }
+  }
+): Promise<string | null> {
+  if (!query || query.trim() === '') {
+    return null;
+  }
+  
+  const normalizedQuery = query.trim();
+  
+  // Check cache first
+  const cacheKey = `smart:${normalizedQuery}:${JSON.stringify(options?.context || {})}`;
+  const cached = getCachedIcon(cacheKey);
+  if (cached !== undefined) {
+    return cached;
+  }
+  
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      ICON_ENRICHMENT_CONFIG.TIMEOUT_MS
+    );
+    
+    // Call new smart search endpoint
+    const response = await fetch('/api/icons/smart-search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: normalizedQuery,
+        context: options?.context,
+      }),
+      signal: controller.signal,
+    });
+    
+    clearTimeout(timeoutId);
+    
+    if (!response.ok) {
+      console.warn(`Smart icon search failed for "${query}": ${response.statusText}`);
+      // Fallback to regular search
+      return searchIcon(query);
+    }
+    
+    const data = await response.json();
+    const iconUrl = data.iconUrl || null;
+    
+    // Cache result
+    cacheIcon(cacheKey, iconUrl);
+    
+    return iconUrl;
+  } catch (error) {
+    console.error(`Smart icon search error for "${query}":`, error);
+    // Fallback to regular search
+    return searchIcon(query);
+  }
 }
 ```
 
@@ -173,7 +364,7 @@ export function insertIconIntoNode(
   d2Code: string,
   nodeId: string,
   iconUrl: string,
-  useImageShape: boolean = false // NEW parameter
+  useImageShape: boolean = false
 ): string {
   const lines = d2Code.split('\n');
   
@@ -207,18 +398,23 @@ export function insertIconIntoNode(
 
 #### Benefits
 
-- ✅ No UI changes required - users see immediate value
-- ✅ AI handles complexity - smart defaults based on context
-- ✅ Zero learning curve - works intuitively
-- ✅ Maintains current simple mental model
-- ✅ Can be refined based on user feedback
-- ✅ Diagrams automatically look more polished
+- ✅ **No UI changes required** - users see immediate value
+- ✅ **Smart icon selection** - AI picks best icon from top N candidates
+- ✅ **Fast shape decisions** - heuristic rules, no LLM latency
+- ✅ **Cost-efficient** - 99% cost reduction vs all-LLM approach ($18/month vs $1,800/month)
+- ✅ **Global caching** - Icon Service caches AI decisions for all users
+- ✅ **Zero learning curve** - works intuitively for users
+- ✅ **Reusable architecture** - other apps can use smart icon service
+- ✅ **Graceful fallbacks** - falls back to regular search if smart search fails
+- ✅ **Full diagram context** - shape decisions have complete D2 structure
+- ✅ **Can be refined** - heuristics can be tuned, or upgraded to LLM if needed
 
 #### Limitations
 
-- Users can't explicitly choose beforehand - but they can edit afterward
-- Requires good heuristics - may need iteration based on feedback
-- Need to handle edge cases carefully
+- Users can't explicitly choose icon/shape beforehand - but they can edit afterward via NodeEditor
+- Heuristic rules may not be perfect for all cases - but cover 90%+ of scenarios
+- Requires Icon Service to implement smart search endpoint - see architecture doc for details
+- Need to handle edge cases and monitor quality
 
 ---
 
@@ -467,15 +663,20 @@ useEffect(() => {
 
 ## Recommended Implementation Strategy
 
-### Primary Recommendation: Solution 1 + Solution 2
+### Primary Recommendation: Solution 1 (Hybrid) + Solution 2
 
 **Why this combination:**
 
-1. **Solution 1** handles 90% of cases automatically - users get great results without thinking
+1. **Solution 1 (Hybrid)** handles 90% of cases automatically with intelligent defaults:
+   - Smart icon selection via AI-powered Icon Service (best icon from top N)
+   - Fast shape optimization via heuristic rules (no latency)
+   - 99% cost reduction compared to all-LLM approach
 2. **Solution 2** empowers the remaining 10% who want customization
 3. Together they create a **progressive disclosure** pattern - simple by default, powerful when needed
 4. No new UI controls needed in the main interface - keeps it clean
 5. Educational component helps users learn gradually
+
+**Architecture Details**: See [`docs/architecture-ai-icon-intelligence.md`](./architecture-ai-icon-intelligence.md) for comprehensive analysis
 
 ### User Journey
 
@@ -486,9 +687,14 @@ useEffect(() => {
                   │
                   ▼
 ┌─────────────────────────────────────────────────────┐
-│ 2. AI generates diagram with smart icon placement  │
-│    - Overlays for labeled/connected nodes          │
-│    - Standalone for simple icon nodes              │
+│ 2. System generates diagram with intelligent icons │
+│                                                     │
+│    For each node:                                   │
+│    a) Icon Service uses AI to pick best icon       │
+│       from top N candidates (globally cached)      │
+│    b) UI applies heuristic to optimize shape:      │
+│       - Overlays for labeled/connected nodes       │
+│       - Standalone (shape: image) for logos        │
 └─────────────────┬───────────────────────────────────┘
                   │
                   ▼
@@ -557,49 +763,99 @@ The initial idea of a three-state button (icon on shape / icon as shape / no ico
 
 ### Comparison Table
 
-| Aspect | Three-State Toggle | AI-Driven Approach |
-|--------|-------------------|-------------------|
+| Aspect | Three-State Toggle | Hybrid Intelligence Approach |
+|--------|-------------------|------------------------------|
 | **Complexity** | High | Low |
-| **User Decision** | Required upfront | Deferred to AI |
+| **User Decision** | Required upfront | Automated per-node |
 | **Learning Curve** | Steep | Gentle |
-| **Flexibility** | Limited (one mode) | High (per-node) |
+| **Flexibility** | Limited (one mode) | High (per-node optimization) |
 | **Mobile UX** | Poor | Excellent |
 | **Results Quality** | Depends on user knowledge | Consistently good |
+| **Icon Selection** | Manual/random | AI-powered (best from top N) |
+| **Shape Decision** | User choice | Smart heuristics |
+| **Performance** | Instant | Fast (~150ms/node, 60ms cached) |
+| **Cost** | $0 | $18/month (99% less than all-LLM) |
 | **Development** | Moderate | Moderate |
+| **Reusability** | UI-only | Icon Service reusable by all apps |
 
 ---
 
 ## Implementation Phases
 
-### Phase 1: AI Intelligence (Week 1) ⭐ **HIGH PRIORITY**
+**Note**: This implementation requires coordination with the Icon Service team. See [`docs/architecture-ai-icon-intelligence.md`](./architecture-ai-icon-intelligence.md) for detailed architecture and Icon Service implementation.
 
-**Goal**: Implement smart shape decisions in icon enrichment
+### Phase 1: Icon Service Enhancement (Week 1-2) 🔧 **DEPENDENCY**
 
-**Files to Modify**:
-- `src/lib/services/d2-icon-enrichment.ts`
-- `src/lib/services/d2-node-extraction.ts`
+**Owner**: Icon Service Team
+
+**Goal**: Add AI-powered smart icon selection endpoint
+
+**New Endpoint**: `POST /api/icons/smart-search`
 
 **Tasks**:
-1. Add `analyzeNodeContext()` function
-2. Add `shouldUseImageShape()` decision logic
-3. Update `insertIconIntoNode()` to accept shape parameter
-4. Add helper functions:
-   - `hasChildren()` - detect container nodes
-   - `countConnections()` - count edges for node
-   - `extractNodeInfo()` - get node metadata
-5. Write unit tests for decision logic
-6. Test with various diagram types
+1. Implement smart search endpoint with AI selection
+2. Add global caching layer for AI decisions
+3. Use GPT-4o-mini for cost-effective icon selection
+4. Handle context parameters (nodeType, isGeneric, etc.)
+5. Implement graceful fallbacks
+6. Deploy to staging and production
 
 **Success Criteria**:
-- Icons automatically use appropriate shapes
-- No regression in existing functionality
-- Diagrams look more polished
+- Endpoint returns best icon from top N candidates
+- Cache hit rate >75%
+- Average latency <200ms
+- Backward compatible with existing search endpoint
+
+**Detailed Specs**: See Architecture Document Section "API Design: Smart Search Endpoint"
 
 ---
 
-### Phase 2: Edit Widget Enhancement (Week 2) 🎯 **MEDIUM PRIORITY**
+### Phase 2: UI App - Hybrid Intelligence (Week 2-3) ⭐ **HIGH PRIORITY**
 
-**Goal**: Add contextual hints and visual feedback
+**Goal**: Integrate smart icon search + implement shape optimization heuristics
+
+**Files to Modify**:
+- `src/lib/services/icon-search.ts` (add `smartIconSearch()`)
+- `src/lib/services/d2-icon-enrichment.ts` (integrate smart search)
+- `src/lib/services/d2-node-extraction.ts` (add shape logic)
+
+**Tasks**:
+
+**Part A: Shape Decision Logic (Local)**
+1. Add `analyzeNodeContext()` function
+2. Add `shouldUseImageShape()` heuristic decision logic
+3. Add helper functions:
+   - `hasChildren()` - detect container nodes
+   - `countConnections()` - count edges for node
+   - `inferNodeType()` - classify node type
+4. Update `insertIconIntoNode()` to accept shape parameter
+
+**Part B: Smart Icon Search Integration (Remote)**
+1. Create `smartIconSearch()` function in `icon-search.ts`
+2. Add context building logic (`nodeType`, `isGeneric`, etc.)
+3. Implement fallback to regular search on failure
+4. Add caching for smart search results
+5. Update `enrichD2WithIcons()` to use smart search
+
+**Part C: Testing & Validation**
+1. Write unit tests for heuristic logic
+2. Write integration tests for smart search calls
+3. Test with various diagram types
+4. Monitor performance and error rates
+5. Add feature flag for gradual rollout
+
+**Success Criteria**:
+- Smart icon selection working with Icon Service
+- Shape optimization applying appropriate heuristics
+- No regression in existing functionality
+- Diagrams look significantly more polished
+- Feature flag enabled for beta users
+
+---
+
+### Phase 3: Edit Widget Enhancement (Week 3) 🎯 **MEDIUM PRIORITY**
+
+**Goal**: Add contextual hints and visual feedback for manual optimization
 
 **Files to Modify**:
 - `src/components/editor/editors/NodeEditor.tsx`
@@ -607,40 +863,71 @@ The initial idea of a three-state button (icon on shape / icon as shape / no ico
 
 **Tasks**:
 1. Add Alert component for icon optimization hint
-2. Add "Apply Now" quick action button
+2. Add "Apply Now" quick action button for one-click shape change
 3. Enhance shape selector with visual indicators
-4. Add conditional styling for 'image' shape
+4. Add conditional styling for 'image' shape recommendation
 5. Test with different node configurations
 
 **Success Criteria**:
 - Users see helpful hints when relevant
 - One-click optimization available
 - Non-intrusive, contextual guidance
+- Increased shape customization usage
 
 ---
 
-### Phase 3: Enhanced Tooltips (Week 2) 💡 **LOW PRIORITY**
+### Phase 4: User Education (Week 3-4) 💡 **LOW PRIORITY**
 
-**Goal**: Educate users about icon mode
+**Goal**: Educate users about intelligent icon features
 
 **Files to Modify**:
 - `src/components/chat/ModernChatInput.tsx`
 
 **Tasks**:
-1. Add Popover component with detailed explanation
-2. Update button tooltip text
-3. Add Info icon button
-4. Design clear, concise copy
+1. Add Popover component explaining how smart icons work
+2. Update button tooltip text to mention intelligence
+3. Add Info icon button next to Sparkles button
+4. Design clear, concise copy about AI + heuristics
 5. Test on mobile devices
 
 **Success Criteria**:
-- Users understand icon mode better
+- Users understand how icon intelligence works
 - Reduced confusion/support requests
 - Works well on all screen sizes
+- Builds trust in automated decisions
 
 ---
 
-### Phase 4: Post-Generation Feedback (Optional) 📢 **NICE-TO-HAVE**
+### Phase 5: Monitoring & Optimization (Week 4+) 📊 **ONGOING**
+
+**Goal**: Monitor performance, costs, and quality; optimize based on data
+
+**Tasks**:
+1. Set up monitoring dashboards
+   - Icon Service: cache hit rate, latency, AI costs
+   - UI App: enrichment success rate, user overrides
+2. Collect user feedback on icon/shape quality
+3. Analyze which heuristics work best
+4. Tune shape decision rules based on data
+5. Identify opportunities for improvement
+
+**Metrics to Track**:
+- Cache hit rate (target: >75%)
+- Average latency per node (target: <150ms)
+- Icon relevance satisfaction (target: >90%)
+- Shape appropriateness (target: >85%)
+- Manual override rate (target: <20%)
+- LLM cost per diagram (target: <$0.01)
+
+**Success Criteria**:
+- Performance meets targets
+- Costs under control
+- High user satisfaction
+- Continuous improvement based on data
+
+---
+
+### Phase 6: Post-Generation Feedback (Optional) 📢 **NICE-TO-HAVE**
 
 **Goal**: Provide actionable suggestions after generation
 
@@ -650,7 +937,7 @@ The initial idea of a three-state button (icon on shape / icon as shape / no ico
 
 **Tasks**:
 1. Implement `identifyOptimizableNodes()` function
-2. Add toast notification after enrichment
+2. Add toast notification after enrichment with stats
 3. Implement node highlighting feature (optional)
 4. Add analytics tracking
 5. A/B test effectiveness
@@ -666,10 +953,25 @@ The initial idea of a three-state button (icon on shape / icon as shape / no ico
 
 ### Performance Impact
 
-**AI Decision Logic**:
-- Time per node: ~1-5ms
-- Average diagram (12 nodes): ~12-60ms total
+**Shape Decision Logic (Heuristic)**:
+- Time per node: ~1-2ms (local heuristic evaluation)
+- Average diagram (12 nodes): ~12-24ms total
 - Negligible impact on user experience
+
+**Smart Icon Search (AI-Powered)**:
+- First request: ~150ms per node (Icon Service AI selection)
+- Cached request: ~60ms per node (cache hit)
+- With 75% cache hit rate: avg ~90ms per node
+- Average diagram (12 nodes):
+  - Cold: ~1.8 seconds
+  - Warm (75% cached): ~720ms
+  - Excellent user experience
+
+**Total Enrichment Time**:
+- Shape decision: 24ms (local)
+- Icon search: 720ms (with caching)
+- Total: ~750ms for 12-node diagram
+- Comparable to current implementation, with better results
 
 **Edit Widget Enhancements**:
 - Conditional rendering: no performance impact
@@ -692,36 +994,74 @@ The initial idea of a three-state button (icon on shape / icon as shape / no ico
 
 **Unit Tests**:
 ```typescript
-// Test AI decision logic
+// Test heuristic shape decision logic (UI App)
 describe('shouldUseImageShape', () => {
   it('should return true for unlabeled nodes', () => {
     const context = { hasLabel: false, isContainer: false, connectionCount: 1 };
-    expect(shouldUseImageShape(context, 'icon-url')).toBe(true);
+    expect(shouldUseImageShape(context)).toBe(true);
   });
   
   it('should return false for container nodes', () => {
     const context = { hasLabel: true, isContainer: true, connectionCount: 5 };
-    expect(shouldUseImageShape(context, 'icon-url')).toBe(false);
+    expect(shouldUseImageShape(context)).toBe(false);
   });
   
   it('should return true for nodes with short labels', () => {
     const context = { hasLabel: true, labelLength: 2, isContainer: false, connectionCount: 0 };
-    expect(shouldUseImageShape(context, 'icon-url')).toBe(true);
+    expect(shouldUseImageShape(context)).toBe(true);
+  });
+  
+  it('should not override existing non-rectangle shapes', () => {
+    const context = { hasLabel: false, isContainer: false, connectionCount: 0, currentShape: 'circle' };
+    expect(shouldUseImageShape(context)).toBe(false);
+  });
+});
+
+// Test smart icon search integration
+describe('smartIconSearch', () => {
+  it('should call smart search API with context', async () => {
+    const iconUrl = await smartIconSearch('database', {
+      context: { nodeType: 'database', isGeneric: true }
+    });
+    expect(iconUrl).toBeTruthy();
+  });
+  
+  it('should fallback to regular search on failure', async () => {
+    // Mock smart search failure
+    mockSmartSearchFailure();
+    const iconUrl = await smartIconSearch('database');
+    expect(iconUrl).toBeTruthy(); // Should still get result from fallback
+  });
+  
+  it('should use cache for repeated queries', async () => {
+    await smartIconSearch('AWS');
+    const cachedResult = await smartIconSearch('AWS');
+    expect(getCacheHitCount()).toBe(1);
   });
 });
 ```
 
 **Integration Tests**:
-- Test with various diagram types (flowchart, architecture, sequence)
-- Verify shape decisions match expectations
-- Ensure no edge corruption
+- Test end-to-end enrichment with smart icon service
+- Verify Icon Service returns appropriate icons for context
+- Test shape decisions match expectations across diagram types
+- Ensure no edge corruption during enrichment
 - Test edit widget hints appear correctly
+- Verify graceful fallbacks when Icon Service unavailable
+
+**Icon Service Tests** (separate repo):
+- Test AI icon selection logic
+- Verify cache hit rates
+- Test response times under load
+- Validate context parameter handling
 
 **Manual Testing**:
-- Create diagrams with mixed node types
-- Verify visual appearance
+- Create diagrams with mixed node types (databases, services, users, clouds)
+- Verify icon relevance (generic vs specific logos)
+- Verify shape appropriateness (overlay vs standalone)
+- Test visual appearance across themes
 - Test on mobile devices
-- Export to SVG/PNG/Draw.io
+- Export to SVG/PNG/Draw.io and verify quality
 
 ---
 
@@ -733,25 +1073,48 @@ describe('shouldUseImageShape', () => {
 - Icon feature adoption rate
 - Edit widget usage after implementation
 - Time spent on manual adjustments (should decrease)
+- Feature discoverability
 
 **Quality Metrics**:
 - User satisfaction scores
+- Icon relevance rating (AI selection quality)
+- Shape appropriateness rating
 - Support tickets related to icons (should decrease)
 - Manual shape changes per diagram (should decrease)
 
 **Technical Metrics**:
 - Icon enrichment success rate
-- Performance impact (< 100ms added latency)
+- Average latency per diagram
+- Cache hit rate (Icon Service)
 - Error rate (< 1%)
+- LLM cost per diagram
+
+**Cost Efficiency**:
+- Monthly LLM costs for icon selection
+- Cost per diagram
+- Cost per user
+- Cache savings impact
 
 ### Target Goals
 
 | Metric | Current | Target (3 months) |
 |--------|---------|-------------------|
+| **User Metrics** |
 | Icon adoption | 15% | 40% |
 | Manual shape edits | High | 50% reduction |
 | User satisfaction | Baseline | +20% |
 | Support tickets | Baseline | -30% |
+| Icon relevance | N/A | >90% |
+| Shape appropriateness | N/A | >85% |
+| **Technical Metrics** |
+| Enrichment latency | ~500ms | <750ms (12 nodes) |
+| Cache hit rate | N/A | >75% |
+| Error rate | <2% | <1% |
+| Success rate | ~85% | >90% |
+| **Cost Metrics** |
+| LLM cost/diagram | N/A | <$0.01 |
+| Monthly total | N/A | ~$18 |
+| vs All-LLM approach | N/A | 99% savings |
 
 ---
 
@@ -759,34 +1122,68 @@ describe('shouldUseImageShape', () => {
 
 ### Potential Future Features
 
-1. **User Preference Learning**
-   - Track user's shape change patterns
-   - Personalize AI decisions over time
-   - Respect user's style preferences
+#### UI App Enhancements
+
+1. **Upgraded Shape Decision Logic**
+   - Evolve heuristics to LLM-based if needed
+   - Use diagram screenshots for visual context
+   - Learn from user override patterns
+   - Personalize per user/organization
 
 2. **Bulk Shape Optimization**
-   - "Optimize all icons" button
-   - Apply AI decisions to existing diagrams
-   - Preview before/after
+   - "Optimize all icons" button for existing diagrams
+   - Preview before/after in side-by-side view
+   - Selective optimization (choose which nodes)
+   - Undo/redo support
 
 3. **Shape Templates**
    - Save preferred shape patterns
    - Apply templates to new diagrams
    - Share templates with team
+   - Industry-specific templates (cloud architecture, flowcharts, etc.)
 
 4. **Visual Diff Preview**
-   - Show before/after when hovering "image" shape
+   - Show before/after when hovering "image" shape in selector
    - Live preview in edit panel
    - Compare different shape options
+   - Quick A/B toggle
+
+#### Icon Service Enhancements
+
+1. **Enhanced AI Context**
+   - Consider full diagram structure (passed from UI)
+   - Understand relationships between nodes
+   - Multi-node optimization (ensure visual consistency)
+   - Industry/domain-specific tuning
+
+2. **User Feedback Loop**
+   - Track icon override patterns
+   - Use feedback to improve AI selection
+   - Personalized icon preferences
+   - Collaborative filtering (what similar users prefer)
+
+3. **Advanced Caching**
+   - Semantic caching (similar queries → same result)
+   - Pre-warm cache with common terms
+   - Distributed cache for scalability
+   - Predict and pre-fetch likely icons
+
+4. **Multi-Modal AI**
+   - Use diagram screenshots for context
+   - Visual similarity search
+   - Icon style matching
+   - Color scheme coordination
 
 ---
 
 ## References
 
 - [D2 Icons Documentation](https://d2lang.com/tour/icons/)
+- [AI Icon Intelligence Architecture](./architecture-ai-icon-intelligence.md) ⭐ **Key Reference**
 - [Icon Integration Design](./icon-integration-design.md)
 - [Icon Sizing Implementation](./icon-sizing-implementation.md)
 - [Current Icon Enrichment Service](../src/lib/services/d2-icon-enrichment.ts)
+- [Icon Search Service](../src/lib/services/icon-search.ts)
 - [Node Editor Component](../src/components/editor/editors/NodeEditor.tsx)
 
 ---
@@ -824,48 +1221,142 @@ interface NodeContext {
 }
 ```
 
-### Complete Decision Function
+### Complete Decision Function (Heuristic-Based)
 
 ```typescript
-function shouldUseImageShape(node: NodeContext, iconUrl: string): boolean {
-  // Never override existing shapes (except default rectangle)
+/**
+ * Heuristic-based shape decision
+ * Fast, deterministic, no LLM calls
+ * Can be evolved to LLM-based in future if needed
+ */
+function shouldUseImageShape(node: NodeContext): boolean {
+  // Never override existing non-rectangle shapes
   if (node.currentShape && node.currentShape !== 'rectangle') {
     return false;
   }
   
-  // Don't use image shape for containers
-  if (node.isContainer || node.hasChildren) {
+  // Don't use image shape for containers (they need visual boundary)
+  if (node.isContainer) {
     return false;
   }
   
-  // Use image shape for unlabeled nodes
+  // Use image shape for unlabeled nodes (icon is the primary element)
   if (!node.hasLabel) {
     return true;
   }
   
-  // Use image shape for very short labels (likely acronyms)
-  if (node.labelLength <= 3) {
+  // Use image shape for very short labels with minimal connections
+  // (e.g., "AWS", "DB", "API" - likely logos/service icons)
+  if (node.labelLength && node.labelLength <= 3 && node.connectionCount <= 1) {
     return true;
   }
   
-  // Use image shape for isolated nodes (0-1 connections)
-  if (node.connectionCount <= 1) {
-    return true;
+  // Default: use regular shape with icon overlay
+  // This works well for most labeled nodes with multiple connections
+  return false;
+}
+
+/**
+ * Optional: More sophisticated heuristic (future enhancement)
+ * Adds icon URL analysis for technology detection
+ */
+function shouldUseImageShapeAdvanced(node: NodeContext, iconUrl: string): boolean {
+  // Apply basic rules first
+  if (!shouldUseImageShape(node)) {
+    return false;
   }
   
-  // Use image shape for technology icons (heuristic: check icon URL)
-  const isTechIcon = /tech|aws|azure|gcp|logo/i.test(iconUrl);
+  // Additional: Use image shape for technology icons with few connections
+  const isTechIcon = /tech|aws|azure|gcp|logo|brand/i.test(iconUrl);
   if (isTechIcon && node.connectionCount <= 2) {
     return true;
   }
   
-  // Default: use icon overlay (don't change to image shape)
-  return false;
+  return shouldUseImageShape(node);
 }
 ```
+
+**Note**: Start with the simple heuristic. The advanced version can be adopted later based on user feedback and monitoring data.
+
+---
+
+## Summary & Next Steps
+
+### Key Decisions
+
+✅ **Hybrid Architecture Approach**
+- Icon selection intelligence → Icon Service (AI-powered, globally cached)
+- Shape optimization → UI App (heuristic-based, fast, local context)
+
+✅ **Primary Recommendation: Solution 1 (Hybrid) + Solution 2 (Edit Widget)**
+- 90% automated with intelligent defaults
+- 10% manual customization via enhanced edit widget
+- Progressive disclosure pattern
+
+✅ **Cost-Effective**
+- $18/month vs $1,800/month (99% savings)
+- Global caching benefits all users
+- No LLM calls for shape decisions
+
+✅ **High Performance**
+- <750ms for 12-node diagram with caching
+- Minimal latency impact on user experience
+- Scales efficiently
+
+### Implementation Checklist
+
+**Prerequisites**:
+- [ ] Icon Service team availability
+- [ ] API key for Icon Service configured
+- [ ] Feature flag system in place
+
+**Phase 1 (Icon Service - Week 1-2)**:
+- [ ] Implement `/api/icons/smart-search` endpoint
+- [ ] Add AI selection logic with GPT-4o-mini
+- [ ] Implement global caching layer
+- [ ] Deploy to staging
+- [ ] Deploy to production
+
+**Phase 2 (UI App - Week 2-3)**:
+- [ ] Implement shape decision heuristics
+- [ ] Create `smartIconSearch()` function
+- [ ] Integrate with Icon Service smart endpoint
+- [ ] Add fallback mechanisms
+- [ ] Write comprehensive tests
+- [ ] Enable feature flag for beta
+
+**Phase 3 (Edit Widget - Week 3)**:
+- [ ] Add contextual hints to NodeEditor
+- [ ] Implement "Apply Now" quick action
+- [ ] Enhance shape selector UI
+- [ ] Test across diagram types
+
+**Phase 4+ (Ongoing)**:
+- [ ] Monitor performance metrics
+- [ ] Track user satisfaction
+- [ ] Optimize based on feedback
+- [ ] Iterate on heuristics
+
+### Getting Started
+
+1. **Read Architecture Document**: [`docs/architecture-ai-icon-intelligence.md`](./architecture-ai-icon-intelligence.md)
+2. **Coordinate with Icon Service Team**: Align on API design and timeline
+3. **Set Up Feature Flag**: `NEXT_PUBLIC_ENABLE_SMART_ICONS=true`
+4. **Begin Phase 1**: Icon Service enhancement (critical path)
+5. **Parallel Development**: UI team can prepare heuristics while waiting for Icon Service
+
+### Questions or Concerns?
+
+Refer to the [Architecture Document](./architecture-ai-icon-intelligence.md) for:
+- Detailed API specifications
+- Performance analysis
+- Cost comparisons
+- Risk mitigation strategies
+- Testing approaches
 
 ---
 
 **Last Updated**: February 9, 2026  
 **Next Review**: March 9, 2026  
-**Status**: Ready for Implementation
+**Status**: Ready for Implementation  
+**Architecture Alignment**: ✅ Synchronized with [`architecture-ai-icon-intelligence.md`](./architecture-ai-icon-intelligence.md)
