@@ -81,11 +81,11 @@ export async function enrichD2WithIcons(
 
             if (iconUrl) {
                 const previousCode = enrichedCode;
-                
+
                 // Analyze node context and decide shape
                 const nodeContext = analyzeNodeContext(enrichedCode, node.id);
                 const useImageShape = shouldUseImageShape(nodeContext);
-                
+
                 // Insert icon with shape decision
                 enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start, useImageShape);
 
@@ -152,7 +152,7 @@ export async function enrichD2WithIconsProgressive(
                 // Analyze node context and decide shape
                 const nodeContext = analyzeNodeContext(enrichedCode, node.id);
                 const useImageShape = shouldUseImageShape(nodeContext);
-                
+
                 enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start, useImageShape);
                 iconCount++;
             } else {

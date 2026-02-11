@@ -14,7 +14,7 @@ interface ShapeSelectItemProps {
 
 export function ShapeSelectItem({ shape, hasIcon }: ShapeSelectItemProps) {
     const isImageShapeWithIcon = shape === 'image' && hasIcon;
-    
+
     return (
         <div className={cn(
             "flex items-center gap-2 w-full",
@@ -31,8 +31,8 @@ export function ShapeSelectItem({ shape, hasIcon }: ShapeSelectItemProps) {
                 <div className="flex items-center gap-2 w-full">
                     <span className="text-sm">{shape}</span>
                     {isImageShapeWithIcon && (
-                        <Badge 
-                            variant="secondary" 
+                        <Badge
+                            variant="secondary"
                             className="text-[10px] px-1 py-0 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 flex-shrink-0"
                         >
                             Recommended for icons
