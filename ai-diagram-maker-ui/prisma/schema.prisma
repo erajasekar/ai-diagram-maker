@@ -395,3 +395,36 @@ model GitHubAppInstallationState {
   @@index([expiresAt])
   @@index([userId])
 }
+
+// Icon Search Analytics - Track successful icon searches with URLs
+model IconSearchLog {
+  id          String    @id @default(cuid())
+  query       String    // The search term used
+  iconUrl     String    // Icon URL that was returned
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  
+  @@index([query])
+  @@index([iconUrl])
+  @@index([createdAt])
+}
+
+// Icon Search Analytics - Track missing icon requests with frequency
+model MissingIconRequest {
+  id                String    @id @default(cuid())
+  query             String    @unique // The search term that failed
+  
+  // Demand tracking
+  requestCount      Int       @default(1)
+  lastRequestedAt   DateTime  @db.Timestamptz(6)
+  
+  // Fulfillment tracking
+  status            String    @default("pending") // 'pending', 'completed', 'ignored'
+  resolvedIconUrl   String?   // Icon URL when added to library
+  notes             String?   @db.Text // Admin notes
+  
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(6)
+  
+  @@index([requestCount(sort: Desc)])
+  @@index([status])
+}

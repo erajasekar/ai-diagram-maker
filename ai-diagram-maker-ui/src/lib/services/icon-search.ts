@@ -5,6 +5,7 @@
 import type { IconSearchResult } from '@/types/icons';
 import { ICON_ENRICHMENT_CONFIG } from '@/lib/constants/icons';
 import { getCachedIcon, cacheIcon } from '@/lib/utils/icon-cache';
+import { logSuccessfulIconSearch, trackMissingIcon } from '@/prisma/iconAnalyticsFunctions';
 
 /**
  * Search for an icon using the semantic search API (via Next.js API route)
@@ -75,8 +76,16 @@ export async function searchIcon(query: string): Promise<string | null> {
 
     if (iconUrl) {
         console.log(`✅ Icon found for "${normalizedQuery}": ${iconUrl}`);
+        
+        // Log successful search (async, don't block)
+        logSuccessfulIconSearch(normalizedQuery, iconUrl)
+            .catch(err => console.error('RAJA Failed to log icon search:', err));
     } else {
         console.log(`❌ No icon found for "${normalizedQuery}"`);
+        
+        // Track missing icon (async, don't block)
+        trackMissingIcon(normalizedQuery)
+            .catch(err => console.error('RAJA Failed to track missing icon:', err));
     }
 
     // Cache result (even if null)
