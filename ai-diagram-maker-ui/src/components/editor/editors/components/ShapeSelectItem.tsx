@@ -17,9 +17,9 @@ export function ShapeSelectItem({ shape, hasIcon }: ShapeSelectItemProps) {
     const isImageShapeWithIcon = shape === 'image' && hasIcon;
 
     return (
-        <SelectItem 
-            key={shape} 
-            value={shape} 
+        <SelectItem
+            key={shape}
+            value={shape}
             className={cn(
                 "flex items-center gap-2",
                 isImageShapeWithIcon && "bg-blue-50 dark:bg-blue-950 border-l-2 border-blue-500"

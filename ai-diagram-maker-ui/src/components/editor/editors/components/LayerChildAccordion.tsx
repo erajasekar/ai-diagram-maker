@@ -117,7 +117,7 @@ export function LayerChildAccordion({
 
                 <div className="space-y-2">
                   <label htmlFor={`child-${idx}-shape`} className="text-xs font-medium block">
-                    Shape 
+                    Shape
                   </label>
                   <Select
                     value={(child.shape as string) || 'rectangle'}

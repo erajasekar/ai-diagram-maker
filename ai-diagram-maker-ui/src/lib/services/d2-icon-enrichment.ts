@@ -81,7 +81,7 @@ export async function enrichD2WithIcons(
 
             if (iconUrl) {
                 const previousCode = enrichedCode;
-                
+
                 // Analyze node context and decide shape
                 const nodeContext = analyzeNodeContext(enrichedCode, node.id);
                 const useImageShape = shouldUseImageShape(nodeContext);
@@ -150,7 +150,7 @@ export async function enrichD2WithIconsProgressive(
 
             if (iconUrl) {
                 console.log('\n🎨 [enrichD2WithIconsProgressive] Processing node:', node.id);
-                
+
                 // Analyze node context and decide shape
                 const nodeContext = analyzeNodeContext(enrichedCode, node.id);
                 const useImageShape = shouldUseImageShape(nodeContext);

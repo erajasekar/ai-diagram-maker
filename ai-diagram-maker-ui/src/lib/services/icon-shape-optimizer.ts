@@ -53,7 +53,7 @@ export interface NodeContext {
  */
 export function isNodeNested(d2Code: string, nodeId: string): boolean {
     console.log('🔎 [isNodeNested] Called for node:', nodeId, '| d2Code length:', d2Code?.length || 0);
-    
+
     // Check 1: Does the node ID contain dots? (referenced with full path)
     if (NESTED_NODE_PATH_REGEX.test(nodeId)) {
         console.log('  🔗 [isNodeNested] Node has dots in ID:', nodeId);
@@ -295,7 +295,7 @@ export function hasChildren(d2Code: string, nodeId: string): boolean {
             // Check for child nodes (indented more than parent)
             const lineIndent = line.search(/\S/);
             const childMatch = trimmed.match(CHILD_NODE_REGEX);
-            
+
             if (lineIndent > depth && childMatch) {
                 childrenFound.push(trimmed);
                 console.log('  ✅ Found child node:', trimmed, '(indent:', lineIndent, '>');

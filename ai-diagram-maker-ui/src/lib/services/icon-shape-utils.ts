@@ -67,18 +67,18 @@ export function calculateHintVisibility(
 ): { shouldShowHint: boolean; isContainer: boolean; isNested: boolean } {
     const hasIcon = !!node.icon;
     const currentShape = (node.shape as string) || 'rectangle';
-    
+
     // Determine structure: container (has children) or nested (part of hierarchy)
     const isContainer = !!(node.nestedChildren && node.nestedChildren.length > 0);
     const isNested = d2Code ? isNodeNested(d2Code, node.id) : false;
-    
+
     const shouldShowHint = shouldShowIconShapeHint(
         hasIcon,
         currentShape,
         isContainer,
         isNested
     );
-    
+
     return { shouldShowHint, isContainer, isNested };
 }
 
@@ -98,17 +98,17 @@ export function calculateChildHintVisibility(
 ): { shouldShowHint: boolean; isChildContainer: boolean } {
     const hasIcon = !!child.icon;
     const currentShape = (child.shape as string) || 'rectangle';
-    
+
     // Use D2 code analysis for accurate container detection (nestedChildren may not be populated)
     const isChildContainer = d2Code ? hasChildren(d2Code, childId) : false;
     const isNested = true; // Child nodes are always nested by definition
-    
+
     const shouldShowHint = shouldShowIconShapeHint(
         hasIcon,
         currentShape,
         isChildContainer,
         isNested
     );
-    
+
     return { shouldShowHint, isChildContainer };
 }

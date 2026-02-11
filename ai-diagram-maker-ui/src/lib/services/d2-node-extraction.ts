@@ -304,13 +304,13 @@ export function insertIconIntoNode(
                         const line = lines[k].trim();
                         const openBraces = (line.match(/{/g) || []).length;
                         const closeBraces = (line.match(/}/g) || []).length;
-                        
+
                         if (openBraces > 0) nestedDepth += openBraces;
-                        
+
                         if (nestedDepth === 0 && line.startsWith('shape:')) {
                             allShapeLines.push(k);
                         }
-                        
+
                         if (closeBraces > 0) nestedDepth = Math.max(0, nestedDepth - closeBraces);
                     }
                 }
@@ -332,7 +332,7 @@ export function insertIconIntoNode(
                                     if (allShapeLines[idx] < shapeLineIndex) shapeLineIndex--;
                                 }
                             }
-                            
+
                             lines[shapeLineIndex] = `${blockIndent}shape: image`;
                         } else {
                             // Insert shape after icon
@@ -348,7 +348,7 @@ export function insertIconIntoNode(
                     // Add icon property only - D2 will overlay it on the existing shape
                     // Don't add shape: image or width/height as those affect the node, not the icon
                     let insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
-                    
+
                     // Clean up duplicate shape lines first (if any)
                     if (allShapeLines.length > 1) {
                         for (let idx = allShapeLines.length - 2; idx >= 0; idx--) {
@@ -363,7 +363,7 @@ export function insertIconIntoNode(
                             }
                         }
                     }
-                    
+
                     lines.splice(insertIndex, 0, `${blockIndent}icon: "${iconUrl}"`);
 
                     // Add shape: image if needed
