@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
         try {
             const cachedResult = await cache.get(cacheKey);
             if (cachedResult) {
-                console.log(`💾 Cache hit for icon search: "${query}"`);
+                console.log(` 💾 Cache hit for icon search: "${query}"`);
                 return NextResponse.json(JSON.parse(cachedResult));
             }
         } catch (cacheError) {
