@@ -13,6 +13,7 @@ import {
     EDGE_VALIDATION_REGEX,
     HAS_EDGE_ARROW_REGEX
 } from '@/lib/d2-parser/parser/regex-constants';
+import { analyzeNodeContext, shouldUseImageShape } from './icon-shape-optimizer';
 
 /**
  * Extract edges from D2 code for validation purposes
@@ -80,7 +81,13 @@ export async function enrichD2WithIcons(
 
             if (iconUrl) {
                 const previousCode = enrichedCode;
-                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start);
+                
+                // Analyze node context and decide shape
+                const nodeContext = analyzeNodeContext(enrichedCode, node.id);
+                const useImageShape = shouldUseImageShape(nodeContext);
+                
+                // Insert icon with shape decision
+                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start, useImageShape);
 
                 // Validate that we didn't corrupt edges
                 const newEdges = extractEdgesForValidation(enrichedCode);
@@ -142,7 +149,11 @@ export async function enrichD2WithIconsProgressive(
             const iconUrl = await searchIcon(query);
 
             if (iconUrl) {
-                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start);
+                // Analyze node context and decide shape
+                const nodeContext = analyzeNodeContext(enrichedCode, node.id);
+                const useImageShape = shouldUseImageShape(nodeContext);
+                
+                enrichedCode = insertIconIntoNode(enrichedCode, node.id, iconUrl, node.range.start, useImageShape);
                 iconCount++;
             } else {
                 failedNodes.push(node.id);

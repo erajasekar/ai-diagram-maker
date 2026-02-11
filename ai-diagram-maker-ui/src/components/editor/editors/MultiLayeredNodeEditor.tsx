@@ -8,6 +8,9 @@ import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import Image from 'next/image';
 import { ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { DEFAULT_STYLES } from './style-defaults';
+import { IconShapeHint } from './components/IconShapeHint';
+import { ShapeSelectItem } from './components/ShapeSelectItem';
+import { shouldShowIconShapeHint } from '@/lib/services/icon-shape-utils';
 
 export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps) {
     const node = element.data as D2Node;
@@ -39,10 +42,20 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
         });
     };
 
-
+    // Check if hint should be shown using utility function
+    const effectiveShape = node.shape || 'rectangle';
+    const shouldShowHint = shouldShowIconShapeHint(
+        !!node.icon,
+        effectiveShape,
+        false // Not a structured diagram for layered editor
+    );
 
     return (
         <div className="space-y-4">
+            {/* Contextual Hint for Icon Enhancement */}
+            {shouldShowHint && (
+                <IconShapeHint onApply={() => updateNode({ shape: 'image' })} />
+            )}
             <SimpleInputField
                 id="node-label"
                 label="Label"
@@ -67,15 +80,8 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
                     </SelectTrigger>
                     <SelectContent className="max-h-[300px]">
                         {D2_SHAPES.map((shape: string) => (
-                            <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                <Image
-                                    src={`/shapes/${shape}.svg`}
-                                    alt={shape}
-                                    width={24}
-                                    height={24}
-                                    className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
-                                />
-                                <span>{shape}</span>
+                            <SelectItem key={shape} value={shape}>
+                                <ShapeSelectItem shape={shape} hasIcon={!!node.icon} />
                             </SelectItem>
                         ))}
                     </SelectContent>

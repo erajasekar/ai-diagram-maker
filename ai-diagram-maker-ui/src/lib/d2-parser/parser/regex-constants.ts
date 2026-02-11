@@ -153,3 +153,33 @@ export const HAS_EDGE_ARROW_REGEX = /->/;
 
 /** Matches edge definition at start of line for validation */
 export const EDGE_VALIDATION_REGEX = /^([A-Za-z_][\w\-]*)\s*(->|<-|-->|<--)\s*([A-Za-z_][\w\-]*)/;
+
+// Shape optimizer regex patterns
+/** Matches label property line */
+export const LABEL_PROPERTY_REGEX = /^label:\s*(.+)$/;
+
+/** Matches shape property line */
+export const SHAPE_PROPERTY_REGEX = /^shape:\s*(\w+)$/;
+
+/** Matches child node definitions (indented node declarations) */
+export const CHILD_NODE_REGEX = /^[a-zA-Z_][\w\-]*:/;
+
+/** Builds a regex to match node definition with optional label for a specific node ID */
+export const buildNodeDefinitionPattern = (escapedNodeId: string): RegExp =>
+    new RegExp(`^${escapedNodeId}(?:\\s*:\\s*([^{]+)?)?\\s*({?)$`);
+
+/** Regex to escape special characters for use in regex patterns */
+export const REGEX_ESCAPE_PATTERN = /[.*+?^${}()|[\]\\]/g;
+
+/** 
+ * Pattern for matching edges where a specific node is source or target
+ * Used for counting connections in shape optimization
+ * @param escapedNodeId - Node ID with special regex characters escaped
+ * @returns Regex pattern for finding edges connected to the node
+ */
+export const buildEdgeConnectionPattern = (escapedNodeId: string): RegExp =>
+    new RegExp(
+        `(^|\\s)${escapedNodeId}\\s*(->|<-|--|<->)\\s*[a-zA-Z_][\\w\\-]*|` +
+        `[a-zA-Z_][\\w\\-]*\\s*(->|<-|--|<->)\\s*${escapedNodeId}($|\\s|:)`,
+        'gm'
+    );
