@@ -1,33 +1,11 @@
 /**
- * Configuration for icon shape optimization heuristics
+ * Configuration for icon shape optimization
  * 
- * These constants control when the system automatically applies
- * shape: image to nodes with icons.
- * 
- * Adjust these values based on user feedback and visual testing.
+ * Structure-based optimization: automatically applies shape: image to 
+ * standalone/leaf nodes, while preserving containers for manual control.
  */
 
 export const ICON_SHAPE_CONFIG = {
-  /**
-   * Maximum label length to consider node as "short label"
-   * Nodes with labels <= this length are candidates for shape: image
-   * 
-   * Examples: "AWS" (3), "DB" (2), "API" (3)
-   * 
-   * @default 3
-   */
-  MAX_SHORT_LABEL_LENGTH: 5,
-
-  /**
-   * Maximum connection count for standalone icon shape
-   * Nodes with connections <= this count can use shape: image
-   * 
-   * Rationale: Nodes with many connections need visual boundaries
-   * 
-   * @default 1
-   */
-  MAX_CONNECTIONS_FOR_IMAGE_SHAPE: 2,
-
   /**
    * Shapes that should never be automatically changed
    * These shapes have specific purposes and shouldn't be overridden

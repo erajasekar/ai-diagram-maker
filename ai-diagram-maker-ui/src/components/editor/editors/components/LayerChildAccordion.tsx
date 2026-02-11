@@ -11,6 +11,9 @@ import type { LayerChildAccordionProps } from '../../types/editor-types';
 import { MD_BLOCK_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { DEFAULT_STYLES } from '../style-defaults';
 import { ColorPickerField, StyleSection, SimpleInputField } from './FormFields';
+import { IconShapeHint } from './IconShapeHint';
+import { ShapeSelectItem } from './ShapeSelectItem';
+import { calculateChildHintVisibility } from '@/lib/services/icon-shape-utils';
 
 
 /**
@@ -31,7 +34,8 @@ export function LayerChildAccordion({
   parentNodeId,
   onUpdate,
   onStyleUpdate,
-  onMarkdownUpdate
+  onMarkdownUpdate,
+  d2Code
 }: LayerChildAccordionProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
@@ -52,6 +56,9 @@ export function LayerChildAccordion({
           'stroke-width': (childStyle['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)
         };
         const markdownContent = getChildMarkdown(child);
+
+        // Check if hint should be shown for this child using reusable utility
+        const { shouldShowHint } = calculateChildHintVisibility(child, childId, d2Code);
 
         return (
           <div key={`child-${idx}`} className="border rounded overflow-hidden">
@@ -76,6 +83,11 @@ export function LayerChildAccordion({
             {/* Accordion Content */}
             {isExpanded && (
               <div className="p-3 space-y-3 bg-background">
+                {/* Contextual Hint for Icon Enhancement */}
+                {shouldShowHint && (
+                  <IconShapeHint onApply={() => onUpdate(idx, { shape: 'image' })} />
+                )}
+
                 <SimpleInputField
                   id={`child-${idx}-label`}
                   label={`Label`}
@@ -116,16 +128,7 @@ export function LayerChildAccordion({
                     </SelectTrigger>
                     <SelectContent className="max-h-[300px]">
                       {D2_SHAPES.map((shape: string) => (
-                        <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                          <Image
-                            src={`/shapes/${shape}.svg`}
-                            alt={shape}
-                            width={24}
-                            height={24}
-                            className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
-                          />
-                          <span>{shape}</span>
-                        </SelectItem>
+                        <ShapeSelectItem key={shape} shape={shape} hasIcon={!!child.icon} />
                       ))}
                     </SelectContent>
                   </Select>

@@ -11,6 +11,7 @@ export interface NodeEditorProps {
     isSequenceDiagram?: boolean;
     isLayerDiagram?: boolean;
     diagramType?: string;
+    d2Code?: string; // Full D2 code for nested node detection
 }
 
 export interface EdgeEditorProps {
@@ -43,11 +44,13 @@ export interface MarkdownEditorProps {
 export interface LayerNodeEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
+    d2Code?: string; // Full D2 code for nested node detection
 }
 
 export interface LayeredNodeEditorProps {
     element: D2Element;
     onChange: (element: D2Element) => void;
+    d2Code?: string; // Full D2 code for nested node detection
 }
 
 export interface FieldListProps {
@@ -76,4 +79,5 @@ export interface LayerChildAccordionProps {
     onUpdate: (childIndex: number, updates: Partial<D2Node>) => void;
     onStyleUpdate: (childIndex: number, key: string, value: string | number) => void;
     onMarkdownUpdate: (childIndex: number, content: string) => void;
+    d2Code?: string; // Full D2 code for accurate container detection
 }

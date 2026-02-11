@@ -10,9 +10,9 @@ import { ColorPickerField, StyleSection, SimpleInputField } from './components/F
 import { DEFAULT_STYLES } from './style-defaults';
 import { IconShapeHint } from './components/IconShapeHint';
 import { ShapeSelectItem } from './components/ShapeSelectItem';
-import { shouldShowIconShapeHint } from '@/lib/services/icon-shape-utils';
+import { calculateHintVisibility } from '@/lib/services/icon-shape-utils';
 
-export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps) {
+export function LayeredNodeEditor({ element, onChange, d2Code }: LayeredNodeEditorProps) {
     const node = element.data as D2Node;
 
     // Apply defaults if not set
@@ -42,13 +42,8 @@ export function LayeredNodeEditor({ element, onChange }: LayeredNodeEditorProps)
         });
     };
 
-    // Check if hint should be shown using utility function
-    const effectiveShape = node.shape || 'rectangle';
-    const shouldShowHint = shouldShowIconShapeHint(
-        !!node.icon,
-        effectiveShape,
-        false // Not a structured diagram for layered editor
-    );
+    // Determine if hint should be shown using utility function
+    const { shouldShowHint } = calculateHintVisibility(node, d2Code);
 
     return (
         <div className="space-y-4">

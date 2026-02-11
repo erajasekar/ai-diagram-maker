@@ -30,6 +30,7 @@ export interface D2WidgetPanelContentProps {
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
     isTextSelection?: boolean;
+    d2Code?: string; // Full D2 code for nested node detection
 }
 
 export interface D2WidgetPanelFooterProps {

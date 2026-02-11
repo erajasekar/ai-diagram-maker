@@ -9,8 +9,11 @@ import Image from 'next/image';
 import { ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { LayerChildAccordion } from './components/LayerChildAccordion';
 import { DEFAULT_STYLES } from './style-defaults';
+import { IconShapeHint } from './components/IconShapeHint';
+import { ShapeSelectItem } from './components/ShapeSelectItem';
+import { calculateHintVisibility } from '@/lib/services/icon-shape-utils';
 
-export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
+export function LayerNodeEditor({ element, onChange, d2Code }: LayerNodeEditorProps) {
     const node = element.data as D2Node;
 
     // Get nested children (if any)
@@ -66,8 +69,16 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
         updateNode({ nestedChildren: updatedChildren });
     };
 
+    // Determine if hint should be shown using utility function
+    const { shouldShowHint } = calculateHintVisibility(node, d2Code);
+
     return (
         <div className="space-y-4">
+            {/* Contextual Hint for Icon Enhancement */}
+            {shouldShowHint && (
+                <IconShapeHint onApply={() => updateNode({ shape: 'image' })} />
+            )}
+
             <SimpleInputField
                 id="node-label"
                 label="Label"
@@ -98,16 +109,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                             </SelectTrigger>
                             <SelectContent className="max-h-[300px]">
                                 {D2_SHAPES.map((shape) => (
-                                    <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                        <Image
-                                            src={`/shapes/${shape}.svg`}
-                                            alt={shape}
-                                            width={24}
-                                            height={24}
-                                            className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
-                                        />
-                                        <span>{shape}</span>
-                                    </SelectItem>
+                                    <ShapeSelectItem key={shape} shape={shape} hasIcon={!!node.icon} />
                                 ))}
                             </SelectContent>
                         </Select>
@@ -151,6 +153,7 @@ export function LayerNodeEditor({ element, onChange }: LayerNodeEditorProps) {
                         onUpdate={updateChild}
                         onStyleUpdate={updateChildStyle}
                         onMarkdownUpdate={updateChildMarkdown}
+                        d2Code={d2Code}
                     />
                 </>
             )}

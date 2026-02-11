@@ -9,7 +9,7 @@ import { MarkdownEditor } from '../editors/MarkdownEditor';
 import { LayerNodeEditor } from '../editors/LayerNodeEditor';
 import { LayeredNodeEditor } from '../editors/MultiLayeredNodeEditor';
 
-export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram, diagramType }: D2WidgetPanelContentProps) {
+export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, isSequenceDiagram, isLayerDiagram, diagramType, d2Code }: D2WidgetPanelContentProps) {
 
     const parsedNodeIsLayer = element.type === 'node' && Boolean((element.data as D2Node).isLayerNode);
 
@@ -25,12 +25,12 @@ export function D2WidgetPanelContent({ element, onChange, isStructuredDiagram, i
                 // For ERD diagrams (sql_table), use the LayeredNodeEditor (simplified ERD editor)
                 // For all other layer diagrams, use LayerNodeEditor (with accordion for nested children)
                 if (nodeData.shape === 'sql_table') {
-                    return <LayeredNodeEditor element={element} onChange={onChange} />;
+                    return <LayeredNodeEditor element={element} onChange={onChange} d2Code={d2Code} />;
                 }
-                return <LayerNodeEditor element={element} onChange={onChange} />;
+                return <LayerNodeEditor element={element} onChange={onChange} d2Code={d2Code} />;
             })()}
             {element.type === 'node' && !isLayerNode && (
-                <NodeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} />
+                <NodeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} d2Code={d2Code} />
             )}
             {element.type === 'edge' && (
                 <EdgeEditor element={element} onChange={onChange} isStructuredDiagram={isStructuredDiagram} isSequenceDiagram={isSequenceDiagram} isLayerDiagram={isLayerDiagram} diagramType={diagramType} />

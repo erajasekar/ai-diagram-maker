@@ -4,6 +4,7 @@
  */
 
 import { Badge } from '@/components/ui/badge';
+import { SelectItem } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
@@ -16,10 +17,14 @@ export function ShapeSelectItem({ shape, hasIcon }: ShapeSelectItemProps) {
     const isImageShapeWithIcon = shape === 'image' && hasIcon;
 
     return (
-        <div className={cn(
-            "flex items-center gap-2 w-full",
-            isImageShapeWithIcon && "bg-blue-50 dark:bg-blue-950 border-l-2 border-blue-500"
-        )}>
+        <SelectItem 
+            key={shape} 
+            value={shape} 
+            className={cn(
+                "flex items-center gap-2",
+                isImageShapeWithIcon && "bg-blue-50 dark:bg-blue-950 border-l-2 border-blue-500"
+            )}
+        >
             <Image
                 src={`/shapes/${shape}.svg`}
                 alt={shape}
@@ -45,6 +50,6 @@ export function ShapeSelectItem({ shape, hasIcon }: ShapeSelectItemProps) {
                     </span>
                 )}
             </div>
-        </div>
+        </SelectItem>
     );
 }

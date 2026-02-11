@@ -48,6 +48,10 @@ export const STYLE_TAG_REGEX = /<style>/;
 export const SEQUENCE_EDGE_REGEX = /(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+)/;
 export const SEQUENCE_LINE_EDGE_REGEX = /^(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+?)(?::|$)/;
 
+// Icon shape optimization helpers
+export const NESTED_NODE_PATH_REGEX = /\./; // Checks if node ID contains dots (e.g., "vpc.ec2")
+export const REGEX_ESCAPE_PATTERN = /[.*+?^${}()|[\]\\]/g; // Pattern for escaping special regex chars
+
 // Error parsing helpers
 export const ORIGINAL_ERROR_REGEX = /Original error: (.+)$/i;
 export const ERROR_LOCATION_REGEX = /\w+:\d+:\d+:\s*(.+)/;
@@ -161,15 +165,15 @@ export const LABEL_PROPERTY_REGEX = /^label:\s*(.+)$/;
 /** Matches shape property line */
 export const SHAPE_PROPERTY_REGEX = /^shape:\s*(\w+)$/;
 
-/** Matches child node definitions (indented node declarations) */
-export const CHILD_NODE_REGEX = /^[a-zA-Z_][\w\-]*:/;
+/** 
+ * Matches child node definitions (indented node declarations)
+ * Excludes D2 reserved property keywords to avoid false positives
+ */
+export const CHILD_NODE_REGEX = /^(?!(?:shape|icon|label|style|width|height|near|tooltip|link|class|constraint|direction|opacity|fill|stroke|font-size|font-color|bold|italic|underline|border-radius|shadow|multiple|animated|3d|double-border|filled|source-arrowhead|target-arrowhead)\b)[a-zA-Z_][\w\-]*:/;
 
 /** Builds a regex to match node definition with optional label for a specific node ID */
 export const buildNodeDefinitionPattern = (escapedNodeId: string): RegExp =>
     new RegExp(`^${escapedNodeId}(?:\\s*:\\s*([^{]+)?)?\\s*({?)$`);
-
-/** Regex to escape special characters for use in regex patterns */
-export const REGEX_ESCAPE_PATTERN = /[.*+?^${}()|[\]\\]/g;
 
 /** 
  * Pattern for matching edges where a specific node is source or target

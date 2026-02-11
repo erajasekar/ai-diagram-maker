@@ -185,6 +185,7 @@ export function D2WidgetPanel({
                 diagramType={diagramType}
                 selectedDiagramId={selectedDiagramId}
                 isTextSelection={isTextSelection}
+                d2Code={d2Code}
             />
             <D2WidgetPanelFooter hasChanges={hasChanges} onSave={handleSave} isStructuredDiagram={isStructured} isSequenceDiagram={isSequence} isLayerDiagram={isLayer} diagramType={diagramType} fontSizeMode={false} />
         </div>

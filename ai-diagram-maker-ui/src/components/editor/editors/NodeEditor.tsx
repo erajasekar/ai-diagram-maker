@@ -10,8 +10,8 @@ import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './c
 import { DEFAULT_STYLES } from './style-defaults';
 import { IconShapeHint } from './components/IconShapeHint';
 import { ShapeSelectItem } from './components/ShapeSelectItem';
-import { shouldShowIconShapeHint } from '@/lib/services/icon-shape-utils';
-export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, diagramType }: NodeEditorProps) {
+import { calculateHintVisibility } from '@/lib/services/icon-shape-utils';
+export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, diagramType, d2Code }: NodeEditorProps) {
     const node = element.data as D2Node;
     // Always use default style for synthetic sequence nodes if style is missing or empty
     const isSyntheticSequence = isSequenceDiagram && (!node.style || Object.keys(node.style).length === 0);
@@ -46,12 +46,8 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
         });
     };
 
-    // Check if hint should be shown using utility function
-    const shouldShowHint = shouldShowIconShapeHint(
-        !!node.icon,
-        effectiveShape,
-        isStructuredDiagram
-    );
+    // Determine if hint should be shown using utility function
+    const { shouldShowHint } = calculateHintVisibility(node, d2Code);
 
     return (
         <div className="space-y-4">
@@ -77,9 +73,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                         </SelectTrigger>
                         <SelectContent className="max-h-[300px]">
                             {D2_SHAPES.map((shape) => (
-                                <SelectItem key={shape} value={shape}>
-                                    <ShapeSelectItem shape={shape} hasIcon={!!node.icon} />
-                                </SelectItem>
+                                <ShapeSelectItem key={shape} shape={shape} hasIcon={!!node.icon} />
                             ))}
                         </SelectContent>
                     </Select>

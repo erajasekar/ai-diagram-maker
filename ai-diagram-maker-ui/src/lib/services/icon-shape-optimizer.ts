@@ -1,8 +1,9 @@
 /**
  * Icon Shape Optimizer Service
  * 
- * Provides heuristic-based shape optimization for nodes with icons.
- * Uses configurable thresholds from icon-shape-config.ts
+ * Provides structure-based shape optimization for nodes with icons.
+ * Auto-applies shape:image to standalone/leaf nodes.
+ * Preserves manual control for containers and nested nodes.
  */
 
 import { ICON_SHAPE_CONFIG } from '@/lib/constants/icon-shape-config';
@@ -13,6 +14,7 @@ import {
     buildNodeDefinitionPattern,
     buildEdgeConnectionPattern,
     REGEX_ESCAPE_PATTERN,
+    NESTED_NODE_PATH_REGEX,
 } from '@/lib/d2-parser/parser/regex-constants';
 import { nodeHasIcon } from './d2-node-extraction';
 
@@ -28,6 +30,7 @@ export interface NodeContext {
     hasLabel: boolean;
     labelLength: number;
     isContainer: boolean;
+    isNested: boolean; // NEW: True if node is part of nested structure (contains dots in path)
 
     // Connections
     connectionCount: number;
@@ -35,6 +38,48 @@ export interface NodeContext {
     // Current state
     currentShape?: string;
     hasIcon: boolean;
+}
+
+/**
+ * Check if a node is nested (part of a parent hierarchy)
+ * 
+ * A node is nested if:
+ * 1. Its ID contains dots (e.g., "aws_cloud.vpc.ec2" when referenced in edges)
+ * 2. OR its definition appears inside an indented block in D2 code (inside a container)
+ * 
+ * @param d2Code - The complete D2 code
+ * @param nodeId - The ID of the node
+ * @returns true if node is nested within a parent structure
+ */
+export function isNodeNested(d2Code: string, nodeId: string): boolean {
+    console.log('🔎 [isNodeNested] Called for node:', nodeId, '| d2Code length:', d2Code?.length || 0);
+    
+    // Check 1: Does the node ID contain dots? (referenced with full path)
+    if (NESTED_NODE_PATH_REGEX.test(nodeId)) {
+        console.log('  🔗 [isNodeNested] Node has dots in ID:', nodeId);
+        return true;
+    }
+
+    // Check 2: Is the node defined inside an indented block?
+    const lines = d2Code.split('\n');
+    const escapedNodeId = nodeId.replace(REGEX_ESCAPE_PATTERN, '\\$&');
+    const nodePattern = new RegExp(`^(\\s+)${escapedNodeId}:`);
+
+    console.log('  🔍 [isNodeNested] Searching for pattern:', `^(\\s+)${escapedNodeId}:`, '| Total lines:', lines.length);
+
+    for (const line of lines) {
+        const match = line.match(nodePattern);
+        if (match) {
+            // If node definition is indented, it's nested inside a parent
+            const indent = match[1];
+            const isIndented = indent.length > 0;
+            console.log(`  ${isIndented ? '✅' : '❌'} [isNodeNested] Node "${nodeId}" definition indent: ${indent.length} spaces`);
+            return isIndented;
+        }
+    }
+
+    console.log('  ❌ [isNodeNested] Node not nested:', nodeId);
+    return false;
 }
 
 /**
@@ -58,36 +103,60 @@ export function analyzeNodeContext(
     // Check if node is a container (has children)
     const isContainer = hasChildren(d2Code, nodeId);
 
+    // Check if node is nested (part of parent hierarchy)
+    const isNested = isNodeNested(d2Code, nodeId);
+
     // Count connections (edges)
     const connectionCount = countConnections(d2Code, nodeId);
 
     // Check if node already has an icon
     const hasIcon = nodeHasIcon(d2Code, nodeId);
 
-    return {
+    const context = {
         id: nodeId,
         label: nodeInfo.label,
         hasLabel,
         labelLength,
         isContainer,
+        isNested,
         connectionCount,
         currentShape: nodeInfo.shape,
         hasIcon,
     };
+
+    console.log('🔍 [analyzeNodeContext]', {
+        nodeId,
+        label: nodeInfo.label,
+        currentShape: nodeInfo.shape,
+        isContainer,
+        isNested,
+        hasLabel,
+        labelLength,
+        connectionCount,
+        hasIcon
+    });
+
+    return context;
 }
 
 /**
  * Decide if a node should use shape: image
  * 
- * Uses heuristic rules with configurable thresholds.
- * Fast, deterministic, no API calls.
+ * NEW Structure-Based Logic:
+ * - Auto-apply shape:image to standalone/leaf nodes (not containers, not nested)
+ * - Preserve manual control for containers and nested nodes
  * 
  * @param context - Node context information
- * @returns true if shape: image should be applied
+ * @returns true if shape: image should be automatically applied
  */
 export function shouldUseImageShape(context: NodeContext): boolean {
     // Feature flag check
     if (!ICON_SHAPE_CONFIG.ENABLE_SHAPE_OPTIMIZATION) {
+        return false;
+    }
+
+    // Skip if already using image shape
+    if (context.currentShape === 'image') {
         return false;
     }
 
@@ -97,36 +166,22 @@ export function shouldUseImageShape(context: NodeContext): boolean {
         return false;
     }
 
-    // Don't override existing non-rectangle shapes
-    if (context.currentShape && context.currentShape !== 'rectangle') {
-        return false;
-    }
-
-    // Don't use image shape for containers
+    // NEW RULE 1: Containers need manual control
     // Containers need visual boundaries for their children
     if (context.isContainer) {
         return false;
     }
 
-    // Rule 1: Unlabeled nodes → Use image shape
-    // The icon IS the node, no text needed
-    if (!context.hasLabel) {
-        return true;
+    // NEW RULE 2: Nested nodes need manual control
+    // Nested nodes are part of a hierarchy, user may want specific shapes
+    if (context.isNested) {
+        return false;
     }
 
-    // Rule 2: Short labels + few connections → Use image shape
-    // Examples: "AWS", "DB", "API" with 0-1 connections
-    // These are likely service icons or logos
-    if (
-        context.labelLength <= ICON_SHAPE_CONFIG.MAX_SHORT_LABEL_LENGTH &&
-        context.connectionCount <= ICON_SHAPE_CONFIG.MAX_CONNECTIONS_FOR_IMAGE_SHAPE
-    ) {
-        return true;
-    }
-
-    // Default: Use regular shape with icon overlay
-    // This works well for labeled nodes with multiple connections
-    return false;
+    // NEW RULE 3: Auto-apply shape:image to standalone/leaf nodes
+    // These are simple nodes that benefit from icon-only visualization
+    // No container responsibilities, no nested context
+    return true;
 }
 
 /**
@@ -210,11 +265,12 @@ function extractNodeInfo(
  * @param nodeId - The ID of the node
  * @returns true if node has children
  */
-function hasChildren(d2Code: string, nodeId: string): boolean {
+export function hasChildren(d2Code: string, nodeId: string): boolean {
     const lines = d2Code.split('\n');
     let inNodeBlock = false;
     let braceCount = 0;
     let depth = 0;
+    let childrenFound: string[] = [];
 
     for (const line of lines) {
         const trimmed = line.trim();
@@ -222,9 +278,11 @@ function hasChildren(d2Code: string, nodeId: string): boolean {
         // Find node block start
         if (!inNodeBlock && trimmed.startsWith(`${nodeId}:`)) {
             inNodeBlock = true;
+            console.log('  📦 Found node block at line:', line);
             if (trimmed.includes('{')) {
                 braceCount = 1;
                 depth = line.search(/\S/); // Indentation level
+                console.log('  📏 Block depth:', depth);
             }
             continue;
         }
@@ -236,8 +294,13 @@ function hasChildren(d2Code: string, nodeId: string): boolean {
 
             // Check for child nodes (indented more than parent)
             const lineIndent = line.search(/\S/);
-            if (lineIndent > depth && trimmed.match(CHILD_NODE_REGEX)) {
-                return true; // Found a child node
+            const childMatch = trimmed.match(CHILD_NODE_REGEX);
+            
+            if (lineIndent > depth && childMatch) {
+                childrenFound.push(trimmed);
+                console.log('  ✅ Found child node:', trimmed, '(indent:', lineIndent, '>');
+            } else if (lineIndent > depth) {
+                console.log('  ⏭️  Skipped (property):', trimmed);
             }
 
             // Exit when braces balanced
@@ -247,7 +310,7 @@ function hasChildren(d2Code: string, nodeId: string): boolean {
         }
     }
 
-    return false;
+    return childrenFound.length > 0;
 }
 
 /**

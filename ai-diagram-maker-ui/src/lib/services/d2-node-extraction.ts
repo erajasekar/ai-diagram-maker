@@ -225,14 +225,13 @@ function scanNodeBlock(
         // Only check for icon/shape at the immediate child level (nestedDepth === 0)
         if (nestedDepth === 0) {
             if (checkIcon && ICON_PROPERTY_REGEX.test(blockLine)) {
-                iconLineIndex = j;
+                iconLineIndex = j; // Always take the last occurrence
             }
             if (checkShape && blockLine.startsWith('shape:')) {
-                shapeLineIndex = j;
+                shapeLineIndex = j; // Always take the last occurrence
             }
         }
 
-        // Track nested blocks
         const openBraces = (blockLine.match(/{/g) || []).length;
         const closeBraces = (blockLine.match(/}/g) || []).length;
 
@@ -294,7 +293,27 @@ export function insertIconIntoNode(
                 const blockIndent = indent + '  ';
 
                 // Scan the block to find existing icon/shape at immediate child level only
-                const { iconLineIndex, shapeLineIndex } = scanNodeBlock(lines, i, true, true);
+                const scanResult = scanNodeBlock(lines, i, true, true);
+                let { iconLineIndex, shapeLineIndex, blockEndIndex } = scanResult;
+
+                // Find ALL shape lines (for cleanup of duplicates)
+                const allShapeLines: number[] = [];
+                if (blockEndIndex !== -1) {
+                    let nestedDepth = 0;
+                    for (let k = i + 1; k < blockEndIndex; k++) {
+                        const line = lines[k].trim();
+                        const openBraces = (line.match(/{/g) || []).length;
+                        const closeBraces = (line.match(/}/g) || []).length;
+                        
+                        if (openBraces > 0) nestedDepth += openBraces;
+                        
+                        if (nestedDepth === 0 && line.startsWith('shape:')) {
+                            allShapeLines.push(k);
+                        }
+                        
+                        if (closeBraces > 0) nestedDepth = Math.max(0, nestedDepth - closeBraces);
+                    }
+                }
 
                 // If icon already exists, update it
                 if (iconLineIndex !== -1) {
@@ -303,21 +322,59 @@ export function insertIconIntoNode(
                     // Add or update shape if useImageShape is true
                     if (useImageShape) {
                         if (shapeLineIndex !== -1) {
+                            // Remove duplicate shape lines (all except the last one)
+                            if (allShapeLines.length > 1) {
+                                // Remove from end to start to maintain indices
+                                for (let idx = allShapeLines.length - 2; idx >= 0; idx--) {
+                                    lines.splice(allShapeLines[idx], 1);
+                                    // Adjust indices after deletion
+                                    if (allShapeLines[idx] < iconLineIndex) iconLineIndex--;
+                                    if (allShapeLines[idx] < shapeLineIndex) shapeLineIndex--;
+                                }
+                            }
+                            
                             lines[shapeLineIndex] = `${blockIndent}shape: image`;
                         } else {
                             // Insert shape after icon
                             lines.splice(iconLineIndex + 1, 0, `${blockIndent}shape: image`);
                         }
+                    } else if (allShapeLines.length > 1) {
+                        // Even if not using image shape, clean up duplicates
+                        for (let idx = allShapeLines.length - 2; idx >= 0; idx--) {
+                            lines.splice(allShapeLines[idx], 1);
+                        }
                     }
                 } else {
                     // Add icon property only - D2 will overlay it on the existing shape
                     // Don't add shape: image or width/height as those affect the node, not the icon
-                    const insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
+                    let insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
+                    
+                    // Clean up duplicate shape lines first (if any)
+                    if (allShapeLines.length > 1) {
+                        for (let idx = allShapeLines.length - 2; idx >= 0; idx--) {
+                            const lineToRemove = allShapeLines[idx];
+                            lines.splice(lineToRemove, 1);
+                            // Adjust indices after deletion
+                            if (lineToRemove < insertIndex) {
+                                insertIndex--;
+                            }
+                            if (lineToRemove < shapeLineIndex && shapeLineIndex !== -1) {
+                                shapeLineIndex--;
+                            }
+                        }
+                    }
+                    
                     lines.splice(insertIndex, 0, `${blockIndent}icon: "${iconUrl}"`);
 
                     // Add shape: image if needed
                     if (useImageShape) {
-                        lines.splice(insertIndex + 1, 0, `${blockIndent}shape: image`);
+                        if (shapeLineIndex !== -1) {
+                            // Shape exists, replace it
+                            lines[shapeLineIndex] = `${blockIndent}shape: image`;
+                        } else {
+                            // No shape exists, add new one
+                            lines.splice(insertIndex + 1, 0, `${blockIndent}shape: image`);
+                        }
                     }
                 }
 
