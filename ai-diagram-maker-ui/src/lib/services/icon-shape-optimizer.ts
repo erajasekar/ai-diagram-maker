@@ -142,8 +142,9 @@ export function analyzeNodeContext(
 /**
  * Decide if a node should use shape: image
  * 
- * NEW Structure-Based Logic:
+ * Structure-Based Logic with Configurable Filters:
  * - Auto-apply shape:image to standalone/leaf nodes (not containers, not nested)
+ * - Additional filters: short labels and low connection count
  * - Preserve manual control for containers and nested nodes
  * 
  * @param context - Node context information
@@ -166,21 +167,33 @@ export function shouldUseImageShape(context: NodeContext): boolean {
         return false;
     }
 
-    // NEW RULE 1: Containers need manual control
+    // RULE 1: Containers need manual control
     // Containers need visual boundaries for their children
     if (context.isContainer) {
         return false;
     }
 
-    // NEW RULE 2: Nested nodes need manual control
+    // RULE 2: Nested nodes need manual control
     // Nested nodes are part of a hierarchy, user may want specific shapes
     if (context.isNested) {
         return false;
     }
 
-    // NEW RULE 3: Auto-apply shape:image to standalone/leaf nodes
+    // RULE 3: Label length filter (configurable)
+    // Only apply shape:image if label is short enough for icon-only display
+    if (context.hasLabel && context.labelLength > ICON_SHAPE_CONFIG.MAX_SHORT_LABEL_LENGTH) {
+        return false;
+    }
+
+    // RULE 4: Connection count filter (configurable)
+    // Nodes with many connections may need visible boundaries
+    if (context.connectionCount > ICON_SHAPE_CONFIG.MAX_CONNECTIONS_FOR_IMAGE_SHAPE) {
+        return false;
+    }
+
+    // RULE 5: Auto-apply shape:image to standalone/leaf nodes
     // These are simple nodes that benefit from icon-only visualization
-    // No container responsibilities, no nested context
+    // No container responsibilities, no nested context, short label, low connections
     return true;
 }
 
