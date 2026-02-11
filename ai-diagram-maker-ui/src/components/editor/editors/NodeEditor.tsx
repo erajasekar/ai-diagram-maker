@@ -8,6 +8,9 @@ import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import Image from 'next/image';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { DEFAULT_STYLES } from './style-defaults';
+import { IconShapeHint } from './components/IconShapeHint';
+import { ShapeSelectItem } from './components/ShapeSelectItem';
+import { shouldShowIconShapeHint } from '@/lib/services/icon-shape-utils';
 export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceDiagram, diagramType }: NodeEditorProps) {
     const node = element.data as D2Node;
     // Always use default style for synthetic sequence nodes if style is missing or empty
@@ -43,8 +46,19 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
         });
     };
 
+    // Check if hint should be shown using utility function
+    const shouldShowHint = shouldShowIconShapeHint(
+        !!node.icon,
+        effectiveShape,
+        isStructuredDiagram
+    );
+
     return (
         <div className="space-y-4">
+            {/* Contextual Hint for Icon Enhancement */}
+            {shouldShowHint && (
+                <IconShapeHint onApply={() => updateNode({ shape: 'image' })} />
+            )}
 
 
             {(effectiveShape || isSequenceDiagram) && (
@@ -63,15 +77,8 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
                         </SelectTrigger>
                         <SelectContent className="max-h-[300px]">
                             {D2_SHAPES.map((shape) => (
-                                <SelectItem key={shape} value={shape} className="flex items-center gap-2">
-                                    <Image
-                                        src={`/shapes/${shape}.svg`}
-                                        alt={shape}
-                                        width={24}
-                                        height={24}
-                                        className="w-6 h-6 object-contain bg-white rounded border border-gray-200"
-                                    />
-                                    <span>{shape}</span>
+                                <SelectItem key={shape} value={shape}>
+                                    <ShapeSelectItem shape={shape} hasIcon={!!node.icon} />
                                 </SelectItem>
                             ))}
                         </SelectContent>

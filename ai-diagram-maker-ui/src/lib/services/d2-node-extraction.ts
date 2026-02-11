@@ -263,7 +263,8 @@ export function insertIconIntoNode(
     d2Code: string,
     nodeId: string,
     iconUrl: string,
-    preferredStartLine?: number
+    preferredStartLine?: number,
+    useImageShape: boolean = false
 ): string {
     const lines = d2Code.split('\n');
     const escapedNodeId = escapeRegexChars(nodeId);
@@ -298,11 +299,26 @@ export function insertIconIntoNode(
                 // If icon already exists, update it
                 if (iconLineIndex !== -1) {
                     lines[iconLineIndex] = `${blockIndent}icon: "${iconUrl}"`;
+                    
+                    // Add or update shape if useImageShape is true
+                    if (useImageShape) {
+                        if (shapeLineIndex !== -1) {
+                            lines[shapeLineIndex] = `${blockIndent}shape: image`;
+                        } else {
+                            // Insert shape after icon
+                            lines.splice(iconLineIndex + 1, 0, `${blockIndent}shape: image`);
+                        }
+                    }
                 } else {
                     // Add icon property only - D2 will overlay it on the existing shape
                     // Don't add shape: image or width/height as those affect the node, not the icon
                     const insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
                     lines.splice(insertIndex, 0, `${blockIndent}icon: "${iconUrl}"`);
+                    
+                    // Add shape: image if needed
+                    if (useImageShape) {
+                        lines.splice(insertIndex + 1, 0, `${blockIndent}shape: image`);
+                    }
                 }
 
                 break;
@@ -381,9 +397,12 @@ export function insertIconIntoNode(
 
         // Create node block with icon
         // Add blank line before for better formatting, unless at start of file
+        const iconLine = `  icon: "${iconUrl}"`;
+        const shapeLine = useImageShape ? '  shape: image' : null;
+        
         const newBlock = insertIndex > 0
-            ? ['', `${nodeId}: {`, `  icon: "${iconUrl}"`, `}`]
-            : [`${nodeId}: {`, `  icon: "${iconUrl}"`, `}`];
+            ? ['', `${nodeId}: {`, iconLine, ...(shapeLine ? [shapeLine] : []), `}`]
+            : [`${nodeId}: {`, iconLine, ...(shapeLine ? [shapeLine] : []), `}`];
 
         // Safety check: make sure we're not inserting in the middle of another structure
         if (insertIndex < lines.length) {
