@@ -66,6 +66,18 @@ export async function searchIcon(query: string): Promise<string | null> {
     const cached = getCachedIcon(normalizedQuery);
     if (cached !== undefined) {
         console.log(`💾 Cache hit for "${normalizedQuery}": ${cached ? 'found' : 'no result'}`);
+        
+        // Track analytics even for cached results
+        if (cached) {
+            // Log successful search (async, don't block)
+            logIconSearchAction(normalizedQuery, cached)
+                .catch(err => console.error('Failed to log icon search:', err));
+        } else {
+            // Track missing icon (async, don't block)
+            trackMissingIconAction(normalizedQuery)
+                .catch(err => console.error('Failed to track missing icon:', err));
+        }
+        
         return cached;
     }
 
