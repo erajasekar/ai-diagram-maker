@@ -299,7 +299,7 @@ export function insertIconIntoNode(
                 // If icon already exists, update it
                 if (iconLineIndex !== -1) {
                     lines[iconLineIndex] = `${blockIndent}icon: "${iconUrl}"`;
-                    
+
                     // Add or update shape if useImageShape is true
                     if (useImageShape) {
                         if (shapeLineIndex !== -1) {
@@ -314,7 +314,7 @@ export function insertIconIntoNode(
                     // Don't add shape: image or width/height as those affect the node, not the icon
                     const insertIndex = shapeLineIndex !== -1 ? shapeLineIndex + 1 : i + 1;
                     lines.splice(insertIndex, 0, `${blockIndent}icon: "${iconUrl}"`);
-                    
+
                     // Add shape: image if needed
                     if (useImageShape) {
                         lines.splice(insertIndex + 1, 0, `${blockIndent}shape: image`);
@@ -399,7 +399,7 @@ export function insertIconIntoNode(
         // Add blank line before for better formatting, unless at start of file
         const iconLine = `  icon: "${iconUrl}"`;
         const shapeLine = useImageShape ? '  shape: image' : null;
-        
+
         const newBlock = insertIndex > 0
             ? ['', `${nodeId}: {`, iconLine, ...(shapeLine ? [shapeLine] : []), `}`]
             : [`${nodeId}: {`, iconLine, ...(shapeLine ? [shapeLine] : []), `}`];
