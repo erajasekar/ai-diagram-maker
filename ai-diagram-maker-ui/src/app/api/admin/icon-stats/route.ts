@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       mostUsedIcons: mostUsed
     })
   } catch (error) {
-    console.error('RAJA Failed to get icon stats:', error)
+    console.error('Failed to get icon stats:', error)
     return NextResponse.json(
       { error: 'Failed to fetch stats' },
       { status: 500 }

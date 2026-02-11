@@ -79,13 +79,13 @@ export async function searchIcon(query: string): Promise<string | null> {
         
         // Log successful search (async, don't block)
         logSuccessfulIconSearch(normalizedQuery, iconUrl)
-            .catch(err => console.error('RAJA Failed to log icon search:', err));
+            .catch(err => console.error('Failed to log icon search:', err));
     } else {
         console.log(`❌ No icon found for "${normalizedQuery}"`);
         
         // Track missing icon (async, don't block)
         trackMissingIcon(normalizedQuery)
-            .catch(err => console.error('RAJA Failed to track missing icon:', err));
+            .catch(err => console.error('Failed to track missing icon:', err));
     }
 
     // Cache result (even if null)

@@ -28,7 +28,7 @@ export async function logSuccessfulIconSearch(query: string, iconUrl: string): P
       data: { query, iconUrl }
     })
   } catch (error) {
-    console.error('RAJA Failed to log icon search:', error)
+    console.error('Failed to log icon search:', error)
   }
 }
 
@@ -50,7 +50,7 @@ export async function trackMissingIcon(query: string): Promise<void> {
       }
     })
   } catch (error) {
-    console.error('RAJA Failed to track missing icon:', error)
+    console.error('Failed to track missing icon:', error)
   }
 }
 
@@ -74,7 +74,7 @@ export async function getTopMissingIcons(limit: number = 50): Promise<MissingIco
     
     return results
   } catch (error) {
-    console.error('RAJA Failed to get top missing icons:', error)
+    console.error('Failed to get top missing icons:', error)
     return []
   }
 }
@@ -103,7 +103,7 @@ export async function getMostUsedIcons(limit: number = 100): Promise<IconUsageDa
       count: r._count.iconUrl
     }))
   } catch (error) {
-    console.error('RAJA Failed to get most used icons:', error)
+    console.error('Failed to get most used icons:', error)
     return []
   }
 }
@@ -115,7 +115,7 @@ export async function getTotalSuccessfulSearches(): Promise<number> {
   try {
     return await prismaClient.iconSearchLog.count()
   } catch (error) {
-    console.error('RAJA Failed to get total successful searches:', error)
+    console.error('Failed to get total successful searches:', error)
     return 0
   }
 }
@@ -130,7 +130,7 @@ export async function getTotalMissingRequests(): Promise<number> {
     })
     return result._sum.requestCount || 0
   } catch (error) {
-    console.error('RAJA Failed to get total missing requests:', error)
+    console.error('Failed to get total missing requests:', error)
     return 0
   }
 }
@@ -155,7 +155,7 @@ export async function updateMissingIconStatus(
     })
     return true
   } catch (error) {
-    console.error('RAJA Failed to update missing icon status:', error)
+    console.error('Failed to update missing icon status:', error)
     return false
   }
 }

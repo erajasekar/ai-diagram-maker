@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
       total: missingIcons.length
     })
   } catch (error) {
-    console.error('RAJA Failed to get missing icons:', error)
+    console.error('Failed to get missing icons:', error)
     return NextResponse.json(
       { error: 'Failed to fetch missing icons' },
       { status: 500 }
@@ -52,7 +52,7 @@ export async function PATCH(request: NextRequest) {
     
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('RAJA Failed to update missing icon:', error)
+    console.error('Failed to update missing icon:', error)
     return NextResponse.json(
       { error: 'Failed to update missing icon' },
       { status: 500 }

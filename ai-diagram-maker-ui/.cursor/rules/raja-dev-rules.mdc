@@ -7,5 +7,5 @@ alwaysApply: true
 * Use shadcn for all UX/UI controls to ensure consistency.
 * Follow the application's theme color palette strictly.
 * The UI must look neat, polished, and professional, avoiding clutter or inconsistent styling.
-* Whenever you add logs for debugging use string "RAJA" in logs so that I can easily clean up later.
+* Whenever you add logs for debugging use string "RAJA" in logs so that I can easily clean up later. Add "RAJA" only for debug logs and not for regualar informational logs.
 * Always save any documentation, guides, or markdown files in the `docs/` folder to maintain organization. Never create markdown documentation files in the project root.
