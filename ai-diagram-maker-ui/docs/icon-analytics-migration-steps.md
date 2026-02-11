@@ -21,7 +21,7 @@ Property 'iconSearchLog' does not exist on type 'PrismaClient'
 Property 'missingIconRequest' does not exist on type 'PrismaClient'
 ```
 
-These errors will be resolved after running `npx prisma generate` (step 4 below).
+These errors will be resolved after running `npm run db:generate` (step 4 below).
 
 ## Running the Migration
 
@@ -38,8 +38,8 @@ npm run db:create-migration
 # 3. Apply the migration
 npm run db:run-migration
 
-# 4. Generate updated Prisma client
-npx prisma generate
+# 4. Generate Prisma client (TypeScript types)
+npm run db:generate
 ```
 
 ## What Will Be Created

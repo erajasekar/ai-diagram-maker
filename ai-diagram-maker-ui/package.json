@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "db:generate": "prisma generate",
     "db:create-migration": "prisma migrate dev --create-only",
     "db:run-migration": "prisma migrate deploy",
     "db:seed-plans": "tsx scripts/seed-subscription-plans.ts",

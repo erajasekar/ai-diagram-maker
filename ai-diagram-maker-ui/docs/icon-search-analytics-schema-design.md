@@ -557,7 +557,7 @@ const successRate = total > 0 ? (successful / total * 100).toFixed(2) + '%' : '0
 - [x] Add Prisma models to `prisma/schema.prisma`
 - [ ] Create migration: `npm run db:create-migration` (requires database access)
 - [ ] Run migration: `npm run db:run-migration` (requires database access)
-- [ ] Generate Prisma client: `npx prisma generate` (after migration)
+- [ ] Generate Prisma client: `npm run db:generate` (after migration)
 - [x] Create `src/prisma/iconAnalyticsFunctions.ts`
 - [x] Update `src/lib/services/icon-search.ts` with analytics calls
 - [x] Create `src/app/api/admin/missing-icons/route.ts`
