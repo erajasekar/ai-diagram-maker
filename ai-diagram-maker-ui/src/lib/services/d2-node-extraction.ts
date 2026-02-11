@@ -66,6 +66,11 @@ export function extractNodesForEnrichment(d2Code: string): NodeInfo[] {
         if (trimmedLine.endsWith('{')) {
             insideBlock += 1;
 
+            // Skip edge blocks (connections with labels) - they should not be treated as nodes
+            if (EDGE_ARROW_TYPES_REGEX.test(trimmedLine)) {
+                continue;
+            }
+
             // Extract node ID and label from block definition using regex constant
             // Pattern: nodeId: Label Text {
             const match = trimmedLine.match(NODE_BLOCK_WITH_LABEL_REGEX);
