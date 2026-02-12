@@ -88,7 +88,8 @@ describe("Icon Search Service", () => {
         expect(result.icons).toBeDefined();
         expect(result.icons.length).toBeGreaterThan(0);
         expect(result.total).toBeGreaterThan(0);
-        expect(result.query).toBe("aws-database");
+        // Query is normalized (hyphens replaced with spaces)
+        expect(result.query).toBe("aws database");
 
         // And icons should be related to AWS and database
         const hasAwsDatabase = result.icons.some(
