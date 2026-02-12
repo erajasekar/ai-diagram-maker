@@ -20,7 +20,7 @@ export function IconShapeHint({ onApply }: IconShapeHintProps) {
             </AlertTitle>
             <AlertDescription className="text-sm text-blue-800 dark:text-blue-200 flex items-center justify-between">
                 <span>
-                    Try changing shape to <strong>&quot;image&quot;</strong> to display this icon without a container for a cleaner look.
+                    Use <strong>image</strong> shape for a cleaner look without the container.
                 </span>
                 <Button
                     variant="ghost"

@@ -44,11 +44,6 @@ export function ShapeSelectItem({ shape, hasIcon }: ShapeSelectItemProps) {
                         </Badge>
                     )}
                 </div>
-                {isImageShapeWithIcon && (
-                    <span className="text-xs text-blue-600 dark:text-blue-400">
-                        Display icon without container
-                    </span>
-                )}
             </div>
         </SelectItem>
     );

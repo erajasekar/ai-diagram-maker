@@ -15,7 +15,6 @@ export const ICON_SHAPE_CONFIG = {
     'diamond',
     'hexagon',
     'cloud',
-    'person',
     'cylinder',  // Databases should keep cylinder shape
     'sql_table',
     'class',
