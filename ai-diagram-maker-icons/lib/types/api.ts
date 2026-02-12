@@ -71,6 +71,35 @@ export const SearchResultSchema = z.object({
 export type SearchResult = z.infer<typeof SearchResultSchema>;
 
 /**
+ * Smart search request schema
+ * Extends SearchRequest with AI-powered selection features
+ * 
+ * Adds context object for LLM-based icon selection and topK parameter
+ * to control how many initial results to fetch before LLM selection
+ */
+export const SmartSearchRequestSchema = SearchRequestSchema.extend({
+  context: z
+    .record(z.any())
+    .optional()
+    .describe("Free-form context object for LLM selection (e.g., diagramTitle, parentNode, etc.)"),
+
+  topK: z
+    .number()
+    .int()
+    .min(1, "topK must be at least 1")
+    .max(20, "topK must not exceed 20")
+    .default(10)
+    .optional()
+    .describe("Number of top results to fetch before LLM selection"),
+});
+
+// Make limit and offset truly optional in TypeScript type
+export type SmartSearchRequest = Omit<z.infer<typeof SmartSearchRequestSchema>, 'limit' | 'offset'> & {
+  limit?: number;
+  offset?: number;
+};
+
+/**
  * Subcategory schema
  * Represents a subcategory within a category
  */

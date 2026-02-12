@@ -11,6 +11,8 @@ interface Config {
   port: number;
   terrastructIconsUrl: string;
   claudeApiKey?: string;
+  anthropicApiKey?: string;
+  openaiApiKey?: string;
   /**
    * Priority order for searching across storage sources
    * When no source is specified in search request, sources are searched in this order
@@ -29,6 +31,8 @@ export function loadConfig(): Config {
   const port = parseInt(process.env.PORT || "3000", 10);
   const terrastructIconsUrl = process.env.TERRASTRUCT_ICONS_URL || "https://icons.terrastruct.com";
   const claudeApiKey = process.env.CLAUDE_API_KEY;
+  const anthropicApiKey = process.env.ANTHROPIC_API_KEY;
+  const openaiApiKey = process.env.OPENAI_API_KEY;
 
   // Default search source priority: local -> terrastruct
   // Search local first (highest priority), if no results, try terrastruct
@@ -45,6 +49,8 @@ export function loadConfig(): Config {
     port,
     terrastructIconsUrl,
     claudeApiKey,
+    anthropicApiKey,
+    openaiApiKey,
     searchSourcePriority,
   };
 }
