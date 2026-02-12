@@ -43,7 +43,7 @@ export async function smartIconSearch(
     query: request.query,
     category: request.category,
     source: request.source,
-    limit: request.limit || topK, // Use provided limit or topK
+    limit: topK, // Use provided limit or topK
     offset: request.offset || 0,
   };
 

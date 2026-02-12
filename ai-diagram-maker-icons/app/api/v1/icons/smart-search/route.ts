@@ -6,7 +6,7 @@ import { createErrorResponse } from "@/lib/utils/errors";
 import { ZodError } from "zod";
 
 /**
- * POST /api/icons/smart-search
+ * POST /api/v1/icons/smart-search
  * AI-powered smart icon search with LLM-based selection
  * 
  * Requires API key authentication via x-api-key header
@@ -39,6 +39,8 @@ import { ZodError } from "zod";
  * }
  * 
  * Headers:
+ * - X-API-Version: v1
+ * - X-API-Spec: /specs/openapi-v1.yaml
  * - X-Response-Time: Response time in milliseconds
  * - X-LLM-Used: Which LLM provider was used (if applicable)
  */
@@ -93,6 +95,8 @@ export async function POST(request: NextRequest) {
     // Build response headers
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
+      "X-API-Version": "v1",
+      "X-API-Spec": "/specs/openapi-v1.yaml",
       "X-Response-Time": `${result.took}ms`,
     };
 
@@ -108,7 +112,7 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     // Handle internal errors
-    console.error("[API /api/icons/smart-search] Internal error:", error);
+    console.error("[API /api/v1/icons/smart-search] Internal error:", error);
     
     return createErrorResponse(
       ErrorCode.INTERNAL_ERROR,

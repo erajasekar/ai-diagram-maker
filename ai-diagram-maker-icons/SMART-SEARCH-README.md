@@ -22,8 +22,8 @@ AI-powered intelligent icon selection using LLMs has been successfully implement
 - Performance tracking and logging
 - Graceful error handling
 
-✅ **API Route** (`app/api/icons/smart-search/route.ts`)
-- POST endpoint: `/api/icons/smart-search`
+✅ **API Route** (`app/api/v1/icons/smart-search/route.ts`)
+- POST endpoint: `/api/v1/icons/smart-search`
 - Same authentication as regular search
 - Returns single best icon with LLM selection
 
@@ -90,7 +90,7 @@ tsx scripts/test-smart-search.ts
 ### 3. Test API Endpoint
 
 ```bash
-curl -X POST http://localhost:3000/api/icons/smart-search \
+curl -X POST http://localhost:3000/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-api-key" \
   -d '{
@@ -140,7 +140,7 @@ When context indicates a specific platform (AWS, Azure, GCP), the LLM preferenti
 
 ## API Endpoint
 
-**POST** `/api/icons/smart-search`
+**POST** `/api/v1/icons/smart-search`
 
 **Request:**
 ```json
@@ -195,9 +195,10 @@ lib/
 
 app/
 └── api/
-    └── icons/
-        └── smart-search/
-            └── route.ts           # API endpoint
+    └── v1/
+        └── icons/
+            └── smart-search/
+                └── route.ts           # API endpoint
 
 docs/
 ├── smart-search-api.md           # API documentation
@@ -274,7 +275,7 @@ RAJA [SmartIconSearch] Smart search completed in 245.89ms
    - `ANTHROPIC_API_KEY` or
    - `OPENAI_API_KEY`
 2. Deploy to Vercel
-3. Test endpoint: `https://icons.aidiagrammaker.com/api/icons/smart-search`
+3. Test endpoint: `https://icons.aidiagrammaker.com/api/v1/icons/smart-search`
 4. Monitor response times and costs
 
 ### For Integration
@@ -336,4 +337,4 @@ The implementation provides:
 - ✅ Test coverage
 - ✅ Production-ready error handling
 
-**Start using it today** by setting up an LLM API key and calling `/api/icons/smart-search`!
+**Start using it today** by setting up an LLM API key and calling `/api/v1/icons/smart-search`!

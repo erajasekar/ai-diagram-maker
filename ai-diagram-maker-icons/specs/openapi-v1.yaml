@@ -150,6 +150,136 @@ paths:
                 error: INTERNAL_ERROR
                 message: "An unexpected error occurred"
 
+  /icons/smart-search:
+    post:
+      summary: AI-powered smart icon search
+      description: |
+        AI-powered intelligent icon selection using Large Language Models (LLM) to pick 
+        the most contextually appropriate icon from search results. Instead of returning 
+        multiple fuzzy matches, it analyzes your search query along with contextual 
+        information to intelligently pick the most appropriate icon.
+        
+        Process:
+        1. Performs regular fuzzy search to get topK results
+        2. Uses LLM to intelligently select the best icon based on context
+        3. Returns single best icon that matches query and context
+        
+        Requires LLM configuration (ANTHROPIC_API_KEY or OPENAI_API_KEY).
+      operationId: smartSearchIcons
+      tags:
+        - icons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmartSearchRequest'
+            examples:
+              basicSmartSearch:
+                summary: Basic smart search
+                value:
+                  query: "database"
+                  topK: 10
+              
+              awsContext:
+                summary: AWS-specific context
+                value:
+                  query: "database"
+                  context:
+                    diagramTitle: "AWS Cloud Architecture"
+                    platform: "aws"
+                    parentNode: "VPC"
+                  topK: 10
+              
+              richContext:
+                summary: Rich contextual search
+                value:
+                  query: "storage"
+                  context:
+                    diagramTitle: "E-commerce Backend"
+                    parentNode: "User Service"
+                    description: "Store user profile images"
+                    nodeType: "object-storage"
+                    platform: "aws"
+                  category: "aws"
+                  topK: 15
+
+      responses:
+        '200':
+          description: Successful smart search operation
+          headers:
+            X-API-Version:
+              description: API version
+              schema:
+                type: string
+                example: v1
+            X-Response-Time:
+              description: Total response time including LLM selection
+              schema:
+                type: string
+                example: "156.7ms"
+            X-LLM-Used:
+              description: LLM provider used for selection
+              schema:
+                type: string
+                example: "Anthropic Claude 3.5 Sonnet"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResult'
+              examples:
+                singleIcon:
+                  summary: Single best icon selected
+                  value:
+                    icons:
+                      - id: terrastruct-aws-rds-mysql-a1b2c3
+                        name: AWS RDS MySQL
+                        keywords: [database, mysql, rds, aws, sql, relational]
+                        category: aws
+                        subcategory: database
+                        storageSource: terrastruct
+                        url: https://icons.terrastruct.com/aws/database/rds-mysql.svg
+                        attribution: Terrastruct
+                        license: MIT
+                        importedAt: "2026-02-01T10:30:00Z"
+                    total: 1
+                    query: "database"
+                    took: 156.7
+
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: INVALID_REQUEST
+                message: "Request validation failed"
+                details:
+                  errors:
+                    - path: "query"
+                      message: "Query must be at least 1 character"
+
+        '401':
+          description: Unauthorized - Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: INTERNAL_ERROR
+                message: "An internal server error occurred"
+                details:
+                  message: "No LLM API key configured"
+                  timestamp: "2026-02-11T10:30:00Z"
+
   /icons/{id}:
     get:
       summary: Get icon by ID
@@ -382,6 +512,64 @@ components:
           minimum: 0
           default: 0
           description: Pagination offset (reserved for future use)
+          example: 0
+
+    SmartSearchRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Search query for finding icons
+          example: "database"
+        
+        context:
+          type: object
+          additionalProperties: true
+          description: |
+            Free-form context object with any key-value pairs to help LLM understand 
+            the use case and select the most appropriate icon. Common fields include:
+            diagramTitle, parentNode, platform, nodeType, description, etc.
+          example:
+            diagramTitle: "AWS Architecture"
+            platform: "aws"
+            parentNode: "VPC"
+        
+        category:
+          type: string
+          description: Optional filter to restrict results to a specific category
+          enum: [database, server, cloud, user, network, business, development, dev, aws, azure, gcp]
+          example: "aws"
+        
+        source:
+          type: string
+          enum: [terrastruct, local, custom]
+          description: Optional filter to restrict results by storage source
+          example: "terrastruct"
+        
+        topK:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+          description: Number of results to fetch before LLM selection
+          example: 10
+        
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Maximum number of results (inherited, typically not used)
+          example: 10
+        
+        offset:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Pagination offset (inherited, typically not used)
           example: 0
 
     Icon:

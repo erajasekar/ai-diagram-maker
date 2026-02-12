@@ -33,7 +33,7 @@ The system automatically detects which provider to use based on which environmen
 
 ## Endpoint
 
-**POST** `/api/icons/smart-search`
+**POST** `/api/v1/icons/smart-search`
 
 ## Request
 
@@ -116,7 +116,7 @@ The `X-LLM-Used` header indicates which AI provider was used for selection (only
 ### Example 1: Basic Smart Search
 
 ```bash
-curl -X POST https://icons.aidiagrammaker.com/api/icons/smart-search \
+curl -X POST https://icons.aidiagrammaker.com/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-api-key" \
   -d '{
@@ -130,7 +130,7 @@ Returns the single best database icon from top 10 matches.
 ### Example 2: AWS Context
 
 ```bash
-curl -X POST https://icons.aidiagrammaker.com/api/icons/smart-search \
+curl -X POST https://icons.aidiagrammaker.com/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-api-key" \
   -d '{
@@ -148,7 +148,7 @@ Returns an AWS-specific database icon (e.g., RDS, DynamoDB) instead of generic d
 ### Example 3: Rich Context
 
 ```bash
-curl -X POST https://icons.aidiagrammaker.com/api/icons/smart-search \
+curl -X POST https://icons.aidiagrammaker.com/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-api-key" \
   -d '{
@@ -170,7 +170,7 @@ Returns AWS S3 icon based on the rich context indicating object storage needs.
 ### Example 4: Custom Context Fields
 
 ```bash
-curl -X POST https://icons.aidiagrammaker.com/api/icons/smart-search \
+curl -X POST https://icons.aidiagrammaker.com/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-api-key" \
   -d '{

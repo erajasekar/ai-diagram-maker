@@ -11,7 +11,7 @@ The Smart Icon Search feature enhances the regular search by using Large Languag
 ```
 Client Request
     ↓
-POST /api/icons/smart-search
+POST /api/v1/icons/smart-search
     ↓
 SmartSearchRequestSchema validation
     ↓
@@ -79,9 +79,9 @@ Added `SmartSearchRequestSchema`:
 - Adds `topK: number` (default: 10, max: 20)
 
 ### 5. API Route
-**File**: `app/api/icons/smart-search/route.ts`
+**File**: `app/api/v1/icons/smart-search/route.ts`
 
-- POST endpoint at `/api/icons/smart-search`
+- POST endpoint at `/api/v1/icons/smart-search`
 - Same authentication as regular search (x-api-key header)
 - Validates request with `SmartSearchRequestSchema`
 - Calls `smartIconSearch()` service
@@ -167,7 +167,7 @@ OPENAI_API_KEY=sk-proj-...
 
 ### Basic Usage
 ```bash
-curl -X POST http://localhost:3000/api/icons/smart-search \
+curl -X POST http://localhost:3000/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-key" \
   -d '{"query": "database"}'
@@ -175,7 +175,7 @@ curl -X POST http://localhost:3000/api/icons/smart-search \
 
 ### With Context
 ```bash
-curl -X POST http://localhost:3000/api/icons/smart-search \
+curl -X POST http://localhost:3000/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-key" \
   -d '{
@@ -189,7 +189,7 @@ curl -X POST http://localhost:3000/api/icons/smart-search \
 
 ### With Custom Context
 ```bash
-curl -X POST http://localhost:3000/api/icons/smart-search \
+curl -X POST http://localhost:3000/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: your-key" \
   -d '{
@@ -227,7 +227,7 @@ export OPENAI_API_KEY=your-key
 npm run dev
 
 # Test the endpoint
-curl -X POST http://localhost:3000/api/icons/smart-search \
+curl -X POST http://localhost:3000/api/v1/icons/smart-search \
   -H "Content-Type: application/json" \
   -H "x-api-key: $(cat .env.local | grep API_KEY | cut -d= -f2)" \
   -d '{"query": "database", "context": {"platform": "aws"}}'
