@@ -400,7 +400,7 @@ components:
         id:
           type: string
           pattern: '^[a-z0-9-]+$'
-          description: Unique identifier (format: {source}-{slug}-{hash})
+          description: "Unique identifier (format: source-slug-hash)"
           example: "terrastruct-database-postgres-7f3a91"
         
         name:
