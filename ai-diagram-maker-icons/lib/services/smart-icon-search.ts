@@ -6,15 +6,11 @@
 import { generateText } from "ai";
 import { iconSearch } from "./icon-search";
 import { getLLMProvider } from "../utils/llm-provider";
-import { SmartSearchRequest, SearchResult } from "../types/api";
+import { SmartSearchRequest, SmartSearchResult } from "../types/api";
 import {
   SMART_ICON_SEARCH_SYSTEM_PROMPT,
   buildSmartIconSearchPrompt,
 } from "../prompts/smart-icon-search";
-
-export interface SmartSearchResult extends SearchResult {
-  llmProvider?: string;
-}
 
 /**
  * Smart icon search with LLM-based selection

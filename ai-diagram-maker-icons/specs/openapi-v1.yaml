@@ -226,7 +226,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SearchResult'
+                $ref: '#/components/schemas/SmartSearchResult'
               examples:
                 singleIcon:
                   summary: Single best icon selected
@@ -245,6 +245,7 @@ paths:
                     total: 1
                     query: "database"
                     took: 156.7
+                    llmProvider: "Anthropic Claude 3.5 Sonnet"
 
         '400':
           description: Invalid request body
@@ -711,6 +712,45 @@ components:
           minimum: 0
           description: Search execution time in milliseconds
           example: 3.2
+
+    SmartSearchResult:
+      type: object
+      required:
+        - icons
+        - total
+        - query
+        - took
+      properties:
+        icons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Icon'
+          description: Array containing the single best icon selected by LLM
+          maxItems: 1
+        
+        total:
+          type: integer
+          minimum: 0
+          maximum: 1
+          description: Total number of results (always 0 or 1 for smart search)
+          example: 1
+        
+        query:
+          type: string
+          description: Original search query
+          example: "database"
+        
+        took:
+          type: number
+          format: float
+          minimum: 0
+          description: Total execution time including search and LLM selection in milliseconds
+          example: 156.7
+        
+        llmProvider:
+          type: string
+          description: LLM provider used for icon selection (e.g., 'Anthropic Claude 3.5 Sonnet', 'OpenAI GPT-4')
+          example: "Anthropic Claude 3.5 Sonnet"
 
     ApiError:
       type: object

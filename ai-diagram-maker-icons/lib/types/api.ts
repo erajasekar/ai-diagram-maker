@@ -100,6 +100,19 @@ export type SmartSearchRequest = Omit<z.infer<typeof SmartSearchRequestSchema>, 
 };
 
 /**
+ * Smart search result schema
+ * Extends SearchResult with LLM provider information
+ */
+export const SmartSearchResultSchema = SearchResultSchema.extend({
+  llmProvider: z
+    .string()
+    .optional()
+    .describe("LLM provider used for icon selection (e.g., 'Anthropic Claude 3.5 Sonnet', 'OpenAI GPT-4')"),
+});
+
+export type SmartSearchResult = z.infer<typeof SmartSearchResultSchema>;
+
+/**
  * Subcategory schema
  * Represents a subcategory within a category
  */
