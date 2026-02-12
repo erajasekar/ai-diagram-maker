@@ -2,15 +2,8 @@
  * Icon-related TypeScript types
  */
 
-/**
- * Result from icon search API
- */
-export interface IconSearchResult {
-    url: string;
-    name: string;
-    category?: string;
-    subcategory?: string;
-}
+// Re-export Icon type from generated API client for consistency
+export type { Icon as IconSearchResult } from '@/lib/api/icon-api/models';
 
 /**
  * Information about a D2 node for icon enrichment
