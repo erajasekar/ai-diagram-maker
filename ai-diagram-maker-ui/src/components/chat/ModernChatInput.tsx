@@ -1,6 +1,6 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText, Code2, Zap, Sparkles } from "lucide-react";
+import { Send, Paperclip, X, FileImage, FileText, Code2, Zap, ImagePlus } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
@@ -193,12 +193,12 @@ export const ModernChatInput = ({
                     "h-8 w-8 p-0 rounded-full transition-all duration-200",
                     "hover:bg-muted/80 hover:scale-105",
                     "disabled:opacity-50 disabled:cursor-not-allowed",
-                    iconsEnabled && "bg-primary/10 hover:bg-primary/20"
+                    iconsEnabled && "bg-primary/20 hover:bg-primary/30 shadow-sm"
                   )}
                   title={iconsEnabled ? "Icons enabled" : "Add icons to shapes"}
                 >
-                  <Sparkles className={cn(
-                    "w-4 h-4",
+                  <ImagePlus className={cn(
+                    "w-4 h-4 transition-colors",
                     iconsEnabled && "text-primary"
                   )} />
                 </Button>

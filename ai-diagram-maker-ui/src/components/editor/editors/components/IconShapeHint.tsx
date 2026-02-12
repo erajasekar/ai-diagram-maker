@@ -5,7 +5,7 @@
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Sparkles } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 
 interface IconShapeHintProps {
     onApply: () => void;
@@ -14,7 +14,7 @@ interface IconShapeHintProps {
 export function IconShapeHint({ onApply }: IconShapeHintProps) {
     return (
         <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
-            <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <ImagePlus className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <AlertTitle className="text-sm font-medium text-blue-900 dark:text-blue-100">
                 Icon Enhancement Tip
             </AlertTitle>
