@@ -2,7 +2,16 @@
 
 Complete reference for the Icon Search Tool REST API.
 
-**Base URL**: `https://icons.aidiagrammaker.com` (production) or `http://localhost:3000` (development)
+**Current Version**: v1  
+**Base URL**: `https://icons.aidiagrammaker.com/api/v1` (production) or `http://localhost:3000/api/v1` (development)  
+**OpenAPI Spec**: [`/specs/openapi-v1.yaml`](../specs/openapi-v1.yaml)
+
+## Quick Links
+
+- [API Versioning & Evolution Guide](./api-versioning-guide.md)
+- [Client Setup Guide (Orval Auto-Generation)](./client-setup-guide.md)
+- [OpenAPI Specification](../specs/openapi-v1.yaml)
+- [CHANGELOG](../CHANGELOG.md)
 
 ## Authentication
 
@@ -37,7 +46,7 @@ Invalid or missing API key returns `401 Unauthorized`:
 
 Search for icons by keywords with optional filters.
 
-**Endpoint**: `POST /api/icons/search`
+**Endpoint**: `POST /api/v1/icons/search`
 
 **Request Headers**:
 ```http
@@ -121,7 +130,7 @@ X-Response-Time: 3.2ms
 
 Search for database icons:
 ```bash
-curl -X POST https://icons.aidiagrammaker.com/api/icons/search \
+curl -X POST https://icons.aidiagrammaker.com/api/v1/icons/search \
   -H "x-api-key: your-api-key" \
   -H "Content-Type: application/json" \
   -d '{
@@ -132,7 +141,7 @@ curl -X POST https://icons.aidiagrammaker.com/api/icons/search \
 
 Search with filters:
 ```bash
-curl -X POST https://icons.aidiagrammaker.com/api/icons/search \
+curl -X POST https://icons.aidiagrammaker.com/api/v1/icons/search \
   -H "x-api-key: your-api-key" \
   -H "Content-Type: application/json" \
   -d '{
@@ -149,7 +158,7 @@ curl -X POST https://icons.aidiagrammaker.com/api/icons/search \
 
 Retrieve a specific icon's metadata by its unique ID.
 
-**Endpoint**: `GET /api/icons/{id}`
+**Endpoint**: `GET /api/v1/icons/{id}`
 
 **Request Headers**:
 ```http
@@ -194,7 +203,7 @@ x-api-key: your-api-key-here
 **Examples**:
 
 ```bash
-curl https://icons.aidiagrammaker.com/api/icons/terrastruct-database-postgres-7f3a91 \
+curl https://icons.aidiagrammaker.com/api/v1/icons/terrastruct-database-postgres-7f3a91 \
   -H "x-api-key: your-api-key"
 ```
 
@@ -204,7 +213,7 @@ curl https://icons.aidiagrammaker.com/api/icons/terrastruct-database-postgres-7f
 
 Get all icon categories with their icon counts.
 
-**Endpoint**: `GET /api/categories`
+**Endpoint**: `GET /api/v1/categories`
 
 **Request Headers**:
 ```http
@@ -254,7 +263,7 @@ curl https://icons.aidiagrammaker.com/api/categories \
 
 Check API health status. No authentication required.
 
-**Endpoint**: `GET /api/health`
+**Endpoint**: `GET /api/v1/health`
 
 **Response** (`200 OK`):
 ```json
@@ -272,7 +281,7 @@ Check API health status. No authentication required.
 **Examples**:
 
 ```bash
-curl https://icons.aidiagrammaker.com/api/health
+curl https://icons.aidiagrammaker.com/api/v1/health
 ```
 
 ---

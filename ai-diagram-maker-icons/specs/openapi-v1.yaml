@@ -1,0 +1,554 @@
+openapi: 3.0.3
+info:
+  title: Icon Search Tool API
+  description: |
+    RESTful API for discovering icons based on keyword queries.
+    Provides fast, searchable access to icon metadata and URLs for diagram generation.
+  version: 1.0.0
+  contact:
+    name: Raja
+    email: raja@aidiagrammaker.com
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+  - url: https://icons.aidiagrammaker.com/api/v1
+    description: Production server
+
+security:
+  - ApiKeyAuth: []
+
+tags:
+  - name: icons
+    description: Icon search and retrieval operations
+  - name: categories
+    description: Category management and listing
+  - name: health
+    description: Health check and status
+
+paths:
+  /icons/search:
+    post:
+      summary: Search icons by keywords
+      description: |
+        Search for icons using keyword queries. The query searches across icon names,
+        keywords, and subcategories using fuzzy matching for typo tolerance.
+        
+        Supports category and storage source filtering. Returns ranked results
+        based on relevance (name matches rank highest, then keywords, then subcategory).
+        
+        Uses POST method to support complex search criteria and avoid URL length
+        limitations for long queries or multiple filters.
+      operationId: searchIcons
+      tags:
+        - icons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+            examples:
+              basicSearch:
+                summary: Basic keyword search
+                value:
+                  query: "database server"
+                  limit: 10
+              
+              filteredSearch:
+                summary: Search with category filter
+                value:
+                  query: "cloud"
+                  category: "cloud"
+                  source: "terrastruct"
+                  limit: 20
+              
+              multiKeyword:
+                summary: Multi-keyword search
+                value:
+                  query: "user authentication security"
+                  limit: 5
+
+      responses:
+        '200':
+          description: Successful search operation
+          headers:
+            X-API-Version:
+              description: API version
+              schema:
+                type: string
+                example: v1
+            X-Response-Time:
+              description: Response time in milliseconds
+              schema:
+                type: string
+                example: "3.2ms"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResult'
+              examples:
+                singleResult:
+                  summary: Single matching icon
+                  value:
+                    icons:
+                      - id: terrastruct-database-postgres-7f3a91
+                        name: PostgreSQL Database
+                        keywords: [database, db, postgres, postgresql, sql, storage]
+                        category: database
+                        subcategory: database-relational
+                        storageSource: terrastruct
+                        url: https://icons.terrastruct.com/dev/postgresql.svg
+                        attribution: Terrastruct
+                        license: MIT
+                        importedAt: "2026-02-01T10:30:00Z"
+                    total: 1
+                    query: "postgres"
+                    took: 3.2
+                
+                noResults:
+                  summary: No matching icons found
+                  value:
+                    icons: []
+                    total: 0
+                    query: "nonexistent"
+                    took: 1.5
+
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: INVALID_REQUEST
+                message: "Request body validation failed: 'query' is required and must be 1-200 characters"
+                details:
+                  field: "query"
+                  constraint: "minLength: 1, maxLength: 200"
+
+        '401':
+          description: Unauthorized - Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: UNAUTHORIZED
+                message: "Invalid or missing API key"
+                details:
+                  header: "x-api-key"
+                  required: true
+
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: INTERNAL_ERROR
+                message: "An unexpected error occurred"
+
+  /icons/{id}:
+    get:
+      summary: Get icon by ID
+      description: |
+        Retrieve complete metadata for a specific icon by its unique identifier.
+      operationId: getIconById
+      tags:
+        - icons
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique icon identifier
+          schema:
+            type: string
+            pattern: '^[a-z0-9-]+$'
+          example: "terrastruct-database-postgres-7f3a91"
+
+      responses:
+        '200':
+          description: Icon found
+          headers:
+            X-API-Version:
+              description: API version
+              schema:
+                type: string
+                example: v1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Icon'
+              example:
+                id: terrastruct-database-postgres-7f3a91
+                name: PostgreSQL Database
+                keywords: [database, db, postgres, postgresql, sql, storage, data]
+                category: database
+                subcategory: database-relational
+                storageSource: terrastruct
+                url: https://icons.terrastruct.com/dev/postgresql.svg
+                attribution: Terrastruct
+                license: MIT
+                importedAt: "2026-02-01T10:30:00Z"
+
+        '401':
+          description: Unauthorized - Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+        '404':
+          description: Icon not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: NOT_FOUND
+                message: "Icon with id 'invalid-id' not found"
+                details:
+                  iconId: "invalid-id"
+
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /categories:
+    get:
+      summary: List all categories
+      description: |
+        Retrieve a list of all available icon categories with their icon counts.
+      operationId: listCategories
+      tags:
+        - categories
+
+      responses:
+        '200':
+          description: List of categories
+          headers:
+            X-API-Version:
+              description: API version
+              schema:
+                type: string
+                example: v1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categories:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+                  total:
+                    type: integer
+                    description: Total number of categories
+                    minimum: 0
+              example:
+                categories:
+                  - id: database
+                    name: Database
+                    iconCount: 42
+                  - id: server
+                    name: Server
+                    iconCount: 38
+                  - id: cloud
+                    name: Cloud
+                    iconCount: 55
+                total: 3
+
+        '401':
+          description: Unauthorized - Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /health:
+    get:
+      summary: Health check
+      description: |
+        Check API health status and version information. No authentication required.
+      operationId: getHealth
+      tags:
+        - health
+      security: []  # No API key required
+
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                    description: Overall health status
+                  timestamp:
+                    type: string
+                    format: date-time
+                    description: Current server timestamp
+                  version:
+                    type: object
+                    properties:
+                      current:
+                        type: string
+                        description: Current API version
+                      spec:
+                        type: string
+                        description: Path to OpenAPI specification
+                  icons:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                        description: Total number of icons in database
+                      lastIndexed:
+                        type: string
+                        format: date-time
+                        description: Last time icons were indexed
+              example:
+                status: healthy
+                timestamp: "2026-02-11T12:00:00Z"
+                version:
+                  current: v1
+                  spec: /specs/openapi-v1.yaml
+                icons:
+                  total: 523
+                  lastIndexed: "2026-02-11T11:00:00Z"
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: |
+        API key for authentication. Include this header in all requests.
+        Example: x-api-key: your-api-key-here
+
+  schemas:
+    SearchRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: |
+            Search query string that searches across icon names, keywords, and subcategories.
+            Supports fuzzy matching for typo tolerance (e.g., "lamda" matches "lambda").
+          example: "database server"
+        
+        category:
+          type: string
+          description: Optional filter to restrict results to a specific category
+          enum: [database, server, cloud, user, network, business, development, dev, aws, azure, gcp]
+          example: "database"
+        
+        source:
+          type: string
+          enum: [terrastruct, local, custom]
+          description: Optional filter to restrict results by storage source
+          example: "terrastruct"
+        
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+          description: Maximum number of results to return
+          example: 10
+        
+        offset:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Pagination offset (reserved for future use)
+          example: 0
+
+    Icon:
+      type: object
+      required:
+        - id
+        - name
+        - keywords
+        - category
+        - storageSource
+        - url
+        - attribution
+        - license
+        - importedAt
+      properties:
+        id:
+          type: string
+          pattern: '^[a-z0-9-]+$'
+          description: Unique identifier (format: {source}-{slug}-{hash})
+          example: "terrastruct-database-postgres-7f3a91"
+        
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Human-readable display name
+          example: "PostgreSQL Database"
+        
+        keywords:
+          type: array
+          items:
+            type: string
+            minLength: 2
+            maxLength: 30
+          minItems: 1
+          maxItems: 50
+          description: Search keywords including synonyms
+          example: ["database", "db", "postgres", "postgresql", "sql", "storage"]
+        
+        category:
+          type: string
+          description: Category classification
+          example: "database"
+        
+        subcategory:
+          type: string
+          pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          description: |
+            Detailed subcategory (lowercase kebab-case).
+            This field is searchable via the query parameter but not available as a filter.
+          example: "database-relational"
+        
+        storageSource:
+          type: string
+          enum: [terrastruct, local, custom]
+          description: Indicates where icon is stored
+          example: "terrastruct"
+        
+        url:
+          type: string
+          format: uri
+          description: Icon file URL (CDN or local path)
+          example: "https://icons.terrastruct.com/dev/postgresql.svg"
+        
+        attribution:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Attribution text
+          example: "Terrastruct"
+        
+        license:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: License type
+          example: "MIT"
+        
+        importedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of import
+          example: "2026-02-01T10:30:00Z"
+
+    Category:
+      type: object
+      required:
+        - id
+        - name
+        - iconCount
+      properties:
+        id:
+          type: string
+          pattern: '^[a-z0-9-]+$'
+          description: Category identifier (lowercase, kebab-case)
+          example: "database"
+        
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Human-readable display name
+          example: "Database"
+        
+        iconCount:
+          type: integer
+          minimum: 0
+          description: Number of icons in this category
+          example: 42
+
+    SearchResult:
+      type: object
+      required:
+        - icons
+        - total
+        - query
+        - took
+      properties:
+        icons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Icon'
+          description: Array of matched icons
+        
+        total:
+          type: integer
+          minimum: 0
+          description: Total number of matches (for pagination)
+          example: 1
+        
+        query:
+          type: string
+          description: Original search query
+          example: "database server"
+        
+        took:
+          type: number
+          format: float
+          minimum: 0
+          description: Search execution time in milliseconds
+          example: 3.2
+
+    ApiError:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error code
+          enum: 
+            - UNAUTHORIZED
+            - NOT_FOUND
+            - INVALID_REQUEST
+            - INTERNAL_ERROR
+          example: "UNAUTHORIZED"
+        
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Invalid or missing API key"
+        
+        details:
+          type: object
+          description: Additional error context
+          additionalProperties: true
+          example:
+            header: "x-api-key"
+            required: true
