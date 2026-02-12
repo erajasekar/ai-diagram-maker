@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     }
 
     const targetUrl = validated.url;
-    const allowedHosts = buildAllowedHosts(process.env);
+    const allowedHosts = buildAllowedHosts();
     if (!allowedHosts.has(targetUrl.hostname)) {
         return jsonError({ error: 'Host not allowed', host: targetUrl.hostname }, 403);
     }

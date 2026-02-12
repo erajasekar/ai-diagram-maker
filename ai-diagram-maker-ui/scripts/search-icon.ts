@@ -3,7 +3,7 @@
 /**
  * Quick icon search script – calls the icon search API and optionally shows the icon in the terminal.
  *
- * Reads ICON_SEARCH_SERVER_URL and ICON_SEARCH_API_KEY from env (.env.local or environment).
+ * Reads ICON_SEARCH_SERVER_URL and ICON_SEARCH_API_KEY from centralized config.
  *
  * Usage:
  *   npx tsx scripts/search-icon.ts "Application Load Balancer"
@@ -16,9 +16,12 @@
 import { execSync } from 'node:child_process';
 import { config as loadEnv } from 'dotenv';
 
-// Load .env.local first, then .env
+// Load .env.local first, then .env (needed before importing config)
 loadEnv({ path: '.env.local' });
 loadEnv();
+
+// Import config after loading env vars
+import { config } from '../src/lib/config.js';
 
 function copyToClipboard(text: string): boolean {
   try {
@@ -61,8 +64,8 @@ interface IconSearchApiResponse {
 }
 
 async function searchIcon(query: string, limit: number): Promise<IconSearchApiResponse> {
-  const serverUrl = process.env.ICON_SEARCH_SERVER_URL?.trim();
-  const apiKey = process.env.ICON_SEARCH_API_KEY?.trim();
+  const serverUrl = config.icon.serverUrl?.trim();
+  const apiKey = config.icon.apiKey?.trim();
 
   if (!serverUrl) {
     throw new Error('ICON_SEARCH_SERVER_URL is not set. Set it in .env.local or the environment.');

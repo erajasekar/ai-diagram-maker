@@ -1,3 +1,5 @@
+import { config } from '@/lib/config';
+
 export const IMAGE_PROXY_RUNTIME = 'nodejs' as const;
 
 export const DEFAULT_IMAGE_PROXY_ALLOWED_HOSTS = [
@@ -25,10 +27,10 @@ export function tryAddHostFromEnv(value: string | undefined, hosts: Set<string>)
     }
 }
 
-export function buildAllowedHosts(env: Record<string, string | undefined>): Set<string> {
+export function buildAllowedHosts(): Set<string> {
     const allowedHosts = new Set<string>(DEFAULT_IMAGE_PROXY_ALLOWED_HOSTS);
-    tryAddHostFromEnv(env.ICON_SEARCH_SERVER_URL, allowedHosts);
-    tryAddHostFromEnv(env.NEXT_PUBLIC_ICON_SEARCH_SERVER_URL, allowedHosts);
+    tryAddHostFromEnv(config.icon.serverUrl, allowedHosts);
+    tryAddHostFromEnv(config.icon.publicServerUrl, allowedHosts);
     return allowedHosts;
 }
 

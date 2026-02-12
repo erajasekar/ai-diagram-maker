@@ -77,6 +77,7 @@ interface EnvironmentConfig {
   // Icon Search Configuration (base URL only; path /api/icons/search is appended in code)
   ICON_SEARCH_SERVER_URL: string;
   ICON_SEARCH_API_KEY?: string;
+  NEXT_PUBLIC_ICON_SEARCH_SERVER_URL?: string;
 }
 
 // Configuration validation errors
@@ -185,6 +186,7 @@ function loadConfig(): EnvironmentConfig {
       // Icon Search (build-time placeholders; base URL only, path /api/icons/search is appended in code)
       ICON_SEARCH_SERVER_URL: 'http://localhost:3000',
       ICON_SEARCH_API_KEY: undefined,
+      NEXT_PUBLIC_ICON_SEARCH_SERVER_URL: undefined,
     };
   }
 
@@ -279,6 +281,7 @@ function loadConfig(): EnvironmentConfig {
     // Icon Search Configuration (base URL only; /api/icons/search is appended in code)
     ICON_SEARCH_SERVER_URL: process.env.ICON_SEARCH_SERVER_URL || 'http://localhost:3000',
     ICON_SEARCH_API_KEY: process.env.ICON_SEARCH_API_KEY,
+    NEXT_PUBLIC_ICON_SEARCH_SERVER_URL: process.env.NEXT_PUBLIC_ICON_SEARCH_SERVER_URL,
   };
 }
 
@@ -541,6 +544,7 @@ class ConfigProxy {
     return {
       serverUrl: cfg.ICON_SEARCH_SERVER_URL,
       apiKey: cfg.ICON_SEARCH_API_KEY,
+      publicServerUrl: cfg.NEXT_PUBLIC_ICON_SEARCH_SERVER_URL,
     };
   }
 }

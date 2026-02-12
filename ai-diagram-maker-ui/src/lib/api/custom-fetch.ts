@@ -6,14 +6,16 @@
  * customFetch<T>(url: string, options?: RequestInit): Promise<T>
  */
 
+import { config } from '@/lib/config';
+
 /**
  * Get the base URL for the Icon API
- * Reads from environment variables, with fallback to localhost
+ * Reads from centralized config
  */
 function getApiBaseUrl(): string {
   // In server context, use server-side env vars
   if (typeof window === 'undefined') {
-    return process.env.ICON_SEARCH_SERVER_URL || 'http://localhost:3000/api/v1';
+    return config.icon.serverUrl || 'http://localhost:3000/api/v1';
   }
   // In client context, use public env vars
   return process.env.NEXT_PUBLIC_ICON_API_URL || 'http://localhost:3000/api/v1';
@@ -21,12 +23,12 @@ function getApiBaseUrl(): string {
 
 /**
  * Get the API key for authentication
- * Reads from environment variables
+ * Reads from centralized config
  */
 function getApiKey(): string | undefined {
   // In server context, use server-side env vars
   if (typeof window === 'undefined') {
-    return process.env.ICON_SEARCH_API_KEY;
+    return config.icon.apiKey;
   }
   // In client context, use public env vars
   return process.env.NEXT_PUBLIC_ICON_API_KEY;
@@ -45,6 +47,7 @@ export const customFetch = async <T>(
   
   // Construct full URL
   const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
+  console.log('ICON_SEARCH_API fullUrl', fullUrl);
   
   // Merge headers
   const headers: Record<string, string> = {

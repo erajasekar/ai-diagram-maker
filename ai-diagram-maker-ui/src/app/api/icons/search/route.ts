@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCache } from '@/lib/cache/cache-factory';
 import { searchIcons } from '@/lib/api/icon-api/icons/icons';
 import type { SearchResult } from '@/lib/api/icon-api/models';
+import { config } from '@/lib/config';
 
 const TIMEOUT_MS = 5000;
 const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
@@ -23,7 +24,7 @@ function getCacheKey(query: string, limit: number): string {
 
 export async function GET(request: NextRequest) {
     try {
-        const apiKey = process.env.ICON_SEARCH_API_KEY?.trim();
+        const apiKey = config.icon.apiKey?.trim();
 
         const searchParams = request.nextUrl.searchParams;
         const query = searchParams.get('q');
