@@ -30,11 +30,15 @@ import type {
   ApiError,
   Icon,
   SearchRequest,
-  SearchResult
+  SearchResult,
+  SmartSearchRequest,
+  SmartSearchResult
 } from '.././models';
 
 import { customFetch } from '../../custom-fetch';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
@@ -103,15 +107,15 @@ export const searchIcons = async (searchRequest: SearchRequest, options?: Reques
 
 
 export const getSearchIconsMutationOptions = <TError = ApiError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext> => {
 
 const mutationKey = ['searchIcons'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -119,7 +123,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof searchIcons>>, {data: SearchRequest}> = (props) => {
           const {data} = props ?? {};
 
-          return  searchIcons(data,)
+          return  searchIcons(data,requestOptions)
         }
 
 
@@ -137,7 +141,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Search icons by keywords
  */
 export const useSearchIcons = <TError = ApiError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof searchIcons>>,
         TError,
@@ -145,6 +149,117 @@ export const useSearchIcons = <TError = ApiError,
         TContext
       > => {
       return useMutation(getSearchIconsMutationOptions(options), queryClient);
+    }
+    /**
+ * AI-powered intelligent icon selection using Large Language Models (LLM) to pick 
+the most contextually appropriate icon from search results. Instead of returning 
+multiple fuzzy matches, it analyzes your search query along with contextual 
+information to intelligently pick the most appropriate icon.
+
+Process:
+1. Performs regular fuzzy search to get topK results
+2. Uses LLM to intelligently select the best icon based on context
+3. Returns single best icon that matches query and context
+
+Requires LLM configuration (ANTHROPIC_API_KEY or OPENAI_API_KEY).
+
+ * @summary AI-powered smart icon search
+ */
+export type smartSearchIconsResponse200 = {
+  data: SmartSearchResult
+  status: 200
+}
+
+export type smartSearchIconsResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type smartSearchIconsResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type smartSearchIconsResponse500 = {
+  data: ApiError
+  status: 500
+}
+    
+export type smartSearchIconsResponseSuccess = (smartSearchIconsResponse200) & {
+  headers: Headers;
+};
+export type smartSearchIconsResponseError = (smartSearchIconsResponse400 | smartSearchIconsResponse401 | smartSearchIconsResponse500) & {
+  headers: Headers;
+};
+
+export type smartSearchIconsResponse = (smartSearchIconsResponseSuccess | smartSearchIconsResponseError)
+
+export const getSmartSearchIconsUrl = () => {
+
+
+  
+
+  return `/icons/smart-search`
+}
+
+export const smartSearchIcons = async (smartSearchRequest: SmartSearchRequest, options?: RequestInit): Promise<smartSearchIconsResponse> => {
+  
+  return customFetch<smartSearchIconsResponse>(getSmartSearchIconsUrl(),
+  {      
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      smartSearchRequest,)
+  }
+);}
+
+
+
+
+export const getSmartSearchIconsMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof smartSearchIcons>>, TError,{data: SmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof smartSearchIcons>>, TError,{data: SmartSearchRequest}, TContext> => {
+
+const mutationKey = ['smartSearchIcons'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof smartSearchIcons>>, {data: SmartSearchRequest}> = (props) => {
+          const {data} = props ?? {};
+
+          return  smartSearchIcons(data,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SmartSearchIconsMutationResult = NonNullable<Awaited<ReturnType<typeof smartSearchIcons>>>
+    export type SmartSearchIconsMutationBody = SmartSearchRequest
+    export type SmartSearchIconsMutationError = ApiError
+
+    /**
+ * @summary AI-powered smart icon search
+ */
+export const useSmartSearchIcons = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof smartSearchIcons>>, TError,{data: SmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof smartSearchIcons>>,
+        TError,
+        {data: SmartSearchRequest},
+        TContext
+      > => {
+      return useMutation(getSmartSearchIconsMutationOptions(options), queryClient);
     }
     /**
  * Retrieve complete metadata for a specific icon by its unique identifier.
@@ -210,16 +325,16 @@ export const getGetIconByIdQueryKey = (id: string,) => {
     }
 
     
-export const getGetIconByIdQueryOptions = <TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, }
+export const getGetIconByIdQueryOptions = <TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetIconByIdQueryKey(id);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIconById>>> = ({ signal }) => getIconById(id, { signal });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIconById>>> = ({ signal }) => getIconById(id, { signal, ...requestOptions });
 
       
 
@@ -239,7 +354,7 @@ export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, 
           TError,
           Awaited<ReturnType<typeof getIconById>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(
@@ -249,11 +364,11 @@ export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, 
           TError,
           Awaited<ReturnType<typeof getIconById>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -261,7 +376,7 @@ export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, 
  */
 
 export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

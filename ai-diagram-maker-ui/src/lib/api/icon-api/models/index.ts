@@ -23,3 +23,8 @@ export * from './searchRequest';
 export * from './searchRequestCategory';
 export * from './searchRequestSource';
 export * from './searchResult';
+export * from './smartSearchRequest';
+export * from './smartSearchRequestCategory';
+export * from './smartSearchRequestContext';
+export * from './smartSearchRequestSource';
+export * from './smartSearchResult';
