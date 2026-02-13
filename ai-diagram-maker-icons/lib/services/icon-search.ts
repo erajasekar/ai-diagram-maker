@@ -237,6 +237,56 @@ class IconSearchService {
   }
 
   /**
+   * Batch search for multiple queries in parallel
+   * Performs icon searches for multiple queries with the same filters
+   * @param queries Array of search queries
+   * @param filters Common filters to apply to all searches (category, source, limit)
+   * @returns Map of query to SearchResult
+   */
+  async batchSearch(
+    queries: string[],
+    filters: {
+      category?: SearchRequest['category'];
+      source?: SearchRequest['source'];
+      limit?: number;
+    } = {}
+  ): Promise<Map<string, SearchResult>> {
+    const startTime = performance.now();
+    
+    await this.initialize();
+
+    if (!this.fuse) {
+      throw new Error("Search index not initialized");
+    }
+
+    console.log(`RAJA [IconSearch] Batch search for ${queries.length} queries with filters:`, filters);
+
+    // Create search requests for each query
+    const searchRequests: SearchRequest[] = queries.map(query => ({
+      query,
+      category: filters.category,
+      source: filters.source,
+      limit: filters.limit || 20,
+      offset: 0,
+    }));
+
+    // Perform all searches in parallel
+    const searchPromises = searchRequests.map(request => this.search(request));
+    const results = await Promise.all(searchPromises);
+
+    // Build result map
+    const resultMap = new Map<string, SearchResult>();
+    queries.forEach((query, index) => {
+      resultMap.set(query, results[index]);
+    });
+
+    const took = performance.now() - startTime;
+    console.log(`RAJA [IconSearch] Batch search completed in ${took.toFixed(2)}ms`);
+
+    return resultMap;
+  }
+
+  /**
    * Get search index statistics
    */
   async getStats() {

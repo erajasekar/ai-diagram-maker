@@ -1,48 +1,77 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SmartSearchRequestSchema, ErrorCode } from "@/lib/types/api";
-import { smartIconSearch } from "@/lib/services/smart-icon-search";
+import { 
+  BatchSmartSearchRequestSchema,
+  ErrorCode 
+} from "@/lib/types/api";
+import { batchSmartIconSearch } from "@/lib/services/smart-icon-search";
 import { validateApiKey } from "@/lib/utils/auth";
 import { createErrorResponse } from "@/lib/utils/errors";
 import { ZodError } from "zod";
 
 /**
  * POST /api/v1/icons/smart-search
- * AI-powered smart icon search with LLM-based selection
+ * AI-powered batch smart icon search with LLM-based selection
  * 
  * Requires API key authentication via x-api-key header
  * 
  * Process:
- * 1. Performs regular fuzzy search to get topK results
- * 2. Uses LLM to intelligently select the best icon based on context
- * 3. Returns single best icon that matches query and context
+ * 1. Performs batch search for all node labels in parallel
+ * 2. Uses LLM with structured output to select best icon for each node
+ * 3. Returns icon mapping for all nodes with detailed metadata
+ * 
+ * The LLM considers:
+ * - Overall diagram context and purpose
+ * - Relationships between nodes
+ * - Node-specific context (role, region, etc.)
+ * - Platform consistency (AWS, Azure, GCP)
  * 
  * Request body:
  * {
- *   "query": "database",           // required: search query
+ *   "nodes": [                      // required: array of nodes (1-50)
+ *     {
+ *       "id": "db1",
+ *       "label": "database",
+ *       "context": { "role": "primary", "region": "us-east-1" }  // optional single-level context
+ *     }
+ *   ],
+ *   "diagramContext": {             // optional: single-level diagram context
+ *     "title": "E-commerce Architecture",
+ *     "platform": "aws",
+ *     "environment": "production"
+ *   },
+ *   "topK": 10,                     // optional: per-node search limit (default: 10, max: 20)
  *   "category": "aws",              // optional: filter by category
- *   "source": "terrastruct",        // optional: filter by source
- *   "topK": 10,                     // optional: number of results to fetch before LLM selection (default: 10, max: 20)
- *   "context": {                    // optional: free-form context for LLM
- *     "diagramTitle": "AWS Architecture",
- *     "parentNode": "VPC",
- *     "description": "Need storage for user data",
- *     // ... any other contextual information
- *   }
+ *   "source": "terrastruct"         // optional: filter by source
  * }
  * 
  * Response:
  * {
- *   "icons": [Icon],  // Single best icon selected by LLM
- *   "total": 1,
- *   "query": "database",
- *   "took": 156.7      // Total time in ms (includes search + LLM)
+ *   "results": {
+ *     "db1": { 
+ *       "iconUrl": "https://...", 
+ *       "iconName": "AWS RDS PostgreSQL", 
+ *       "nodeLabel": "database",
+ *       "iconId": "terrastruct-aws-rds-postgres-..."
+ *     }
+ *   },
+ *   "metadata": {
+ *     "totalNodes": 1,
+ *     "successCount": 1,
+ *     "llmProvider": "Anthropic Claude 3.5 Sonnet",
+ *     "executionTimeMs": 420,
+ *     "searchTimeMs": 180,
+ *     "llmTimeMs": 240
+ *   }
  * }
  * 
  * Headers:
  * - X-API-Version: v1
  * - X-API-Spec: /specs/openapi-v1.yaml
  * - X-Response-Time: Response time in milliseconds
- * - X-LLM-Used: Which LLM provider was used (if applicable)
+ * - X-LLM-Used: LLM provider used for selection
+ * - X-Batch-Size: Number of nodes processed
+ * - X-Search-Time: Search time in milliseconds
+ * - X-LLM-Time: LLM time in milliseconds
  */
 export async function POST(request: NextRequest) {
   try {
@@ -69,11 +98,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate request against schema
-    const validationResult = SmartSearchRequestSchema.safeParse(body);
+    // Validate batch request
+    const validation = BatchSmartSearchRequestSchema.safeParse(body);
     
-    if (!validationResult.success) {
-      const zodError = validationResult.error as ZodError;
+    if (!validation.success) {
+      const zodError = validation.error as ZodError;
       return createErrorResponse(
         ErrorCode.INVALID_REQUEST,
         "Request validation failed",
@@ -87,22 +116,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const smartSearchRequest = validationResult.data;
+    const batchRequest = validation.data;
 
-    // Perform smart search with LLM
-    const result = await smartIconSearch(smartSearchRequest);
+    console.log(`RAJA [API] Processing batch request with ${batchRequest.nodes.length} nodes`);
+
+    // Perform batch smart search
+    const result = await batchSmartIconSearch(batchRequest);
 
     // Build response headers
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       "X-API-Version": "v1",
       "X-API-Spec": "/specs/openapi-v1.yaml",
-      "X-Response-Time": `${result.took}ms`,
+      "X-Response-Time": `${result.metadata.executionTimeMs}ms`,
+      "X-Batch-Size": result.metadata.totalNodes.toString(),
     };
 
-    // Add LLM provider header if available
-    if (result.llmProvider) {
-      headers["X-LLM-Used"] = result.llmProvider;
+    // Add optional headers
+    if (result.metadata.llmProvider) {
+      headers["X-LLM-Used"] = result.metadata.llmProvider;
+    }
+    if (result.metadata.searchTimeMs !== undefined) {
+      headers["X-Search-Time"] = `${result.metadata.searchTimeMs}ms`;
+    }
+    if (result.metadata.llmTimeMs !== undefined) {
+      headers["X-LLM-Time"] = `${result.metadata.llmTimeMs}ms`;
     }
 
     return NextResponse.json(result, {

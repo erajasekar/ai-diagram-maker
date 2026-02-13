@@ -152,20 +152,31 @@ paths:
 
   /icons/smart-search:
     post:
-      summary: AI-powered smart icon search
+      summary: AI-powered batch smart icon search
       description: |
-        AI-powered intelligent icon selection using Large Language Models (LLM) to pick 
-        the most contextually appropriate icon from search results. Instead of returning 
-        multiple fuzzy matches, it analyzes your search query along with contextual 
-        information to intelligently pick the most appropriate icon.
+        AI-powered intelligent icon selection using Large Language Models (LLM) for 
+        multiple nodes in a single request. Ideal for diagram generation.
         
         Process:
-        1. Performs regular fuzzy search to get topK results
-        2. Uses LLM to intelligently select the best icon based on context
-        3. Returns single best icon that matches query and context
+        1. Performs batch search for all node labels in parallel
+        2. Uses LLM with structured output to select best icon for each node
+        3. Considers overall diagram context and relationships between nodes
+        4. Returns icon mapping for all nodes with detailed performance metrics
+        
+        The LLM intelligently:
+        - Understands the diagram's purpose and domain
+        - Maintains visual consistency across icon selections
+        - Considers platform-specific contexts (AWS, Azure, GCP)
+        - Uses node-specific context for fine-grained selection
+        
+        Benefits:
+        - Single LLM call for all nodes (reduced latency vs sequential)
+        - Holistic icon selection considering diagram-wide context
+        - Structured output ensures reliable JSON response
+        - Detailed metrics for performance monitoring
         
         Requires LLM configuration (ANTHROPIC_API_KEY or OPENAI_API_KEY).
-      operationId: smartSearchIcons
+      operationId: batchSmartSearchIcons
       tags:
         - icons
       requestBody:
@@ -173,40 +184,76 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SmartSearchRequest'
+              $ref: '#/components/schemas/BatchSmartSearchRequest'
             examples:
-              basicSmartSearch:
-                summary: Basic smart search
+              basicBatch:
+                summary: Basic batch search
                 value:
-                  query: "database"
+                  nodes:
+                    - id: "db1"
+                      label: "database"
+                    - id: "api"
+                      label: "API Gateway"
+                    - id: "cache"
+                      label: "cache"
                   topK: 10
               
-              awsContext:
-                summary: AWS-specific context
+              withNodeContext:
+                summary: Batch with node-specific context
                 value:
-                  query: "database"
-                  context:
-                    diagramTitle: "AWS Cloud Architecture"
-                    platform: "aws"
-                    parentNode: "VPC"
+                  nodes:
+                    - id: "db1"
+                      label: "database"
+                      context:
+                        role: "primary"
+                        region: "us-east-1"
+                        replicated: true
+                    - id: "db2"
+                      label: "database"
+                      context:
+                        role: "replica"
+                        region: "us-west-2"
+                        replicated: false
+                    - id: "api"
+                      label: "API Gateway"
+                      context:
+                        port: 8080
+                        protocol: "https"
                   topK: 10
               
-              richContext:
-                summary: Rich contextual search
+              fullContext:
+                summary: Complete with diagram and node context
                 value:
-                  query: "storage"
-                  context:
-                    diagramTitle: "E-commerce Backend"
-                    parentNode: "User Service"
-                    description: "Store user profile images"
-                    nodeType: "object-storage"
+                  nodes:
+                    - id: "db1"
+                      label: "database"
+                      context:
+                        role: "primary"
+                        region: "us-east-1"
+                    - id: "api"
+                      label: "API Gateway"
+                      context:
+                        port: 8080
+                    - id: "cache"
+                      label: "redis cache"
+                      context:
+                        ttl: 3600
+                    - id: "storage"
+                      label: "object storage"
+                      context:
+                        encryption: true
+                  diagramContext:
+                    title: "E-commerce Architecture"
+                    type: "architecture"
                     platform: "aws"
+                    environment: "production"
+                  topK: 10
                   category: "aws"
-                  topK: 15
+                  source: "terrastruct"
 
       responses:
         '200':
-          description: Successful smart search operation
+          description: Successful batch smart search operation
           headers:
             X-API-Version:
               description: API version
@@ -214,38 +261,92 @@ paths:
                 type: string
                 example: v1
             X-Response-Time:
-              description: Total response time including LLM selection
+              description: Total response time including search and LLM selection
               schema:
                 type: string
-                example: "156.7ms"
+                example: "420ms"
             X-LLM-Used:
-              description: LLM provider used for selection
+              description: LLM provider used for icon selection
               schema:
                 type: string
                 example: "Anthropic Claude 3.5 Sonnet"
+            X-Batch-Size:
+              description: Number of nodes processed
+              schema:
+                type: string
+                example: "3"
+            X-Search-Time:
+              description: Time spent on icon searches in milliseconds
+              schema:
+                type: string
+                example: "180ms"
+            X-LLM-Time:
+              description: Time spent on LLM selection in milliseconds
+              schema:
+                type: string
+                example: "240ms"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SmartSearchResult'
+                $ref: '#/components/schemas/BatchSmartSearchResult'
               examples:
-                singleIcon:
-                  summary: Single best icon selected
+                successfulBatch:
+                  summary: All nodes successfully processed
                   value:
-                    icons:
-                      - id: terrastruct-aws-rds-mysql-a1b2c3
-                        name: AWS RDS MySQL
-                        keywords: [database, mysql, rds, aws, sql, relational]
-                        category: aws
-                        subcategory: database
-                        storageSource: terrastruct
-                        url: https://icons.terrastruct.com/aws/database/rds-mysql.svg
-                        attribution: Terrastruct
-                        license: MIT
-                        importedAt: "2026-02-01T10:30:00Z"
-                    total: 1
-                    query: "database"
-                    took: 156.7
-                    llmProvider: "Anthropic Claude 3.5 Sonnet"
+                    results:
+                      db1:
+                        iconUrl: "https://icons.terrastruct.com/aws/database/rds-postgres.svg"
+                        iconName: "AWS RDS PostgreSQL"
+                        nodeLabel: "database"
+                        iconId: "terrastruct-aws-rds-postgres-a1b2c3"
+                      db2:
+                        iconUrl: "https://icons.terrastruct.com/aws/database/dynamodb.svg"
+                        iconName: "AWS DynamoDB"
+                        nodeLabel: "database"
+                        iconId: "terrastruct-aws-dynamodb-d4e5f6"
+                      api:
+                        iconUrl: "https://icons.terrastruct.com/aws/networking/api-gateway.svg"
+                        iconName: "AWS API Gateway"
+                        nodeLabel: "API Gateway"
+                        iconId: "terrastruct-aws-api-gateway-g7h8i9"
+                      cache:
+                        iconUrl: "https://icons.terrastruct.com/aws/database/elasticache-redis.svg"
+                        iconName: "AWS ElastiCache Redis"
+                        nodeLabel: "redis cache"
+                        iconId: "terrastruct-aws-elasticache-redis-j1k2l3"
+                    metadata:
+                      totalNodes: 4
+                      successCount: 4
+                      llmProvider: "Anthropic Claude 3.5 Sonnet"
+                      executionTimeMs: 420
+                      searchTimeMs: 180
+                      llmTimeMs: 240
+                
+                partialFailure:
+                  summary: Some nodes failed to find icons
+                  value:
+                    results:
+                      db1:
+                        iconUrl: "https://icons.terrastruct.com/aws/database/rds-postgres.svg"
+                        iconName: "AWS RDS PostgreSQL"
+                        nodeLabel: "database"
+                        iconId: "terrastruct-aws-rds-postgres-a1b2c3"
+                      api:
+                        iconUrl: "https://icons.terrastruct.com/aws/networking/api-gateway.svg"
+                        iconName: "AWS API Gateway"
+                        nodeLabel: "API Gateway"
+                        iconId: "terrastruct-aws-api-gateway-g7h8i9"
+                    failedNodes:
+                      - nodeId: "unknown"
+                        nodeLabel: "unknown service"
+                        reason: "No matching icons found"
+                    metadata:
+                      totalNodes: 3
+                      successCount: 2
+                      llmProvider: "Anthropic Claude 3.5 Sonnet"
+                      executionTimeMs: 380
+                      searchTimeMs: 160
+                      llmTimeMs: 220
 
         '400':
           description: Invalid request body
@@ -529,11 +630,16 @@ components:
         
         context:
           type: object
-          additionalProperties: true
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
           description: |
-            Free-form context object with any key-value pairs to help LLM understand 
-            the use case and select the most appropriate icon. Common fields include:
-            diagramTitle, parentNode, platform, nodeType, description, etc.
+            Optional single-level context to help LLM understand the use case and 
+            select the most appropriate icon. Only primitive values (string, number, 
+            boolean) are allowed. No nested objects.
+            Common fields: diagramTitle, parentNode, platform, nodeType, etc.
           example:
             diagramTitle: "AWS Architecture"
             platform: "aws"
@@ -751,6 +857,218 @@ components:
           type: string
           description: LLM provider used for icon selection (e.g., 'Anthropic Claude 3.5 Sonnet', 'OpenAI GPT-4')
           example: "Anthropic Claude 3.5 Sonnet"
+
+    BatchNode:
+      type: object
+      required:
+        - id
+        - label
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Unique identifier for the node in the diagram
+          example: "db1"
+        
+        label:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Search label for the node (used to find matching icons)
+          example: "database"
+        
+        context:
+          type: object
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+          description: |
+            Optional single-level context for this node. Only primitive values 
+            (string, number, boolean) are allowed. No nested objects.
+            Common fields: role, region, port, protocol, etc.
+          example:
+            role: "primary"
+            region: "us-east-1"
+            replicated: true
+
+    DiagramContext:
+      type: object
+      additionalProperties:
+        oneOf:
+          - type: string
+          - type: number
+          - type: boolean
+      description: |
+        Optional single-level diagram context. Only primitive values 
+        (string, number, boolean) are allowed. No nested objects.
+        Common fields: title, type, platform, environment, etc.
+      example:
+        title: "E-commerce Architecture"
+        type: "architecture"
+        platform: "aws"
+        environment: "production"
+
+    BatchSmartSearchRequest:
+      type: object
+      required:
+        - nodes
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchNode'
+          minItems: 1
+          maxItems: 50
+          description: Array of nodes to find icons for
+        
+        diagramContext:
+          $ref: '#/components/schemas/DiagramContext'
+        
+        topK:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+          description: Number of top results to fetch per node before LLM selection
+          example: 10
+        
+        category:
+          type: string
+          description: Optional filter to restrict results to a specific category
+          enum: [database, server, cloud, user, network, business, development, dev, aws, azure, gcp]
+          example: "aws"
+        
+        source:
+          type: string
+          enum: [terrastruct, local, custom]
+          description: Optional filter to restrict results by storage source
+          example: "terrastruct"
+
+    NodeIconResult:
+      type: object
+      required:
+        - iconUrl
+        - iconName
+        - nodeLabel
+      properties:
+        iconUrl:
+          type: string
+          format: uri
+          description: Full URL to the icon image
+          example: "https://icons.terrastruct.com/aws/database/rds-postgres.svg"
+        
+        iconName:
+          type: string
+          description: Human-readable name of the icon
+          example: "AWS RDS PostgreSQL"
+        
+        nodeLabel:
+          type: string
+          description: Original label of the node
+          example: "database"
+        
+        iconId:
+          type: string
+          description: Icon ID for reference
+          example: "terrastruct-aws-rds-postgres-a1b2c3"
+
+    BatchSmartSearchResult:
+      type: object
+      required:
+        - results
+        - metadata
+      properties:
+        results:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/NodeIconResult'
+          description: Map of node IDs to their selected icons
+          example:
+            db1:
+              iconUrl: "https://icons.terrastruct.com/aws/database/rds-postgres.svg"
+              iconName: "AWS RDS PostgreSQL"
+              nodeLabel: "database"
+              iconId: "terrastruct-aws-rds-postgres-a1b2c3"
+            api:
+              iconUrl: "https://icons.terrastruct.com/aws/networking/api-gateway.svg"
+              iconName: "AWS API Gateway"
+              nodeLabel: "API Gateway"
+              iconId: "terrastruct-aws-api-gateway-g7h8i9"
+        
+        failedNodes:
+          type: array
+          items:
+            type: object
+            required:
+              - nodeId
+              - nodeLabel
+              - reason
+            properties:
+              nodeId:
+                type: string
+                description: ID of the node that failed
+                example: "node5"
+              nodeLabel:
+                type: string
+                description: Label of the node that failed
+                example: "unknown service"
+              reason:
+                type: string
+                description: Reason for failure
+                example: "No matching icons found"
+          description: List of nodes that failed to get icons with reasons
+          example:
+            - nodeId: "node5"
+              nodeLabel: "unknown service"
+              reason: "No matching icons found"
+        
+        metadata:
+          type: object
+          required:
+            - totalNodes
+            - successCount
+            - executionTimeMs
+          properties:
+            totalNodes:
+              type: integer
+              minimum: 0
+              description: Total number of nodes in the request
+              example: 3
+            
+            successCount:
+              type: integer
+              minimum: 0
+              description: Number of nodes that successfully got icons
+              example: 3
+            
+            llmProvider:
+              type: string
+              description: LLM provider used for icon selection
+              example: "Anthropic Claude 3.5 Sonnet"
+            
+            executionTimeMs:
+              type: number
+              format: float
+              minimum: 0
+              description: Total execution time in milliseconds
+              example: 420
+            
+            searchTimeMs:
+              type: number
+              format: float
+              minimum: 0
+              description: Time spent on icon searches in milliseconds
+              example: 180
+            
+            llmTimeMs:
+              type: number
+              format: float
+              minimum: 0
+              description: Time spent on LLM selection in milliseconds
+              example: 240
 
     ApiError:
       type: object
