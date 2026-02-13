@@ -242,8 +242,6 @@ class IconSearchService {
       limit?: number;
     } = {}
   ): Promise<Map<string, SearchResult>> {
-    const startTime = performance.now();
-    
     await this.initialize();
 
     if (!this.fuse) {
