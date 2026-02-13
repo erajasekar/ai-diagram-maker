@@ -17,6 +17,7 @@ export const ICON_CACHE_CONFIG = {
 export const ICON_ENRICHMENT_CONFIG = {
     PARALLEL_REQUESTS: true,
     TIMEOUT_MS: 5000,
+    SMART_SEARCH_TIMEOUT_MS: 30000, // 30 seconds for batch smart search
 } as const;
 
 /**

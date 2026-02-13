@@ -3,7 +3,8 @@
  */
 
 import type { IconEnrichmentResult, IconProgressCallback } from '@/types/icons';
-import { searchIcon, searchIconsBatch } from './icon-search';
+import { searchIcon, searchIconsSmartBatch } from './icon-search';
+import type { BatchNode, DiagramContext } from '@/lib/api/icon-api/models';
 import {
     extractNodesForEnrichment,
     insertIconIntoNode,
@@ -11,9 +12,50 @@ import {
 } from './d2-node-extraction';
 import {
     EDGE_VALIDATION_REGEX,
-    HAS_EDGE_ARROW_REGEX
+    HAS_EDGE_ARROW_REGEX,
+    INLINE_TITLE_REGEX
 } from '@/lib/d2-parser/parser/regex-constants';
 import { analyzeNodeContext, shouldUseImageShape } from './icon-shape-optimizer';
+
+/**
+ * Extract diagram-level context from D2 code to improve icon matching
+ * Looks for title and infers diagram type from content
+ */
+function extractDiagramContext(d2Code: string): DiagramContext | undefined {
+    const context: DiagramContext = {};
+
+    // Extract title if present
+    const lines = d2Code.split('\n');
+    for (const line of lines) {
+        const trimmed = line.trim();
+        const titleMatch = trimmed.match(INLINE_TITLE_REGEX);
+        if (titleMatch) {
+            context.title = titleMatch[1];
+            break;
+        }
+    }
+
+    // Infer diagram type from content patterns
+    const lowerCode = d2Code.toLowerCase();
+
+    if (lowerCode.includes('aws') || lowerCode.includes('s3') || lowerCode.includes('ec2')) {
+        context.platform = 'aws';
+    } else if (lowerCode.includes('azure') || lowerCode.includes('storage account')) {
+        context.platform = 'azure';
+    } else if (lowerCode.includes('gcp') || lowerCode.includes('google cloud')) {
+        context.platform = 'gcp';
+    }
+
+    // Infer diagram type
+    if (lowerCode.includes('sequence') || lowerCode.includes('->')) {
+        context.type = 'sequence';
+    } else if (lowerCode.includes('database') || lowerCode.includes('db')) {
+        context.type = 'architecture';
+    }
+
+    // Return context only if it has some data
+    return Object.keys(context).length > 0 ? context : undefined;
+}
 
 /**
  * Extract edges from D2 code for validation purposes
@@ -37,7 +79,8 @@ function extractEdgesForValidation(d2Code: string): string[] {
 }
 
 /**
- * Enrich D2 code with icons for all nodes
+ * Enrich D2 code with icons for all nodes using smart search
+ * Uses batch smart search API with LLM-powered icon selection
  */
 export async function enrichD2WithIcons(
     d2Code: string,
@@ -58,9 +101,25 @@ export async function enrichD2WithIcons(
             return { enrichedCode: d2Code, iconCount: 0 };
         }
 
-        // Search for icons
-        const queries = nodesToEnrich.map(node => node.label || node.id);
-        const iconResults = await searchIconsBatch(queries);
+        console.log(`🚀 RAJA Enriching ${nodesToEnrich.length} nodes with smart search`);
+
+        // Extract diagram context for better icon matching
+        const diagramContext = extractDiagramContext(d2Code);
+
+        if (diagramContext) {
+            console.log('📊 RAJA Diagram context detected:', diagramContext);
+        }
+
+        // Convert to BatchNode format for smart search
+        const batchNodes: BatchNode[] = nodesToEnrich.map(node => ({
+            id: node.id,
+            label: node.label || node.id,
+            // Add context if available (could be extended in the future)
+            // context: { shape: 'auto' }
+        }));
+
+        // Use smart search to get icons for all nodes at once with diagram context
+        const iconResults = await searchIconsSmartBatch(batchNodes, diagramContext);
 
         // Apply icons to D2 code
         let enrichedCode = d2Code;
@@ -76,8 +135,7 @@ export async function enrichD2WithIcons(
         const originalEdges = extractEdgesForValidation(d2Code);
 
         for (const node of sortedNodes) {
-            const query = node.label || node.id;
-            const iconUrl = iconResults.get(query);
+            const iconUrl = iconResults.get(node.id);
 
             if (iconUrl) {
                 const previousCode = enrichedCode;
@@ -110,12 +168,15 @@ export async function enrichD2WithIcons(
             }
         }
 
+        console.log(`✅ RAJA Icon enrichment complete: ${iconCount}/${nodesToEnrich.length} icons added`);
+
         return {
             enrichedCode,
             iconCount,
             failedNodes: failedNodes.length > 0 ? failedNodes : undefined
         };
     } catch (error) {
+        console.error('❌ RAJA Icon enrichment error:', error);
         return { enrichedCode: d2Code, iconCount: 0 };
     }
 }
