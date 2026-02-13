@@ -178,7 +178,7 @@ async function handleInstallationEvent(payload: WebhookPayload): Promise<void> {
           if (error instanceof Error && error.message.includes('not found')) {
             // Connection already deleted (idempotent webhook)
           } else {
-            console.error('RAJA: Error deleting connection via webhook:', error)
+            console.error('Error deleting connection via webhook:', error)
             throw error
           }
         }
@@ -247,7 +247,7 @@ async function handleInstallationRepositoriesEvent(
           // Sync all repositories to database (upsert will handle new ones)
           await syncRepositoriesToDatabase(connection.id, githubRepos)
         } catch (error) {
-          console.error('RAJA: Failed to sync new repositories:', error)
+          console.error('Failed to sync new repositories:', error)
           // Don't throw - webhook should still return success
         }
       }

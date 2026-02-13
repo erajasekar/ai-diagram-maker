@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       },
     })
   } catch (error) {
-    console.error('RAJA: Error during manual cleanup:', error)
+    console.error('Error during manual cleanup:', error)
 
     // Check if connection was already deleted (Prisma P2025 error)
     if (error instanceof Error && error.message.includes('not found')) {

@@ -127,7 +127,7 @@ export async function disconnectSourceControlConnectionAction(
       },
     }
   } catch (error) {
-    console.error('RAJA: Error disconnecting source control connection:', error)
+    console.error('Error disconnecting source control connection:', error)
     
     return {
       success: false,
@@ -579,7 +579,7 @@ export async function getConnectionWithRepositoriesAndWorkspacesAction(
       },
     }
   } catch (error) {
-    console.error('RAJA: Error fetching connection details:', error)
+    console.error('Error fetching connection details:', error)
     
     return {
       success: false,

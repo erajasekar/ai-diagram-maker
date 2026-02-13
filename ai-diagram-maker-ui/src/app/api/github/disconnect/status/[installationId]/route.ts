@@ -67,7 +67,7 @@ export async function GET(
       displayName: connection.displayName,
     })
   } catch (error) {
-    console.error('RAJA: Error checking GitHub connection status:', error)
+    console.error('Error checking GitHub connection status:', error)
 
     return NextResponse.json(
       {

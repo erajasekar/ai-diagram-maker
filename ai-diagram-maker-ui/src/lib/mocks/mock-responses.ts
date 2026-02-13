@@ -160,7 +160,7 @@ aws_cloud: AWS Cloud {
   
   # CloudFront CDN
   cloudfront: Amazon CloudFront {
-    shape: cloud
+    shape: rectangle
     style.fill: "#FFEBEE"
     style.stroke: "#666666"
   }
@@ -253,7 +253,7 @@ user: User {
 
 # Google Cloud Load Balancer
 load_balancer: Google Cloud Load Balancer {
-  shape: hexagon
+  shape: rectangle
   style.fill: "#E8F5E8"
   style.stroke: "#666666"
 }

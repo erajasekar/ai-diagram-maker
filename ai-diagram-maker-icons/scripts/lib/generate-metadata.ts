@@ -76,7 +76,7 @@ export async function generateMetadataWithAI(
   const provider = getProvider();
   if (!provider) {
     console.warn(
-      "RAJA: No OPENAI_API_KEY, ANTHROPIC_API_KEY or CLAUDE_API_KEY found, using fallback metadata generation"
+      "No OPENAI_API_KEY, ANTHROPIC_API_KEY or CLAUDE_API_KEY found, using fallback metadata generation"
     );
     return generateMetadataFallback(iconName);
   }
@@ -112,7 +112,7 @@ export async function generateMetadataWithAI(
       suggestedName: result.object.suggestedName || iconName,
     };
   } catch (error) {
-    console.error(`RAJA: Failed to generate AI metadata for ${iconName}:`, error);
+    console.error(`Failed to generate AI metadata for ${iconName}:`, error);
     return generateMetadataFallback(iconName);
   }
 }

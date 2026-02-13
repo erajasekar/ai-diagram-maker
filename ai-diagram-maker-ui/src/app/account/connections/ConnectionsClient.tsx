@@ -36,7 +36,7 @@ export function ConnectionsClient() {
         setError(result.error)
       }
     } catch (err) {
-      console.error('RAJA: Error loading connections:', err)
+      console.error('Error loading connections:', err)
       setError('An unexpected error occurred while loading connections')
     } finally {
       setIsLoading(false)
@@ -73,7 +73,7 @@ export function ConnectionsClient() {
           toast.error(result.error || 'Failed to initiate GitHub App installation')
         }
       } catch (err) {
-        console.error('RAJA: Error connecting GitHub:', err)
+        console.error('Error connecting GitHub:', err)
         toast.error('An unexpected error occurred. Please try again.')
       }
     })

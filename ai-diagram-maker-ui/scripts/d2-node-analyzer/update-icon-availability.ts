@@ -59,8 +59,7 @@ function replaceLocalhostWithProduction(url: string): string {
 async function searchIconAPI(query: string): Promise<string | null> {
     try {
         const url = `${API_BASE_URL}/api/icons/search?q=${encodeURIComponent(query)}&limit=1`;
-        console.log(`RAJA: Searching for: "${query}"`);
-        
+
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
@@ -73,7 +72,6 @@ async function searchIconAPI(query: string): Promise<string | null> {
         clearTimeout(timeoutId);
 
         if (!response.ok) {
-            console.warn(`RAJA: Search failed for "${query}": ${response.statusText}`);
             return null;
         }
 
@@ -81,7 +79,6 @@ async function searchIconAPI(query: string): Promise<string | null> {
         const results = data.results || data.icons || [];
 
         if (!results || results.length === 0) {
-            console.log(`RAJA: ❌ No icon found for "${query}"`);
             return null;
         }
 
@@ -91,19 +88,10 @@ async function searchIconAPI(query: string): Promise<string | null> {
         const originalUrl = iconUrl;
         iconUrl = replaceLocalhostWithProduction(iconUrl);
         
-        if (originalUrl !== iconUrl) {
-            console.log(`RAJA: 🔄 Replaced localhost URL with production domain`);
-        }
-        
-        console.log(`RAJA: ✅ Icon found for "${query}": ${iconUrl}`);
         return iconUrl;
     } catch (error) {
-        if (error instanceof Error) {
-            if (error.name === 'AbortError' || error.name === 'TimeoutError') {
-                console.warn(`RAJA: Timeout searching for "${query}"`);
-            } else {
-                console.error(`RAJA: Error searching for "${query}":`, error.message);
-            }
+        if (error instanceof Error && error.name !== 'AbortError' && error.name !== 'TimeoutError') {
+            console.error(`Error searching for "${query}":`, error.message);
         }
         return null;
     }
@@ -152,16 +140,12 @@ function delay(ms: number): Promise<void> {
  * Main function to process the markdown file
  */
 async function processMarkdownFile(): Promise<void> {
-    console.log('RAJA: Starting icon availability check...');
-    console.log(`RAJA: Reading file: ${MARKDOWN_FILE}`);
-
     // Read the markdown file
     const content = fs.readFileSync(MARKDOWN_FILE, 'utf-8');
     const lines = content.split('\n');
 
     // Create backup
     fs.writeFileSync(BACKUP_FILE, content, 'utf-8');
-    console.log(`RAJA: Backup created: ${BACKUP_FILE}`);
 
     // Find the table
     let tableStart = -1;
@@ -178,11 +162,9 @@ async function processMarkdownFile(): Promise<void> {
     }
 
     if (tableStart === -1) {
-        console.error('RAJA: Table not found in markdown file');
+        console.error('Table not found in markdown file');
         process.exit(1);
     }
-
-    console.log(`RAJA: Table found at line ${tableStart}`);
 
     // Process each row
     const newLines = [...lines.slice(0, tableStart)];
@@ -204,7 +186,6 @@ async function processMarkdownFile(): Promise<void> {
         }
 
         processedCount++;
-        console.log(`\nRAJA: [${processedCount}] Processing: "${row.node}"`);
 
         // Search for icon
         const iconUrl = await searchIconAPI(row.node);
@@ -230,7 +211,7 @@ async function processMarkdownFile(): Promise<void> {
     fs.writeFileSync(MARKDOWN_FILE, updatedContent, 'utf-8');
 
     console.log('\n' + '='.repeat(60));
-    console.log('RAJA: Icon availability check completed!');
+    console.log('Icon availability check completed!');
     console.log('='.repeat(60));
     console.log(`Total nodes processed: ${processedCount}`);
     console.log(`Icons found: ${foundCount}`);
@@ -264,12 +245,8 @@ async function checkServerHealth(): Promise<boolean> {
  */
 async function main(): Promise<void> {
     try {
-        console.log(`RAJA: Using API endpoint: ${API_BASE_URL}`);
-        console.log(`RAJA: Icon URLs will use domain: ${PRODUCTION_ICON_DOMAIN}`);
-        console.log('RAJA: Checking if icon search API is accessible...');
-        
         const isHealthy = await checkServerHealth();
-        
+
         if (!isHealthy) {
             console.error('\n⚠️  ERROR: Icon search API is not accessible!');
             console.error(`Expected API at: ${API_BASE_URL}`);
@@ -278,13 +255,12 @@ async function main(): Promise<void> {
             process.exit(1);
         }
 
-        console.log('RAJA: ✅ API is accessible\n');
         await processMarkdownFile();
     } catch (error) {
         if (error instanceof Error) {
-            console.error('RAJA: Fatal error:', error.message);
+            console.error('Fatal error:', error.message);
         } else {
-            console.error('RAJA: Fatal error:', error);
+            console.error('Fatal error:', error);
         }
         process.exit(1);
     }

@@ -28,6 +28,8 @@ import type {
 
 import type {
   ApiError,
+  BatchSmartSearchRequest,
+  BatchSmartSearchResult,
   Icon,
   SearchRequest,
   SearchResult
@@ -35,6 +37,8 @@ import type {
 
 import { customFetch } from '../../custom-fetch';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
@@ -103,15 +107,15 @@ export const searchIcons = async (searchRequest: SearchRequest, options?: Reques
 
 
 export const getSearchIconsMutationOptions = <TError = ApiError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext> => {
 
 const mutationKey = ['searchIcons'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -119,7 +123,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof searchIcons>>, {data: SearchRequest}> = (props) => {
           const {data} = props ?? {};
 
-          return  searchIcons(data,)
+          return  searchIcons(data,requestOptions)
         }
 
 
@@ -137,7 +141,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Search icons by keywords
  */
 export const useSearchIcons = <TError = ApiError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchIcons>>, TError,{data: SearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof searchIcons>>,
         TError,
@@ -145,6 +149,128 @@ export const useSearchIcons = <TError = ApiError,
         TContext
       > => {
       return useMutation(getSearchIconsMutationOptions(options), queryClient);
+    }
+    /**
+ * AI-powered intelligent icon selection using Large Language Models (LLM) for 
+multiple nodes in a single request. Ideal for diagram generation.
+
+Process:
+1. Performs batch search for all node labels in parallel
+2. Uses LLM with structured output to select best icon for each node
+3. Considers overall diagram context and relationships between nodes
+4. Returns icon mapping for all nodes with detailed performance metrics
+
+The LLM intelligently:
+- Understands the diagram's purpose and domain
+- Maintains visual consistency across icon selections
+- Considers platform-specific contexts (AWS, Azure, GCP)
+- Uses node-specific context for fine-grained selection
+
+Benefits:
+- Single LLM call for all nodes (reduced latency vs sequential)
+- Holistic icon selection considering diagram-wide context
+- Structured output ensures reliable JSON response
+- Detailed metrics for performance monitoring
+
+Requires LLM configuration (ANTHROPIC_API_KEY or OPENAI_API_KEY).
+
+ * @summary AI-powered batch smart icon search
+ */
+export type batchSmartSearchIconsResponse200 = {
+  data: BatchSmartSearchResult
+  status: 200
+}
+
+export type batchSmartSearchIconsResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type batchSmartSearchIconsResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type batchSmartSearchIconsResponse500 = {
+  data: ApiError
+  status: 500
+}
+    
+export type batchSmartSearchIconsResponseSuccess = (batchSmartSearchIconsResponse200) & {
+  headers: Headers;
+};
+export type batchSmartSearchIconsResponseError = (batchSmartSearchIconsResponse400 | batchSmartSearchIconsResponse401 | batchSmartSearchIconsResponse500) & {
+  headers: Headers;
+};
+
+export type batchSmartSearchIconsResponse = (batchSmartSearchIconsResponseSuccess | batchSmartSearchIconsResponseError)
+
+export const getBatchSmartSearchIconsUrl = () => {
+
+
+  
+
+  return `/icons/smart-search`
+}
+
+export const batchSmartSearchIcons = async (batchSmartSearchRequest: BatchSmartSearchRequest, options?: RequestInit): Promise<batchSmartSearchIconsResponse> => {
+  
+  return customFetch<batchSmartSearchIconsResponse>(getBatchSmartSearchIconsUrl(),
+  {      
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      batchSmartSearchRequest,)
+  }
+);}
+
+
+
+
+export const getBatchSmartSearchIconsMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof batchSmartSearchIcons>>, TError,{data: BatchSmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof batchSmartSearchIcons>>, TError,{data: BatchSmartSearchRequest}, TContext> => {
+
+const mutationKey = ['batchSmartSearchIcons'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof batchSmartSearchIcons>>, {data: BatchSmartSearchRequest}> = (props) => {
+          const {data} = props ?? {};
+
+          return  batchSmartSearchIcons(data,requestOptions)
+        }
+
+
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BatchSmartSearchIconsMutationResult = NonNullable<Awaited<ReturnType<typeof batchSmartSearchIcons>>>
+    export type BatchSmartSearchIconsMutationBody = BatchSmartSearchRequest
+    export type BatchSmartSearchIconsMutationError = ApiError
+
+    /**
+ * @summary AI-powered batch smart icon search
+ */
+export const useBatchSmartSearchIcons = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof batchSmartSearchIcons>>, TError,{data: BatchSmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof batchSmartSearchIcons>>,
+        TError,
+        {data: BatchSmartSearchRequest},
+        TContext
+      > => {
+      return useMutation(getBatchSmartSearchIconsMutationOptions(options), queryClient);
     }
     /**
  * Retrieve complete metadata for a specific icon by its unique identifier.
@@ -210,16 +336,16 @@ export const getGetIconByIdQueryKey = (id: string,) => {
     }
 
     
-export const getGetIconByIdQueryOptions = <TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, }
+export const getGetIconByIdQueryOptions = <TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetIconByIdQueryKey(id);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIconById>>> = ({ signal }) => getIconById(id, { signal });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIconById>>> = ({ signal }) => getIconById(id, { signal, ...requestOptions });
 
       
 
@@ -239,7 +365,7 @@ export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, 
           TError,
           Awaited<ReturnType<typeof getIconById>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(
@@ -249,11 +375,11 @@ export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, 
           TError,
           Awaited<ReturnType<typeof getIconById>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -261,7 +387,7 @@ export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, 
  */
 
 export function useGetIconById<TData = Awaited<ReturnType<typeof getIconById>>, TError = ApiError>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconById>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

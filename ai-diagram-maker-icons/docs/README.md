@@ -13,6 +13,7 @@ Complete documentation for the AI Diagram Maker Icon Service.
 - **[Deployment Guide](deployment-guide.md)** - Complete deployment instructions for Vercel
 - **[Integration Examples](integration-examples.md)** - Code examples (React, TypeScript, Python)
 - **[API Documentation](api.md)** - Complete REST API reference
+- **[Smart Search API](smart-search-api.md)** - AI-powered intelligent icon selection
 
 ## Setup & Configuration
 
@@ -24,6 +25,7 @@ Complete documentation for the AI Diagram Maker Icon Service.
 - **[Implementation Summary](IMPLEMENTATION-SUMMARY.md)** - Architecture and design decisions
 - **[Test Architecture](test-architecture.md)** - Testing strategy and structure
 - **[Fuzzy Search Implementation](fuzzy-search-implementation.md)** - Search algorithm details
+- **[Smart Search Implementation](smart-search-implementation.md)** - AI-powered icon selection implementation
 - **[LLM Metadata Generation](llm-metadata-generation.md)** - AI metadata generation process
 - **[Category & Subcategory Implementation](category-subcategory-implementation.md)** - Category system design
 - **[Category Extraction Examples](category-extraction-examples.md)** - URL parsing examples
