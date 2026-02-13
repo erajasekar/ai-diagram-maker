@@ -18,7 +18,7 @@ export interface LLMProviderInfo {
 /**
  * Detect and initialize LLM provider based on environment variables
  * Detection logic:
- * - If ANTHROPIC_API_KEY exists → use Anthropic Claude (sonnet-3.5)
+ * - If ANTHROPIC_API_KEY exists → use Anthropic Claude (sonnet-4.5)
  * - Else if OPENAI_API_KEY exists → use OpenAI (gpt-4o-mini)
  * - Else throw error
  * 
@@ -30,11 +30,11 @@ export function getLLMProvider(): LLMProviderInfo {
 
   // Check for Anthropic API key first (priority)
   if (config.anthropicApiKey) {
-    console.log("RAJA [LLMProvider] Using Anthropic Claude (sonnet-3.5)");
+    console.log("RAJA [LLMProvider] Using Anthropic Claude (sonnet-4.5)");
     return {
       provider: "anthropic",
-      model: anthropic("claude-3-5-sonnet-20241022"),
-      name: "Anthropic Claude 3.5 Sonnet",
+      model: anthropic("claude-sonnet-4-5-20250929"),
+      name: "Anthropic Claude 4.5 Sonnet",
     };
   }
 
