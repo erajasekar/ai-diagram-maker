@@ -91,7 +91,7 @@ Implemented a production-ready batch smart icon search API endpoint with intelli
     {
       "id": "db1",
       "label": "database",
-      "context": { "type": "postgres" }
+      "context": { "shape": "rectangle" }
     },
     {
       "id": "api1",
@@ -99,8 +99,7 @@ Implemented a production-ready batch smart icon search API endpoint with intelli
     }
   ],
   "diagramContext": {
-    "type": "architecture",
-    "platform": "aws"
+    "title": "provide full markdown content of title",
   },
   "topK": 5
 }
