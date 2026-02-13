@@ -85,10 +85,8 @@ async function getCachedResults(nodes: BatchNode[]): Promise<CachedResults> {
         if (cachedResult) {
           const parsedResult = JSON.parse(cachedResult) as NodeIconResult;
           cachedResults.set(node.id, parsedResult);
-          console.log(`💾 RAJA Cache hit for node "${node.id}" (label: "${node.label}")`);
         } else {
           uncachedNodes.push(node);
-          console.log(`🔍 RAJA Cache miss for node "${node.id}" (label: "${node.label}")`);
         }
       } catch (cacheError) {
         console.warn(`⚠️ Cache read error for node "${node.id}":`, cacheError);
@@ -118,7 +116,6 @@ async function cacheResults(
       const cacheKey = getCacheKey(node);
       try {
         await cache.set(cacheKey, JSON.stringify(result), CACHE_TTL_SECONDS);
-        console.log(`💾 Cached result for node "${node.id}"`);
       } catch (cacheError) {
         console.error(`❌ Failed to cache result for node "${node.id}":`, cacheError);
       }
@@ -316,8 +313,6 @@ export async function POST(request: NextRequest) {
     
     // Step 3: Check cache for all nodes
     const { cachedResults, uncachedNodes } = await getCachedResults(body.nodes);
-    
-    console.log(`📊 RAJA Cache stats: ${cachedResults.size} cached, ${uncachedNodes.length} uncached`);
 
     // Step 4: Initialize results
     let finalResults: Record<string, NodeIconResult> = {};
@@ -390,7 +385,7 @@ export async function POST(request: NextRequest) {
     };
 
     console.log(
-      `✅ RAJA Smart icon search complete: ${Object.keys(finalResults).length} total results ` +
+      `✅ Smart icon search complete: ${Object.keys(finalResults).length} total results ` +
       `(${cachedResults.size} from cache, ${Object.keys(finalResults).length - cachedResults.size} from service)`
     );
 
