@@ -48,14 +48,10 @@ export async function batchSmartIconSearch(
   
   const topK = request.topK || 10;
   const totalNodes = request.nodes.length;
-  
-  console.log(`RAJA [BatchSmartIconSearch] Starting batch search for ${totalNodes} nodes with topK=${topK}`);
 
   // Step 1: Extract unique labels and perform batch search
   const labels = request.nodes.map(node => node.label);
   const uniqueLabels = Array.from(new Set(labels));
-  
-  console.log(`RAJA [BatchSmartIconSearch] Searching for ${uniqueLabels.length} unique labels`);
 
   const searchStartTime = performance.now();
   const searchResultsMap = await iconSearch.batchSearch(uniqueLabels, {
@@ -64,8 +60,6 @@ export async function batchSmartIconSearch(
     limit: topK,
   });
   const searchTook = performance.now() - searchStartTime;
-  
-  console.log(`RAJA [BatchSmartIconSearch] Batch search completed in ${searchTook.toFixed(2)}ms`);
 
   // Step 2: Build node-to-icons mapping
   const nodeIconCandidates = new Map<string, Icon[]>();
@@ -75,7 +69,7 @@ export async function batchSmartIconSearch(
     const searchResult = searchResultsMap.get(node.label);
     
     if (!searchResult || searchResult.total === 0) {
-      console.warn(`RAJA [BatchSmartIconSearch] No results found for node "${node.id}" (label: "${node.label}")`);
+      console.warn(`No icon results found for node "${node.id}" (label: "${node.label}")`);
       failedNodes.push({
         nodeId: node.id,
         nodeLabel: node.label,
@@ -96,7 +90,6 @@ export async function batchSmartIconSearch(
   // If no nodes have candidates, return early
   if (nodesWithCandidates.length === 0) {
     const took = performance.now() - startTime;
-    console.log(`RAJA [BatchSmartIconSearch] No nodes have icon candidates, returning empty`);
     
     return {
       results: {},
@@ -118,7 +111,6 @@ export async function batchSmartIconSearch(
 
   if (allSingleCandidate) {
     const took = performance.now() - startTime;
-    console.log(`RAJA [BatchSmartIconSearch] All nodes have single candidate, skipping LLM`);
     
     const results: Record<string, NodeIconResult> = {};
     nodesWithCandidates.forEach(node => {
@@ -147,8 +139,6 @@ export async function batchSmartIconSearch(
   try {
     const llmStartTime = performance.now();
     const llmProvider = getLLMProvider();
-    
-    console.log(`RAJA [BatchSmartIconSearch] Using ${llmProvider.name} for batch selection`);
 
     const prompt = buildBatchSmartIconSearchPrompt(
       nodesWithCandidates,
@@ -165,7 +155,6 @@ export async function batchSmartIconSearch(
     });
 
     const llmTook = performance.now() - llmStartTime;
-    console.log(`RAJA [BatchSmartIconSearch] LLM completed in ${llmTook.toFixed(2)}ms, received ${llmResponse.selections.length} selections`);
 
     // Step 6: Map LLM selections to results
     const results: Record<string, NodeIconResult> = {};
@@ -175,7 +164,7 @@ export async function batchSmartIconSearch(
       const node = nodesWithCandidates.find(n => n.id === selection.nodeId);
       
       if (!node) {
-        console.warn(`RAJA [BatchSmartIconSearch] LLM returned unknown node ID: ${selection.nodeId}`);
+        console.warn(`LLM returned unknown node ID: ${selection.nodeId}`);
         return;
       }
 
@@ -184,7 +173,7 @@ export async function batchSmartIconSearch(
 
       if (!selectedIcon) {
         console.warn(
-          `RAJA [BatchSmartIconSearch] LLM returned invalid icon ID "${selection.selectedIconId}" for node "${node.id}", using first result`
+          `LLM returned invalid icon ID "${selection.selectedIconId}" for node "${node.id}", using first result`
         );
         
         if (candidates.length > 0) {
@@ -215,7 +204,7 @@ export async function batchSmartIconSearch(
     // Check for nodes that LLM didn't return selections for
     nodesWithCandidates.forEach(node => {
       if (!results[node.id]) {
-        console.warn(`RAJA [BatchSmartIconSearch] LLM didn't return selection for node "${node.id}", using first result`);
+        console.warn(`LLM didn't return selection for node "${node.id}", using first result`);
         const candidates = nodeIconCandidates.get(node.id) || [];
         
         if (candidates.length > 0) {
@@ -238,8 +227,6 @@ export async function batchSmartIconSearch(
 
     const took = performance.now() - startTime;
     const allFailedNodes = [...failedNodes, ...llmFailedNodes];
-    
-    console.log(`RAJA [BatchSmartIconSearch] Batch search completed in ${took.toFixed(2)}ms (search: ${searchTook.toFixed(2)}ms, LLM: ${llmTook.toFixed(2)}ms)`);
 
     return {
       results,
@@ -256,10 +243,7 @@ export async function batchSmartIconSearch(
 
   } catch (error) {
     // Fallback: use first result for each node
-    console.error(
-      `RAJA [BatchSmartIconSearch] LLM selection failed, falling back to first results:`,
-      error
-    );
+    console.error("LLM selection failed, falling back to first results:", error);
     
     const results: Record<string, NodeIconResult> = {};
     nodesWithCandidates.forEach(node => {

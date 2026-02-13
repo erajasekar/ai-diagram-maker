@@ -13,7 +13,7 @@ function getAppUrl(): string {
     // Fallback for development
     const port = process.env.PORT || "3000";
     console.warn(
-      `[RAJA] NEXT_PUBLIC_APP_URL not set in environment. Falling back to http://localhost:${port}`
+      `NEXT_PUBLIC_APP_URL not set in environment. Falling back to http://localhost:${port}`
     );
     return `http://localhost:${port}`;
   }

@@ -142,7 +142,7 @@ export async function scanPublicIconsDirectory(): Promise<Icon[]> {
       }
     } catch (error) {
       // Directory doesn't exist or can't be read
-      console.warn(`RAJA: Could not scan directory ${dir}:`, (error as Error).message);
+      console.warn(`Could not scan directory ${dir}:`, (error as Error).message);
     }
   }
 

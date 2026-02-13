@@ -118,8 +118,6 @@ export async function POST(request: NextRequest) {
 
     const batchRequest = validation.data;
 
-    console.log(`RAJA [API] Processing batch request with ${batchRequest.nodes.length} nodes`);
-
     // Perform batch smart search
     const result = await batchSmartIconSearch(batchRequest);
 

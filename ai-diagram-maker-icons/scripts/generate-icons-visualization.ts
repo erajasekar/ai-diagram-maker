@@ -72,14 +72,14 @@ function generateIconRows(icons: Icon[]): string {
  * Generate complete markdown content
  */
 async function generateMarkdown(): Promise<string> {
-  console.log("RAJA: Loading icon data...");
+  console.log("Loading icon data...");
   
   // Load both icon sources
   const terrastruct = await loadIconData("icons-terrastruct.json");
   const local = await loadIconData("icons-local.json");
 
-  console.log(`RAJA: Loaded ${terrastruct.iconCount} Terrastruct icons`);
-  console.log(`RAJA: Loaded ${local.iconCount} Local icons`);
+  console.log(`Loaded ${terrastruct.iconCount} Terrastruct icons`);
+  console.log(`Loaded ${local.iconCount} Local icons`);
 
   // Generate markdown content
   const markdown = `# Icons Visualization
@@ -127,7 +127,7 @@ ${generateIconRows(local.icons)}
  */
 async function main() {
   try {
-    console.log("RAJA: Starting icon visualization generation...");
+    console.log("Starting icon visualization generation...");
     
     // Ensure docs directory exists
     await fs.mkdir(DOCS_DIR, { recursive: true });
@@ -138,10 +138,10 @@ async function main() {
     // Write to file
     await fs.writeFile(OUTPUT_FILE, markdown, "utf-8");
 
-    console.log(`RAJA: ✓ Successfully generated visualization at: ${OUTPUT_FILE}`);
-    console.log(`RAJA: File size: ${(markdown.length / 1024).toFixed(2)} KB`);
+    console.log(`✓ Successfully generated visualization at: ${OUTPUT_FILE}`);
+    console.log(`File size: ${(markdown.length / 1024).toFixed(2)} KB`);
   } catch (error) {
-    console.error("RAJA: Error generating visualization:", error);
+    console.error("Error generating visualization:", error);
     process.exit(1);
   }
 }

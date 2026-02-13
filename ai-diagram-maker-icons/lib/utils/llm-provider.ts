@@ -30,7 +30,6 @@ export function getLLMProvider(): LLMProviderInfo {
 
   // Check for Anthropic API key first (priority)
   if (config.anthropicApiKey) {
-    console.log("RAJA [LLMProvider] Using Anthropic Claude (sonnet-4.5)");
     return {
       provider: "anthropic",
       model: anthropic("claude-sonnet-4-5-20250929"),
@@ -40,7 +39,6 @@ export function getLLMProvider(): LLMProviderInfo {
 
   // Check for OpenAI API key
   if (config.openaiApiKey) {
-    console.log("RAJA [LLMProvider] Using OpenAI (gpt-4o-mini)");
     return {
       provider: "openai",
       model: openai("gpt-4o-mini"),

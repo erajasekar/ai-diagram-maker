@@ -106,27 +106,20 @@ class IconSearchService {
 
     // If searchSourcePriority is empty, search all icons from all sources
     if (searchSourcePriority.length === 0) {
-      console.log(`RAJA [IconSearch] No source priority set, searching all icons from all sources`);
       return this._searchAllSources(normalizedRequest, offset, limit, startTime);
     }
-
-    console.log(`RAJA [IconSearch] No source specified, using priority order: ${searchSourcePriority.join(" -> ")}`);
 
     // Search sources in priority order, return results from first source with matches
     for (const source of searchSourcePriority) {
       const result = await this._searchSingleSource(normalizedRequest, source, offset, limit, startTime);
       
       if (result.total > 0) {
-        console.log(`RAJA [IconSearch] Found ${result.total} results in source: ${source}`);
         return result;
       }
-      
-      console.log(`RAJA [IconSearch] No results in source: ${source}, trying next...`);
     }
 
     // If no results found in any source, return empty result
     const took = performance.now() - startTime;
-    console.log(`RAJA [IconSearch] No results found in any source`);
     
     return {
       icons: [],
@@ -174,8 +167,6 @@ class IconSearchService {
       .map((result) => result.item);
 
     const took = performance.now() - startTime;
-
-    console.log(`RAJA [IconSearch] Found ${total} results across all sources`);
 
     return {
       icons,
@@ -259,8 +250,6 @@ class IconSearchService {
       throw new Error("Search index not initialized");
     }
 
-    console.log(`RAJA [IconSearch] Batch search for ${queries.length} queries with filters:`, filters);
-
     // Create search requests for each query
     const searchRequests: SearchRequest[] = queries.map(query => ({
       query,
@@ -279,9 +268,6 @@ class IconSearchService {
     queries.forEach((query, index) => {
       resultMap.set(query, results[index]);
     });
-
-    const took = performance.now() - startTime;
-    console.log(`RAJA [IconSearch] Batch search completed in ${took.toFixed(2)}ms`);
 
     return resultMap;
   }
