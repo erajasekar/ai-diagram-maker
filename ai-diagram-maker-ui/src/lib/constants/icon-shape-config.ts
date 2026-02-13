@@ -42,17 +42,17 @@ export const ICON_SHAPE_CONFIG = {
    * Maximum label length to be considered "short"
    * Short labels are more suitable for icon-only display
    * 
-   * @default 3
+   * @default 50
    */
-  MAX_SHORT_LABEL_LENGTH: 3,
+  MAX_SHORT_LABEL_LENGTH: 50,
 
   /**
    * Maximum number of connections for shape:image optimization
    * Nodes with more connections may need visible boundaries
    * 
-   * @default 1
+   * @default 3
    */
-  MAX_CONNECTIONS_FOR_IMAGE_SHAPE: 1,
+  MAX_CONNECTIONS_FOR_IMAGE_SHAPE: 3,
 } as const;
 
 /**
