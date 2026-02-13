@@ -75,7 +75,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           })
         }
       } catch (error) {
-        console.error('RAJA: Error loading connection details:', error)
+        console.error('Error loading connection details:', error)
         toast.error('Failed to load repositories', {
           description: 'An unexpected error occurred',
         })
@@ -109,7 +109,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           })
         }
       } catch (error) {
-        console.error('RAJA: Error refreshing repositories:', error)
+        console.error('Error refreshing repositories:', error)
         toast.error('Failed to refresh repositories', {
           description: 'An unexpected error occurred',
         })
@@ -152,7 +152,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
       setAffectedWorkspaces(data.affectedWorkspaces)
       setShowDisconnectDialog(true)
     } catch (error) {
-      console.error('RAJA: Error initiating disconnect:', error)
+      console.error('Error initiating disconnect:', error)
       toast.error('Failed to initiate disconnect', {
         description: 'An unexpected error occurred',
       })
@@ -204,7 +204,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
             try {
               githubPopupRef.current.close()
             } catch (error) {
-              console.error('RAJA: Error closing popup:', error)
+              console.error('Error closing popup:', error)
             }
           }
           githubPopupRef.current = null
@@ -233,7 +233,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
           githubPopupRef.current = null
         }
       } catch (error) {
-        console.error('RAJA: Error polling disconnect status:', error)
+        console.error('Error polling disconnect status:', error)
       }
     }, 5000) // Poll every 5 seconds
   }
@@ -264,7 +264,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
         try {
           githubPopupRef.current.close()
         } catch (error) {
-          console.error('RAJA: Error closing popup:', error)
+          console.error('Error closing popup:', error)
         }
       }
       githubPopupRef.current = null
@@ -280,7 +280,7 @@ export function ConnectionCard({ connection, onDisconnected }: ConnectionCardPro
         onDisconnected()
       }
     } catch (error) {
-      console.error('RAJA: Error during manual cleanup:', error)
+      console.error('Error during manual cleanup:', error)
       toast.error('Failed to complete cleanup', {
         description: 'An unexpected error occurred',
       })

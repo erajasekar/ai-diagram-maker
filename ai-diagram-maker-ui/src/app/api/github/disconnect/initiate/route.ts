@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       affectedWorkspaces,
     })
   } catch (error) {
-    console.error('RAJA: Error initiating GitHub disconnect:', error)
+    console.error('Error initiating GitHub disconnect:', error)
 
     return NextResponse.json(
       {
