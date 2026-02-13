@@ -28,11 +28,11 @@ import type {
 
 import type {
   ApiError,
+  BatchSmartSearchRequest,
+  BatchSmartSearchResult,
   Icon,
   SearchRequest,
-  SearchResult,
-  SmartSearchRequest,
-  SmartSearchResult
+  SearchResult
 } from '.././models';
 
 import { customFetch } from '../../custom-fetch';
@@ -151,50 +151,61 @@ export const useSearchIcons = <TError = ApiError,
       return useMutation(getSearchIconsMutationOptions(options), queryClient);
     }
     /**
- * AI-powered intelligent icon selection using Large Language Models (LLM) to pick 
-the most contextually appropriate icon from search results. Instead of returning 
-multiple fuzzy matches, it analyzes your search query along with contextual 
-information to intelligently pick the most appropriate icon.
+ * AI-powered intelligent icon selection using Large Language Models (LLM) for 
+multiple nodes in a single request. Ideal for diagram generation.
 
 Process:
-1. Performs regular fuzzy search to get topK results
-2. Uses LLM to intelligently select the best icon based on context
-3. Returns single best icon that matches query and context
+1. Performs batch search for all node labels in parallel
+2. Uses LLM with structured output to select best icon for each node
+3. Considers overall diagram context and relationships between nodes
+4. Returns icon mapping for all nodes with detailed performance metrics
+
+The LLM intelligently:
+- Understands the diagram's purpose and domain
+- Maintains visual consistency across icon selections
+- Considers platform-specific contexts (AWS, Azure, GCP)
+- Uses node-specific context for fine-grained selection
+
+Benefits:
+- Single LLM call for all nodes (reduced latency vs sequential)
+- Holistic icon selection considering diagram-wide context
+- Structured output ensures reliable JSON response
+- Detailed metrics for performance monitoring
 
 Requires LLM configuration (ANTHROPIC_API_KEY or OPENAI_API_KEY).
 
- * @summary AI-powered smart icon search
+ * @summary AI-powered batch smart icon search
  */
-export type smartSearchIconsResponse200 = {
-  data: SmartSearchResult
+export type batchSmartSearchIconsResponse200 = {
+  data: BatchSmartSearchResult
   status: 200
 }
 
-export type smartSearchIconsResponse400 = {
+export type batchSmartSearchIconsResponse400 = {
   data: ApiError
   status: 400
 }
 
-export type smartSearchIconsResponse401 = {
+export type batchSmartSearchIconsResponse401 = {
   data: ApiError
   status: 401
 }
 
-export type smartSearchIconsResponse500 = {
+export type batchSmartSearchIconsResponse500 = {
   data: ApiError
   status: 500
 }
     
-export type smartSearchIconsResponseSuccess = (smartSearchIconsResponse200) & {
+export type batchSmartSearchIconsResponseSuccess = (batchSmartSearchIconsResponse200) & {
   headers: Headers;
 };
-export type smartSearchIconsResponseError = (smartSearchIconsResponse400 | smartSearchIconsResponse401 | smartSearchIconsResponse500) & {
+export type batchSmartSearchIconsResponseError = (batchSmartSearchIconsResponse400 | batchSmartSearchIconsResponse401 | batchSmartSearchIconsResponse500) & {
   headers: Headers;
 };
 
-export type smartSearchIconsResponse = (smartSearchIconsResponseSuccess | smartSearchIconsResponseError)
+export type batchSmartSearchIconsResponse = (batchSmartSearchIconsResponseSuccess | batchSmartSearchIconsResponseError)
 
-export const getSmartSearchIconsUrl = () => {
+export const getBatchSmartSearchIconsUrl = () => {
 
 
   
@@ -202,26 +213,26 @@ export const getSmartSearchIconsUrl = () => {
   return `/icons/smart-search`
 }
 
-export const smartSearchIcons = async (smartSearchRequest: SmartSearchRequest, options?: RequestInit): Promise<smartSearchIconsResponse> => {
+export const batchSmartSearchIcons = async (batchSmartSearchRequest: BatchSmartSearchRequest, options?: RequestInit): Promise<batchSmartSearchIconsResponse> => {
   
-  return customFetch<smartSearchIconsResponse>(getSmartSearchIconsUrl(),
+  return customFetch<batchSmartSearchIconsResponse>(getBatchSmartSearchIconsUrl(),
   {      
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
     body: JSON.stringify(
-      smartSearchRequest,)
+      batchSmartSearchRequest,)
   }
 );}
 
 
 
 
-export const getSmartSearchIconsMutationOptions = <TError = ApiError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof smartSearchIcons>>, TError,{data: SmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof smartSearchIcons>>, TError,{data: SmartSearchRequest}, TContext> => {
+export const getBatchSmartSearchIconsMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof batchSmartSearchIcons>>, TError,{data: BatchSmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof batchSmartSearchIcons>>, TError,{data: BatchSmartSearchRequest}, TContext> => {
 
-const mutationKey = ['smartSearchIcons'];
+const mutationKey = ['batchSmartSearchIcons'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -231,10 +242,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof smartSearchIcons>>, {data: SmartSearchRequest}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof batchSmartSearchIcons>>, {data: BatchSmartSearchRequest}> = (props) => {
           const {data} = props ?? {};
 
-          return  smartSearchIcons(data,requestOptions)
+          return  batchSmartSearchIcons(data,requestOptions)
         }
 
 
@@ -244,22 +255,22 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SmartSearchIconsMutationResult = NonNullable<Awaited<ReturnType<typeof smartSearchIcons>>>
-    export type SmartSearchIconsMutationBody = SmartSearchRequest
-    export type SmartSearchIconsMutationError = ApiError
+    export type BatchSmartSearchIconsMutationResult = NonNullable<Awaited<ReturnType<typeof batchSmartSearchIcons>>>
+    export type BatchSmartSearchIconsMutationBody = BatchSmartSearchRequest
+    export type BatchSmartSearchIconsMutationError = ApiError
 
     /**
- * @summary AI-powered smart icon search
+ * @summary AI-powered batch smart icon search
  */
-export const useSmartSearchIcons = <TError = ApiError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof smartSearchIcons>>, TError,{data: SmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
+export const useBatchSmartSearchIcons = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof batchSmartSearchIcons>>, TError,{data: BatchSmartSearchRequest}, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof smartSearchIcons>>,
+        Awaited<ReturnType<typeof batchSmartSearchIcons>>,
         TError,
-        {data: SmartSearchRequest},
+        {data: BatchSmartSearchRequest},
         TContext
       > => {
-      return useMutation(getSmartSearchIconsMutationOptions(options), queryClient);
+      return useMutation(getBatchSmartSearchIconsMutationOptions(options), queryClient);
     }
     /**
  * Retrieve complete metadata for a specific icon by its unique identifier.
