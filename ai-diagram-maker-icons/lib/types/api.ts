@@ -71,48 +71,6 @@ export const SearchResultSchema = z.object({
 export type SearchResult = z.infer<typeof SearchResultSchema>;
 
 /**
- * Smart search request schema
- * Extends SearchRequest with AI-powered selection features
- * 
- * Adds context object for LLM-based icon selection and topK parameter
- * to control how many initial results to fetch before LLM selection
- */
-export const SmartSearchRequestSchema = SearchRequestSchema.extend({
-  context: z
-    .record(z.any())
-    .optional()
-    .describe("Free-form context object for LLM selection (e.g., diagramTitle, parentNode, etc.)"),
-
-  topK: z
-    .number()
-    .int()
-    .min(1, "topK must be at least 1")
-    .max(20, "topK must not exceed 20")
-    .default(10)
-    .optional()
-    .describe("Number of top results to fetch before LLM selection"),
-});
-
-// Make limit and offset truly optional in TypeScript type
-export type SmartSearchRequest = Omit<z.infer<typeof SmartSearchRequestSchema>, 'limit' | 'offset'> & {
-  limit?: number;
-  offset?: number;
-};
-
-/**
- * Smart search result schema
- * Extends SearchResult with LLM provider information
- */
-export const SmartSearchResultSchema = SearchResultSchema.extend({
-  llmProvider: z
-    .string()
-    .optional()
-    .describe("LLM provider used for icon selection (e.g., 'Anthropic Claude 3.5 Sonnet', 'OpenAI GPT-4')"),
-});
-
-export type SmartSearchResult = z.infer<typeof SmartSearchResultSchema>;
-
-/**
  * Batch node schema
  * Represents a single node in a batch smart search request
  * Context is optional and must be single-level key-value pairs only

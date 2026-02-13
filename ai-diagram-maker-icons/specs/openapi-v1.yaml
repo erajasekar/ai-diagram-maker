@@ -616,69 +616,6 @@ components:
           description: Pagination offset (reserved for future use)
           example: 0
 
-    SmartSearchRequest:
-      type: object
-      required:
-        - query
-      properties:
-        query:
-          type: string
-          minLength: 1
-          maxLength: 200
-          description: Search query for finding icons
-          example: "database"
-        
-        context:
-          type: object
-          additionalProperties:
-            oneOf:
-              - type: string
-              - type: number
-              - type: boolean
-          description: |
-            Optional single-level context to help LLM understand the use case and 
-            select the most appropriate icon. Only primitive values (string, number, 
-            boolean) are allowed. No nested objects.
-            Common fields: diagramTitle, parentNode, platform, nodeType, etc.
-          example:
-            diagramTitle: "AWS Architecture"
-            platform: "aws"
-            parentNode: "VPC"
-        
-        category:
-          type: string
-          description: Optional filter to restrict results to a specific category
-          enum: [database, server, cloud, user, network, business, development, dev, aws, azure, gcp]
-          example: "aws"
-        
-        source:
-          type: string
-          enum: [terrastruct, local, custom]
-          description: Optional filter to restrict results by storage source
-          example: "terrastruct"
-        
-        topK:
-          type: integer
-          minimum: 1
-          maximum: 20
-          default: 10
-          description: Number of results to fetch before LLM selection
-          example: 10
-        
-        limit:
-          type: integer
-          minimum: 1
-          maximum: 100
-          description: Maximum number of results (inherited, typically not used)
-          example: 10
-        
-        offset:
-          type: integer
-          minimum: 0
-          default: 0
-          description: Pagination offset (inherited, typically not used)
-          example: 0
-
     Icon:
       type: object
       required:
@@ -818,45 +755,6 @@ components:
           minimum: 0
           description: Search execution time in milliseconds
           example: 3.2
-
-    SmartSearchResult:
-      type: object
-      required:
-        - icons
-        - total
-        - query
-        - took
-      properties:
-        icons:
-          type: array
-          items:
-            $ref: '#/components/schemas/Icon'
-          description: Array containing the single best icon selected by LLM
-          maxItems: 1
-        
-        total:
-          type: integer
-          minimum: 0
-          maximum: 1
-          description: Total number of results (always 0 or 1 for smart search)
-          example: 1
-        
-        query:
-          type: string
-          description: Original search query
-          example: "database"
-        
-        took:
-          type: number
-          format: float
-          minimum: 0
-          description: Total execution time including search and LLM selection in milliseconds
-          example: 156.7
-        
-        llmProvider:
-          type: string
-          description: LLM provider used for icon selection (e.g., 'Anthropic Claude 3.5 Sonnet', 'OpenAI GPT-4')
-          example: "Anthropic Claude 3.5 Sonnet"
 
     BatchNode:
       type: object
