@@ -87,14 +87,8 @@ export async function enrichD2WithIcons(
             return { enrichedCode: d2Code, iconCount: 0 };
         }
 
-        console.log(`🚀 RAJA Enriching ${nodesToEnrich.length} nodes with smart search`);
-
         // Extract diagram context for better icon matching
         const diagramContext = extractDiagramContext(d2Code);
-
-        if (diagramContext) {
-            console.log('📊 RAJA Diagram context detected:', diagramContext);
-        }
 
         // Convert to BatchNode format for smart search
         const batchNodes: BatchNode[] = nodesToEnrich.map(node => ({
@@ -154,15 +148,13 @@ export async function enrichD2WithIcons(
             }
         }
 
-        console.log(`✅ RAJA Icon enrichment complete: ${iconCount}/${nodesToEnrich.length} icons added`);
-
         return {
             enrichedCode,
             iconCount,
             failedNodes: failedNodes.length > 0 ? failedNodes : undefined
         };
     } catch (error) {
-        console.error('❌ RAJA Icon enrichment error:', error);
+        console.error('Icon enrichment error:', error);
         return { enrichedCode: d2Code, iconCount: 0 };
     }
 }
@@ -196,8 +188,6 @@ export async function enrichD2WithIconsProgressive(
             const iconUrl = await searchIcon(query);
 
             if (iconUrl) {
-                console.log('\n🎨 [enrichD2WithIconsProgressive] Processing node:', node.id);
-
                 // Analyze node context and decide shape
                 const nodeContext = analyzeNodeContext(enrichedCode, node.id);
                 const useImageShape = shouldUseImageShape(nodeContext);

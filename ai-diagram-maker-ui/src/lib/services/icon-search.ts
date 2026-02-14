@@ -146,11 +146,9 @@ export async function searchIconsSmartBatch(
 
     // Validate input
     if (!nodes || nodes.length === 0) {
-        console.warn('🚫 RAJA Smart search called with empty nodes array');
+        console.warn('Smart search called with empty nodes array');
         return results;
     }
-
-    console.log(`🔍 RAJA Starting smart icon search for ${nodes.length} nodes`);
 
     try {
         // Prepare batch request
@@ -183,7 +181,7 @@ export async function searchIconsSmartBatch(
         clearTimeout(timeoutId);
 
         if (!response.ok) {
-            console.error(`❌ RAJA Smart search failed: ${response.status} ${response.statusText} (URL: ${smartSearchUrl})`);
+            console.error(`Smart search failed: ${response.status} ${response.statusText} (URL: ${smartSearchUrl})`);
 
             // Fallback: return null for all nodes
             nodes.forEach(node => results.set(node.id, null));
@@ -197,28 +195,18 @@ export async function searchIconsSmartBatch(
             const result = data.results[node.id];
             if (result && result.iconUrl) {
                 results.set(node.id, result.iconUrl);
-                console.log(`✅ RAJA Icon found for node "${node.id}" (${node.label}): ${result.iconUrl}`);
             } else {
                 results.set(node.id, null);
-                console.log(`❌ RAJA No icon found for node "${node.id}" (${node.label})`);
             }
         });
-
-        // Log metadata
-        if (data.metadata) {
-            console.log(
-                `📊 RAJA Smart search complete: ${data.metadata.successCount}/${data.metadata.totalNodes} successful ` +
-                `(${data.metadata.executionTimeMs}ms total)`
-            );
-        }
 
         return results;
 
     } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') {
-            console.error('⏱️ RAJA Smart icon search timeout');
+            console.error('Smart icon search timeout');
         } else {
-            console.error('❌ RAJA Smart icon search error:', error);
+            console.error('Smart icon search error:', error);
         }
 
         // Return null for all nodes on error
