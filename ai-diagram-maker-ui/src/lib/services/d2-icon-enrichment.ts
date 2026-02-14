@@ -12,41 +12,27 @@ import {
 } from './d2-node-extraction';
 import {
     EDGE_VALIDATION_REGEX,
-    HAS_EDGE_ARROW_REGEX,
-    INLINE_TITLE_REGEX
+    HAS_EDGE_ARROW_REGEX
 } from '@/lib/d2-parser/parser/regex-constants';
 import { analyzeNodeContext, shouldUseImageShape } from './icon-shape-optimizer';
+import { extractTitleFromD2Code } from '@/lib/d2-parser';
 
 /**
  * Extract diagram-level context from D2 code to improve icon matching
- * Looks for title and infers diagram type from content
+ * Reuses existing extractTitleFromD2Code function and infers diagram type from content
  */
 function extractDiagramContext(d2Code: string): DiagramContext | undefined {
     const context: DiagramContext = {};
 
-    // Extract title if present
-    const lines = d2Code.split('\n');
-    for (const line of lines) {
-        const trimmed = line.trim();
-        const titleMatch = trimmed.match(INLINE_TITLE_REGEX);
-        if (titleMatch) {
-            context.title = titleMatch[1];
-            break;
-        }
+    // Extract title using existing utility function
+    const title = extractTitleFromD2Code(d2Code);
+    if (title) {
+        context.title = title;
     }
 
     // Infer diagram type from content patterns
     const lowerCode = d2Code.toLowerCase();
 
-    if (lowerCode.includes('aws') || lowerCode.includes('s3') || lowerCode.includes('ec2')) {
-        context.platform = 'aws';
-    } else if (lowerCode.includes('azure') || lowerCode.includes('storage account')) {
-        context.platform = 'azure';
-    } else if (lowerCode.includes('gcp') || lowerCode.includes('google cloud')) {
-        context.platform = 'gcp';
-    }
-
-    // Infer diagram type
     if (lowerCode.includes('sequence') || lowerCode.includes('->')) {
         context.type = 'sequence';
     } else if (lowerCode.includes('database') || lowerCode.includes('db')) {
