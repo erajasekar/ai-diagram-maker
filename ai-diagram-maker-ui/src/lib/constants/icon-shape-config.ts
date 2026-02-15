@@ -11,10 +11,7 @@ export const ICON_SHAPE_CONFIG = {
    * These shapes have specific purposes and shouldn't be overridden
    */
   PROTECTED_SHAPES: [
-    'circle',
     'diamond',
-    'hexagon',
-    'cloud',
     'cylinder',  // Databases should keep cylinder shape
     'sql_table',
     'class',
@@ -42,9 +39,9 @@ export const ICON_SHAPE_CONFIG = {
    * Maximum label length to be considered "short"
    * Short labels are more suitable for icon-only display
    * 
-   * @default 10
+   * @default 50
    */
-  MAX_SHORT_LABEL_LENGTH: 10,
+  MAX_SHORT_LABEL_LENGTH: 50,
 
   /**
    * Maximum number of connections for shape:image optimization
