@@ -19,7 +19,7 @@ import { extractTitleFromD2Code } from '@/lib/d2-parser';
 
 /**
  * Extract diagram-level context from D2 code to improve icon matching
- * Reuses existing extractTitleFromD2Code function and infers diagram type from content
+ * Reuses existing extractTitleFromD2Code function
  */
 function extractDiagramContext(d2Code: string): DiagramContext | undefined {
     const context: DiagramContext = {};
@@ -28,15 +28,6 @@ function extractDiagramContext(d2Code: string): DiagramContext | undefined {
     const title = extractTitleFromD2Code(d2Code);
     if (title) {
         context.title = title;
-    }
-
-    // Infer diagram type from content patterns
-    const lowerCode = d2Code.toLowerCase();
-
-    if (lowerCode.includes('sequence') || lowerCode.includes('->')) {
-        context.type = 'sequence';
-    } else if (lowerCode.includes('database') || lowerCode.includes('db')) {
-        context.type = 'architecture';
     }
 
     // Return context only if it has some data

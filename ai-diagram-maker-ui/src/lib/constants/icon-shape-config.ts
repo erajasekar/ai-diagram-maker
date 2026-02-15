@@ -11,10 +11,7 @@ export const ICON_SHAPE_CONFIG = {
    * These shapes have specific purposes and shouldn't be overridden
    */
   PROTECTED_SHAPES: [
-    'circle',
     'diamond',
-    'hexagon',
-    'cloud',
     'cylinder',  // Databases should keep cylinder shape
     'sql_table',
     'class',
