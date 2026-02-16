@@ -76,6 +76,7 @@ export function buildBatchSmartIconSearchPrompt(
           prompt += ` / ${icon.subcategory}`;
         }
         prompt += `\n`;
+        prompt += `         Keywords: ${icon.keywords.join(", ")}\n`;
       });
       
       prompt += `\n`;
