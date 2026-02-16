@@ -195,7 +195,7 @@ export const ModernChatInput = ({
                     "disabled:opacity-50 disabled:cursor-not-allowed",
                     iconsEnabled && "bg-primary/20 hover:bg-primary/30 shadow-sm"
                   )}
-                  title={iconsEnabled ? "Icons enabled" : "Add icons to shapes"}
+                  title={iconsEnabled ? "Icons enabled - Click to disable" : "Add visual icons to diagram shapes"}
                 >
                   <ImagePlus className={cn(
                     "w-4 h-4 transition-colors",
