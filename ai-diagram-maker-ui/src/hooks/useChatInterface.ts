@@ -14,6 +14,7 @@ import { D2CodeSource } from '@/lib/diagram-types';
 import { createConversationAction } from '@/app/actions/diagram-actions';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
 import { enrichD2WithIcons } from '@/lib/services/d2-icon-enrichment';
+import type { TaskProgressState, TaskStage, TaskStatus } from '@/types/task-progress';
 
 interface UseChatInterfaceProps {
   currentD2CodeRef: React.RefObject<string>;
@@ -56,6 +57,8 @@ interface UseChatInterfaceReturn {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   sendMessage: any;
   status: string;
+  taskProgress: TaskProgressState;
+  clearTaskProgress: () => void;
 }
 
 export const useChatInterface = ({
@@ -78,6 +81,36 @@ export const useChatInterface = ({
   const [files, setFiles] = useState<FileList | undefined>(undefined);
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null!);
+  
+  // Task progress state for multi-stage operations
+  const [taskProgress, setTaskProgress] = useState<TaskProgressState>({
+    isActive: false,
+    tasks: []
+  });
+
+  // Helper functions for task progress management
+  const startTaskProgress = useCallback((tasks: TaskStage[]) => {
+    setTaskProgress({
+      isActive: true,
+      tasks
+    });
+  }, []);
+
+  const updateTaskStatus = useCallback((taskId: string, status: TaskStatus) => {
+    setTaskProgress(prev => ({
+      ...prev,
+      tasks: prev.tasks.map(task =>
+        task.id === taskId ? { ...task, status } : task
+      )
+    }));
+  }, []);
+
+  const clearTaskProgress = useCallback(() => {
+    setTaskProgress({
+      isActive: false,
+      tasks: []
+    });
+  }, []);
 
   // Track uploaded files for conversation type detection (similar to code2PromptMetadataRef)
   const uploadedFilesRef = useRef<{
@@ -115,6 +148,9 @@ export const useChatInterface = ({
         await new Promise(resolve => setTimeout(resolve, 100));
       }
 
+      // Mark diagram generation as complete
+      updateTaskStatus('generate', 'completed');
+
       // Reset streaming state
       onSetStreamingState({
         isStreamingD2: false,
@@ -150,12 +186,18 @@ export const useChatInterface = ({
           let finalD2Code = d2Code;
 
           if (iconsEnabledRef.current && !hasEnrichedCode) {
+            // Mark icon enrichment as in progress
+            updateTaskStatus('icons', 'in-progress');
+            
             const { enrichedCode, iconCount } = await enrichD2WithIcons(d2Code);
             if (iconCount > 0) {
               finalD2Code = enrichedCode;
               iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode };
               onD2CodeProcessed(enrichedCode, D2CodeSource.STREAMED_D2_CODE);
             }
+            
+            // Mark icon enrichment as complete
+            updateTaskStatus('icons', 'completed');
           }
 
           // If enriched code was used, it was already compiled successfully during enrichment
@@ -378,6 +420,17 @@ export const useChatInterface = ({
       uploadedFilesRef.current = { hasImages, hasDocuments, fileTypes };
     }
 
+    // Initialize task progress tracking
+    const tasks: TaskStage[] = [
+      { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
+    ];
+
+    if (iconsEnabledRef.current) {
+      tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
+    }
+
+    startTaskProgress(tasks);
+
     sendMessage({
       text: input,
       files: files
@@ -388,14 +441,25 @@ export const useChatInterface = ({
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-  }, [input, files, sendMessage]);
+  }, [input, files, sendMessage, startTaskProgress]);
 
   const append = useCallback(async (message: { role: "user"; content: string }) => {
+    // Initialize task progress tracking
+    const tasks: TaskStage[] = [
+      { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
+    ];
+
+    if (iconsEnabledRef.current) {
+      tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
+    }
+
+    startTaskProgress(tasks);
+
     sendMessage({
       role: "user",
       parts: [{ type: "text", text: message.content }]
     });
-  }, [sendMessage]);
+  }, [sendMessage, startTaskProgress]);
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -427,10 +491,11 @@ export const useChatInterface = ({
     setFiles(undefined);
     setStreamingMessageText("");
     uploadedFilesRef.current = null; // Clear uploaded files metadata
+    clearTaskProgress(); // Clear task progress
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-  }, [setMessages]);
+  }, [setMessages, clearTaskProgress]);
 
   return {
     messages: messages.filter((message) => {
@@ -455,6 +520,8 @@ export const useChatInterface = ({
     append,
     clearMessages,
     sendMessage,
-    status
+    status,
+    taskProgress,
+    clearTaskProgress
   };
 };

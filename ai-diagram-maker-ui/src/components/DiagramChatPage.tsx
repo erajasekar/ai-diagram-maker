@@ -691,6 +691,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   canEditTitle={!!d2Processor.currentDiagramId}
                   iconsEnabled={iconsEnabled}
                   onIconsToggle={setIconsEnabled}
+                  taskProgress={chat.taskProgress}
+                  onClearTaskProgress={chat.clearTaskProgress}
                 />
                 <div ref={chatEndRef} />
               </>
