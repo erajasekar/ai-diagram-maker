@@ -102,7 +102,7 @@ export const TaskProgressIndicator = React.memo(({
         className
       )}
     >
-      <ChatBubble role="assistant">
+      <ChatBubble role="assistant" className="max-w-full">
         <div className="space-y-2" role="status" aria-live="polite">
           {tasks.map((task) => (
             <div
@@ -113,7 +113,7 @@ export const TaskProgressIndicator = React.memo(({
               )}
             >
               {renderStatusIcon(task.status)}
-              <span className={cn("text-sm", getTextClassName(task.status))}>
+              <span className={cn("text-sm whitespace-nowrap", getTextClassName(task.status))}>
                 {task.label}
               </span>
             </div>
