@@ -168,6 +168,12 @@ class IconSearchService {
 
     const took = performance.now() - startTime;
 
+    // RAJA: Log top-k results for debugging
+    console.log(`[RAJA] Search Results (All Sources) - Query: "${request.query}", Total: ${total}, Returned: ${icons.length}`);
+    icons.forEach((icon, index) => {
+      console.log(`[RAJA]   ${index + 1}. ${icon.name} - ${icon.url}`);
+    });
+
     return {
       icons,
       total,
@@ -218,6 +224,12 @@ class IconSearchService {
       .map((result) => result.item);
 
     const took = performance.now() - startTime;
+
+    // RAJA: Log top-k results for debugging
+    console.log(`[RAJA] Search Results (Source: ${source}) - Query: "${request.query}", Total: ${total}, Returned: ${icons.length}`);
+    icons.forEach((icon, index) => {
+      console.log(`[RAJA]   ${index + 1}. ${icon.name} - ${icon.url}`);
+    });
 
     return {
       icons,
