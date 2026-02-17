@@ -29,7 +29,7 @@ import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { ICONS_ENABLED_STORAGE_KEY } from '@/lib/constants/icons';
 import { Button } from './ui/button';
-import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
+import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, CheckCircle } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -206,7 +206,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       if (result.success) {
         // Hide the change button for the node that was just updated
         setLastIconUpdatedNodeId(result.nodeId);
-        toast.success(`Icon updated for ${result.nodeId}`);
+
+        // Use a custom-styled toast so it matches the app theme: white
+        // background with theme-primary colored text.
+        toast.custom(() => (
+          <div className="flex items-center gap-3 bg-white text-primary border border-border shadow-lg rounded-md px-4 py-2">
+            <CheckCircle className="w-5 h-5" />
+            <div className="text-sm font-medium">Icon updated for {result.nodeId}</div>
+          </div>
+        ), { duration: 4000 });
       } else {
         toast.error(`Failed to update icon: ${result.error}`);
       }
@@ -804,6 +812,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);
+                // Clear the last-updated node so the change-icon button will
+                // re-appear when the user clicks this node.
+                setLastIconUpdatedNodeId(null);
                 // If a diagram element is selected, ensure font-size mode is closed
                 setFontSizeEditorOpen(false);
 
@@ -815,6 +826,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onIconClick={(nodeId, iconUrl, element) => {
                 // Select the node when icon is clicked (opens widget panel)
                 d2Processor.setSelectedDiagramId(nodeId, false);
+                // Clear the last-updated node so the change-icon button will
+                // re-appear when the user clicks this icon.
+                setLastIconUpdatedNodeId(null);
                 // If a diagram element is selected, ensure font-size mode is closed
                 setFontSizeEditorOpen(false);
 
