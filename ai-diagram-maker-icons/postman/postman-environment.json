@@ -1,6 +1,6 @@
 {
   "id": "icon-search-tool-local",
-  "name": "Icon Search Tool - Local",
+  "name": "Icon Search Tool - Local (Icon Edit Feature)",
   "values": [
     {
       "key": "BASE_URL",
@@ -10,7 +10,7 @@
     },
     {
       "key": "API_KEY",
-      "value": "dev-test-key-12345",
+      "value": "e2346949d99f49ca39f3388283932c63d2421d8697e86404a5312c6bbe2ca33a",
       "type": "secret",
       "enabled": true
     }

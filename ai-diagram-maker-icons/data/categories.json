@@ -1,1 +1,45 @@
-{"version":"1.0","categories":[]}
+{
+  "version": "1.0",
+  "categories": [
+    {
+      "id": "essentials",
+      "name": "Essentials",
+      "iconCount": 0
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "iconCount": 0
+    },
+    {
+      "id": "azure",
+      "name": "Azure",
+      "iconCount": 0
+    },
+    {
+      "id": "gcp",
+      "name": "GCP",
+      "iconCount": 0
+    },
+    {
+      "id": "dev",
+      "name": "Development",
+      "iconCount": 0
+    },
+    {
+      "id": "tech",
+      "name": "Technology",
+      "iconCount": 0
+    },
+    {
+      "id": "infra",
+      "name": "Infrastructure",
+      "iconCount": 0
+    },
+    {
+      "id": "social",
+      "name": "Social",
+      "iconCount": 0
+    }
+  ]
+}

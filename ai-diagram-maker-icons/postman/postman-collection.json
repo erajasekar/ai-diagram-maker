@@ -1,9 +1,9 @@
 {
   "info": {
-    "name": "Icon Search Tool API",
-    "description": "Complete API collection for testing Icon Search Tool endpoints",
+    "name": "Icon Search Tool API - v1",
+    "description": "Complete API collection for testing Icon Search Tool v1 endpoints - Updated for Icon Edit Feature",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "icon-search-tool"
+    "_exporter_id": "icon-search-tool-v1"
   },
   "auth": {
     "type": "apikey",
@@ -28,7 +28,7 @@
     },
     {
       "key": "API_KEY",
-      "value": "dev-test-key-12345",
+      "value": "e2346949d99f49ca39f3388283932c63d2421d8697e86404a5312c6bbe2ca33a",
       "type": "string"
     }
   ],
@@ -46,8 +46,13 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/health",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "health"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
             },
             "description": "Check API health status. No authentication required."
           },
@@ -75,8 +80,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Basic icon search with query and limit"
           },
@@ -98,8 +109,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Search with category filter"
           },
@@ -121,8 +138,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Search with source filter (terrastruct, local, or custom)"
           },
@@ -144,8 +167,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Search with pagination (offset and limit)"
           },
@@ -167,8 +196,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Search with all filters combined"
           },
@@ -193,8 +228,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Test authentication - should return 401 Unauthorized"
           },
@@ -216,8 +257,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Test validation - empty query should return 400 Bad Request"
           },
@@ -239,8 +286,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Test validation - limit > 100 should return 400 Bad Request"
           },
@@ -259,8 +312,14 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/icons/terrastruct-postgresql-c26c23",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "terrastruct-postgresql-c26c23"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "terrastruct-postgresql-c26c23"
+              ]
             },
             "description": "Get specific icon metadata by ID"
           },
@@ -272,9 +331,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{BASE_URL}}/api/icons/terrastruct-mysql-9edb3c",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "terrastruct-mysql-9edb3c"]
+              "raw": "{{BASE_URL}}/api/v1/icons/terrastruct-mysql-9edb3c",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "terrastruct-mysql-9edb3c"
+              ]
             },
             "description": "Get MySQL icon metadata"
           },
@@ -286,9 +352,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{BASE_URL}}/api/icons/nonexistent-icon-id",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "nonexistent-icon-id"]
+              "raw": "{{BASE_URL}}/api/v1/icons/nonexistent-icon-id",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "nonexistent-icon-id"
+              ]
             },
             "description": "Test 404 handling - nonexistent icon should return 404"
           },
@@ -304,8 +377,14 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/icons/terrastruct-postgresql-c26c23",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "terrastruct-postgresql-c26c23"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "terrastruct-postgresql-c26c23"
+              ]
             },
             "description": "Test authentication - should return 401 Unauthorized"
           },
@@ -324,8 +403,13 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/categories",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "categories"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
             },
             "description": "Get all icon categories with counts"
           },
@@ -341,8 +425,13 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/categories",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "categories"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
             },
             "description": "Test authentication - should return 401 Unauthorized"
           },
@@ -364,8 +453,13 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/health",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "health"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
             },
             "description": "Step 1: Verify API is healthy"
           },
@@ -387,8 +481,14 @@
             },
             "url": {
               "raw": "{{BASE_URL}}/api/icons/search",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "search"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "search"
+              ]
             },
             "description": "Step 2: Search for database icons"
           },
@@ -401,8 +501,14 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/icons/terrastruct-postgresql-c26c23",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "icons", "terrastruct-postgresql-c26c23"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "icons",
+                "terrastruct-postgresql-c26c23"
+              ]
             },
             "description": "Step 3: Get details of a specific icon"
           },
@@ -415,8 +521,13 @@
             "header": [],
             "url": {
               "raw": "{{BASE_URL}}/api/categories",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "categories"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
             },
             "description": "Step 4: Get all categories"
           },

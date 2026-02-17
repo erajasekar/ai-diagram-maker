@@ -1,0 +1,1145 @@
+{
+  "info": {
+    "name": "Icon Search Tool API - v1 (Icon Edit Feature)",
+    "description": "Complete API collection for Icon Edit Feature - v1 endpoints with category browsing, search, and icon details",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "icon-search-tool-v1",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "value",
+        "value": "{{API_KEY}}",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "API_KEY",
+      "value": "e2346949d99f49ca39f3388283932c63d2421d8697e86404a5312c6bbe2ca33a",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Get Health Status",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/health",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Check API health status. No authentication required."
+          },
+          "response": []
+        }
+      ],
+      "description": "Health check endpoints (no authentication required)"
+    },
+    {
+      "name": "1. Categories (Icon Edit Feature)",
+      "item": [
+        {
+          "name": "List All Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has categories array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('categories');",
+                  "    pm.expect(jsonData.categories).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Each category has required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.categories.length > 0) {",
+                  "        var category = jsonData.categories[0];",
+                  "        pm.expect(category).to.have.property('id');",
+                  "        pm.expect(category).to.have.property('name');",
+                  "        pm.expect(category).to.have.property('iconCount');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/categories",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Get all icon categories with counts. Used to populate category tabs in icon picker modal.\n\nResponse:\n```json\n{\n  \"categories\": [\n    { \"id\": \"aws\", \"name\": \"AWS\", \"iconCount\": 423 },\n    { \"id\": \"azure\", \"name\": \"Azure\", \"iconCount\": 312 },\n    { \"id\": \"essentials\", \"name\": \"Essentials\", \"iconCount\": 156 }\n  ],\n  \"total\": 12\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "List Categories - No Auth (Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message indicates missing auth\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/categories",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Test authentication - should return 401 Unauthorized when API key is missing"
+          },
+          "response": []
+        }
+      ],
+      "description": "Category endpoints for Icon Edit Feature - used to list all available categories"
+    },
+    {
+      "name": "2. Icons by Category (Icon Edit Feature)",
+      "item": [
+        {
+          "name": "Get AWS Icons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has icons array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('icons');",
+                  "    pm.expect(jsonData.icons).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Response has category info\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.category).to.equal('aws');",
+                  "    pm.expect(jsonData).to.have.property('total');",
+                  "});",
+                  "",
+                  "pm.test(\"Each icon has required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.icons.length > 0) {",
+                  "        var icon = jsonData.icons[0];",
+                  "        pm.expect(icon).to.have.property('id');",
+                  "        pm.expect(icon).to.have.property('name');",
+                  "        pm.expect(icon).to.have.property('url');",
+                  "        pm.expect(icon).to.have.property('category');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/aws?limit=50&offset=0",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "aws"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Number of icons to return (max: 500)"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Number of icons to skip (for pagination)"
+                }
+              ]
+            },
+            "description": "Get all AWS icons with pagination. Used when user clicks on AWS category in icon picker."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Azure Icons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/azure?limit=50",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "azure"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Get Azure icons (default offset=0)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Essentials Icons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/essentials?limit=100",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "essentials"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Get Essentials icons"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dev Icons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/dev",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "dev"
+              ]
+            },
+            "description": "Get Dev icons (using defaults: limit=50, offset=0)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get GCP Icons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/gcp",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "gcp"
+              ]
+            },
+            "description": "Get GCP icons"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tech Icons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/tech",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "tech"
+              ]
+            },
+            "description": "Get Tech category icons"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icons - With Pagination (Page 2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/aws?limit=20&offset=20",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "aws"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "20",
+                  "description": "Skip first 20 icons (page 2)"
+                }
+              ]
+            },
+            "description": "Get page 2 of AWS icons (icons 21-40)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icons - Invalid Category (Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message indicates invalid category\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "    pm.expect(jsonData.error).to.include('Invalid category');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/invalid-category",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "invalid-category"
+              ]
+            },
+            "description": "Test validation - should return 400 for invalid category"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icons - No Auth (Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/aws",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "aws"
+              ]
+            },
+            "description": "Test authentication - should return 401 when API key is missing"
+          },
+          "response": []
+        }
+      ],
+      "description": "Get icons by category - NEW endpoint for Icon Edit Feature. Used when user selects a category in the icon picker modal."
+    },
+    {
+      "name": "3. Search Icons (Icon Edit Feature)",
+      "item": [
+        {
+          "name": "Search - Basic Query",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has icons array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('icons');",
+                  "    pm.expect(jsonData.icons).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Response has search metadata\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('query');",
+                  "    pm.expect(jsonData).to.have.property('total');",
+                  "    pm.expect(jsonData).to.have.property('took');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 10\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Basic icon search. Used when user types in the search box of icon picker modal."
+          },
+          "response": []
+        },
+        {
+          "name": "Search - Server Icons",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"server\",\n  \"limit\": 20\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Search for server icons"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - Cloud Icons",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"cloud\",\n  \"limit\": 30\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Search for cloud-related icons"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - With Category Filter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"category\": \"dev\",\n  \"limit\": 10\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Search with category filter - find database icons only in 'dev' category"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - With Source Filter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"postgresql\",\n  \"source\": \"terrastruct\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Search only in Terrastruct icon source"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - With Pagination",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 10,\n  \"offset\": 0\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Search with pagination (page 1)"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - AWS EC2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"ec2\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Search for AWS EC2 icons"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - All Filters Combined",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database server\",\n  \"category\": \"dev\",\n  \"source\": \"terrastruct\",\n  \"limit\": 10,\n  \"offset\": 0\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Search with all filters applied"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - No Auth (Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Test authentication - should return 401 Unauthorized"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - Empty Query (Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Test validation - empty query should fail"
+          },
+          "response": []
+        },
+        {
+          "name": "Search - Invalid Limit (Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 200\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Test validation - limit > 100 should fail"
+          },
+          "response": []
+        }
+      ],
+      "description": "Search icons by query - used when user types in icon picker search box"
+    },
+    {
+      "name": "4. Icon Details",
+      "item": [
+        {
+          "name": "Get Icon by ID - PostgreSQL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Icon has required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('name');",
+                  "    pm.expect(jsonData).to.have.property('url');",
+                  "    pm.expect(jsonData).to.have.property('category');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/terrastruct-postgresql-c26c23",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "terrastruct-postgresql-c26c23"
+              ]
+            },
+            "description": "Get specific icon metadata by ID (if this endpoint exists)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icon by ID - MySQL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/terrastruct-mysql-9edb3c",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "terrastruct-mysql-9edb3c"
+              ]
+            },
+            "description": "Get MySQL icon metadata"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Icon - Not Found (Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/nonexistent-icon-id",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "nonexistent-icon-id"
+              ]
+            },
+            "description": "Test 404 handling"
+          },
+          "response": []
+        }
+      ],
+      "description": "Get individual icon details by ID (optional feature)"
+    },
+    {
+      "name": "5. Icon Edit Feature Workflow",
+      "item": [
+        {
+          "name": "1. Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/health",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Step 1: Verify API is running"
+          },
+          "response": []
+        },
+        {
+          "name": "2. List All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/categories",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Step 2: Load category tabs for icon picker modal"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get AWS Icons (First Category)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/aws?limit=50",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "aws"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Step 3: Load first batch of icons when modal opens (default to AWS category)"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Search for 'database'",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"database\",\n  \"limit\": 20\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/search",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "search"
+              ]
+            },
+            "description": "Step 4: User types 'database' in search box"
+          },
+          "response": []
+        },
+        {
+          "name": "5. Switch to Dev Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/dev?limit=50",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "dev"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Step 5: User clicks on 'Dev' category tab"
+          },
+          "response": []
+        },
+        {
+          "name": "6. Load More Icons (Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/icons/category/dev?limit=50&offset=50",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "icons",
+                "category",
+                "dev"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "offset",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Step 6: User scrolls down and loads more icons (infinite scroll)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Complete workflow simulating the Icon Edit Feature user journey"
+    }
+  ]
+}
