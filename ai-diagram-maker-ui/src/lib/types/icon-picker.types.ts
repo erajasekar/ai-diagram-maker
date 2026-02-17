@@ -66,6 +66,9 @@ export interface IconGridProps {
   onSelectIcon: (icon: Icon) => void;
   isLoading?: boolean;
   emptyMessage?: string;
+  hasMore?: boolean;
+  onLoadMore?: () => void;
+  isLoadingMore?: boolean;
 }
 
 /**
@@ -139,15 +142,15 @@ export interface UseIconPickerReturn {
   isOpen: boolean;
   selectedNodeId: string | null;
   currentIconUrl: string | null;
-  
+
   // Actions
   openPicker: (nodeId: string, currentIconUrl?: string | null) => void;
   closePicker: () => void;
   selectIcon: (iconUrl: string) => void;
-  
+
   // Handler for SVG clicks
   handleSvgNodeClick: (event: SvgNodeClickEvent) => void;
-  
+
   // Helper to get current icon URL from D2 code
   getCurrentIconUrl: (nodeId: string, code: string) => string | null;
 }
@@ -161,17 +164,22 @@ export interface UseIconSearchReturn {
   selectedCategory: string | null;
   categories: Category[];
   icons: Icon[];
-  
+  // Pagination
+  hasMore: boolean;
+  loadMore: () => void;
+  // Fetching next page
+  isFetchingMore: boolean;
+
   // Loading states
   isLoadingCategories: boolean;
   isLoadingIcons: boolean;
   isSearching: boolean;
-  
+
   // Actions
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (categoryId: string | null) => void;
   clearSearch: () => void;
-  
+
   // Error states
   categoriesError: Error | null;
   iconsError: Error | null;

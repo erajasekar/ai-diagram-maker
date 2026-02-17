@@ -3,7 +3,7 @@
  * Displays a grid of icon cards with loading and empty states
  */
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { IconCard } from './IconCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,7 +15,28 @@ export function IconGrid({
   onSelectIcon,
   isLoading = false,
   emptyMessage = 'No icons found',
+  hasMore = false,
+  onLoadMore,
+  isLoadingMore = false,
 }: IconGridProps) {
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!hasMore || !onLoadMore) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          onLoadMore();
+        }
+      });
+    }, { rootMargin: '200px' });
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [hasMore, onLoadMore]);
   // Loading state
   if (isLoading) {
     return (
@@ -69,11 +90,19 @@ export function IconGrid({
           />
         ))}
       </div>
-      
+
       {/* Result count */}
       <div className="mt-4 text-center text-sm text-gray-500">
         Showing {icons.length} icon{icons.length !== 1 ? 's' : ''}
       </div>
+      {/* Infinite scroll sentinel */}
+      <div className="h-1" />
+      <div ref={sentinelRef} />
+      {isLoadingMore && (
+        <div className="flex justify-center mt-4">
+          <div className="animate-spin w-6 h-6 border-2 border-primary rounded-full border-t-transparent" />
+        </div>
+      )}
     </div>
   );
 }

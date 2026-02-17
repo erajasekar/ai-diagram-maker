@@ -3,7 +3,7 @@
  * Extends the auto-generated API client with additional functionality
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import type { Icon, Category, IconSearchFilters, IconSearchResponse } from '../types/icon-picker.types';
 
 // Base API URL - should match the API server
@@ -15,7 +15,7 @@ const API_KEY = process.env.NEXT_PUBLIC_ICON_SEARCH_API_KEY || process.env.ICON_
  */
 async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
-  
+
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -60,9 +60,13 @@ export async function fetchCategories(): Promise<Category[]> {
 /**
  * Fetch icons by category
  */
-export async function fetchIconsByCategory(category: string): Promise<Icon[]> {
-  const response = await apiFetch<{ icons: Icon[]; total: number }>(`/api/v1/icons/category/${encodeURIComponent(category)}`);
-  return response.icons;
+export async function fetchIconsByCategory(category: string, limit?: number, offset?: number): Promise<{ icons: Icon[]; total: number }> {
+  const params: string[] = [];
+  if (typeof limit === 'number') params.push(`limit=${Math.max(1, Math.floor(limit))}`);
+  if (typeof offset === 'number') params.push(`offset=${Math.max(0, Math.floor(offset))}`);
+  const q = params.length ? `?${params.join('&')}` : '';
+  const response = await apiFetch<{ icons: Icon[]; total: number }>(`/api/v1/icons/category/${encodeURIComponent(category)}${q}`);
+  return { icons: response.icons, total: response.total };
 }
 
 /**
@@ -79,7 +83,7 @@ export async function searchIcons(filters: IconSearchFilters): Promise<IconSearc
   const body: any = {
     query: filters.query.trim(), // API requires non-empty query
   };
-  
+
   if (filters.categories?.length) body.category = filters.categories[0]; // API accepts single category
   if (filters.source && filters.source !== 'all') body.source = filters.source;
   // Ensure limit is within API constraints (1-100)
@@ -111,16 +115,24 @@ export function useCategories() {
 /**
  * React Query hook for icons by category
  */
-export function useIconsByCategory(category: string | null, enabled = true) {
-  return useQuery({
-    queryKey: ['icons-by-category', category],
-    queryFn: () => {
-      if (!category) return Promise.resolve([]);
-      return fetchIconsByCategory(category);
+export function useIconsByCategory(category: string | null, enabled = true, pageSize = 50) {
+  return useInfiniteQuery<any, any, any, any>({
+    queryKey: ['icons-by-category', category, pageSize],
+    queryFn: async ({ pageParam = 0 }) => {
+      if (!category) return { icons: [], total: 0 };
+      return fetchIconsByCategory(category, pageSize, pageParam as number);
     },
+    initialPageParam: 0,
     enabled: enabled && !!category,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    getNextPageParam: (lastPage: any, pages: any[]) => {
+      const fetched = pages.reduce((sum: number, p: any) => sum + (p.icons?.length || 0), 0);
+      if ((lastPage.total || 0) > fetched) {
+        return fetched; // next offset
+      }
+      return undefined;
+    },
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 }
 

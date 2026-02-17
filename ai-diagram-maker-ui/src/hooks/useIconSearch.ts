@@ -21,12 +21,12 @@ interface UseIconSearchOptions {
    * Default category to select on mount
    */
   defaultCategory?: string | null;
-  
+
   /**
    * Debounce delay for search in milliseconds
    */
   debounceMs?: number;
-  
+
   /**
    * Maximum number of icons to fetch
    */
@@ -69,11 +69,20 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
   const shouldFetchByCategory = !shouldSearch && selectedCategory !== null;
 
   // Search filters
+  // Pagination state: current limit used for fetching icons
+  const [currentLimit, setCurrentLimit] = useState<number>(limit);
+
+  // Update currentLimit if external limit option changes
+  useEffect(() => {
+    setCurrentLimit(limit);
+  }, [limit]);
+
+  // Search filters use the currentLimit so loadMore increases the number fetched
   const searchFilters: IconSearchFilters = useMemo(() => ({
     query: debouncedQuery || undefined,
     categories: selectedCategory ? [selectedCategory] : undefined,
-    limit,
-  }), [debouncedQuery, selectedCategory, limit]);
+    limit: currentLimit,
+  }), [debouncedQuery, selectedCategory, currentLimit]);
 
   // Search query
   const {
@@ -82,12 +91,23 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     error: searchError,
   } = useIconSearchQuery(searchFilters, shouldSearch);
 
-  // Category fetch query
+  // Category fetch query (infinite query for pagination)
   const {
-    data: categoryIcons = [],
+    data: categoryData,
     isLoading: isLoadingCategoryIcons,
     error: categoryError,
-  } = useIconsByCategory(selectedCategory, shouldFetchByCategory);
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useIconsByCategory(selectedCategory, shouldFetchByCategory, limit);
+  const isFetchingMore = Boolean(isFetchingNextPage);
+
+  const categoryIconsArray = useMemo(() => {
+    if (!categoryData || !categoryData.pages) return [];
+    return categoryData.pages.flatMap((p: any) => p.icons || []);
+  }, [categoryData]);
+
+  const categoryTotal = (categoryData && categoryData.pages && categoryData.pages[0]) ? (categoryData.pages[0] as any).total as number : 0;
 
   // Determine which icons to display
   const icons: Icon[] = useMemo(() => {
@@ -95,10 +115,10 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
       return searchData?.icons || [];
     }
     if (shouldFetchByCategory) {
-      return categoryIcons;
+      return categoryIconsArray || [];
     }
     return [];
-  }, [shouldSearch, shouldFetchByCategory, searchData, categoryIcons]);
+  }, [shouldSearch, shouldFetchByCategory, searchData, categoryIconsArray]);
 
   // Determine loading state
   const isLoadingIcons = shouldSearch ? isSearching : isLoadingCategoryIcons;
@@ -122,23 +142,41 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     // clearSearch();
   }, []);
 
+  const loadMore = useCallback(() => {
+    if (fetchNextPage) fetchNextPage();
+  }, [fetchNextPage]);
+
+  const hasMore = useMemo(() => {
+    if (shouldSearch) {
+      return (searchData?.total || 0) > (searchData?.icons?.length || 0);
+    }
+    if (shouldFetchByCategory) {
+      return Boolean(hasNextPage);
+    }
+    return false;
+  }, [shouldSearch, shouldFetchByCategory, searchData, hasNextPage]);
+
   return {
     // State
     searchQuery,
     selectedCategory,
     categories,
     icons,
-    
+
     // Loading states
     isLoadingCategories,
     isLoadingIcons,
     isSearching,
-    
+
     // Actions
     setSearchQuery,
     setSelectedCategory: handleSetSelectedCategory,
     clearSearch,
-    
+    // Pagination helpers
+    hasMore,
+    loadMore,
+    isFetchingMore,
+
     // Error states
     categoriesError: categoriesError as Error | null,
     iconsError: iconsError as Error | null,

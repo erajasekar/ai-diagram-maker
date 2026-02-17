@@ -27,7 +27,7 @@ export function IconPickerModal({
   currentIconUrl = null,
   nodeId = null,
 }: IconPickerModalProps) {
-  // Icon search and filtering logic
+  // Icon search and filtering logic (with pagination helpers)
   const {
     searchQuery,
     selectedCategory,
@@ -40,10 +40,13 @@ export function IconPickerModal({
     clearSearch,
     categoriesError,
     iconsError,
+    hasMore,
+    loadMore,
+    isFetchingMore,
   } = useIconSearch({
     defaultCategory: null,
     debounceMs: 300,
-    limit: 100, // API max limit is 100
+    limit: 50, // page size; user can load more
   });
 
   // Handle icon selection
@@ -63,8 +66,8 @@ export function IconPickerModal({
   const showIcons = selectedCategory !== null || searchQuery.trim().length > 0;
 
   // Get current category name for breadcrumb
-  const currentCategoryName = selectedCategory 
-    ? categories.find(c => c.id === selectedCategory)?.name 
+  const currentCategoryName = selectedCategory
+    ? categories.find(c => c.id === selectedCategory)?.name
     : null;
 
   return (
@@ -157,9 +160,12 @@ export function IconPickerModal({
                     searchQuery
                       ? `No icons found for "${searchQuery}"`
                       : selectedCategory
-                      ? `No icons in ${selectedCategory} category`
-                      : 'Select a category or search for icons'
+                        ? `No icons in ${selectedCategory} category`
+                        : 'Select a category or search for icons'
                   }
+                  hasMore={hasMore}
+                  onLoadMore={loadMore}
+                  isLoadingMore={isFetchingMore}
                 />
               </>
             )}
