@@ -36,30 +36,8 @@ export function CategorySelector({
 
   return (
     <div className="space-y-1">
-      {/* All categories button */}
-      <button
-        type="button"
-        onClick={() => onSelectCategory(null)}
-        className={cn(
-          'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium',
-          'transition-all duration-200',
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
-          selectedCategory === null
-            ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600'
-            : 'text-gray-700 hover:bg-gray-100'
-        )}
-      >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-        <div className="flex-1 text-left">
-          <div className="font-semibold">All Categories</div>
-          <div className="text-xs opacity-70">Browse all icons</div>
-        </div>
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
+      {/* Removed the 'All Categories' entry per product request. Only
+          actual categories are shown below. */}
 
       {/* Category buttons */}
       {categories.map((category) => (
