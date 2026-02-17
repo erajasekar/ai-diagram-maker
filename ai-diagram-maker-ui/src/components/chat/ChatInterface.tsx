@@ -10,7 +10,9 @@ import { ChatBubble } from './ChatBubble';
 import { InlineEditableTitle } from '@/components/ui/inline-editable-title';
 import { ModernChatInput } from './ModernChatInput';
 import { CollapsibleText } from '@/components/ui/collapsible-text';
+import { TaskProgressIndicator } from './TaskProgressIndicator';
 import { FileText } from "lucide-react";
+import type { TaskProgressState } from '@/types/task-progress';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -33,6 +35,9 @@ interface ChatInterfaceProps {
   // Icon management props
   iconsEnabled: boolean;
   onIconsToggle: (enabled: boolean) => void;
+  // Task progress
+  taskProgress: TaskProgressState;
+  onClearTaskProgress: () => void;
 }
 
 export const ChatInterface = ({
@@ -53,7 +58,9 @@ export const ChatInterface = ({
   onTitleUpdate,
   canEditTitle,
   iconsEnabled,
-  onIconsToggle
+  onIconsToggle,
+  taskProgress,
+  onClearTaskProgress
 }: ChatInterfaceProps) => {
   return (
     <div className="flex flex-col h-full">
@@ -144,14 +151,12 @@ export const ChatInterface = ({
           </div>
         ))}
 
-        {isLoading && (
+        {taskProgress.isActive && (
           <div className="flex justify-start">
-            <ChatBubble role="assistant">
-              <div className="flex items-center space-x-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                <span className="text-sm text-muted-foreground">Generating diagram...</span>
-              </div>
-            </ChatBubble>
+            <TaskProgressIndicator
+              tasks={taskProgress.tasks}
+              onComplete={onClearTaskProgress}
+            />
           </div>
         )}
       </div>
