@@ -124,6 +124,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     svgWrapperRef
   });
 
+  // Track the node id for which the icon was most recently updated.
+  // When a node's icon is updated we hide the "Change icon" button for that
+  // node. It will re-appear when the user selects/clicks another node.
+  const [lastIconUpdatedNodeId, setLastIconUpdatedNodeId] = useState<string | null>(null);
+
   // Initialize diagram title hook
   const diagramTitle = useDiagramTitle({
     diagramId: d2Processor.currentDiagramId || null,
@@ -199,11 +204,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }, [d2Processor]),
     onIconReplaced: useCallback((result: { success: boolean; nodeId: string; error?: string }) => {
       if (result.success) {
+        // Hide the change button for the node that was just updated
+        setLastIconUpdatedNodeId(result.nodeId);
         toast.success(`Icon updated for ${result.nodeId}`);
       } else {
         toast.error(`Failed to update icon: ${result.error}`);
       }
-    }, []),
+    }, [setLastIconUpdatedNodeId]),
   });
 
   // Reset function for starting a new diagram
@@ -841,7 +848,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           )}
 
           {/* Icon Picker Button - Bottom center, icon and text, perfectly aligned */}
-          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && (
+          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && (
             <div className="fixed left-3/4 bottom-2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
               <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center pointer-events-auto">
                 <Button
