@@ -14,10 +14,12 @@ import { OpenDiagramDialog } from './diagram-editor/OpenDiagramDialog';
 import { ConfirmationDialog } from './ui/confirmation-dialog';
 import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
 import { CodeGenerationLoadingOverlay } from './chat/CodeGenerationLoadingOverlay';
+import { IconPickerModal } from './diagram/icon-picker';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
+import { useIconPicker } from '@/hooks/useIconPicker';
 import { getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
@@ -184,6 +186,25 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   useEffect(() => {
     appendMessageRef.current = chat.append;
   }, [chat.append]);
+
+  // Initialize icon picker hook
+  const iconPicker = useIconPicker({
+    d2Code: d2Processor.editableD2Code || d2Processor.currentD2Code,
+    onCodeUpdate: useCallback((newCode: string) => {
+      d2Processor.setEditableD2Code(newCode);
+      d2Processor.setCurrentD2Code(newCode);
+      d2Processor.setHasUnsavedChanges(true);
+      d2Processor.saveD2Code(newCode);
+      d2Processor.compileD2Code(newCode, false);
+    }, [d2Processor]),
+    onIconReplaced: useCallback((result: { success: boolean; nodeId: string; error?: string }) => {
+      if (result.success) {
+        toast.success(`Icon updated for ${result.nodeId}`);
+      } else {
+        toast.error(`Failed to update icon: ${result.error}`);
+      }
+    }, []),
+  });
 
   // Reset function for starting a new diagram
   const handleNewDiagram = useCallback(() => {
@@ -784,6 +805,17 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   setMobileView('chat');
                 }
               }}
+              onIconClick={(nodeId, iconUrl, element) => {
+                // Select the node when icon is clicked (opens widget panel)
+                d2Processor.setSelectedDiagramId(nodeId, false);
+                // If a diagram element is selected, ensure font-size mode is closed
+                setFontSizeEditorOpen(false);
+
+                // On mobile, switch to chat view to show the code editor
+                if (isMobileViewport() && viewMode === 'code') {
+                  setMobileView('chat');
+                }
+              }}
             />
           </div>
 
@@ -805,6 +837,28 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 }}
                 fontSizeMode={fontSizeEditorOpen}
               />
+            </div>
+          )}
+
+          {/* Icon Picker Button - Bottom center, icon and text, perfectly aligned */}
+          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && (
+            <div className="fixed left-3/4 bottom-2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
+              <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center pointer-events-auto">
+                <Button
+                  onClick={() => {
+                    const currentIconUrl = iconPicker.getCurrentIconUrl(d2Processor.selectedDiagramId!, d2Processor.editableD2Code);
+                    iconPicker.openPicker(d2Processor.selectedDiagramId!, currentIconUrl);
+                  }}
+                  variant="outline"
+                  className="px-4 py-2 flex items-center gap-2"
+                  title="Change icon"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span className="font-medium text-sm">Change icon</span>
+                </Button>
+              </div>
             </div>
           )}
         </div>
@@ -837,6 +891,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       <OpenDiagramDialog
         open={openDiagramDialogOpen}
         onOpenChange={setOpenDiagramDialogOpen}
+      />
+
+      {/* Icon Picker Modal */}
+      <IconPickerModal
+        isOpen={iconPicker.isOpen}
+        onClose={iconPicker.closePicker}
+        onSelectIcon={iconPicker.selectIcon}
+        currentIconUrl={iconPicker.currentIconUrl}
+        nodeId={iconPicker.selectedNodeId}
       />
     </>
   );

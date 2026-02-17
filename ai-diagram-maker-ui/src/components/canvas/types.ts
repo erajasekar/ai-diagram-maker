@@ -14,6 +14,7 @@ export interface SvgRendererProps {
     onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
     onDoubleClick?: () => void;
     onElementClick?: (id: string, isTextClick?: boolean) => void;
+    onIconClick?: (nodeId: string, iconUrl: string | null, element: SVGElement) => void;
     className?: string;
     viewMode?: 'chat' | 'code';
     diagramType?: DiagramType;
@@ -55,6 +56,7 @@ export interface DiagramCanvasProps {
     onZoomOut: () => void;
     onResetZoom: () => void;
     onElementClick?: (id: string, isTextClick?: boolean) => void;
+    onIconClick?: (nodeId: string, iconUrl: string | null, element: SVGElement) => void;
     diagramType?: DiagramType;
 }
 

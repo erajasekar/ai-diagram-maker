@@ -2,6 +2,7 @@
 
 import { findElementIdInDomTree, isEdgePattern, extractIdsFromClasses } from '@/lib/svg-element-selection';
 import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { getNodeIdFromSvgElement, isIconElement } from '@/lib/d2-parser/svg-node-mapper';
 import type { SvgRendererProps } from './types';
 export const SvgRenderer = ({
   compiledSvg,
@@ -11,12 +12,13 @@ export const SvgRenderer = ({
   onStartDrag,
   onDoubleClick,
   onElementClick,
+  onIconClick,
   className = "bg-muted/30",
   viewMode = 'chat',
   diagramType
 }: SvgRendererProps) => {
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!onElementClick || hasDragged) {
+    if (hasDragged) {
       return;
     }
 
@@ -24,6 +26,47 @@ export const SvgRenderer = ({
     if (!target) return;
 
     const wrapper = event.currentTarget;
+
+    // Check if clicked element is an icon (SVG image element)
+    // or if we clicked on a parent containing an icon
+    if (onIconClick && target instanceof SVGElement) {
+      let iconElement: SVGElement | null = null;
+      
+      // Check if the target itself is an icon
+      if (isIconElement(target)) {
+        iconElement = target;
+      } else {
+        // Check if we clicked on a parent element containing an icon
+        const imageChild = target.querySelector('image');
+        if (imageChild instanceof SVGElement) {
+          iconElement = imageChild;
+        }
+      }
+      
+      if (iconElement) {
+        // Try to get node ID from the icon element first, then from parent
+        let nodeId = getNodeIdFromSvgElement(iconElement);
+        
+        // If not found on icon, try the clicked element (parent)
+        if (!nodeId && target !== iconElement) {
+          nodeId = getNodeIdFromSvgElement(target);
+        }
+        
+        const iconUrl = iconElement.getAttribute('href') || iconElement.getAttribute('xlink:href');
+        
+        if (nodeId && iconUrl) {
+          // Prevent default element click handling for icon clicks
+          event.stopPropagation();
+          onIconClick(nodeId, iconUrl, iconElement);
+          return;
+        }
+      }
+    }
+
+    // Standard element click handling
+    if (!onElementClick) {
+      return;
+    }
 
     const { id, textContent, isTextClick } = findElementIdInDomTree(target, wrapper);
 

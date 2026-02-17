@@ -1,0 +1,79 @@
+/**
+ * IconGrid component
+ * Displays a grid of icon cards with loading and empty states
+ */
+
+import React from 'react';
+import { cn } from '@/lib/utils';
+import { IconCard } from './IconCard';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { IconGridProps } from '@/lib/types/icon-picker.types';
+
+export function IconGrid({
+  icons,
+  selectedIconUrl = null,
+  onSelectIcon,
+  isLoading = false,
+  emptyMessage = 'No icons found',
+}: IconGridProps) {
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-6 gap-3 p-4">
+        {Array.from({ length: 24 }).map((_, index) => (
+          <div key={index} className="flex flex-col items-center gap-2">
+            <Skeleton className="w-12 h-12 rounded-lg" />
+            <Skeleton className="w-16 h-3 rounded" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Empty state
+  if (icons.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+        <svg
+          className="w-16 h-16 text-gray-300 mb-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </svg>
+        <p className="text-gray-500 font-medium">{emptyMessage}</p>
+        <p className="text-sm text-gray-400 mt-1">
+          Try adjusting your search or filters
+        </p>
+      </div>
+    );
+  }
+
+  // Grid of icons
+  return (
+    <div className="p-4">
+      <div className="grid grid-cols-6 gap-3">
+        {icons.map((icon) => (
+          <IconCard
+            key={icon.id}
+            icon={icon}
+            isSelected={selectedIconUrl === icon.url}
+            onClick={onSelectIcon}
+            variant="default"
+          />
+        ))}
+      </div>
+      
+      {/* Result count */}
+      <div className="mt-4 text-center text-sm text-gray-500">
+        Showing {icons.length} icon{icons.length !== 1 ? 's' : ''}
+      </div>
+    </div>
+  );
+}

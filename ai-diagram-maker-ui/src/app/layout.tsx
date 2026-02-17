@@ -3,6 +3,7 @@ import { Inter, Geist, Geist_Mono, Noto_Sans, Fira_Code } from "next/font/google
 import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import { SWRProvider } from "@/components/providers/SWRProvider";
+import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Toaster } from "@/components/ui/sonner";
@@ -73,9 +74,11 @@ export default function RootLayout({
             defaultTheme="light"
             storageKey="ai-diagram-maker-theme"
           >
-            <SWRProvider>
-              {children}
-            </SWRProvider>
+            <ReactQueryProvider>
+              <SWRProvider>
+                {children}
+              </SWRProvider>
+            </ReactQueryProvider>
             <Toaster richColors position="top-center" />
           </ThemeProvider>
         </PostHogProvider>

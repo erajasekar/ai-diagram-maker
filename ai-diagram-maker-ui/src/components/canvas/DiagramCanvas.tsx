@@ -32,6 +32,7 @@ export const DiagramCanvas = ({
   onZoomOut,
   onResetZoom,
   onElementClick,
+  onIconClick,
   diagramType
 }: DiagramCanvasProps) => {
   // Disable dragging when in code mode to allow reliable element clicking
@@ -98,6 +99,7 @@ export const DiagramCanvas = ({
             onStartDrag={isDragEnabled ? onStartDrag : () => { }}
             onDoubleClick={onFitToPage}
             onElementClick={onElementClick}
+            onIconClick={onIconClick}
             viewMode={viewMode}
             diagramType={diagramType}
           />

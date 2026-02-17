@@ -5,7 +5,6 @@ import { Separator } from '@/components/ui/separator';
 import type { D2Node } from '@/lib/d2-parser/types';
 import type { NodeEditorProps } from '../types/editor-types';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
-import Image from 'next/image';
 import { FormField, ColorPickerField, StyleSection, SimpleInputField } from './components/FormFields';
 import { DEFAULT_STYLES } from './style-defaults';
 import { IconShapeHint } from './components/IconShapeHint';
