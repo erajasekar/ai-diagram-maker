@@ -22,6 +22,7 @@ export interface GenerateDiagramRequest {
   diagramType?: string;
   browserFingerprint?: string;
   useMock?: boolean;
+  isIconEnabled?: boolean; // Whether icons should be enabled for this diagram generation
 }
 
 /**
@@ -40,7 +41,7 @@ const ALLOWED_ORIGINS = [
 function getCorsHeaders(origin: string | null) {
   // Check if the origin is allowed
   const isAllowedOrigin = origin && ALLOWED_ORIGINS.includes(origin);
-  
+
   return {
     'Access-Control-Allow-Origin': isAllowedOrigin ? origin : ALLOWED_ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -54,7 +55,7 @@ function getCorsHeaders(origin: string | null) {
  */
 export async function OPTIONS(req: Request) {
   const origin = req.headers.get('origin');
-  return NextResponse.json({}, { 
+  return NextResponse.json({}, {
     status: 200,
     headers: getCorsHeaders(origin)
   });
@@ -65,19 +66,19 @@ export async function POST(req: Request) {
   const corsHeaders = getCorsHeaders(origin);
 
   const startTime = Date.now(); // Track processing time
-  
+
   try {
     // Authenticate using unified auth (supports both session and API key)
     const auth = await getUserIdFromRequest();
-    
+
     if (!auth) {
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: "Unauthorized",
           details: "Valid authentication required. Provide an API key in the Authorization header or a valid session."
         },
-        { 
+        {
           status: 401,
           headers: corsHeaders
         }
@@ -90,16 +91,16 @@ export async function POST(req: Request) {
 
     // Parse request body
     const body: GenerateDiagramRequest = await req.json();
-    
+
     // Validate request
     if (!body.userPrompt || typeof body.userPrompt !== 'string' || body.userPrompt.trim().length === 0) {
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: "Invalid request",
           details: "userPrompt is required and must be a non-empty string"
         },
-        { 
+        {
           status: 400,
           headers: corsHeaders
         }
@@ -109,12 +110,12 @@ export async function POST(req: Request) {
     // Optional validation for diagramType
     if (body.diagramType && typeof body.diagramType !== 'string') {
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: "Invalid request",
           details: "diagramType must be a string"
         },
-        { 
+        {
           status: 400,
           headers: corsHeaders
         }
@@ -124,12 +125,12 @@ export async function POST(req: Request) {
     // Optional validation for useMock
     if (body.useMock !== undefined && typeof body.useMock !== 'boolean') {
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: "Invalid request",
           details: "useMock must be a boolean"
         },
-        { 
+        {
           status: 400,
           headers: corsHeaders
         }
@@ -148,7 +149,7 @@ export async function POST(req: Request) {
 
       if (!rateLimitResult.allowed) {
         console.warn("Rate limit exceeded for fingerprint:", body.browserFingerprint.substring(0, 8) + "...");
-        
+
         return NextResponse.json(
           {
             success: false,
@@ -194,14 +195,14 @@ export async function POST(req: Request) {
     if (!result.success) {
       // Determine appropriate status code
       let statusCode = 500;
-      
+
       if (result.error === "Insufficient credits") {
         statusCode = 402; // Payment Required
       } else if (result.rateLimitError) {
         statusCode = 429; // Too Many Requests
       } else if (result.error === "Failed to compile D2 code") {
         statusCode = 422; // Unprocessable Entity (LLM generated invalid D2)
-        
+
         // Log actual D2 compilation error details
         console.error("=== D2 Compilation Error ===");
         console.error("Error:", result.error);
@@ -212,7 +213,7 @@ export async function POST(req: Request) {
         }
       }
 
-      return NextResponse.json(result, { 
+      return NextResponse.json(result, {
         status: statusCode,
         headers: corsHeaders
       });
@@ -245,6 +246,7 @@ export async function POST(req: Request) {
           prompt: body.userPrompt,
           llmResponse: result.text, // LLM response text without D2 code
           conversationType: 'text', // API calls are text-based
+          isIconEnabled: body.isIconEnabled || false,
           inputTokens: result.usage.promptTokens,
           outputTokens: result.usage.completionTokens,
           cachedInputTokens: result.usage.cachedInputTokens || 0,
@@ -279,24 +281,24 @@ export async function POST(req: Request) {
         'X-RateLimit-Reset': status.resetAt.toISOString(),
       };
     }
-    
+
     const headers = { ...corsHeaders, ...rateLimitHeaders };
 
-    return NextResponse.json(result, { 
+    return NextResponse.json(result, {
       status: 200,
       headers
     });
 
   } catch (error) {
     console.error("Diagram generation API error:", error);
-    
+
     return NextResponse.json(
       {
         success: false,
         error: "Internal server error",
         details: error instanceof Error ? error.message : "An unexpected error occurred"
       },
-      { 
+      {
         status: 500,
         headers: corsHeaders
       }

@@ -25,6 +25,7 @@ export interface CreateDiagramConversationData {
   prompt: string
   llmResponse?: string // Text content of LLM response without D2 code
   conversationType?: string // 'text', 'image', 'document', 'code'
+  isIconEnabled?: boolean // Whether icons were enabled for this diagram generation
   inputTokens?: number
   outputTokens?: number
   cachedInputTokens?: number
@@ -225,8 +226,8 @@ export async function findDiagramsByWorkspace(workspaceId: string, userId: strin
  * Update a diagram's basic info (title)
  */
 export async function updateDiagram(
-  diagramId: string, 
-  userId: string, 
+  diagramId: string,
+  userId: string,
   updates: { title?: string }
 ): Promise<DiagramWithLatestRevision | null> {
   // First verify user has access to this diagram
@@ -264,7 +265,7 @@ export async function updateDiagramTitle(
 
   return await prismaClient.diagram.update({
     where: { id: diagramId },
-    data: { 
+    data: {
       title: title.trim(),
       updatedAt: new Date()
     },
@@ -357,7 +358,7 @@ export async function updateRevisionCompilationError(
       where: { id: revisionId },
       data: { compilationError }
     })
-    
+
     console.log(`✅ DiagramRevision ${updated.id} updated with compilationError: ${updated.compilationError ? 'ERROR' : 'null'}`);
     return true
   } catch (error) {
@@ -386,8 +387,8 @@ export async function getDiagramRevisions(diagramId: string, userId: string) {
  * Get a specific revision of a diagram
  */
 export async function getDiagramRevision(
-  diagramId: string, 
-  version: number, 
+  diagramId: string,
+  version: number,
   userId: string
 ) {
   // First verify user has access to this diagram
@@ -428,12 +429,12 @@ export async function deleteDiagram(diagramId: string, userId: string): Promise<
  */
 export async function createDiagramConversation(data: CreateDiagramConversationData): Promise<DiagramConversation> {
   const totalTokens = data.totalTokens || 0
-  
+
   // IMPORTANT: creditsUsed should be calculated using cost-based method before calling this function
   // This fallback to token-based calculation is for backward compatibility only
   // @deprecated - Legacy token-based fallback (should not be used in production)
   let creditsUsed: number;
-  
+
   if (data.creditsUsed !== undefined) {
     creditsUsed = data.creditsUsed; // Use provided cost-based credits (preferred)
   } else {
@@ -453,6 +454,7 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
         prompt: data.prompt,
         llmResponse: data.llmResponse || null,
         conversationType: data.conversationType || 'text',
+        isIconEnabled: data.isIconEnabled || false,
         inputTokens: data.inputTokens || 0,
         outputTokens: data.outputTokens || 0,
         cachedInputTokens: data.cachedInputTokens || 0,
@@ -492,8 +494,8 @@ export async function getDiagramConversations(diagramId: string, userId: string)
  * Get conversation history for a user (across all diagrams)
  */
 export async function getUserConversations(
-  userId: string, 
-  limit: number = 50, 
+  userId: string,
+  limit: number = 50,
   offset: number = 0
 ) {
   return await prismaClient.diagramConversation.findMany({
@@ -595,7 +597,7 @@ export async function moveDiagramToWorkspace(
 
   return await prismaClient.diagram.update({
     where: { id: diagramId },
-    data: { 
+    data: {
       workspaceId: newWorkspaceId,
       updatedAt: new Date()
     },
