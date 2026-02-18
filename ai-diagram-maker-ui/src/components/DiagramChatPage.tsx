@@ -53,11 +53,21 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const router = useRouter();
 
+  // Use a ref to always have the current iconsEnabled value
+  const iconsEnabledRef = useRef(false);
+
+  // Debug wrapper for icon toggle
+  const handleIconsToggle = useCallback((enabled: boolean) => {
+    iconsEnabledRef.current = enabled;
+    setIconsEnabled(enabled);
+  }, []);
+
   // Hydrate icons enabled state from localStorage after mount (client-side only)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem(ICONS_ENABLED_STORAGE_KEY);
       if (stored === 'true') {
+        iconsEnabledRef.current = true;
         setIconsEnabled(true);
       }
     }
@@ -116,7 +126,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       if (isMobileViewport()) {
         setMobileView('canvas');
       }
-    }, [])
+    }, []),
+    iconsEnabledRef: iconsEnabledRef
   });
 
   const zoomControls = useZoomControls({
@@ -726,7 +737,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   onTitleUpdate={handleTitleUpdate}
                   canEditTitle={!!d2Processor.currentDiagramId}
                   iconsEnabled={iconsEnabled}
-                  onIconsToggle={setIconsEnabled}
+                  onIconsToggle={handleIconsToggle}
                   taskProgress={chat.taskProgress}
                   onClearTaskProgress={chat.clearTaskProgress}
                 />

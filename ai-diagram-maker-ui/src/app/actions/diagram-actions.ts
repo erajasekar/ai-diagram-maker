@@ -71,9 +71,9 @@ export async function createDiagramAction(input: {
     return { success: true, data: diagram }
   } catch (error) {
     console.error('Error creating diagram:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to create diagram' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to create diagram'
     }
   }
 }
@@ -85,7 +85,7 @@ export async function getDiagramAction(diagramId: string): Promise<DiagramAction
   try {
     const userId = await getUserId()
     const diagram = await findDiagramById(diagramId, userId)
-    
+
     if (!diagram) {
       return { success: false, error: 'Diagram not found or access denied' }
     }
@@ -93,9 +93,9 @@ export async function getDiagramAction(diagramId: string): Promise<DiagramAction
     return { success: true, data: diagram }
   } catch (error) {
     console.error('Error getting diagram:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get diagram' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get diagram'
     }
   }
 }
@@ -106,14 +106,14 @@ export async function getDiagramAction(diagramId: string): Promise<DiagramAction
 export async function getWorkspaceDiagramsAction(workspaceId: string): Promise<DiagramActionResult<DiagramWithLatestRevision[]>> {
   try {
     const userId = await getUserId()
-    
+
     const diagrams = await findDiagramsByWorkspace(workspaceId, userId)
     return { success: true, data: diagrams }
   } catch (error) {
     console.error('Error getting workspace diagrams:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get diagrams' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get diagrams'
     }
   }
 }
@@ -122,13 +122,13 @@ export async function getWorkspaceDiagramsAction(workspaceId: string): Promise<D
  * Update a diagram's basic information
  */
 export async function updateDiagramAction(
-  diagramId: string, 
+  diagramId: string,
   updates: { title?: string }
 ): Promise<DiagramActionResult<DiagramWithLatestRevision>> {
   try {
     const userId = await getUserId()
     const diagram = await updateDiagram(diagramId, userId, updates)
-    
+
     if (!diagram) {
       return { success: false, error: 'Diagram not found or access denied' }
     }
@@ -136,9 +136,9 @@ export async function updateDiagramAction(
     return { success: true, data: diagram }
   } catch (error) {
     console.error('Error updating diagram:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to update diagram' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update diagram'
     }
   }
 }
@@ -152,7 +152,7 @@ export async function getDiagramRevisionsAction(
   try {
     const userId = await getUserId()
     const revisions = await getDiagramRevisions(diagramId, userId)
-    
+
     if (!revisions) {
       return { success: false, error: 'Diagram not found or access denied' }
     }
@@ -160,9 +160,9 @@ export async function getDiagramRevisionsAction(
     return { success: true, data: revisions }
   } catch (error) {
     console.error('Error getting diagram revisions:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get revisions' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get revisions'
     }
   }
 }
@@ -177,7 +177,7 @@ export async function getDiagramRevisionAction(
   try {
     const userId = await getUserId()
     const revision = await getDiagramRevision(diagramId, version, userId)
-    
+
     if (!revision) {
       return { success: false, error: 'Revision not found or access denied' }
     }
@@ -185,9 +185,9 @@ export async function getDiagramRevisionAction(
     return { success: true, data: revision }
   } catch (error) {
     console.error('Error getting diagram revision:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get revision' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get revision'
     }
   }
 }
@@ -216,7 +216,7 @@ export async function updateDiagramTitleAction(
 
     const userId = await getUserId()
     const result = await updateDiagramTitle(diagramId, userId, trimmedTitle)
-    
+
     if (!result) {
       return { success: false, error: 'Diagram not found or access denied' }
     }
@@ -224,9 +224,9 @@ export async function updateDiagramTitleAction(
     return { success: true, data: result }
   } catch (error) {
     console.error('Error updating diagram title:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to update diagram title' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update diagram title'
     }
   }
 }
@@ -242,7 +242,7 @@ export async function updateDiagramCodeAction(
   try {
     const userId = await getUserId()
     const diagram = await addDiagramRevision(diagramId, userId, d2Code, changeComment)
-    
+
     if (!diagram) {
       return { success: false, error: 'Diagram not found or access denied' }
     }
@@ -250,9 +250,9 @@ export async function updateDiagramCodeAction(
     return { success: true, data: diagram }
   } catch (error) {
     console.error('Error updating diagram code:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to update diagram code' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update diagram code'
     }
   }
 }
@@ -264,7 +264,7 @@ export async function deleteDiagramAction(diagramId: string): Promise<DiagramAct
   try {
     const userId = await getUserId()
     const success = await deleteDiagram(diagramId, userId)
-    
+
     if (!success) {
       return { success: false, error: 'Diagram not found or access denied' }
     }
@@ -272,9 +272,9 @@ export async function deleteDiagramAction(diagramId: string): Promise<DiagramAct
     return { success: true, data: true }
   } catch (error) {
     console.error('Error deleting diagram:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to delete diagram' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to delete diagram'
     }
   }
 }
@@ -326,9 +326,9 @@ export async function createConversationAction(input: {
     return { success: true, data: { id: conversation.id } }
   } catch (error) {
     console.error('Error creating conversation:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to create conversation record' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to create conversation record'
     }
   }
 }
@@ -341,18 +341,18 @@ export async function getDiagramConversationsAction(diagramId: string): Promise<
   try {
     const userId = await getUserId()
     const conversations = await getDiagramConversations(diagramId, userId)
-    
+
     // Return only the fields needed by the client
     const clientConversations = conversations.map(conversation => ({
       id: conversation.id
     }))
-    
+
     return { success: true, data: clientConversations }
   } catch (error) {
     console.error('Error getting diagram conversations:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get conversations' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get conversations'
     }
   }
 }
@@ -361,13 +361,13 @@ export async function getDiagramConversationsAction(diagramId: string): Promise<
  * Get user's conversation history across all diagrams
  */
 export async function getUserConversationsAction(
-  limit: number = 50, 
+  limit: number = 50,
   offset: number = 0
 ): Promise<DiagramActionResult<ConversationWithDiagramInfo[]>> {
   try {
     const userId = await getUserId()
     const conversations = await getUserConversations(userId, limit, offset)
-    
+
     // Return only the fields needed by the client
     const clientConversations = conversations.map(conversation => ({
       id: conversation.id,
@@ -377,13 +377,13 @@ export async function getUserConversationsAction(
         workspaceId: conversation.diagram.workspaceId
       } : null
     }))
-    
+
     return { success: true, data: clientConversations }
   } catch (error) {
     console.error('Error getting user conversations:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to get user conversations' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get user conversations'
     }
   }
 }
@@ -411,17 +411,17 @@ export async function saveDiagramRevisionOnlyAction(input: {
     if (input.diagramId) {
       // Update existing diagram with new revision
       const updatedDiagram = await addDiagramRevision(
-        input.diagramId, 
-        userId, 
-        input.d2Code, 
+        input.diagramId,
+        userId,
+        input.d2Code,
         input.changeComment,
         input.compilationError
       )
-      
+
       if (!updatedDiagram) {
         return { success: false, error: 'Diagram not found or access denied' }
       }
-      
+
       diagram = updatedDiagram
     } else {
       // Create new diagram
@@ -435,15 +435,15 @@ export async function saveDiagramRevisionOnlyAction(input: {
     }
 
     // Return only the diagram data (no conversation)
-    return { 
-      success: true, 
-      data: { diagram } 
+    return {
+      success: true,
+      data: { diagram }
     }
   } catch (error) {
     console.error('Error saving diagram revision:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to save diagram revision' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to save diagram revision'
     }
   }
 }
@@ -460,11 +460,12 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   changeComment?: string
   workspaceId: string
   compilationError?: string
-  
+
   // Conversation data
   prompt: string
   llmResponse?: string // Text content without D2 code
   conversationType?: string // 'text', 'image', 'document', 'code'
+  isIconEnabled?: boolean // Whether icons were enabled for this diagram generation
   inputTokens?: number
   outputTokens?: number
   cachedInputTokens?: number
@@ -487,17 +488,17 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
     if (input.diagramId) {
       // Update existing diagram with new revision
       const updatedDiagram = await addDiagramRevision(
-        input.diagramId, 
-        userId, 
-        input.d2Code, 
+        input.diagramId,
+        userId,
+        input.d2Code,
         input.changeComment,
         input.compilationError
       )
-      
+
       if (!updatedDiagram) {
         return { success: false, error: 'Diagram not found or access denied' }
       }
-      
+
       diagram = updatedDiagram
     } else {
       // Create new diagram
@@ -518,6 +519,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       prompt: input.prompt,
       llmResponse: input.llmResponse,
       conversationType: input.conversationType,
+      isIconEnabled: input.isIconEnabled,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
       cachedInputTokens: input.cachedInputTokens,
@@ -532,23 +534,23 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
 
     // Signal that credits were consumed (for client-side cache sync)
     // Note: Actual credit consumption happens in createDiagramConversation
-    
+
     // Return only the fields needed by the client
-    return { 
-      success: true, 
-      data: { 
-        diagram, 
-        conversation: { 
+    return {
+      success: true,
+      data: {
+        diagram,
+        conversation: {
           id: conversation.id,
           creditsConsumed: Number(conversation.creditsUsed) // Let client know credits were used
         }
-      } 
+      }
     }
   } catch (error) {
     console.error('Error saving chart result:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to save chart result' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to save chart result'
     }
   }
 }
@@ -564,14 +566,14 @@ export async function updateRevisionCompilationErrorAction(
 ): Promise<DiagramActionResult<{ updated: boolean }>> {
   try {
     const userId = await getUserId()
-    
+
     const success = await updateRevisionCompilationError(
       revisionId,
       diagramId,
       userId,
       compilationError
     )
-    
+
     return {
       success,
       data: { updated: success },
