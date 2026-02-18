@@ -34,6 +34,7 @@ interface UseD2CodeProcessorProps {
     processingTime?: number;
   } | null>;
   onDiagramCompiled?: () => void; // Callback when diagram is successfully compiled
+  iconsEnabledRef?: React.RefObject<boolean>; // Ref to track if icons are enabled
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -94,7 +95,8 @@ export const useD2CodeProcessor = ({
   initialDiagram,
   currentWorkspaceIdRef,
   code2PromptMetadataRef,
-  onDiagramCompiled
+  onDiagramCompiled,
+  iconsEnabledRef
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -172,6 +174,9 @@ export const useD2CodeProcessor = ({
     compilationError?: string | null,
     uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
   ) => {
+    // Get current iconsEnabled value from ref
+    const iconsEnabled = iconsEnabledRef?.current || false;
+
     try {
       // Use passed workspaceId if provided, otherwise fall back to ref
       const currentWorkspaceId = passedWorkspaceId || currentWorkspaceIdRef?.current;
@@ -263,6 +268,9 @@ export const useD2CodeProcessor = ({
           }
         }
 
+        // Get current iconsEnabled value from ref
+        const iconsEnabled = iconsEnabledRef?.current || false;
+
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
@@ -275,6 +283,7 @@ export const useD2CodeProcessor = ({
           prompt: userPrompt,
           llmResponse: llmResponseText,
           conversationType,
+          isIconEnabled: iconsEnabled,
           inputTokens,
           outputTokens,
           cachedInputTokens,
@@ -318,7 +327,7 @@ export const useD2CodeProcessor = ({
     } catch {
       // Error saving diagram
     }
-  }, [currentWorkspaceIdRef, code2PromptMetadataRef]);
+  }, [currentWorkspaceIdRef, code2PromptMetadataRef, iconsEnabledRef]);
 
   // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
