@@ -14,6 +14,7 @@ Complete documentation for the AI Diagram Maker Icon Service.
 - **[Integration Examples](integration-examples.md)** - Code examples (React, TypeScript, Python)
 - **[API Documentation](api.md)** - Complete REST API reference
 - **[Smart Search API](smart-search-api.md)** - AI-powered intelligent icon selection
+- **[API Update Guide](api-update-guide.md)** - Step-by-step workflow for adding or changing endpoints (OpenAPI spec, Zod schemas, client codegen)
 
 ## Setup & Configuration
 
