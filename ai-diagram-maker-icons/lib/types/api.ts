@@ -296,6 +296,93 @@ export const CategorySchema = z.object({
 export type Category = z.infer<typeof CategorySchema>;
 
 /**
+ * Minimal icon schema
+ * Represents a minimal icon for category filter responses
+ * Only includes essential fields: name, subcategory, url, storageSource
+ */
+export const MinimalIconSchema = z.object({
+  name: z
+    .string()
+    .min(1)
+    .max(100)
+    .describe("Human-readable display name"),
+
+  subcategory: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Subcategory must be lowercase kebab-case")
+    .optional()
+    .describe("Detailed subcategory (lowercase kebab-case)"),
+
+  url: z
+    .string()
+    .url()
+    .describe("Icon file URL (CDN or local path)"),
+
+  storageSource: z
+    .enum(["terrastruct", "local"])
+    .describe("Indicates where icon is stored"),
+});
+
+export type MinimalIcon = z.infer<typeof MinimalIconSchema>;
+
+/**
+ * Category filter result schema
+ * Response from GET /api/v1/icons/category/{category}
+ */
+export const CategoryFilterResultSchema = z.object({
+  icons: z
+    .array(MinimalIconSchema)
+    .describe("Array of minimal icon entities"),
+
+  category: z
+    .string()
+    .describe("Requested category"),
+
+  subcategory: z
+    .string()
+    .optional()
+    .describe("Optional subcategory filter"),
+
+  total: z
+    .number()
+    .int()
+    .min(0)
+    .describe("Total number of matches"),
+
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .describe("Number of results per page"),
+
+  offset: z
+    .number()
+    .int()
+    .min(0)
+    .describe("Number of results skipped"),
+});
+
+export type CategoryFilterResult = z.infer<typeof CategoryFilterResultSchema>;
+
+/**
+ * Category list result schema
+ * Response from GET /api/v1/icons/categories
+ */
+export const CategoryListResultSchema = z.object({
+  categories: z
+    .array(CategorySchema)
+    .describe("Array of categories"),
+
+  total: z
+    .number()
+    .int()
+    .min(0)
+    .describe("Total number of categories"),
+});
+
+export type CategoryListResult = z.infer<typeof CategoryListResultSchema>;
+
+/**
  * API error schema
  * Standardized error response format
  */

@@ -5,7 +5,7 @@ import { createErrorResponse } from "@/lib/utils/errors";
 import { ErrorCode } from "@/lib/types/api";
 
 /**
- * GET /api/categories
+ * GET /api/v1/icons/categories
  * List all icon categories with their icon counts
  * 
  * Requires API key authentication via x-api-key header
@@ -29,7 +29,7 @@ import { ErrorCode } from "@/lib/types/api";
  */
 export async function GET(request: NextRequest) {
   try {
-    // T041: API key authentication
+    // API key authentication
     if (!validateApiKey(request)) {
       return createErrorResponse(
         ErrorCode.UNAUTHORIZED,
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // T040: List categories
+    // List categories
     const categories = await iconStorage.listCategories();
 
     return NextResponse.json(
@@ -51,18 +51,21 @@ export async function GET(request: NextRequest) {
         status: 200,
         headers: {
           "Content-Type": "application/json",
+          "X-API-Version": "v1",
+          "X-API-Spec": "/specs/openapi-v1.yaml",
+          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
         },
       }
     );
 
   } catch (error) {
-    console.error("[API /api/categories] Internal error:", error);
-    
+    console.error("[API /api/v1/icons/categories] Internal error:", error);
+
     return createErrorResponse(
       ErrorCode.INTERNAL_ERROR,
       "An internal server error occurred",
       500,
-      { 
+      {
         message: (error as Error).message,
         timestamp: new Date().toISOString(),
       }
