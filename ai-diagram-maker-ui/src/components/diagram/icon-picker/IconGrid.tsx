@@ -82,7 +82,7 @@ export function IconGrid({
       <div className="grid grid-cols-6 gap-3">
         {icons.map((icon) => (
           <IconCard
-            key={icon.id}
+            key={`${icon.source}-${icon.id}`}
             icon={icon}
             isSelected={selectedIconUrl === icon.url}
             onClick={onSelectIcon}

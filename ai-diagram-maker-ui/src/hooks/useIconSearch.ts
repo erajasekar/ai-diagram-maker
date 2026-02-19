@@ -4,6 +4,7 @@
  */
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import type {
   UseIconSearchReturn,
   Icon,
@@ -11,10 +12,42 @@ import type {
   IconSearchFilters,
 } from '@/lib/types/icon-picker.types';
 import {
-  useCategories,
-  useIconsByCategory,
-  useIconSearch as useIconSearchQuery,
-} from '@/lib/api/icon-api-client';
+  useListCategories,
+  getIconsByCategory,
+  getGetIconsByCategoryQueryKey,
+  searchIcons,
+} from '@/lib/api/icon-api/icons/icons';
+import type { MinimalIcon } from '@/lib/api/icon-api/models/minimalIcon';
+import type { Category as ApiCategory } from '@/lib/api/icon-api/models/category';
+
+/**
+ * Convert API Category to UI Category
+ */
+function convertCategory(apiCategory: ApiCategory): Category {
+  return {
+    id: apiCategory.id,
+    name: apiCategory.name,
+    iconCount: apiCategory.iconCount,
+  };
+}
+
+/**
+ * Convert MinimalIcon to Icon (used by UI)
+ * MinimalIcon lacks id, keywords, category, etc. so we generate minimal Icon structure
+ */
+function convertMinimalIconToIcon(minimalIcon: MinimalIcon, categoryId?: string): Icon {
+  // Generate a simple id from name and url
+  const id = minimalIcon.name.toLowerCase().replace(/\s+/g, '-');
+  
+  return {
+    id,
+    name: minimalIcon.name,
+    url: minimalIcon.url,
+    categories: categoryId ? [categoryId] : [],
+    source: minimalIcon.storageSource === 'terrastruct' ? 'terrastruct' : 'local',
+    tags: minimalIcon.subcategory ? [minimalIcon.subcategory] : [],
+  };
+}
 
 interface UseIconSearchOptions {
   /**
@@ -57,41 +90,39 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     return () => clearTimeout(timer);
   }, [searchQuery, debounceMs]);
 
-  // Fetch categories
+  // Fetch categories using auto-generated hook
   const {
-    data: categories = [],
+    data: categoriesResponse,
     isLoading: isLoadingCategories,
     error: categoriesError,
-  } = useCategories();
+  } = useListCategories();
+
+  // Convert API categories to UI categories
+  const categories: Category[] = useMemo(() => {
+    if (!categoriesResponse || categoriesResponse.status !== 200) return [];
+    return categoriesResponse.data.categories.map(convertCategory);
+  }, [categoriesResponse]);
 
   // Determine if we should use search or category fetch
   const shouldSearch = debouncedQuery.trim().length > 0;
   const shouldFetchByCategory = !shouldSearch && selectedCategory !== null;
 
-  // Search filters
-  // Pagination state: current limit used for fetching icons
-  const [currentLimit, setCurrentLimit] = useState<number>(limit);
-
-  // Update currentLimit if external limit option changes
-  useEffect(() => {
-    setCurrentLimit(limit);
-  }, [limit]);
-
-  // Search filters use the currentLimit so loadMore increases the number fetched
-  const searchFilters: IconSearchFilters = useMemo(() => ({
-    query: debouncedQuery || undefined,
-    categories: selectedCategory ? [selectedCategory] : undefined,
-    limit: currentLimit,
-  }), [debouncedQuery, selectedCategory, currentLimit]);
-
-  // Search query
+  // Search query using auto-generated function
   const {
-    data: searchData,
+    data: searchResponse,
     isLoading: isSearching,
     error: searchError,
-  } = useIconSearchQuery(searchFilters, shouldSearch);
+  } = useQuery({
+    queryKey: ['searchIcons', debouncedQuery, selectedCategory, limit],
+    queryFn: () => searchIcons({
+      query: debouncedQuery,
+      ...(selectedCategory !== null && { category: selectedCategory as any }),
+      limit,
+    }),
+    enabled: shouldSearch,
+  });
 
-  // Category fetch query (infinite query for pagination)
+  // Category fetch using infinite query for pagination
   const {
     data: categoryData,
     isLoading: isLoadingCategoryIcons,
@@ -99,26 +130,64 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useIconsByCategory(selectedCategory, shouldFetchByCategory, limit);
+  } = useInfiniteQuery({
+    queryKey: getGetIconsByCategoryQueryKey(selectedCategory as any, { limit }),
+    queryFn: ({ pageParam = 0 }) => 
+      getIconsByCategory(selectedCategory as any, { 
+        limit, 
+        offset: pageParam 
+      }),
+    enabled: shouldFetchByCategory,
+    getNextPageParam: (lastPage) => {
+      if (lastPage.status !== 200) return undefined;
+      const { total, offset, limit: pageLimit } = lastPage.data;
+      const nextOffset = offset + pageLimit;
+      return nextOffset < total ? nextOffset : undefined;
+    },
+    initialPageParam: 0,
+  });
+
   const isFetchingMore = Boolean(isFetchingNextPage);
 
+  // Convert category icons from MinimalIcon[] to Icon[]
   const categoryIconsArray = useMemo(() => {
     if (!categoryData || !categoryData.pages) return [];
-    return categoryData.pages.flatMap((p: any) => p.icons || []);
-  }, [categoryData]);
+    return categoryData.pages.flatMap((page: any) => {
+      if (page.status !== 200) return [];
+      return page.data.icons.map((icon: MinimalIcon) => 
+        convertMinimalIconToIcon(icon, selectedCategory || undefined)
+      );
+    });
+  }, [categoryData, selectedCategory]);
 
-  const categoryTotal = (categoryData && categoryData.pages && categoryData.pages[0]) ? (categoryData.pages[0] as any).total as number : 0;
+  const categoryTotal = useMemo(() => {
+    if (!categoryData || !categoryData.pages || categoryData.pages.length === 0) return 0;
+    const firstPage = categoryData.pages[0] as any;
+    return firstPage.status === 200 ? firstPage.data.total : 0;
+  }, [categoryData]);
 
   // Determine which icons to display
   const icons: Icon[] = useMemo(() => {
+    let iconsToDisplay: Icon[] = [];
+    
     if (shouldSearch) {
-      return searchData?.icons || [];
+      if (!searchResponse || searchResponse.status !== 200) return [];
+      iconsToDisplay = searchResponse.data.icons;
+    } else if (shouldFetchByCategory) {
+      iconsToDisplay = categoryIconsArray;
     }
-    if (shouldFetchByCategory) {
-      return categoryIconsArray || [];
-    }
-    return [];
-  }, [shouldSearch, shouldFetchByCategory, searchData, categoryIconsArray]);
+    
+    // Deduplicate icons by URL (same icon from multiple sources or pagination overlap)
+    const uniqueIcons = new Map<string, Icon>();
+    iconsToDisplay.forEach(icon => {
+      const key = `${icon.source}-${icon.id}`;
+      if (!uniqueIcons.has(key)) {
+        uniqueIcons.set(key, icon);
+      }
+    });
+    
+    return Array.from(uniqueIcons.values());
+  }, [shouldSearch, shouldFetchByCategory, searchResponse, categoryIconsArray]);
 
   // Determine loading state
   const isLoadingIcons = shouldSearch ? isSearching : isLoadingCategoryIcons;
@@ -138,8 +207,6 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
 
   const handleSetSelectedCategory = useCallback((categoryId: string | null) => {
     setSelectedCategory(categoryId);
-    // Optionally clear search when changing category
-    // clearSearch();
   }, []);
 
   const loadMore = useCallback(() => {
@@ -148,13 +215,14 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
 
   const hasMore = useMemo(() => {
     if (shouldSearch) {
-      return (searchData?.total || 0) > (searchData?.icons?.length || 0);
+      if (!searchResponse || searchResponse.status !== 200) return false;
+      return searchResponse.data.total > searchResponse.data.icons.length;
     }
     if (shouldFetchByCategory) {
       return Boolean(hasNextPage);
     }
     return false;
-  }, [shouldSearch, shouldFetchByCategory, searchData, hasNextPage]);
+  }, [shouldSearch, shouldFetchByCategory, searchResponse, hasNextPage]);
 
   return {
     // State

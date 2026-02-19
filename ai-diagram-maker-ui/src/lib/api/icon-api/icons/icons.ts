@@ -30,6 +30,9 @@ import type {
   ApiError,
   BatchSmartSearchRequest,
   BatchSmartSearchResult,
+  CategoryFilterResult,
+  CategoryListResult,
+  GetIconsByCategoryParams,
   Icon,
   SearchRequest,
   SearchResult
@@ -273,6 +276,276 @@ export const useBatchSmartSearchIcons = <TError = ApiError,
       return useMutation(getBatchSmartSearchIconsMutationOptions(options), queryClient);
     }
     /**
+ * Retrieve a list of all available icon categories with their icon counts.
+
+ * @summary List all categories
+ */
+export type listCategoriesResponse200 = {
+  data: CategoryListResult
+  status: 200
+}
+
+export type listCategoriesResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type listCategoriesResponse500 = {
+  data: ApiError
+  status: 500
+}
+    
+export type listCategoriesResponseSuccess = (listCategoriesResponse200) & {
+  headers: Headers;
+};
+export type listCategoriesResponseError = (listCategoriesResponse401 | listCategoriesResponse500) & {
+  headers: Headers;
+};
+
+export type listCategoriesResponse = (listCategoriesResponseSuccess | listCategoriesResponseError)
+
+export const getListCategoriesUrl = () => {
+
+
+  
+
+  return `/icons/categories`
+}
+
+export const listCategories = async ( options?: RequestInit): Promise<listCategoriesResponse> => {
+  
+  return customFetch<listCategoriesResponse>(getListCategoriesUrl(),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+
+
+
+
+
+export const getListCategoriesQueryKey = () => {
+    return [
+    `/icons/categories`
+    ] as const;
+    }
+
+    
+export const getListCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof listCategories>>, TError = ApiError>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategories>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCategoriesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCategories>>> = ({ signal }) => listCategories({ signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof listCategories>>>
+export type ListCategoriesQueryError = ApiError
+
+
+export function useListCategories<TData = Awaited<ReturnType<typeof listCategories>>, TError = ApiError>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategories>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listCategories>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCategories<TData = Awaited<ReturnType<typeof listCategories>>, TError = ApiError>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategories>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listCategories>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCategories<TData = Awaited<ReturnType<typeof listCategories>>, TError = ApiError>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategories>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List all categories
+ */
+
+export function useListCategories<TData = Awaited<ReturnType<typeof listCategories>>, TError = ApiError>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategories>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCategoriesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+/**
+ * Retrieve all icons in a specific category with minimal fields.
+Returns only name, subcategory, url, and storageSource for efficiency.
+Supports optional subcategory filtering and pagination.
+
+ * @summary Get icons by category
+ */
+export type getIconsByCategoryResponse200 = {
+  data: CategoryFilterResult
+  status: 200
+}
+
+export type getIconsByCategoryResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type getIconsByCategoryResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type getIconsByCategoryResponse500 = {
+  data: ApiError
+  status: 500
+}
+    
+export type getIconsByCategoryResponseSuccess = (getIconsByCategoryResponse200) & {
+  headers: Headers;
+};
+export type getIconsByCategoryResponseError = (getIconsByCategoryResponse400 | getIconsByCategoryResponse401 | getIconsByCategoryResponse500) & {
+  headers: Headers;
+};
+
+export type getIconsByCategoryResponse = (getIconsByCategoryResponseSuccess | getIconsByCategoryResponseError)
+
+export const getGetIconsByCategoryUrl = (category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params?: GetIconsByCategoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/icons/category/${category}?${stringifiedParams}` : `/icons/category/${category}`
+}
+
+export const getIconsByCategory = async (category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params?: GetIconsByCategoryParams, options?: RequestInit): Promise<getIconsByCategoryResponse> => {
+  
+  return customFetch<getIconsByCategoryResponse>(getGetIconsByCategoryUrl(category,params),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+);}
+
+
+
+
+
+export const getGetIconsByCategoryQueryKey = (category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params?: GetIconsByCategoryParams,) => {
+    return [
+    `/icons/category/${category}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+    
+export const getGetIconsByCategoryQueryOptions = <TData = Awaited<ReturnType<typeof getIconsByCategory>>, TError = ApiError>(category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params?: GetIconsByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconsByCategory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetIconsByCategoryQueryKey(category,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIconsByCategory>>> = ({ signal }) => getIconsByCategory(category,params, { signal, ...requestOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(category), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIconsByCategory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetIconsByCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof getIconsByCategory>>>
+export type GetIconsByCategoryQueryError = ApiError
+
+
+export function useGetIconsByCategory<TData = Awaited<ReturnType<typeof getIconsByCategory>>, TError = ApiError>(
+ category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params: undefined |  GetIconsByCategoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconsByCategory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIconsByCategory>>,
+          TError,
+          Awaited<ReturnType<typeof getIconsByCategory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetIconsByCategory<TData = Awaited<ReturnType<typeof getIconsByCategory>>, TError = ApiError>(
+ category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params?: GetIconsByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconsByCategory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIconsByCategory>>,
+          TError,
+          Awaited<ReturnType<typeof getIconsByCategory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetIconsByCategory<TData = Awaited<ReturnType<typeof getIconsByCategory>>, TError = ApiError>(
+ category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params?: GetIconsByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconsByCategory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get icons by category
+ */
+
+export function useGetIconsByCategory<TData = Awaited<ReturnType<typeof getIconsByCategory>>, TError = ApiError>(
+ category: 'arrows' | 'aws' | 'azure' | 'dev' | 'emotions' | 'essentials' | 'gcp' | 'icons' | 'images' | 'infra' | 'social' | 'tech',
+    params?: GetIconsByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIconsByCategory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetIconsByCategoryQueryOptions(category,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+/**
  * Retrieve complete metadata for a specific icon by its unique identifier.
 
  * @summary Get icon by ID

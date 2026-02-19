@@ -13,12 +13,12 @@ import { config } from '@/lib/config';
  * Reads from centralized config
  */
 function getApiBaseUrl(): string {
-  // In server context, use server-side env vars
+  // In server context (proxy routes), call icon API directly
   if (typeof window === 'undefined') {
-    return config.icon.serverUrl || 'http://localhost:3000/api/v1';
+    return config.icon.serverUrl || 'http://localhost:3001/api/v1';
   }
-  // In client context, use public env vars
-  return process.env.NEXT_PUBLIC_ICON_API_URL || 'http://localhost:3000/api/v1';
+  // In client context (browser), call UI proxy routes (same origin)
+  return '/api/v1';
 }
 
 /**
@@ -26,12 +26,13 @@ function getApiBaseUrl(): string {
  * Reads from centralized config
  */
 function getApiKey(): string | undefined {
-  // In server context, use server-side env vars
+  // Only use API key in server context (proxy routes)
+  // Browser should NOT send API keys
   if (typeof window === 'undefined') {
     return config.icon.apiKey;
   }
-  // In client context, use public env vars
-  return process.env.NEXT_PUBLIC_ICON_API_KEY;
+  // No API key needed for browser -> UI proxy communication
+  return undefined;
 }
 
 /**
@@ -47,7 +48,6 @@ export const customFetch = async <T>(
   
   // Construct full URL
   const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
-  console.log('ICON_SEARCH_API fullUrl', fullUrl);
   
   // Merge headers
   const headers: Record<string, string> = {
