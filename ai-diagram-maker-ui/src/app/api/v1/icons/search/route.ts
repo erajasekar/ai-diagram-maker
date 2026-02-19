@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
 
         // Parse request body
         const body = await request.json() as SearchRequest;
-        
+
         const { query, category, limit = 100 } = body;
 
         if (!query || query.trim().length === 0) {
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
         // Check cache first
         const cache = getCache();
         const cacheKey = getCacheKey(query, category, limit);
-        
+
         try {
             const cachedResult = await cache.get(cacheKey);
             if (cachedResult) {
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
             if (response.status !== 200) {
                 console.error(`❌ Icon search failed: ${response.status}`);
                 return NextResponse.json(
-                    { 
+                    {
                         error: `Icon search failed with status ${response.status}`,
                         details: response.data
                     },

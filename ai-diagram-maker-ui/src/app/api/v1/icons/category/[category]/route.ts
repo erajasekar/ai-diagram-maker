@@ -80,7 +80,7 @@ export async function GET(
         // Check cache first
         const cache = getCache();
         const cacheKey = getCacheKey(category, subcategory || null, limit, offset);
-        
+
         try {
             const cachedResult = await cache.get(cacheKey);
             if (cachedResult) {
@@ -114,7 +114,7 @@ export async function GET(
             if (response.status !== 200) {
                 console.error(`❌ Category icons fetch failed: ${response.status}`);
                 return NextResponse.json(
-                    { 
+                    {
                         error: `Category icons fetch failed with status ${response.status}`,
                         details: response.data
                     },

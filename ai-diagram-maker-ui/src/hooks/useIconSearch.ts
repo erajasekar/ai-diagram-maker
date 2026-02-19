@@ -38,7 +38,7 @@ function convertCategory(apiCategory: ApiCategory): Category {
 function convertMinimalIconToIcon(minimalIcon: MinimalIcon, categoryId?: string): Icon {
   // Generate a simple id from name and url
   const id = minimalIcon.name.toLowerCase().replace(/\s+/g, '-');
-  
+
   return {
     id,
     name: minimalIcon.name,
@@ -132,10 +132,10 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     isFetchingNextPage,
   } = useInfiniteQuery({
     queryKey: getGetIconsByCategoryQueryKey(selectedCategory as any, { limit }),
-    queryFn: ({ pageParam = 0 }) => 
-      getIconsByCategory(selectedCategory as any, { 
-        limit, 
-        offset: pageParam 
+    queryFn: ({ pageParam = 0 }) =>
+      getIconsByCategory(selectedCategory as any, {
+        limit,
+        offset: pageParam
       }),
     enabled: shouldFetchByCategory,
     getNextPageParam: (lastPage) => {
@@ -154,7 +154,7 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     if (!categoryData || !categoryData.pages) return [];
     return categoryData.pages.flatMap((page: any) => {
       if (page.status !== 200) return [];
-      return page.data.icons.map((icon: MinimalIcon) => 
+      return page.data.icons.map((icon: MinimalIcon) =>
         convertMinimalIconToIcon(icon, selectedCategory || undefined)
       );
     });
@@ -169,14 +169,14 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
   // Determine which icons to display
   const icons: Icon[] = useMemo(() => {
     let iconsToDisplay: Icon[] = [];
-    
+
     if (shouldSearch) {
       if (!searchResponse || searchResponse.status !== 200) return [];
       iconsToDisplay = searchResponse.data.icons;
     } else if (shouldFetchByCategory) {
       iconsToDisplay = categoryIconsArray;
     }
-    
+
     // Deduplicate icons by URL (same icon from multiple sources or pagination overlap)
     const uniqueIcons = new Map<string, Icon>();
     iconsToDisplay.forEach(icon => {
@@ -185,7 +185,7 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
         uniqueIcons.set(key, icon);
       }
     });
-    
+
     return Array.from(uniqueIcons.values());
   }, [shouldSearch, shouldFetchByCategory, searchResponse, categoryIconsArray]);
 

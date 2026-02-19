@@ -45,31 +45,31 @@ export const customFetch = async <T>(
 ): Promise<T> => {
   const API_BASE_URL = getApiBaseUrl();
   const apiKey = getApiKey();
-  
+
   // Construct full URL
   const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
-  
+
   // Merge headers
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options?.headers as Record<string, string>),
   };
-  
+
   // Add API key if available
   if (apiKey) {
     headers['x-api-key'] = apiKey;
   }
-  
+
   try {
     const response = await fetch(fullUrl, {
       ...options,
       headers,
     });
-    
+
     // Return the full response object with data, status, and headers
     // This matches the orval-generated response type structure
     const data = await response.json().catch(() => ({}));
-    
+
     return {
       data,
       status: response.status,

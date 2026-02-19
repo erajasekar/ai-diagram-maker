@@ -27,7 +27,7 @@ export async function GET() {
 
         // Check cache first
         const cache = getCache();
-        
+
         try {
             const cachedResult = await cache.get(CACHE_KEY);
             if (cachedResult) {
@@ -53,7 +53,7 @@ export async function GET() {
             if (response.status !== 200) {
                 console.error(`❌ Categories fetch failed: ${response.status}`);
                 return NextResponse.json(
-                    { 
+                    {
                         error: `Categories fetch failed with status ${response.status}`,
                         details: response.data
                     },
