@@ -438,15 +438,12 @@ export function insertIconIntoNode(
                 continue;
             }
 
-            // Insert before first edge that references this node (only if no node blocks found)
-            if (lastNodeBlock === -1 && !EDGE_VALIDATION_REGEX.test(trimmed)) {
-                // Only set insertIndex if this line references the node in a non-edge context
-                const isEdgeLine = HAS_EDGE_ARROW_REGEX.test(trimmed);
-
-                if (!isEdgeLine && trimmed.includes(nodeId) && trimmed.includes(':')) {
-                    if (!foundShapeDefinition && !foundTitle) {
-                        insertIndex = i;
-                    }
+            // Insert before first line that references this node (only if no node blocks found)
+            // For sequence diagrams the first appearance is usually in an edge line
+            // so allow edge lines to set the insertion point so participants keep edge order.
+            if (lastNodeBlock === -1) {
+                if (trimmed.includes(nodeId)) {
+                    insertIndex = i;
                     break;
                 }
             }
