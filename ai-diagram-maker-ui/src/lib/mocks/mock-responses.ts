@@ -820,6 +820,43 @@ Once you provide these details, I'll create a comprehensive flowchart that accur
     delayMs: 200
   },
   {
+    id: "clarification-test-expanded",
+    prompt: "test clarification expanded",
+    response: `I'll help you create a comprehensive system architecture diagram! To ensure I build exactly what you need, could you please clarify a few important details?
+
+**Questions to help me create the perfect diagram:**
+
+1. **What type of system are you designing?** (e.g., web application, microservices architecture, cloud infrastructure, IoT system, mobile app backend)
+
+2. **Which cloud provider or deployment environment** will you use? (AWS, Azure, GCP, on-premises, hybrid, multi-cloud)
+
+3. **What are the main components or services** that need to be included? (databases, APIs, message queues, load balancers, CDN, authentication services, etc.)
+
+4. **What is the expected traffic scale?** (small/medium/large scale, specific user numbers, requests per second)
+
+5. **Are there any specific security or compliance requirements** I should represent in the diagram? (VPCs, security groups, encryption, compliance zones)
+
+6. **Do you need to show data flow directions** between components, or just the structural relationships?
+
+7. **Should the diagram include monitoring and logging infrastructure?** (CloudWatch, DataDog, ELK stack, etc.)
+
+**Why these details matter:**
+
+Understanding your specific requirements will help me create a diagram that accurately reflects your architecture's complexity, shows the right level of detail, and uses appropriate icons and styling for your use case.
+
+**Next steps:**
+
+Once you provide these details, I'll generate a professional architecture diagram with:
+- Proper component grouping (VPCs, subnets, availability zones if applicable)
+- Clear data flow indicators
+- Appropriate icons for each service
+- Color-coded sections for better readability
+- Labels and annotations for clarity
+
+Please share as much detail as you can, and I'll create a diagram that perfectly matches your vision!`,
+    delayMs: 200
+  },
+  {
     id: "default",
     prompt: "",
     response: `I'm here to help you create and modify diagrams using D2! I can:
@@ -833,6 +870,193 @@ What kind of diagram would you like to create or modify?`,
     delayMs: 150
   }
 ];
+
+// Added mock responses for user-provided diagrams
+MOCK_RESPONSES.push(
+  {
+    id: "class-diagram-social-media",
+    prompt: "social media class diagram",
+    response: `I'll create a Social Media Platform class diagram using D2.
+
+  \`\`\`d2
+title: {
+  label: |md
+    # Social Media Platform Class Diagram
+    *Instagram-like application structure*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+User: {
+  shape: class
+  style.fill: "#cf5454"
+  +userId: string
+  +username: string
+  +email: string
+  +passwordHash: string
+  +bio: string
+  +profilePicture: string
+  +login(): bool
+  +logout(): void
+  +updateProfile(): void
+  +changePassword(): bool
+}
+
+Post: {
+  shape: class
+  +postId: string
+  +caption: string
+  +imageUrl: string
+  +timestamp: DateTime
+  +likesCount: int
+  +create(): bool
+  +edit(): bool
+  +delete(): bool
+  +like(): void
+  +unlike(): void
+}
+
+Comment: {
+  shape: class
+  +commentId: string
+  +text: string
+  +timestamp: DateTime
+  +addComment(): bool
+  +editComment(): bool
+  +deleteComment(): bool
+}
+
+Follow: {
+  shape: class
+  +followId: string
+  +followDate: DateTime
+  +follow(): bool
+  +unfollow(): bool
+}
+
+Story: {
+  shape: class
+  +storyId: string
+  +mediaUrl: string
+  +expiryTime: DateTime
+  +viewCount: int
+  +post(): bool
+  +view(): void
+  +delete(): bool
+}
+
+# Relationships
+User -> Post: "creates (1:many)"
+User <-> Comment: "writes (1:many)"
+User -- Follow: "initiates (1:many)"
+User -> Story: "posts (1:many)"
+Post -> Comment: "has (1:many)"
+Follow -> User: "follows (many:1)"
+
+# Layout
+direction: right
+\`\`\`
+`,
+    delayMs: 100
+  },
+
+  {
+    id: "erd-blogging-system",
+    prompt: "blogging system erd",
+    response: `I'll create a Blogging System ERD using D2.
+
+  \`\`\`d2
+title: {
+  label: |md
+    # Blogging System ERD
+    *Entity Relationship Diagram showing Users, Posts, and Comments*
+  |
+  near: top-center
+  style.fill: "#F9FBE7"
+  style.stroke: "#666666"
+}
+
+# Users table
+users: {
+  shape: sql_table
+  style.fill: "#3457f4"
+  id: int {constraint: primary_key}
+  username1: varchar(50) {constraint: unique}
+  email: varchar(100) {constraint: unique}
+  password_hash: varchar(255)
+  first_name: varchar(50)
+  last_name: varchar(50)
+  created_at: timestamp
+  updated_at: timestamp
+}
+
+# Posts table
+posts: {
+  shape: sql_table
+  style.fill: "#0A0F25"
+  style.stroke: "#f8a5e6"
+  id: int {constraint: primary_key}
+  user_id: int {constraint: foreign_key}
+  title: varchar(200)
+  content: text
+  slug: varchar(200) {constraint: unique}
+  status: "enum('draft', 'published', 'archived')"
+  created_at: timestamp
+  updated_at: timestamp
+  published_at: timestamp
+}
+
+# Comments table
+comments: {
+  shape: sql_table
+  style.fill: "#0A0F25"
+  id: int {constraint: primary_key}
+  post_id: int {constraint: foreign_key}
+  user_id: int {constraint: foreign_key}
+  content: text
+  status: "enum('pending', 'approved', 'rejected')"
+  created_at: timestamp
+  updated_at: timestamp
+}
+
+# Relationships
+users.id -> posts.user_id: "1:N" {
+  style.stroke: "#334f66"
+  style.stroke-width: 2
+}
+
+posts.id -> comments.post_id: "1:N" {
+  style.stroke: "#4CAF50"
+  style.stroke-width: 2
+}
+
+users.id -> comments.user_id: "1:N" {
+  style.stroke: "#FF9800"
+  style.stroke-width: 2
+}
+
+# Relationship labels
+relationship_notes: {
+  shape: text
+  near: bottom-right
+  label: |md
+    **Relationships:**
+    - One User can have many Posts (1:N)
+    - One Post can have many Comments (1:N)  
+    - One User can write many Comments (1:N)
+  |
+  style.fill: "#FFEBEE"
+  style.stroke: "#666666"
+}
+
+direction: right
+\`\`\`
+`,
+    delayMs: 100
+  }
+);
 
 /**
  * Context for tracking the mock conversation state

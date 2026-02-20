@@ -12,7 +12,11 @@ import {
 } from './d2-node-extraction';
 import {
     EDGE_VALIDATION_REGEX,
-    HAS_EDGE_ARROW_REGEX
+    HAS_EDGE_ARROW_REGEX,
+    CLASS_SHAPE_REGEX,
+    SQL_TABLE_SHAPE_REGEX,
+    CLASS_TITLE_REGEX,
+    ERD_TITLE_REGEX
 } from '@/lib/d2-parser/parser/regex-constants';
 import { analyzeNodeContext, shouldUseImageShape } from './icon-shape-optimizer';
 import { extractTitleFromD2Code } from '@/lib/d2-parser';
@@ -64,6 +68,19 @@ export async function enrichD2WithIcons(
     onProgress?: IconProgressCallback
 ): Promise<IconEnrichmentResult> {
     try {
+        // Skip icon enrichment for diagrams that are clearly UML/class/ERD/sequence diagrams.
+        // Rules: if the code contains a class/sql_table/sequence shape declaration anywhere
+        // or the title contains 'class diagram' / 'ERD' / 'entity relationship', skip enrichment.
+        const lower = d2Code;
+        if (
+            CLASS_SHAPE_REGEX.test(lower) ||
+            SQL_TABLE_SHAPE_REGEX.test(lower) ||
+            CLASS_TITLE_REGEX.test(lower) ||
+            ERD_TITLE_REGEX.test(lower)
+        ) {
+            return { enrichedCode: d2Code, iconCount: 0 };
+        }
+
         // Extract nodes from D2 code
         const nodes = extractNodesForEnrichment(d2Code);
 

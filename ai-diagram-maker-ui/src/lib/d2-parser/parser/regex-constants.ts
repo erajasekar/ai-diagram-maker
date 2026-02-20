@@ -165,6 +165,15 @@ export const LABEL_PROPERTY_REGEX = /^label:\s*(.+)$/;
 /** Matches shape property line */
 export const SHAPE_PROPERTY_REGEX = /^shape:\s*(\w+)$/;
 
+/** Detect common diagram types where icons should generally not be added */
+export const CLASS_SHAPE_REGEX = /shape:\s*class\b/i;
+export const SQL_TABLE_SHAPE_REGEX = /shape:\s*sql_table\b/i;
+export const SEQUENCE_SHAPE_REGEX = /shape:\s*sequence_diagram\b/i;
+
+/** Title-based detection for diagram types */
+export const CLASS_TITLE_REGEX = /class\s+diagram/i;
+export const ERD_TITLE_REGEX = /\bERD\b|entity\s+relationship/i;
+
 /** 
  * Matches child node definitions (indented node declarations)
  * Excludes D2 reserved property keywords to avoid false positives

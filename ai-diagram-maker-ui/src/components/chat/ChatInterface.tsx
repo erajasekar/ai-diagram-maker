@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { Streamdown } from "streamdown";
-import { getTextWithoutD2Code, extractTextFromMessageParts, cleanMarkdownArtifacts } from '@/lib/diagram-utils';
+import { getTextWithoutD2Code, extractTextFromMessageParts, cleanMarkdownArtifacts, hasClarificationQuestions } from '@/lib/diagram-utils';
 import { chatMessageComponents } from '@/lib/streamdown-components';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
@@ -132,7 +132,7 @@ export const ChatInterface = ({
               {/* Display text content */}
               <CollapsibleText
                 text={cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
-                maxLength={200}
+                maxLength={hasClarificationQuestions(extractTextFromMessageParts(message.parts)) ? 10000 : 200}
                 className="text-sm"
                 variant={message.role === "user" ? "user" : "assistant"}
                 renderContent={(text) => (

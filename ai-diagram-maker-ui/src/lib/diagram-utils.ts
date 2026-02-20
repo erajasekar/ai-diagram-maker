@@ -10,10 +10,10 @@ import { extractTitleFromD2Code } from './d2-parser';
 export const getTextWithoutD2Code = (text: string): string => {
   // Remove complete D2 blocks
   let filteredText = text.replace(/```d2\n[\s\S]*?\n```/g, '');
-  
+
   // Remove incomplete D2 blocks (streaming)
   filteredText = filteredText.replace(/```d2\n[\s\S]*$/g, '');
-  
+
   return filteredText.trim();
 };
 
@@ -22,15 +22,15 @@ export const getTextWithoutD2Code = (text: string): string => {
  */
 export const cleanMarkdownArtifacts = (text: string): string => {
   if (!text) return text;
-  
+
   // Remove trailing underscores that appear at the end of lines/paragraphs
   // This is a known issue with Streamdown's parseIncompleteMarkdown feature
   // Pattern: underscore followed by optional whitespace at end of line or before newline
   let cleanedText = text.replace(/_(\s*?)(\n|$)/g, '$1$2');
-  
+
   // Also handle cases where underscore appears at the very end
   cleanedText = cleanedText.replace(/_$/g, '');
-  
+
   return cleanedText;
 };
 
@@ -39,14 +39,14 @@ export const cleanMarkdownArtifacts = (text: string): string => {
  */
 export const extractStreamingD2Code = (currentText: string): string => {
   if (!currentText) return '';
-  
+
   // Find the last newline in currentText to avoid partial lines during streaming
   const lastNewlineIndex = currentText.lastIndexOf('\n');
   const textUpToLastNewline = lastNewlineIndex >= 0 ? currentText.substring(0, lastNewlineIndex + 1) : '';
-  
+
   // Extract D2 code by finding ```d2 block (complete or incomplete) up to last newline
   const d2Match = textUpToLastNewline.match(/```d2\n([\s\S]*?)(?:\n```|$)/);
-  
+
   return d2Match ? d2Match[1] : '';
 };
 
@@ -75,15 +75,15 @@ export const generateDiagramTitle = (userPrompt: string, d2Code?: string): strin
     const extractedTitle = extractTitleFromD2Code(d2Code);
     if (extractedTitle && extractedTitle.length > 0) {
       // Limit title length to 100 characters (database constraint)
-      return extractedTitle.length > 100 
-        ? extractedTitle.substring(0, 97) + '...' 
+      return extractedTitle.length > 100
+        ? extractedTitle.substring(0, 97) + '...'
         : extractedTitle;
     }
   }
 
   // Fall back to user prompt
-  return userPrompt.length > 50 ? 
-    userPrompt.substring(0, 47) + '...' : 
+  return userPrompt.length > 50 ?
+    userPrompt.substring(0, 47) + '...' :
     userPrompt || 'AI Generated Diagram';
 };
 
@@ -91,7 +91,7 @@ export const generateDiagramTitle = (userPrompt: string, d2Code?: string): strin
  * Generate a change comment from user prompt
  */
 export const generateChangeComment = (userPrompt: string, source: string): string => {
-  return userPrompt ? 
+  return userPrompt ?
     `Changes for: ${userPrompt.length > 100 ? userPrompt.substring(0, 97) + '...' : userPrompt}` :
     `Generated from AI chat (${source})`;
 };
@@ -120,7 +120,32 @@ Please analyze the error and provide a corrected version of the D2 code.`;
  */
 export const extractTextFromMessageParts = (parts: Array<Record<string, unknown>>): string => {
   const textParts = parts.filter((part: Record<string, unknown>) => part.type === 'text');
-  return textParts.map((part: Record<string, unknown>) => 
+  return textParts.map((part: Record<string, unknown>) =>
     typeof part.text === 'string' ? part.text : JSON.stringify(part.text)
   ).join('');
+};
+
+/**
+ * Detect if a message contains clarification questions
+ * Clarification questions typically have:
+ * - Multiple question marks
+ * - Numbered list items (1., 2., 3., etc.)
+ * - Phrases like "Could you please", "I need", "provide more information"
+ */
+export const hasClarificationQuestions = (text: string): boolean => {
+  if (!text) return false;
+
+  // Count question marks
+  const questionMarkCount = (text.match(/\?/g) || []).length;
+
+  // Check for numbered list items (1., 2., 3., etc.)
+  const hasNumberedList = /\d+\.\s+/.test(text);
+
+  // Check for common clarification phrases
+  const hasClarificationPhrases = /could you (please )?provide|i need|provide more (information|details)|help me understand|clarify|specify|which (type|kind)/i.test(text);
+
+  // Message likely contains clarification questions if:
+  // - Has 2+ question marks AND numbered list OR clarification phrases
+  // - Has 3+ question marks
+  return (questionMarkCount >= 2 && (hasNumberedList || hasClarificationPhrases)) || questionMarkCount >= 3;
 };
