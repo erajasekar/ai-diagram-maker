@@ -81,10 +81,6 @@ export async function GET(
             return NextResponse.json(cachedResult);
         }
 
-        console.log(
-            `🔍 Fetching icons for category: ${category}, subcategory: ${subcategory || 'all'}, limit: ${limit}, offset: ${offset}`
-        );
-
         // Execute API call with timeout
         const response = await executeWithTimeout((signal) =>
             getIconsByCategory(
@@ -111,9 +107,6 @@ export async function GET(
         }
 
         const categoryResult = response.data as CategoryFilterResult;
-        console.log(
-            `✅ Category icons fetch success: ${categoryResult.icons.length} icons found for "${category}" (total: ${categoryResult.total})`
-        );
 
         // Cache the result (async, don't block response)
         saveToCache(cacheKey, categoryResult, ICON_CACHE_CONFIG.ICONS_TTL_SECONDS);

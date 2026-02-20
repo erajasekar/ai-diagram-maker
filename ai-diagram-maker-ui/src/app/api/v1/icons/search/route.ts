@@ -35,7 +35,6 @@ export async function POST(request: NextRequest) {
 
         // Parse request body
         const body = (await request.json()) as SearchRequest;
-        console.log('🔍 Search request body:', JSON.stringify(body));
 
         const { query, category, limit = 100 } = body;
 
@@ -53,10 +52,6 @@ export async function POST(request: NextRequest) {
         if (cachedResult) {
             return NextResponse.json(cachedResult);
         }
-
-        console.log(
-            `🔍 Icon search request: query="${query}", category=${category || 'all'}, limit=${limit}`
-        );
 
         // Execute API call with timeout
         const response = await executeWithTimeout((signal) =>
@@ -83,9 +78,6 @@ export async function POST(request: NextRequest) {
         }
 
         const searchResult = response.data as SearchResult;
-        console.log(
-            `✅ Icon search success: found ${searchResult.icons.length} results for "${query}" (total: ${searchResult.total})`
-        );
 
         // Cache the result (async, don't block response)
         saveToCache(cacheKey, searchResult, ICON_CACHE_CONFIG.ICONS_TTL_SECONDS);

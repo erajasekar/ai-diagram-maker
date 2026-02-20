@@ -36,7 +36,6 @@ export async function tryGetFromCache<T>(cacheKey: string): Promise<T | null> {
     try {
         const cachedResult = await cache.get(cacheKey);
         if (cachedResult) {
-            console.log(`💾 Cache hit: ${cacheKey}`);
             return JSON.parse(cachedResult) as T;
         }
     } catch (cacheError) {

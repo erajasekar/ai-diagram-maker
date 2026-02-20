@@ -48,7 +48,6 @@ export const customFetch = async <T>(
 
   // Construct full URL
   const fullUrl = url.startsWith('http') ? url : `${API_BASE_URL}${url}`;
-  console.log('ICON_SEARCH_API fullUrl', fullUrl);
 
   // Merge headers
   const headers: Record<string, string> = {

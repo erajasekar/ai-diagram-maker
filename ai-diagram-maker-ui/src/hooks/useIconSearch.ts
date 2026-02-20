@@ -19,6 +19,7 @@ import {
 } from '@/lib/api/icon-api/icons/icons';
 import type { MinimalIcon } from '@/lib/api/icon-api/models/minimalIcon';
 import type { Category as ApiCategory } from '@/lib/api/icon-api/models/category';
+import type { Icon as ApiIcon } from '@/lib/api/icon-api/models/icon';
 import {
   ICON_API_CONFIG,
   ICON_PICKER_UI_CONFIG
@@ -32,6 +33,20 @@ function convertCategory(apiCategory: ApiCategory): Category {
     id: apiCategory.id,
     name: apiCategory.name,
     iconCount: apiCategory.iconCount,
+  };
+}
+
+/**
+ * Convert API Icon to UI Icon (for search results)
+ */
+function convertApiIconToIcon(apiIcon: ApiIcon): Icon {
+  return {
+    id: apiIcon.id,
+    name: apiIcon.name,
+    url: apiIcon.url,
+    categories: [apiIcon.category],
+    source: apiIcon.storageSource === 'terrastruct' ? 'terrastruct' : 'local',
+    tags: apiIcon.subcategory ? [apiIcon.subcategory] : [],
   };
 }
 
@@ -176,7 +191,8 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
 
     if (shouldSearch) {
       if (!searchResponse || searchResponse.status !== 200) return [];
-      iconsToDisplay = searchResponse.data.icons;
+      // Convert API Icons to UI Icons
+      iconsToDisplay = searchResponse.data.icons.map(convertApiIconToIcon);
     } else if (shouldFetchByCategory) {
       iconsToDisplay = categoryIconsArray;
     }
@@ -211,8 +227,6 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
 
   const handleSetSelectedCategory = useCallback((categoryId: string | null) => {
     setSelectedCategory(categoryId);
-    // Optionally clear search when changing category
-    // clearSearch();
   }, []);
 
   const loadMore = useCallback(() => {

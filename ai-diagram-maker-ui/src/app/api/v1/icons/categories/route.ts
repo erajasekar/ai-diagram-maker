@@ -31,8 +31,6 @@ export async function GET() {
             return NextResponse.json(cachedResult);
         }
 
-        console.log('🔍 Fetching icon categories...');
-
         // Execute API call with timeout
         const response = await executeWithTimeout((signal) =>
             listCategories({ signal })
@@ -51,9 +49,6 @@ export async function GET() {
         }
 
         const categoryResult = response.data as CategoryListResult;
-        console.log(
-            `✅ Categories fetch success: ${categoryResult.categories.length} categories found`
-        );
 
         // Cache the result (async, don't block response)
         saveToCache(
