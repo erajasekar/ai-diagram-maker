@@ -144,7 +144,10 @@ export function IconPickerModal({
           {/* Show categories when no category selected and no search */}
           {!showIcons ? (
             <>
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">All Categories</h3>
+              <div className="mb-4">
+                <h3 className="text-md font-bold text-gray-800 mb-1">All Categories</h3>
+                <p className="text-xs text-gray-500">Click on a category to browse icons</p>
+              </div>
               <CategorySelector
                 categories={categories}
                 selectedCategory={selectedCategory}

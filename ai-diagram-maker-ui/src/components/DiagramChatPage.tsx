@@ -880,9 +880,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             </div>
           )}
 
-          {/* Icon Picker Modal - Positioned above bottom buttons, centered */}
+          {/* Icon Picker Modal - Positioned above bottom buttons, slightly right of center */}
           {iconPicker.isOpen && (
-            <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-50">
+            <div className="absolute bottom-20 left-1/2 -translate-x-1/10 z-50">
               <IconPickerModal
                 isOpen={iconPicker.isOpen}
                 onClose={iconPicker.closePicker}
@@ -893,10 +893,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             </div>
           )}
 
-          {/* Icon Picker Button - Bottom center, stacked below modal when open */}
+          {/* Icon Picker Button - Bottom, slightly right of center, stacked below modal when open */}
           {/* Only show if node has an icon (not just container with child icons) */}
           {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && (
-            <div className="absolute left-1/2 bottom-2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
+            <div className="absolute left-1/2 -translate-x-1/10 bottom-2 z-40 flex flex-col items-center pointer-events-none">
               <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center gap-2 pointer-events-auto">
                 <Button
                   onClick={() => {
