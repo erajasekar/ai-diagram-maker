@@ -11,38 +11,16 @@ import { IconSearchInput } from './IconSearchInput';
 import { CategorySelector } from './CategorySelector';
 import { IconGrid } from './IconGrid';
 import { useIconSearch } from '@/hooks/useIconSearch';
-
+import { cn } from '@/lib/utils';
 import type { IconPickerModalProps, Icon } from '@/lib/types/icon-picker.types';
-import { formatIconName } from '@/lib/utils/icon-picker-utils';
-
-/**
- * Extract icon name from URL for pre-filling search
- * @param iconUrl - The icon URL to extract name from
- * @returns Extracted icon name or empty string
- */
-function extractIconNameFromUrl(iconUrl: string | null): string {
-  if (!iconUrl) return '';
-
-  try {
-    // Decode URL to handle encoded characters
-    const decoded = decodeURIComponent(iconUrl);
-
-    // Get the last segment (filename)
-    const segments = decoded.split('/');
-    const filename = segments[segments.length - 1];
-
-    // Remove .svg extension
-    const nameWithoutExt = filename.replace(/\.svg$/i, '');
-
-    // Replace hyphens and underscores with spaces
-    const formatted = nameWithoutExt.replace(/[-_]/g, ' ');
-
-    return formatted;
-  } catch (error) {
-    console.warn('Failed to extract icon name from URL:', error);
-    return '';
-  }
-}
+import { 
+  extractIconNameFromUrl, 
+  formatIconUrlForDisplay 
+} from '@/lib/utils/icon-picker-utils';
+import { 
+  ICON_PICKER_UI_CONFIG, 
+  ICON_API_CONFIG 
+} from '@/lib/constants/icon-picker-constants';
 
 export function IconPickerModal({
   isOpen,
@@ -69,8 +47,8 @@ export function IconPickerModal({
     isFetchingMore,
   } = useIconSearch({
     defaultCategory: null,
-    debounceMs: 300,
-    limit: 50, // page size; user can load more
+    debounceMs: ICON_PICKER_UI_CONFIG.SEARCH_DEBOUNCE_MS,
+    limit: ICON_API_CONFIG.PAGE_SIZE,
   });
 
   // Pre-fill search query when modal opens with a current icon URL
@@ -108,7 +86,11 @@ export function IconPickerModal({
   if (!isOpen) return null;
 
   return (
-    <div className="border border-border bg-background flex flex-col shadow-2xl rounded-lg" style={{ width: '400px', height: '450px' }}>
+    <div className={cn(
+      'border border-border bg-background flex flex-col shadow-2xl rounded-lg',
+      ICON_PICKER_UI_CONFIG.MODAL_WIDTH,
+      ICON_PICKER_UI_CONFIG.MODAL_HEIGHT
+    )}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
         <div>
@@ -229,25 +211,9 @@ export function IconPickerModal({
       <div className="px-6 py-4 border-t border-border bg-gray-50/50">
         <div className="text-sm text-gray-600">
           {currentIconUrl && (
-            (() => {
-              // Decode URL and format for display
-              try {
-                const decoded = decodeURIComponent(currentIconUrl);
-                const segments = decoded.split('/');
-                const last = segments[segments.length - 1].replace(/\.svg$/i, '');
-                return (
-                  <span>
-                    Current: <span className="text-xs font-medium">{formatIconName(last)}</span>
-                  </span>
-                );
-              } catch {
-                return (
-                  <span>
-                    Current: <span className="text-xs font-medium">{currentIconUrl}</span>
-                  </span>
-                );
-              }
-            })()
+            <span>
+              Current: <span className="text-xs font-medium">{formatIconUrlForDisplay(currentIconUrl)}</span>
+            </span>
           )}
         </div>
       </div>

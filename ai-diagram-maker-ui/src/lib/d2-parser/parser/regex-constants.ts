@@ -196,3 +196,16 @@ export const buildEdgeConnectionPattern = (escapedNodeId: string): RegExp =>
         `[a-zA-Z_][\\w\\-]*\\s*(->|<-|--|<->)\\s*${escapedNodeId}($|\\s|:)`,
         'gm'
     );
+
+// Icon Picker regex patterns
+/** Matches .svg file extension (case-insensitive) */
+export const SVG_EXTENSION_REGEX = /\.svg$/i;
+
+/** Matches hyphens and underscores in icon names */
+export const ICON_NAME_SEPARATOR_REGEX = /[-_]/g;
+
+/** Matches numeric prefix in icon names (e.g., "001 ", "002-", "003_") */
+export const ICON_NUMERIC_PREFIX_REGEX = /^\d+[-_\s]+/;
+
+/** Matches word separators in icon names (spaces, hyphens, underscores) */
+export const ICON_WORD_SEPARATOR_REGEX = /[\s-_]+/;

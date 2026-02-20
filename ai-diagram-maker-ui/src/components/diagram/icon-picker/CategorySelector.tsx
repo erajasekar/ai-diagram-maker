@@ -7,6 +7,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { CategorySelectorProps } from '@/lib/types/icon-picker.types';
+import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 
 export function CategorySelector({
   categories,
@@ -18,7 +19,7 @@ export function CategorySelector({
   if (isLoading) {
     return (
       <div className="space-y-1">
-        {Array.from({ length: 6 }).map((_, index) => (
+        {Array.from({ length: ICON_PICKER_UI_CONFIG.SKELETON_CATEGORY_COUNT }).map((_, index) => (
           <Skeleton key={index} className="h-12 w-full rounded-lg" />
         ))}
       </div>

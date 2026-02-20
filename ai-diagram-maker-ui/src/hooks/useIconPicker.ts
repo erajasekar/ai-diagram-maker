@@ -10,6 +10,7 @@ import type {
   IconReplacementResult,
 } from '@/lib/types/icon-picker.types';
 import { replaceNodeIcon, extractNodeIcon, removeNodeIcon } from '@/lib/d2-parser/icon-replacer';
+import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 
 interface UseIconPickerOptions {
   /**
@@ -58,7 +59,7 @@ export function useIconPicker({
     setTimeout(() => {
       setSelectedNodeId(null);
       setCurrentIconUrl(null);
-    }, 200);
+    }, ICON_PICKER_UI_CONFIG.MODAL_CLOSE_DELAY_MS);
   }, []);
 
   /**

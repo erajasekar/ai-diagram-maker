@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { formatIconName } from '@/lib/utils/icon-picker-utils';
 import type { IconCardProps } from '@/lib/types/icon-picker.types';
+import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 
 export function IconCard({
   icon,
@@ -25,6 +26,10 @@ export function IconCard({
       onClick(icon);
     }
   };
+
+  const iconSize = variant === 'default' 
+    ? ICON_PICKER_UI_CONFIG.ICON_SIZE_DEFAULT 
+    : ICON_PICKER_UI_CONFIG.ICON_SIZE_COMPACT;
 
   return (
     <button
@@ -72,8 +77,8 @@ export function IconCard({
         <Image
           src={icon.url}
           alt={icon.name}
-          width={variant === 'default' ? 32 : 24}
-          height={variant === 'default' ? 32 : 24}
+          width={iconSize}
+          height={iconSize}
           className="object-contain"
           unoptimized // Since icons are external URLs
         />

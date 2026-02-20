@@ -19,6 +19,10 @@ import {
 } from '@/lib/api/icon-api/icons/icons';
 import type { MinimalIcon } from '@/lib/api/icon-api/models/minimalIcon';
 import type { Category as ApiCategory } from '@/lib/api/icon-api/models/category';
+import { 
+  ICON_API_CONFIG, 
+  ICON_PICKER_UI_CONFIG 
+} from '@/lib/constants/icon-picker-constants';
 
 /**
  * Convert API Category to UI Category
@@ -72,8 +76,8 @@ interface UseIconSearchOptions {
 export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearchReturn {
   const {
     defaultCategory = null,
-    debounceMs = 300,
-    limit = 100, // API max limit is 100
+    debounceMs = ICON_PICKER_UI_CONFIG.SEARCH_DEBOUNCE_MS,
+    limit = ICON_API_CONFIG.DEFAULT_LIMIT,
   } = options;
 
   // State

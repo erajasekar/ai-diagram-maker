@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { IconCard } from './IconCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { IconGridProps } from '@/lib/types/icon-picker.types';
+import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 
 export function IconGrid({
   icons,
@@ -33,7 +34,7 @@ export function IconGrid({
           onLoadMore();
         }
       });
-    }, { rootMargin: '200px' });
+    }, { rootMargin: ICON_PICKER_UI_CONFIG.SCROLL_ROOT_MARGIN });
 
     obs.observe(el);
     return () => obs.disconnect();
@@ -41,8 +42,8 @@ export function IconGrid({
   // Loading state
   if (isLoading) {
     return (
-      <div className="grid grid-cols-6 gap-3 p-4">
-        {Array.from({ length: 24 }).map((_, index) => (
+      <div className={cn('grid gap-3 p-4', ICON_PICKER_UI_CONFIG.SKELETON_GRID_COLUMNS)}>
+        {Array.from({ length: ICON_PICKER_UI_CONFIG.SKELETON_ICON_COUNT }).map((_, index) => (
           <div key={index} className="flex flex-col items-center gap-2">
             <Skeleton className="w-12 h-12 rounded-lg" />
             <Skeleton className="w-16 h-3 rounded" />
@@ -80,7 +81,7 @@ export function IconGrid({
   // Grid of icons
   return (
     <div className="p-4">
-      <div className="grid grid-cols-5 gap-3">
+      <div className={cn('grid gap-3', ICON_PICKER_UI_CONFIG.GRID_COLUMNS)}>
         {icons.map((icon) => (
           <IconCard
             key={`${icon.source}-${icon.id}`}
