@@ -498,7 +498,7 @@ export function nodeHasIcon(d2Code: string, nodeId: string, preferredStartLine?:
 
     // For nested nodes (e.g., "aws_cloud.vpc.ec2_group.ec2_2"), extract the local node name
     const localNodeId = cleanedNodeId.includes('.') ? cleanedNodeId.split('.').pop()! : cleanedNodeId;
-    
+
     const lines = d2Code.split('\n');
     const escapedNodeId = escapeRegexChars(localNodeId);
     // Use regex builder function to match node block with optional label

@@ -43,7 +43,7 @@ export function replaceNodeIcon(
 
   // For nested nodes (e.g., "aws_cloud.vpc.ec2_group.ec2_2"), extract the local node name
   const localNodeId = cleanedNodeId.includes('.') ? cleanedNodeId.split('.').pop()! : cleanedNodeId;
-  
+
   // Escape special regex characters in local node ID
   const escapedLocalNodeId = localNodeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -72,7 +72,7 @@ export function replaceNodeIcon(
       const lastLine = lines[lines.length - 1];
       const baseIndent = lastLine.match(/^(\s*)/)?.[1] || '';
       const propertyIndent = baseIndent + '  ';
-      
+
       // Check if the block already has content
       const hasContent = before.trim().endsWith('{') === false;
       const separator = hasContent ? '\n' + propertyIndent : '\n' + propertyIndent;
@@ -92,7 +92,7 @@ export function replaceNodeIcon(
       const baseIndent = prefix.match(/^(\s*)/)?.[1] || '';
       const propertyIndent = baseIndent + '  ';
       const trimmedContent = content.trim();
-      
+
       if (trimmedContent) {
         // Has label: nodeId: "Label" -> nodeId: "Label" { icon: url }
         return `${prefix}${trimmedContent} {\n${propertyIndent}icon: "${newIconUrl}"\n${baseIndent}}${lineEnd}`;
@@ -130,9 +130,9 @@ export function extractNodeIcon(d2Code: string, nodeId: string): string | null {
 
   // For nested nodes (e.g., "aws_cloud.vpc.ec2_group.ec2_2"), extract the local node name
   const localNodeId = cleanedNodeId.includes('.') ? cleanedNodeId.split('.').pop()! : cleanedNodeId;
-  
+
   const escapedLocalNodeId = localNodeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  
+
   // Match the node block and extract icon
   // Look for: nodeId: Label { ... icon: "url" ... }
   const nodeBlockRegex = new RegExp(
@@ -194,7 +194,7 @@ export function removeNodeIcon(
 
   // For nested nodes (e.g., "aws_cloud.vpc.ec2_group.ec2_2"), extract the local node name
   const localNodeId = cleanedNodeId.includes('.') ? cleanedNodeId.split('.').pop()! : cleanedNodeId;
-  
+
   // Escape special regex characters in local node ID
   const escapedLocalNodeId = localNodeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -203,11 +203,11 @@ export function removeNodeIcon(
   let inTargetBlock = false;
   let blockDepth = 0;
   let iconLineIndex = -1;
-  
+
   // Find the node block and the icon line within it
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    
+
     // Check if this is the start of our target node block
     const nodeStartMatch = line.match(new RegExp(`^\\s*${escapedLocalNodeId}:\\s*[^{]*\\{`));
     if (nodeStartMatch && !inTargetBlock) {
@@ -215,27 +215,27 @@ export function removeNodeIcon(
       blockDepth = 1;
       continue;
     }
-    
+
     // Track block depth when inside target block
     if (inTargetBlock) {
       // Count opening braces
       const openBraces = (line.match(/\{/g) || []).length;
       const closeBraces = (line.match(/\}/g) || []).length;
-      
+
       // Check if this line contains the icon property
       if (line.match(/^\s*icon:\s*(?:"[^"]*"|[^\s\n}]+)/)) {
         iconLineIndex = i;
       }
-      
+
       blockDepth += openBraces - closeBraces;
-      
+
       // If we've exited the block, stop searching
       if (blockDepth <= 0) {
         break;
       }
     }
   }
-  
+
   // If we found the icon line, remove it
   if (iconLineIndex >= 0) {
     lines.splice(iconLineIndex, 1);

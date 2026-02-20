@@ -16,12 +16,12 @@ interface UseIconPickerOptions {
    * Current D2 code to modify
    */
   d2Code: string;
-  
+
   /**
    * Callback when D2 code is updated
    */
   onCodeUpdate: (newCode: string) => void;
-  
+
   /**
    * Optional callback after icon replacement
    */
@@ -73,7 +73,7 @@ export function useIconPicker({
     try {
       // Replace icon in D2 code
       const updatedCode = replaceNodeIcon(d2Code, selectedNodeId, iconUrl);
-      
+
       // Create result object
       const result: IconReplacementResult = {
         success: true,
@@ -85,7 +85,7 @@ export function useIconPicker({
 
       // Update code
       onCodeUpdate(updatedCode);
-      
+
       // Notify callback if provided
       if (onIconReplaced) {
         onIconReplaced(result);
@@ -95,7 +95,7 @@ export function useIconPicker({
       closePicker();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      
+
       const result: IconReplacementResult = {
         success: false,
         error: errorMessage,
@@ -105,7 +105,7 @@ export function useIconPicker({
       };
 
       console.error('Failed to replace icon:', errorMessage);
-      
+
       // Notify callback even on error
       if (onIconReplaced) {
         onIconReplaced(result);
@@ -118,7 +118,7 @@ export function useIconPicker({
    */
   const handleSvgNodeClick = useCallback((event: SvgNodeClickEvent) => {
     const { nodeId, iconUrl } = event;
-    
+
     if (!nodeId) {
       console.warn('Clicked element has no node ID');
       return;
@@ -141,7 +141,7 @@ export function useIconPicker({
   const deleteIcon = useCallback((nodeId?: string) => {
     // Use provided nodeId or fall back to internal selectedNodeId
     const targetNodeId = nodeId || selectedNodeId;
-    
+
     if (!targetNodeId) {
       console.warn('No node selected for icon deletion');
       return;
@@ -149,11 +149,11 @@ export function useIconPicker({
 
     // Get current icon URL for the target node
     const iconUrl = extractNodeIcon(d2Code, targetNodeId);
-    
+
     try {
       // Remove icon from D2 code
       const updatedCode = removeNodeIcon(d2Code, targetNodeId);
-      
+
       // Create result object
       const result: IconReplacementResult = {
         success: true,
@@ -165,7 +165,7 @@ export function useIconPicker({
 
       // Update code
       onCodeUpdate(updatedCode);
-      
+
       // Notify callback if provided
       if (onIconReplaced) {
         onIconReplaced(result);
@@ -175,7 +175,7 @@ export function useIconPicker({
       closePicker();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      
+
       const result: IconReplacementResult = {
         success: false,
         error: errorMessage,
@@ -185,7 +185,7 @@ export function useIconPicker({
       };
 
       console.error('Failed to delete icon:', errorMessage);
-      
+
       // Notify callback even on error
       if (onIconReplaced) {
         onIconReplaced(result);

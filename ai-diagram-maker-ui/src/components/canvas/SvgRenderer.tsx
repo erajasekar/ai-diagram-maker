@@ -279,7 +279,7 @@ export const SvgRenderer = ({
               );
 
               return modifiedSvg;
-          })()
+            })()
           }}
         />
       </div>
