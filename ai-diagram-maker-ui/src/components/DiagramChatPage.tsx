@@ -21,6 +21,7 @@ import { useChatInterface } from '@/hooks/useChatInterface';
 import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { useIconPicker } from '@/hooks/useIconPicker';
 import { getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
+import { nodeHasIcon } from '@/lib/services/d2-node-extraction';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
 import { type ViewMode } from '@/lib/diagram-types';
@@ -820,6 +821,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 zoomControls.resetZoom();
               }}
               diagramType={getDiagramType(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
+              selectedDiagramId={d2Processor.selectedDiagramId}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);
@@ -852,7 +854,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Widget Panel - Absolutely positioned on right side */}
-          {viewMode === 'code' && (d2Processor.selectedDiagramId || fontSizeEditorOpen) && (
+          {viewMode === 'code' && (d2Processor.selectedDiagramId || fontSizeEditorOpen) && !iconPicker.isOpen && (
             <div className="absolute right-0 top-0 h-full w-80 z-20">
               <D2WidgetPanel
                 d2Code={d2Processor.editableD2Code}
@@ -872,10 +874,24 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             </div>
           )}
 
+          {/* Icon Picker Panel - Compact popup at bottom center */}
+          {viewMode === 'code' && iconPicker.isOpen && (
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-20">
+              <IconPickerModal
+                isOpen={iconPicker.isOpen}
+                onClose={iconPicker.closePicker}
+                onSelectIcon={iconPicker.selectIcon}
+                currentIconUrl={iconPicker.currentIconUrl}
+                nodeId={iconPicker.selectedNodeId}
+              />
+            </div>
+          )}
+
           {/* Icon Picker Button - Bottom center, icon and text, perfectly aligned */}
-          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && (
+          {/* Only show if node has an icon (not just container with child icons) and icon picker is not open */}
+          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && !iconPicker.isOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && (
             <div className="fixed left-3/4 bottom-2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
-              <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center pointer-events-auto">
+              <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center gap-2 pointer-events-auto">
                 <Button
                   onClick={() => {
                     const currentIconUrl = iconPicker.getCurrentIconUrl(d2Processor.selectedDiagramId!, d2Processor.editableD2Code);
@@ -889,6 +905,21 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                   <span className="font-medium text-sm">Change icon</span>
+                </Button>
+                <Button
+                  onClick={() => {
+                    // Delete icon from the node - pass selectedDiagramId
+                    iconPicker.deleteIcon(d2Processor.selectedDiagramId || undefined);
+                    setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
+                  }}
+                  variant="destructive"
+                  className="px-4 py-2 flex items-center gap-2"
+                  title="Delete icon"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  <span className="font-medium text-sm">Delete icon</span>
                 </Button>
               </div>
             </div>
@@ -923,15 +954,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       <OpenDiagramDialog
         open={openDiagramDialogOpen}
         onOpenChange={setOpenDiagramDialogOpen}
-      />
-
-      {/* Icon Picker Modal */}
-      <IconPickerModal
-        isOpen={iconPicker.isOpen}
-        onClose={iconPicker.closePicker}
-        onSelectIcon={iconPicker.selectIcon}
-        currentIconUrl={iconPicker.currentIconUrl}
-        nodeId={iconPicker.selectedNodeId}
       />
     </>
   );

@@ -163,4 +163,98 @@ export function extractNodeIcon(d2Code: string, nodeId: string): string | null {
   return null;
 }
 
+/**
+ * Remove icon property from a specific node in D2 code
+ * 
+ * @param d2Code - The complete D2 diagram code
+ * @param nodeId - The ID of the node to remove icon from (supports nested nodes with dots)
+ * @returns Updated D2 code with the icon removed
+ * 
+ * @example
+ * ```typescript
+ * const code = 'myNode: "Label" { shape: rectangle; icon: "https://example.com/icon.svg" }';
+ * const updated = removeNodeIcon(code, 'myNode');
+ * // Result: 'myNode: "Label" { shape: rectangle }'
+ * ```
+ */
+export function removeNodeIcon(
+  d2Code: string,
+  nodeId: string
+): string {
+  if (!d2Code || !nodeId) {
+    throw new Error('Invalid parameters for removeNodeIcon');
+  }
+
+  // Strip D2 label separator if present (nodeId::Label -> nodeId)
+  let cleanedNodeId = nodeId;
+  const doubleColonIndex = nodeId.indexOf('::');
+  if (doubleColonIndex !== -1) {
+    cleanedNodeId = nodeId.substring(0, doubleColonIndex);
+  }
+
+  // For nested nodes (e.g., "aws_cloud.vpc.ec2_group.ec2_2"), extract the local node name
+  const localNodeId = cleanedNodeId.includes('.') ? cleanedNodeId.split('.').pop()! : cleanedNodeId;
+  
+  // Escape special regex characters in local node ID
+  const escapedLocalNodeId = localNodeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // Split code into lines for precise line removal
+  const lines = d2Code.split('\n');
+  let inTargetBlock = false;
+  let blockDepth = 0;
+  let iconLineIndex = -1;
+  
+  // Find the node block and the icon line within it
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // Check if this is the start of our target node block
+    const nodeStartMatch = line.match(new RegExp(`^\\s*${escapedLocalNodeId}:\\s*[^{]*\\{`));
+    if (nodeStartMatch && !inTargetBlock) {
+      inTargetBlock = true;
+      blockDepth = 1;
+      continue;
+    }
+    
+    // Track block depth when inside target block
+    if (inTargetBlock) {
+      // Count opening braces
+      const openBraces = (line.match(/\{/g) || []).length;
+      const closeBraces = (line.match(/\}/g) || []).length;
+      
+      // Check if this line contains the icon property
+      if (line.match(/^\s*icon:\s*(?:"[^"]*"|[^\s\n}]+)/)) {
+        iconLineIndex = i;
+      }
+      
+      blockDepth += openBraces - closeBraces;
+      
+      // If we've exited the block, stop searching
+      if (blockDepth <= 0) {
+        break;
+      }
+    }
+  }
+  
+  // If we found the icon line, remove it
+  if (iconLineIndex >= 0) {
+    lines.splice(iconLineIndex, 1);
+    return lines.join('\n');
+  }
+
+  // Strategy 2: Handle inline icon (same line as node definition)
+  const inlineIconRegex = new RegExp(
+    `(^\\s*${escapedLocalNodeId}:[^\\n]*?)\\s*(?:;\\s*)?icon:\\s*(?:"[^"]*"|[^\\s\\n}]+)`,
+    'gm'
+  );
+
+  if (inlineIconRegex.test(d2Code)) {
+    return d2Code.replace(inlineIconRegex, '$1');
+  }
+
+  // If no icon found, return original code
+  console.warn(`No icon found for node "${localNodeId}" to remove`);
+  return d2Code;
+}
+
 

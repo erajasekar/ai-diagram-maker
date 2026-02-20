@@ -489,8 +489,18 @@ function escapeRegexChars(str: string): string {
  * Check if node already has an icon
  */
 export function nodeHasIcon(d2Code: string, nodeId: string, preferredStartLine?: number): boolean {
+    // Strip D2 label separator if present (nodeId::Label -> nodeId)
+    let cleanedNodeId = nodeId;
+    const doubleColonIndex = nodeId.indexOf('::');
+    if (doubleColonIndex !== -1) {
+        cleanedNodeId = nodeId.substring(0, doubleColonIndex);
+    }
+
+    // For nested nodes (e.g., "aws_cloud.vpc.ec2_group.ec2_2"), extract the local node name
+    const localNodeId = cleanedNodeId.includes('.') ? cleanedNodeId.split('.').pop()! : cleanedNodeId;
+    
     const lines = d2Code.split('\n');
-    const escapedNodeId = escapeRegexChars(nodeId);
+    const escapedNodeId = escapeRegexChars(localNodeId);
     // Use regex builder function to match node block with optional label
     const nodePattern = buildNodeBlockPattern(escapedNodeId);
 
@@ -500,7 +510,7 @@ export function nodeHasIcon(d2Code: string, nodeId: string, preferredStartLine?:
             // Verify exact match by extracting the node ID
             const nodeIdExtractionPattern = buildNodeIdExtractionPattern(escapedNodeId);
             const nodeIdMatch = line.match(nodeIdExtractionPattern);
-            if (nodeIdMatch && nodeIdMatch[1] === nodeId) {
+            if (nodeIdMatch && nodeIdMatch[1] === localNodeId) {
                 // If a preferred start line is provided, ensure we match that specific block
                 if (typeof preferredStartLine === 'number' && i !== preferredStartLine) {
                     continue;

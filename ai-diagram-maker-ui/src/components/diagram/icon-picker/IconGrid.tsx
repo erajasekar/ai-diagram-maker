@@ -79,7 +79,7 @@ export function IconGrid({
   // Grid of icons
   return (
     <div className="p-4">
-      <div className="grid grid-cols-6 gap-3">
+      <div className="grid grid-cols-5 gap-3">
         {icons.map((icon) => (
           <IconCard
             key={`${icon.source}-${icon.id}`}

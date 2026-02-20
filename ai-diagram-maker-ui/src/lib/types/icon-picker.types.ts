@@ -147,6 +147,7 @@ export interface UseIconPickerReturn {
   openPicker: (nodeId: string, currentIconUrl?: string | null) => void;
   closePicker: () => void;
   selectIcon: (iconUrl: string) => void;
+  deleteIcon: (nodeId?: string) => void;
 
   // Handler for SVG clicks
   handleSvgNodeClick: (event: SvgNodeClickEvent) => void;

@@ -9,7 +9,7 @@ import type {
   SvgNodeClickEvent,
   IconReplacementResult,
 } from '@/lib/types/icon-picker.types';
-import { replaceNodeIcon, extractNodeIcon } from '@/lib/d2-parser/icon-replacer';
+import { replaceNodeIcon, extractNodeIcon, removeNodeIcon } from '@/lib/d2-parser/icon-replacer';
 
 interface UseIconPickerOptions {
   /**
@@ -135,6 +135,64 @@ export function useIconPicker({
     return extractNodeIcon(code, nodeId);
   }, []);
 
+  /**
+   * Delete icon from the currently selected node
+   */
+  const deleteIcon = useCallback((nodeId?: string) => {
+    // Use provided nodeId or fall back to internal selectedNodeId
+    const targetNodeId = nodeId || selectedNodeId;
+    
+    if (!targetNodeId) {
+      console.warn('No node selected for icon deletion');
+      return;
+    }
+
+    // Get current icon URL for the target node
+    const iconUrl = extractNodeIcon(d2Code, targetNodeId);
+    
+    try {
+      // Remove icon from D2 code
+      const updatedCode = removeNodeIcon(d2Code, targetNodeId);
+      
+      // Create result object
+      const result: IconReplacementResult = {
+        success: true,
+        updatedCode,
+        nodeId: targetNodeId,
+        oldIconUrl: iconUrl,
+        newIconUrl: null,
+      };
+
+      // Update code
+      onCodeUpdate(updatedCode);
+      
+      // Notify callback if provided
+      if (onIconReplaced) {
+        onIconReplaced(result);
+      }
+
+      // Close picker
+      closePicker();
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      
+      const result: IconReplacementResult = {
+        success: false,
+        error: errorMessage,
+        nodeId: targetNodeId,
+        oldIconUrl: iconUrl,
+        newIconUrl: null,
+      };
+
+      console.error('Failed to delete icon:', errorMessage);
+      
+      // Notify callback even on error
+      if (onIconReplaced) {
+        onIconReplaced(result);
+      }
+    }
+  }, [selectedNodeId, d2Code, currentIconUrl, onCodeUpdate, onIconReplaced, closePicker]);
+
   return {
     isOpen,
     selectedNodeId,
@@ -142,6 +200,7 @@ export function useIconPicker({
     openPicker,
     closePicker,
     selectIcon,
+    deleteIcon,
     handleSvgNodeClick,
     getCurrentIconUrl,
   };

@@ -207,6 +207,8 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
 
   const handleSetSelectedCategory = useCallback((categoryId: string | null) => {
     setSelectedCategory(categoryId);
+    // Optionally clear search when changing category
+    // clearSearch();
   }, []);
 
   const loadMore = useCallback(() => {

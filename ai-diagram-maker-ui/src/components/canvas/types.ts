@@ -18,6 +18,7 @@ export interface SvgRendererProps {
     className?: string;
     viewMode?: 'chat' | 'code';
     diagramType?: DiagramType;
+    selectedDiagramId?: string | null;
 }
 
 export interface ZoomControlsProps {
@@ -58,6 +59,7 @@ export interface DiagramCanvasProps {
     onElementClick?: (id: string, isTextClick?: boolean) => void;
     onIconClick?: (nodeId: string, iconUrl: string | null, element: SVGElement) => void;
     diagramType?: DiagramType;
+    selectedDiagramId?: string | null;
 }
 
 export interface DiagramCanvasHeaderProps {

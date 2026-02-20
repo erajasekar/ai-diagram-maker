@@ -37,6 +37,7 @@ export async function POST(request: NextRequest) {
 
         // Parse request body
         const body = await request.json() as SearchRequest;
+        console.log('🔍 Search request body:', JSON.stringify(body));
 
         const { query, category, limit = 100 } = body;
 
@@ -55,11 +56,14 @@ export async function POST(request: NextRequest) {
         try {
             const cachedResult = await cache.get(cacheKey);
             if (cachedResult) {
+                console.log(`💾 Cache hit for icon search: "${query}"`);
                 return NextResponse.json(JSON.parse(cachedResult));
             }
         } catch (cacheError) {
             console.warn('⚠️ Cache read error, continuing with search:', cacheError);
         }
+
+        console.log(`🔍 Icon search request: query="${query}", category=${category || 'all'}, limit=${limit}`);
 
         // Create abort controller for timeout
         const controller = new AbortController();
@@ -93,6 +97,7 @@ export async function POST(request: NextRequest) {
             }
 
             const searchResult = response.data as SearchResult;
+            console.log(`✅ Icon search success: found ${searchResult.icons.length} results for "${query}" (total: ${searchResult.total})`);
 
             // Cache the result (async, don't block response)
             cache.set(cacheKey, JSON.stringify(searchResult), CACHE_TTL_SECONDS)

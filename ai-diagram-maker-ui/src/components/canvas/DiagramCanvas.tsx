@@ -33,7 +33,8 @@ export const DiagramCanvas = ({
   onResetZoom,
   onElementClick,
   onIconClick,
-  diagramType
+  diagramType,
+  selectedDiagramId
 }: DiagramCanvasProps) => {
   // Disable dragging when in code mode to allow reliable element clicking
   const isDragEnabled = viewMode === 'chat';
@@ -102,6 +103,7 @@ export const DiagramCanvas = ({
             onIconClick={onIconClick}
             viewMode={viewMode}
             diagramType={diagramType}
+            selectedDiagramId={selectedDiagramId}
           />
 
           {/* Zoom Controls positioned at bottom-right of canvas */}

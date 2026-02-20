@@ -31,11 +31,14 @@ export async function GET() {
         try {
             const cachedResult = await cache.get(CACHE_KEY);
             if (cachedResult) {
+                console.log('💾 Cache hit for icon categories');
                 return NextResponse.json(JSON.parse(cachedResult));
             }
         } catch (cacheError) {
             console.warn('⚠️ Cache read error, continuing with API call:', cacheError);
         }
+
+        console.log('🔍 Fetching icon categories...');
 
         // Create abort controller for timeout
         const controller = new AbortController();
@@ -62,6 +65,7 @@ export async function GET() {
             }
 
             const categoryResult = response.data as CategoryListResult;
+            console.log(`✅ Categories fetch success: ${categoryResult.categories.length} categories found`);
 
             // Cache the result (async, don't block response)
             cache.set(CACHE_KEY, JSON.stringify(categoryResult), CACHE_TTL_SECONDS)

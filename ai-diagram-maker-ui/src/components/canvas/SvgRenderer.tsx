@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from 'react';
 import { findElementIdInDomTree, isEdgePattern, extractIdsFromClasses } from '@/lib/svg-element-selection';
 import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { getNodeIdFromSvgElement, isIconElement } from '@/lib/d2-parser/svg-node-mapper';
@@ -15,8 +16,87 @@ export const SvgRenderer = ({
   onIconClick,
   className = "bg-muted/30",
   viewMode = 'chat',
-  diagramType
+  diagramType,
+  selectedDiagramId
 }: SvgRendererProps) => {
+  // Highlight the selected icon in the diagram
+  useEffect(() => {
+    if (!svgWrapperRef.current || !selectedDiagramId) {
+      // Remove any existing highlights and reset styles
+      const highlightedIcons = svgWrapperRef.current?.querySelectorAll('.icon-highlighted');
+      highlightedIcons?.forEach(icon => {
+        icon.classList.remove('icon-highlighted');
+        (icon as HTMLElement).style.outline = '';
+        (icon as HTMLElement).style.outlineOffset = '';
+        (icon as HTMLElement).style.borderRadius = '';
+      });
+      return;
+    }
+
+    const wrapper = svgWrapperRef.current;
+
+    // Remove previous highlights and reset styles
+    const previousHighlights = wrapper.querySelectorAll('.icon-highlighted');
+    previousHighlights.forEach(el => {
+      el.classList.remove('icon-highlighted');
+      // Reset inline styles
+      (el as HTMLElement).style.outline = '';
+      (el as HTMLElement).style.outlineOffset = '';
+      (el as HTMLElement).style.borderRadius = '';
+    });
+
+    // Find all SVG image elements (icons)
+    const allIcons = wrapper.querySelectorAll('image');
+
+    // Clean selectedDiagramId (remove label if present)
+    const cleanSelectedId = selectedDiagramId.indexOf('::') !== -1
+      ? selectedDiagramId.substring(0, selectedDiagramId.indexOf('::'))
+      : selectedDiagramId;
+
+    // Extract local node name from nested path (e.g., aws_cloud.vpc.ec2_group.ec2_2 → ec2_2)
+    const localNodeId = cleanSelectedId.includes('.')
+      ? cleanSelectedId.split('.').pop()!
+      : cleanSelectedId;
+
+    console.log('🎯 [Icon Highlight] Searching for icon to highlight');
+    console.log('   Selected ID:', selectedDiagramId);
+    console.log('   Clean ID:', cleanSelectedId);
+    console.log('   Local ID:', localNodeId);
+    console.log('   Total icons found:', allIcons.length);
+
+    let matched = false;
+    for (const icon of allIcons) {
+      const nodeId = getNodeIdFromSvgElement(icon as SVGElement);
+      console.log('   Checking icon nodeId:', nodeId);
+
+      // Try multiple matching strategies
+      if (nodeId && (
+        nodeId === cleanSelectedId ||
+        nodeId === localNodeId ||
+        nodeId === selectedDiagramId ||
+        // Try matching with full nested path
+        cleanSelectedId.endsWith(nodeId) ||
+        // Try matching local node at the end of nested path
+        cleanSelectedId.endsWith('.' + nodeId)
+      )) {
+        console.log('   ✅ MATCHED! Highlighting icon with nodeId:', nodeId);
+
+        // Apply border box styling (SVG-compatible)
+        icon.style.outline = '4px solid #8b5cf6';
+        icon.style.outlineOffset = '4px';
+        icon.style.borderRadius = '4px';
+        icon.classList.add('icon-highlighted');
+
+        matched = true;
+        break;
+      }
+    }
+
+    if (!matched) {
+      console.log('   ❌ No matching icon found');
+    }
+  }, [selectedDiagramId, compiledSvg, svgWrapperRef]);
+
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (hasDragged) {
       return;
@@ -31,7 +111,7 @@ export const SvgRenderer = ({
     // or if we clicked on a parent containing an icon
     if (onIconClick && target instanceof SVGElement) {
       let iconElement: SVGElement | null = null;
-      
+
       // Check if the target itself is an icon
       if (isIconElement(target)) {
         iconElement = target;
@@ -42,18 +122,18 @@ export const SvgRenderer = ({
           iconElement = imageChild;
         }
       }
-      
+
       if (iconElement) {
         // Try to get node ID from the icon element first, then from parent
         let nodeId = getNodeIdFromSvgElement(iconElement);
-        
+
         // If not found on icon, try the clicked element (parent)
         if (!nodeId && target !== iconElement) {
           nodeId = getNodeIdFromSvgElement(target);
         }
-        
+
         const iconUrl = iconElement.getAttribute('href') || iconElement.getAttribute('xlink:href');
-        
+
         if (nodeId && iconUrl) {
           // Prevent default element click handling for icon clicks
           event.stopPropagation();
@@ -193,11 +273,13 @@ export const SvgRenderer = ({
               // Add cursor style to all SVG elements
               modifiedSvg = modifiedSvg.replace(
                 STYLE_TAG_REGEX,
-                `<style>* { cursor: ${cursorStyle} !important; }`
+                `<style>
+                  * { cursor: ${cursorStyle} !important; }
+                </style>`
               );
 
               return modifiedSvg;
-            })()
+          })()
           }}
         />
       </div>
