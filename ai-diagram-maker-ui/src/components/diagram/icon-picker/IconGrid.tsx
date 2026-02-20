@@ -18,6 +18,7 @@ export function IconGrid({
   hasMore = false,
   onLoadMore,
   isLoadingMore = false,
+  onShowAll,
 }: IconGridProps) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
@@ -91,10 +92,17 @@ export function IconGrid({
         ))}
       </div>
 
-      {/* Result count */}
-      <div className="mt-4 text-center text-sm text-gray-500">
-        Showing {icons.length} icon{icons.length !== 1 ? 's' : ''}
-      </div>
+      {/* Show all button */}
+      {onShowAll && (
+        <div className="mt-4 text-center">
+          <button
+            onClick={onShowAll}
+            className="text-sm text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors"
+          >
+            Show all
+          </button>
+        </div>
+      )}
       {/* Infinite scroll sentinel */}
       <div className="h-1" />
       <div ref={sentinelRef} />

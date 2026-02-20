@@ -69,6 +69,7 @@ export interface IconGridProps {
   hasMore?: boolean;
   onLoadMore?: () => void;
   isLoadingMore?: boolean;
+  onShowAll?: () => void;
 }
 
 /**
@@ -131,7 +132,7 @@ export interface IconReplacementResult {
   error?: string;
   nodeId: string;
   oldIconUrl: string | null;
-  newIconUrl: string;
+  newIconUrl: string | null;
 }
 
 /**

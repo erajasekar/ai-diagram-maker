@@ -214,17 +214,23 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       d2Processor.saveD2Code(newCode);
       d2Processor.compileD2Code(newCode, false);
     }, [d2Processor]),
-    onIconReplaced: useCallback((result: { success: boolean; nodeId: string; error?: string }) => {
+    onIconReplaced: useCallback((result: { success: boolean; nodeId: string; error?: string; newIconUrl?: string | null }) => {
       if (result.success) {
         // Hide the change button for the node that was just updated
         setLastIconUpdatedNodeId(result.nodeId);
+
+        // Determine if it was a delete or update operation
+        const isDelete = result.newIconUrl === null;
+        const message = isDelete
+          ? `Icon deleted for ${result.nodeId}`
+          : `Icon updated for ${result.nodeId}`;
 
         // Use a custom-styled toast so it matches the app theme: white
         // background with theme-primary colored text.
         toast.custom(() => (
           <div className="flex items-center gap-3 bg-white text-primary border border-border shadow-lg rounded-md px-4 py-2">
             <CheckCircle className="w-5 h-5" />
-            <div className="text-sm font-medium">Icon updated for {result.nodeId}</div>
+            <div className="text-sm font-medium">{message}</div>
           </div>
         ), { duration: 4000 });
       } else {
@@ -874,9 +880,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             </div>
           )}
 
-          {/* Icon Picker Panel - Compact popup at bottom center */}
-          {viewMode === 'code' && iconPicker.isOpen && (
-            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-20">
+          {/* Icon Picker Modal - Positioned above bottom buttons, centered */}
+          {iconPicker.isOpen && (
+            <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-50">
               <IconPickerModal
                 isOpen={iconPicker.isOpen}
                 onClose={iconPicker.closePicker}
@@ -887,10 +893,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             </div>
           )}
 
-          {/* Icon Picker Button - Bottom center, icon and text, perfectly aligned */}
-          {/* Only show if node has an icon (not just container with child icons) and icon picker is not open */}
-          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && !iconPicker.isOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && (
-            <div className="fixed left-3/4 bottom-2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
+          {/* Icon Picker Button - Bottom center, stacked below modal when open */}
+          {/* Only show if node has an icon (not just container with child icons) */}
+          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && (
+            <div className="absolute left-1/2 bottom-2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
               <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center gap-2 pointer-events-auto">
                 <Button
                   onClick={() => {
@@ -898,13 +904,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                     iconPicker.openPicker(d2Processor.selectedDiagramId!, currentIconUrl);
                   }}
                   variant="outline"
-                  className="px-4 py-2 flex items-center gap-2"
+                  className="px-3 py-2"
                   title="Change icon"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
-                  <span className="font-medium text-sm">Change icon</span>
                 </Button>
                 <Button
                   onClick={() => {
@@ -913,13 +918,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                     setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
                   }}
                   variant="destructive"
-                  className="px-4 py-2 flex items-center gap-2"
+                  className="px-3 py-2"
                   title="Delete icon"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
-                  <span className="font-medium text-sm">Delete icon</span>
                 </Button>
               </div>
             </div>

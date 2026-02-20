@@ -212,6 +212,10 @@ export function IconPickerModal({
                 hasMore={hasMore}
                 onLoadMore={loadMore}
                 isLoadingMore={isFetchingMore}
+                onShowAll={() => {
+                  setSelectedCategory(null);
+                  clearSearch();
+                }}
               />
             </>
           )}
