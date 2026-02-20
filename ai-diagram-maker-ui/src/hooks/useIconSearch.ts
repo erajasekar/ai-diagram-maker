@@ -19,9 +19,9 @@ import {
 } from '@/lib/api/icon-api/icons/icons';
 import type { MinimalIcon } from '@/lib/api/icon-api/models/minimalIcon';
 import type { Category as ApiCategory } from '@/lib/api/icon-api/models/category';
-import { 
-  ICON_API_CONFIG, 
-  ICON_PICKER_UI_CONFIG 
+import {
+  ICON_API_CONFIG,
+  ICON_PICKER_UI_CONFIG
 } from '@/lib/constants/icon-picker-constants';
 
 /**

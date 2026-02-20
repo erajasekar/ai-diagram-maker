@@ -27,8 +27,8 @@ export function IconCard({
     }
   };
 
-  const iconSize = variant === 'default' 
-    ? ICON_PICKER_UI_CONFIG.ICON_SIZE_DEFAULT 
+  const iconSize = variant === 'default'
+    ? ICON_PICKER_UI_CONFIG.ICON_SIZE_DEFAULT
     : ICON_PICKER_UI_CONFIG.ICON_SIZE_COMPACT;
 
   return (
@@ -41,24 +41,24 @@ export function IconCard({
         'group relative flex flex-col items-center justify-between',
         'rounded-lg border-2 transition-all duration-200',
         'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
-        
+
         // Square dimensions
         'aspect-square w-full',
-        
+
         // Variant: default
         variant === 'default' && 'p-2',
-        
+
         // Variant: compact
         variant === 'compact' && 'p-1.5',
-        
+
         // Hover state
         'hover:border-blue-400 hover:bg-blue-50 hover:shadow-md',
-        
+
         // Selected state
         isSelected
           ? 'border-blue-600 bg-blue-100 shadow-md'
           : 'border-gray-200 bg-white',
-        
+
         // Cursor
         'cursor-pointer'
       )}

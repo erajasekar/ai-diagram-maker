@@ -18,13 +18,13 @@ import {
 export function formatIconName(name: string): string {
   // Remove numeric prefix (e.g., "001 ", "002-", "003_")
   let cleaned = name.replace(ICON_NUMERIC_PREFIX_REGEX, '');
-  
+
   // Capitalize first letter of each word
   cleaned = cleaned
     .split(ICON_WORD_SEPARATOR_REGEX)
     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
-  
+
   return cleaned;
 }
 

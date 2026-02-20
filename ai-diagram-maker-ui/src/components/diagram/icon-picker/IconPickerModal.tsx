@@ -13,13 +13,13 @@ import { IconGrid } from './IconGrid';
 import { useIconSearch } from '@/hooks/useIconSearch';
 import { cn } from '@/lib/utils';
 import type { IconPickerModalProps, Icon } from '@/lib/types/icon-picker.types';
-import { 
-  extractIconNameFromUrl, 
-  formatIconUrlForDisplay 
+import {
+  extractIconNameFromUrl,
+  formatIconUrlForDisplay
 } from '@/lib/utils/icon-picker-utils';
-import { 
-  ICON_PICKER_UI_CONFIG, 
-  ICON_API_CONFIG 
+import {
+  ICON_PICKER_UI_CONFIG,
+  ICON_API_CONFIG
 } from '@/lib/constants/icon-picker-constants';
 
 export function IconPickerModal({
