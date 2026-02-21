@@ -22,6 +22,7 @@ import type { Category as ApiCategory } from '@/lib/api/icon-api/models/category
 import type { Icon as ApiIcon } from '@/lib/api/icon-api/models/icon';
 import {
   ICON_API_CONFIG,
+  ICON_CACHE_CONFIG,
   ICON_PICKER_UI_CONFIG
 } from '@/lib/constants/icon-picker-constants';
 
@@ -109,12 +110,17 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     return () => clearTimeout(timer);
   }, [searchQuery, debounceMs]);
 
-  // Fetch categories using auto-generated hook
+  // Fetch categories using auto-generated hook with long staleTime since categories rarely change
   const {
     data: categoriesResponse,
     isLoading: isLoadingCategories,
     error: categoriesError,
-  } = useListCategories();
+  } = useListCategories({
+    query: {
+      staleTime: ICON_CACHE_CONFIG.CATEGORIES_TTL_SECONDS * 1000,
+      gcTime: ICON_CACHE_CONFIG.CATEGORIES_TTL_SECONDS * 1000,
+    },
+  });
 
   // Convert API categories to UI categories
   const categories: Category[] = useMemo(() => {
@@ -126,7 +132,7 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
   const shouldSearch = debouncedQuery.trim().length > 0;
   const shouldFetchByCategory = !shouldSearch && selectedCategory !== null;
 
-  // Search query using auto-generated function
+  // Search query — cache results for 7 days since icon data rarely changes
   const {
     data: searchResponse,
     isLoading: isSearching,
@@ -139,9 +145,11 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
       limit,
     }),
     enabled: shouldSearch,
+    staleTime: ICON_CACHE_CONFIG.ICONS_TTL_SECONDS * 1000,
+    gcTime: ICON_CACHE_CONFIG.ICONS_TTL_SECONDS * 1000,
   });
 
-  // Category fetch using infinite query for pagination
+  // Category fetch using infinite query for pagination — cache for 7 days since icon data rarely changes
   const {
     data: categoryData,
     isLoading: isLoadingCategoryIcons,
@@ -164,6 +172,8 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
       return nextOffset < total ? nextOffset : undefined;
     },
     initialPageParam: 0,
+    staleTime: ICON_CACHE_CONFIG.ICONS_TTL_SECONDS * 1000,
+    gcTime: ICON_CACHE_CONFIG.ICONS_TTL_SECONDS * 1000,
   });
 
   const isFetchingMore = Boolean(isFetchingNextPage);

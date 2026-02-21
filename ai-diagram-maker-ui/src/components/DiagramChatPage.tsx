@@ -862,18 +862,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             </div>
           )}
 
-          {/* Icon Picker Modal - Positioned above bottom buttons, slightly right of center */}
-          {iconPicker.isOpen && (
-            <div className="absolute bottom-20 left-1/2 -translate-x-1/10 z-50">
-              <IconPickerModal
-                isOpen={iconPicker.isOpen}
-                onClose={iconPicker.closePicker}
-                onSelectIcon={iconPicker.selectIcon}
-                currentIconUrl={iconPicker.currentIconUrl}
-                nodeId={iconPicker.selectedNodeId}
-              />
-            </div>
-          )}
+          {/* Icon Picker Modal - Always mounted to preserve search/category state between opens */}
+          <div className={`absolute bottom-20 left-1/2 -translate-x-1/10 z-50 ${iconPicker.isOpen ? '' : 'pointer-events-none'}`}>
+            <IconPickerModal
+              isOpen={iconPicker.isOpen}
+              onClose={iconPicker.closePicker}
+              onSelectIcon={iconPicker.selectIcon}
+              currentIconUrl={iconPicker.currentIconUrl}
+              nodeId={iconPicker.selectedNodeId}
+            />
+          </div>
 
           {/* Icon Picker Button - Bottom, slightly right of center, stacked below modal when open */}
           {/* Only show if node has an icon (not just container with child icons) */}

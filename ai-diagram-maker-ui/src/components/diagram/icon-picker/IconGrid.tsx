@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { IconGridProps } from '@/lib/types/icon-picker.types';
 import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 
-export function IconGrid({
+export const IconGrid = React.memo(function IconGrid({
   icons,
   selectedIconUrl = null,
   onSelectIcon,
@@ -114,4 +114,4 @@ export function IconGrid({
       )}
     </div>
   );
-}
+});

@@ -4,7 +4,7 @@
  * Renders as an inline side panel instead of a centered modal
  */
 
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 import { IconSearchInput } from './IconSearchInput';
@@ -62,14 +62,14 @@ export function IconPickerModal({
   }, [isOpen, currentIconUrl, setSearchQuery]);
 
   // Handle icon selection
-  const handleSelectIcon = (icon: Icon) => {
+  const handleSelectIcon = useCallback((icon: Icon) => {
     onSelectIcon(icon.url);
-  };
+  }, [onSelectIcon]);
 
   // Handle category selection
-  const handleCategorySelect = (categoryId: string | null) => {
+  const handleCategorySelect = useCallback((categoryId: string | null) => {
     setSelectedCategory(categoryId);
-  };
+  }, [setSelectedCategory]);
 
   // Error display
   const error = categoriesError || iconsError;

@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { CategorySelectorProps } from '@/lib/types/icon-picker.types';
 import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 
-export function CategorySelector({
+export const CategorySelector = React.memo(function CategorySelector({
   categories,
   selectedCategory,
   onSelectCategory,
@@ -72,4 +72,4 @@ export function CategorySelector({
       ))}
     </div>
   );
-}
+});

@@ -11,7 +11,7 @@ import type { IconCardProps } from '@/lib/types/icon-picker.types';
 import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-export function IconCard({
+export const IconCard = React.memo(function IconCard({
   icon,
   isSelected = false,
   onClick,
@@ -31,6 +31,8 @@ export function IconCard({
   const iconSize = variant === 'default'
     ? ICON_PICKER_UI_CONFIG.ICON_SIZE_DEFAULT
     : ICON_PICKER_UI_CONFIG.ICON_SIZE_COMPACT;
+
+  const displayName = formatIconName(icon.name);
 
   return (
     <Tooltip>
@@ -89,7 +91,7 @@ export function IconCard({
                 isSelected && 'text-blue-600 dark:text-blue-400 font-semibold'
               )}
             >
-              {formatIconName(icon.name)}
+              {displayName}
             </p>
           </div>
 
@@ -112,8 +114,8 @@ export function IconCard({
         </button>
       </TooltipTrigger>
       <TooltipContent side="top">
-        {formatIconName(icon.name)}
+        {displayName}
       </TooltipContent>
     </Tooltip>
   );
-}
+});
