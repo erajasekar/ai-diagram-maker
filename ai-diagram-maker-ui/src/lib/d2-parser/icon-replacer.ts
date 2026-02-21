@@ -165,14 +165,15 @@ export function extractNodeIcon(d2Code: string, nodeId: string): string | null {
 
 /**
  * Remove icon property from a specific node in D2 code
+ * Also changes 'shape: image' to 'shape: rectangle' if present, as D2 requires shape: image to have an icon URL
  * 
  * @param d2Code - The complete D2 diagram code
  * @param nodeId - The ID of the node to remove icon from (supports nested nodes with dots)
- * @returns Updated D2 code with the icon removed
+ * @returns Updated D2 code with the icon removed (and shape: image changed to shape: rectangle if present)
  * 
  * @example
  * ```typescript
- * const code = 'myNode: "Label" { shape: rectangle; icon: "https://example.com/icon.svg" }';
+ * const code = 'myNode: "Label" { shape: image; icon: "https://example.com/icon.svg" }';
  * const updated = removeNodeIcon(code, 'myNode');
  * // Result: 'myNode: "Label" { shape: rectangle }'
  * ```
@@ -203,6 +204,7 @@ export function removeNodeIcon(
   let inTargetBlock = false;
   let blockDepth = 0;
   let iconLineIndex = -1;
+  let shapeImageLineIndex = -1;
 
   // Find the node block and the icon line within it
   for (let i = 0; i < lines.length; i++) {
@@ -227,6 +229,12 @@ export function removeNodeIcon(
         iconLineIndex = i;
       }
 
+      // Check if this line contains shape: image
+      // D2 requires shape: image to have an icon URL, so we change it to rectangle when deleting the icon
+      if (line.match(/^\s*shape:\s*image\s*$/)) {
+        shapeImageLineIndex = i;
+      }
+
       blockDepth += openBraces - closeBraces;
 
       // If we've exited the block, stop searching
@@ -236,9 +244,25 @@ export function removeNodeIcon(
     }
   }
 
-  // If we found the icon line, remove it
+  // If we found the icon line, remove it (and change shape: image to shape: rectangle)
   if (iconLineIndex >= 0) {
+    // Remove the icon line
     lines.splice(iconLineIndex, 1);
+
+    // If shape: image exists, change it to shape: rectangle
+    if (shapeImageLineIndex >= 0) {
+      // Adjust index if we removed a line before it
+      const adjustedShapeIndex = shapeImageLineIndex > iconLineIndex
+        ? shapeImageLineIndex - 1
+        : shapeImageLineIndex;
+
+      // Replace shape: image with shape: rectangle (preserve indentation)
+      lines[adjustedShapeIndex] = lines[adjustedShapeIndex].replace(
+        /^(\s*)shape:\s*image\s*$/,
+        '$1shape: rectangle'
+      );
+    }
+
     return lines.join('\n');
   }
 
