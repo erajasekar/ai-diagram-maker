@@ -56,8 +56,11 @@ function convertApiIconToIcon(apiIcon: ApiIcon): Icon {
  * MinimalIcon lacks id, keywords, category, etc. so we generate minimal Icon structure
  */
 function convertMinimalIconToIcon(minimalIcon: MinimalIcon, categoryId?: string): Icon {
-  // Generate a simple id from name and url
-  const id = minimalIcon.name.toLowerCase().replace(/\s+/g, '-');
+  // Derive a stable, collision-safe ID from the URL filename (not just the name).
+  // Two icons can share the same display name in different categories/sources,
+  // so the URL-based slug is the only reliably unique identifier available.
+  const urlSlug = minimalIcon.url.split('/').pop()?.replace(/\.svg$/i, '') ?? '';
+  const id = urlSlug || minimalIcon.name.toLowerCase().replace(/\s+/g, '-');
 
   return {
     id,
@@ -176,7 +179,7 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     gcTime: ICON_CACHE_CONFIG.ICONS_TTL_SECONDS * 1000,
   });
 
-  const isFetchingMore = Boolean(isFetchingNextPage);
+  const isFetchingMore = isFetchingNextPage;
 
   // Convert category icons from MinimalIcon[] to Icon[]
   const categoryIconsArray = useMemo(() => {
@@ -240,7 +243,7 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
   }, []);
 
   const loadMore = useCallback(() => {
-    if (fetchNextPage) fetchNextPage();
+    fetchNextPage();
   }, [fetchNextPage]);
 
   const hasMore = useMemo(() => {

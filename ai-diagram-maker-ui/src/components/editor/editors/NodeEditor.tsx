@@ -110,7 +110,7 @@ export function NodeEditor({ element, onChange, isStructuredDiagram, isSequenceD
 
                 <SimpleInputField
                     id="style-stroke-width"
-                    label={diagramIsClass ? 'Stroke Width' : 'Stroke Width'}
+                    label="Stroke Width"
                     type="number"
                     value={String(style['stroke-width'] ?? DEFAULT_STYLES.strokeWidth)}
                     onChange={(value) => updateStyle('stroke-width', value)}

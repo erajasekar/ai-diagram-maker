@@ -5,8 +5,8 @@
  */
 
 import React, { useCallback, useEffect } from 'react';
+import { X, AlertCircle, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
 import { IconSearchInput } from './IconSearchInput';
 import { CategorySelector } from './CategorySelector';
 import { IconGrid } from './IconGrid';
@@ -29,7 +29,6 @@ export function IconPickerModal({
   currentIconUrl = null,
   nodeId = null,
 }: IconPickerModalProps) {
-  // Icon search and filtering logic (with pagination helpers)
   const {
     searchQuery,
     selectedCategory,
@@ -61,17 +60,15 @@ export function IconPickerModal({
     }
   }, [isOpen, currentIconUrl, setSearchQuery]);
 
-  // Handle icon selection
   const handleSelectIcon = useCallback((icon: Icon) => {
     onSelectIcon(icon.url);
   }, [onSelectIcon]);
 
-  // Handle category selection
-  const handleCategorySelect = useCallback((categoryId: string | null) => {
-    setSelectedCategory(categoryId);
-  }, [setSelectedCategory]);
+  const handleShowAll = useCallback(() => {
+    setSelectedCategory(null);
+    clearSearch();
+  }, [setSelectedCategory, clearSearch]);
 
-  // Error display
   const error = categoriesError || iconsError;
 
   // Show icons only when a category is selected or searching
@@ -82,7 +79,6 @@ export function IconPickerModal({
     ? categories.find(c => c.id === selectedCategory)?.name
     : null;
 
-  // Don't render if not open
   if (!isOpen) return null;
 
   return (
@@ -101,13 +97,15 @@ export function IconPickerModal({
             </p>
           )}
         </div>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="text-muted-foreground hover:text-foreground transition-colors"
-          title="Close"
+          className="h-7 w-7 text-muted-foreground hover:text-foreground"
+          aria-label="Close"
         >
-          <X className="w-5 h-5" />
-        </button>
+          <X className="w-4 h-4" />
+        </Button>
       </div>
 
       {/* Search input */}
@@ -133,26 +131,25 @@ export function IconPickerModal({
               <CategorySelector
                 categories={categories}
                 selectedCategory={selectedCategory}
-                onSelectCategory={handleCategorySelect}
+                onSelectCategory={setSelectedCategory}
                 isLoading={isLoadingCategories}
               />
             </>
           ) : (
             <>
               {/* Breadcrumb */}
-              <div className="flex items-center gap-2 mb-4 text-sm">
-                <button
-                  onClick={() => {
-                    setSelectedCategory(null);
-                    clearSearch();
-                  }}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+              <div className="flex items-center gap-1 mb-4 text-sm">
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={handleShowAll}
+                  className="p-0 h-auto text-muted-foreground hover:text-foreground font-normal"
                 >
                   All Categories
-                </button>
+                </Button>
                 {currentCategoryName && (
                   <>
-                    <span className="text-muted-foreground">/</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                     <span className="text-foreground font-medium capitalize">{currentCategoryName}</span>
                   </>
                 )}
@@ -160,22 +157,12 @@ export function IconPickerModal({
 
               {/* Error state */}
               {error && (
-                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div className="mb-4 p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
                   <div className="flex items-start gap-3">
-                    <svg
-                      className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
+                    <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-medium text-red-800">Error loading icons</p>
-                      <p className="text-sm text-red-600 mt-1">{error.message}</p>
+                      <p className="text-sm font-medium text-destructive">Error loading icons</p>
+                      <p className="text-sm text-destructive/80 mt-1">{error.message}</p>
                     </div>
                   </div>
                 </div>
@@ -197,10 +184,7 @@ export function IconPickerModal({
                 hasMore={hasMore}
                 onLoadMore={loadMore}
                 isLoadingMore={isFetchingMore}
-                onShowAll={() => {
-                  setSelectedCategory(null);
-                  clearSearch();
-                }}
+                onShowAll={handleShowAll}
               />
             </>
           )}

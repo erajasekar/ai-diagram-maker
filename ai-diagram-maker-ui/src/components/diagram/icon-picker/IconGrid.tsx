@@ -7,6 +7,7 @@ import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { IconCard } from './IconCard';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import type { IconGridProps } from '@/lib/types/icon-picker.types';
 import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
 
@@ -96,12 +97,14 @@ export const IconGrid = React.memo(function IconGrid({
       {/* Show all button */}
       {onShowAll && (
         <div className="mt-4 text-center">
-          <button
+          <Button
+            variant="link"
+            size="sm"
             onClick={onShowAll}
-            className="text-sm text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors"
+            className="text-sm font-medium"
           >
             Show all
-          </button>
+          </Button>
         </div>
       )}
       {/* Infinite scroll sentinel */}

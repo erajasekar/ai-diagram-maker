@@ -16,16 +16,24 @@ import {
  *      "admin user" -> "Admin User"
  */
 export function formatIconName(name: string): string {
-  // Remove numeric prefix (e.g., "001 ", "002-", "003_")
   let cleaned = name.replace(ICON_NUMERIC_PREFIX_REGEX, '');
 
-  // Capitalize first letter of each word
   cleaned = cleaned
     .split(ICON_WORD_SEPARATOR_REGEX)
     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
 
   return cleaned;
+}
+
+/**
+ * Shared helper: decode a URL and return just the filename without extension.
+ * Throws if decodeURIComponent fails — callers should handle that.
+ */
+function getFilenameFromUrl(url: string): string {
+  const decoded = decodeURIComponent(url);
+  const last = decoded.split('/').pop() ?? '';
+  return last.replace(SVG_EXTENSION_REGEX, '');
 }
 
 /**
@@ -37,20 +45,8 @@ export function extractIconNameFromUrl(iconUrl: string | null): string {
   if (!iconUrl) return '';
 
   try {
-    // Decode URL to handle encoded characters
-    const decoded = decodeURIComponent(iconUrl);
-
-    // Get the last segment (filename)
-    const segments = decoded.split('/');
-    const filename = segments[segments.length - 1];
-
-    // Remove .svg extension
-    const nameWithoutExt = filename.replace(SVG_EXTENSION_REGEX, '');
-
-    // Replace hyphens and underscores with spaces
-    const formatted = nameWithoutExt.replace(ICON_NAME_SEPARATOR_REGEX, ' ');
-
-    return formatted;
+    const nameWithoutExt = getFilenameFromUrl(iconUrl);
+    return nameWithoutExt.replace(ICON_NAME_SEPARATOR_REGEX, ' ');
   } catch (error) {
     console.warn('Failed to extract icon name from URL:', error);
     return '';
@@ -65,10 +61,7 @@ export function extractIconNameFromUrl(iconUrl: string | null): string {
  */
 export function formatIconUrlForDisplay(iconUrl: string): string {
   try {
-    const decoded = decodeURIComponent(iconUrl);
-    const segments = decoded.split('/');
-    const last = segments[segments.length - 1].replace(SVG_EXTENSION_REGEX, '');
-    return formatIconName(last);
+    return formatIconName(getFilenameFromUrl(iconUrl));
   } catch {
     return iconUrl;
   }

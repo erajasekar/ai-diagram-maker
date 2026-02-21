@@ -26,17 +26,6 @@ export interface Category {
 }
 
 /**
- * Icon picker modal state
- */
-export interface IconPickerState {
-  isOpen: boolean;
-  selectedNodeId: string | null;
-  currentIconUrl: string | null;
-  selectedCategory: string | null;
-  searchQuery: string;
-}
-
-/**
  * Icon picker modal props
  */
 export interface IconPickerModalProps {
@@ -97,7 +86,7 @@ export interface IconSearchInputProps {
  */
 export interface IconSearchFilters {
   query?: string;
-  categories?: string[];
+  category?: string;
   tags?: string[];
   source?: 'terrastruct' | 'local' | 'all';
   limit?: number;

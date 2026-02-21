@@ -63,7 +63,7 @@ export const ICON_PICKER_UI_CONFIG = {
     /** Grid columns for icon display */
     GRID_COLUMNS: 'grid-cols-5',
     /** Grid columns for loading skeletons */
-    SKELETON_GRID_COLUMNS: 'grid-cols-6',
+    SKELETON_GRID_COLUMNS: 'grid-cols-5',
     /** Number of skeleton items to show while loading */
     SKELETON_CATEGORY_COUNT: 6,
     SKELETON_ICON_COUNT: 24,
