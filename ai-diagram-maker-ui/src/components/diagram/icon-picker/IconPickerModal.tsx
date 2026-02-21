@@ -127,8 +127,8 @@ export function IconPickerModal({
           {!showIcons ? (
             <>
               <div className="mb-4">
-                <h3 className="text-md font-bold text-gray-800 mb-1">All Categories</h3>
-                <p className="text-xs text-gray-500">Click on a category to browse icons</p>
+                <h3 className="text-md font-bold text-foreground mb-1">All Categories</h3>
+                <p className="text-xs text-muted-foreground">Click on a category to browse icons</p>
               </div>
               <CategorySelector
                 categories={categories}
@@ -146,14 +146,14 @@ export function IconPickerModal({
                     setSelectedCategory(null);
                     clearSearch();
                   }}
-                  className="text-gray-500 hover:text-gray-700 transition-colors"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   All Categories
                 </button>
                 {currentCategoryName && (
                   <>
-                    <span className="text-gray-400">/</span>
-                    <span className="text-gray-700 font-medium capitalize">{currentCategoryName}</span>
+                    <span className="text-muted-foreground">/</span>
+                    <span className="text-foreground font-medium capitalize">{currentCategoryName}</span>
                   </>
                 )}
               </div>
@@ -208,11 +208,11 @@ export function IconPickerModal({
       </div>
 
       {/* Footer with current icon display */}
-      <div className="px-6 py-4 border-t border-border bg-gray-50/50">
-        <div className="text-sm text-gray-600">
+      <div className="px-6 py-4 border-t border-border bg-muted/30">
+        <div className="text-sm text-muted-foreground">
           {currentIconUrl && (
             <span>
-              Current: <span className="text-xs font-medium">{formatIconUrlForDisplay(currentIconUrl)}</span>
+              Current: <span className="text-xs font-medium text-foreground">{formatIconUrlForDisplay(currentIconUrl)}</span>
             </span>
           )}
         </div>

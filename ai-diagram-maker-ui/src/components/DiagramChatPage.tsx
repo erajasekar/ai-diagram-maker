@@ -30,7 +30,7 @@ import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { ICONS_ENABLED_STORAGE_KEY } from '@/lib/constants/icons';
 import { Button } from './ui/button';
-import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, CheckCircle } from 'lucide-react';
+import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, ImageUp, ImageOff } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -216,25 +216,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }, [d2Processor]),
     onIconReplaced: useCallback((result: { success: boolean; nodeId: string; error?: string; newIconUrl?: string | null }) => {
       if (result.success) {
-        // Hide the change button for the node that was just updated
         setLastIconUpdatedNodeId(result.nodeId);
-
-        // Determine if it was a delete or update operation
-        const isDelete = result.newIconUrl === null;
-        const message = isDelete
-          ? `Icon deleted for ${result.nodeId}`
-          : `Icon updated for ${result.nodeId}`;
-
-        // Use a custom-styled toast so it matches the app theme: white
-        // background with theme-primary colored text.
-        toast.custom(() => (
-          <div className="flex items-center gap-3 bg-white text-primary border border-border shadow-lg rounded-md px-4 py-2">
-            <CheckCircle className="w-5 h-5" />
-            <div className="text-sm font-medium">{message}</div>
-          </div>
-        ), { duration: 4000 });
-      } else {
-        toast.error(`Failed to update icon: ${result.error}`);
       }
     }, [setLastIconUpdatedNodeId]),
   });
@@ -907,13 +889,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   className="px-3 py-2"
                   title="Change icon"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
+                  <ImageUp className="w-5 h-5" />
                 </Button>
                 <Button
                   onClick={() => {
-                    // Delete icon from the node - pass selectedDiagramId
                     iconPicker.deleteIcon(d2Processor.selectedDiagramId || undefined);
                     setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
                   }}
@@ -921,9 +900,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   className="px-3 py-2"
                   title="Delete icon"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
+                  <ImageOff className="w-5 h-5" />
                 </Button>
               </div>
             </div>

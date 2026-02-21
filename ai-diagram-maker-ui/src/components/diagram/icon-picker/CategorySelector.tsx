@@ -51,8 +51,8 @@ export function CategorySelector({
             'transition-all duration-200',
             'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
             selectedCategory === category.id
-              ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600'
-              : 'text-gray-700 hover:bg-gray-100'
+              ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-l-4 border-blue-600 dark:border-blue-400'
+              : 'text-foreground hover:bg-accent'
           )}
           title={category.description}
         >
