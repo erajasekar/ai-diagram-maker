@@ -52,6 +52,14 @@ export const SEQUENCE_LINE_EDGE_REGEX = /^(.+?)\s*(?:-->|->|<--|<-|--)\s*(.+?)(?
 export const NESTED_NODE_PATH_REGEX = /\./; // Checks if node ID contains dots (e.g., "vpc.ec2")
 export const REGEX_ESCAPE_PATTERN = /[.*+?^${}()|[\]\\]/g; // Pattern for escaping special regex chars
 
+// SVG node mapper helpers
+export const SVG_NODE_PREFIX_REGEX = /^(node-|shape-|group-)/; // D2 SVG node ID prefixes
+export const SVG_TRAILING_NUMBER_REGEX = /-\d+$/; // Trailing numbers D2 adds for uniqueness
+export const SVG_CLASS_NODE_PATTERN_REGEX = /^node-([^\s]+)$/; // Match class patterns like "node-myNode"
+export const SVG_BASE64_PATTERN_REGEX = /^[A-Za-z0-9+/]+=*$/; // Base64 encoded class names
+export const SVG_VALID_NODE_ID_REGEX = /^[A-Za-z0-9_.\-]+$/; // Valid node ID characters
+export const SVG_WHITESPACE_SPLIT_REGEX = /\s+/; // Split class names by whitespace
+
 // Error parsing helpers
 export const ORIGINAL_ERROR_REGEX = /Original error: (.+)$/i;
 export const ERROR_LOCATION_REGEX = /\w+:\d+:\d+:\s*(.+)/;

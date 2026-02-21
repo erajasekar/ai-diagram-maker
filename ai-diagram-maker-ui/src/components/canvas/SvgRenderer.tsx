@@ -67,6 +67,19 @@ export const SvgRenderer = ({
     let matched = false;
     for (const icon of allIcons) {
       const nodeId = getNodeIdFromSvgElement(icon as SVGElement);
+
+      // Debug: Log all available attributes for this icon element
+      if (!nodeId) {
+        console.log('   ⚠️ Icon with no nodeId detected. Attributes:');
+        console.log('      id:', icon.getAttribute('id'));
+        console.log('      class:', icon.getAttribute('class'));
+        console.log('      aria-label:', icon.getAttribute('aria-label'));
+        console.log('      href:', icon.getAttribute('href') || icon.getAttribute('xlink:href'));
+        console.log('      parent tag:', icon.parentElement?.tagName);
+        console.log('      parent id:', icon.parentElement?.getAttribute('id'));
+        console.log('      parent class:', icon.parentElement?.getAttribute('class'));
+      }
+
       console.log('   Checking icon nodeId:', nodeId);
 
       // Try multiple matching strategies
