@@ -214,7 +214,7 @@ function extractNodeInfo(
 ): { label?: string; shape?: string } {
     // For nested nodes (e.g., "vpc.gce_instance"), extract the local node name
     const localNodeId = nodeId.includes('.') ? nodeId.split('.').pop()! : nodeId;
-    
+
     const lines = d2Code.split('\n');
     let inNodeBlock = false;
     let braceCount = 0;
@@ -288,9 +288,9 @@ function extractNodeInfo(
 export function hasChildren(d2Code: string, nodeId: string): boolean {
     // For nested nodes (e.g., "vpc.gce_instance"), extract the local node name
     const localNodeId = nodeId.includes('.') ? nodeId.split('.').pop()! : nodeId;
-    
+
     console.log('  🔍 [hasChildren] Called for node:', nodeId, '| Local ID:', localNodeId);
-    
+
     const lines = d2Code.split('\n');
     let inNodeBlock = false;
     let braceCount = 0;
@@ -337,7 +337,7 @@ export function hasChildren(d2Code: string, nodeId: string): boolean {
 
     const hasChildren = childrenFound.length > 0;
     console.log('  ', hasChildren ? '✅' : '❌', '[hasChildren] Result for', nodeId, ':', hasChildren, '| Children count:', childrenFound.length);
-    
+
     return hasChildren;
 }
 
