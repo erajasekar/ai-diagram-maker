@@ -118,6 +118,19 @@ export const REMOVE_EDGE_FONT_SIZE_REGEX = /\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\
 /** Matches D2 identifier (left side of arrow) */
 export const LEFT_IDENTIFIER_REGEX = /([A-Za-z0-9_@\-.$]+(?:\.[A-Za-z0-9_@\-.$]+)*)\s*$/;
 
+// Block structure and indentation helpers
+/** Matches opening braces for counting block depth */
+export const OPEN_BRACE_REGEX = /{/g;
+
+/** Matches closing braces for counting block depth */
+export const CLOSE_BRACE_REGEX = /}/g;
+
+/** Finds first non-whitespace character position (for indentation detection) */
+export const FIRST_NON_WHITESPACE_REGEX = /\S/;
+
+/** Matches and removes leading/trailing quotes */
+export const LEADING_TRAILING_QUOTES_REGEX = /^["']|["']$/g;
+
 /** Matches D2 identifier (right side of arrow) */
 export const RIGHT_IDENTIFIER_REGEX = /^\s*([A-Za-z0-9_@\-.$$]+(?:\.[A-Za-z0-9_@\-.$$]+)*)/;
 

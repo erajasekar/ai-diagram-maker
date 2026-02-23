@@ -22,6 +22,7 @@ import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { useIconPicker } from '@/hooks/useIconPicker';
 import { getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 import { nodeHasIcon } from '@/lib/services/d2-node-extraction';
+import { hasChildren } from '@/lib/services/icon-shape-optimizer';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
 import { type ViewMode } from '@/lib/diagram-types';
@@ -30,7 +31,7 @@ import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { ICONS_ENABLED_STORAGE_KEY } from '@/lib/constants/icons';
 import { Button } from './ui/button';
-import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, ImageUp, ImageOff } from 'lucide-react';
+import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, ImageUp, ImageOff, ImagePlus } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -899,6 +900,24 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   title="Delete icon"
                 >
                   <ImageOff className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Add Icon Button - Show for nodes without icon and without nested children */}
+          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && !nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && (
+            <div className="absolute left-1/2 -translate-x-1/10 bottom-2 z-40 flex flex-col items-center pointer-events-none">
+              <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center gap-2 pointer-events-auto">
+                <Button
+                  onClick={() => {
+                    iconPicker.openPicker(d2Processor.selectedDiagramId!, null);
+                  }}
+                  variant="outline"
+                  className="px-3 py-2"
+                  title="Add icon"
+                >
+                  <ImagePlus className="w-5 h-5" />
                 </Button>
               </div>
             </div>

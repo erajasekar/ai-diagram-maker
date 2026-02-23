@@ -15,6 +15,10 @@ import {
     buildEdgeConnectionPattern,
     REGEX_ESCAPE_PATTERN,
     NESTED_NODE_PATH_REGEX,
+    OPEN_BRACE_REGEX,
+    CLOSE_BRACE_REGEX,
+    FIRST_NON_WHITESPACE_REGEX,
+    LEADING_TRAILING_QUOTES_REGEX,
 } from '@/lib/d2-parser/parser/regex-constants';
 import { nodeHasIcon } from './d2-node-extraction';
 
@@ -208,6 +212,9 @@ function extractNodeInfo(
     d2Code: string,
     nodeId: string
 ): { label?: string; shape?: string } {
+    // For nested nodes (e.g., "vpc.gce_instance"), extract the local node name
+    const localNodeId = nodeId.includes('.') ? nodeId.split('.').pop()! : nodeId;
+    
     const lines = d2Code.split('\n');
     let inNodeBlock = false;
     let braceCount = 0;
@@ -215,7 +222,7 @@ function extractNodeInfo(
     let label: string | undefined;
     let shape: string | undefined;
 
-    const escapedNodeId = escapeRegex(nodeId);
+    const escapedNodeId = escapeRegex(localNodeId);
     const nodePattern = buildNodeDefinitionPattern(escapedNodeId);
 
     for (let i = 0; i < lines.length; i++) {
@@ -246,13 +253,13 @@ function extractNodeInfo(
         // If inside node block, look for properties
         if (inNodeBlock && braceCount > 0) {
             // Track braces
-            braceCount += (trimmed.match(/{/g) || []).length;
-            braceCount -= (trimmed.match(/}/g) || []).length;
+            braceCount += (trimmed.match(OPEN_BRACE_REGEX) || []).length;
+            braceCount -= (trimmed.match(CLOSE_BRACE_REGEX) || []).length;
 
             // Extract label property
             const labelMatch = trimmed.match(LABEL_PROPERTY_REGEX);
             if (labelMatch) {
-                label = labelMatch[1].trim().replace(/^["']|["']$/g, '');
+                label = labelMatch[1].trim().replace(LEADING_TRAILING_QUOTES_REGEX, '');
             }
 
             // Extract shape property
@@ -279,6 +286,11 @@ function extractNodeInfo(
  * @returns true if node has children
  */
 export function hasChildren(d2Code: string, nodeId: string): boolean {
+    // For nested nodes (e.g., "vpc.gce_instance"), extract the local node name
+    const localNodeId = nodeId.includes('.') ? nodeId.split('.').pop()! : nodeId;
+    
+    console.log('  🔍 [hasChildren] Called for node:', nodeId, '| Local ID:', localNodeId);
+    
     const lines = d2Code.split('\n');
     let inNodeBlock = false;
     let braceCount = 0;
@@ -288,13 +300,13 @@ export function hasChildren(d2Code: string, nodeId: string): boolean {
     for (const line of lines) {
         const trimmed = line.trim();
 
-        // Find node block start
-        if (!inNodeBlock && trimmed.startsWith(`${nodeId}:`)) {
+        // Find node block start (using local node name)
+        if (!inNodeBlock && trimmed.startsWith(`${localNodeId}:`)) {
             inNodeBlock = true;
             console.log('  📦 Found node block at line:', line);
             if (trimmed.includes('{')) {
                 braceCount = 1;
-                depth = line.search(/\S/); // Indentation level
+                depth = line.search(FIRST_NON_WHITESPACE_REGEX); // Indentation level
                 console.log('  📏 Block depth:', depth);
             }
             continue;
@@ -302,11 +314,11 @@ export function hasChildren(d2Code: string, nodeId: string): boolean {
 
         if (inNodeBlock && braceCount > 0) {
             // Update brace count
-            braceCount += (trimmed.match(/{/g) || []).length;
-            braceCount -= (trimmed.match(/}/g) || []).length;
+            braceCount += (trimmed.match(OPEN_BRACE_REGEX) || []).length;
+            braceCount -= (trimmed.match(CLOSE_BRACE_REGEX) || []).length;
 
             // Check for child nodes (indented more than parent)
-            const lineIndent = line.search(/\S/);
+            const lineIndent = line.search(FIRST_NON_WHITESPACE_REGEX);
             const childMatch = trimmed.match(CHILD_NODE_REGEX);
 
             if (lineIndent > depth && childMatch) {
@@ -323,7 +335,10 @@ export function hasChildren(d2Code: string, nodeId: string): boolean {
         }
     }
 
-    return childrenFound.length > 0;
+    const hasChildren = childrenFound.length > 0;
+    console.log('  ', hasChildren ? '✅' : '❌', '[hasChildren] Result for', nodeId, ':', hasChildren, '| Children count:', childrenFound.length);
+    
+    return hasChildren;
 }
 
 /**
