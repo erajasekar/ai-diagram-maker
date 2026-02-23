@@ -8,15 +8,18 @@
 import { convertToModelMessages, type ModelMessage } from "ai";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
 import { type CustomUIMessage } from "@/types/message-metadata";
-import { D2_LANGUAGE_INSTRUCTIONS } from "@/config/d2-language-instructions";
+import { getD2LanguageInstructions } from "@/config/d2-language-instructions";
 import { DIAGRAM_SYSTEM_PROMPT } from "@/config/diagram-system-prompt";
 import { config } from "@/lib/config";
+import { getThemeById } from "@/config/color-themes";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
   diagramId?: string;
   d2Code?: string;
   workspaceId?: string;
+  colorTheme?: string;
+  colorMode?: 'light' | 'dark';
 }
 
 export interface ProcessedChatRequest {
@@ -83,12 +86,18 @@ export class ChatRequestProcessor {
    * Generate system messages based on request context
    */
   public static generateSystemMessages(
-    diagramId?: string, 
-    d2Code?: string
+    diagramId?: string,
+    d2Code?: string,
+    colorTheme?: string,
+    colorMode?: 'light' | 'dark'
   ): SystemMessage[] {
     const cachingEnabled = this.isCachingEnabled();
     const cacheOptions = cachingEnabled ? this.ANTHROPIC_CACHE_CONTROL : undefined;
-    
+
+    const theme = getThemeById(colorTheme ?? 'slate-blue');
+    const palette = theme[colorMode ?? 'light'];
+    const instructions = getD2LanguageInstructions(palette);
+
     const systemMessages: SystemMessage[] = [
       {
         role: 'system' as const,
@@ -97,7 +106,7 @@ export class ChatRequestProcessor {
       },
       {
         role: 'system' as const,
-        content: D2_LANGUAGE_INSTRUCTIONS,
+        content: instructions,
         providerOptions: cacheOptions,
       }
     ];
@@ -189,8 +198,10 @@ The changes I made:
     
     const modelMessages = this.processMessages(request.messages);
     const systemMessages = this.generateSystemMessages(
-      request.diagramId, 
-      request.d2Code
+      request.diagramId,
+      request.d2Code,
+      request.colorTheme,
+      request.colorMode
     );
 
     return {

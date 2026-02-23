@@ -1,4 +1,25 @@
-export const D2_LANGUAGE_INSTRUCTIONS = `# D2 Language LLM Instructions for Accurate Diagram Generation
+import { type ColorThemePalette } from "@/config/color-themes";
+import { DEFAULT_THEME } from "@/config/color-themes";
+
+export function getD2LanguageInstructions(palette: ColorThemePalette): string {
+  return `# D2 Language LLM Instructions for Accurate Diagram Generation
+
+## Active Color Palette
+Use ONLY these color values. Do not use any other hex color values.
+
+| Role           | Fill                     | Stroke                     |
+|----------------|--------------------------|----------------------------|
+| Primary Node   | ${palette.primaryFill}   | ${palette.primaryStroke}   |
+| Secondary Node | ${palette.secondaryFill} | ${palette.secondaryStroke} |
+| Success Node   | ${palette.successFill}   | ${palette.successStroke}   |
+| Warning Node   | ${palette.warningFill}   | ${palette.warningStroke}   |
+| Error Node     | ${palette.errorFill}     | ${palette.errorStroke}     |
+| Canvas BG      | ${palette.canvasBg}      | —                          |
+| Edge / Arrow   | ${palette.edgeColor}     | —                          |
+| Border Subtle  | ${palette.borderSubtle}  | —                          |
+| Text Primary   | ${palette.textPrimary}   | —                          |
+
+---
 
 ## Core Principles for D2 Code Generation
 
@@ -67,8 +88,8 @@ system: {
 
 # Styling
 database.shape: cylinder
-database.style.fill: "#E0F7FA"      # Storage: light cyan
-database.style.stroke: "#666666"    # Consistent stroke
+database.style.fill: "${palette.successFill}"   # Success Node (storage)
+database.style.stroke: "${palette.successStroke}"
 \`\`\`
 
 ## 2. Available Shapes and Their Use Cases
@@ -111,7 +132,7 @@ database.style.stroke: "#666666"    # Consistent stroke
 
 ### Connection Styling
 \`\`\`d2
-connection.style.stroke: "#666666"     # Consistent stroke color
+connection.style.stroke: "${palette.edgeColor}"
 connection.style.stroke-width: 3
 connection.style.stroke-dash: 5
 \`\`\`
@@ -150,49 +171,59 @@ connection.style.stroke-dash: 5
 
 **ALWAYS apply colors to diagrams** - Never leave diagrams unstyled unless explicitly requested.
 
-#### Context-Based Color Assignment
-Colors should be assigned based on component context and relationships:
+#### Semantic Color Assignment
+Assign colors based on the semantic role of each component:
 
-**Primary Service Colors (Core Application Components):**
-- Light blue shades (\`#E3F2FD\`, \`#BBDEFB\`, \`#90CAF9\`) - Main application services
-- Light green shades (\`#E8F5E8\`, \`#C8E6C8\`, \`#A5D6A7\`) - Data processing, APIs
-- Light purple shades (\`#F3E5F5\`, \`#E1BEE7\`, \`#CE93D8\`) - Authentication, security
+**Primary Node** — fill: \`${palette.primaryFill}\`, stroke: \`${palette.primaryStroke}\`
+Main actors, core services, primary user-facing components (e.g. User, API Gateway, Main Service)
 
-**Infrastructure & External Colors:**
-- Light orange shades (\`#FFF3E0\`, \`#FFE0B2\`, \`#FFCC80\`) - Infrastructure, workers
-- Light red/pink shades (\`#FFEBEE\`, \`#FFCDD2\`, \`#EF9A9A\`) - External services, third-party
-- Light teal shades (\`#E0F2F1\`, \`#B2DFDB\`, \`#80CBC4\`) - Specialized processors
+**Secondary Node** — fill: \`${palette.secondaryFill}\`, stroke: \`${palette.secondaryStroke}\`
+Supporting elements, external dependencies, sub-processes (e.g. External API, Auth Service, CDN)
 
-**Data & Storage Colors:**
-- Light cyan shades (\`#E0F7FA\`, \`#B2EBF2\`, \`#81D4FA\`) - Databases, storage
-- Light lime shades (\`#F9FBE7\`, \`#F0F4C3\`, \`#DCE775\`) - Caches, temporary storage
+**Success Node** — fill: \`${palette.successFill}\`, stroke: \`${palette.successStroke}\`
+Data stores, happy-path terminals, confirmed states (e.g. Database, Cache, Success End)
+
+**Warning Node** — fill: \`${palette.warningFill}\`, stroke: \`${palette.warningStroke}\`
+Decision points, conditional branches, async components (e.g. Gateway, If/Else, Message Queue)
+
+**Error Node** — fill: \`${palette.errorFill}\`, stroke: \`${palette.errorStroke}\`
+Failure paths, exception handlers, critical alerts (e.g. Error Handler, Rejection, Dead-Letter Queue)
 
 #### Color Grouping Rules
-1. **Related components** use similar color families (same hue, different lightness)
-2. **Different systems** use distinct color families
-3. **Data flow direction** can use gradient from light to darker shades
-4. **Critical paths** use slightly more saturated colors
-5. **User-facing components** use warmer, more inviting colors
+1. **Related components** within the same semantic role use the same fill/stroke pair
+2. **Different systems** use distinct semantic roles (Primary vs Secondary) to differentiate ownership
+3. **Data flow direction** can move from Primary → Success (input → stored)
+4. **Critical paths** use the Error role with slightly stronger visual weight
+5. **User-facing components** use the Primary role (warm, prominent)
 
 ### Mandatory Styling Patterns
 
-**Every diagram MUST include styling.** Apply colors systematically based on component context.
+**Every diagram MUST include styling.** Apply colors systematically based on semantic role.
 
 \`\`\`d2
-# Node styling with context-based colors
-user_node.style.fill: "#E3F2FD"        # User-facing: light blue
-user_node.style.stroke: "#666666"       # Consistent stroke
+# Primary Node — main actors and core services
+user_node.style.fill: "${palette.primaryFill}"
+user_node.style.stroke: "${palette.primaryStroke}"
 user_node.style.border-radius: 5
 
-api_node.style.fill: "#E8F5E8"          # API service: light green
-api_node.style.stroke: "#666666"        # Consistent stroke
+# Secondary Node — supporting / external components
+external_node.style.fill: "${palette.secondaryFill}"
+external_node.style.stroke: "${palette.secondaryStroke}"
 
-database_node.style.fill: "#E0F7FA"     # Storage: light cyan
-database_node.style.stroke: "#666666"   # Consistent stroke
+# Success Node — databases and storage
+database_node.style.fill: "${palette.successFill}"
+database_node.style.stroke: "${palette.successStroke}"
+
+# Warning Node — decision points and async queues
+decision_node.style.fill: "${palette.warningFill}"
+decision_node.style.stroke: "${palette.warningStroke}"
+
+# Error Node — failure paths
+error_node.style.fill: "${palette.errorFill}"
+error_node.style.stroke: "${palette.errorStroke}"
 
 # Text styling
 node.style.font-size: 14
-node.style.font-color: white
 
 # Optional enhancements
 important_node.style.shadow: true
@@ -203,33 +234,33 @@ critical_path.style.stroke-width: 2
 
 Always assign appropriate shapes based on component type:
 \`\`\`d2
-user.shape: person              # Human actors
-user.style.fill: "#E3F2FD"      # User-facing: light blue
-user.style.stroke: "#666666"
+user.shape: person             # Human actors
+user.style.fill: "${palette.primaryFill}"
+user.style.stroke: "${palette.primaryStroke}"
 
-database.shape: cylinder        # Data storage
-database.style.fill: "#E0F7FA"  # Storage: light cyan
-database.style.stroke: "#666666"
+database.shape: cylinder       # Data storage
+database.style.fill: "${palette.successFill}"
+database.style.stroke: "${palette.successStroke}"
 
 api.shape: hexagon             # External interfaces
-api.style.fill: "#E8F5E8"       # API: light green
-api.style.stroke: "#666666"
+api.style.fill: "${palette.secondaryFill}"
+api.style.stroke: "${palette.secondaryStroke}"
 
 service.shape: rectangle       # Internal services
-service.style.fill: "#BBDEFB"   # Service: blue shade
-service.style.stroke: "#666666"
+service.style.fill: "${palette.primaryFill}"
+service.style.stroke: "${palette.primaryStroke}"
 
 queue.shape: queue             # Message systems
-queue.style.fill: "#F0F4C3"     # Cache/queue: light lime
-queue.style.stroke: "#666666"
+queue.style.fill: "${palette.warningFill}"
+queue.style.stroke: "${palette.warningStroke}"
 
 decision.shape: diamond        # Decision points
-decision.style.fill: "#FFF3E0"  # Decision: light orange
-decision.style.stroke: "#666666"
+decision.style.fill: "${palette.warningFill}"
+decision.style.stroke: "${palette.warningStroke}"
 
 cloud_service.shape: cloud     # Cloud/external systems
-cloud_service.style.fill: "#FFEBEE"  # External: light pink
-cloud_service.style.stroke: "#666666"
+cloud_service.style.fill: "${palette.secondaryFill}"
+cloud_service.style.stroke: "${palette.secondaryStroke}"
 \`\`\`
 
 ## 5. Layout and Organization Best Practices
@@ -238,39 +269,39 @@ cloud_service.style.stroke: "#666666"
 \`\`\`d2
 # Use containers to group related elements
 frontend_system: Frontend System {
-  style.fill: "#E3F2FD"
-  style.stroke: "#666666"
+  style.fill: "${palette.primaryFill}"
+  style.stroke: "${palette.edgeColor}"
   
   ui: User Interface {
-    style.fill: "#BBDEFB"
-    style.stroke: "#666666"
+    style.fill: "${palette.primaryFill}"
+    style.stroke: "${palette.primaryStroke}"
   }
   state: State Management {
-    style.fill: "#90CAF9"
-    style.stroke: "#666666"
+    style.fill: "${palette.secondaryFill}"
+    style.stroke: "${palette.secondaryStroke}"
   }
   routing: Router {
-    style.fill: "#90CAF9"
-    style.stroke: "#666666"
+    style.fill: "${palette.secondaryFill}"
+    style.stroke: "${palette.secondaryStroke}"
   }
 }
 
 backend_system: Backend System {
-  style.fill: "#E8F5E8"
-  style.stroke: "#666666"
+  style.fill: "${palette.successFill}"
+  style.stroke: "${palette.edgeColor}"
   
   api: REST API {
-    style.fill: "#C8E6C8"
-    style.stroke: "#666666"
+    style.fill: "${palette.primaryFill}"
+    style.stroke: "${palette.primaryStroke}"
   }
   auth: Authentication {
-    style.fill: "#F3E5F5"
-    style.stroke: "#666666"
+    style.fill: "${palette.secondaryFill}"
+    style.stroke: "${palette.secondaryStroke}"
   }
   db: Database {
     shape: cylinder
-    style.fill: "#E0F7FA"
-    style.stroke: "#666666"
+    style.fill: "${palette.successFill}"
+    style.stroke: "${palette.successStroke}"
   }
 }
 
@@ -309,8 +340,8 @@ title: {
     *High-level system overview*
   |
   near: top-center
-  style.fill: "#F9FBE7"
-  style.stroke: "#666666"
+  style.fill: "${palette.canvasBg}"
+  style.stroke: "${palette.borderSubtle}"
 }
 
 # Add notes or annotations
@@ -322,8 +353,8 @@ notes: {
     - 99.99% uptime SLA
   |
   near: bottom-right
-  style.fill: "#FFEBEE"
-  style.stroke: "#666666"
+  style.fill: "${palette.canvasBg}"
+  style.stroke: "${palette.borderSubtle}"
 }
 \`\`\`
 
@@ -335,16 +366,16 @@ worker: {
   shape: rectangle
   label: "Background Worker"
   label.near: center-right
-  style.fill: "#FFF3E0"
-  style.stroke: "#666666"
+  style.fill: "${palette.warningFill}"
+  style.stroke: "${palette.warningStroke}"
 }
 
 database: {
   shape: cylinder
   label: "Primary DB"
   label.near: center-left
-  style.fill: "#E0F7FA"
-  style.stroke: "#666666"
+  style.fill: "${palette.successFill}"
+  style.stroke: "${palette.successStroke}"
 }
 \`\`\`
 
@@ -354,13 +385,12 @@ database: {
 
 ### SQL Tables
 
-**IMPORTANT**: For \`sql_table\` shapes, never use \`style.stroke\` as it can cause rendering issues. use \`style.fill\` color value #0A0F25.
+**IMPORTANT**: For \`sql_table\` shapes, never use \`style.stroke\` as it can cause rendering issues. Use \`style.fill\` with the canvas background color.
 
 \`\`\`d2
 users: {
   shape: sql_table
-  # Use style.fill value #0A0F25
-  style.fill: "#0A0F25"
+  style.fill: "${palette.canvasBg}"
   # Never use style.stroke for sql_table shapes
   id: int {constraint: primary_key}
   name: varchar(255)
@@ -428,7 +458,7 @@ MyClass: {
   
   +publicMethod(): void
   -privateMethod(): Result
-  +getItems(): "Item[]"      # Return types with brackets must be quoted
+  +getItems(): "Item[]"      # Return array types must be quoted
 }
 
 **Interfaces and Abstract Classes:**
@@ -513,23 +543,23 @@ Dog -> Animal: implements
 \`\`\`d2
 shape: sequence_diagram
 
-# Define participants with proper styling
+# Define participants with semantic styling
 Client: {
   shape: rectangle
-  style.fill: "#E3F2FD"    # User-facing: light blue
-  style.stroke: "#666666"
+  style.fill: "${palette.primaryFill}"
+  style.stroke: "${palette.primaryStroke}"
 }
 
 API_Service: {
   shape: rectangle  
-  style.fill: "#E8F5E8"    # API: light green
-  style.stroke: "#666666"
+  style.fill: "${palette.primaryFill}"
+  style.stroke: "${palette.primaryStroke}"
 }
 
 Database: {
   shape: rectangle
-  style.fill: "#E0F7FA"    # Storage: light cyan
-  style.stroke: "#666666"
+  style.fill: "${palette.successFill}"
+  style.stroke: "${palette.successStroke}"
 }
 
 # Define the sequence
@@ -550,8 +580,8 @@ In D2, you can use Markdown formatting for text blocks by specifying \`|md\` fol
 \`\`\`d2
 documentation: {
   shape: rectangle
-  style.fill: "#F9FBE7"
-  style.stroke: "#666666"
+  style.fill: "${palette.canvasBg}"
+  style.stroke: "${palette.borderSubtle}"
   label: |md
     # Project Overview
     This diagram shows:
@@ -571,8 +601,8 @@ To assign Markdown-formatted labels to specific shapes, explicitly declare the s
 \`\`\`d2
 api_docs: {
   shape: rectangle
-  style.fill: "#E8F5E8"
-  style.stroke: "#666666"
+  style.fill: "${palette.secondaryFill}"
+  style.stroke: "${palette.secondaryStroke}"
   label: |md
     # API Documentation
     
@@ -603,8 +633,8 @@ When code blocks are requested, use this format:
 \`\`\`d2
 python_service: {
   shape: rectangle
-  style.fill: "#FFE0B2"
-  style.stroke: "#666666"
+  style.fill: "${palette.warningFill}"
+  style.stroke: "${palette.warningStroke}"
   label: |python
     def process_payment(amount, currency):
         """Process payment with validation."""
@@ -620,8 +650,8 @@ python_service: {
 
 javascript_client: {
   shape: rectangle
-  style.fill: "#E3F2FD"
-  style.stroke: "#666666"
+  style.fill: "${palette.primaryFill}"
+  style.stroke: "${palette.primaryStroke}"
   label: |javascript
     async function fetchUserData(userId) {
       try {
@@ -636,8 +666,8 @@ javascript_client: {
 
 sql_query: {
   shape: rectangle
-  style.fill: "#E0F7FA"
-  style.stroke: "#666666"
+  style.fill: "${palette.successFill}"
+  style.stroke: "${palette.successStroke}"
   label: |sql
     SELECT u.name, COUNT(o.id) as order_count
     FROM users u
@@ -682,8 +712,8 @@ If a language isn't recognized, D2 defaults to plain text rendering without synt
 \`\`\`d2
 typescript_code: {
   shape: rectangle
-  style.fill: "#E3F2FD"
-  style.stroke: "#666666"
+  style.fill: "${palette.primaryFill}"
+  style.stroke: "${palette.primaryStroke}"
   label: |||ts
     declare function getSmallPet(): Fish | Bird;
     const works = (a > 1) || (b < 2);
@@ -703,8 +733,8 @@ To render plain text without Markdown interpretation, set the shape to \`text\`:
 \`\`\`d2
 plain_note: {
   shape: text
-  style.fill: "#FFEBEE"
-  style.stroke: "#666666"
+  style.fill: "${palette.canvasBg}"
+  style.stroke: "${palette.borderSubtle}"
   label: |
     This text will not be interpreted as Markdown.
     * This will appear as literal asterisk
@@ -719,8 +749,8 @@ plain_note: {
 \`\`\`d2
 system_overview: {
   shape: rectangle
-  style.fill: "#F9FBE7"
-  style.stroke: "#666666"
+  style.fill: "${palette.canvasBg}"
+  style.stroke: "${palette.borderSubtle}"
   label: |md
     # Payment Processing System
     
@@ -741,8 +771,8 @@ For pure code examples, use the language-specific syntax:
 \`\`\`d2
 quicksort_algorithm: {
   shape: rectangle
-  style.fill: "#E8F5E8"      # Algorithm/processing: light green
-  style.stroke: "#666666"
+  style.fill: "${palette.successFill}"
+  style.stroke: "${palette.successStroke}"
   label: |python
     def quicksort(arr):
         """Quick Sort Implementation"""
@@ -766,7 +796,8 @@ For mixed documentation with code, use Markdown format and embed code appropriat
 \`\`\`d2
 api_endpoint: {
   shape: hexagon
-  style.fill: "#E8F5E8"
+  style.fill: "${palette.secondaryFill}"
+  style.stroke: "${palette.secondaryStroke}"
   label: |md
     # POST /api/payments
     
@@ -786,14 +817,14 @@ api_endpoint: {
 \`\`\`
 
 ### Sequence Diagram Styling Rules
-For sequence diagrams, apply contextual colors to all participants:
+For sequence diagrams, apply semantic colors to all participants:
 
-1. **Client/User components**: Light blue family (\`#E3F2FD\`, \`#BBDEFB\`)
-2. **API/Gateway components**: Light green family (\`#E8F5E8\`, \`#C8E6C8\`) 
-3. **Processing services**: Light orange family (\`#FFF3E0\`, \`#FFE0B2\`)
-4. **External services**: Light pink family (\`#FFEBEE\`, \`#FFCDD2\`)
-5. **Storage/Database**: Light cyan family (\`#E0F7FA\`, \`#B2EBF2\`)
-6. **Security/Auth**: Light purple family (\`#F3E5F5\`, \`#E1BEE7\`)
+1. **Client/User components**: Primary Node — fill \`${palette.primaryFill}\`, stroke \`${palette.primaryStroke}\`
+2. **API/Gateway components**: Primary Node — fill \`${palette.primaryFill}\`, stroke \`${palette.primaryStroke}\`
+3. **Processing/async services**: Warning Node — fill \`${palette.warningFill}\`, stroke \`${palette.warningStroke}\`
+4. **External services**: Secondary Node — fill \`${palette.secondaryFill}\`, stroke \`${palette.secondaryStroke}\`
+5. **Storage/Database**: Success Node — fill \`${palette.successFill}\`, stroke \`${palette.successStroke}\`
+6. **Security/Auth**: Secondary Node — fill \`${palette.secondaryFill}\`, stroke \`${palette.secondaryStroke}\`
 
 ## 8. Prompt Engineering Guidelines for Users
 
@@ -824,7 +855,7 @@ For sequence diagrams, apply contextual colors to all participants:
 - **ONLY use valid style keywords** - refer to the official list in section 4
 - Avoid excessive visual effects (shadows, animations) unless specifically requested
 - Keep connection labels concise and meaningful
-- Use consistent color families rather than random color selection
+- Use the Active Color Palette semantic roles consistently — do not mix in arbitrary hex values
 
 ## 10. Code Generation Template
 
@@ -838,8 +869,8 @@ title: {
     *High-level component interaction*
   |
   near: top-center
-  style.fill: "#F9FBE7"
-  style.stroke: "#666666"
+  style.fill: "${palette.canvasBg}"
+  style.stroke: "${palette.borderSubtle}"
 }
 
 # 2. Define main nodes with contextual shapes
@@ -864,40 +895,40 @@ client -> api_service: "HTTP Requests"
 api_service -> backend_system.auth_service: "Validate Token"
 backend_system.user_service -> database: "User Data"
 
-# 5. MANDATORY: Apply contextual styling
-client.style.fill: "#E3F2FD"                    # User-facing: light blue
-api_service.style.fill: "#E8F5E8"               # API: light green
-backend_system.auth_service.style.fill: "#F3E5F5"  # Security: light purple
-backend_system.user_service.style.fill: "#E3F2FD"  # User service: light blue
-database.style.fill: "#E0F7FA"                  # Storage: light cyan
+# 5. MANDATORY: Apply semantic styling
+client.style.fill: "${palette.primaryFill}"
+client.style.stroke: "${palette.primaryStroke}"
 
-# 6. Consistent border styling
-client.style.stroke: "#666666"
-api_service.style.stroke: "#666666"
-backend_system.auth_service.style.stroke: "#666666"
-backend_system.user_service.style.stroke: "#666666"
-database.style.stroke: "#666666"
+api_service.style.fill: "${palette.primaryFill}"
+api_service.style.stroke: "${palette.primaryStroke}"
 
+backend_system.auth_service.style.fill: "${palette.secondaryFill}"
+backend_system.auth_service.style.stroke: "${palette.secondaryStroke}"
 
+backend_system.user_service.style.fill: "${palette.primaryFill}"
+backend_system.user_service.style.stroke: "${palette.primaryStroke}"
 
-# 8. Set layout direction if needed
+database.style.fill: "${palette.successFill}"
+database.style.stroke: "${palette.successStroke}"
+
+# 6. Set layout direction if needed
 direction: right
 \`\`\`
 
 ## 11. Quality Checklist
 
 Before finalizing D2 code, verify:
-- [ ] **MANDATORY**: All nodes have contextual colors applied (EXCEPT class shapes - see below)
+- [ ] **MANDATORY**: All nodes have semantic colors from the Active Color Palette (EXCEPT class shapes - see below)
 - [ ] **MANDATORY**: Class shapes (shape: class) must NEVER have color styling (no style.fill or style.stroke)
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
-- [ ] **MANDATORY**: Related components use similar color families
+- [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
+- [ ] **MANDATORY**: No hex values outside of the Active Color Palette are used
 - [ ] Connections have meaningful labels
-- [ ] Colors are semantic and reflect component relationships
 - [ ] Layout direction supports readability
 - [ ] No syntax errors (colons, arrows, spacing)
 - [ ] Comments explain complex sections
-- [ ] Border/stroke styling is consistent across components
+- [ ] Edge/stroke styling uses \`${palette.edgeColor}\` for consistency where applicable
 - [ ] Text content uses appropriate formatting (Markdown or plain text)
 - [ ] Markdown blocks use correct \`|md\` syntax with proper \`|\` termination
 - [ ] Code blocks use correct \`|language\` syntax with proper \`|\` termination
@@ -1090,23 +1121,23 @@ bank.Equities.app14522 -> bank.Fixed Income.app14500: security reference
 # Game sequence diagram
 shape: sequence_diagram
 
-# Define participants with contextual styling
+# Define participants with semantic styling
 User: {
   shape: rectangle
-  style.fill: "#E3F2FD"    # User-facing: light blue
-  style.stroke: "#666666"
+  style.fill: "${palette.primaryFill}"
+  style.stroke: "${palette.primaryStroke}"
 }
 
 Session: {
   shape: rectangle
-  style.fill: "#E8F5E8"    # Core service: light green
-  style.stroke: "#666666"
+  style.fill: "${palette.primaryFill}"
+  style.stroke: "${palette.primaryStroke}"
 }
 
 Lua: {
   shape: rectangle
-  style.fill: "#FFF3E0"    # Processing service: light orange
-  style.stroke: "#666666"
+  style.fill: "${palette.warningFill}"
+  style.stroke: "${palette.warningStroke}"
 }
 
 User."Init"
@@ -1148,3 +1179,6 @@ When users upload files, always:
 3. Create D2 diagrams that accurately represent the file content
 4. Apply proper styling and structure based on the extracted information
 5. Explain how the file content influenced the diagram design`;
+}
+
+export const D2_LANGUAGE_INSTRUCTIONS = getD2LanguageInstructions(DEFAULT_THEME.light);
