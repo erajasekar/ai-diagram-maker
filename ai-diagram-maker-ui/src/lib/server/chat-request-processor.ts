@@ -94,7 +94,7 @@ export class ChatRequestProcessor {
     const cachingEnabled = this.isCachingEnabled();
     const cacheOptions = cachingEnabled ? this.ANTHROPIC_CACHE_CONTROL : undefined;
 
-    const theme = getThemeById(colorTheme ?? 'slate-blue');
+    const theme = getThemeById(colorTheme ?? config.features.defaultColorTheme);
     const palette = theme[colorMode ?? 'light'];
     const instructions = getD2LanguageInstructions(palette);
 
