@@ -17,7 +17,8 @@ export const SvgRenderer = ({
   className = "bg-muted/30",
   viewMode = 'chat',
   diagramType,
-  selectedDiagramId
+  selectedDiagramId,
+  highlightTrigger
 }: SvgRendererProps) => {
   // Highlight the selected icon in the diagram
   useEffect(() => {
@@ -108,7 +109,7 @@ export const SvgRenderer = ({
     if (!matched) {
       console.log('   ❌ No matching icon found');
     }
-  }, [selectedDiagramId, compiledSvg, svgWrapperRef]);
+  }, [selectedDiagramId, compiledSvg, svgWrapperRef, highlightTrigger]);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (hasDragged) {

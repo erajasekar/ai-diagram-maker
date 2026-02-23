@@ -39,6 +39,7 @@ export function IconPickerModal({
     setSearchQuery,
     setSelectedCategory,
     clearSearch,
+    resetState,
     categoriesError,
     iconsError,
     hasMore,
@@ -50,15 +51,21 @@ export function IconPickerModal({
     limit: ICON_API_CONFIG.PAGE_SIZE,
   });
 
-  // Pre-fill search query when modal opens with a current icon URL
+  // Reset state and pre-fill search query when modal opens
   useEffect(() => {
-    if (isOpen && currentIconUrl) {
-      const iconName = extractIconNameFromUrl(currentIconUrl);
-      if (iconName) {
-        setSearchQuery(iconName);
+    if (isOpen) {
+      // Always reset to "All Categories" view when modal opens
+      resetState();
+      
+      // Pre-fill search query with current icon name if available
+      if (currentIconUrl) {
+        const iconName = extractIconNameFromUrl(currentIconUrl);
+        if (iconName) {
+          setSearchQuery(iconName);
+        }
       }
     }
-  }, [isOpen, currentIconUrl, setSearchQuery]);
+  }, [isOpen, currentIconUrl, setSearchQuery, resetState]);
 
   const handleSelectIcon = useCallback((icon: Icon) => {
     onSelectIcon(icon.url);

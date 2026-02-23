@@ -170,6 +170,7 @@ export interface UseIconSearchReturn {
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (categoryId: string | null) => void;
   clearSearch: () => void;
+  resetState: () => void;
 
   // Error states
   categoriesError: Error | null;

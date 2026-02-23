@@ -238,6 +238,12 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     setDebouncedQuery('');
   }, []);
 
+  const resetState = useCallback(() => {
+    setSearchQueryState('');
+    setDebouncedQuery('');
+    setSelectedCategory(null);
+  }, []);
+
   const handleSetSelectedCategory = useCallback((categoryId: string | null) => {
     setSelectedCategory(categoryId);
   }, []);
@@ -273,6 +279,7 @@ export function useIconSearch(options: UseIconSearchOptions = {}): UseIconSearch
     setSearchQuery,
     setSelectedCategory: handleSetSelectedCategory,
     clearSearch,
+    resetState,
     // Pagination helpers
     hasMore,
     loadMore,

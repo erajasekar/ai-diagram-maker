@@ -142,6 +142,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // node. It will re-appear when the user selects/clicks another node.
   const [lastIconUpdatedNodeId, setLastIconUpdatedNodeId] = useState<string | null>(null);
 
+  // Track highlight trigger to force re-highlighting when clicking already selected icons
+  const [highlightTrigger, setHighlightTrigger] = useState(0);
+
   // Initialize diagram title hook
   const diagramTitle = useDiagramTitle({
     diagramId: d2Processor.currentDiagramId || null,
@@ -811,6 +814,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               }}
               diagramType={getDiagramType(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
               selectedDiagramId={d2Processor.selectedDiagramId}
+              highlightTrigger={highlightTrigger}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);
@@ -831,6 +835,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 // Clear the last-updated node so the change-icon button will
                 // re-appear when the user clicks this icon.
                 setLastIconUpdatedNodeId(null);
+                // Increment highlight trigger to force re-highlighting
+                setHighlightTrigger(prev => prev + 1);
                 // If a diagram element is selected, ensure font-size mode is closed
                 setFontSizeEditorOpen(false);
 
