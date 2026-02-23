@@ -56,7 +56,7 @@ export function IconPickerModal({
     if (isOpen) {
       // Always reset to "All Categories" view when modal opens
       resetState();
-      
+
       // Pre-fill search query with current icon name if available
       if (currentIconUrl) {
         const iconName = extractIconNameFromUrl(currentIconUrl);
