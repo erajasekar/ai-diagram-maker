@@ -29,7 +29,8 @@ import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
-import { ICONS_ENABLED_STORAGE_KEY } from '@/lib/constants/icons';
+import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY } from '@/lib/constants/icons';
+import { useTheme } from 'next-themes';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, ImageUp, ImageOff, ImagePlus } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -53,6 +54,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [fontSizeEditorOpen, setFontSizeEditorOpen] = useState(false); // Font size editor state
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
+  const [selectedColorTheme, setSelectedColorTheme] = useState('slate-blue');
+  const { resolvedTheme } = useTheme();
+  const colorMode = resolvedTheme === 'dark' ? 'dark' : 'light';
   const router = useRouter();
 
   // Use a ref to always have the current iconsEnabled value
@@ -81,6 +85,21 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       localStorage.setItem(ICONS_ENABLED_STORAGE_KEY, String(iconsEnabled));
     }
   }, [iconsEnabled]);
+
+  // Hydrate color theme from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
+      if (stored) setSelectedColorTheme(stored);
+    }
+  }, []);
+
+  // Persist color theme to localStorage on change
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(COLOR_THEME_STORAGE_KEY, selectedColorTheme);
+    }
+  }, [selectedColorTheme]);
 
   // Determine if this is a new diagram
   const isNewDiagram = diagramId === "new" || !diagramId;
@@ -200,7 +219,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       // Automatically fit diagram to screen after LLM response completes
       zoomControls.fitToPage();
     },
-    iconsEnabled
+    iconsEnabled,
+    colorTheme: selectedColorTheme,
+    colorMode,
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -731,6 +752,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   canEditTitle={!!d2Processor.currentDiagramId}
                   iconsEnabled={iconsEnabled}
                   onIconsToggle={handleIconsToggle}
+                  colorTheme={selectedColorTheme}
+                  onColorThemeChange={setSelectedColorTheme}
+                  colorMode={colorMode}
                   taskProgress={chat.taskProgress}
                   onClearTaskProgress={chat.clearTaskProgress}
                 />

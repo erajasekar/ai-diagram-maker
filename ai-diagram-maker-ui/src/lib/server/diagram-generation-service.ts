@@ -31,6 +31,8 @@ export interface DiagramGenerationRequest {
   userId: string;
   browserFingerprint?: string;
   useMock?: boolean;
+  colorTheme?: string;
+  colorMode?: 'light' | 'dark';
 }
 
 export interface DiagramGenerationResponse {
@@ -60,6 +62,8 @@ export interface DiagramGenerationResponse {
  */
 export class DiagramGenerationService {
   private modelService: AIModelService;
+  private colorTheme?: string;
+  private colorMode?: 'light' | 'dark';
 
   constructor() {
     this.modelService = AIModelService.getInstance();
@@ -71,6 +75,9 @@ export class DiagramGenerationService {
   public async generateDiagram(
     request: DiagramGenerationRequest
   ): Promise<DiagramGenerationResponse> {
+    this.colorTheme = request.colorTheme;
+    this.colorMode = request.colorMode;
+
     try {
       const enhancedPrompt = this.enhancePromptWithDiagramType(
         request.userPrompt, 
@@ -161,6 +168,8 @@ export class DiagramGenerationService {
 
     const chatRequest: ChatRequest = {
       messages,
+      colorTheme: this.colorTheme,
+      colorMode: this.colorMode,
     };
 
     const processedRequest = ChatRequestProcessor.processRequest(chatRequest);

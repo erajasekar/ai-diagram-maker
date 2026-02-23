@@ -35,6 +35,10 @@ interface ChatInterfaceProps {
   // Icon management props
   iconsEnabled: boolean;
   onIconsToggle: (enabled: boolean) => void;
+  // Color theme props
+  colorTheme: string;
+  onColorThemeChange: (id: string) => void;
+  colorMode: 'light' | 'dark';
   // Task progress
   taskProgress: TaskProgressState;
   onClearTaskProgress: () => void;
@@ -59,6 +63,9 @@ export const ChatInterface = ({
   canEditTitle,
   iconsEnabled,
   onIconsToggle,
+  colorTheme,
+  onColorThemeChange,
+  colorMode,
   taskProgress,
   onClearTaskProgress
 }: ChatInterfaceProps) => {
@@ -177,6 +184,9 @@ export const ChatInterface = ({
           showCodeUpload={showCodeUpload}
           iconsEnabled={iconsEnabled}
           onIconsToggle={onIconsToggle}
+          colorTheme={colorTheme}
+          onColorThemeChange={onColorThemeChange}
+          colorMode={colorMode}
         />
       </div>
     </div>

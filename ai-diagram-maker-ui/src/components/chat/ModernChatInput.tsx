@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
+import { ColorThemePicker } from "./ColorThemePicker";
 import { config } from "@/lib/config";
 
 interface ModernChatInputProps {
@@ -19,9 +20,12 @@ interface ModernChatInputProps {
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
-  showCodeUpload?: boolean; // Enable code upload button only for new diagrams
+  showCodeUpload?: boolean;
   iconsEnabled?: boolean;
   onIconsToggle?: (enabled: boolean) => void;
+  colorTheme?: string;
+  onColorThemeChange?: (id: string) => void;
+  colorMode?: 'light' | 'dark';
 }
 
 export const ModernChatInput = ({
@@ -35,16 +39,19 @@ export const ModernChatInput = ({
   onRemoveFile,
   onTriggerFileInput,
   onTriggerCodeUpload,
-  showCodeUpload = true, // Default to true (enabled) for backward compatibility
+  showCodeUpload = true,
   iconsEnabled = false,
-  onIconsToggle
+  onIconsToggle,
+  colorTheme = 'slate-blue',
+  onColorThemeChange,
+  colorMode = 'light',
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
-  
-  // Check if icons feature is enabled via feature flag
+
   const showIconsButton = config.features.iconsEnabled;
+  const showColorThemePicker = config.features.colorThemeEnabled;
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
@@ -202,6 +209,13 @@ export const ModernChatInput = ({
                     iconsEnabled && "text-primary"
                   )} />
                 </Button>
+              )}
+              {showColorThemePicker && onColorThemeChange && (
+                <ColorThemePicker
+                  value={colorTheme}
+                  onChange={onColorThemeChange}
+                  colorMode={colorMode}
+                />
               )}
             </div>
 
