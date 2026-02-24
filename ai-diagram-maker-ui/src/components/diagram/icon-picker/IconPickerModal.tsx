@@ -15,9 +15,9 @@ import { cn } from '@/lib/utils';
 import type { IconPickerModalProps, Icon } from '@/lib/types/icon-picker.types';
 import {
   extractIconNameFromUrl,
-  formatIconUrlForDisplay,
-  extractNodeLabel
+  formatIconUrlForDisplay
 } from '@/lib/utils/icon-picker-utils';
+import { extractNodeInfo } from '@/lib/services/icon-shape-optimizer';
 import {
   ICON_PICKER_UI_CONFIG,
   ICON_API_CONFIG
@@ -67,7 +67,7 @@ export function IconPickerModal({
         }
       } else if (nodeId && d2Code) {
         // If no icon but we have a node ID, extract the node label
-        const nodeLabel = extractNodeLabel(d2Code, nodeId);
+        const { label: nodeLabel } = extractNodeInfo(d2Code, nodeId);
         if (nodeLabel) {
           setSearchQuery(nodeLabel);
         }
