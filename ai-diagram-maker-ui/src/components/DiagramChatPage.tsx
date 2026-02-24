@@ -58,7 +58,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [selectedColorTheme, setSelectedColorTheme] = useState('slate-blue');
   const { resolvedTheme } = useTheme();
   // Diagram color theme mode: default to dark for testing (use dark palette for generation and canvas)
-  const colorMode: 'light' | 'dark' = resolvedTheme === 'light' ? 'light' : 'dark';
+  // const colorMode: 'light' | 'dark' = resolvedTheme === 'light' ? 'light' : 'dark';
+  const colorMode = resolvedTheme === 'dark' ? 'dark' : 'light';
   const colorThemePalette = getThemeById(selectedColorTheme)[colorMode];
   const canvasBg = colorThemePalette.canvasBg;
   const router = useRouter();
