@@ -356,6 +356,7 @@ title: {
   near: top-center
   style.fill: "${palette.canvasBg}"
   style.stroke: "${palette.borderSubtle}"
+  style.font-color: "${palette.textPrimary}"
 }
 
 # Add notes or annotations
@@ -369,6 +370,7 @@ notes: {
   near: bottom-right
   style.fill: "${palette.canvasBg}"
   style.stroke: "${palette.borderSubtle}"
+  style.font-color: "${palette.textPrimary}"
 }
 \`\`\`
 
@@ -885,6 +887,7 @@ title: {
   near: top-center
   style.fill: "${palette.canvasBg}"
   style.stroke: "${palette.borderSubtle}"
+  style.font-color: "${palette.textPrimary}"
 }
 
 # 2. Define main nodes with contextual shapes

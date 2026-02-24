@@ -57,8 +57,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [selectedColorTheme, setSelectedColorTheme] = useState('slate-blue');
   const { resolvedTheme } = useTheme();
-  const colorMode = resolvedTheme === 'dark' ? 'dark' : 'light';
-  const canvasBg = getThemeById(selectedColorTheme)[colorMode].canvasBg;
+  // Diagram color theme mode: default to dark for testing (use dark palette for generation and canvas)
+  const colorMode: 'light' | 'dark' = resolvedTheme === 'light' ? 'light' : 'dark';
+  const colorThemePalette = getThemeById(selectedColorTheme)[colorMode];
+  const canvasBg = colorThemePalette.canvasBg;
   const router = useRouter();
 
   // Use a ref to always have the current iconsEnabled value
@@ -818,6 +820,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               hasDragged={zoomControls.hasDragged}
               viewMode={viewMode}
               canvasBackground={canvasBg}
+              colorMode={colorMode}
+              colorThemePalette={colorThemePalette}
               onCopy={() => d2Processor.copyD2Code(viewMode)}
               onStartDrag={(e) => {
                 handleCanvasInteractionStart();
@@ -967,6 +971,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           onExportPng={d2Processor.exportPng}
           onExportDrawio={d2Processor.exportDrawio}
           canvasBackground={canvasBg}
+          colorMode={colorMode}
+          colorThemePalette={colorThemePalette}
         />
       )}
 
