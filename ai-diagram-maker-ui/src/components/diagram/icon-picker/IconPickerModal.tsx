@@ -55,7 +55,7 @@ export function IconPickerModal({
   // Reset state and pre-fill search query when node changes
   useEffect(() => {
     resetState();
-    
+
     // Pre-fill search query with current icon name if available
     if (currentIconUrl) {
       const iconName = extractIconNameFromUrl(currentIconUrl);
