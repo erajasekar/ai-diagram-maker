@@ -29,7 +29,8 @@ import { type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
-import { ICONS_ENABLED_STORAGE_KEY } from '@/lib/constants/icons';
+import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
+import { getThemeById } from '@/config/color-themes';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, ImageUp, ImageOff, ImagePlus } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -53,7 +54,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [fontSizeEditorOpen, setFontSizeEditorOpen] = useState(false); // Font size editor state
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
+  const [selectedColorTheme, setSelectedColorTheme] = useState('slate-blue');
+  const [diagramColorMode, setDiagramColorMode] = useState<'light' | 'dark'>('light');
+  const colorThemePalette = getThemeById(selectedColorTheme)[diagramColorMode];
+  const canvasBg = colorThemePalette.canvasBg;
   const router = useRouter();
+
+  // Ref holding the current color theme — updated synchronously on every render
+  // so compileD2Code always picks up the latest palette without needing it in deps
+  const colorThemeRef = useRef<{ mode: 'light' | 'dark'; palette: typeof colorThemePalette } | null>(null);
+  colorThemeRef.current = { mode: diagramColorMode, palette: colorThemePalette };
 
   // Use a ref to always have the current iconsEnabled value
   const iconsEnabledRef = useRef(false);
@@ -81,6 +91,45 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       localStorage.setItem(ICONS_ENABLED_STORAGE_KEY, String(iconsEnabled));
     }
   }, [iconsEnabled]);
+
+  // Hydrate color theme from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
+      if (stored) setSelectedColorTheme(stored);
+    }
+  }, []);
+
+  // Persist color theme to localStorage on change
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(COLOR_THEME_STORAGE_KEY, selectedColorTheme);
+    }
+  }, [selectedColorTheme]);
+
+  // Hydrate diagram color mode from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(DIAGRAM_COLOR_MODE_STORAGE_KEY);
+      if (stored === 'light' || stored === 'dark') setDiagramColorMode(stored);
+    }
+  }, []);
+
+  // Persist diagram color mode to localStorage on change
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(DIAGRAM_COLOR_MODE_STORAGE_KEY, diagramColorMode);
+    }
+  }, [diagramColorMode]);
+
+  // Recompile when diagram color mode or color theme changes so theme-overrides are baked into the SVG
+  useEffect(() => {
+    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+    if (code) {
+      d2Processor.compileD2Code(code, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [diagramColorMode, selectedColorTheme]);
 
   // Determine if this is a new diagram
   const isNewDiagram = diagramId === "new" || !diagramId;
@@ -129,7 +178,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         setMobileView('canvas');
       }
     }, []),
-    iconsEnabledRef: iconsEnabledRef
+    iconsEnabledRef: iconsEnabledRef,
+    colorThemeRef: colorThemeRef,
   });
 
   const zoomControls = useZoomControls({
@@ -200,7 +250,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       // Automatically fit diagram to screen after LLM response completes
       zoomControls.fitToPage();
     },
-    iconsEnabled
+    iconsEnabled,
+    colorTheme: selectedColorTheme,
+    colorMode: diagramColorMode,
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -731,6 +783,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   canEditTitle={!!d2Processor.currentDiagramId}
                   iconsEnabled={iconsEnabled}
                   onIconsToggle={handleIconsToggle}
+                  colorTheme={selectedColorTheme}
+                  onColorThemeChange={setSelectedColorTheme}
+                  diagramColorMode={diagramColorMode}
+                  onDiagramColorModeChange={setDiagramColorMode}
                   taskProgress={chat.taskProgress}
                   onClearTaskProgress={chat.clearTaskProgress}
                 />
@@ -791,6 +847,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               zoomScale={zoomControls.zoomScale}
               hasDragged={zoomControls.hasDragged}
               viewMode={viewMode}
+              canvasBackground={canvasBg}
               onCopy={() => d2Processor.copyD2Code(viewMode)}
               onStartDrag={(e) => {
                 handleCanvasInteractionStart();
@@ -940,6 +997,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           onExportSvg={d2Processor.exportSvg}
           onExportPng={d2Processor.exportPng}
           onExportDrawio={d2Processor.exportDrawio}
+          canvasBackground={canvasBg}
         />
       )}
 

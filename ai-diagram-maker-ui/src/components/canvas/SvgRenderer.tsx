@@ -15,6 +15,7 @@ export const SvgRenderer = ({
   onElementClick,
   onIconClick,
   className = "bg-muted/30",
+  canvasBackground,
   viewMode = 'chat',
   diagramType,
   selectedDiagramId,
@@ -240,13 +241,14 @@ export const SvgRenderer = ({
     >
       <div
         ref={svgWrapperRef}
-        className="svg-wrapper bg-background"
+        className="svg-wrapper"
         style={{
           transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           cursor: viewMode === 'chat' ? 'grab' : 'default',
           transformOrigin: 'top left',
           width: 'fit-content',
-          height: 'fit-content'
+          height: 'fit-content',
+          backgroundColor: canvasBackground,
         }}
         onMouseDown={onStartDrag}
         onTouchStart={onStartDrag}

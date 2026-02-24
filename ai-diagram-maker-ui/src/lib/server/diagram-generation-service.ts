@@ -11,6 +11,7 @@ import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
+import { getThemeById } from '@/config/color-themes';
 import { type CustomUIMessage } from "@/types/message-metadata";
 
 // Type for Anthropic experimental provider metadata
@@ -31,6 +32,8 @@ export interface DiagramGenerationRequest {
   userId: string;
   browserFingerprint?: string;
   useMock?: boolean;
+  colorTheme?: string;
+  colorMode?: 'light' | 'dark';
 }
 
 export interface DiagramGenerationResponse {
@@ -60,6 +63,8 @@ export interface DiagramGenerationResponse {
  */
 export class DiagramGenerationService {
   private modelService: AIModelService;
+  private colorTheme?: string;
+  private colorMode?: 'light' | 'dark';
 
   constructor() {
     this.modelService = AIModelService.getInstance();
@@ -71,6 +76,9 @@ export class DiagramGenerationService {
   public async generateDiagram(
     request: DiagramGenerationRequest
   ): Promise<DiagramGenerationResponse> {
+    this.colorTheme = request.colorTheme;
+    this.colorMode = request.colorMode;
+
     try {
       const enhancedPrompt = this.enhancePromptWithDiagramType(
         request.userPrompt, 
@@ -161,6 +169,8 @@ export class DiagramGenerationService {
 
     const chatRequest: ChatRequest = {
       messages,
+      colorTheme: this.colorTheme,
+      colorMode: this.colorMode,
     };
 
     const processedRequest = ChatRequestProcessor.processRequest(chatRequest);
@@ -220,7 +230,14 @@ export class DiagramGenerationService {
    * Compile D2 code to SVG using server-side compiler
    */
   private async compileD2ToSvg(d2Code: string): Promise<DiagramGenerationResponse> {
-    const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code);
+    const palette = this.colorTheme && this.colorMode
+      ? getThemeById(this.colorTheme)[this.colorMode]
+      : undefined;
+    const compilationResult: D2CompilationResult = await compileD2ServerSide(
+      d2Code,
+      this.colorMode,
+      palette
+    );
 
     if (compilationResult.error) {
       return {

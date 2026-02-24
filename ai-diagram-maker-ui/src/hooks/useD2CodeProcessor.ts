@@ -1,5 +1,8 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
+import { injectThemeOverrides } from '@/lib/d2-theme-overrides';
+import { postProcessSvgColors } from '@/lib/d2-svg-post-processor';
+import type { ColorThemePalette } from '@/config/color-themes';
 import {
   D2CodeSource,
   MAX_LLM_D2_CODE_RETRY,
@@ -35,6 +38,8 @@ interface UseD2CodeProcessorProps {
   } | null>;
   onDiagramCompiled?: () => void; // Callback when diagram is successfully compiled
   iconsEnabledRef?: React.RefObject<boolean>; // Ref to track if icons are enabled
+  /** Ref holding the current color theme — updated on every render so compile calls always use the latest palette */
+  colorThemeRef?: React.RefObject<{ mode: 'light' | 'dark'; palette: ColorThemePalette } | null>;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -96,7 +101,8 @@ export const useD2CodeProcessor = ({
   currentWorkspaceIdRef,
   code2PromptMetadataRef,
   onDiagramCompiled,
-  iconsEnabledRef
+  iconsEnabledRef,
+  colorThemeRef,
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -332,15 +338,23 @@ export const useD2CodeProcessor = ({
   // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
     try {
+      const colorTheme = colorThemeRef?.current;
+      const codeToRender = colorTheme
+        ? injectThemeOverrides(d2Code, colorTheme.palette, colorTheme.mode)
+        : d2Code;
+
       // Use debounced compilation for streaming to avoid excessive concurrent requests
-      const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300);
+      const result: D2CompilationResult = await compileD2ClientSideDebounced(codeToRender, 300);
 
       if (result.svg) {
         console.log('🎨 Debounced client-side compilation - Success, SVG Length:', result.svg.length);
 
-        const svgToSet = typeof result.svg === 'string' ? result.svg : '';
+        const finalSvg = colorTheme
+          ? postProcessSvgColors(result.svg, colorTheme.palette, colorTheme.mode)
+          : result.svg;
+        const svgToSet = typeof finalSvg === 'string' ? finalSvg : '';
         setStreamingD2Html(svgToSet);
-        setCompiledSvg(result.svg);
+        setCompiledSvg(finalSvg);
       } else if (result.error !== "Compilation cancelled") {
         // Only log actual errors, not cancellations
         // Don't update streamingD2Html to preserve any successful render
@@ -356,11 +370,21 @@ export const useD2CodeProcessor = ({
     setCompilationError("");
 
     try {
+      const colorTheme = colorThemeRef?.current;
+      const codeToCompile = colorTheme
+        ? injectThemeOverrides(d2Code, colorTheme.palette, colorTheme.mode)
+        : d2Code;
+
+      console.log(`[RAJA] compileD2Code: mode=${colorTheme?.mode} codeLen=${codeToCompile.length}\n${codeToCompile}`);
+
       // Use regular compilation (not debounced) for explicit compile requests
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM);
+      const result: D2CompilationResult = await compileD2ClientSide(codeToCompile, isFromLLM);
 
       if (result.svg) {
-        setCompiledSvg(result.svg);
+        const finalSvg = colorTheme
+          ? postProcessSvgColors(result.svg, colorTheme.palette, colorTheme.mode)
+          : result.svg;
+        setCompiledSvg(finalSvg);
         // Store the compiled diagram JSON for Draw.io export
         if (result.diagram) {
           setCompiledDiagram(result.diagram);

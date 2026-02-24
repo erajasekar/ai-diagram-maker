@@ -22,7 +22,9 @@ export interface GenerateDiagramRequest {
   diagramType?: string;
   browserFingerprint?: string;
   useMock?: boolean;
-  isIconEnabled?: boolean; // Whether icons should be enabled for this diagram generation
+  isIconEnabled?: boolean;
+  colorTheme?: string;
+  colorMode?: 'light' | 'dark';
 }
 
 /**
@@ -188,7 +190,9 @@ export async function POST(req: Request) {
       diagramType: body.diagramType,
       userId: auth.userId,
       browserFingerprint: body.browserFingerprint,
-      useMock: body.useMock
+      useMock: body.useMock,
+      colorTheme: body.colorTheme,
+      colorMode: body.colorMode,
     });
 
     // Handle the response

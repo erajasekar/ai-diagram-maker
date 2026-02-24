@@ -35,8 +35,10 @@ interface UseChatInterfaceProps {
   lastUserPromptRef: React.RefObject<string>;
   viewMode: "chat" | "code";
   onViewModeChange: (mode: "chat" | "code") => void;
-  onDiagramRendered?: () => void; // Called after successful LLM diagram compilation
+  onDiagramRendered?: () => void;
   iconsEnabled: boolean;
+  colorTheme: string;
+  colorMode: 'light' | 'dark';
 }
 
 interface UseChatInterfaceReturn {
@@ -75,7 +77,9 @@ export const useChatInterface = ({
   viewMode,
   onViewModeChange,
   onDiagramRendered,
-  iconsEnabled
+  iconsEnabled,
+  colorTheme,
+  colorMode,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -131,13 +135,21 @@ export const useChatInterface = ({
     iconsEnabledRef.current = iconsEnabled;
   }, [iconsEnabled]);
 
+  // Track colorTheme and colorMode as refs to avoid stale closures
+  const colorThemeRef = useRef(colorTheme);
+  const colorModeRef = useRef(colorMode);
+  useEffect(() => { colorThemeRef.current = colorTheme; }, [colorTheme]);
+  useEffect(() => { colorModeRef.current = colorMode; }, [colorMode]);
+
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: () => ({
         diagramId: currentDiagramIdRef?.current,
         d2Code: currentD2CodeRef.current,
-        workspaceId: currentWorkspaceIdRef?.current, // Use selected workspace
+        workspaceId: currentWorkspaceIdRef?.current,
+        colorTheme: colorThemeRef.current,
+        colorMode: colorModeRef.current,
       }),
     }),
     onFinish: async ({ message }) => {

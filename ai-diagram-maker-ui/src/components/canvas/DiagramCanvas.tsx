@@ -26,6 +26,7 @@ export const DiagramCanvas = ({
   zoomScale,
   hasDragged,
   viewMode = 'chat',
+  canvasBackground,
   onStartDrag,
   onFitToPage,
   onZoomIn,
@@ -91,7 +92,7 @@ export const DiagramCanvas = ({
 
     if (compiledSvg) {
       return (
-        <div className="bg-white dark:bg-slate-900 overflow-hidden relative" style={{ height: 'calc(100% - 2rem)' }}>
+        <div className="overflow-hidden relative" style={{ height: 'calc(100% - 2rem)', backgroundColor: canvasBackground }}>
           {/* SVG Container */}
           <SvgRenderer
             compiledSvg={compiledSvg}
@@ -103,6 +104,7 @@ export const DiagramCanvas = ({
             onElementClick={onElementClick}
             onIconClick={onIconClick}
             viewMode={viewMode}
+            canvasBackground={canvasBackground}
             diagramType={diagramType}
             selectedDiagramId={selectedDiagramId}
             highlightTrigger={highlightTrigger}

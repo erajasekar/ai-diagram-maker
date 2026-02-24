@@ -15,6 +15,7 @@ interface FullscreenDiagramViewerProps {
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   onExportDrawio?: () => void;
+  canvasBackground?: string;
 }
 
 /**
@@ -26,7 +27,8 @@ export const FullscreenDiagramViewer = ({
   onClose,
   onExportSvg,
   onExportPng,
-  onExportDrawio
+  onExportDrawio,
+  canvasBackground,
 }: FullscreenDiagramViewerProps) => {
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
@@ -110,14 +112,14 @@ export const FullscreenDiagramViewer = ({
 
       {/* Diagram Canvas */}
       <div className="absolute inset-0 pt-16">
-        <div className="w-full h-full bg-background overflow-auto relative">
+        <div className="w-full h-full overflow-auto relative" style={{ backgroundColor: canvasBackground }}>
           <SvgRenderer
             compiledSvg={compiledSvg}
             diagramContainerRef={diagramContainerRef}
             svgWrapperRef={svgWrapperRef}
             onStartDrag={zoomControls.startDrag}
             onDoubleClick={zoomControls.fitToPage}
-            className="bg-muted/30"
+            canvasBackground={canvasBackground}
           />
 
           {/* Zoom Controls */}

@@ -32,6 +32,8 @@ interface EnvironmentConfig {
   ENABLE_MOCK_RESPONSES: boolean;
   LLM_CACHING_ENABLED: boolean;
   NEXT_PUBLIC_ENABLE_ICONS_FEATURE: boolean;
+  NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE: boolean;
+  DEFAULT_COLOR_THEME: string;
 
   // Database Configuration
   DATABASE_URL?: string;
@@ -147,6 +149,8 @@ function loadConfig(): EnvironmentConfig {
       ENABLE_MOCK_RESPONSES: false,
       LLM_CACHING_ENABLED: false,
       NEXT_PUBLIC_ENABLE_ICONS_FEATURE: false,
+      NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE: true,
+      DEFAULT_COLOR_THEME: 'midnight-code',
       DATABASE_URL: undefined,
       USE_PRISMA_ACCELERATE: false,
       NEXT_PUBLIC_D2_LAYOUT: 'dagre',
@@ -226,6 +230,8 @@ function loadConfig(): EnvironmentConfig {
     ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
     LLM_CACHING_ENABLED: parseBoolean(process.env.LLM_CACHING_ENABLED, false),
     NEXT_PUBLIC_ENABLE_ICONS_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_ICONS_FEATURE, false),
+    NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE, false),
+    DEFAULT_COLOR_THEME: process.env.DEFAULT_COLOR_THEME || 'midnight-code',
 
     // Database
     DATABASE_URL: process.env.DATABASE_URL,
@@ -427,6 +433,8 @@ class ConfigProxy {
       mockResponses: cfg.ENABLE_MOCK_RESPONSES,
       llmCachingEnabled: cfg.LLM_CACHING_ENABLED,
       iconsEnabled: cfg.NEXT_PUBLIC_ENABLE_ICONS_FEATURE,
+      colorThemeEnabled: cfg.NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE,
+      defaultColorTheme: cfg.DEFAULT_COLOR_THEME,
     };
   }
 
