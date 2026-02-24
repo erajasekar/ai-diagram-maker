@@ -27,12 +27,19 @@
 - Displays properties for selected nodes, edges, markdown blocks
 - Includes nested children editors for parent nodes
 - Font size editor accessible separately
+- **NodeEditToolbar** (`NodeEditToolbar.tsx`) - ✅ **ALREADY IMPLEMENTED**
+  - Draggable floating toolbar at bottom-center for icon operations
+  - Handles Add/Change/Delete icon actions with integrated IconPickerModal
+  - Appears only in code mode when node selected
+  - Uses constants from `node-toolbar-constants.ts` and types from `canvas/types.ts`
 
 ### Target State
 - **Bottom panel** positioned at `absolute bottom-0 left-0 right-0 h-auto`
 - Single-row horizontal layout showing only selected element's properties
 - **No nested children display** (simpler, focused on selected element only)
-- Icon picker already using Popover at bottom - integrate seamlessly
+- **Coordinates with NodeEditToolbar** - Both visible simultaneously:
+  - NodeEditToolbar: Floating at bottom-center for icon operations
+  - Bottom Panel: Fixed at bottom edge for all other properties
 - Match eraser.io's clean, accessible bottom toolbar UX
 
 ---
@@ -98,8 +105,8 @@ BottomPropertiesPanel (NEW)
 ├── NodePropertiesBar (NEW) - Horizontal layout for node properties
 │   ├── LabelInput - Inline text input
 │   ├── ShapeSelect - Compact dropdown with Popover
-│   ├── StyleControls - Inline color pickers & stroke width
-│   └── IconActions - Change/Delete/Add icon (existing Popover)
+│   └── StyleControls - Inline color pickers & stroke width
+│   ❌ NO IconActions - Handled by NodeEditToolbar (existing)
 ├── EdgePropertiesBar (NEW) - Horizontal layout for edge properties
 │   ├── ConnectionTypeSelect - Compact dropdown
 │   ├── LabelInput - Inline text input
@@ -128,7 +135,30 @@ className="fixed bottom-0 left-0 right-0 bg-background border-t border-border sh
 
 **Height:** Auto-adjusting based on content (max 120px)
 **Position:** Fixed bottom, full width
-**Z-index:** 30 (above canvas, below modals/popovers)
+**Z-index:** 30 (above canvas, below modals/popovers)  
+**Coordination:** Works alongside NodeEditToolbar (z-index: 40) which floats at bottom-center
+
+#### Dual Panel Coordination
+
+**When both panels are visible:**
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Canvas Area                              │
+│                                                              │
+│              ┌──────────────────────────┐                   │
+│              │ ⠿ │ ● node │ ─ │ 🔄 │ 🗑 │  ← NodeEditToolbar │
+│              └──────────────────────────┘  (floating, z:40)  │
+└──────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│ Label: [___] │ Shape: [▾] │ Fill: [🎨] │ Stroke: [🎨] │... │ ← BottomPropertiesPanel
+└──────────────────────────────────────────────────────────────┘ (fixed, z:30)
+```
+
+**Visibility Rules:**
+- **NodeEditToolbar**: Shows for nodes when `!hasChildren || hasIcon` (icon operations only)
+- **BottomPropertiesPanel**: Shows for ANY selected element (nodes, edges, markdown)
+- **Both**: Can be visible simultaneously - NodeEditToolbar above, BottomPropertiesPanel at bottom edge
+- **Neither**: Both hidden when nothing selected or in font-size mode
 
 #### Content Layout
 ```tsx
@@ -229,6 +259,26 @@ Different diagram types show different labels for the same underlying properties
 
 ### Property Extraction Logic
 
+#### **NodeEditToolbar Visibility Summary**
+
+The NodeEditToolbar is a **separate floating component** that handles ONLY icon operations. Here's when it appears:
+
+| Element Type | Has Children | Has Icon | NodeEditToolbar Shown? | Reason |
+|--------------|-------------|----------|----------------------|---------|
+| **Leaf Node** | ❌ No | ✅ Yes | ✅ **YES** | Change/Delete icon actions available |
+| **Leaf Node** | ❌ No | ❌ No | ✅ **YES** | Add icon action available |
+| **Parent Node** | ✅ Yes | ❌ No | ❌ **NO** | Parent/container nodes cannot have icons |
+| **Class Node** | ✅ Yes (methods) | ❌ No | ❌ **NO** | Has children (methods/fields) |
+| **ERD Table** | ✅ Yes (fields) | ❌ No | ❌ **NO** | Has children (table fields) |
+| **Markdown Block** | N/A | N/A | ❌ **NO** | Not a node element |
+| **Edge/Connection** | N/A | N/A | ❌ **NO** | Not a node element |
+
+**Key Rules:**
+- ✅ NodeEditToolbar appears for **leaf nodes only** (nodes without children)
+- ❌ NodeEditToolbar is **hidden for parent/container nodes** with children
+- ❌ NodeEditToolbar is **only for nodes** - not for markdown blocks or edges
+- 🔄 BottomPropertiesPanel handles **all other properties** (label, shape, colors, etc.)
+
 #### **4.1 Leaf Node with Icon**
 
 ```typescript
@@ -267,8 +317,15 @@ const style = {
 **Bottom Panel Display:**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [User            ] │ Shape: [🖼️ image ▾] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [2] │ [🔄 Change Icon] [🗑️ Delete Icon] │
+│ Label: [User            ] │ Shape: [🖼️ image ▾] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [2] │
 └──────────────────────────────────────────────────────────────────────────┘
+```
+
+**NodeEditToolbar Display** (floating at bottom-center, separate from panel):
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ [⠿] │ ● user │ — │ [🔄 Change Icon] [🗑️ Delete Icon] │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 #### **4.2 Leaf Node without Icon**
@@ -297,8 +354,15 @@ const hasChildren = hasChildren(d2Code, 'alb');
 **Bottom Panel Display:**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [Application Load Balancer] │ Shape: [⬡ hexagon ▾] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [1] │ [➕ Add Icon] │
+│ Label: [Application Load Balancer] │ Shape: [⬡ hexagon ▾] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [1] │
 └──────────────────────────────────────────────────────────────────────────┘
+```
+
+**NodeEditToolbar Display** (floating at bottom-center, separate from panel):
+```
+┌────────────────────────────────────────────┐
+│ [⠿] │ ● alb │ — │ [➕ Add Icon] │
+└────────────────────────────────────────────┘
 ```
 
 #### **4.3 Parent/Container Node**
@@ -334,13 +398,15 @@ const hasIcon = nodeHasIcon(d2Code, 'aws_cloud');
 **Bottom Panel Display:**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [AWS Cloud] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [2] │ _(No icon actions for parent without icon)_ │
+│ Label: [AWS Cloud] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [2] │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+**NodeEditToolbar:** ❌ **NOT SHOWN** - Parent nodes with children cannot have icons (NodeEditToolbar is hidden)
+
 **Note:** **No nested children** are shown in bottom panel (major simplification from right panel)
 
-**Important:** Parent nodes with children **cannot have icons**. Icon actions are disabled for container nodes.
+**Important:** Parent nodes with children **cannot have icons**. NodeEditToolbar does not appear for container nodes.
 
 #### **4.4 Class Diagram Node (Special Properties)**
 
@@ -365,6 +431,8 @@ Post: {
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+**NodeEditToolbar:** ❌ **NOT SHOWN** - Class nodes have children (methods/fields), so they are parent/container nodes that cannot have icons
+
 **Note:** Class diagrams use "Heading Color" (fill) and "Body Color" (stroke) instead of generic Fill/Stroke labels.
 
 #### **4.5 ERD Table Node (Special Properties)**
@@ -388,6 +456,8 @@ posts: {
 │ Label: [posts] │ Heading Color: [🎨] │ Row Color: [🎨] │ Width: [1] │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
+
+**NodeEditToolbar:** ❌ **NOT SHOWN** - ERD table nodes have children (fields), so they are parent/container nodes that cannot have icons
 
 **Note:** ERD diagrams use "Heading Color" (fill) and "Row Color" (stroke) instead of generic Fill/Stroke labels.
 
@@ -506,6 +576,8 @@ const markdown = {
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+**NodeEditToolbar:** ❌ **NOT SHOWN** - NodeEditToolbar is only for node elements, not markdown blocks
+
 ### Example: Empty Markdown Block (Additional Properties)
 
 ```typescript
@@ -524,6 +596,8 @@ note: "" {
 │ Content: [Empty textarea] │ Fill: [🎨] │ Stroke: [🎨] │ Font Size: [12] │ Text Color: [🎨] │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
+
+**NodeEditToolbar:** ❌ **NOT SHOWN** - NodeEditToolbar is only for node elements, not markdown blocks
 
 **Note:** Font Size and Text Color only appear when markdown content is empty.
 
@@ -624,6 +698,8 @@ const edge = {
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+**NodeEditToolbar:** ❌ **NOT SHOWN** - NodeEditToolbar is only for node elements, not edges/connections
+
 **Note:** **NO icon-related actions** for edges/connections
 
 ### Edge Label Font Size
@@ -703,24 +779,31 @@ Separate font sizes for each connection type's labels:
 
 ### When to Use Popovers
 
-#### ✅ **REQUIRED Popovers**
+#### ✅ **ALREADY IMPLEMENTED**
+
+1. **Icon Picker** (Node Properties) - ✅ **COMPLETE via NodeEditToolbar**
+   - **Component:** `NodeEditToolbar.tsx` (src/components/canvas/)
+   - **What it handles:** Add/Change/Delete icon operations
+   - **Position:** Floating at bottom-center, separate from BottomPropertiesPanel
+   - **Size:** `w-[400px] h-[450px]` (IconPickerModal within popover)
+   - **Integration:** Uses existing `useIconPicker` hook, `IconPickerModal` component
+   - **Visibility:** Shows for nodes when `!hasChildren || hasIcon`
+   - **Constants:** `node-toolbar-constants.ts` (TOOLTIP_DELAY, PICKER_WIDTH, etc.)
+   - **Types:** `NodeEditToolbarProps` in `canvas/types.ts`
+
+#### 🔄 **REQUIRED Popovers** (To be implemented in BottomPropertiesPanel)
 
 1. **Shape Selector** (Node Properties)
    - **Why:** 20+ shapes with visual preview needed
    - **Position:** `side="top"` above bottom panel
    - **Size:** `w-64` with grid layout
 
-2. **Icon Picker** (Node Properties) - **ALREADY IMPLEMENTED**
-   - **Why:** Thousands of icons, search/category browse needed
-   - **Position:** `side="top" align="center"`
-   - **Size:** `w-[400px] h-[450px]`
-
-3. **Connection Type Selector** (Edge Properties)
+2. **Connection Type Selector** (Edge Properties)
    - **Why:** 4 connection types with visual arrows (→, ←, ↔, —)
    - **Position:** `side="top"`
    - **Size:** `w-48`
 
-4. **Advanced Color Picker** (Optional Enhancement)
+3. **Advanced Color Picker** (Optional Enhancement)
    - **Why:** Native color picker is limited, could add HSL/RGB inputs
    - **Position:** `side="top"`
    - **Size:** `w-64`
@@ -867,6 +950,9 @@ export function shouldShowIconActions(
 | `constants.ts` (editors) | **REUSE** | All constants |
 | `style-defaults.ts` | **REUSE** | Default styles |
 | `useD2ElementParser.tsx` | **REUSE** | Element parsing hook |
+| **`NodeEditToolbar.tsx`** | ✅ **DONE** | **Icon operations (Add/Change/Delete) - Separate floating toolbar** |
+| **`canvas/types.ts`** | ✅ **DONE** | **NodeEditToolbarProps type definition** |
+| **`node-toolbar-constants.ts`** | ✅ **DONE** | **NodeEditToolbar UI constants** |
 
 ### Files to REMOVE / NOT NEEDED
 
@@ -888,15 +974,16 @@ export function shouldShowIconActions(
 ```
 src/components/properties-panel/
 ├── BottomPropertiesPanel.tsx           # Main container
-├── NodePropertiesBar.tsx                # Node property controls
+├── NodePropertiesBar.tsx                # Node property controls (NO icon actions)
 ├── EdgePropertiesBar.tsx                # Edge property controls
 ├── MarkdownPropertiesBar.tsx            # Markdown block controls
 ├── FontSizePropertiesBar.tsx            # Global font size controls (adapted)
 ├── PropertyBarLayout.tsx                # Shared horizontal layout
-├── IconActionButtons.tsx                # Add/Change/Delete icon buttons
 ├── ShapeSelectPopover.tsx               # Shape selector with popover
 ├── ConnectionTypePopover.tsx            # Connection type with popover
 └── types.ts                             # Type definitions
+
+❌ REMOVED: IconActionButtons.tsx - Icon operations handled by NodeEditToolbar (already exists)
 ```
 
 ---
@@ -941,9 +1028,9 @@ src/components/properties-panel/
 
 ---
 
-### Phase 2: Shape & Icon Integration (Week 2)
+### Phase 2: Shape Selector (Week 2)
 
-**Goal:** Add shape selector and integrate icon picker
+**Goal:** Add shape selector to bottom panel
 
 #### Tasks:
 1. Create `ShapeSelectPopover.tsx`
@@ -951,21 +1038,22 @@ src/components/properties-panel/
    - Visual shape icons
    - Position above bottom panel
 
-2. Integrate existing Icon Picker Popover
-   - Reposition triggers in bottom panel
-   - Add/Change/Delete icon buttons
-   - Use `shouldShowIconActions()` logic
+2. ✅ **Icon Operations - ALREADY DONE**
+   - NodeEditToolbar handles all icon operations
+   - Add/Change/Delete icon buttons in floating toolbar
+   - Icon picker integration complete
+   - Conditional display based on node type (hasChildren check)
 
-3. Implement icon action logic
-   - Reuse `iconPicker.openPicker()`
-   - Reuse `iconPicker.deleteIcon()`
-   - Connect to existing `useIconPicker` hook
+3. Coordinate NodeEditToolbar visibility
+   - Show NodeEditToolbar when node selected AND (!hasChildren OR hasIcon)
+   - Hide NodeEditToolbar for parent/container nodes without icons
+   - Both panels visible simultaneously when applicable
 
 **Success Criteria:**
 - Shape selector opens above bottom panel
-- Icon picker integrates seamlessly
-- Add/Change/Delete icons work
-- Conditional display based on node type
+- ✅ Icon picker works via NodeEditToolbar (existing)
+- Bottom panel and NodeEditToolbar coordinate properly
+- No duplicate icon action buttons
 
 ---
 
@@ -1377,14 +1465,11 @@ export function NodePropertiesBar({ element, d2Code, onUpdate }: NodePropertiesB
         />
       </div>
 
-      {/* Icon Actions (Conditional) */}
-      <IconActionButtons
-        nodeId={nodeId}
-        d2Code={d2Code}
-        canAdd={iconActions.canAdd}
-        canChange={iconActions.canChange}
-        canDelete={iconActions.canDelete}
-      />
+      {/* 
+        ❌ NO Icon Actions Here
+        Icon operations handled by NodeEditToolbar (separate floating toolbar)
+        NodeEditToolbar shows/hides based on node type automatically
+      */}
     </>
   );
 }
@@ -1399,7 +1484,7 @@ This implementation provides:
 ✅ **Simplified UX** - Bottom panel like eraser.io  
 ✅ **Focused Properties** - Only selected element, no nested children  
 ✅ **Comprehensive Coverage** - Nodes, Edges, Markdown blocks, and Global font sizes  
-✅ **Parent Node Rule** - Icon actions disabled for parent/container nodes  
+✅ **Parent Node Rule** - NodeEditToolbar hidden for parent/container nodes without icons  
 ✅ **Contextual Labels** - Class diagrams (Heading/Body Color), ERD (Heading/Row Color)  
 ✅ **Markdown Support** - Full markdown editing with conditional font controls  
 ✅ **Connection Font Sizes** - 4 connection types (→, ←, ↔, —) with separate font sizes  
@@ -1407,27 +1492,20 @@ This implementation provides:
 ✅ **Smart Popovers** - Only where space/complexity requires  
 ✅ **DRY Principles** - Single source of truth for all utilities  
 ✅ **Phased Approach** - Incremental, testable implementation  
+✅ **Icon Operations** - ✅ **COMPLETE** - NodeEditToolbar handles all icon actions separately
 
-**Total Estimated Timeline:** 5 weeks  
+**Completed Components:**
+- ✅ NodeEditToolbar.tsx - Floating draggable toolbar for icon operations
+- ✅ canvas/types.ts - NodeEditToolbarProps type definition
+- ✅ node-toolbar-constants.ts - UI constants following DRY principles
+
+**Remaining Work:**
+- BottomPropertiesPanel - Main panel for node/edge/markdown properties
+- NodePropertiesBar - Shape, label, colors (NO icon buttons)
+- EdgePropertiesBar, MarkdownPropertiesBar, FontSizePropertiesBar
+- Shape and connection type popovers
+
+**Total Estimated Timeline:** 4 weeks (reduced from 5)  
 **Files to Remove:** 8 (nested editor components)  
-**Files to Create:** 10 (bottom panel components + markdown bar)  
-**Net Code Reduction:** ~30% less code overall
-
-**Key Fixes from Review:**
-- ❌ Removed parent with icon use case (icons disabled for parents with children)
-- ✅ Added complete Markdown Properties section (content, fill, stroke, font controls)
-- ✅ Documented 4 connection font size types (→, ←, ↔, —) in global FontSizeEditor
-- ✅ Clarified individual edges don't have font-size (global only)
-- ✅ Added contextual property labels:
-  * Class diagrams: "Heading Color" + "Body Color"
-  * ERD diagrams: "Heading Color" + "Row Color"
-  * Standard nodes: "Fill" + "Stroke"  
-✅ **Reuse Existing Logic** - 80% code reuse from current editors  
-✅ **Smart Popovers** - Only where space/complexity requires  
-✅ **DRY Principles** - Single source of truth for all utilities  
-✅ **Phased Approach** - Incremental, testable implementation  
-
-**Total Estimated Timeline:** 5 weeks  
-**Files to Remove:** 8 (nested editor components)  
-**Files to Create:** 8 (bottom panel components)  
-**Net Code Reduction:** ~30% less code overall
+**Files to Create:** 7 (bottom panel components, no IconActionButtons needed)  
+**Net Code Reduction:** ~35% less code overall (improved from 30%)
