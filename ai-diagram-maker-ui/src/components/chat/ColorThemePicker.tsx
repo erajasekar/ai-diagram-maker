@@ -2,7 +2,7 @@
 
 import { Check, Palette, Sun, Moon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ALL_THEMES, getThemeById } from "@/config/color-themes";
+import { ALL_THEMES } from "@/config/color-themes";
 import { cn } from "@/lib/utils";
 
 interface ColorThemePickerProps {
@@ -18,9 +18,6 @@ export function ColorThemePicker({
   diagramColorMode,
   onDiagramColorModeChange,
 }: ColorThemePickerProps) {
-  const activeTheme = getThemeById(value);
-  const activePalette = activeTheme[diagramColorMode];
-
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -72,7 +69,6 @@ export function ColorThemePicker({
         {/* Theme list */}
         <div className="space-y-0.5">
           {ALL_THEMES.map((theme) => {
-            const palette = theme[diagramColorMode];
             const isSelected = theme.id === value;
 
             return (
@@ -86,33 +82,14 @@ export function ColorThemePicker({
                     : "hover:bg-muted/60 text-foreground"
                 )}
               >
-                {/* Checkmark placeholder for alignment */}
                 <span className="w-3.5 shrink-0 flex items-center justify-center">
                   {isSelected && <Check className="w-3.5 h-3.5 text-primary" />}
                 </span>
 
-                {/* Theme info */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium leading-none truncate">
-                      {theme.name}
-                    </span>
-                    {/* Color swatches */}
-                    <div className="flex gap-0.5 shrink-0">
-                      {[
-                        palette.primaryFill,
-                        palette.secondaryFill,
-                        palette.successFill,
-                        palette.errorFill,
-                      ].map((color, i) => (
-                        <span
-                          key={i}
-                          className="w-3 h-3 rounded-sm border border-black/10"
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                  <span className="text-xs font-medium leading-none truncate block">
+                    {theme.name}
+                  </span>
                   <span className="text-xs text-muted-foreground leading-none mt-0.5 block truncate">
                     {theme.description}
                   </span>
