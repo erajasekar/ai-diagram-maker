@@ -66,4 +66,3 @@ export function formatIconUrlForDisplay(iconUrl: string): string {
     return iconUrl;
   }
 }
-
