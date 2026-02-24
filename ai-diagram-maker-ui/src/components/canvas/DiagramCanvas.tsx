@@ -27,8 +27,6 @@ export const DiagramCanvas = ({
   hasDragged,
   viewMode = 'chat',
   canvasBackground,
-  colorMode,
-  colorThemePalette,
   onStartDrag,
   onFitToPage,
   onZoomIn,
@@ -107,8 +105,6 @@ export const DiagramCanvas = ({
             onIconClick={onIconClick}
             viewMode={viewMode}
             canvasBackground={canvasBackground}
-            colorMode={colorMode}
-            colorThemePalette={colorThemePalette}
             diagramType={diagramType}
             selectedDiagramId={selectedDiagramId}
             highlightTrigger={highlightTrigger}

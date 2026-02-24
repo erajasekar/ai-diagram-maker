@@ -5,7 +5,6 @@
 import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
 import type { ViewMode } from '@/lib/diagram-types';
 import type { AspectRatio } from '@/lib/diagram-export';
-import type { ColorThemePalette } from '@/config/color-themes';
 
 export interface SvgRendererProps {
     compiledSvg: string;
@@ -18,8 +17,6 @@ export interface SvgRendererProps {
     onIconClick?: (nodeId: string, iconUrl: string | null, element: SVGElement) => void;
     className?: string;
     canvasBackground?: string;
-    colorMode?: 'light' | 'dark';
-    colorThemePalette?: ColorThemePalette;
     viewMode?: 'chat' | 'code';
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
@@ -56,8 +53,6 @@ export interface DiagramCanvasProps {
     hasDragged?: boolean;
     viewMode?: ViewMode;
     canvasBackground?: string;
-    colorMode?: 'light' | 'dark';
-    colorThemePalette?: ColorThemePalette;
     onCopy: () => void;
     onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
     onFitToPage: () => void;

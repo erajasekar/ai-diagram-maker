@@ -9,6 +9,8 @@ import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
 import { config } from '@/lib/config';
 import type { D2Diagram } from '@/types/drawio';
+import { injectThemeOverrides } from '@/lib/d2-theme-overrides';
+import type { ColorThemePalette } from '@/config/color-themes';
 
 // D2 configuration - uses centralized config
 const getD2Config = () => {
@@ -44,12 +46,20 @@ class ServerD2Compiler {
   /**
    * Compile D2 code to SVG on the server
    */
-  async compile(d2Code: string): Promise<D2CompilationResult> {
+  async compile(
+    d2Code: string,
+    colorMode?: 'light' | 'dark',
+    palette?: ColorThemePalette
+  ): Promise<D2CompilationResult> {
     const startTime = performance.now();
 
     if (!d2Code?.trim()) {
       return { error: "D2 code is required" };
     }
+
+    const codeToCompile = (colorMode && palette)
+      ? injectThemeOverrides(d2Code, palette, colorMode)
+      : d2Code;
 
     try {
       console.log(`🔧 D2_SERVER_COMPILER Starting server-side D2 compilation...`);
@@ -59,7 +69,7 @@ class ServerD2Compiler {
 
       // Compile D2 code
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, getCompileOptions() as any);
+      const result = await d2.compile(codeToCompile, getCompileOptions() as any);
 
       // Render to SVG
       const svg = await d2.render(result.diagram, getRenderOptions());
@@ -110,8 +120,12 @@ const serverD2Compiler = new ServerD2Compiler();
  * }
  * ```
  */
-export async function compileD2ServerSide(d2Code: string): Promise<D2CompilationResult> {
-  return serverD2Compiler.compile(d2Code);
+export async function compileD2ServerSide(
+  d2Code: string,
+  colorMode?: 'light' | 'dark',
+  palette?: ColorThemePalette
+): Promise<D2CompilationResult> {
+  return serverD2Compiler.compile(d2Code, colorMode, palette);
 }
 
 export default serverD2Compiler;

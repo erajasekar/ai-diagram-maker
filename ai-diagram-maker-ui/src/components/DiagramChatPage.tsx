@@ -57,12 +57,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [selectedColorTheme, setSelectedColorTheme] = useState('slate-blue');
   const { resolvedTheme } = useTheme();
-  // Diagram color theme mode: default to dark for testing (use dark palette for generation and canvas)
-  // const colorMode: 'light' | 'dark' = resolvedTheme === 'light' ? 'light' : 'dark';
-  const colorMode = resolvedTheme === 'dark' ? 'dark' : 'light';
+  const colorMode: 'light' | 'dark' = resolvedTheme === 'dark' ? 'dark' : 'light';
   const colorThemePalette = getThemeById(selectedColorTheme)[colorMode];
   const canvasBg = colorThemePalette.canvasBg;
   const router = useRouter();
+
+  // Ref holding the current color theme — updated synchronously on every render
+  // so compileD2Code always picks up the latest palette without needing it in deps
+  const colorThemeRef = useRef<{ mode: 'light' | 'dark'; palette: typeof colorThemePalette } | null>(null);
+  colorThemeRef.current = { mode: colorMode, palette: colorThemePalette };
 
   // Use a ref to always have the current iconsEnabled value
   const iconsEnabledRef = useRef(false);
@@ -105,6 +108,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       localStorage.setItem(COLOR_THEME_STORAGE_KEY, selectedColorTheme);
     }
   }, [selectedColorTheme]);
+
+  // Recompile when dark/light mode or color theme changes so theme-overrides are baked into the SVG
+  useEffect(() => {
+    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+    if (code) {
+      d2Processor.compileD2Code(code, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [colorMode, selectedColorTheme]);
 
   // Determine if this is a new diagram
   const isNewDiagram = diagramId === "new" || !diagramId;
@@ -153,7 +165,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         setMobileView('canvas');
       }
     }, []),
-    iconsEnabledRef: iconsEnabledRef
+    iconsEnabledRef: iconsEnabledRef,
+    colorThemeRef: colorThemeRef,
   });
 
   const zoomControls = useZoomControls({
@@ -821,8 +834,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               hasDragged={zoomControls.hasDragged}
               viewMode={viewMode}
               canvasBackground={canvasBg}
-              colorMode={colorMode}
-              colorThemePalette={colorThemePalette}
               onCopy={() => d2Processor.copyD2Code(viewMode)}
               onStartDrag={(e) => {
                 handleCanvasInteractionStart();
@@ -972,8 +983,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           onExportPng={d2Processor.exportPng}
           onExportDrawio={d2Processor.exportDrawio}
           canvasBackground={canvasBg}
-          colorMode={colorMode}
-          colorThemePalette={colorThemePalette}
         />
       )}
 

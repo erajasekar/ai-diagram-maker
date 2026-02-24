@@ -16,8 +16,6 @@ export const SvgRenderer = ({
   onIconClick,
   className = "bg-muted/30",
   canvasBackground,
-  colorMode,
-  colorThemePalette,
   viewMode = 'chat',
   diagramType,
   selectedDiagramId,
@@ -295,23 +293,6 @@ export const SvgRenderer = ({
                   * { cursor: ${cursorStyle} !important; }
                 </style>`
               );
-
-              // Inject dark mode CSS overrides to fix d2's hardcoded neutral colors
-              // (white bg rect, near-black title/text, dark navy connections)
-              if (colorMode === 'dark' && colorThemePalette) {
-                const { canvasBg, textPrimary, edgeColor } = colorThemePalette;
-                const darkOverrideCss = `<style>
-  .fill-N7 { fill: ${canvasBg} !important; }
-  .background-color-N7 { background-color: ${canvasBg} !important; }
-  .fill-N1 { fill: ${textPrimary} !important; }
-  .color-N1 { color: ${textPrimary} !important; }
-  .stroke-B1 { stroke: ${edgeColor} !important; }
-  .fill-B1 { fill: ${edgeColor} !important; }
-  .fill-N2 { fill: ${edgeColor} !important; }
-  .color-N2 { color: ${edgeColor} !important; }
-</style>`;
-                modifiedSvg = modifiedSvg.replace(/(<\/svg>\s*<\/svg>\s*)$/, `${darkOverrideCss}$1`);
-              }
 
               return modifiedSvg;
             })()

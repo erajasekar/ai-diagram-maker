@@ -8,7 +8,6 @@ import { ZoomControls } from './ZoomControls';
 import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
 import { useZoomControls } from '@/hooks/useZoomControls';
-import type { ColorThemePalette } from '@/config/color-themes';
 
 interface FullscreenDiagramViewerProps {
   compiledSvg: string;
@@ -17,8 +16,6 @@ interface FullscreenDiagramViewerProps {
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   onExportDrawio?: () => void;
   canvasBackground?: string;
-  colorMode?: 'light' | 'dark';
-  colorThemePalette?: ColorThemePalette;
 }
 
 /**
@@ -32,8 +29,6 @@ export const FullscreenDiagramViewer = ({
   onExportPng,
   onExportDrawio,
   canvasBackground,
-  colorMode,
-  colorThemePalette
 }: FullscreenDiagramViewerProps) => {
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
@@ -125,8 +120,6 @@ export const FullscreenDiagramViewer = ({
             onStartDrag={zoomControls.startDrag}
             onDoubleClick={zoomControls.fitToPage}
             canvasBackground={canvasBackground}
-            colorMode={colorMode}
-            colorThemePalette={colorThemePalette}
           />
 
           {/* Zoom Controls */}
