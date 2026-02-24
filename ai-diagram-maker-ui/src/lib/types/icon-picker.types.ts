@@ -29,12 +29,11 @@ export interface Category {
  * Icon picker modal props
  */
 export interface IconPickerModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onSelectIcon: (iconUrl: string) => void;
   currentIconUrl?: string | null;
   nodeId?: string | null;
-  d2Code?: string;
+  d2Code?: string | null;
 }
 
 /**
