@@ -31,6 +31,11 @@ export const ICONS_ENABLED_STORAGE_KEY = 'iconsEnabled';
 export const COLOR_THEME_STORAGE_KEY = 'color-theme-preference';
 
 /**
+ * LocalStorage key for diagram color mode (light/dark), independent of the app UI theme
+ */
+export const DIAGRAM_COLOR_MODE_STORAGE_KEY = 'diagram-color-mode';
+
+/**
  * Regular expressions for D2 icon insertion
  */
 export const ICON_REGEX = {

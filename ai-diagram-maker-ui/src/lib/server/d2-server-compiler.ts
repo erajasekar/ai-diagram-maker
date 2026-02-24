@@ -61,6 +61,10 @@ class ServerD2Compiler {
       ? injectThemeOverrides(d2Code, palette, colorMode)
       : d2Code;
 
+    if (colorMode && palette) {
+      console.log(`[RAJA] D2_SERVER_COMPILER theme-overrides injected: mode=${colorMode} originalLen=${d2Code.length} compiledLen=${codeToCompile.length}`);
+    }
+
     try {
       console.log(`🔧 D2_SERVER_COMPILER Starting server-side D2 compilation...`);
 

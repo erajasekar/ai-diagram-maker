@@ -24,6 +24,8 @@ export function injectThemeOverrides(
 
   const { canvasBg, textPrimary, edgeColor } = palette;
 
+  console.log(`[RAJA] injectThemeOverrides: mode=${colorMode} N7(canvasBg)=${canvasBg} N1(textPrimary)=${textPrimary} N2/B1(edgeColor)=${edgeColor}`);
+
   const varsBlock = `vars: {
   d2-config: {
     theme-overrides: {

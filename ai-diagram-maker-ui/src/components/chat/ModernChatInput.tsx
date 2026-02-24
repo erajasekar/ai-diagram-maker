@@ -25,7 +25,8 @@ interface ModernChatInputProps {
   onIconsToggle?: (enabled: boolean) => void;
   colorTheme?: string;
   onColorThemeChange?: (id: string) => void;
-  colorMode?: 'light' | 'dark';
+  diagramColorMode?: 'light' | 'dark';
+  onDiagramColorModeChange?: (mode: 'light' | 'dark') => void;
 }
 
 export const ModernChatInput = ({
@@ -44,7 +45,8 @@ export const ModernChatInput = ({
   onIconsToggle,
   colorTheme = 'slate-blue',
   onColorThemeChange,
-  colorMode = 'light',
+  diagramColorMode = 'light',
+  onDiagramColorModeChange,
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -210,11 +212,12 @@ export const ModernChatInput = ({
                   )} />
                 </Button>
               )}
-              {showColorThemePicker && onColorThemeChange && (
+              {showColorThemePicker && onColorThemeChange && onDiagramColorModeChange && (
                 <ColorThemePicker
                   value={colorTheme}
                   onChange={onColorThemeChange}
-                  colorMode={colorMode}
+                  diagramColorMode={diagramColorMode}
+                  onDiagramColorModeChange={onDiagramColorModeChange}
                 />
               )}
             </div>

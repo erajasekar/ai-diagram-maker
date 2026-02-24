@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { injectThemeOverrides } from '@/lib/d2-theme-overrides';
+import { postProcessSvgColors } from '@/lib/d2-svg-post-processor';
 import type { ColorThemePalette } from '@/config/color-themes';
 import {
   D2CodeSource,
@@ -348,9 +349,12 @@ export const useD2CodeProcessor = ({
       if (result.svg) {
         console.log('🎨 Debounced client-side compilation - Success, SVG Length:', result.svg.length);
 
-        const svgToSet = typeof result.svg === 'string' ? result.svg : '';
+        const finalSvg = colorTheme
+          ? postProcessSvgColors(result.svg, colorTheme.palette, colorTheme.mode)
+          : result.svg;
+        const svgToSet = typeof finalSvg === 'string' ? finalSvg : '';
         setStreamingD2Html(svgToSet);
-        setCompiledSvg(result.svg);
+        setCompiledSvg(finalSvg);
       } else if (result.error !== "Compilation cancelled") {
         // Only log actual errors, not cancellations
         // Don't update streamingD2Html to preserve any successful render
@@ -371,11 +375,16 @@ export const useD2CodeProcessor = ({
         ? injectThemeOverrides(d2Code, colorTheme.palette, colorTheme.mode)
         : d2Code;
 
+      console.log(`[RAJA] compileD2Code: mode=${colorTheme?.mode} codeLen=${codeToCompile.length}\n${codeToCompile}`);
+
       // Use regular compilation (not debounced) for explicit compile requests
       const result: D2CompilationResult = await compileD2ClientSide(codeToCompile, isFromLLM);
 
       if (result.svg) {
-        setCompiledSvg(result.svg);
+        const finalSvg = colorTheme
+          ? postProcessSvgColors(result.svg, colorTheme.palette, colorTheme.mode)
+          : result.svg;
+        setCompiledSvg(finalSvg);
         // Store the compiled diagram JSON for Draw.io export
         if (result.diagram) {
           setCompiledDiagram(result.diagram);
