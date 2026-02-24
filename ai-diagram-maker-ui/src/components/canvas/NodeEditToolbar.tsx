@@ -12,27 +12,8 @@ import {
 } from "@/components/ui/tooltip";
 import { IconPickerModal } from "@/components/diagram/icon-picker";
 import { cn } from "@/lib/utils";
-
-interface NodeEditToolbarProps {
-    /** The currently selected node ID */
-    selectedNodeId: string;
-    /** Whether the node already has an icon assigned */
-    hasIcon: boolean;
-    /** Whether the icon picker popover is open */
-    isPickerOpen: boolean;
-    /** Current icon URL on the node (null if none) */
-    currentIconUrl: string | null;
-    /** The full D2 code string (used by IconPickerModal for context) */
-    d2Code: string;
-    /** Open the picker for a given node — pass currentIconUrl or null for "add" */
-    onOpenPicker: (nodeId: string, currentIconUrl: string | null) => void;
-    /** Close the picker */
-    onClosePicker: () => void;
-    /** Called when the user selects an icon in the picker */
-    onSelectIcon: (iconUrl: string) => void;
-    /** Called when the user clicks Delete icon */
-    onDeleteIcon: () => void;
-}
+import type { NodeEditToolbarProps } from "./types";
+import { NODE_EDIT_TOOLBAR } from "./node-toolbar-constants";
 
 export function NodeEditToolbar({
     selectedNodeId,
@@ -106,16 +87,16 @@ export function NodeEditToolbar({
         ? { position: "absolute", left: dragPos.x, top: dragPos.y }
         : {
             position: "absolute",
-            bottom: "1rem",
+            bottom: NODE_EDIT_TOOLBAR.BOTTOM_POSITION,
             left: "50%",
             transform: "translateX(-50%)",
         };
 
     return (
-        <TooltipProvider delayDuration={400}>
+        <TooltipProvider delayDuration={NODE_EDIT_TOOLBAR.TOOLTIP_DELAY}>
             <div
                 ref={toolbarRef}
-                style={{ ...positionStyle, zIndex: 40 }}
+                style={{ ...positionStyle, zIndex: NODE_EDIT_TOOLBAR.Z_INDEX }}
                 className="pointer-events-auto"
             >
                 <Toolbar
@@ -139,7 +120,10 @@ export function NodeEditToolbar({
                     </div>
 
                     {/* ── Node label chip ── */}
-                    <span className="mx-1.5 max-w-[120px] truncate text-xs text-muted-foreground font-mono">
+                    <span
+                        className="mx-1.5 truncate text-xs text-muted-foreground font-mono"
+                        style={{ maxWidth: NODE_EDIT_TOOLBAR.NODE_LABEL_MAX_WIDTH }}
+                    >
                         {selectedNodeId}
                     </span>
 
@@ -161,19 +145,25 @@ export function NodeEditToolbar({
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <PopoverTrigger asChild>
-                                            <ToolbarButton aria-label="Change icon">
+                                            <ToolbarButton aria-label={NODE_EDIT_TOOLBAR.LABELS.CHANGE_ICON}>
                                                 <ImageUp />
                                             </ToolbarButton>
                                         </PopoverTrigger>
                                     </TooltipTrigger>
-                                    <TooltipContent side="top">Change icon</TooltipContent>
+                                    <TooltipContent side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                        {NODE_EDIT_TOOLBAR.LABELS.CHANGE_ICON}
+                                    </TooltipContent>
                                 </Tooltip>
 
                                 <PopoverContent
-                                    className="w-[400px] h-[450px] p-0"
-                                    side="top"
-                                    align="center"
-                                    sideOffset={8}
+                                    className={NODE_EDIT_TOOLBAR.POPOVER_CLASS}
+                                    style={{
+                                        width: NODE_EDIT_TOOLBAR.PICKER_WIDTH,
+                                        height: NODE_EDIT_TOOLBAR.PICKER_HEIGHT,
+                                    }}
+                                    side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}
+                                    align={NODE_EDIT_TOOLBAR.POPOVER_ALIGN}
+                                    sideOffset={NODE_EDIT_TOOLBAR.POPOVER_SIDE_OFFSET}
                                 >
                                     <IconPickerModal
                                         onClose={onClosePicker}
@@ -189,14 +179,16 @@ export function NodeEditToolbar({
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <ToolbarButton
-                                        aria-label="Remove icon"
+                                        aria-label={NODE_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
                                         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                         onClick={onDeleteIcon}
                                     >
                                         <ImageOff />
                                     </ToolbarButton>
                                 </TooltipTrigger>
-                                <TooltipContent side="top">Remove icon</TooltipContent>
+                                <TooltipContent side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    {NODE_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
+                                </TooltipContent>
                             </Tooltip>
                         </>
                     ) : (
@@ -214,19 +206,25 @@ export function NodeEditToolbar({
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <PopoverTrigger asChild>
-                                        <ToolbarButton aria-label="Add icon">
+                                        <ToolbarButton aria-label={NODE_EDIT_TOOLBAR.LABELS.ADD_ICON}>
                                             <ImagePlus />
                                         </ToolbarButton>
                                     </PopoverTrigger>
                                 </TooltipTrigger>
-                                <TooltipContent side="top">Add icon</TooltipContent>
+                                <TooltipContent side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    {NODE_EDIT_TOOLBAR.LABELS.ADD_ICON}
+                                </TooltipContent>
                             </Tooltip>
 
                             <PopoverContent
-                                className="w-[400px] h-[450px] p-0"
-                                side="top"
-                                align="center"
-                                sideOffset={8}
+                                className={NODE_EDIT_TOOLBAR.POPOVER_CLASS}
+                                style={{
+                                    width: NODE_EDIT_TOOLBAR.PICKER_WIDTH,
+                                    height: NODE_EDIT_TOOLBAR.PICKER_HEIGHT,
+                                }}
+                                side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}
+                                align={NODE_EDIT_TOOLBAR.POPOVER_ALIGN}
+                                sideOffset={NODE_EDIT_TOOLBAR.POPOVER_SIDE_OFFSET}
                             >
                                 <IconPickerModal
                                     onClose={onClosePicker}
