@@ -934,6 +934,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onSelectIcon={iconPicker.selectIcon}
               currentIconUrl={iconPicker.currentIconUrl}
               nodeId={iconPicker.selectedNodeId}
+              d2Code={d2Processor.editableD2Code}
             />
           </div>
 
