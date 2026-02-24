@@ -17,17 +17,18 @@ import {
   extractIconNameFromUrl,
   formatIconUrlForDisplay
 } from '@/lib/utils/icon-picker-utils';
+import { extractNodeInfo } from '@/lib/services/icon-shape-optimizer';
 import {
   ICON_PICKER_UI_CONFIG,
   ICON_API_CONFIG
 } from '@/lib/constants/icon-picker-constants';
 
 export function IconPickerModal({
-  isOpen,
   onClose,
   onSelectIcon,
   currentIconUrl = null,
   nodeId = null,
+  d2Code = null,
 }: IconPickerModalProps) {
   const {
     searchQuery,
@@ -51,21 +52,24 @@ export function IconPickerModal({
     limit: ICON_API_CONFIG.PAGE_SIZE,
   });
 
-  // Reset state and pre-fill search query when modal opens
+  // Reset state and pre-fill search query when node changes
   useEffect(() => {
-    if (isOpen) {
-      // Always reset to "All Categories" view when modal opens
-      resetState();
+    resetState();
 
-      // Pre-fill search query with current icon name if available
-      if (currentIconUrl) {
-        const iconName = extractIconNameFromUrl(currentIconUrl);
-        if (iconName) {
-          setSearchQuery(iconName);
-        }
+    // Pre-fill search query with current icon name if available
+    if (currentIconUrl) {
+      const iconName = extractIconNameFromUrl(currentIconUrl);
+      if (iconName) {
+        setSearchQuery(iconName);
+      }
+    } else if (nodeId && d2Code) {
+      // If no icon but we have a node ID, extract the node label
+      const { label: nodeLabel } = extractNodeInfo(d2Code, nodeId);
+      if (nodeLabel) {
+        setSearchQuery(nodeLabel);
       }
     }
-  }, [isOpen, currentIconUrl, setSearchQuery, resetState]);
+  }, [nodeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSelectIcon = useCallback((icon: Icon) => {
     onSelectIcon(icon.url);
@@ -86,11 +90,9 @@ export function IconPickerModal({
     ? categories.find(c => c.id === selectedCategory)?.name
     : null;
 
-  if (!isOpen) return null;
-
   return (
     <div className={cn(
-      'border border-border bg-background flex flex-col shadow-2xl rounded-lg',
+      'flex flex-col',
       ICON_PICKER_UI_CONFIG.MODAL_WIDTH,
       ICON_PICKER_UI_CONFIG.MODAL_HEIGHT
     )}>

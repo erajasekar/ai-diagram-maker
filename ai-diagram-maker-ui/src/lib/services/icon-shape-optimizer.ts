@@ -208,7 +208,7 @@ export function shouldUseImageShape(context: NodeContext): boolean {
  * @param nodeId - The ID of the node
  * @returns Node information (label, shape, etc.)
  */
-function extractNodeInfo(
+export function extractNodeInfo(
     d2Code: string,
     nodeId: string
 ): { label?: string; shape?: string } {
