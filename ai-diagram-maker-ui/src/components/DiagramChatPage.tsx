@@ -30,6 +30,7 @@ import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY } from '@/lib/constants/icons';
+import { getThemeById } from '@/config/color-themes';
 import { useTheme } from 'next-themes';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, ImageUp, ImageOff, ImagePlus } from 'lucide-react';
@@ -57,6 +58,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [selectedColorTheme, setSelectedColorTheme] = useState('slate-blue');
   const { resolvedTheme } = useTheme();
   const colorMode = resolvedTheme === 'dark' ? 'dark' : 'light';
+  const canvasBg = getThemeById(selectedColorTheme)[colorMode].canvasBg;
   const router = useRouter();
 
   // Use a ref to always have the current iconsEnabled value
@@ -815,6 +817,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               zoomScale={zoomControls.zoomScale}
               hasDragged={zoomControls.hasDragged}
               viewMode={viewMode}
+              canvasBackground={canvasBg}
               onCopy={() => d2Processor.copyD2Code(viewMode)}
               onStartDrag={(e) => {
                 handleCanvasInteractionStart();
@@ -963,6 +966,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           onExportSvg={d2Processor.exportSvg}
           onExportPng={d2Processor.exportPng}
           onExportDrawio={d2Processor.exportDrawio}
+          canvasBackground={canvasBg}
         />
       )}
 

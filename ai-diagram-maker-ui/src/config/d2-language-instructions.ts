@@ -174,20 +174,22 @@ connection.style.stroke-dash: 5
 #### Semantic Color Assignment
 Assign colors based on the semantic role of each component:
 
-**Primary Node** — fill: \`${palette.primaryFill}\`, stroke: \`${palette.primaryStroke}\`
+**Primary Node** — fill: \`${palette.primaryFill}\`, stroke: \`${palette.primaryStroke}\`, font-color: \`${palette.textPrimary}\`
 Main actors, core services, primary user-facing components (e.g. User, API Gateway, Main Service)
 
-**Secondary Node** — fill: \`${palette.secondaryFill}\`, stroke: \`${palette.secondaryStroke}\`
+**Secondary Node** — fill: \`${palette.secondaryFill}\`, stroke: \`${palette.secondaryStroke}\`, font-color: \`${palette.textPrimary}\`
 Supporting elements, external dependencies, sub-processes (e.g. External API, Auth Service, CDN)
 
-**Success Node** — fill: \`${palette.successFill}\`, stroke: \`${palette.successStroke}\`
+**Success Node** — fill: \`${palette.successFill}\`, stroke: \`${palette.successStroke}\`, font-color: \`${palette.textPrimary}\`
 Data stores, happy-path terminals, confirmed states (e.g. Database, Cache, Success End)
 
-**Warning Node** — fill: \`${palette.warningFill}\`, stroke: \`${palette.warningStroke}\`
+**Warning Node** — fill: \`${palette.warningFill}\`, stroke: \`${palette.warningStroke}\`, font-color: \`${palette.textPrimary}\`
 Decision points, conditional branches, async components (e.g. Gateway, If/Else, Message Queue)
 
-**Error Node** — fill: \`${palette.errorFill}\`, stroke: \`${palette.errorStroke}\`
+**Error Node** — fill: \`${palette.errorFill}\`, stroke: \`${palette.errorStroke}\`, font-color: \`${palette.textPrimary}\`
 Failure paths, exception handlers, critical alerts (e.g. Error Handler, Rejection, Dead-Letter Queue)
+
+**CRITICAL**: Every styled node MUST include \`style.font-color: "${palette.textPrimary}"\`. This ensures text is always readable against the node's fill color, especially in dark mode.
 
 #### Color Grouping Rules
 1. **Related components** within the same semantic role use the same fill/stroke pair
@@ -204,25 +206,30 @@ Failure paths, exception handlers, critical alerts (e.g. Error Handler, Rejectio
 # Primary Node — main actors and core services
 user_node.style.fill: "${palette.primaryFill}"
 user_node.style.stroke: "${palette.primaryStroke}"
+user_node.style.font-color: "${palette.textPrimary}"
 user_node.style.border-radius: 5
 
 # Secondary Node — supporting / external components
 external_node.style.fill: "${palette.secondaryFill}"
 external_node.style.stroke: "${palette.secondaryStroke}"
+external_node.style.font-color: "${palette.textPrimary}"
 
 # Success Node — databases and storage
 database_node.style.fill: "${palette.successFill}"
 database_node.style.stroke: "${palette.successStroke}"
+database_node.style.font-color: "${palette.textPrimary}"
 
 # Warning Node — decision points and async queues
 decision_node.style.fill: "${palette.warningFill}"
 decision_node.style.stroke: "${palette.warningStroke}"
+decision_node.style.font-color: "${palette.textPrimary}"
 
 # Error Node — failure paths
 error_node.style.fill: "${palette.errorFill}"
 error_node.style.stroke: "${palette.errorStroke}"
+error_node.style.font-color: "${palette.textPrimary}"
 
-# Text styling
+# Text styling — font-size applies to all, font-color per-node (see above)
 node.style.font-size: 14
 
 # Optional enhancements
@@ -237,30 +244,37 @@ Always assign appropriate shapes based on component type:
 user.shape: person             # Human actors
 user.style.fill: "${palette.primaryFill}"
 user.style.stroke: "${palette.primaryStroke}"
+user.style.font-color: "${palette.textPrimary}"
 
 database.shape: cylinder       # Data storage
 database.style.fill: "${palette.successFill}"
 database.style.stroke: "${palette.successStroke}"
+database.style.font-color: "${palette.textPrimary}"
 
 api.shape: hexagon             # External interfaces
 api.style.fill: "${palette.secondaryFill}"
 api.style.stroke: "${palette.secondaryStroke}"
+api.style.font-color: "${palette.textPrimary}"
 
 service.shape: rectangle       # Internal services
 service.style.fill: "${palette.primaryFill}"
 service.style.stroke: "${palette.primaryStroke}"
+service.style.font-color: "${palette.textPrimary}"
 
 queue.shape: queue             # Message systems
 queue.style.fill: "${palette.warningFill}"
 queue.style.stroke: "${palette.warningStroke}"
+queue.style.font-color: "${palette.textPrimary}"
 
 decision.shape: diamond        # Decision points
 decision.style.fill: "${palette.warningFill}"
 decision.style.stroke: "${palette.warningStroke}"
+decision.style.font-color: "${palette.textPrimary}"
 
 cloud_service.shape: cloud     # Cloud/external systems
 cloud_service.style.fill: "${palette.secondaryFill}"
 cloud_service.style.stroke: "${palette.secondaryStroke}"
+cloud_service.style.font-color: "${palette.textPrimary}"
 \`\`\`
 
 ## 5. Layout and Organization Best Practices

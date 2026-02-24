@@ -16,6 +16,7 @@ export interface SvgRendererProps {
     onElementClick?: (id: string, isTextClick?: boolean) => void;
     onIconClick?: (nodeId: string, iconUrl: string | null, element: SVGElement) => void;
     className?: string;
+    canvasBackground?: string;
     viewMode?: 'chat' | 'code';
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
@@ -51,6 +52,7 @@ export interface DiagramCanvasProps {
     zoomScale: number;
     hasDragged?: boolean;
     viewMode?: ViewMode;
+    canvasBackground?: string;
     onCopy: () => void;
     onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
     onFitToPage: () => void;
