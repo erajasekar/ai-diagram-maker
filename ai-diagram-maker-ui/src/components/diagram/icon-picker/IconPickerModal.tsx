@@ -15,7 +15,8 @@ import { cn } from '@/lib/utils';
 import type { IconPickerModalProps, Icon } from '@/lib/types/icon-picker.types';
 import {
   extractIconNameFromUrl,
-  formatIconUrlForDisplay
+  formatIconUrlForDisplay,
+  extractNodeLabel
 } from '@/lib/utils/icon-picker-utils';
 import {
   ICON_PICKER_UI_CONFIG,
@@ -28,6 +29,7 @@ export function IconPickerModal({
   onSelectIcon,
   currentIconUrl = null,
   nodeId = null,
+  d2Code,
 }: IconPickerModalProps) {
   const {
     searchQuery,
@@ -63,9 +65,15 @@ export function IconPickerModal({
         if (iconName) {
           setSearchQuery(iconName);
         }
+      } else if (nodeId && d2Code) {
+        // If no icon but we have a node ID, extract the node label
+        const nodeLabel = extractNodeLabel(d2Code, nodeId);
+        if (nodeLabel) {
+          setSearchQuery(nodeLabel);
+        }
       }
     }
-  }, [isOpen, currentIconUrl, setSearchQuery, resetState]);
+  }, [isOpen, currentIconUrl, nodeId, d2Code, setSearchQuery, resetState]);
 
   const handleSelectIcon = useCallback((icon: Icon) => {
     onSelectIcon(icon.url);

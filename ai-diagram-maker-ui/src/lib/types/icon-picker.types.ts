@@ -34,6 +34,7 @@ export interface IconPickerModalProps {
   onSelectIcon: (iconUrl: string) => void;
   currentIconUrl?: string | null;
   nodeId?: string | null;
+  d2Code?: string;
 }
 
 /**
