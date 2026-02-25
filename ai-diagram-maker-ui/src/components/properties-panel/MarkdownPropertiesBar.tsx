@@ -17,104 +17,104 @@ import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
  * All changes are auto-saved after 500ms debounce
  */
 export function MarkdownPropertiesBar({
-  d2Code,
-  element,
-  blockInfo,
-  onCodeUpdate,
+    d2Code,
+    element,
+    blockInfo,
+    onCodeUpdate,
 }: PropertiesBarProps) {
-  const markdownData = element.data as D2MarkdownBlock;
-  
-  // Local state for immediate UI updates
-  const [content, setContent] = useState(markdownData.content || '');
-  const [fillColor, setFillColor] = useState(markdownData.style?.fill || '');
-  const [strokeColor, setStrokeColor] = useState(markdownData.style?.stroke || '');
+    const markdownData = element.data as D2MarkdownBlock;
 
-  // Reset local state when element changes
-  useEffect(() => {
-    setContent(markdownData.content || '');
-    setFillColor(markdownData.style?.fill || '');
-    setStrokeColor(markdownData.style?.stroke || '');
-  }, [element.id]);
+    // Local state for immediate UI updates
+    const [content, setContent] = useState(markdownData.content || '');
+    const [fillColor, setFillColor] = useState(markdownData.style?.fill || '');
+    const [strokeColor, setStrokeColor] = useState(markdownData.style?.stroke || '');
 
-  // Debounced autosave function
-  const debouncedSave = useDebouncedCallback(
-    (property: string, value: string) => {
-      const d2 = D2Code.parse(d2Code);
-      const selector = d2.at(blockInfo.startLine, blockInfo.endLine);
-      
-      if (value) {
-        selector.set(property, value);
-      } else {
-        selector.remove(property);
-      }
-      
-      onCodeUpdate(d2.toString());
-    },
-    500
-  );
+    // Reset local state when element changes
+    useEffect(() => {
+        setContent(markdownData.content || '');
+        setFillColor(markdownData.style?.fill || '');
+        setStrokeColor(markdownData.style?.stroke || '');
+    }, [element.id]);
 
-  // Property change handlers
-  const handleContentChange = (value: string) => {
-    setContent(value);
-    // Markdown content changes are complex - for now just update state
-    // TODO: Implement markdown content transformation with D2Code
-  };
+    // Debounced autosave function
+    const debouncedSave = useDebouncedCallback(
+        (property: string, value: string) => {
+            const d2 = D2Code.parse(d2Code);
+            const selector = d2.at(blockInfo.startLine, blockInfo.endLine);
 
-  const handleFillChange = (value: string) => {
-    setFillColor(value);
-    debouncedSave('style.fill', value);
-  };
+            if (value) {
+                selector.set(property, value);
+            } else {
+                selector.remove(property);
+            }
 
-  const handleStrokeChange = (value: string) => {
-    setStrokeColor(value);
-    debouncedSave('style.stroke', value);
-  };
+            onCodeUpdate(d2.toString());
+        },
+        500
+    );
 
-  return (
-    <>
-      {/* Markdown Editor */}
-      <div className="flex items-center gap-2">
-        <MarkdownEditPopover
-          value={content}
-          onChange={handleContentChange}
-        />
-      </div>
+    // Property change handlers
+    const handleContentChange = (value: string) => {
+        setContent(value);
+        // Markdown content changes are complex - for now just update state
+        // TODO: Implement markdown content transformation with D2Code
+    };
 
-      {/* Fill Color */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">Fill:</Label>
-        <div className="flex items-center gap-1">
-          <ColorPicker
-            id="markdown-fill"
-            value={fillColor}
-            onChange={handleFillChange}
-          />
-          <Input
-            value={fillColor}
-            onChange={(e) => handleFillChange(e.target.value)}
-            placeholder="#FFFFFF"
-            className="text-sm font-mono w-24 h-8"
-          />
-        </div>
-      </div>
+    const handleFillChange = (value: string) => {
+        setFillColor(value);
+        debouncedSave('style.fill', value);
+    };
 
-      {/* Stroke Color */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">Stroke:</Label>
-        <div className="flex items-center gap-1">
-          <ColorPicker
-            id="markdown-stroke"
-            value={strokeColor}
-            onChange={handleStrokeChange}
-          />
-          <Input
-            value={strokeColor}
-            onChange={(e) => handleStrokeChange(e.target.value)}
-            placeholder="#E5E7EB"
-            className="text-sm font-mono w-24 h-8"
-          />
-        </div>
-      </div>
-    </>
-  );
+    const handleStrokeChange = (value: string) => {
+        setStrokeColor(value);
+        debouncedSave('style.stroke', value);
+    };
+
+    return (
+        <>
+            {/* Markdown Editor */}
+            <div className="flex items-center gap-2">
+                <MarkdownEditPopover
+                    value={content}
+                    onChange={handleContentChange}
+                />
+            </div>
+
+            {/* Fill Color */}
+            <div className="flex items-center gap-2">
+                <Label className="text-xs whitespace-nowrap">Fill:</Label>
+                <div className="flex items-center gap-1">
+                    <ColorPicker
+                        id="markdown-fill"
+                        value={fillColor}
+                        onChange={handleFillChange}
+                    />
+                    <Input
+                        value={fillColor}
+                        onChange={(e) => handleFillChange(e.target.value)}
+                        placeholder="#FFFFFF"
+                        className="text-sm font-mono w-24 h-8"
+                    />
+                </div>
+            </div>
+
+            {/* Stroke Color */}
+            <div className="flex items-center gap-2">
+                <Label className="text-xs whitespace-nowrap">Stroke:</Label>
+                <div className="flex items-center gap-1">
+                    <ColorPicker
+                        id="markdown-stroke"
+                        value={strokeColor}
+                        onChange={handleStrokeChange}
+                    />
+                    <Input
+                        value={strokeColor}
+                        onChange={(e) => handleStrokeChange(e.target.value)}
+                        placeholder="#E5E7EB"
+                        className="text-sm font-mono w-24 h-8"
+                    />
+                </div>
+            </div>
+        </>
+    );
 }
