@@ -8,6 +8,8 @@ export const QUOTE_CHAR_REGEX = /"/g;
 export const QUOTED_TEXT_REGEX = /"([^"]+)"/;
 export const NEWLINE_SPLIT_REGEX = /\r?\n/;
 export const OCCURRENCE_MARKER_REGEX = /\[(\d+)\]\s*$/;
+export const HEX_COLOR_VALUE_REGEX = /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
+export const CSS_COLOR_FUNCTION_REGEX = /^(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(/i;
 // Title / label helpers
 export const INLINE_TITLE_REGEX = /^title:\s*"([^"]+)"/;
 export const QUOTED_LABEL_REGEX = /^label:\s*"([^"]+)"/;

@@ -11,6 +11,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconPickerModal } from "@/components/diagram/icon-picker";
+import { BottomPropertiesPanel } from "@/components/properties-panel";
 import { cn } from "@/lib/utils";
 import type { DiagramEditToolbarProps } from "./types";
 import { DIAGRAM_EDIT_TOOLBAR } from "./diagramedit-toolbar-constants";
@@ -25,6 +26,10 @@ export function DiagramEditToolbar({
     onClosePicker,
     onSelectIcon,
     onDeleteIcon,
+    showIconActions = true,
+    selectedDiagramId = null,
+    isTextSelection = false,
+    onCodeUpdate,
 }: DiagramEditToolbarProps) {
     // null = use default bottom-center CSS; {x,y} = user has dragged to a custom position
     const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
@@ -102,13 +107,12 @@ export function DiagramEditToolbar({
                 <Toolbar
                     aria-label="Node actions"
                     className={cn(
-                        "h-10 px-1.5 rounded-xl",
+                        "min-h-10 h-auto py-1 px-1.5 rounded-xl",
                         "bg-background/95 backdrop-blur-sm",
                         "border border-border shadow-lg",
                         "select-none"
                     )}
                 >
-                    {/* ── Drag handle ── */}
                     <div
                         className="flex items-center px-0.5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors touch-none"
                         onPointerDown={handleDragPointerDown}
@@ -119,9 +123,8 @@ export function DiagramEditToolbar({
                         <GripVertical className="size-4" />
                     </div>
 
-                    {hasIcon ? (
+                    {showIconActions && (hasIcon ? (
                         <>
-                            {/* ── Change icon (opens picker popover) ── */}
                             <Popover
                                 open={isPickerOpen}
                                 onOpenChange={(open) => {
@@ -165,7 +168,6 @@ export function DiagramEditToolbar({
                                 </PopoverContent>
                             </Popover>
 
-                            {/* ── Delete icon ── */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <ToolbarButton
@@ -182,7 +184,6 @@ export function DiagramEditToolbar({
                             </Tooltip>
                         </>
                     ) : (
-                        /* ── Add icon (opens picker popover) ── */
                         <Popover
                             open={isPickerOpen}
                             onOpenChange={(open) => {
@@ -225,6 +226,19 @@ export function DiagramEditToolbar({
                                 />
                             </PopoverContent>
                         </Popover>
+                    ))}
+
+                    {selectedDiagramId && onCodeUpdate && (
+                        <>
+                            <ToolbarSeparator className="mx-1 h-6" />
+                            <BottomPropertiesPanel
+                                d2Code={d2Code}
+                                selectedDiagramId={selectedDiagramId}
+                                isTextSelection={isTextSelection}
+                                onCodeUpdate={onCodeUpdate}
+                                embedded
+                            />
+                        </>
                     )}
                 </Toolbar>
             </div>

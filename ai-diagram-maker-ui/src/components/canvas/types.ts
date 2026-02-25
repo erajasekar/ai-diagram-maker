@@ -115,4 +115,11 @@ export interface DiagramEditToolbarProps {
     onSelectIcon: (iconUrl: string) => void;
     /** Called when the user clicks Delete icon */
     onDeleteIcon: () => void;
+    /** Whether to show icon action buttons */
+    showIconActions?: boolean;
+    /** Selection metadata for embedded properties bar */
+    selectedDiagramId?: string | null;
+    isTextSelection?: boolean;
+    /** Callback for properties updates */
+    onCodeUpdate?: (newCode: string) => Promise<void> | void;
 }

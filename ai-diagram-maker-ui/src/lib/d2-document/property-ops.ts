@@ -3,6 +3,10 @@
  * Reads, writes, and removes properties within a given line range,
  * handling indentation, quoting, and block structure.
  */
+import {
+  HEX_COLOR_VALUE_REGEX,
+  CSS_COLOR_FUNCTION_REGEX,
+} from '@/lib/d2-parser/parser/regex-constants';
 
 const STYLE_PROPERTY_PREFIX = 'style.';
 
@@ -46,6 +50,19 @@ function detectContentIndent(lines: string[], startLine: number, endLine: number
  * URLs and values containing spaces should be quoted.
  */
 function shouldQuote(property: string, value: string): boolean {
+  const isColorProperty = property === 'fill'
+    || property === 'stroke'
+    || property === 'font-color'
+    || property === 'color'
+    || property.startsWith('style.fill')
+    || property.startsWith('style.stroke')
+    || property.startsWith('style.font-color')
+    || property.startsWith('style.color');
+
+  if (isColorProperty && (HEX_COLOR_VALUE_REGEX.test(value) || CSS_COLOR_FUNCTION_REGEX.test(value))) {
+    return true;
+  }
+
   if (property === 'icon') return true;
   if (property === 'label') return true;
   if (value.includes(' ') || value.includes('"') || value.includes("'")) return true;

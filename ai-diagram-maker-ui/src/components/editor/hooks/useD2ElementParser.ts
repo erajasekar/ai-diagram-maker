@@ -36,32 +36,37 @@ export function useD2ElementParser(
             return;
         }
 
-        // If this was a text selection inside a composite id (parent::child), extract the grandparent container
-        // For example, 'business.auth::Authentication' should extract 'business', not 'business.auth'
-        // NOTE: Do NOT treat inner-edge selections (e.g., 'business.(auth -> rules)[0]::Validate') as composite-grandparent selections.
+        const rawSel = String(selectedDiagramId || '');
+
+        // NOTE: Do not treat inner-edge selections as composite grandparent selections.
+        // Example: business.(auth -> rules)[0]::Validate
         let selForExtract = selectedDiagramId;
         let adjustedForTextComposite = false;
-        const isInnerEdgeForComposite = isTextSelection && String(selectedDiagramId).includes('(') && String(selectedDiagramId).includes('->');
-        if (isTextSelection && String(selectedDiagramId).includes('::') && !isInnerEdgeForComposite) {
-            const leftPart = String(selectedDiagramId).split('::')[0];
-            // If leftPart has dots (e.g., 'business.auth'), take the part before the last dot
+        const isInnerEdgeForComposite = isTextSelection && rawSel.includes('(') && rawSel.includes('->');
+
+        // For composite text selections (nodeId::Label), first try the exact node.
+        // Only fall back to grandparent extraction when the direct node cannot be extracted.
+        if (isTextSelection && rawSel.includes('::') && !isInnerEdgeForComposite) {
+            const leftPart = rawSel.split('::')[0];
             if (leftPart.includes('.')) {
-                const parts = leftPart.split('.');
-                selForExtract = parts.slice(0, -1).join('.') || parts[0];
-                adjustedForTextComposite = true;
+                const directExtract = extractHighlightedBlock(d2Code, leftPart, false);
+                if (directExtract) {
+                    selForExtract = leftPart;
+                } else {
+                    const parts = leftPart.split('.');
+                    selForExtract = parts.slice(0, -1).join('.') || parts[0];
+                    adjustedForTextComposite = true;
+                }
             } else {
                 selForExtract = leftPart;
             }
         }
 
-        // If we adjusted the selection for a text composite (grandparent), request full-block extraction
         const extracted = extractHighlightedBlock(d2Code, selForExtract, adjustedForTextComposite ? false : isTextSelection);
-
 
         if (!extracted) {
             const syntheticResult = findSyntheticElement(d2Code, selectedDiagramId, diagramType);
             if (syntheticResult) {
-                // Deep clone to avoid reference issues
                 setElement(JSON.parse(JSON.stringify(syntheticResult.element)));
                 setBlockInfo(syntheticResult.blockInfo);
                 return;
@@ -72,11 +77,10 @@ export function useD2ElementParser(
             return;
         }
 
-        const rawSel = String(selectedDiagramId || '');
         let preferParent = false;
         let rawSelectedForParse: string | undefined;
-        // Skip parent override if we already adjusted for text composite (to prevent re-extracting child)
-        // Also skip for inner edges (e.g., 'business.(auth -> rules)[0]::Validate')
+
+        // Skip parent override if already adjusted for text composite or if it's an inner edge selection.
         const isInnerEdge = rawSel.includes('(') && rawSel.includes('->');
         if (!adjustedForTextComposite && !isInnerEdge && (rawSel.includes('.') || rawSel.includes('::'))) {
             const parentId = rawSel.includes('::') ? rawSel.split('::')[0] : rawSel.split('.')[0];
@@ -84,9 +88,12 @@ export function useD2ElementParser(
                 const parentExtract = extractHighlightedBlock(d2Code, parentId, false);
                 if (parentExtract) {
                     const parentParsed = parseD2Element(d2Code, parentExtract.startLine, parentExtract.endLine, parentId, diagramType);
+                    const isLayerParentNode = parentParsed
+                        && parentParsed.type === 'node'
+                        && Boolean((parentParsed.data as D2Node).isLayerNode);
 
-                    if (parentParsed && parentParsed.type === 'node' && (((parentParsed.data as D2Node).isLayerNode) || rawSel.includes('::'))) {
-                        // prefer parent extraction - override extracted range
+                    // Prefer parent only for layer-node text selection behavior.
+                    if (isLayerParentNode && isTextSelection) {
                         extracted.startLine = parentExtract.startLine;
                         extracted.endLine = parentExtract.endLine;
                         rawSelectedForParse = parentId;
@@ -94,18 +101,17 @@ export function useD2ElementParser(
                     }
                 }
             } catch {
-                // ignore and continue
+                // Ignore and continue
             }
         } else if (adjustedForTextComposite) {
-            // Use the adjusted selection for parsing
             rawSelectedForParse = selForExtract;
             preferParent = true;
         }
+
         let finalExtract = extracted;
 
-        let clickedLabelExtract = null;
         if (!preferParent) {
-            clickedLabelExtract = findClickedLabelExtract(d2Code, rawSel, extracted);
+            const clickedLabelExtract = findClickedLabelExtract(d2Code, rawSel, extracted);
             if (clickedLabelExtract) {
                 finalExtract = clickedLabelExtract;
             }
@@ -116,11 +122,9 @@ export function useD2ElementParser(
             }
         }
 
-        // --- ERD fix: If extracted block contains shape: sql_table, always parse as node ---
         let idForParse = rawSelectedForParse || selectedDiagramId || '';
         const extractedCode = d2Code.split('\n').slice(finalExtract.startLine, finalExtract.endLine + 1).join('\n');
         if (diagramType === 'erd' && extractedCode.includes('shape: sql_table')) {
-            // Use only the parent id for parsing
             idForParse = idForParse.split('::')[0];
         }
 
@@ -132,18 +136,12 @@ export function useD2ElementParser(
             diagramType
         );
 
-
-
         if (parsed) {
-            // Detect if we extracted an edge line but parseD2Element returned a node.
-            // This indicates parseNode created a synthetic node (node only appears in edges).
-            // In this case, mark blockInfo as synthetic and compute insertAtLine.
             const extractedIsEdge = /->|<-|<->|--/.test(extractedCode);
             const parsedIsNode = parsed.type === 'node';
             const isSyntheticNode = extractedIsEdge && parsedIsNode;
 
             if (isSyntheticNode && diagramType === 'sequence') {
-                // Compute insertion point after title/shape
                 const lines = d2Code.split('\n');
                 let insertAtLine = 0;
                 for (let i = 0; i < lines.length; i++) {
@@ -158,7 +156,6 @@ export function useD2ElementParser(
                 setBlockInfo({ startLine: finalExtract.startLine, endLine: finalExtract.endLine });
             }
 
-            // For sequence diagrams, always ensure shape: 'rectangle' is present for nodes
             const patched = JSON.parse(JSON.stringify(parsed));
             if (
                 diagramType === 'sequence' &&

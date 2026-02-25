@@ -16,6 +16,7 @@ import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
 import { CodeGenerationLoadingOverlay } from './chat/CodeGenerationLoadingOverlay';
 import { IconPickerModal } from './diagram/icon-picker';
 import { DiagramEditToolbar } from './canvas/DiagramEditToolbar';
+import { useD2ElementParser } from './editor/hooks/useD2ElementParser';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -61,13 +62,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // colorThemeId tracks the DB-persisted theme for the current diagram.
   // null means "unknown" (legacy diagram) — picker is hidden; the value is set on first LLM save.
   const [diagramColorThemeId, setDiagramColorThemeId] = useState<string | null>(
-    initialDiagram?.colorThemeId ?? null
+    (initialDiagram as any)?.colorThemeId ?? null
   );
   // selectedColorTheme is the rendering palette (used for compile-time injection).
   // Use a lazy initializer so the value is correct on the very first render, preventing
   // the write-to-localStorage effect from overwriting the user's saved theme.
   const [selectedColorTheme, setSelectedColorTheme] = useState(() => {
-    if (initialDiagram?.colorThemeId) return initialDiagram.colorThemeId;
+    if ((initialDiagram as any)?.colorThemeId) return (initialDiagram as any).colorThemeId;
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
       if (stored) return stored;
@@ -75,7 +76,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     return config.features.defaultColorTheme;
   });
   const [diagramColorMode, setDiagramColorMode] = useState<'light' | 'dark'>(
-    (initialDiagram?.colorMode as 'light' | 'dark' | null | undefined) ?? 'light'
+    ((initialDiagram as any)?.colorMode as 'light' | 'dark' | null | undefined) ?? 'light'
   );
   const colorThemePalette = getThemeById(selectedColorTheme)[diagramColorMode];
   const canvasBg = colorThemePalette.canvasBg;
@@ -120,8 +121,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // Sync color theme state when switching to a different diagram (initialDiagram changes)
   useEffect(() => {
     if (initialDiagram) {
-      const dbThemeId = initialDiagram.colorThemeId ?? null;
-      const dbMode = (initialDiagram.colorMode as 'light' | 'dark' | null | undefined) ?? 'light';
+      const dbThemeId = (initialDiagram as any).colorThemeId ?? null;
+      const dbMode = ((initialDiagram as any).colorMode as 'light' | 'dark' | null | undefined) ?? 'light';
       setDiagramColorThemeId(dbThemeId);
       if (dbThemeId) {
         setSelectedColorTheme(dbThemeId);
@@ -136,13 +137,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // Hydrate color theme/mode from localStorage on mount — only when diagram has no DB-tracked theme
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (initialDiagram?.colorThemeId) return; // DB value already used in initial state
+    if ((initialDiagram as any)?.colorThemeId) return; // DB value already used in initial state
 
     const storedTheme = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
     const storedMode = localStorage.getItem(DIAGRAM_COLOR_MODE_STORAGE_KEY) as 'light' | 'dark' | null;
     if (storedTheme) setSelectedColorTheme(storedTheme);
     if (storedMode === 'light' || storedMode === 'dark') setDiagramColorMode(storedMode);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Persist active color theme/mode to localStorage whenever they change (for new-diagram defaults)
@@ -681,6 +682,24 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewMode, d2Processor.hasUnsavedChanges, handleSaveCode]);
 
+  const activeD2Code = d2Processor.editableD2Code || d2Processor.currentD2Code || '';
+  const currentDiagramType = getDiagramType(activeD2Code);
+  const { element: selectedElement } = useD2ElementParser(
+    activeD2Code,
+    d2Processor.selectedDiagramId,
+    d2Processor.isTextSelection,
+    currentDiagramType
+  );
+  const isElementSelected = !!selectedElement;
+  const isSelectedNode = selectedElement?.type === 'node';
+  const canShowIconActions = !!(
+    d2Processor.selectedDiagramId &&
+    isSelectedNode &&
+    d2Processor.selectedDiagramId !== lastIconUpdatedNodeId &&
+    (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) ||
+      !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
+  );
+
   return (
     <>
       {/* Revert Confirmation Dialog */}
@@ -937,7 +956,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 handleCanvasInteractionStart();
                 zoomControls.resetZoom();
               }}
-              diagramType={getDiagramType(d2Processor.editableD2Code || d2Processor.currentD2Code || '')}
+              diagramType={currentDiagramType}
               selectedDiagramId={d2Processor.selectedDiagramId}
               highlightTrigger={highlightTrigger}
               onElementClick={(id, isTextClick) => {
@@ -975,10 +994,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             {/* Diagram Edit Toolbar — floating icon actions for selected node */}
             {viewMode === 'code'
               && d2Processor.selectedDiagramId
+              && isElementSelected
               && !fontSizeEditorOpen
-              && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId
-              && (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)
-                || !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
               && (
                 <DiagramEditToolbar
                   selectedNodeId={d2Processor.selectedDiagramId}
@@ -986,6 +1003,14 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   isPickerOpen={iconPicker.isOpen}
                   currentIconUrl={iconPicker.currentIconUrl}
                   d2Code={d2Processor.editableD2Code}
+                  showIconActions={canShowIconActions}
+                  selectedDiagramId={d2Processor.selectedDiagramId}
+                  isTextSelection={d2Processor.isTextSelection}
+                  onCodeUpdate={async (newCode) => {
+                    d2Processor.setEditableD2Code(newCode);
+                    d2Processor.setHasUnsavedChanges(true);
+                    await d2Processor.saveD2Code(newCode);
+                  }}
                   onOpenPicker={iconPicker.openPicker}
                   onClosePicker={iconPicker.closePicker}
                   onSelectIcon={iconPicker.selectIcon}
@@ -998,7 +1023,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Widget Panel - Absolutely positioned on right side */}
-          {viewMode === 'code' && (d2Processor.selectedDiagramId || fontSizeEditorOpen) && !iconPicker.isOpen && (
+          {viewMode === 'code' && fontSizeEditorOpen && !iconPicker.isOpen && (
             <div className="absolute right-0 top-0 h-full w-80 z-20">
               <D2WidgetPanel
                 d2Code={d2Processor.editableD2Code}
@@ -1010,7 +1035,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   await d2Processor.saveD2Code(newCode);
                 }}
                 onClose={() => {
-                  d2Processor.setSelectedDiagramId(null, false);
                   setFontSizeEditorOpen(false);
                 }}
                 fontSizeMode={fontSizeEditorOpen}
