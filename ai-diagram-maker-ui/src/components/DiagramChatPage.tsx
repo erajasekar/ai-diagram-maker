@@ -277,8 +277,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       zoomControls.fitToPage();
     },
     iconsEnabled,
-    // Pass the DB-tracked theme id so the hook can substitute the default for legacy diagrams
+    // DB-tracked theme id — null for new/legacy diagrams; onColorThemeSet sets it after first save
     colorTheme: diagramColorThemeId,
+    // User's last-applied theme; used as fallback for new diagrams when colorTheme is null
+    selectedColorTheme,
     colorMode: diagramColorMode,
     onColorThemeSet: useCallback((themeId: string) => {
       setDiagramColorThemeId(themeId);
@@ -399,7 +401,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       d2Processor.setHasUnsavedChanges(true);
       d2Processor.saveD2Code(updatedCode);
       d2Processor.compileD2Code(updatedCode, false);
-      toast.success('Color theme applied');
     } else {
       // Recompile so theme-override injection re-runs with the new palette
       d2Processor.compileD2Code(currentCode, false);
@@ -889,9 +890,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onRevertRevision={handleRevertRevision}
               isReverting={revisionViewer.isReverting}
               onToggleFontSize={handleToggleFontSize}
-              colorTheme={diagramColorThemeId}
+              colorTheme={config.features.colorThemeEnabled ? diagramColorThemeId : null}
               diagramColorMode={diagramColorMode}
-              onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
+              onColorThemeApply={config.features.colorThemeEnabled && d2Processor.currentD2Code ? handleColorThemeApply : undefined}
             />
 
             <DiagramCanvas

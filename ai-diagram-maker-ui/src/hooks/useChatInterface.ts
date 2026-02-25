@@ -38,8 +38,10 @@ interface UseChatInterfaceProps {
   onViewModeChange: (mode: "chat" | "code") => void;
   onDiagramRendered?: () => void;
   iconsEnabled: boolean;
-  // null = legacy diagram with unknown theme; hook substitutes DEFAULT_COLOR_THEME for the API request
+  // null = legacy diagram with unknown theme; hook substitutes selectedColorTheme / DEFAULT_COLOR_THEME for the API request
   colorTheme: string | null;
+  // The currently active rendering theme (persisted in localStorage); used as fallback when colorTheme is null
+  selectedColorTheme?: string;
   colorMode: 'light' | 'dark';
   // Called after the first LLM diagram save so the picker becomes visible
   onColorThemeSet?: (themeId: string) => void;
@@ -83,6 +85,7 @@ export const useChatInterface = ({
   onDiagramRendered,
   iconsEnabled,
   colorTheme,
+  selectedColorTheme,
   colorMode,
   onColorThemeSet,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
@@ -141,10 +144,13 @@ export const useChatInterface = ({
   }, [iconsEnabled]);
 
   // Track colorTheme and colorMode as refs to avoid stale closures.
-  // colorTheme may be null for legacy diagrams — use DEFAULT_COLOR_THEME as fallback for the API.
-  const effectiveColorThemeRef = useRef(colorTheme ?? config.features.defaultColorTheme);
+  // colorTheme may be null for legacy/new diagrams — use selectedColorTheme (user's last-applied theme)
+  // as first fallback, then env default as last resort.
+  const effectiveColorThemeRef = useRef(colorTheme ?? selectedColorTheme ?? config.features.defaultColorTheme);
   const colorModeRef = useRef(colorMode);
-  useEffect(() => { effectiveColorThemeRef.current = colorTheme ?? config.features.defaultColorTheme; }, [colorTheme]);
+  useEffect(() => {
+    effectiveColorThemeRef.current = colorTheme ?? selectedColorTheme ?? config.features.defaultColorTheme;
+  }, [colorTheme, selectedColorTheme]);
   useEffect(() => { colorModeRef.current = colorMode; }, [colorMode]);
 
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
