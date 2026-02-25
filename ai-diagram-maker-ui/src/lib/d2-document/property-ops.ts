@@ -1,0 +1,234 @@
+/**
+ * Line-level property operations for D2 source code.
+ * Reads, writes, and removes properties within a given line range,
+ * handling indentation, quoting, and block structure.
+ */
+
+const STYLE_PROPERTY_PREFIX = 'style.';
+
+/**
+ * Extracts the raw value string from a "key: value" line.
+ * Handles quoted values (double and single quotes) and unquoted values.
+ */
+function extractValueFromLine(line: string, key: string): string | null {
+  const trimmed = line.trim();
+  const prefix = `${key}:`;
+
+  if (!trimmed.startsWith(prefix)) return null;
+
+  let raw = trimmed.slice(prefix.length).trim();
+  // Strip trailing inline comments and semicolons
+  raw = raw.replace(/\s*[;}\s]*$/, '').trim();
+
+  if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
+    return raw.slice(1, -1);
+  }
+  return raw;
+}
+
+/**
+ * Detects the indentation of the content lines inside a block.
+ * Looks at existing property lines to determine the indent level.
+ */
+function detectContentIndent(lines: string[], startLine: number, endLine: number): string {
+  for (let i = startLine + 1; i <= endLine; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (trimmed === '' || trimmed === '}' || trimmed === '{') continue;
+    const match = line.match(/^(\s+)/);
+    if (match) return match[1];
+  }
+  return '  ';
+}
+
+/**
+ * Determines whether a value should be quoted in D2 output.
+ * URLs and values containing spaces should be quoted.
+ */
+function shouldQuote(property: string, value: string): boolean {
+  if (property === 'icon') return true;
+  if (property === 'label') return true;
+  if (value.includes(' ') || value.includes('"') || value.includes("'")) return true;
+  if (value.startsWith('http://') || value.startsWith('https://')) return true;
+  return false;
+}
+
+function formatValue(property: string, value: string): string {
+  if (shouldQuote(property, value)) {
+    return `"${value.replace(/"/g, '\\"')}"`;
+  }
+  return value;
+}
+
+/**
+ * Normalizes a property key for matching.
+ * "style.fill" matches line "style.fill:", "fill" matches "fill:"
+ */
+function propertyToLineKey(property: string): string {
+  return property;
+}
+
+/**
+ * Get a property value from lines within a range.
+ */
+export function getProperty(lines: string[], startLine: number, endLine: number, property: string): string | null {
+  const key = propertyToLineKey(property);
+  const safeEnd = Math.min(endLine, lines.length - 1);
+
+  for (let i = startLine; i <= safeEnd; i++) {
+    const val = extractValueFromLine(lines[i], key);
+    if (val !== null) return val;
+  }
+  return null;
+}
+
+/**
+ * Set a property value within a line range.
+ * If the property already exists on a line, its value is replaced in-place.
+ * If it doesn't exist, a new line is inserted inside the block.
+ * If no block braces exist (single-line declaration), the line is expanded into a block.
+ */
+export function setProperty(lines: string[], startLine: number, endLine: number, property: string, value: string): number {
+  const key = propertyToLineKey(property);
+  const safeEnd = Math.min(endLine, lines.length - 1);
+  const formatted = formatValue(property, value);
+
+  // Try to find and replace existing property
+  for (let i = startLine; i <= safeEnd; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith(`${key}:`)) {
+      const indent = lines[i].match(/^(\s*)/)?.[1] ?? '';
+      lines[i] = `${indent}${key}: ${formatted}`;
+      return 0; // no lines added
+    }
+  }
+
+  // Property doesn't exist yet -- insert it
+  // Check if there's a block (look for closing brace)
+  let closingBraceLine = -1;
+  for (let i = safeEnd; i >= startLine; i--) {
+    if (lines[i].trim() === '}') {
+      closingBraceLine = i;
+      break;
+    }
+  }
+
+  if (closingBraceLine !== -1) {
+    // Block exists: insert before the closing brace
+    const indent = detectContentIndent(lines, startLine, safeEnd);
+    const newLine = `${indent}${key}: ${formatted}`;
+    lines.splice(closingBraceLine, 0, newLine);
+    return 1; // one line added
+  }
+
+  // No block -- check if the first line has an inline brace
+  const firstLine = lines[startLine];
+  const trimmedFirst = firstLine.trim();
+  if (trimmedFirst.includes('{') && trimmedFirst.includes('}')) {
+    // Inline block like "myNode: Label { shape: rectangle }"
+    // Expand to multi-line
+    const baseIndent = firstLine.match(/^(\s*)/)?.[1] ?? '';
+    const contentIndent = baseIndent + '  ';
+    const beforeBrace = trimmedFirst.slice(0, trimmedFirst.indexOf('{')).trim();
+    const inBrace = trimmedFirst.slice(trimmedFirst.indexOf('{') + 1, trimmedFirst.lastIndexOf('}')).trim();
+
+    const newLines: string[] = [`${baseIndent}${beforeBrace} {`];
+    if (inBrace) {
+      // Parse existing inline properties (semicolon or space separated)
+      const props = inBrace.split(';').map(p => p.trim()).filter(Boolean);
+      for (const p of props) {
+        newLines.push(`${contentIndent}${p}`);
+      }
+    }
+    newLines.push(`${contentIndent}${key}: ${formatted}`);
+    newLines.push(`${baseIndent}}`);
+
+    const linesAdded = newLines.length - 1; // -1 because we're replacing 1 line
+    lines.splice(startLine, 1, ...newLines);
+    return linesAdded;
+  }
+
+  if (!trimmedFirst.includes('{')) {
+    // Simple declaration without block: "myNode: Label"
+    // Convert to block form
+    const baseIndent = firstLine.match(/^(\s*)/)?.[1] ?? '';
+    const contentIndent = baseIndent + '  ';
+
+    const newLines = [
+      `${firstLine.trimEnd()} {`,
+      `${contentIndent}${key}: ${formatted}`,
+      `${baseIndent}}`,
+    ];
+    const linesAdded = newLines.length - 1;
+    lines.splice(startLine, 1, ...newLines);
+    return linesAdded;
+  }
+
+  // Block with opening brace but no closing — append before end of range
+  const indent = detectContentIndent(lines, startLine, safeEnd);
+  const newLine = `${indent}${key}: ${formatted}`;
+  lines.splice(safeEnd + 1, 0, newLine);
+  return 1;
+}
+
+/**
+ * Remove a property from lines within a range.
+ * Returns the number of lines removed (negative).
+ */
+export function removeProperty(lines: string[], startLine: number, endLine: number, property: string): number {
+  const key = propertyToLineKey(property);
+  const safeEnd = Math.min(endLine, lines.length - 1);
+
+  for (let i = startLine; i <= safeEnd; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith(`${key}:`)) {
+      lines.splice(i, 1);
+      return -1; // one line removed
+    }
+  }
+  return 0; // nothing removed
+}
+
+/**
+ * Replace style property values across ALL lines in the document.
+ * Only targets lines that are `style.*:` properties to avoid
+ * accidentally replacing hex values in URLs, labels, or comments.
+ */
+export function replaceStyleValues(lines: string[], replacements: Record<string, string>): void {
+  if (!replacements || Object.keys(replacements).length === 0) return;
+
+  // Build a case-insensitive lookup map for hex color matching
+  const lowerMap = new Map<string, string>();
+  for (const [from, to] of Object.entries(replacements)) {
+    lowerMap.set(from.toLowerCase(), to);
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+
+    // Only process style property lines and top-level color-bearing properties
+    const isStyleProp = trimmed.startsWith(STYLE_PROPERTY_PREFIX);
+    const isColorProp = trimmed.startsWith('fill:') ||
+                        trimmed.startsWith('stroke:') ||
+                        trimmed.startsWith('font-color:') ||
+                        trimmed.startsWith('color:');
+
+    if (!isStyleProp && !isColorProp) continue;
+
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx === -1) continue;
+
+    const rawValue = trimmed.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, '');
+    const replacement = lowerMap.get(rawValue.toLowerCase());
+
+    if (replacement !== undefined) {
+      // Replace the value portion, preserving indentation and key
+      const indent = lines[i].match(/^(\s*)/)?.[1] ?? '';
+      const keyPart = trimmed.slice(0, colonIdx + 1);
+      // Preserve quoting style from original
+      const hadQuotes = trimmed.slice(colonIdx + 1).trim().startsWith('"');
+      const newValue = hadQuotes ? ` "${replacement}"` : ` ${replacement}`;
+      lines[i] = `${indent}${keyPart}${newValue}`;
+    }
+  }
+}

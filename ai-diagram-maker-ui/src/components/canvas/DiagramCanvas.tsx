@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Maximize2 } from "lucide-react";
+import { Copy, Maximize2, Palette } from "lucide-react";
 import { ALargeSmallIcon } from 'lucide-react';
 import { FontIcon } from '@/components/ui/FontIcon';
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
@@ -165,7 +165,8 @@ export const DiagramCanvasHeader = ({
   onNextRevision,
   onRevertRevision,
   isReverting = false,
-  onToggleFontSize
+  onToggleFontSize,
+  onReapplyTheme
 }: DiagramCanvasHeaderProps) => {
   return (
     <div className="bg-background border-b border-border p-2 lg:p-4">
@@ -187,6 +188,11 @@ export const DiagramCanvasHeader = ({
           {/* Font Size Icon - Only show in Edit mode */}
           {viewMode === 'code' && onToggleFontSize && (
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
+          )}
+
+          {/* Re-apply Theme - Only show in Edit mode when handler is available */}
+          {viewMode === 'code' && onReapplyTheme && (
+            <FontIcon onClick={onReapplyTheme} Icon={Palette} title="Re-apply color theme" size={18} />
           )}
 
           {/* Revision Navigator */}
@@ -259,6 +265,11 @@ export const DiagramCanvasHeader = ({
           {/* Font Size Icon - Only show in Edit mode (icon-only, larger) */}
           {viewMode === 'code' && onToggleFontSize && (
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
+          )}
+
+          {/* Re-apply Theme - Only show in Edit mode when handler is available */}
+          {viewMode === 'code' && onReapplyTheme && (
+            <FontIcon onClick={onReapplyTheme} Icon={Palette} title="Re-apply color theme" size={18} />
           )}
         </div>
         <div className="flex items-center space-x-2">

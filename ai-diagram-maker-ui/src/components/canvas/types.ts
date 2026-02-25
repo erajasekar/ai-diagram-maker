@@ -80,6 +80,8 @@ export interface DiagramCanvasHeaderProps {
     onViewModeChange?: (mode: ViewMode) => void;
     // Font size settings
     onToggleFontSize?: () => void;
+    // Re-apply color theme to existing diagram
+    onReapplyTheme?: () => void;
     // Revision viewer props
     showRevisionNavigator?: boolean;
     currentRevisionVersion?: number;

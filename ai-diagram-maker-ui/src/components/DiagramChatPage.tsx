@@ -32,6 +32,7 @@ import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
+import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -350,6 +351,25 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     });
   }, [viewMode, d2Processor]);
 
+  // Re-apply current color theme to existing diagram code
+  const handleReapplyTheme = useCallback(() => {
+    const currentCode = d2Processor.currentD2Code;
+    if (!currentCode) return;
+
+    const palette = getThemeById(selectedColorTheme)[diagramColorMode];
+    const updatedCode = reapplyColorTheme(currentCode, palette);
+
+    if (updatedCode !== currentCode) {
+      d2Processor.setEditableD2Code(updatedCode);
+      d2Processor.setCurrentD2Code(updatedCode);
+      d2Processor.setHasUnsavedChanges(true);
+      d2Processor.saveD2Code(updatedCode);
+      d2Processor.compileD2Code(updatedCode, false);
+      toast.success('Color theme re-applied');
+    } else {
+      toast.info('No theme colors found to replace');
+    }
+  }, [d2Processor, selectedColorTheme, diagramColorMode]);
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -832,6 +852,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onRevertRevision={handleRevertRevision}
               isReverting={revisionViewer.isReverting}
               onToggleFontSize={handleToggleFontSize}
+              onReapplyTheme={d2Processor.currentD2Code ? handleReapplyTheme : undefined}
             />
 
             <DiagramCanvas
