@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Maximize2, Palette } from "lucide-react";
+import { Copy, Maximize2 } from "lucide-react";
 import { ALargeSmallIcon } from 'lucide-react';
 import { FontIcon } from '@/components/ui/FontIcon';
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
@@ -9,6 +9,7 @@ import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
 import { ViewEditToggle } from './ViewEditToggle';
+import { ColorThemePicker } from '@/components/chat/ColorThemePicker';
 import { Button } from '@/components/ui/button';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
@@ -166,8 +167,13 @@ export const DiagramCanvasHeader = ({
   onRevertRevision,
   isReverting = false,
   onToggleFontSize,
-  onReapplyTheme
+  colorTheme,
+  diagramColorMode = 'light',
+  onColorThemeApply,
 }: DiagramCanvasHeaderProps) => {
+  // Show the color theme picker only when the diagram has a known theme (not null/undefined/"none")
+  const showColorThemePicker = !!colorTheme && colorTheme !== 'none' && !!onColorThemeApply;
+
   return (
     <div className="bg-background border-b border-border p-2 lg:p-4">
       {/* Mobile/Tablet: Stack title and buttons vertically */}
@@ -190,9 +196,14 @@ export const DiagramCanvasHeader = ({
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
 
-          {/* Re-apply Theme - Only show in Edit mode when handler is available */}
-          {viewMode === 'code' && onReapplyTheme && (
-            <FontIcon onClick={onReapplyTheme} Icon={Palette} title="Re-apply color theme" size={18} />
+          {/* Color Theme Picker - shown in both view and edit modes when theme is known */}
+          {showColorThemePicker && (
+            <ColorThemePicker
+              value={colorTheme!}
+              onChange={(themeId) => onColorThemeApply!(themeId, diagramColorMode)}
+              diagramColorMode={diagramColorMode}
+              onDiagramColorModeChange={(mode) => onColorThemeApply!(colorTheme!, mode)}
+            />
           )}
 
           {/* Revision Navigator */}
@@ -267,9 +278,14 @@ export const DiagramCanvasHeader = ({
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
 
-          {/* Re-apply Theme - Only show in Edit mode when handler is available */}
-          {viewMode === 'code' && onReapplyTheme && (
-            <FontIcon onClick={onReapplyTheme} Icon={Palette} title="Re-apply color theme" size={18} />
+          {/* Color Theme Picker - shown in both view and edit modes when theme is known */}
+          {showColorThemePicker && (
+            <ColorThemePicker
+              value={colorTheme!}
+              onChange={(themeId) => onColorThemeApply!(themeId, diagramColorMode)}
+              diagramColorMode={diagramColorMode}
+              onDiagramColorModeChange={(mode) => onColorThemeApply!(colorTheme!, mode)}
+            />
           )}
         </div>
         <div className="flex items-center space-x-2">

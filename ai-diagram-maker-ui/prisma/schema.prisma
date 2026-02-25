@@ -118,6 +118,8 @@ model Diagram {
   id                   String                @id @default(cuid())
   title                String
   workspaceId          String
+  colorThemeId         String?               // null = theme unknown (legacy diagrams); set on first LLM save or manual apply
+  colorMode            String?               // null = treat as "light"; "light" | "dark"
   createdAt            DateTime              @default(now()) @db.Timestamptz(6)
   updatedAt            DateTime              @updatedAt @db.Timestamptz(6)
   workspace            Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)

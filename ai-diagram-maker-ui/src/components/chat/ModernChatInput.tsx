@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
-import { ColorThemePicker } from "./ColorThemePicker";
 import { config } from "@/lib/config";
 
 interface ModernChatInputProps {
@@ -23,10 +22,6 @@ interface ModernChatInputProps {
   showCodeUpload?: boolean;
   iconsEnabled?: boolean;
   onIconsToggle?: (enabled: boolean) => void;
-  colorTheme?: string;
-  onColorThemeChange?: (id: string) => void;
-  diagramColorMode?: 'light' | 'dark';
-  onDiagramColorModeChange?: (mode: 'light' | 'dark') => void;
 }
 
 export const ModernChatInput = ({
@@ -43,17 +38,12 @@ export const ModernChatInput = ({
   showCodeUpload = true,
   iconsEnabled = false,
   onIconsToggle,
-  colorTheme = 'slate-blue',
-  onColorThemeChange,
-  diagramColorMode = 'light',
-  onDiagramColorModeChange,
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
 
   const showIconsButton = config.features.iconsEnabled;
-  const showColorThemePicker = config.features.colorThemeEnabled;
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
@@ -211,14 +201,6 @@ export const ModernChatInput = ({
                     iconsEnabled && "text-primary"
                   )} />
                 </Button>
-              )}
-              {showColorThemePicker && onColorThemeChange && onDiagramColorModeChange && (
-                <ColorThemePicker
-                  value={colorTheme}
-                  onChange={onColorThemeChange}
-                  diagramColorMode={diagramColorMode}
-                  onDiagramColorModeChange={onDiagramColorModeChange}
-                />
               )}
             </div>
 

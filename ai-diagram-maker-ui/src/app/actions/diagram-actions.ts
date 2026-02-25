@@ -7,6 +7,7 @@ import {
   findDiagramsByWorkspace,
   updateDiagram,
   updateDiagramTitle,
+  updateDiagramColorTheme,
   addDiagramRevision,
   updateRevisionCompilationError,
   getDiagramRevisions,
@@ -232,6 +233,33 @@ export async function updateDiagramTitleAction(
 }
 
 /**
+ * Update the color theme tracked for a diagram.
+ * Called after user manually applies a theme or after the first LLM save for legacy diagrams.
+ */
+export async function updateDiagramColorThemeAction(
+  diagramId: string,
+  colorThemeId: string,
+  colorMode: string
+): Promise<DiagramActionResult<{ id: string }>> {
+  try {
+    const userId = await getUserId()
+    const result = await updateDiagramColorTheme(diagramId, userId, colorThemeId, colorMode)
+
+    if (!result) {
+      return { success: false, error: 'Diagram not found or access denied' }
+    }
+
+    return { success: true, data: { id: result.id } }
+  } catch (error) {
+    console.error('Error updating diagram color theme:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update diagram color theme'
+    }
+  }
+}
+
+/**
  * Add a new revision to a diagram (update D2 code)
  */
 export async function updateDiagramCodeAction(
@@ -400,6 +428,8 @@ export async function saveDiagramRevisionOnlyAction(input: {
   changeComment?: string
   workspaceId: string
   compilationError?: string
+  colorThemeId?: string
+  colorMode?: string
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
 }>> {
@@ -430,8 +460,16 @@ export async function saveDiagramRevisionOnlyAction(input: {
         workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
         changeComment: input.changeComment || 'Initial creation from user edit',
-        compilationError: input.compilationError
+        compilationError: input.compilationError,
+        colorThemeId: input.colorThemeId,
+        colorMode: input.colorMode,
       })
+    }
+
+    // If colorThemeId provided and diagram already existed, update the theme on the record
+    if (input.diagramId && input.colorThemeId) {
+      const userId = await getUserId()
+      await updateDiagramColorTheme(input.diagramId, userId, input.colorThemeId, input.colorMode ?? 'light')
     }
 
     // Return only the diagram data (no conversation)
@@ -460,6 +498,8 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   changeComment?: string
   workspaceId: string
   compilationError?: string
+  colorThemeId?: string
+  colorMode?: string
 
   // Conversation data
   prompt: string
@@ -500,6 +540,11 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       }
 
       diagram = updatedDiagram
+
+      // Stamp color theme on existing diagram if provided (e.g. first LLM save for legacy diagrams)
+      if (input.colorThemeId) {
+        await updateDiagramColorTheme(input.diagramId, userId, input.colorThemeId, input.colorMode ?? 'light')
+      }
     } else {
       // Create new diagram
       diagram = await createDiagram({
@@ -507,7 +552,9 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
         workspaceId: input.workspaceId,
         initialD2Code: input.d2Code,
         changeComment: input.changeComment || 'Initial creation from AI chat',
-        compilationError: input.compilationError
+        compilationError: input.compilationError,
+        colorThemeId: input.colorThemeId,
+        colorMode: input.colorMode,
       })
     }
 

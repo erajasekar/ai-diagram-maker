@@ -33,6 +33,8 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
+import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
+import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -56,8 +58,19 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [fontSizeEditorOpen, setFontSizeEditorOpen] = useState(false); // Font size editor state
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
-  const [selectedColorTheme, setSelectedColorTheme] = useState('slate-blue');
-  const [diagramColorMode, setDiagramColorMode] = useState<'light' | 'dark'>('light');
+  // colorThemeId tracks the DB-persisted theme for the current diagram.
+  // null means "unknown" (legacy diagram) — picker is hidden; the value is set on first LLM save.
+  const [diagramColorThemeId, setDiagramColorThemeId] = useState<string | null>(
+    initialDiagram?.colorThemeId ?? null
+  );
+  // selectedColorTheme is the rendering palette (used for compile-time injection).
+  // For diagrams with a known theme we start from that; otherwise fall back to localStorage / env default.
+  const [selectedColorTheme, setSelectedColorTheme] = useState(
+    initialDiagram?.colorThemeId ?? config.features.defaultColorTheme
+  );
+  const [diagramColorMode, setDiagramColorMode] = useState<'light' | 'dark'>(
+    (initialDiagram?.colorMode as 'light' | 'dark' | null | undefined) ?? 'light'
+  );
   const colorThemePalette = getThemeById(selectedColorTheme)[diagramColorMode];
   const canvasBg = colorThemePalette.canvasBg;
   const router = useRouter();
@@ -66,6 +79,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // so compileD2Code always picks up the latest palette without needing it in deps
   const colorThemeRef = useRef<{ mode: 'light' | 'dark'; palette: typeof colorThemePalette } | null>(null);
   colorThemeRef.current = { mode: diagramColorMode, palette: colorThemePalette };
+
+  // Ref holding the effective theme ID for DB saving (never null — always falls back to selectedColorTheme)
+  const colorThemeIdForSaveRef = useRef<string>(selectedColorTheme);
+  colorThemeIdForSaveRef.current = selectedColorTheme;
 
   // Use a ref to always have the current iconsEnabled value
   const iconsEnabledRef = useRef(false);
@@ -94,35 +111,41 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [iconsEnabled]);
 
-  // Hydrate color theme from localStorage on mount
+  // Sync color theme state when switching to a different diagram (initialDiagram changes)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
-      if (stored) setSelectedColorTheme(stored);
+    if (initialDiagram) {
+      const dbThemeId = initialDiagram.colorThemeId ?? null;
+      const dbMode = (initialDiagram.colorMode as 'light' | 'dark' | null | undefined) ?? 'light';
+      setDiagramColorThemeId(dbThemeId);
+      if (dbThemeId) {
+        setSelectedColorTheme(dbThemeId);
+        setDiagramColorMode(dbMode);
+      }
+    } else {
+      // New diagram — reset to no tracked theme (will be set on first save)
+      setDiagramColorThemeId(null);
     }
+  }, [initialDiagram]);
+
+  // Hydrate color theme/mode from localStorage on mount — only when diagram has no DB-tracked theme
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (initialDiagram?.colorThemeId) return; // DB value already used in initial state
+
+    const storedTheme = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
+    const storedMode = localStorage.getItem(DIAGRAM_COLOR_MODE_STORAGE_KEY) as 'light' | 'dark' | null;
+    if (storedTheme) setSelectedColorTheme(storedTheme);
+    if (storedMode === 'light' || storedMode === 'dark') setDiagramColorMode(storedMode);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Persist color theme to localStorage on change
+  // Persist active color theme/mode to localStorage whenever they change (for new-diagram defaults)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem(COLOR_THEME_STORAGE_KEY, selectedColorTheme);
-    }
-  }, [selectedColorTheme]);
-
-  // Hydrate diagram color mode from localStorage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(DIAGRAM_COLOR_MODE_STORAGE_KEY);
-      if (stored === 'light' || stored === 'dark') setDiagramColorMode(stored);
-    }
-  }, []);
-
-  // Persist diagram color mode to localStorage on change
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
       localStorage.setItem(DIAGRAM_COLOR_MODE_STORAGE_KEY, diagramColorMode);
     }
-  }, [diagramColorMode]);
+  }, [selectedColorTheme, diagramColorMode]);
 
   // Recompile when diagram color mode or color theme changes so theme-overrides are baked into the SVG
   useEffect(() => {
@@ -182,6 +205,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }, []),
     iconsEnabledRef: iconsEnabledRef,
     colorThemeRef: colorThemeRef,
+    colorThemeIdForSaveRef: colorThemeIdForSaveRef,
   });
 
   const zoomControls = useZoomControls({
@@ -253,8 +277,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       zoomControls.fitToPage();
     },
     iconsEnabled,
-    colorTheme: selectedColorTheme,
+    // Pass the DB-tracked theme id so the hook can substitute the default for legacy diagrams
+    colorTheme: diagramColorThemeId,
     colorMode: diagramColorMode,
+    onColorThemeSet: useCallback((themeId: string) => {
+      setDiagramColorThemeId(themeId);
+    }, []),
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -351,13 +379,19 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     });
   }, [viewMode, d2Processor]);
 
-  // Re-apply current color theme to existing diagram code
-  const handleReapplyTheme = useCallback(() => {
+  // Apply a color theme to the current diagram code and persist to DB
+  const handleColorThemeApply = useCallback(async (themeId: string, mode: 'light' | 'dark') => {
     const currentCode = d2Processor.currentD2Code;
     if (!currentCode) return;
 
-    const palette = getThemeById(selectedColorTheme)[diagramColorMode];
-    const updatedCode = reapplyColorTheme(currentCode, palette);
+    const sourcePalette = getThemeById(selectedColorTheme)[diagramColorMode];
+    const targetPalette = getThemeById(themeId)[mode];
+    const updatedCode = reapplyColorTheme(currentCode, sourcePalette, targetPalette);
+
+    // Update rendering state
+    setSelectedColorTheme(themeId);
+    setDiagramColorMode(mode);
+    setDiagramColorThemeId(themeId);
 
     if (updatedCode !== currentCode) {
       d2Processor.setEditableD2Code(updatedCode);
@@ -365,9 +399,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       d2Processor.setHasUnsavedChanges(true);
       d2Processor.saveD2Code(updatedCode);
       d2Processor.compileD2Code(updatedCode, false);
-      toast.success('Color theme re-applied');
+      toast.success('Color theme applied');
     } else {
-      toast.info('No theme colors found to replace');
+      // Recompile so theme-override injection re-runs with the new palette
+      d2Processor.compileD2Code(currentCode, false);
+    }
+
+    // Persist to DB
+    const diagramId = d2Processor.currentDiagramId;
+    if (diagramId) {
+      await updateDiagramColorThemeAction(diagramId, themeId, mode);
     }
   }, [d2Processor, selectedColorTheme, diagramColorMode]);
 
@@ -804,10 +845,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   canEditTitle={!!d2Processor.currentDiagramId}
                   iconsEnabled={iconsEnabled}
                   onIconsToggle={handleIconsToggle}
-                  colorTheme={selectedColorTheme}
-                  onColorThemeChange={setSelectedColorTheme}
-                  diagramColorMode={diagramColorMode}
-                  onDiagramColorModeChange={setDiagramColorMode}
                   taskProgress={chat.taskProgress}
                   onClearTaskProgress={chat.clearTaskProgress}
                 />
@@ -852,7 +889,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onRevertRevision={handleRevertRevision}
               isReverting={revisionViewer.isReverting}
               onToggleFontSize={handleToggleFontSize}
-              onReapplyTheme={d2Processor.currentD2Code ? handleReapplyTheme : undefined}
+              colorTheme={diagramColorThemeId}
+              diagramColorMode={diagramColorMode}
+              onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
             />
 
             <DiagramCanvas

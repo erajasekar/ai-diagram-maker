@@ -13,6 +13,7 @@ import { isD2CodeComplete } from '@/lib/d2-parser';
 import { D2CodeSource } from '@/lib/diagram-types';
 import { createConversationAction } from '@/app/actions/diagram-actions';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
+import { config } from '@/lib/config';
 import { enrichD2WithIcons } from '@/lib/services/d2-icon-enrichment';
 import type { TaskProgressState, TaskStage, TaskStatus } from '@/types/task-progress';
 
@@ -37,8 +38,11 @@ interface UseChatInterfaceProps {
   onViewModeChange: (mode: "chat" | "code") => void;
   onDiagramRendered?: () => void;
   iconsEnabled: boolean;
-  colorTheme: string;
+  // null = legacy diagram with unknown theme; hook substitutes DEFAULT_COLOR_THEME for the API request
+  colorTheme: string | null;
   colorMode: 'light' | 'dark';
+  // Called after the first LLM diagram save so the picker becomes visible
+  onColorThemeSet?: (themeId: string) => void;
 }
 
 interface UseChatInterfaceReturn {
@@ -80,6 +84,7 @@ export const useChatInterface = ({
   iconsEnabled,
   colorTheme,
   colorMode,
+  onColorThemeSet,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -135,10 +140,11 @@ export const useChatInterface = ({
     iconsEnabledRef.current = iconsEnabled;
   }, [iconsEnabled]);
 
-  // Track colorTheme and colorMode as refs to avoid stale closures
-  const colorThemeRef = useRef(colorTheme);
+  // Track colorTheme and colorMode as refs to avoid stale closures.
+  // colorTheme may be null for legacy diagrams — use DEFAULT_COLOR_THEME as fallback for the API.
+  const effectiveColorThemeRef = useRef(colorTheme ?? config.features.defaultColorTheme);
   const colorModeRef = useRef(colorMode);
-  useEffect(() => { colorThemeRef.current = colorTheme; }, [colorTheme]);
+  useEffect(() => { effectiveColorThemeRef.current = colorTheme ?? config.features.defaultColorTheme; }, [colorTheme]);
   useEffect(() => { colorModeRef.current = colorMode; }, [colorMode]);
 
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
@@ -148,7 +154,7 @@ export const useChatInterface = ({
         diagramId: currentDiagramIdRef?.current,
         d2Code: currentD2CodeRef.current,
         workspaceId: currentWorkspaceIdRef?.current,
-        colorTheme: colorThemeRef.current,
+        colorTheme: effectiveColorThemeRef.current,
         colorMode: colorModeRef.current,
       }),
     }),
@@ -237,7 +243,13 @@ export const useChatInterface = ({
             false, // revisionOnly = false (include conversation)
             compilationError,
             uploadedFilesRef.current // Pass file upload metadata
-          ).catch(error => console.error('Background database save failed:', error));
+          ).then(() => {
+            // For legacy diagrams (colorTheme was null), notify parent that the theme is now known
+            // so the color theme picker becomes visible.
+            if (!colorTheme && onColorThemeSet) {
+              onColorThemeSet(effectiveColorThemeRef.current);
+            }
+          }).catch(error => console.error('Background database save failed:', error));
 
           // Clear uploaded files ref after save (like code2prompt metadata)
           uploadedFilesRef.current = null;

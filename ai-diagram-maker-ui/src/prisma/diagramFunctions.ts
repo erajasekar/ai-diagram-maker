@@ -10,6 +10,8 @@ export interface CreateDiagramData {
   initialD2Code?: string
   changeComment?: string
   compilationError?: string
+  colorThemeId?: string
+  colorMode?: string
 }
 
 export interface UpdateDiagramData {
@@ -139,6 +141,8 @@ export async function createDiagram(data: CreateDiagramData): Promise<DiagramWit
       data: {
         title: data.title,
         workspaceId: data.workspaceId,
+        colorThemeId: data.colorThemeId ?? null,
+        colorMode: data.colorMode ?? null,
       },
       include: {
         workspace: true,
@@ -246,6 +250,28 @@ export async function updateDiagram(
         take: 1
       }
     }
+  })
+}
+
+/**
+ * Update the color theme tracked for a diagram.
+ * Called after the user applies a theme or after the first LLM save for legacy diagrams.
+ */
+export async function updateDiagramColorTheme(
+  diagramId: string,
+  userId: string,
+  colorThemeId: string,
+  colorMode: string
+): Promise<{ id: string; colorThemeId: string | null; colorMode: string | null } | null> {
+  const existingDiagram = await findDiagramById(diagramId, userId)
+  if (!existingDiagram) {
+    return null
+  }
+
+  return await prismaClient.diagram.update({
+    where: { id: diagramId },
+    data: { colorThemeId, colorMode },
+    select: { id: true, colorThemeId: true, colorMode: true }
   })
 }
 

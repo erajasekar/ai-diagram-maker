@@ -40,6 +40,8 @@ interface UseD2CodeProcessorProps {
   iconsEnabledRef?: React.RefObject<boolean>; // Ref to track if icons are enabled
   /** Ref holding the current color theme — updated on every render so compile calls always use the latest palette */
   colorThemeRef?: React.RefObject<{ mode: 'light' | 'dark'; palette: ColorThemePalette } | null>;
+  /** Ref holding the effective color theme ID to stamp on the diagram when saving (always non-null) */
+  colorThemeIdForSaveRef?: React.RefObject<string>;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -103,6 +105,7 @@ export const useD2CodeProcessor = ({
   onDiagramCompiled,
   iconsEnabledRef,
   colorThemeRef,
+  colorThemeIdForSaveRef,
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -223,6 +226,8 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
           compilationError: compilationError || undefined,
+          colorThemeId: colorThemeIdForSaveRef?.current,
+          colorMode: colorThemeRef?.current?.mode,
         };
 
         const result = await saveDiagramRevisionOnlyAction(actionData);
@@ -284,6 +289,8 @@ export const useD2CodeProcessor = ({
           changeComment: changeComment,
           workspaceId: currentWorkspaceId,
           compilationError: compilationError || undefined,
+          colorThemeId: colorThemeIdForSaveRef?.current,
+          colorMode: colorThemeRef?.current?.mode,
 
           // Conversation data - ONLY diagram generation (code2prompt tracked separately)
           prompt: userPrompt,
@@ -333,7 +340,7 @@ export const useD2CodeProcessor = ({
     } catch {
       // Error saving diagram
     }
-  }, [currentWorkspaceIdRef, code2PromptMetadataRef, iconsEnabledRef]);
+  }, [currentWorkspaceIdRef, code2PromptMetadataRef, iconsEnabledRef, colorThemeIdForSaveRef, colorThemeRef]);
 
   // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
