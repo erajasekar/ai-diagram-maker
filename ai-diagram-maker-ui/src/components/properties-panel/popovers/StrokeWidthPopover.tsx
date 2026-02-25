@@ -38,11 +38,7 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
 
     const handleCustomChange = (newValue: string) => {
         setCustomValue(newValue);
-    };
-
-    const handleCustomApply = () => {
-        onChange(customValue);
-        setOpen(false);
+        onChange(newValue);
     };
 
     // Find matching preset label or show value
@@ -96,25 +92,16 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
                         <Label htmlFor="custom-width" className="text-xs text-muted-foreground">
                             Custom
                         </Label>
-                        <div className="flex gap-2">
-                            <Input
-                                id="custom-width"
-                                type="number"
-                                value={customValue}
-                                onChange={(e) => handleCustomChange(e.target.value)}
-                                placeholder="Enter width"
-                                className="text-sm h-8"
-                                min="1"
-                                max="20"
-                            />
-                            <Button
-                                size="sm"
-                                onClick={handleCustomApply}
-                                className="h-8"
-                            >
-                                Apply
-                            </Button>
-                        </div>
+                        <Input
+                            id="custom-width"
+                            type="number"
+                            value={customValue}
+                            onChange={(e) => handleCustomChange(e.target.value)}
+                            placeholder="Enter width"
+                            className="text-sm h-8"
+                            min="1"
+                            max="20"
+                        />
                     </div>
                 </div>
             </PopoverContent>

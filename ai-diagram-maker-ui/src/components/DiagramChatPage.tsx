@@ -696,6 +696,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     d2Processor.selectedDiagramId &&
     isSelectedNode &&
     d2Processor.selectedDiagramId !== lastIconUpdatedNodeId &&
+    currentDiagramType !== 'erd' &&
+    currentDiagramType !== 'class' &&
     (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) ||
       !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
   );

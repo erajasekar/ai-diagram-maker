@@ -10,6 +10,7 @@ import { ShapeSelectPopover } from './popovers/ShapeSelectPopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
 import type { PropertiesBarProps } from './types';
 import type { D2Node } from '@/lib/d2-parser/types';
+import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-panel-utils';
 
 /**
  * NodePropertiesBar - Horizontal property editor for nodes
@@ -18,30 +19,45 @@ import type { D2Node } from '@/lib/d2-parser/types';
  * All changes are auto-saved after 500ms debounce
  */
 export function NodePropertiesBar({
-    d2Code,
-    element,
-    blockInfo,
-    onCodeUpdate,
+  d2Code,
+  element,
+  blockInfo,
+  onCodeUpdate,
 }: PropertiesBarProps) {
-    const nodeData = element.data as D2Node;
-
-    // Local state for immediate UI updates
-    const [label, setLabel] = useState(nodeData.label || '');
-    const [shape, setShape] = useState(nodeData.shape || 'rectangle');
-    const [fillColor, setFillColor] = useState(nodeData.style?.fill || '');
-    const [strokeColor, setStrokeColor] = useState(nodeData.style?.stroke || '');
-    const [strokeWidth, setStrokeWidth] = useState(
-        nodeData.style?.strokeWidth?.toString() || '1'
-    );
+  const nodeData = element.data as D2Node;
+  const initialShape = nodeData.shape || 'rectangle';
+  const initialColors = resolveNodeStyleColors(
+    initialShape,
+    nodeData.style?.fill,
+    nodeData.style?.stroke
+  );
+  
+  // Local state for immediate UI updates
+  const [label, setLabel] = useState(nodeData.label || '');
+  const [shape, setShape] = useState(initialShape);
+  const [fillColor, setFillColor] = useState(initialColors.fill);
+  const [strokeColor, setStrokeColor] = useState(initialColors.stroke);
+  const [strokeWidth, setStrokeWidth] = useState(
+    nodeData.style?.strokeWidth?.toString() || '1'
+  );
+  const styleUiMeta = getNodeStyleUiMeta(shape);
+  const shouldShowShapeSelector = shape !== 'class' && shape !== 'sql_table';
 
     // Reset local state when element changes
-    useEffect(() => {
-        setLabel(nodeData.label || '');
-        setShape(nodeData.shape || 'rectangle');
-        setFillColor(nodeData.style?.fill || '');
-        setStrokeColor(nodeData.style?.stroke || '');
-        setStrokeWidth(nodeData.style?.strokeWidth?.toString() || '1');
-    }, [element.id]);
+  useEffect(() => {
+    const nextShape = nodeData.shape || 'rectangle';
+    const nextColors = resolveNodeStyleColors(
+      nextShape,
+      nodeData.style?.fill,
+      nodeData.style?.stroke
+    );
+
+    setLabel(nodeData.label || '');
+    setShape(nextShape);
+    setFillColor(nextColors.fill);
+    setStrokeColor(nextColors.stroke);
+    setStrokeWidth(nodeData.style?.strokeWidth?.toString() || '1');
+  }, [element.id]);
 
     // Debounced autosave function
     const debouncedSave = useDebouncedCallback(
@@ -102,50 +118,52 @@ export function NodePropertiesBar({
                 />
             </div>
 
-            {/* Shape Selector */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Shape:</Label>
-                <ShapeSelectPopover
-                    value={shape}
-                    onChange={handleShapeChange}
-                />
-            </div>
+      {/* Shape Selector */}
+      {shouldShowShapeSelector && (
+        <div className="flex items-center gap-2">
+          <Label className="text-xs whitespace-nowrap">Shape:</Label>
+          <ShapeSelectPopover
+            value={shape}
+            onChange={handleShapeChange}
+          />
+        </div>
+      )}
 
-            {/* Fill Color */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Fill:</Label>
-                <div className="flex items-center gap-1">
-                    <ColorPicker
-                        id="node-fill"
-                        value={fillColor}
-                        onChange={handleFillChange}
+      {/* Fill Color */}
+      <div className="flex items-center gap-2">
+        <Label className="text-xs whitespace-nowrap">{styleUiMeta.fillLabel}:</Label>
+        <div className="flex items-center gap-1">
+          <ColorPicker
+            id="node-fill"
+            value={fillColor}
+            onChange={handleFillChange}
                     />
-                    <Input
-                        value={fillColor}
-                        onChange={(e) => handleFillChange(e.target.value)}
-                        placeholder="#1E3A5F"
-                        className="text-sm font-mono w-24 h-8"
-                    />
-                </div>
-            </div>
+          <Input
+            value={fillColor}
+            onChange={(e) => handleFillChange(e.target.value)}
+            placeholder={styleUiMeta.fillPlaceholder}
+            className="text-sm font-mono w-24 h-8"
+          />
+        </div>
+      </div>
 
-            {/* Stroke Color */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Stroke:</Label>
-                <div className="flex items-center gap-1">
-                    <ColorPicker
-                        id="node-stroke"
-                        value={strokeColor}
-                        onChange={handleStrokeChange}
+      {/* Stroke Color */}
+      <div className="flex items-center gap-2">
+        <Label className="text-xs whitespace-nowrap">{styleUiMeta.strokeLabel}:</Label>
+        <div className="flex items-center gap-1">
+          <ColorPicker
+            id="node-stroke"
+            value={strokeColor}
+            onChange={handleStrokeChange}
                     />
-                    <Input
-                        value={strokeColor}
-                        onChange={(e) => handleStrokeChange(e.target.value)}
-                        placeholder="#60A5FA"
-                        className="text-sm font-mono w-24 h-8"
-                    />
-                </div>
-            </div>
+          <Input
+            value={strokeColor}
+            onChange={(e) => handleStrokeChange(e.target.value)}
+            placeholder={styleUiMeta.strokePlaceholder}
+            className="text-sm font-mono w-24 h-8"
+          />
+        </div>
+      </div>
 
             {/* Stroke Width */}
             <div className="flex items-center gap-2">

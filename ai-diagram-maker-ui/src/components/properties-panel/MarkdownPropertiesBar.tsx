@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { D2Code } from '@/lib/d2-document';
+import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { ColorPicker } from '@/components/ui/ColorPicker';
@@ -56,8 +56,13 @@ export function MarkdownPropertiesBar({
     // Property change handlers
     const handleContentChange = (value: string) => {
         setContent(value);
-        // Markdown content changes are complex - for now just update state
-        // TODO: Implement markdown content transformation with D2Code
+        
+        // Update markdown content using the specialized function
+        const lines = d2Code.split('\n');
+        const delta = updateMarkdownContent(lines, blockInfo.startLine, blockInfo.endLine, value);
+        const updatedCode = lines.join('\n');
+        
+        onCodeUpdate(updatedCode);
     };
 
     const handleFillChange = (value: string) => {

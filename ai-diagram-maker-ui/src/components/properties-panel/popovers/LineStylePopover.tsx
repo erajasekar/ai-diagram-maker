@@ -15,8 +15,6 @@ const LINE_STYLE_PRESETS = [
     { value: '', label: 'Solid', pattern: 'solid' },
     { value: '3', label: 'Dashed', pattern: 'dashed' },
     { value: '5', label: 'Long Dash', pattern: 'long-dashed' },
-    { value: '1 2', label: 'Dotted', pattern: 'dotted' },
-    { value: '8 2 2 2', label: 'Dash-Dot', pattern: 'dash-dot' },
 ];
 
 /**
@@ -74,12 +72,6 @@ export function LineStylePopover({ value, onChange }: LineStylePopoverProps) {
                                 )}
                                 {preset.pattern === 'long-dashed' && (
                                     <div className="w-full h-[2px]" style={{ backgroundImage: 'repeating-linear-gradient(to right, currentColor 0, currentColor 8px, transparent 8px, transparent 13px)' }} />
-                                )}
-                                {preset.pattern === 'dotted' && (
-                                    <div className="w-full h-[2px]" style={{ backgroundImage: 'repeating-linear-gradient(to right, currentColor 0, currentColor 1px, transparent 1px, transparent 3px)' }} />
-                                )}
-                                {preset.pattern === 'dash-dot' && (
-                                    <div className="w-full h-[2px]" style={{ backgroundImage: 'repeating-linear-gradient(to right, currentColor 0, currentColor 8px, transparent 8px, transparent 10px, currentColor 10px, currentColor 12px, transparent 12px, transparent 14px)' }} />
                                 )}
                             </div>
                         </button>

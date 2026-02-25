@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { D2Code } from '@/lib/d2-document';
+import { D2Code, updateConnectionType } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import { ArrowStylePopover } from './popovers/ArrowStylePopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
 import type { PropertiesBarProps } from './types';
 import type { D2Connection } from '@/lib/d2-parser/types';
+import { DEFAULT_STYLES } from '@/lib/d2-parser/default-styles';
 
 /**
  * EdgePropertiesBar - Horizontal property editor for edges/connections
@@ -25,31 +26,40 @@ export function EdgePropertiesBar({
     onCodeUpdate,
 }: PropertiesBarProps) {
     const edgeData = element.data as D2Connection;
+    const initialStrokeDash = typeof edgeData.style?.strokeDash === 'string'
+        ? edgeData.style.strokeDash
+        : edgeData.style?.strokeDash?.toString()
+            || edgeData.style?.['stroke-dash']?.toString()
+            || '';
+    const initialStrokeColor = edgeData.style?.stroke || DEFAULT_STYLES.stroke;
+    const initialStrokeWidth = edgeData.style?.strokeWidth?.toString()
+        || edgeData.style?.['stroke-width']?.toString()
+        || DEFAULT_STYLES.strokeWidth.toString();
 
     // Local state for immediate UI updates
     const [label, setLabel] = useState(edgeData.label || '');
     const [connectionType, setConnectionType] = useState<string>(edgeData.connectionType || '->');
-    const [strokeDash, setStrokeDash] = useState<string>(
-        typeof edgeData.style?.strokeDash === 'string'
-            ? edgeData.style.strokeDash
-            : edgeData.style?.strokeDash?.toString() || ''
-    );
-    const [strokeColor, setStrokeColor] = useState(edgeData.style?.stroke || '');
-    const [strokeWidth, setStrokeWidth] = useState(
-        edgeData.style?.strokeWidth?.toString() || '1'
-    );
+    const [strokeDash, setStrokeDash] = useState<string>(initialStrokeDash);
+    const [strokeColor, setStrokeColor] = useState(initialStrokeColor);
+    const [strokeWidth, setStrokeWidth] = useState(initialStrokeWidth);
 
     // Reset local state when element changes
     useEffect(() => {
+        const nextStrokeDash = typeof edgeData.style?.strokeDash === 'string'
+            ? edgeData.style.strokeDash
+            : edgeData.style?.strokeDash?.toString()
+                || edgeData.style?.['stroke-dash']?.toString()
+                || '';
+        const nextStrokeColor = edgeData.style?.stroke || DEFAULT_STYLES.stroke;
+        const nextStrokeWidth = edgeData.style?.strokeWidth?.toString()
+            || edgeData.style?.['stroke-width']?.toString()
+            || DEFAULT_STYLES.strokeWidth.toString();
+
         setLabel(edgeData.label || '');
         setConnectionType(edgeData.connectionType || '->');
-        setStrokeDash(
-            typeof edgeData.style?.strokeDash === 'string'
-                ? edgeData.style.strokeDash
-                : edgeData.style?.strokeDash?.toString() || ''
-        );
-        setStrokeColor(edgeData.style?.stroke || '');
-        setStrokeWidth(edgeData.style?.strokeWidth?.toString() || '1');
+        setStrokeDash(nextStrokeDash);
+        setStrokeColor(nextStrokeColor);
+        setStrokeWidth(nextStrokeWidth);
     }, [element.id]);
 
     // Debounced autosave function
@@ -77,10 +87,13 @@ export function EdgePropertiesBar({
 
     const handleConnectionTypeChange = (value: string) => {
         setConnectionType(value);
-        // Connection type changes need immediate update
-        // This would require modifying the edge declaration itself, not just a property
-        // For now, we'll just update local state
-        // TODO: Implement edge declaration transformation
+        
+        // Update connection type directly in the edge declaration
+        const lines = d2Code.split('\n');
+        const delta = updateConnectionType(lines, blockInfo.startLine, blockInfo.endLine, value);
+        const updatedCode = lines.join('\n');
+        
+        onCodeUpdate(updatedCode);
     };
 
     const handleStrokeDashChange = (value: string) => {
@@ -141,7 +154,7 @@ export function EdgePropertiesBar({
                     <Input
                         value={strokeColor}
                         onChange={(e) => handleStrokeChange(e.target.value)}
-                        placeholder="#64748B"
+                        placeholder={DEFAULT_STYLES.stroke}
                         className="text-sm font-mono w-24 h-8"
                     />
                 </div>
