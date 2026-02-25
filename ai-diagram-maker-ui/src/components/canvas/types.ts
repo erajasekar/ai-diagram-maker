@@ -91,3 +91,24 @@ export interface DiagramCanvasHeaderProps {
     onRevertRevision?: () => void;
     isReverting?: boolean;
 }
+
+export interface DiagramEditToolbarProps {
+    /** The currently selected node ID */
+    selectedNodeId: string;
+    /** Whether the node already has an icon assigned */
+    hasIcon: boolean;
+    /** Whether the icon picker popover is open */
+    isPickerOpen: boolean;
+    /** Current icon URL on the node (null if none) */
+    currentIconUrl: string | null;
+    /** The full D2 code string (used by IconPickerModal for context) */
+    d2Code: string;
+    /** Open the picker for a given node — pass currentIconUrl or null for "add" */
+    onOpenPicker: (nodeId: string, currentIconUrl: string | null) => void;
+    /** Close the picker */
+    onClosePicker: () => void;
+    /** Called when the user selects an icon in the picker */
+    onSelectIcon: (iconUrl: string) => void;
+    /** Called when the user clicks Delete icon */
+    onDeleteIcon: () => void;
+}

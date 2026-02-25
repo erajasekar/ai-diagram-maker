@@ -1,6 +1,25 @@
 # Bottom Properties Panel Implementation Document
 
-**Goal:** Replace the right-side widget panel with a bottom properties panel (similar to eraser.io) that consolidates all node, edge, and font editing in one accessible location.
+**Goal:** Replace the right-side widget panel with a bottom properties panel (similar to eraser.io) that consolidates all node, edge, and markdown editing in one accessible location. This is accomplished with autosave functionality and popover-based UI controls.
+
+---
+
+## Key Updates
+
+### Code Changes (✅ COMPLETED)
+- ✅ **DiagramEditToolbar** - Renamed from NodeEditToolbar
+- ✅ **Node label removed** - Toolbar displays only icon action buttons  
+- ✅ **Positioned at bottom-center** - Already correctly centered
+
+### Documentation Changes (✅ UPDATED)
+- ✅ **Font size kept in top toolbar** - Not in bottom panel
+- ✅ **No explicit save button** - Everything autosaves after 500ms debounce
+- ✅ **DiagramEditToolbar shows for ALL nodes** - Icon actions conditionally enabled
+- ✅ **All dropdowns replaced with popovers** - For better UX and space efficiency
+- ✅ **Line style popover added** - Visual dash pattern selection
+- ✅ **Arrow style popover added** - Connection type selection
+- ✅ **Markdown popover added** - Dedicated editing space
+- ✅ **Stroke width popover** added** - Preset line thickness options
 
 ---
 
@@ -27,12 +46,23 @@
 - Displays properties for selected nodes, edges, markdown blocks
 - Includes nested children editors for parent nodes
 - Font size editor accessible separately
+- **DiagramEditToolbar** (`DiagramEditToolbar.tsx`) - ✅ **ALREADY IMPLEMENTED**
+  - Draggable floating toolbar at bottom-center for icon operations
+  - Handles Add/Change/Delete icon actions with integrated IconPickerModal
+  - Appears only in code mode when node selected
+  - Node label removed for cleaner UI
+  - Uses constants from `node-toolbar-constants.ts` and types from `canvas/types.ts`
 
 ### Target State
 - **Bottom panel** positioned at `absolute bottom-0 left-0 right-0 h-auto`
 - Single-row horizontal layout showing only selected element's properties
 - **No nested children display** (simpler, focused on selected element only)
-- Icon picker already using Popover at bottom - integrate seamlessly
+- **Autosave** - All changes saved automatically after 500ms debounce, no explicit save button
+- **Popover-based UI** - All dropdowns replaced with popovers for better UX and space efficiency
+- **Coordinates with DiagramEditToolbar** - Both visible simultaneously:
+  - DiagramEditToolbar: Floating at bottom-center for icon operations (no label)
+  - Bottom Panel: Fixed at bottom edge for all other properties
+- **Font size controls** - Kept in top toolbar (not in bottom panel)
 - Match eraser.io's clean, accessible bottom toolbar UX
 
 ---
@@ -49,14 +79,14 @@
 - Routes to appropriate editor (Node/Edge/Field/Markdown/Layer)
 - Handles save/cancel actions
 - Font size mode toggle
-- **Status:** **REFACTOR NEEDED** - Convert to bottom panel layout
+- **Status:** **REFACTOR NEEDED** - Convert to bottom panel layout with autosave
 
 #### Panel Components
 1. **D2WidgetPanelHeader** - Title, close button, save/cancel
 2. **D2WidgetPanelContent** - Routes to editors
 3. **D2WidgetPanelFooter** - Action buttons
 
-**Status:** **CONSOLIDATE** into single bottom bar component
+**Status:** **CONSOLIDATE** into single bottom bar component with autosave (no save/cancel buttons)
 
 #### Editors
 1. **NodeEditor.tsx** - Shape, label, fill, stroke, stroke-width
@@ -65,17 +95,17 @@
 4. **MarkdownEditor.tsx** - Markdown block editing
 5. **LayerNodeEditor.tsx** - Layer nodes with accordion for nested children
 6. **MultiLayeredNodeEditor.tsx** - ERD/sql_table nodes
-7. **FontSizeEditor.tsx** - Global font size settings
+7. **FontSizeEditor.tsx** - Global font size settings (kept in top toolbar)
 
-**Status:** **REUSE LOGIC** but simplify UI for horizontal bottom layout
+**Status:** **REUSE LOGIC** but simplify UI for horizontal bottom layout with popovers
 
 ### Helper Components
 - **FormFields.tsx** - `ColorPickerField`, `SimpleInputField`, `FormField`, `SelectField`
 - **IconShapeHint.tsx** - Contextual hint for icon enhancement
-- **ShapeSelectItem.tsx** - Shape dropdown items
+- **ShapeSelectItem.tsx** - Shape dropdown items (convert to popover)
 - **ColorPicker.tsx** - Color input component
 
-**Status:** **REUSE** all helper components
+**Status:** **REUSE** all helper components, convert dropdowns to popovers
 
 ### Utility Functions
 From `src/lib/services/`:
@@ -96,27 +126,27 @@ From `src/lib/services/`:
 ```
 BottomPropertiesPanel (NEW)
 ├── NodePropertiesBar (NEW) - Horizontal layout for node properties
-│   ├── LabelInput - Inline text input
-│   ├── ShapeSelect - Compact dropdown with Popover
-│   ├── StyleControls - Inline color pickers & stroke width
-│   └── IconActions - Change/Delete/Add icon (existing Popover)
+│   ├── LabelInput - Inline text input (autosave)
+│   ├── ShapeSelectPopover (NEW) - Popover for shape selection
+│   ├── BackgroundColorPicker - Background/fill color  
+│   ├── StrokeColorPicker - Stroke color
+│   └── StrokeWidthPopover (NEW) - Popover for line thickness presets
+│   ❌ NO IconActions - Handled by DiagramEditToolbar (existing)
 ├── EdgePropertiesBar (NEW) - Horizontal layout for edge properties
-│   ├── ConnectionTypeSelect - Compact dropdown
-│   ├── LabelInput - Inline text input
-│   └── StyleControls - Stroke color, stroke width, stroke dash
+│   ├── LabelInput - Inline text input (autosave)
+│   ├── ArrowStylePopover (NEW) - Popover for connection type (→, ←, ↔, —)
+│   ├── LineStylePopover (NEW) - Popover for line style (solid, dashed, dotted)
+│   ├── StrokeColorPicker - Line color
+│   └── StrokeWidthPopover (NEW) - Popover for line thickness
 ├── MarkdownPropertiesBar (NEW) - Horizontal layout for markdown blocks
-│   ├── ContentTextarea - Markdown content input
+│   ├── MarkdownEditPopover (NEW) - Popover for editing markdown content
 │   ├── FillColorPicker - Background/fill color
 │   ├── StrokeColorPicker - Border/stroke color
 │   └── FontControls (conditional) - Font size & text color when empty
-├── FontSizeBar (ADAPT) - Horizontal layout for global font controls
-│   ├── ShapeFontSize - Global node font size
-│   └── ConnectionFontSizes - 4 connection type font sizes (→, ←, ↔, —)
-├── SaveButton (NEW) - Right-aligned save button (conditional visibility)
-│   ├── Visible only when hasChanges=true
-│   ├── Hidden when no changes detected
-│   └── Triggers save handler on click
 └── EmptyState - "Select an element to edit its properties"
+
+❌ REMOVED: FontSizeBar - Font size controls kept in top toolbar
+❌ REMOVED: SaveButton - Autosave functionality (no explicit save needed)
 ```
 
 ### Layout Specifications
@@ -128,7 +158,33 @@ className="fixed bottom-0 left-0 right-0 bg-background border-t border-border sh
 
 **Height:** Auto-adjusting based on content (max 120px)
 **Position:** Fixed bottom, full width
-**Z-index:** 30 (above canvas, below modals/popovers)
+**Z-index:** 30 (above canvas, below modals/popovers)  
+**Coordination:** Works alongside DiagramEditToolbar (z-index: 40) which floats at bottom-center
+
+#### Dual Panel Coordination
+
+**When both panels are visible:**
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Canvas Area                              │
+│                                                              │
+│              ┌──────────────────────────┐                   │
+│              │ ⠿ │ 🔄 │ 🗑              │  ← DiagramEditToolbar │
+│              └──────────────────────────┘  (floating, z:40)  │
+└──────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│ Label: [___] │ Shape: [▾] │ Fill: [🎨] │ Stroke: [🎨] │... │ ← BottomPropertiesPanel
+└──────────────────────────────────────────────────────────────┘ (fixed, z:30)
+```
+
+**Visibility Rules:**
+- **DiagramEditToolbar**: Shows for ALL nodes (removed hasChildren restriction)
+  - All nodes: Show toolbar with drag handle and space for properties
+  - Icon operations: Only enabled for leaf nodes (nodes without children)
+  - Parent nodes: Toolbar visible but icon buttons disabled/hidden
+- **BottomPropertiesPanel**: Shows for ANY selected element (nodes, edges, markdown)
+- **Both**: Can be visible simultaneously - DiagramEditToolbar above, BottomPropertiesPanel at bottom edge
+- **Neither**: Both hidden when nothing selected or in font-size mode (top toolbar)
 
 #### Content Layout
 ```tsx
@@ -139,608 +195,364 @@ className="flex items-center gap-4 px-6 py-3 overflow-x-auto"
 **Gap:** 1rem between property groups
 **Padding:** 1.5rem horizontal, 0.75rem vertical
 
-### Save Button Implementation
+### Autosave Implementation
 
-**Strategy:** Right-aligned save button with conditional visibility (Option A)
+**Strategy:** All property changes are automatically saved without explicit save button
 
-**Visibility Logic:**
-- **Show:** When `hasChanges=true` (any property modified)
-- **Hide:** When `hasChanges=false` (no changes or after save)
+**Implementation Logic:**
+```typescript
+// Debounced autosave - saves after 500ms of no changes
+import { useDebouncedCallback } from 'use-debounce';
 
-**Layout Position:**
-```tsx
-<div className="flex items-center gap-4 px-6 py-3">
-  {/* Property inputs (scrollable) */}
-  <div className="flex items-center gap-4 flex-1 overflow-x-auto">
-    {/* NodePropertiesBar | EdgePropertiesBar | MarkdownPropertiesBar */}
-  </div>
-  
-  {/* Save button (fixed right, conditional) */}
-  {hasChanges && (
-    <div className="flex-shrink-0 ml-auto">
-      <Button 
-        size="sm" 
-        onClick={handleSave}
-        variant="default"
-      >
-        Save
-      </Button>
-    </div>
-  )}
-</div>
+const debouncedSave = useDebouncedCallback(
+  (element: D2Element) => {
+    const updatedCode = generateUpdatedD2Code(d2Code, element);
+    onCodeUpdate(updatedCode);
+  },
+  500 // 500ms delay
+);
+
+// Auto-save on property change
+const handlePropertyChange = (updates: Partial<D2Element>) => {
+  const updated = { ...element, ...updates };
+  setElement(updated);
+  debouncedSave(updated); // Auto-save after 500ms
+};
 ```
 
 **Benefits:**
-- Preserves explicit save workflow (user control)
-- Clear visual feedback when changes pending
-- Saves horizontal space when no changes
-- Works for property editing AND font-size mode
-- Keyboard shortcut support: `Cmd/Ctrl+S`
-
-**State Management:**
-```typescript
-const [hasChanges, setHasChanges] = useState(false);
-
-// Track changes in any property bar
-const handlePropertyChange = (updates: Partial<D2Element>) => {
-  setModifiedElement({ ...modifiedElement, ...updates });
-  setHasChanges(true);
-};
-
-// Reset after save
-const handleSave = () => {
-  if (!modifiedElement) return;
-  const updatedCode = generateUpdatedD2Code(/*...*/);
-  onCodeUpdate(updatedCode);
-  setHasChanges(false); // Hide button
-};
-```
+- **No manual saves** - Users don't need to click a save button
+- **Reduced cognitive load** - Focus on editing, not on saving
+- **Debounced** - Multiple rapid changes result in single save
+- **Real-time updates** - Diagram updates as you type (after debounce)
+- **More horizontal space** - No save button taking up space
 
 ---
 
 ## 4. Node Property Use Cases
 
-### Use Case Matrix
+### Use Case Matrix (UPDATED)
 
-| Node Type | Has Icon | Has Children | Properties Shown | Actions Available |
-|-----------|----------|--------------|-----------------|-------------------|
-| **Leaf Node** | ✅ Yes | ❌ No | Label, Shape, Fill, Stroke, Stroke-Width | Change Icon, Delete Icon |
-| **Leaf Node** | ❌ No | ❌ No | Label, Shape, Fill, Stroke, Stroke-Width | Add Icon |
-| **Parent/Container** | ❌ No | ✅ Yes | Label, Fill, Stroke, Stroke-Width | _(No icon actions for parents with children)_ |
-| **Sequence Node** | N/A | ❌ No | Label, Fill, Stroke, Stroke-Width (Shape locked) | Add Icon |
-| **ERD Table** | ❌ No | ✅ Yes (fields) | Label, Heading Color, Row Color, Stroke-Width | _(No icon actions)_ |
-| **Class Node** | ❌ No | ✅ Yes (methods) | Label, Heading Color, Body Color, Stroke-Width | _(No icon actions)_ |
+| Node Type | Has Icon | Has Children | DiagramEditToolbar Shown? | Icon Actions Enabled? | Properties Available |
+|-----------|----------|--------------|--------------------------|---------------------|---------------------|
+| **Leaf Node** | ✅ Yes | ❌ No | ✅ **YES** | ✅ Change/Delete | Label, Shape, Fill, Stroke, Width |
+| **Leaf Node** | ❌ No | ❌ No | ✅ **YES** | ✅ Add Icon | Label, Shape, Fill, Stroke, Width |
+| **Parent/Container** | ❌ No | ✅ Yes | ✅ **YES** | ❌ Disabled | Label, Fill, Stroke, Width |
+| **Class Node** | ❌ No | ✅ Yes | ✅ **YES** | ❌ Disabled | Label, Heading Color, Body Color, Width |
+| **ERD Table** | ❌ No | ✅ Yes | ✅ **YES** | ❌ Disabled | Label, Heading Color, Row Color, Width |
 
-**Note:** Parent/container nodes with children cannot have icons added (icon controls are disabled for nodes with children).
+**Updated Key Rules:**
+- ✅ **DiagramEditToolbar shows for ALL nodes** (parent and leaf nodes)
+- 🔒 **Icon actions are conditionally enabled**:
+  - ✅ Enabled for leaf nodes (nodes without children)
+  - ❌ Disabled/hidden for parent/container nodes with children
+- 🎨 **All nodes can edit**: Label, background color, stroke color, stroke width
+- 🔄 **BottomPropertiesPanel**: Shows all property poppers for comprehensive editing
 
-### Contextual Property Labels by Diagram Type
+### Popover Components for Node Properties
 
-Different diagram types show different labels for the same underlying properties:
-
-| Diagram Type | Fill Property Label | Stroke Property Label | Notes |
-|--------------|--------------------|-----------------------|-------|
-| **Standard Node** | Fill | Stroke | Default for regular shapes |
-| **Class Diagram** | Heading Color | Body Color | For `shape: class` nodes |
-| **ERD Diagram** | Heading Color | Row Color | For `shape: sql_table` nodes |
-| **Sequence Diagram** | Fill | Stroke | Standard labels |
-| **Layer Diagram** | Fill | Stroke | Standard labels |
-
-**Implementation:** Use `getStyleLabels(nodeShape)` utility to determine contextual labels dynamically.
-
-### Property Extraction Logic
-
-#### **4.1 Leaf Node with Icon**
-
-```typescript
-// Example D2 Code
-user: User {
-  shape: image
-  icon: "http://localhost:3001/icons/essentials/admin-user.svg"
-  style.fill: "#E3F2FD"
-  style.stroke: "#666666"
-  style.stroke-width: 2
-}
-```
-
-**Extraction:**
-```typescript
-const nodeInfo = extractNodeInfo(d2Code, 'user');
-// { label: 'User', shape: 'image' }
-
-const hasIcon = nodeHasIcon(d2Code, 'user');
-// true
-
-const iconUrl = extractNodeIcon(d2Code, 'user');
-// "http://localhost:3001/icons/essentials/admin-user.svg"
-
-const hasChildren = hasChildren(d2Code, 'user');
-// false
-
-// Style extraction (from parser)
-const style = {
-  fill: '#E3F2FD',
-  stroke: '#666666',
-  'stroke-width': 2
-};
-```
-
-**Bottom Panel Display:**
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [User            ] │ Shape: [🖼️ image ▾] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [2] │ [🔄 Change Icon] [🗑️ Delete Icon] │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
-#### **4.2 Leaf Node without Icon**
-
-```typescript
-// Example D2 Code
-alb: Application Load Balancer {
-  shape: hexagon
-  style.fill: "#F3E5F5"
-  style.stroke: "#666666"
-}
-```
-
-**Extraction:**
-```typescript
-const nodeInfo = extractNodeInfo(d2Code, 'alb');
-// { label: 'Application Load Balancer', shape: 'hexagon' }
-
-const hasIcon = nodeHasIcon(d2Code, 'alb');
-// false
-
-const hasChildren = hasChildren(d2Code, 'alb');
-// false
-```
-
-**Bottom Panel Display:**
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [Application Load Balancer] │ Shape: [⬡ hexagon ▾] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [1] │ [➕ Add Icon] │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
-#### **4.3 Parent/Container Node**
-
-```typescript
-// Example D2 Code
-aws_cloud: AWS Cloud {
-  style.fill: "#FFF3E0"
-  style.stroke: "#FF9900"
-  style.stroke-width: 2
-  
-  # Nested children
-  cloudfront: Amazon CloudFront { ... }
-  vpc: VPC { ... }
-}
-```
-
-**Extraction:**
-```typescript
-const nodeInfo = extractNodeInfo(d2Code, 'aws_cloud');
-// { label: 'AWS Cloud', shape: undefined }
-
-const hasChildren = hasChildren(d2Code, 'aws_cloud');
-// true (cloudfront, vpc are children)
-
-const hasIcon = nodeHasIcon(d2Code, 'aws_cloud');
-// false
-
-// ⚠️ DO NOT extract nested children properties
-// Only extract aws_cloud's own properties
-```
-
-**Bottom Panel Display:**
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [AWS Cloud] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [2] │ _(No icon actions for parent without icon)_ │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
-**Note:** **No nested children** are shown in bottom panel (major simplification from right panel)
-
-**Important:** Parent nodes with children **cannot have icons**. Icon actions are disabled for container nodes.
-
-#### **4.4 Class Diagram Node (Special Properties)**
-
-```typescript
-// Example D2 Code
-Post: {
-  shape: class
-  style.fill: "#000000"      // Heading Color
-  style.stroke: "#FFFFFF"    // Body Color
-  style.stroke-width: 1
-  +postId: string
-  +caption: string
-  +create(): bool
-  +edit(): bool
-}
-```
-
-**Bottom Panel Display:**
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [Post] │ Heading Color: [🎨] │ Body Color: [🎨] │ Width: [1] │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
-**Note:** Class diagrams use "Heading Color" (fill) and "Body Color" (stroke) instead of generic Fill/Stroke labels.
-
-#### **4.5 ERD Table Node (Special Properties)**
-
-```typescript
-// Example D2 Code
-posts: {
-  shape: sql_table
-  style.fill: "#0A0F25"      // Heading Color
-  style.stroke: "#f8a5e6"    // Row Color
-  style.stroke-width: 1
-  id: int {constraint: primary_key}
-  title: varchar(200)
-  content: text
-}
-```
-
-**Bottom Panel Display:**
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Label: [posts] │ Heading Color: [🎨] │ Row Color: [🎨] │ Width: [1] │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
-**Note:** ERD diagrams use "Heading Color" (fill) and "Row Color" (stroke) instead of generic Fill/Stroke labels.
-
-### Property Components
-
-#### Label Input
-```tsx
-<Input
-  value={label}
-  onChange={(e) => updateNodeLabel(e.target.value)}
-  className="h-8 text-sm w-48"
-  placeholder="Node label"
-/>
-```
-
-#### Shape Selector (Popover)
-**Why Popover?** 
-- Long list of shapes (20+ options: rectangle, circle, hexagon, cylinder, etc.)
-- Need visual icons for each shape
-- Limited horizontal space in bottom bar
+#### 1. Shape Select Popover
+**Replaces:** Dropdown
+**Why:** 20+ shapes need visual icons, limited horizontal space
 
 ```tsx
 <Popover>
   <PopoverTrigger asChild>
-    <Button variant="outline" size="sm">
-      <ShapeIcon shape={currentShape} /> {currentShape}
+    <Button variant="outline" size="sm" className="h-8 w-32">
+      <ShapeIcon shape={currentShape} className="mr-2 h-4 w-4" />
+      {currentShape}
+      <ChevronDown className="ml-auto h-4 w-4" />
     </Button>
   </PopoverTrigger>
-  <PopoverContent side="top" className="w-64">
-    <ShapeGrid shapes={D2_SHAPES} onSelect={updateShape} />
+  <PopoverContent side="top" align="start" className="w-64 p-2">
+    <div className="grid grid-cols-3 gap-2">
+      {D2_SHAPES.map(shape => (
+        <Button
+          key={shape}
+          variant={shape === currentShape ? "secondary" : "ghost"}
+          className="flex flex-col items-center gap-1 h-auto py-2"
+          onClick={() => {
+            onShapeChange(shape);
+            // Autosave triggered after 500ms
+          }}
+        >
+          <ShapeIcon shape={shape} className="h-6 w-6" />
+          <span className="text-xs">{shape}</span>
+        </Button>
+      ))}
+    </div>
   </PopoverContent>
 </Popover>
 ```
 
-#### Color Pickers (Inline)
+#### 2. Stroke Width Popover
+**Replaces:** Number input
+**Why:** Visual preview of line thickness, common presets
+
 ```tsx
-// Standard nodes
-<div className="flex items-center gap-2">
-  <Label>Fill</Label>
-  <ColorPicker value={fill} onChange={updateFill} />
-</div>
-
-// Class diagrams - contextual labels
-<div className="flex items-center gap-2">
-  <Label>Heading Color</Label>
-  <ColorPicker value={fill} onChange={updateFill} />
-</div>
-<div className="flex items-center gap-2">
-  <Label>Body Color</Label>
-  <ColorPicker value={stroke} onChange={updateStroke} />
-</div>
-
-// ERD diagrams - contextual labels
-<div className="flex items-center gap-2">
-  <Label>Heading Color</Label>
-  <ColorPicker value={fill} onChange={updateFill} />
-</div>
-<div className="flex items-center gap-2">
-  <Label>Row Color</Label>
-  <ColorPicker value={stroke} onChange={updateStroke} />
-</div>
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline" size="sm" className="h-8 w-24">
+      Width: {strokeWidth}
+      <ChevronDown className="ml-auto h-4 w-4" />
+    </Button>
+  </PopoverTrigger>
+  <PopoverContent side="top" align="start" className="w-48 p-2">
+    <div className="space-y-2">
+      {/* Preset options with visual preview */}
+      {[
+        { label: "Thin", value: 1, preview: "h-px" },
+        { label: "Medium", value: 2, preview: "h-0.5" },
+        { label: "Thick", value: 3, preview: "h-1" },
+        { label: "Extra Thick", value: 4, preview: "h-1.5" },
+      ].map(preset => (
+        <Button
+          key={preset.value}
+          variant={strokeWidth === preset.value ? "secondary" : "ghost"}
+          className="w-full justify-start gap-2"
+          onClick={() => onStrokeWidthChange(preset.value)}
+        >
+          <div className={`w-12 bg-foreground ${preset.preview}`} />
+          <span>{preset.label}</span>
+        </Button>
+      ))}
+      
+      {/* Custom input */}
+      <Separator />
+      <div className="flex items-center gap-2 pt-2">
+        <Label className="text-xs">Custom:</Label>
+        <Input
+          type="number"
+          value={strokeWidth}
+          onChange={(e) => onStrokeWidthChange(Number(e.target.value))}
+          className="h-7 w-16 text-sm"
+          min={0}
+        />
+      </div>
+    </div>
+  </PopoverContent>
+</Popover>
 ```
 
-#### Stroke Width (Inline)
-```tsx
-<Input
-  type="number"
-  value={strokeWidth}
-  onChange={(e) => updateStrokeWidth(e.target.value)}
-  className="h-8 w-16 text-sm"
-/>
+**Bottom Panel Display (with Popovers):**
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Label: [User] │ Shape: [▾] │ Fill: [🎨] │ Stroke: [🎨] │ Width: [▾] │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+**DiagramEditToolbar Display** (without node label):
+```
+┌────────────────────────────┐
+│ [⠿] [🔄] [🗑️]             │
+└────────────────────────────┘
 ```
 
 ---
 
 ## 5. Markdown Block Property Use Cases
 
-### Use Case Matrix
+### Markdown Edit Popover (NEW)
 
-| Markdown Type | Properties Shown | Notes |
-|---------------|------------------|-------|
-| **Standard Markdown** | Content, Fill Color, Stroke Color | Full editing |
-| **Empty Markdown** | Content, Fill Color, Stroke Color, Font Size, Text Color | Additional font properties when empty |
-| **Layer Diagram** | Content, Fill Color, Stroke Color | Labels change (Fill/Stroke instead of Background/Border) |
-| **ERD/Class Titles** | Content, Fill Color, Stroke Color | Title blocks in structured diagrams |
+**Replaces:** Inline textarea
+**Why:** Markdown content can be large, needs dedicated editing space
 
-### Example: Standard Markdown Block
-
-```typescript
-// Example D2 Code
-title: |
-  # System Architecture
-  **Production Environment**
-| {
-  near: top-center
-  style.fill: "#FFF3E0"
-  style.stroke: "#FF9900"
-}
-```
-
-**Extraction:**
-```typescript
-const markdown = {
-  content: "# System Architecture\n**Production Environment**",
-  style: {
-    fill: '#FFF3E0',
-    stroke: '#FF9900'
-  }
-};
+```tsx
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline" size="sm" className="h-8">
+      <FileText className="mr-2 h-4 w-4" />
+      Edit Markdown
+      <ChevronDown className="ml-auto h-4 w-4" />
+    </Button>
+  </PopoverTrigger>
+  <PopoverContent side="top" align="start" className="w-96 p-4">
+    <div className="space-y-2">
+      <Label className="text-sm font-semibold">Markdown Content</Label>
+      <Textarea
+        value={content}
+        onChange={(e) => {
+          updateMarkdown({ content: e.target.value });
+          // Autosave triggered after 500ms
+        }}
+        placeholder="Enter markdown content..."
+        className="min-h-[200px] text-sm font-mono resize-none"
+      />
+      <div className="text-xs text-muted-foreground">
+        Supports standard markdown syntax
+      </div>
+    </div>
+  </PopoverContent>
+</Popover>
 ```
 
 **Bottom Panel Display:**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Content: [Textarea with markdown] │ Fill: [🎨] │ Stroke: [🎨] │
+│ Markdown: [Edit ▾] │ Fill: [🎨] │ Stroke: [🎨] │
 └──────────────────────────────────────────────────────────────────────────┘
-```
-
-### Example: Empty Markdown Block (Additional Properties)
-
-```typescript
-// Example D2 Code
-note: "" {
-  style.fill: "#E8F5E8"
-  style.stroke: "#666666"
-  style.font-size: 12
-  style.font-color: "#333333"
-}
-```
-
-**Bottom Panel Display:**
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Content: [Empty textarea] │ Fill: [🎨] │ Stroke: [🎨] │ Font Size: [12] │ Text Color: [🎨] │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
-**Note:** Font Size and Text Color only appear when markdown content is empty.
-
-### Markdown Property Components
-
-#### Content Textarea
-```tsx
-<Textarea
-  value={content}
-  onChange={(e) => updateMarkdown({ content: e.target.value })}
-  placeholder="Enter markdown content..."
-  className="min-h-[120px] text-sm font-mono"
-/>
-```
-
-#### Fill/Background Color (Inline)
-```tsx
-<div className="flex items-center gap-2">
-  <Label>Fill</Label>
-  <ColorPicker value={fill} onChange={updateFill} />
-</div>
-```
-
-#### Stroke/Border Color (Inline)
-```tsx
-<div className="flex items-center gap-2">
-  <Label>Stroke</Label>
-  <ColorPicker value={stroke} onChange={updateStroke} />
-</div>
-```
-
-#### Font Size (Conditional - Empty Content Only)
-```tsx
-{!content && (
-  <Input
-    type="number"
-    value={fontSize}
-    onChange={(e) => updateStyle('font-size', e.target.value)}
-    className="h-8 w-16 text-sm"
-    placeholder="14"
-  />
-)}
-```
-
-#### Text/Font Color (Conditional - Empty Content Only)
-```tsx
-{!content && (
-  <div className="flex items-center gap-2">
-    <Label>Text Color</Label>
-    <ColorPicker value={fontColor} onChange={updateFontColor} />
-  </div>
-)}
 ```
 
 ---
 
 ## 6. Edge/Connection Property Use Cases
 
-### Use Case Matrix
+### Edge Popover Components (NEW)
 
-| Edge Type | Properties Shown | Notes |
-|-----------|------------------|-------|
-| **Standard Edge** | Label, Connection Type, Stroke, Stroke Width, Stroke Dash | No icon options |
-| **ERD Relationship** | Label (relationship name), Connection Type (locked) | Minimal editing |
-| **Class Association** | Label, Connection Type, Styles | Full editing |
-| **Sequence Message** | Label, Connection Type, Styles | Full editing |
+#### 1. Line Style Popover
+**Replaces:** Number input for stroke-dash
+**Why:** Visual preview of dash patterns needed
 
-### Example: Standard Connection
-
-```typescript
-// Example D2 Code
-user -> aws_cloud.cloudfront: "HTTPS Request" {
-  style.stroke: "#4CAF50"
-  style.stroke-width: 2
-  style.stroke-dash: 3
-}
+```tsx
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline" size="sm" className="h-8 w-28">
+      <Minus className="mr-2 h-4 w-4" />
+      Line Style
+      <ChevronDown className="ml-auto h-4 w-4" />
+    </Button>
+  </PopoverTrigger>
+  <PopoverContent side="top" align="start" className="w-56 p-2">
+    <div className="space-y-2">
+      {[
+        { label: "Solid", dash: 0, preview: "border-b-2" },
+        { label: "Dashed", dash: 3, preview: "border-b-2 border-dashed" },
+        { label: "Dotted", dash: 1, preview: "border-b-2 border-dotted" },
+        { label: "Long Dash", dash: 5, preview: "border-b-2 border-dashed" },
+      ].map(style => (
+        <Button
+          key={style.dash}
+          variant={strokeDash === style.dash ? "secondary" : "ghost"}
+          className="w-full justify-start gap-2"
+          onClick={() => onLineStyleChange(style.dash)}
+        >
+          <div className={`w-16 ${style.preview} border-foreground`} />
+          <span>{style.label}</span>
+        </Button>
+      ))}
+      
+      {/* Custom dash value */}
+      <Separator />
+      <div className="flex items-center gap-2 pt-2">
+        <Label className="text-xs">Custom:</Label>
+        <Input
+          type="number"
+          value={strokeDash}
+          onChange={(e) => onLineStyleChange(Number(e.target.value))}
+          className="h-7 w-16 text-sm"
+          min={0}
+        />
+      </div>
+    </div>
+  </PopoverContent>
+</Popover>
 ```
 
-**Extraction:**
-```typescript
-const edge = {
-  source: 'user',
-  target: 'aws_cloud.cloudfront',
-  label: 'HTTPS Request',
-  connectionType: '->',
-  style: {
-    stroke: '#4CAF50',
-    'stroke-width': 2,
-    'stroke-dash': 3
-  }
-};
+#### 2. Arrow Style Popover
+**Replaces:** Dropdown for connection type
+**Why:** 4 connection types with visual arrows
+
+```tsx
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline" size="sm" className="h-8 w-32">
+      <ArrowRight className="mr-2 h-4 w-4" />
+      Arrow Type
+      <ChevronDown className="ml-auto h-4 w-4" />
+    </Button>
+  </PopoverTrigger>
+  <PopoverContent side="top" align="start" className="w-64 p-2">
+    <div className="grid grid-cols-2 gap-2">
+      {[
+        { label: "Forward", value: "->", icon: ArrowRight },
+        { label: "Backward", value: "<-", icon: ArrowLeft },
+        { label: "Bidirectional", value: "<->", icon: ArrowLeftRight },
+        { label: "Undirected", value: "--", icon: Minus },
+      ].map(arrow => (
+        <Button
+          key={arrow.value}
+          variant={connectionType === arrow.value ? "secondary" : "ghost"}
+          className="flex flex-col items-center gap-1 h-auto py-3"
+          onClick={() => onConnectionTypeChange(arrow.value)}
+        >
+          <arrow.icon className="h-6 w-6" />
+          <span className="text-xs">{arrow.label}</span>
+          <span className="text-xs text-muted-foreground font-mono">{arrow.value}</span>
+        </Button>
+      ))}
+    </div>
+  </PopoverContent>
+</Popover>
 ```
 
 **Bottom Panel Display:**
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Connection: user → aws_cloud.cloudfront │ Label: [HTTPS Request] │ Type: [→ Arrow ▾] │ Stroke: [🎨] │ Width: [2] │ Dash: [3] │
-└──────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Label: [HTTPS Request] │ Type: [▾] │ Line: [▾] │ Stroke: [🎨] │ Width: [▾] │
+└──────────────────────────────────────────────────────────────────────────────────┘
 ```
-
-**Note:** **NO icon-related actions** for edges/connections
-
-### Edge Label Font Size
-
-**Important:** Individual edges do NOT have font-size properties in the EdgeEditor. Font sizes for connection labels are set globally via the FontSizeEditor (see next section).
 
 ---
 
 ## 7. Font Size Properties (Global Settings)
 
-### Current Implementation
-`FontSizeEditor.tsx` - global font size settings for entire diagram
+### ⚠️ IMPORTANT: Font Size Location
 
-### Font Size Settings Breakdown
+**Font size controls are KEPT IN TOP TOOLBAR, not in bottom panel.**
 
-#### Node/Shape Font Size
-Global font size for all node labels
-```typescript
-**: {
-  style.font-size: 16
-}
-```
+**Rationale:**
+- Font size is a global setting affecting entire diagram
+- Bottom panel is for element-specific properties
+- Keeps bottom panel focused and uncluttered
+- Top toolbar button: "Font Size" opens existing FontSizeEditor
 
-#### Connection Type Font Sizes (4 Types)
-Separate font sizes for each connection type's labels:
+**Implementation:**
+- **Top Toolbar Button**: "Font Size" (existing)
+- **Opens**: Existing `FontSizeEditor.tsx` component (no changes needed)
+- **Not included in**: `BottomPropertiesPanel`
 
-1. **Forward (→)** - For `->` arrows
-   ```typescript
-   (* -> *)[*]: {
-     style.font-size: 14
-   }
-   ```
+**Font Size Settings:**
+1. **Node/Shape Font Size** - Global font size for all node labels
+2. **Connection Font Sizes** - 4 connection types (→, ←, ↔, —)
 
-2. **Backward (←)** - For `<-` arrows
-   ```typescript
-   (* <- *)[*]: {
-     style.font-size: 14
-   }
-   ```
-
-3. **Undirected (—)** - For `--` lines
-   ```typescript
-   (* -- *)[*]: {
-     style.font-size: 14
-   }
-   ```
-
-4. **Bidirectional (↔)** - For `<->` arrows
-   ```typescript
-   (* <-> *)[*]: {
-     style.font-size: 14
-   }
-   ```
-
-### Bottom Panel Integration
-
-**When Active:** User clicks "Font Size" button on toolbar
-
-**Display:**
-```
-┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Shape Font Size: [16] │ Forward (→): [14] │ Backward (←): [14] │ Undirected (—): [14] │ Bidirectional (↔): [14] │
-└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-**Features:**
-- Automatically detects which connection types exist in diagram
-- Only shows inputs for connection types present in code
-- Icons for each connection type (ArrowRight, ArrowLeft, Minus, ArrowLeftRight)
-- Horizontal layout with inline number inputs
-
-**Reuse:** Adapt existing `FontSizeEditor` component to horizontal layout
+**Status:** ✅ **KEEP IN TOP TOOLBAR** - No implementation needed for bottom panel
 
 ---
 
 ## 8. Popover Usage Strategy
 
-### When to Use Popovers
+### Complete Popover List
 
-#### ✅ **REQUIRED Popovers**
+#### ✅ **ALREADY IMPLEMENTED**
 
-1. **Shape Selector** (Node Properties)
-   - **Why:** 20+ shapes with visual preview needed
-   - **Position:** `side="top"` above bottom panel
-   - **Size:** `w-64` with grid layout
+1. **Icon Picker** (DiagramEditToolbar) - ✅ **COMPLETE**
+   - Component: `DiagramEditToolbar.tsx`
+   - Handles: Add/Change/Delete icon operations
+   - Position: Floating at bottom-center
+   - Size: `w-[400px] h-[450px]`
 
-2. **Icon Picker** (Node Properties) - **ALREADY IMPLEMENTED**
-   - **Why:** Thousands of icons, search/category browse needed
-   - **Position:** `side="top" align="center"`
-   - **Size:** `w-[400px] h-[450px]`
+#### 🔄 **REQUIRED NEW POPOVERS** (Bottom Panel)
 
-3. **Connection Type Selector** (Edge Properties)
-   - **Why:** 4 connection types with visual arrows (→, ←, ↔, —)
-   - **Position:** `side="top"`
-   - **Size:** `w-48`
-
-4. **Advanced Color Picker** (Optional Enhancement)
-   - **Why:** Native color picker is limited, could add HSL/RGB inputs
-   - **Position:** `side="top"`
-   - **Size:** `w-64`
+1. **ShapeSelectPopover** - Shape selector with grid layout
+2. **StrokeWidthPopover** - Line thickness presets + custom
+3. **LineStylePopover** - Dash patterns (solid, dashed, dotted, etc.)
+4. **ArrowStylePopover** - Connection types (→, ←, ↔, —)
+5. **MarkdownEditPopover** - Markdown content editor
 
 #### ❌ **NO Popover Needed**
 
-1. **Label Input** - Inline text field
-2. **Stroke Width** - Inline number input
-3. **Stroke Dash** - Inline number input
-4. **Simple Toggles** - Inline checkboxes/switches
+1. **Label Input** - Inline text field (autosave on change)
+2. **Color Pickers** - Inline color inputs (native color picker)
 
-### Popover Configuration
+### Global Popover Configuration
 
-**Global Settings:**
 ```tsx
+// All popovers use consistent positioning
 <PopoverContent
   side="top"           // Always above bottom panel
-  align="center"       // Center alignment by default
+  align="start"        // Left-align by default
   sideOffset={8}       // 8px gap from trigger
-  className="p-0"      // Remove default padding for custom layouts
+  className="p-2"      // Consistent padding
 />
 ```
 
@@ -748,69 +560,31 @@ Separate font sizes for each connection type's labels:
 
 ## 9. Component Reusability
 
-### Reuse from Existing Editors
-
-#### FROM NodeEditor.tsx
-```typescript
-// ✅ REUSE
-- Shape selection logic
-- Label update logic
-- Style update functions
-- Default style constants
-- calculateHintVisibility for icon suggestions
-
-// 🔄 ADAPT (horizontal layout)
-- ColorPickerField → Inline ColorPicker
-- SimpleInputField → Inline Input
-- FormField → Label + Input combo
-```
-
-#### FROM EdgeEditor.tsx
-```typescript
-// ✅ REUSE
-- Connection type selection
-- Label/style update logic
-- Line style options
-
-// 🔄 ADAPT
-- Vertical form → Horizontal row
-```
-
-#### FROM FormFields.tsx
-```typescript
-// ✅ REUSE
-- ColorPickerField component (adapt for inline)
-- SimpleInputField component (adapt for inline)
-- StyleSection logic (convert to horizontal)
-```
-
-### New Utility Functions Needed
+### Updated Utility Functions
 
 ```typescript
 // src/lib/utils/bottom-panel-utils.ts
 
 /**
- * Determine which property bar to show based on selected element
+ * Get icon action state for DiagramEditToolbar
+ * All nodes show toolbar, but icon actions are conditional
  */
-export function getPropertyBarType(
-  element: D2Element | null
-): 'node' | 'edge' | 'markdown' | 'field' | 'font-size' | null {
-  if (!element) return null;
-  return element.type;
-}
-
-/**
- * Extract display properties for bottom panel (simplified version)
- */
-export function extractBottomPanelProperties(
+export function getIconActionState(
   d2Code: string,
-  element: D2Element
-): BottomPanelProps {
-  // Implementation uses existing extractNodeInfo, hasChildren, nodeHasIcon, etc.
+  nodeId: string
+): { showToolbar: boolean; iconActionsEnabled: boolean; hasIcon: boolean } {
+  const hasIcon = nodeHasIcon(d2Code, nodeId);
+  const isParent = hasChildren(d2Code, nodeId);
+  
+  return {
+    showToolbar: true, // Always show toolbar for nodes
+    iconActionsEnabled: !isParent, // Enable only for leaf nodes
+    hasIcon
+  };
 }
 
 /**
- * Get contextual label for fill/stroke based on node type
+ * Get contextual labels for fill/stroke
  */
 export function getStyleLabels(
   nodeShape?: string
@@ -823,572 +597,95 @@ export function getStyleLabels(
   }
   return { fillLabel: 'Fill', strokeLabel: 'Stroke' };
 }
-
-/**
- * Check if icon actions should be shown
- * Parent nodes with children cannot have icons
- */
-export function shouldShowIconActions(
-  d2Code: string,
-  nodeId: string
-): { canAdd: boolean; canChange: boolean; canDelete: boolean } {
-  const hasIcon = nodeHasIcon(d2Code, nodeId);
-  const isParent = hasChildren(d2Code, nodeId);
-  
-  // Disable all icon actions for parent nodes with children
-  if (isParent) {
-    return { canAdd: false, canChange: false, canDelete: false };
-  }
-  
-  return {
-    canAdd: !hasIcon,
-    canChange: hasIcon,
-    canDelete: hasIcon
-  };
-}
 ```
 
 ---
 
 ## 10. Files Status Analysis
 
-### Files to KEEP and REUSE
-
-| File | Status | Usage in Bottom Panel |
-|------|--------|----------------------|
-| `D2WidgetPanel.tsx` | **REFACTOR** | Main controller logic, convert to bottom layout |
-| `NodeEditor.tsx` | **REUSE LOGIC** | Property extraction, update functions |
-| `EdgeEditor.tsx` | **REUSE LOGIC** | Connection editing logic |
-| `FontSizeEditor.tsx` | **ADAPT** | Adapt to horizontal layout |
-| `FormFields.tsx` | **REUSE** | All field components |
-| `IconShapeHint.tsx` | **REUSE** | Contextual hints |
-| `ShapeSelectItem.tsx` | **REUSE** | Shape dropdown items |
-| `ColorPicker.tsx` | **REUSE** | Color input component |
-| `constants.ts` (editors) | **REUSE** | All constants |
-| `style-defaults.ts` | **REUSE** | Default styles |
-| `useD2ElementParser.tsx` | **REUSE** | Element parsing hook |
-
-### Files to REMOVE / NOT NEEDED
-
-| File | Reason | Alternative |
-|------|--------|-------------|
-| `D2WidgetPanelHeader.tsx` | Vertical panel specific | Inline title/close in bottom bar |
-| `D2WidgetPanelFooter.tsx` | Vertical panel specific | Inline action buttons |
-| `LayerNodeEditor.tsx` | Nested children accordion | **Not showing nested children in bottom panel** |
-| `MultiLayeredNodeEditor.tsx` | ERD children editor | **Not showing nested fields in bottom panel** |
-| `NestedChildEditor.tsx` | Nested child editing | **Not needed (no nested display)** |
-| `LayerChildAccordion.tsx` | Accordion for children | **Not needed (no nested display)** |
-| `ChildrenMarkdownEditor.tsx` | Markdown children | **Not needed (no nested display)** |
-| `FieldList.tsx` | Field list display | **Not needed for simple properties** |
-| `FieldEditor.tsx` | Structured diagram fields | **Not needed for simple properties** |
-| `MarkdownEditor.tsx` | Markdown block editing | **REUSE LOGIC** - Adapt for horizontal markdown bar |
-
-### New Files to CREATE
+### Files to CREATE
 
 ```
 src/components/properties-panel/
-├── BottomPropertiesPanel.tsx           # Main container
-├── NodePropertiesBar.tsx                # Node property controls
-├── EdgePropertiesBar.tsx                # Edge property controls
-├── MarkdownPropertiesBar.tsx            # Markdown block controls
-├── FontSizePropertiesBar.tsx            # Global font size controls (adapted)
-├── PropertyBarLayout.tsx                # Shared horizontal layout
-├── IconActionButtons.tsx                # Add/Change/Delete icon buttons
-├── ShapeSelectPopover.tsx               # Shape selector with popover
-├── ConnectionTypePopover.tsx            # Connection type with popover
-└── types.ts                             # Type definitions
+├── BottomPropertiesPanel.tsx           # Main container with autosave
+├── NodePropertiesBar.tsx                # Node properties (no icon actions)
+├── EdgePropertiesBar.tsx                # Edge properties
+├── MarkdownPropertiesBar.tsx            # Markdown properties
+└── popovers/
+    ├── ShapeSelectPopover.tsx           # Shape grid selector
+    ├── StrokeWidthPopover.tsx           # Width presets + custom
+    ├── LineStylePopover.tsx             # Dash patterns (NEW)
+    ├── ArrowStylePopover.tsx            # Connection types (NEW)
+    └── MarkdownEditPopover.tsx          # Markdown editor (NEW)
 ```
+
+### Files to REMOVE
+
+- `D2WidgetPanelHeader.tsx` - No save/cancel buttons needed
+- `D2WidgetPanelFooter.tsx` - Autosave eliminates need
+- `LayerNodeEditor.tsx` - No nested children in bottom panel
+- `MultiLayeredNodeEditor.tsx` - No nested children
+- `NestedChildEditor.tsx` - No nested editing
+- `ShapeSelectItem.tsx` - Replaced by ShapeSelectPopover
 
 ---
 
 ## 11. Implementation Phases
 
-### Phase 1: Foundation (Week 1)
+### Phase 1: Foundation with Autosave (Week 1)
 
-**Goal:** Create bottom panel container and basic node properties
-
-#### Tasks:
-1. Create `BottomPropertiesPanel.tsx` container
-   - Fixed bottom positioning
-   - Show/hide based on selection
-   - Empty state when nothing selected
-   - **Save button with conditional visibility** (hasChanges state)
-
-2. Create `NodePropertiesBar.tsx`
-   - Label input (inline)
-   - Basic style controls (fill, stroke, stroke-width)
-   - Reuse existing update logic from `NodeEditor`
-   - Track changes and update hasChanges state
-
-3. Integrate with `DiagramChatPage.tsx`
-   - Replace right-side panel
-   - Position at bottom
-   - Connect to existing selection state
-   - Wire up save handler to onCodeUpdate
-
-4. Create utility functions
-   - `extractBottomPanelProperties()`
-   - `shouldShowIconActions()`
-   - `getStyleLabels()` - Contextual labels for class/ERD diagrams
+**Tasks:**
+1. Create `BottomPropertiesPanel.tsx` with debounced autosave
+2. Create `NodePropertiesBar.tsx` with inline controls
+3. Update `DiagramChatPage.tsx` visibility rules
+4. Implement autosave debouncing (500ms)
 
 **Success Criteria:**
-- Bottom panel appears when node selected
-- Label editing works
-- Color pickers work inline
-- Save button appears only when properties change
-- Save button hides after save completes
-- No layout breaking
+- ✅ Bottom panel appears for selected nodes
+- ✅ Label autosaves after 500ms
+- ✅ DiagramEditToolbar shows for all nodes
+- ✅ Icon actions disabled for parent nodes
 
----
+### Phase 2: Popover Controls (Week 2)
 
-### Phase 2: Shape & Icon Integration (Week 2)
-
-**Goal:** Add shape selector and integrate icon picker
-
-#### Tasks:
+**Tasks:**
 1. Create `ShapeSelectPopover.tsx`
-   - Popover with shape grid
-   - Visual shape icons
-   - Position above bottom panel
-
-2. Integrate existing Icon Picker Popover
-   - Reposition triggers in bottom panel
-   - Add/Change/Delete icon buttons
-   - Use `shouldShowIconActions()` logic
-
-3. Implement icon action logic
-   - Reuse `iconPicker.openPicker()`
-   - Reuse `iconPicker.deleteIcon()`
-   - Connect to existing `useIconPicker` hook
+2. Create `StrokeWidthPopover.tsx`
+3. Integrate popovers into NodePropertiesBar
+4. Test autosave with popover changes
 
 **Success Criteria:**
-- Shape selector opens above bottom panel
-- Icon picker integrates seamlessly
-- Add/Change/Delete icons work
-- Conditional display based on node type
+- ✅ Shape popover shows grid of shapes
+- ✅ Width popover shows presets
+- ✅ Popovers autosave on selection
 
----
+### Phase 3: Edge & Markdown Popovers (Week 3)
 
-### Phase 3: Edge & Markdown Properties (Week 3)
-
-**Goal:** Add connection/edge editing and markdown block editing
-
-#### Tasks:
+**Tasks:**
 1. Create `EdgePropertiesBar.tsx`
-   - Connection info display (source → target)
-   - Label input
-   - Stroke style controls
-
-2. Create `ConnectionTypePopover.tsx`
-   - Connection type selector (4 types: →, ←, ↔, —)
-   - Visual arrow previews
-   - Popover positioning
-
-3. Create `MarkdownPropertiesBar.tsx`
-   - Content textarea (horizontal-friendly, expandable)
-   - Fill/background color picker
-   - Stroke/border color picker
-   - Conditional font controls (size & color when empty)
-
-4. Reuse logic from `EdgeEditor.tsx` and `MarkdownEditor.tsx`
-   - Update functions
-   - Style management
-   - Connection type constants
+2. Create `LineStylePopover.tsx`
+3. Create `ArrowStylePopover.tsx`
+4. Create `MarkdownPropertiesBar.tsx`
+5. Create `MarkdownEditPopover.tsx`
 
 **Success Criteria:**
-- Edge properties show instead of node when edge selected
-- Connection type selection works (4 types visible)
-- Edge label editing works
-- No icon buttglobal font size mode and finalize UI
+- ✅ All edge popovers functional
+- ✅ Markdown popover provides editing space
+- ✅ All autosave correctly
 
-#### Tasks:
-1. Create `FontSizePropertiesBar.tsx`
-   - Adapt `FontSizeEditor` to horizontal
-   - Shape font size control
-   - 4 connection type font size controls (→, ←, ↔, —)
-   - Auto-detect which connection types exist in diagram
-### Phase 4: Font Size & Polish (Week 4)
+### Phase 4: Polish & Testing (Week 4)
 
-**Goal:** Add font size mode and finalize UI
-
-#### Tasks:
-1. Create `FontSizePropertiesBar.tsx`
-   - Adapt `FontSizeEditor` to horizontal
-   - Global font size controls
-   - Apply/Cancel actions
-
-2. Polish and optimize
-   - Responsive design for smaller screens
-   - Horizontal scroll for overflow
-   - Keyboard shortcuts
-   - Accessibility (ARIA labels)
-
+**Tasks:**
+1. Polish popover animations
+2. Add keyboard navigation
 3. Remove old files
-   - Delete `D2WidgetPanelHeader`, `Footer`
-   - Delete nested editors (`LayerNodeEditor`, etc.)
-   - Clean up unused imports
-
-4. Documentation
-   - Update component docs
-   - Add usage examples
-   - Migration guide for developers
+4. Comprehensive testing
 
 **Success Criteria:**
-- Font size editor works in bottom panel
-- UI is polished and accessible
-- Old panel code removed
-- All tests passing
-
----
-
-### Phase 5: Testing & Optimization (Week 5)
-
-**Goal:** Comprehensive testing and bug fixes
-
-#### Tasks:
-1. Test all node types
-   - Leaf nodes with/without icons
-   - Parent nodes (icon actions disabled)
-   - Special diagram types:
-     * ERD tables (Heading Color + Row Color)
-     * Class nodes (Heading Color + Body Color)
-     * Sequence diagrams
-
-2. Test all edge types
-   - Standard connections (4 types: →, ←, ↔, —)
-   - ERD relationships
-   - Class associations
-
-3. Test markdown blocks
-   - With content (Fill, Stroke only)
-   - Empty content (Font Size, Text Color appear)
-   - Different diagram types (Layer vs standard)ns
-   - ERD relationships
-   - Class associations
-
-3. Cross-browser testing
-   - Chrome, Firefox, Safari, Edge
-   - Mobile responsive (if applicable)
-
-4. Performance optimization
-   - Debounce input updates
-   - Memoize calculations
-   - Optimize re-renders
-
-**Success Criteria:**
-- All use cases work correctly
-- No console errors
-- Performance benchmarks met
-- User feedback incorporated
-
----
-
-## Implementation Guidelines
-
-### DRY Principles
-
-1. **Reuse Extraction Logic**
-   ```typescript
-   // ❌ DON'T duplicate
-   const label = parseLabel(d2Code, nodeId);  // New implementation
-   
-   // ✅ DO reuse
-   const { label } = extractNodeInfo(d2Code, nodeId);  // Existing utility
-   ```
-
-2. **Reuse Update Functions**
-   ```typescript
-   // ❌ DON'T recreate
-   const updateNodeStyle = (key, value) => { /* new logic */ };
-   
-   // ✅ DO reuse
-   import { updateNode } from './NodeEditor';  // Existing logic
-   ```
-
-3. **Reuse Constants**
-   ```typescript
-   // ❌ DON'T duplicate
-   const SHAPES = ['rectangle', 'circle', ...];  // New constant
-   
-   // ✅ DO reuse
-   import { D2_SHAPES } from '@/lib/d2-parser/constants';  // Existing
-   ```
-
-### Code Organization
-
-```typescript
-// Good: Shared utilities
-src/lib/utils/bottom-panel-utils.ts
-
-// Good: Shared types
-src/components/properties-panel/types.ts
-
-// Good: Property-specific components
-src/components/properties-panel/
-  ├── bars/           // NodePropertiesBar, EdgePropertiesBar
-  ├── controls/       // LabelInput, StyleControls
-  └── popovers/       // ShapeSelectPopover, ConnectionTypePopover
-```
-
-### Regex Pattern Management
-
-**All regex patterns MUST go to:**
-```typescript
-// src/lib/d2-parser/parser/regex-constants.ts
-
-// Example additions:
-export const NODE_LABEL_INLINE_REGEX = /^([^:]+):\s*"([^"]+)"\s*\{/;
-export const STYLE_PROPERTY_REGEX = /^\s*style\.([a-z-]+):\s*"?([^"\n]+)"?/;
-```
-
----
-
-## Example: Bottom Panel Implementation
-
-### BottomPropertiesPanel.tsx
-
-```tsx
-import { useEffect } from 'react';
-import type { D2Element } from '@/lib/d2-parser/types';
-import { NodePropertiesBar } from './bars/NodePropertiesBar';
-import { EdgePropertiesBar } from './bars/EdgePropertiesBar';
-import { FontSizePropertiesBar } from './bars/FontSizePropertiesBar';
-import { cn } from '@/lib/utils';
-
-interface BottomPropertiesPanelProps {
-  element: D2Element | null;
-  d2Code: string;
-  onUpdate: (element: D2Element) => void;
-  fontSizeMode?: boolean;
-}
-
-export function BottomPropertiesPanel({
-  element,
-  d2Code,
-  onUpdate,
-  fontSizeMode = false
-}: BottomPropertiesPanelProps) {
-  const [hasChanges, setHasChanges] = useState(false);
-  const [modifiedElement, setModifiedElement] = useState<D2Element | null>(element);
-
-  // Reset hasChanges when element changes
-  useEffect(() => {
-    setModifiedElement(element);
-    setHasChanges(false);
-  }, [element]);
-
-  const handlePropertyChange = (updates: Partial<D2Element>) => {
-    setModifiedElement(prev => prev ? { ...prev, ...updates } : null);
-    setHasChanges(true);
-  };
-
-  const handleSave = () => {
-    if (!modifiedElement) return;
-    onUpdate(modifiedElement);
-    setHasChanges(false);
-  };
-  
-  if (fontSizeMode) {
-    return (
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border shadow-lg z-30">
-        <div className="flex items-center gap-4 px-6 py-3">
-          <div className="flex-1">
-            <FontSizePropertiesBar d2Code={d2Code} onUpdate={onUpdate} />
-          </div>
-          {hasChanges && (
-            <Button size="sm" onClick={handleSave} variant="default">
-              Save
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  if (!element) {
-    return (
-      <div className="fixed bottom-0 left-0 right-0 bg-muted/50 border-t border-border py-2 px-6 z-30">
-        <p className="text-sm text-muted-foreground">
-          Select an element to edit its properties
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className={cn(
-      "fixed bottom-0 left-0 right-0",
-      "bg-background border-t border-border shadow-lg",
-      "z-30"
-    )}>
-      <div className="flex items-center gap-4 px-6 py-3">
-        {/* Property inputs (scrollable) */}
-        <div className="flex items-center gap-6 flex-1 overflow-x-auto min-w-0">
-          {element.type === 'node' && (
-            <NodePropertiesBar
-              element={element}
-              d2Code={d2Code}
-              onUpdate={handlePropertyChange}
-            />
-          )}
-          
-          {element.type === 'edge' && (
-            <EdgePropertiesBar
-              element={element}
-              d2Code={d2Code}
-              onUpdate={handlePropertyChange}
-            />
-          )}
-          
-          {element.type === 'markdown' && (
-            <MarkdownPropertiesBar
-              element={element}
-              d2Code={d2Code}
-              onUpdate={handlePropertyChange}
-            />
-          )}
-        </div>
-
-        {/* Save button (only visible when changes detected) */}
-        {hasChanges && (
-          <div className="flex-shrink-0">
-            <Button 
-              size="sm" 
-              onClick={handleSave}
-              variant="default"
-              className="text-xs"
-            >
-              Save
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-```
-
-### NodePropertiesBar.tsx
-
-```tsx
-import { useState, useEffect } from 'react';
-import type { D2Element, D2Node } from '@/lib/d2-parser/types';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ColorPicker } from '@/components/ui/ColorPicker';
-import { ShapeSelectPopover } from '../popovers/ShapeSelectPopover';
-import { IconActionButtons } from '../controls/IconActionButtons';
-import { extractNodeInfo, hasChildren, nodeHasIcon } from '@/lib/services/icon-shape-optimizer';
-import { shouldShowIconActions } from '@/lib/utils/bottom-panel-utils';
-
-interface NodePropertiesBarProps {
-  element: D2Element;
-  d2Code: string;
-  onUpdate: (element: D2Element) => void;
-}
-
-export function NodePropertiesBar({ element, d2Code, onUpdate }: NodePropertiesBarProps) {
-  const node = element.data as D2Node;
-  const nodeId = element.id;
-
-  // Extract node info using existing utilities
-  const nodeInfo = extractNodeInfo(d2Code, nodeId);
-  const iconActions = shouldShowIconActions(d2Code, nodeId);
-  const styleLabels = getStyleLabels(node.shape);
-  
-  const [label, setLabel] = useState(node.label || nodeInfo.label || '');
-  const [shape, setShape] = useState(node.shape || nodeInfo.shape || 'rectangle');
-  const [fill, setFill] = useState(node.style?.fill || '');
-  const [stroke, setStroke] = useState(node.style?.stroke || '');
-  const [strokeWidth, setStrokeWidth] = useState(node.style?.['stroke-width'] || 1);
-
-  const updateNode = (updates: Partial<D2Node>) => {
-    onUpdate({
-      ...element,
-      data: { ...node, ...updates }
-    });
-  };
-
-  return (
-    <>
-      {/* Label */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">Label</Label>
-        <Input
-          value={label}
-          onChange={(e) => {
-            setLabel(e.target.value);
-            updateNode({ label: e.target.value, labelExplicit: true });
-          }}
-          className="h-8 w-48 text-sm"
-          placeholder="Node label"
-        />
-      </div>
-
-      {/* Shape Selector (Popover) */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">Shape</Label>
-        <ShapeSelectPopover
-          value={shape}
-          onChange={(newShape) => {
-            setShape(newShape);
-            updateNode({ shape: newShape });
-          }}
-        />
-      </div>
-
-      {/* Fill Color - Contextual Label */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">{styleLabels.fillLabel}</Label>
-        <ColorPicker
-          value={fill}
-          onChange={(newFill) => {
-            setFill(newFill);
-            updateNode({ style: { ...node.style, fill: newFill } });
-          }}
-        />
-      </div>
-
-      {/* Stroke Color - Contextual Label */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">{styleLabels.strokeLabel}</Label>
-        <ColorPicker
-          value={stroke}
-          onChange={(newStroke) => {
-            setStroke(newStroke);
-            updateNode({ style: { ...node.style, stroke: newStroke } });
-          }}
-        />
-      </div>
-
-      {/* Stroke Width */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">Width</Label>
-        <Input
-          type="number"
-          value={strokeWidth}
-          onChange={(e) => {
-            const width = Number(e.target.value);
-            setStrokeWidth(width);
-            updateNode({ style: { ...node.style, 'stroke-width': width } });
-          }}
-          className="h-8 w-16 text-sm"
-          min={0}
-        />
-      </div>
-
-      {/* Icon Actions (Conditional) */}
-      <IconActionButtons
-        nodeId={nodeId}
-        d2Code={d2Code}
-        canAdd={iconActions.canAdd}
-        canChange={iconActions.canChange}
-        canDelete={iconActions.canDelete}
-      />
-    </>
-  );
-}
-```
+- ✅ All popovers polished
+- ✅ Autosave reliable
+- ✅ No console errors
+- ✅ Old code removed
 
 ---
 
@@ -1396,38 +693,12 @@ export function NodePropertiesBar({ element, d2Code, onUpdate }: NodePropertiesB
 
 This implementation provides:
 
-✅ **Simplified UX** - Bottom panel like eraser.io  
-✅ **Focused Properties** - Only selected element, no nested children  
-✅ **Comprehensive Coverage** - Nodes, Edges, Markdown blocks, and Global font sizes  
-✅ **Parent Node Rule** - Icon actions disabled for parent/container nodes  
-✅ **Contextual Labels** - Class diagrams (Heading/Body Color), ERD (Heading/Row Color)  
-✅ **Markdown Support** - Full markdown editing with conditional font controls  
-✅ **Connection Font Sizes** - 4 connection types (→, ←, ↔, —) with separate font sizes  
-✅ **Reuse Existing Logic** - 80% code reuse from current editors  
-✅ **Smart Popovers** - Only where space/complexity requires  
-✅ **DRY Principles** - Single source of truth for all utilities  
-✅ **Phased Approach** - Incremental, testable implementation  
+✅ **DiagramEditToolbar** - Renamed, node label removed, shows for all nodes  
+✅ **Autosave** - 500ms debounce, no save button  
+✅ **Popover-based UI** - 5 new popovers replace dropdowns  
+✅ **Font size in top** - Kept in top toolbar  
+✅ **Simplified UX** - Bottom panel matches eraser.io  
+✅ **Updated visibility** - Toolbar shows for all nodes, icon actions conditional
 
-**Total Estimated Timeline:** 5 weeks  
-**Files to Remove:** 8 (nested editor components)  
-**Files to Create:** 10 (bottom panel components + markdown bar)  
-**Net Code Reduction:** ~30% less code overall
-
-**Key Fixes from Review:**
-- ❌ Removed parent with icon use case (icons disabled for parents with children)
-- ✅ Added complete Markdown Properties section (content, fill, stroke, font controls)
-- ✅ Documented 4 connection font size types (→, ←, ↔, —) in global FontSizeEditor
-- ✅ Clarified individual edges don't have font-size (global only)
-- ✅ Added contextual property labels:
-  * Class diagrams: "Heading Color" + "Body Color"
-  * ERD diagrams: "Heading Color" + "Row Color"
-  * Standard nodes: "Fill" + "Stroke"  
-✅ **Reuse Existing Logic** - 80% code reuse from current editors  
-✅ **Smart Popovers** - Only where space/complexity requires  
-✅ **DRY Principles** - Single source of truth for all utilities  
-✅ **Phased Approach** - Incremental, testable implementation  
-
-**Total Estimated Timeline:** 5 weeks  
-**Files to Remove:** 8 (nested editor components)  
-**Files to Create:** 8 (bottom panel components)  
-**Net Code Reduction:** ~30% less code overall
+**Total Estimated Timeline:** 4 weeks  
+**Net Code Reduction:** ~40% with autosave & popovers

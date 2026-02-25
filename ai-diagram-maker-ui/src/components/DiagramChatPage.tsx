@@ -15,6 +15,7 @@ import { ConfirmationDialog } from './ui/confirmation-dialog';
 import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
 import { CodeGenerationLoadingOverlay } from './chat/CodeGenerationLoadingOverlay';
 import { IconPickerModal } from './diagram/icon-picker';
+import { DiagramEditToolbar } from './canvas/DiagramEditToolbar';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -32,7 +33,7 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { Button } from './ui/button';
-import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder, ImageUp, ImageOff, ImagePlus } from 'lucide-react';
+import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -41,7 +42,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 
 export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramChatPageProps) {
@@ -904,6 +904,30 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 }
               }}
             />
+
+            {/* Diagram Edit Toolbar — floating icon actions for selected node */}
+            {viewMode === 'code'
+              && d2Processor.selectedDiagramId
+              && !fontSizeEditorOpen
+              && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId
+              && (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)
+                || !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
+              && (
+                <DiagramEditToolbar
+                  selectedNodeId={d2Processor.selectedDiagramId}
+                  hasIcon={nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)}
+                  isPickerOpen={iconPicker.isOpen}
+                  currentIconUrl={iconPicker.currentIconUrl}
+                  d2Code={d2Processor.editableD2Code}
+                  onOpenPicker={iconPicker.openPicker}
+                  onClosePicker={iconPicker.closePicker}
+                  onSelectIcon={iconPicker.selectIcon}
+                  onDeleteIcon={() => {
+                    iconPicker.deleteIcon(d2Processor.selectedDiagramId ?? undefined);
+                    setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
+                  }}
+                />
+              )}
           </div>
 
           {/* Widget Panel - Absolutely positioned on right side */}
@@ -924,94 +948,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 }}
                 fontSizeMode={fontSizeEditorOpen}
               />
-            </div>
-          )}
-
-          {/* Icon Picker Button - Bottom, slightly right of center, stacked below modal when open */}
-          {/* Only show if node has an icon (not just container with child icons) */}
-          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && (
-            <div className="absolute left-1/2 -translate-x-1/10 bottom-2 z-40 flex flex-col items-center pointer-events-none">
-              <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center gap-2 pointer-events-auto">
-                <Popover
-                  open={iconPicker.isOpen}
-                  onOpenChange={(open) => {
-                    if (open) {
-                      const currentIconUrl = iconPicker.getCurrentIconUrl(
-                        d2Processor.selectedDiagramId!,
-                        d2Processor.editableD2Code
-                      );
-                      iconPicker.openPicker(d2Processor.selectedDiagramId!, currentIconUrl);
-                    } else {
-                      iconPicker.closePicker();
-                    }
-                  }}
-                >
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="px-3 py-2"
-                      title="Change icon"
-                    >
-                      <ImageUp className="w-5 h-5" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-[400px] h-[450px] p-0" side="top" align="center" sideOffset={8}>
-                    <IconPickerModal
-                      onClose={iconPicker.closePicker}
-                      onSelectIcon={iconPicker.selectIcon}
-                      currentIconUrl={iconPicker.currentIconUrl}
-                      nodeId={iconPicker.selectedNodeId}
-                      d2Code={d2Processor.editableD2Code}
-                    />
-                  </PopoverContent>
-                </Popover>
-
-                <Button
-                  onClick={() => {
-                    iconPicker.deleteIcon(d2Processor.selectedDiagramId || undefined);
-                    setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
-                  }}
-                  variant="destructive"
-                  className="px-3 py-2"
-                  title="Delete icon"
-                >
-                  <ImageOff className="w-5 h-5" />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Add Icon Button - Show for nodes without icon and without nested children */}
-          {viewMode === 'code' && d2Processor.selectedDiagramId && !fontSizeEditorOpen && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId && !nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId) && (
-            <div className="absolute left-1/2 -translate-x-1/10 bottom-2 z-40 flex flex-col items-center pointer-events-none">
-              <div className="bg-background rounded-lg shadow-lg border border-border p-2 flex justify-center gap-2 pointer-events-auto">
-                <Popover
-                  open={iconPicker.isOpen}
-                  onOpenChange={(open) => {
-                    if (open) iconPicker.openPicker(d2Processor.selectedDiagramId!, null);
-                    else iconPicker.closePicker();
-                  }}
-                >
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="px-3 py-2"
-                      title="Add icon"
-                    >
-                      <ImagePlus className="w-5 h-5" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-[400px] h-[450px] p-0" side="top" align="center" sideOffset={8}>
-                    <IconPickerModal
-                      onClose={iconPicker.closePicker}
-                      onSelectIcon={iconPicker.selectIcon}
-                      currentIconUrl={iconPicker.currentIconUrl}
-                      nodeId={iconPicker.selectedNodeId}
-                      d2Code={d2Processor.editableD2Code}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
             </div>
           )}
         </div>
