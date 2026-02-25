@@ -12,10 +12,10 @@ import {
 } from "@/components/ui/tooltip";
 import { IconPickerModal } from "@/components/diagram/icon-picker";
 import { cn } from "@/lib/utils";
-import type { NodeEditToolbarProps } from "./types";
-import { NODE_EDIT_TOOLBAR } from "./node-toolbar-constants";
+import type { DiagramEditToolbarProps } from "./types";
+import { DIAGRAM_EDIT_TOOLBAR } from "./node-toolbar-constants";
 
-export function NodeEditToolbar({
+export function DiagramEditToolbar({
     selectedNodeId,
     hasIcon,
     isPickerOpen,
@@ -25,7 +25,7 @@ export function NodeEditToolbar({
     onClosePicker,
     onSelectIcon,
     onDeleteIcon,
-}: NodeEditToolbarProps) {
+}: DiagramEditToolbarProps) {
     // null = use default bottom-center CSS; {x,y} = user has dragged to a custom position
     const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
 
@@ -87,16 +87,16 @@ export function NodeEditToolbar({
         ? { position: "absolute", left: dragPos.x, top: dragPos.y }
         : {
             position: "absolute",
-            bottom: NODE_EDIT_TOOLBAR.BOTTOM_POSITION,
+            bottom: DIAGRAM_EDIT_TOOLBAR.BOTTOM_POSITION,
             left: "50%",
             transform: "translateX(-50%)",
         };
 
     return (
-        <TooltipProvider delayDuration={NODE_EDIT_TOOLBAR.TOOLTIP_DELAY}>
+        <TooltipProvider delayDuration={DIAGRAM_EDIT_TOOLBAR.TOOLTIP_DELAY}>
             <div
                 ref={toolbarRef}
-                style={{ ...positionStyle, zIndex: NODE_EDIT_TOOLBAR.Z_INDEX }}
+                style={{ ...positionStyle, zIndex: DIAGRAM_EDIT_TOOLBAR.Z_INDEX }}
                 className="pointer-events-auto"
             >
                 <Toolbar
@@ -119,16 +119,6 @@ export function NodeEditToolbar({
                         <GripVertical className="size-4" />
                     </div>
 
-                    {/* ── Node label chip ── */}
-                    <span
-                        className="mx-1.5 truncate text-xs text-muted-foreground font-mono"
-                        style={{ maxWidth: NODE_EDIT_TOOLBAR.NODE_LABEL_MAX_WIDTH }}
-                    >
-                        {selectedNodeId}
-                    </span>
-
-                    <ToolbarSeparator />
-
                     {hasIcon ? (
                         <>
                             {/* ── Change icon (opens picker popover) ── */}
@@ -145,25 +135,25 @@ export function NodeEditToolbar({
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <PopoverTrigger asChild>
-                                            <ToolbarButton aria-label={NODE_EDIT_TOOLBAR.LABELS.CHANGE_ICON}>
+                                            <ToolbarButton aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.CHANGE_ICON}>
                                                 <ImageUp />
                                             </ToolbarButton>
                                         </PopoverTrigger>
                                     </TooltipTrigger>
-                                    <TooltipContent side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}>
-                                        {NODE_EDIT_TOOLBAR.LABELS.CHANGE_ICON}
+                                    <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                        {DIAGRAM_EDIT_TOOLBAR.LABELS.CHANGE_ICON}
                                     </TooltipContent>
                                 </Tooltip>
 
                                 <PopoverContent
-                                    className={NODE_EDIT_TOOLBAR.POPOVER_CLASS}
+                                    className={DIAGRAM_EDIT_TOOLBAR.POPOVER_CLASS}
                                     style={{
-                                        width: NODE_EDIT_TOOLBAR.PICKER_WIDTH,
-                                        height: NODE_EDIT_TOOLBAR.PICKER_HEIGHT,
+                                        width: DIAGRAM_EDIT_TOOLBAR.PICKER_WIDTH,
+                                        height: DIAGRAM_EDIT_TOOLBAR.PICKER_HEIGHT,
                                     }}
-                                    side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}
-                                    align={NODE_EDIT_TOOLBAR.POPOVER_ALIGN}
-                                    sideOffset={NODE_EDIT_TOOLBAR.POPOVER_SIDE_OFFSET}
+                                    side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}
+                                    align={DIAGRAM_EDIT_TOOLBAR.POPOVER_ALIGN}
+                                    sideOffset={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE_OFFSET}
                                 >
                                     <IconPickerModal
                                         onClose={onClosePicker}
@@ -179,15 +169,15 @@ export function NodeEditToolbar({
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <ToolbarButton
-                                        aria-label={NODE_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
+                                        aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
                                         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                         onClick={onDeleteIcon}
                                     >
                                         <ImageOff />
                                     </ToolbarButton>
                                 </TooltipTrigger>
-                                <TooltipContent side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}>
-                                    {NODE_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
+                                <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    {DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
                                 </TooltipContent>
                             </Tooltip>
                         </>
@@ -206,25 +196,25 @@ export function NodeEditToolbar({
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <PopoverTrigger asChild>
-                                        <ToolbarButton aria-label={NODE_EDIT_TOOLBAR.LABELS.ADD_ICON}>
+                                        <ToolbarButton aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.ADD_ICON}>
                                             <ImagePlus />
                                         </ToolbarButton>
                                     </PopoverTrigger>
                                 </TooltipTrigger>
-                                <TooltipContent side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}>
-                                    {NODE_EDIT_TOOLBAR.LABELS.ADD_ICON}
+                                <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    {DIAGRAM_EDIT_TOOLBAR.LABELS.ADD_ICON}
                                 </TooltipContent>
                             </Tooltip>
 
                             <PopoverContent
-                                className={NODE_EDIT_TOOLBAR.POPOVER_CLASS}
+                                className={DIAGRAM_EDIT_TOOLBAR.POPOVER_CLASS}
                                 style={{
-                                    width: NODE_EDIT_TOOLBAR.PICKER_WIDTH,
-                                    height: NODE_EDIT_TOOLBAR.PICKER_HEIGHT,
+                                    width: DIAGRAM_EDIT_TOOLBAR.PICKER_WIDTH,
+                                    height: DIAGRAM_EDIT_TOOLBAR.PICKER_HEIGHT,
                                 }}
-                                side={NODE_EDIT_TOOLBAR.POPOVER_SIDE}
-                                align={NODE_EDIT_TOOLBAR.POPOVER_ALIGN}
-                                sideOffset={NODE_EDIT_TOOLBAR.POPOVER_SIDE_OFFSET}
+                                side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}
+                                align={DIAGRAM_EDIT_TOOLBAR.POPOVER_ALIGN}
+                                sideOffset={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE_OFFSET}
                             >
                                 <IconPickerModal
                                     onClose={onClosePicker}

@@ -15,7 +15,7 @@ import { ConfirmationDialog } from './ui/confirmation-dialog';
 import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
 import { CodeGenerationLoadingOverlay } from './chat/CodeGenerationLoadingOverlay';
 import { IconPickerModal } from './diagram/icon-picker';
-import { NodeEditToolbar } from './canvas/NodeEditToolbar';
+import { DiagramEditToolbar } from './canvas/DiagramEditToolbar';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
 import { useChatInterface } from '@/hooks/useChatInterface';
@@ -927,7 +927,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             </div>
           )}
 
-          {/* Node Edit Toolbar — floating icon actions for selected node */}
+          {/* Diagram Edit Toolbar — floating icon actions for selected node */}
           {viewMode === 'code'
             && d2Processor.selectedDiagramId
             && !fontSizeEditorOpen
@@ -935,7 +935,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             && (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)
               || !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
             && (
-              <NodeEditToolbar
+              <DiagramEditToolbar
                 selectedNodeId={d2Processor.selectedDiagramId}
                 hasIcon={nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)}
                 isPickerOpen={iconPicker.isOpen}

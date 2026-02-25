@@ -92,7 +92,7 @@ export interface DiagramCanvasHeaderProps {
     isReverting?: boolean;
 }
 
-export interface NodeEditToolbarProps {
+export interface DiagramEditToolbarProps {
     /** The currently selected node ID */
     selectedNodeId: string;
     /** Whether the node already has an icon assigned */

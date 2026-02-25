@@ -3,9 +3,9 @@
  */
 
 /**
- * NodeEditToolbar UI constants
+ * DiagramEditToolbar UI constants
  */
-export const NODE_EDIT_TOOLBAR = {
+export const DIAGRAM_EDIT_TOOLBAR = {
   /** Delay before showing tooltips (ms) */
   TOOLTIP_DELAY: 400,
   /** Z-index for the floating toolbar */
