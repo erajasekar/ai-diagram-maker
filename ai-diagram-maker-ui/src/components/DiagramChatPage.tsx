@@ -64,10 +64,16 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     initialDiagram?.colorThemeId ?? null
   );
   // selectedColorTheme is the rendering palette (used for compile-time injection).
-  // For diagrams with a known theme we start from that; otherwise fall back to localStorage / env default.
-  const [selectedColorTheme, setSelectedColorTheme] = useState(
-    initialDiagram?.colorThemeId ?? config.features.defaultColorTheme
-  );
+  // Use a lazy initializer so the value is correct on the very first render, preventing
+  // the write-to-localStorage effect from overwriting the user's saved theme.
+  const [selectedColorTheme, setSelectedColorTheme] = useState(() => {
+    if (initialDiagram?.colorThemeId) return initialDiagram.colorThemeId;
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
+      if (stored) return stored;
+    }
+    return config.features.defaultColorTheme;
+  });
   const [diagramColorMode, setDiagramColorMode] = useState<'light' | 'dark'>(
     (initialDiagram?.colorMode as 'light' | 'dark' | null | undefined) ?? 'light'
   );
