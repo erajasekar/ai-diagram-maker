@@ -13,7 +13,7 @@ import {
 import { IconPickerModal } from "@/components/diagram/icon-picker";
 import { cn } from "@/lib/utils";
 import type { DiagramEditToolbarProps } from "./types";
-import { DIAGRAM_EDIT_TOOLBAR } from "./node-toolbar-constants";
+import { DIAGRAM_EDIT_TOOLBAR } from "./diagramedit-toolbar-constants";
 
 export function DiagramEditToolbar({
     selectedNodeId,
