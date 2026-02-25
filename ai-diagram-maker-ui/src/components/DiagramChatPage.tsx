@@ -904,6 +904,30 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 }
               }}
             />
+
+            {/* Diagram Edit Toolbar — floating icon actions for selected node */}
+            {viewMode === 'code'
+              && d2Processor.selectedDiagramId
+              && !fontSizeEditorOpen
+              && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId
+              && (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)
+                || !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
+              && (
+                <DiagramEditToolbar
+                  selectedNodeId={d2Processor.selectedDiagramId}
+                  hasIcon={nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)}
+                  isPickerOpen={iconPicker.isOpen}
+                  currentIconUrl={iconPicker.currentIconUrl}
+                  d2Code={d2Processor.editableD2Code}
+                  onOpenPicker={iconPicker.openPicker}
+                  onClosePicker={iconPicker.closePicker}
+                  onSelectIcon={iconPicker.selectIcon}
+                  onDeleteIcon={() => {
+                    iconPicker.deleteIcon(d2Processor.selectedDiagramId ?? undefined);
+                    setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
+                  }}
+                />
+              )}
           </div>
 
           {/* Widget Panel - Absolutely positioned on right side */}
@@ -926,30 +950,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               />
             </div>
           )}
-
-          {/* Diagram Edit Toolbar — floating icon actions for selected node */}
-          {viewMode === 'code'
-            && d2Processor.selectedDiagramId
-            && !fontSizeEditorOpen
-            && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId
-            && (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)
-              || !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
-            && (
-              <DiagramEditToolbar
-                selectedNodeId={d2Processor.selectedDiagramId}
-                hasIcon={nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)}
-                isPickerOpen={iconPicker.isOpen}
-                currentIconUrl={iconPicker.currentIconUrl}
-                d2Code={d2Processor.editableD2Code}
-                onOpenPicker={iconPicker.openPicker}
-                onClosePicker={iconPicker.closePicker}
-                onSelectIcon={iconPicker.selectIcon}
-                onDeleteIcon={() => {
-                  iconPicker.deleteIcon(d2Processor.selectedDiagramId ?? undefined);
-                  setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
-                }}
-              />
-            )}
         </div>
       </div>
 
