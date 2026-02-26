@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, Check } from "lucide-react";
+import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils";
 import {
     type D2Direction,
     D2_DIRECTION_LABELS,
-    D2_DIRECTION_ABBR,
     parseD2Direction,
 } from "@/lib/d2-direction-utils";
 import type { DiagramCanvasToolbarProps } from "./types";
@@ -87,52 +86,54 @@ export function DiagramCanvasToolbar({
                                 <PopoverTrigger asChild>
                                     <ToolbarButton
                                         aria-label={`Layout direction: ${D2_DIRECTION_LABELS[currentDirection]}`}
-                                        className="gap-1 w-auto px-1.5 text-xs font-medium"
                                     >
-                                        <CurrentDirectionIcon className="size-3.5" />
-                                        <span className="text-xs font-medium leading-none">
-                                            {D2_DIRECTION_ABBR[currentDirection]}
-                                        </span>
+                                        <CurrentDirectionIcon className="size-4" />
                                     </ToolbarButton>
                                 </PopoverTrigger>
                             </TooltipTrigger>
-                            <TooltipContent side="bottom">Layout direction</TooltipContent>
+                            <TooltipContent side="bottom">
+                                Layout direction: {D2_DIRECTION_LABELS[currentDirection]}
+                            </TooltipContent>
                         </Tooltip>
 
                         <PopoverContent
                             align="center"
                             side="bottom"
                             sideOffset={6}
-                            className="w-44 p-2"
+                            className="w-auto p-1.5"
                         >
-                            <p className="text-xs font-medium text-muted-foreground mb-1.5 px-1">
+                            <p className="text-xs text-muted-foreground mb-1.5 px-1">
                                 Layout Direction
                             </p>
-                            <div className="space-y-0.5">
-                                {DIRECTION_OPTIONS.map(({ value, Icon }) => {
-                                    const isActive = currentDirection === value;
-                                    return (
-                                        <button
-                                            key={value}
-                                            onClick={() => onDirectionChange(value)}
-                                            className={cn(
-                                                "w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left transition-colors duration-100",
-                                                isActive
-                                                    ? "bg-accent text-accent-foreground"
-                                                    : "hover:bg-muted/60 text-foreground"
-                                            )}
-                                        >
-                                            <span className="w-3.5 shrink-0 flex items-center justify-center">
-                                                {isActive && <Check className="size-3.5 text-primary" />}
-                                            </span>
-                                            <Icon className="size-3.5 shrink-0" />
-                                            <span className="text-xs font-medium">
-                                                {D2_DIRECTION_LABELS[value]}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                            {/* Icon-only row — tooltip on each option shows the description */}
+                            <TooltipProvider delayDuration={300}>
+                                <div className="flex items-center gap-0.5">
+                                    {DIRECTION_OPTIONS.map(({ value, Icon }) => {
+                                        const isActive = currentDirection === value;
+                                        return (
+                                            <Tooltip key={value}>
+                                                <TooltipTrigger asChild>
+                                                    <button
+                                                        onClick={() => onDirectionChange(value)}
+                                                        aria-label={D2_DIRECTION_LABELS[value]}
+                                                        className={cn(
+                                                            "inline-flex items-center justify-center size-8 rounded-md transition-colors duration-100",
+                                                            isActive
+                                                                ? "bg-accent text-accent-foreground"
+                                                                : "hover:bg-muted/60 text-foreground"
+                                                        )}
+                                                    >
+                                                        <Icon className="size-4" />
+                                                    </button>
+                                                </TooltipTrigger>
+                                                <TooltipContent side="bottom">
+                                                    {D2_DIRECTION_LABELS[value]}
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        );
+                                    })}
+                                </div>
+                            </TooltipProvider>
                         </PopoverContent>
                     </Popover>
                 )}

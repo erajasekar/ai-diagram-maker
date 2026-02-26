@@ -18,13 +18,6 @@ export const D2_DIRECTION_LABELS: Record<D2Direction, string> = {
   up: 'Bottom → Top',
 };
 
-/** Short abbreviations for compact display */
-export const D2_DIRECTION_ABBR: Record<D2Direction, string> = {
-  down: 'TB',
-  right: 'LR',
-  left: 'RL',
-  up: 'BT',
-};
 
 const DIRECTION_VALUES: D2Direction[] = ['down', 'right', 'left', 'up'];
 
