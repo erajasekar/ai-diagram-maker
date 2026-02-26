@@ -1,0 +1,45 @@
+/**
+ * Type definitions for properties panel popover components
+ */
+
+import type { ReactNode } from 'react';
+
+export interface ColorSwatchButtonProps {
+  color: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export interface ColorPaletteSectionProps {
+  label: string;
+  colors: readonly string[];
+  value: string;
+  onSelect: (color: string) => void;
+}
+
+export interface IconPopoverShellProps {
+  /** Icon or content for the trigger button */
+  icon: ReactNode;
+  /** Accessible label for the trigger */
+  ariaLabel: string;
+  /** Class for the popover content (width, padding) */
+  contentClassName: string;
+  /** Optional extra class for the trigger button (e.g. "relative" for color dot) */
+  triggerClassName?: string;
+  /** Optional content rendered inside the trigger (e.g. color preview dot) */
+  triggerExtra?: ReactNode;
+  /** Optional override for popover side */
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  /** Optional override for popover align */
+  align?: 'start' | 'center' | 'end';
+  /** Content, or render prop that receives close() for popovers that close on select */
+  children: ReactNode | ((helpers: { close: () => void }) => ReactNode);
+}
+
+export interface PopoverOptionButtonProps {
+  isSelected: boolean;
+  onClick: () => void;
+  tooltip: string;
+  className?: string;
+  children: ReactNode;
+}
