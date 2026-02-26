@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
-import { ColorPicker } from '@/components/ui/ColorPicker';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { MarkdownEditPopover } from './popovers/MarkdownEditPopover';
 import type { PropertiesBarProps } from './types';
 import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
@@ -13,7 +14,7 @@ import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
 /**
  * MarkdownPropertiesBar - Horizontal property editor for markdown blocks
  * 
- * Displays: Markdown Editor, Fill Color, Stroke Color
+ * Displays: Markdown Editor, Fill Color (icon), Stroke Color (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function MarkdownPropertiesBar({
@@ -85,41 +86,37 @@ export function MarkdownPropertiesBar({
                 />
             </div>
 
-            {/* Fill Color */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Fill:</Label>
-                <div className="flex items-center gap-1">
-                    <ColorPicker
-                        id="markdown-fill"
-                        value={fillColor}
-                        onChange={handleFillChange}
-                    />
-                    <Input
-                        value={fillColor}
-                        onChange={(e) => handleFillChange(e.target.value)}
-                        placeholder="#FFFFFF"
-                        className="text-sm font-mono w-24 h-8"
-                    />
+            {/* Fill Color - Icon with Tooltip */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <ColorPickerPopover
+                    value={fillColor}
+                    onChange={handleFillChange}
+                    label="Fill"
+                  />
                 </div>
-            </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p className="font-medium">Fill</p>
+              </TooltipContent>
+            </Tooltip>
 
-            {/* Stroke Color */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Stroke:</Label>
-                <div className="flex items-center gap-1">
-                    <ColorPicker
-                        id="markdown-stroke"
-                        value={strokeColor}
-                        onChange={handleStrokeChange}
-                    />
-                    <Input
-                        value={strokeColor}
-                        onChange={(e) => handleStrokeChange(e.target.value)}
-                        placeholder="#E5E7EB"
-                        className="text-sm font-mono w-24 h-8"
-                    />
+            {/* Stroke Color - Icon with Tooltip */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <ColorPickerPopover
+                    value={strokeColor}
+                    onChange={handleStrokeChange}
+                    label="Stroke"
+                  />
                 </div>
-            </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p className="font-medium">Stroke</p>
+              </TooltipContent>
+            </Tooltip>
         </>
     );
 }

@@ -3,7 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ChevronDown } from 'lucide-react';
+import { Shapes } from 'lucide-react';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ interface ShapeSelectPopoverProps {
 }
 
 /**
- * ShapeSelectPopover - Grid-based shape selector in a popover
+ * ShapeSelectPopover - Icon-based shape selector
  * 
  * Displays all D2 shapes in a scrollable grid layout
  */
@@ -31,12 +31,11 @@ export function ShapeSelectPopover({ value, onChange }: ShapeSelectPopoverProps)
             <PopoverTrigger asChild>
                 <Button
                     variant="outline"
-                    role="combobox"
-                    aria-expanded={open}
-                    className="h-8 w-[140px] justify-between text-sm"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="Shape"
                 >
-                    <span className="truncate">{value || 'Select shape'}</span>
-                    <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <Shapes className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent

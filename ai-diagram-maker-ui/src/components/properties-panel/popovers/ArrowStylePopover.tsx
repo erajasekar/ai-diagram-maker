@@ -3,7 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ChevronDown, ArrowRight, ArrowLeft, ArrowLeftRight, Minus } from 'lucide-react';
+import { MoveRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ArrowStylePopoverProps {
@@ -12,16 +12,16 @@ interface ArrowStylePopoverProps {
 }
 
 const ARROW_STYLES = [
-    { value: '->', label: 'Forward', icon: ArrowRight, description: 'a → b' },
-    { value: '<-', label: 'Backward', icon: ArrowLeft, description: 'a ← b' },
-    { value: '<->', label: 'Bidirectional', icon: ArrowLeftRight, description: 'a ↔ b' },
-    { value: '--', label: 'Undirected', icon: Minus, description: 'a — b' },
+    { value: '->', label: 'Forward', description: 'a → b' },
+    { value: '<-', label: 'Backward', description: 'a ← b' },
+    { value: '<->', label: 'Bidirectional', description: 'a ↔ b' },
+    { value: '--', label: 'Undirected', description: 'a — b' },
 ];
 
 /**
- * ArrowStylePopover - Connection type selector for edges
+ * ArrowStylePopover - Icon-based connection type selector
  * 
- * Displays arrow types with visual icons
+ * Displays arrow types for edges
  */
 export function ArrowStylePopover({ value, onChange }: ArrowStylePopoverProps) {
     const [open, setOpen] = React.useState(false);
@@ -31,24 +31,16 @@ export function ArrowStylePopover({ value, onChange }: ArrowStylePopoverProps) {
         setOpen(false);
     };
 
-    // Find matching arrow label or show value
-    const currentLabel = ARROW_STYLES.find(a => a.value === value)?.label || value;
-    const CurrentIcon = ARROW_STYLES.find(a => a.value === value)?.icon || ArrowRight;
-
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <Button
                     variant="outline"
-                    role="combobox"
-                    aria-expanded={open}
-                    className="h-8 w-[140px] justify-between text-sm"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="Arrow Type"
                 >
-                    <span className="flex items-center gap-2">
-                        <CurrentIcon className="h-4 w-4" />
-                        {currentLabel}
-                    </span>
-                    <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <MoveRight className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent
@@ -57,27 +49,23 @@ export function ArrowStylePopover({ value, onChange }: ArrowStylePopoverProps) {
                 className="w-[220px] p-2"
             >
                 <div className="space-y-1">
-                    {ARROW_STYLES.map((arrow) => {
-                        const Icon = arrow.icon;
-                        return (
-                            <button
-                                key={arrow.value}
-                                onClick={() => handleSelect(arrow.value)}
-                                className={cn(
-                                    "w-full flex items-center gap-3 p-2 rounded hover:bg-accent",
-                                    "border border-transparent transition-colors",
-                                    value === arrow.value && "bg-accent border-primary"
-                                )}
-                            >
-                                <Icon className="h-4 w-4 shrink-0" />
-                                <div className="flex-1 flex flex-col items-start">
-                                    <span className="text-sm">{arrow.label}</span>
-                                    <span className="text-xs text-muted-foreground">{arrow.description}</span>
-                                </div>
-                                <span className="text-xs text-muted-foreground font-mono">{arrow.value}</span>
-                            </button>
-                        );
-                    })}
+                    {ARROW_STYLES.map((arrow) => (
+                        <button
+                            key={arrow.value}
+                            onClick={() => handleSelect(arrow.value)}
+                            className={cn(
+                                "w-full flex items-center gap-3 p-2 rounded hover:bg-accent",
+                                "border border-transparent transition-colors",
+                                value === arrow.value && "bg-accent border-primary"
+                            )}
+                        >
+                            <div className="flex-1 flex flex-col items-start">
+                                <span className="text-sm">{arrow.label}</span>
+                                <span className="text-xs text-muted-foreground">{arrow.description}</span>
+                            </div>
+                            <span className="text-xs text-muted-foreground font-mono">{arrow.value}</span>
+                        </button>
+                    ))}
                 </div>
             </PopoverContent>
         </Popover>

@@ -5,7 +5,8 @@ import { D2Code, updateConnectionType } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { ColorPicker } from '@/components/ui/ColorPicker';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { LineStylePopover } from './popovers/LineStylePopover';
 import { ArrowStylePopover } from './popovers/ArrowStylePopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
@@ -16,7 +17,7 @@ import { DEFAULT_STYLES } from '@/lib/d2-parser/default-styles';
 /**
  * EdgePropertiesBar - Horizontal property editor for edges/connections
  * 
- * Displays: Label, Arrow Type, Line Style, Stroke Color, Stroke Width
+ * Displays: Label, Arrow Type (icon), Line Style (icon), Stroke Color (icon), Stroke Width (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function EdgePropertiesBar({
@@ -113,7 +114,7 @@ export function EdgePropertiesBar({
 
     return (
         <>
-            {/* Label Input */}
+            {/* Label Input - Only field with visible label */}
             <div className="flex items-center gap-2 min-w-[200px]">
                 <Label className="text-xs whitespace-nowrap">Label:</Label>
                 <Input
@@ -124,50 +125,66 @@ export function EdgePropertiesBar({
                 />
             </div>
 
-            {/* Arrow Type Selector */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Type:</Label>
-                <ArrowStylePopover
+            {/* Arrow Type Selector - Icon with Tooltip */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <ArrowStylePopover
                     value={connectionType}
                     onChange={handleConnectionTypeChange}
-                />
-            </div>
+                  />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p className="font-medium">Arrow Type</p>
+              </TooltipContent>
+            </Tooltip>
 
-            {/* Line Style */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Line:</Label>
-                <LineStylePopover
+            {/* Line Style - Icon with Tooltip */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <LineStylePopover
                     value={strokeDash}
                     onChange={handleStrokeDashChange}
-                />
-            </div>
-
-            {/* Stroke Color */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Stroke:</Label>
-                <div className="flex items-center gap-1">
-                    <ColorPicker
-                        id="edge-stroke"
-                        value={strokeColor}
-                        onChange={handleStrokeChange}
-                    />
-                    <Input
-                        value={strokeColor}
-                        onChange={(e) => handleStrokeChange(e.target.value)}
-                        placeholder={DEFAULT_STYLES.stroke}
-                        className="text-sm font-mono w-24 h-8"
-                    />
+                  />
                 </div>
-            </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p className="font-medium">Line Style</p>
+              </TooltipContent>
+            </Tooltip>
 
-            {/* Stroke Width */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Width:</Label>
-                <StrokeWidthPopover
+            {/* Stroke Color - Icon with Tooltip */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <ColorPickerPopover
+                    value={strokeColor}
+                    onChange={handleStrokeChange}
+                    label="Stroke"
+                  />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p className="font-medium">Stroke</p>
+              </TooltipContent>
+            </Tooltip>
+
+            {/* Stroke Width - Icon with Tooltip */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <StrokeWidthPopover
                     value={strokeWidth}
                     onChange={handleStrokeWidthChange}
-                />
-            </div>
+                  />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p className="font-medium">Width</p>
+              </TooltipContent>
+            </Tooltip>
         </>
     );
 }

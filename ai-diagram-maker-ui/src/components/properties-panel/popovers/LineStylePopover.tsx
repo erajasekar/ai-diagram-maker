@@ -3,7 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ChevronDown } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface LineStylePopoverProps {
@@ -18,7 +18,7 @@ const LINE_STYLE_PRESETS = [
 ];
 
 /**
- * LineStylePopover - Visual line style selector for edges
+ * LineStylePopover - Icon-based line style selector
  * 
  * Displays dash patterns with preview
  */
@@ -30,20 +30,16 @@ export function LineStylePopover({ value, onChange }: LineStylePopoverProps) {
         setOpen(false);
     };
 
-    // Find matching preset label or show custom
-    const currentLabel = LINE_STYLE_PRESETS.find(p => p.value === value)?.label || 'Custom';
-
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <Button
                     variant="outline"
-                    role="combobox"
-                    aria-expanded={open}
-                    className="h-8 w-[110px] justify-between text-sm"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="Line Style"
                 >
-                    <span className="truncate">{currentLabel}</span>
-                    <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent

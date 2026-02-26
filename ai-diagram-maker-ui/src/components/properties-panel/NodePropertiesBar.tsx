@@ -5,7 +5,8 @@ import { D2Code } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { ColorPicker } from '@/components/ui/ColorPicker';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { ShapeSelectPopover } from './popovers/ShapeSelectPopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
 import type { PropertiesBarProps } from './types';
@@ -15,7 +16,7 @@ import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-p
 /**
  * NodePropertiesBar - Horizontal property editor for nodes
  * 
- * Displays: Label, Shape, Fill Color, Stroke Color, Stroke Width
+ * Displays: Label, Shape (icon), Fill Color (icon), Stroke Color (icon), Stroke Width (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function NodePropertiesBar({
@@ -107,7 +108,7 @@ export function NodePropertiesBar({
 
     return (
         <>
-            {/* Label Input */}
+            {/* Label Input - Only field with visible label */}
             <div className="flex items-center gap-2 min-w-[200px]">
                 <Label className="text-xs whitespace-nowrap">Label:</Label>
                 <Input
@@ -118,61 +119,69 @@ export function NodePropertiesBar({
                 />
             </div>
 
-      {/* Shape Selector */}
+      {/* Shape Selector - Icon with Tooltip */}
       {shouldShowShapeSelector && (
-        <div className="flex items-center gap-2">
-          <Label className="text-xs whitespace-nowrap">Shape:</Label>
-          <ShapeSelectPopover
-            value={shape}
-            onChange={handleShapeChange}
-          />
-        </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div>
+              <ShapeSelectPopover
+                value={shape}
+                onChange={handleShapeChange}
+              />
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            <p className="font-medium">Shape</p>
+          </TooltipContent>
+        </Tooltip>
       )}
 
-      {/* Fill Color */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">{styleUiMeta.fillLabel}:</Label>
-        <div className="flex items-center gap-1">
-          <ColorPicker
-            id="node-fill"
-            value={fillColor}
-            onChange={handleFillChange}
-                    />
-          <Input
-            value={fillColor}
-            onChange={(e) => handleFillChange(e.target.value)}
-            placeholder={styleUiMeta.fillPlaceholder}
-            className="text-sm font-mono w-24 h-8"
-          />
-        </div>
-      </div>
+      {/* Fill Color - Icon with Tooltip */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div>
+            <ColorPickerPopover
+              value={fillColor}
+              onChange={handleFillChange}
+              label={styleUiMeta.fillLabel}
+            />
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="top">
+          <p className="font-medium">{styleUiMeta.fillLabel}</p>
+        </TooltipContent>
+      </Tooltip>
 
-      {/* Stroke Color */}
-      <div className="flex items-center gap-2">
-        <Label className="text-xs whitespace-nowrap">{styleUiMeta.strokeLabel}:</Label>
-        <div className="flex items-center gap-1">
-          <ColorPicker
-            id="node-stroke"
-            value={strokeColor}
-            onChange={handleStrokeChange}
-                    />
-          <Input
-            value={strokeColor}
-            onChange={(e) => handleStrokeChange(e.target.value)}
-            placeholder={styleUiMeta.strokePlaceholder}
-            className="text-sm font-mono w-24 h-8"
-          />
-        </div>
-      </div>
+      {/* Stroke Color - Icon with Tooltip */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div>
+            <ColorPickerPopover
+              value={strokeColor}
+              onChange={handleStrokeChange}
+              label={styleUiMeta.strokeLabel}
+            />
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="top">
+          <p className="font-medium">{styleUiMeta.strokeLabel}</p>
+        </TooltipContent>
+      </Tooltip>
 
-            {/* Stroke Width */}
-            <div className="flex items-center gap-2">
-                <Label className="text-xs whitespace-nowrap">Width:</Label>
-                <StrokeWidthPopover
+            {/* Stroke Width - Icon with Tooltip */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <StrokeWidthPopover
                     value={strokeWidth}
                     onChange={handleStrokeWidthChange}
-                />
-            </div>
+                  />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p className="font-medium">Width</p>
+              </TooltipContent>
+            </Tooltip>
         </>
     );
 }

@@ -3,7 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ChevronDown } from 'lucide-react';
+import { Minus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
@@ -22,7 +22,7 @@ const STROKE_WIDTH_PRESETS = [
 ];
 
 /**
- * StrokeWidthPopover - Visual line thickness selector
+ * StrokeWidthPopover - Icon-based line thickness selector
  * 
  * Displays preset stroke widths with visual preview + custom input
  */
@@ -41,20 +41,16 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
         onChange(newValue);
     };
 
-    // Find matching preset label or show value
-    const currentLabel = STROKE_WIDTH_PRESETS.find(p => p.value === value)?.label || value;
-
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <Button
                     variant="outline"
-                    role="combobox"
-                    aria-expanded={open}
-                    className="h-8 w-[110px] justify-between text-sm"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="Stroke Width"
                 >
-                    <span className="truncate">{currentLabel}</span>
-                    <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <Minus className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent
