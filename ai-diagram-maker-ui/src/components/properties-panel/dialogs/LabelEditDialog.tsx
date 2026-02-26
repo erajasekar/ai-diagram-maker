@@ -45,6 +45,11 @@ export function LabelEditDialog({ value, onChange, truncateAt = 25 }: LabelEditD
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            // Prevent newline — node labels are single-line; Enter means "done"
+            e.preventDefault();
+            setOpen(false);
+        }
         if (e.key === 'Escape') {
             e.stopPropagation();
             setOpen(false);
