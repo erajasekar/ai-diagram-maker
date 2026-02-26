@@ -1,22 +1,21 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
+import { updateMarkdownContent } from '@/lib/d2-document';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Input } from '@/components/ui/input';
 import { Palette, Frame } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
-import { MarkdownEditPopover } from './popovers/MarkdownEditPopover';
+import { MarkdownEditDialog } from './dialogs/MarkdownEditDialog';
 import type { PropertiesBarProps } from './types';
 import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
 import { usePropertySave } from './usePropertySave';
-import { MARKDOWN_INLINE_CHAR_THRESHOLD, MARKDOWN_PLACEHOLDER, MARKDOWN_INLINE_INPUT_CLASS, TOOLTIP_CONTENT_CLASS } from './constants';
+import { TOOLTIP_CONTENT_CLASS } from './constants';
 
 /**
  * MarkdownPropertiesBar - Horizontal property editor for markdown blocks
- * 
- * Displays: Markdown Editor (inline ≤15 chars, popover >15 chars), Background Color (icon), Border Color (icon)
- * All changes are auto-saved after 500ms debounce
+ *
+ * Displays: Markdown Editor (split-pane dialog with live preview), Background Color (icon), Border Color (icon)
+ * All changes are applied immediately when the dialog is confirmed
  */
 export function MarkdownPropertiesBar({
     d2Code,
@@ -46,10 +45,8 @@ export function MarkdownPropertiesBar({
         
         // Update markdown content using the specialized function
         const lines = d2Code.split('\n');
-        const delta = updateMarkdownContent(lines, blockInfo.startLine, blockInfo.endLine, value);
-        const updatedCode = lines.join('\n');
-        
-        onCodeUpdate(updatedCode);
+        updateMarkdownContent(lines, blockInfo.startLine, blockInfo.endLine, value);
+        onCodeUpdate(lines.join('\n'));
     };
 
     const handleFillChange = (value: string) => {
@@ -64,21 +61,12 @@ export function MarkdownPropertiesBar({
 
     return (
         <>
-            {/* Markdown Editor: inline when ≤threshold chars, popover when >threshold */}
+            {/* Markdown Editor: always use split-pane dialog for consistent editing experience */}
             <div className="flex items-center gap-2">
-                {content.length <= MARKDOWN_INLINE_CHAR_THRESHOLD ? (
-                    <Input
-                        value={content}
-                        onChange={(e) => handleContentChange(e.target.value)}
-                        placeholder={MARKDOWN_PLACEHOLDER}
-                        className={MARKDOWN_INLINE_INPUT_CLASS}
-                    />
-                ) : (
-                    <MarkdownEditPopover
-                        value={content}
-                        onChange={handleContentChange}
-                    />
-                )}
+                <MarkdownEditDialog
+                    value={content}
+                    onChange={handleContentChange}
+                />
             </div>
 
             {/* Background Color - Icon with Tooltip */}

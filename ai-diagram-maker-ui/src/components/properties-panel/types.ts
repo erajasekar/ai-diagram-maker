@@ -58,3 +58,15 @@ export interface MarkdownEditPopoverProps {
   value: string;
   onChange: (value: string) => void;
 }
+
+export interface MarkdownEditDialogProps {
+  value: string;
+  onChange: (value: string) => void;
+  previewLabel?: string;
+}
+
+export interface LabelEditDialogProps {
+  value: string;
+  onChange: (value: string) => void;
+  truncateAt?: number;
+}

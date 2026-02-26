@@ -8,7 +8,8 @@ import { Paintbrush, Square, Rows3, Layout } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { ShapeSelectPopover } from './popovers/ShapeSelectPopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
-import { MarkdownEditPopover } from './popovers/MarkdownEditPopover';
+import { MarkdownEditDialog } from './dialogs/MarkdownEditDialog';
+import { LabelEditDialog } from './dialogs/LabelEditDialog';
 import type { PropertiesBarProps } from './types';
 import type { D2Node } from '@/lib/d2-parser/types';
 import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-panel-utils';
@@ -18,9 +19,7 @@ import {
   LABEL_PLACEHOLDER,
   INPUT_CLASS,
   TOOLTIP_CONTENT_CLASS,
-  MARKDOWN_INLINE_CHAR_THRESHOLD,
-  MARKDOWN_PLACEHOLDER,
-  MARKDOWN_INLINE_INPUT_CLASS,
+  LABEL_LONG_CHAR_THRESHOLD,
 } from './constants';
 
 /**
@@ -114,10 +113,19 @@ export function NodePropertiesBar({
 
     return (
         <>
-            {/* Label Input - inline for short, popover for markdown >15 chars */}
+            {/* Label / Markdown editor:
+                - Markdown label → always use MarkdownEditDialog (split-pane with preview)
+                - Plain label > threshold → LabelEditDialog (spacious textarea)
+                - Plain label ≤ threshold → inline Input
+            */}
             <div className={LABEL_INPUT_CLASS}>
-                {hasMarkdownLabel && label.length > MARKDOWN_INLINE_CHAR_THRESHOLD ? (
-                    <MarkdownEditPopover
+                {hasMarkdownLabel ? (
+                    <MarkdownEditDialog
+                        value={label}
+                        onChange={handleLabelChange}
+                    />
+                ) : label.length > LABEL_LONG_CHAR_THRESHOLD ? (
+                    <LabelEditDialog
                         value={label}
                         onChange={handleLabelChange}
                     />
@@ -125,8 +133,8 @@ export function NodePropertiesBar({
                     <Input
                         value={label}
                         onChange={(e) => handleLabelChange(e.target.value)}
-                        placeholder={hasMarkdownLabel ? MARKDOWN_PLACEHOLDER : LABEL_PLACEHOLDER}
-                        className={hasMarkdownLabel ? MARKDOWN_INLINE_INPUT_CLASS : INPUT_CLASS}
+                        placeholder={LABEL_PLACEHOLDER}
+                        className={INPUT_CLASS}
                     />
                 )}
             </div>

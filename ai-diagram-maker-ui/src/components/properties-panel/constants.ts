@@ -8,6 +8,9 @@ export const DEBOUNCE_MS = 500;
 /** Max content length for inline markdown input; above this use popover */
 export const MARKDOWN_INLINE_CHAR_THRESHOLD = 15;
 
+/** Max plain-text label length shown inline in the bottom bar; above this use LabelEditDialog */
+export const LABEL_LONG_CHAR_THRESHOLD = 25;
+
 /** Label input container class */
 export const LABEL_INPUT_CLASS = 'flex items-center gap-2 min-w-[200px]';
 
