@@ -3,27 +3,27 @@ import { D2 } from '@terrastruct/d2';
 import { config } from '@/lib/config';
 import type { D2Diagram } from '@/types/drawio';
 import { isSequenceDiagram } from '@/lib/d2-parser/diagram-type-detector';
+import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
 
 // Hardcoded layout for XML/Draw.io export to ensure consistent rendering
 const D2_XML_EXPORT_LAYOUT = 'dagre' as const;
 
 import { D2_COMPILER_CONSTANTS } from '@/lib/constants/drawio-constants';
 
-// D2 configuration - uses centralized config
-const getD2Config = () => {
-  const d2Config = config.d2.client;
-  return {
-    layout: d2Config.layout,
-    theme: d2Config.theme
-  };
-};
+// Client-side dark theme ID — client bundles can't read server-only env vars
+const D2_DARK_THEME_ID = 200;
 
-const getCompileOptions = (forXmlExport: boolean = false): CompileOptions => ({
-  layout: forXmlExport ? D2_XML_EXPORT_LAYOUT : getD2Config().layout,
+// D2 configuration - uses centralized config
+const getD2Config = () => ({
+  layout: config.d2.client.layout,
 });
 
-const getRenderOptions = () => ({
-  themeID: getD2Config().theme
+const getCompileOptions = (forXmlExport: boolean = false, layoutOverride?: D2LayoutEngine): CompileOptions => ({
+  layout: forXmlExport ? D2_XML_EXPORT_LAYOUT : (layoutOverride ?? getD2Config().layout ?? DEFAULT_LAYOUT_ENGINE),
+});
+
+const getRenderOptions = (colorMode?: 'light' | 'dark') => ({
+  themeID: colorMode === 'dark' ? D2_DARK_THEME_ID : 0,
 });
 
 export interface D2CompilationResult {
@@ -69,7 +69,7 @@ class ClientD2Compiler {
     return this.initializationPromise;
   }
 
-  async compile(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false): Promise<D2CompilationResult> {
+  async compile(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
     const compilationId = ++this.lastCompilationId;
     const startTime = performance.now();
 
@@ -108,7 +108,7 @@ class ClientD2Compiler {
       }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, getCompileOptions(forXmlExport) as any);
+      const result = await d2.compile(d2Code, getCompileOptions(forXmlExport, layoutEngine) as any);
 
       // Check if compilation was cancelled before rendering
       if (controller.signal.aborted) {
@@ -117,7 +117,7 @@ class ClientD2Compiler {
       }
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, getRenderOptions());
+      const svg = await d2.render(result.diagram, getRenderOptions(colorMode));
 
       // Final check if compilation was cancelled
       if (controller.signal.aborted) {
@@ -195,7 +195,7 @@ class ClientD2Compiler {
   }
 
   // Debounced compilation for streaming - only compile after a delay with no new requests
-  async compileDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs): Promise<D2CompilationResult> {
+  async compileDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
     return new Promise((resolve) => {
       // Cancel any existing timeout
       if (this.streamingCompilationTimeout) {
@@ -204,7 +204,7 @@ class ClientD2Compiler {
 
       // Set new timeout
       this.streamingCompilationTimeout = setTimeout(async () => {
-        const result = await this.compile(d2Code, true);
+        const result = await this.compile(d2Code, true, false, colorMode, layoutEngine);
         resolve(result);
       }, debounceMs);
     });
@@ -225,13 +225,13 @@ class ClientD2Compiler {
 const clientD2Compiler = new ClientD2Compiler();
 
 // Export the main compilation function
-export async function compileD2ClientSide(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false): Promise<D2CompilationResult> {
-  return clientD2Compiler.compile(d2Code, isStreaming, forXmlExport);
+export async function compileD2ClientSide(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
+  return clientD2Compiler.compile(d2Code, isStreaming, forXmlExport, colorMode, layoutEngine);
 }
 
 // Export debounced compilation function for streaming scenarios
-export async function compileD2ClientSideDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs): Promise<D2CompilationResult> {
-  return clientD2Compiler.compileDebounced(d2Code, debounceMs);
+export async function compileD2ClientSideDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
+  return clientD2Compiler.compileDebounced(d2Code, debounceMs, colorMode, layoutEngine);
 }
 
 // Export function to check if compiler is ready

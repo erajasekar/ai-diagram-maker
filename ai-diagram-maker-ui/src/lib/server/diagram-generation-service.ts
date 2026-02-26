@@ -11,7 +11,6 @@ import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
-import { getThemeById } from '@/config/color-themes';
 import { type CustomUIMessage } from "@/types/message-metadata";
 
 // Type for Anthropic experimental provider metadata
@@ -230,14 +229,7 @@ export class DiagramGenerationService {
    * Compile D2 code to SVG using server-side compiler
    */
   private async compileD2ToSvg(d2Code: string): Promise<DiagramGenerationResponse> {
-    const palette = this.colorTheme && this.colorMode
-      ? getThemeById(this.colorTheme)[this.colorMode]
-      : undefined;
-    const compilationResult: D2CompilationResult = await compileD2ServerSide(
-      d2Code,
-      this.colorMode,
-      palette
-    );
+    const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code, this.colorMode);
 
     if (compilationResult.error) {
       return {

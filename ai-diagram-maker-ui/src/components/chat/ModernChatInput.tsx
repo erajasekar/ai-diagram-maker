@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
-import { config } from "@/lib/config";
 
 interface ModernChatInputProps {
   input: string;
@@ -42,8 +41,6 @@ export const ModernChatInput = ({
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
-
-  const showIconsButton = config.features.iconsEnabled;
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
@@ -181,7 +178,7 @@ export const ModernChatInput = ({
               >
                 <Code2 className="w-4 h-4" />
               </Button>
-              {showIconsButton && onIconsToggle && (
+              {onIconsToggle && (
                 <Button
                   type="button"
                   variant={iconsEnabled ? "default" : "ghost"}

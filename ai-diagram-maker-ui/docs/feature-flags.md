@@ -21,7 +21,6 @@ Feature flags are managed through environment variables and centralized in `src/
 |---------------------|---------|-------------|
 | `ENABLE_MOCK_RESPONSES` | `false` | Enable mock AI responses for testing |
 | `LLM_CACHING_ENABLED` | `false` | Enable LLM response caching |
-| `NEXT_PUBLIC_ENABLE_ICONS_FEATURE` | `false` | Enable the "Add icons to shapes" feature in chat |
 
 ## Usage
 
@@ -30,9 +29,6 @@ Feature flags are managed through environment variables and centralized in `src/
 Add the feature flag to your `.env.local` file:
 
 ```bash
-# Enable icons feature
-NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true
-
 # Disable mock responses (default is false anyway)
 ENABLE_MOCK_RESPONSES=false
 ```
@@ -45,10 +41,10 @@ Import the config and access the feature flag:
 import { config } from "@/lib/config";
 
 // In your component or function
-const isIconsEnabled = config.features.iconsEnabled;
+const isMockEnabled = config.features.mockResponses;
 
-if (isIconsEnabled) {
-  // Show the feature
+if (isMockEnabled) {
+  // Use mock
 }
 ```
 
@@ -58,7 +54,7 @@ if (isIconsEnabled) {
 import { config } from "@/lib/config";
 
 export const MyComponent = () => {
-  const showNewFeature = config.features.iconsEnabled;
+  const showNewFeature = config.features.llmCachingEnabled;
   
   return (
     <div>
@@ -85,7 +81,6 @@ interface EnvironmentConfig {
   // Feature Flags
   ENABLE_MOCK_RESPONSES: boolean;
   LLM_CACHING_ENABLED: boolean;
-  NEXT_PUBLIC_ENABLE_ICONS_FEATURE: boolean;
   NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE: boolean; // Add your new flag here
 }
 ```
@@ -100,7 +95,6 @@ if (isBuildTime()) {
     // ... other config ...
     ENABLE_MOCK_RESPONSES: false,
     LLM_CACHING_ENABLED: false,
-    NEXT_PUBLIC_ENABLE_ICONS_FEATURE: false,
     NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE: false, // Add default for build time
     // ... rest of config ...
   };
@@ -118,7 +112,6 @@ return {
   // Feature Flags
   ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
   LLM_CACHING_ENABLED: parseBoolean(process.env.LLM_CACHING_ENABLED, false),
-  NEXT_PUBLIC_ENABLE_ICONS_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_ICONS_FEATURE, false),
   NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE, false), // Add here
   
   // ... rest of config ...
@@ -139,7 +132,6 @@ class ConfigProxy {
     return {
       mockResponses: cfg.ENABLE_MOCK_RESPONSES,
       llmCachingEnabled: cfg.LLM_CACHING_ENABLED,
-      iconsEnabled: cfg.NEXT_PUBLIC_ENABLE_ICONS_FEATURE,
       myNewFeature: cfg.NEXT_PUBLIC_ENABLE_MY_NEW_FEATURE, // Add here with a nice name
     };
   }
@@ -169,35 +161,6 @@ const showMyFeature = config.features.myNewFeature;
 6. **Cleanup**: Remove feature flags once features are stable and fully rolled out
 7. **Testing**: Test both enabled and disabled states of features
 
-## Example: Icons Feature Implementation
-
-The icons feature is a good example of feature flag implementation:
-
-1. **Environment Variable**: `NEXT_PUBLIC_ENABLE_ICONS_FEATURE`
-2. **Config Access**: `config.features.iconsEnabled`
-3. **Component Usage**: In `ModernChatInput.tsx`:
-
-```typescript
-import { config } from "@/lib/config";
-
-export const ModernChatInput = ({ ... }) => {
-  // Check if icons feature is enabled via feature flag
-  const showIconsButton = config.features.iconsEnabled;
-  
-  return (
-    <div>
-      {/* Other buttons */}
-      
-      {showIconsButton && onIconsToggle && (
-        <Button onClick={() => onIconsToggle(!iconsEnabled)}>
-          <Sparkles />
-        </Button>
-      )}
-    </div>
-  );
-};
-```
-
 ## Troubleshooting
 
 ### Feature flag not working
@@ -220,15 +183,13 @@ If you get build errors after adding a feature flag:
 ### Development
 ```bash
 # .env.local
-NEXT_PUBLIC_ENABLE_ICONS_FEATURE=true
 ENABLE_MOCK_RESPONSES=false
 ```
 
 ### Production
 ```bash
 # .env.prod or production environment
-NEXT_PUBLIC_ENABLE_ICONS_FEATURE=false
 ENABLE_MOCK_RESPONSES=false
 ```
 
-This allows you to test features in development while keeping them disabled in production.
+This allows you to control mock responses per environment.

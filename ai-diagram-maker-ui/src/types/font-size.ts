@@ -2,16 +2,9 @@ import type { ComponentType, SVGProps } from 'react';
 
 export interface FontSizeSettings {
     nodeFontSize: string;
-    // Separate font sizes for each connection type
-    forwardFontSize: string;        // ->
-    backwardFontSize: string;       // <-
-    undirectedFontSize: string;     // --
-    bidirectionalFontSize: string;  // <->
+    connectionFontSize: string;
     enableNodeFontSize: boolean;
-    enableForwardFontSize: boolean;
-    enableBackwardFontSize: boolean;
-    enableUndirectedFontSize: boolean;
-    enableBidirectionalFontSize: boolean;
+    enableConnectionFontSize: boolean;
 }
 
 export interface FontSizeEditorProps {

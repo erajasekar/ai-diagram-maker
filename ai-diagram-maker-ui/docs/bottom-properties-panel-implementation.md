@@ -512,7 +512,7 @@ const handlePropertyChange = (updates: Partial<D2Element>) => {
 - **Not included in**: `BottomPropertiesPanel`
 
 **Font Size Settings:**
-1. **Node/Shape Font Size** - Global font size for all node labels
+1. **Node Font Size** - Global font size for all node labels
 2. **Connection Font Sizes** - 4 connection types (→, ←, ↔, —)
 
 **Status:** ✅ **KEEP IN TOP TOOLBAR** - No implementation needed for bottom panel

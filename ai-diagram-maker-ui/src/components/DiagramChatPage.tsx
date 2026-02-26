@@ -35,6 +35,9 @@ import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
+import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
+import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
+import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -57,7 +60,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [mobileView, setMobileView] = useState<'chat' | 'canvas'>('chat'); // Mobile view toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
-  const [fontSizeEditorOpen, setFontSizeEditorOpen] = useState(false); // Font size editor state
+  
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   // colorThemeId tracks the DB-persisted theme for the current diagram.
   // null means "unknown" (legacy diagram) — picker is hidden; the value is set on first LLM save.
@@ -84,12 +87,17 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   // Ref holding the current color theme — updated synchronously on every render
   // so compileD2Code always picks up the latest palette without needing it in deps
-  const colorThemeRef = useRef<{ mode: 'light' | 'dark'; palette: typeof colorThemePalette } | null>(null);
-  colorThemeRef.current = { mode: diagramColorMode, palette: colorThemePalette };
+  const colorThemeRef = useRef<{ mode: 'light' | 'dark' } | null>(null);
+  colorThemeRef.current = { mode: diagramColorMode };
 
   // Ref holding the effective theme ID for DB saving (never null — always falls back to selectedColorTheme)
   const colorThemeIdForSaveRef = useRef<string>(selectedColorTheme);
   colorThemeIdForSaveRef.current = selectedColorTheme;
+
+  // Layout engine for the current diagram session — defaults to ELK, reset on new diagram
+  const [selectedLayoutEngine, setSelectedLayoutEngine] = useState<D2LayoutEngine>(DEFAULT_LAYOUT_ENGINE);
+  const layoutEngineRef = useRef<D2LayoutEngine>(DEFAULT_LAYOUT_ENGINE);
+  layoutEngineRef.current = selectedLayoutEngine;
 
   // Use a ref to always have the current iconsEnabled value
   const iconsEnabledRef = useRef(false);
@@ -213,6 +221,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     iconsEnabledRef: iconsEnabledRef,
     colorThemeRef: colorThemeRef,
     colorThemeIdForSaveRef: colorThemeIdForSaveRef,
+    layoutEngineRef: layoutEngineRef,
   });
 
   const zoomControls = useZoomControls({
@@ -350,6 +359,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Reset view mode to chat
     setViewMode("chat");
 
+    // Reset layout engine to default for new diagram
+    setSelectedLayoutEngine(DEFAULT_LAYOUT_ENGINE);
 
     // Navigate to new diagram URL
     router.push('/diagram/new');
@@ -367,26 +378,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleTriggerCodeUpload = useCallback(() => {
     setShowCodeUploadDialog(true);
   }, []);
-
-  // Handle font size toggle
-  const handleToggleFontSize = useCallback(() => {
-    // If not already in code view, switch to code view and open the font-size panel.
-    if (viewMode !== 'code') {
-      setViewMode('code');
-      // Clear selected element so the widget shows font-size UI
-      d2Processor.setSelectedDiagramId(null, false);
-      setFontSizeEditorOpen(true);
-      return;
-    }
-
-    // If already in code view, toggle the font-size panel.
-    setFontSizeEditorOpen(prev => {
-      const next = !prev;
-      // If opening the panel, ensure no element is selected
-      if (next) d2Processor.setSelectedDiagramId(null, false);
-      return next;
-    });
-  }, [viewMode, d2Processor]);
 
   // Apply a color theme to the current diagram code and persist to DB
   const handleColorThemeApply = useCallback(async (themeId: string, mode: 'light' | 'dark') => {
@@ -419,6 +410,51 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       await updateDiagramColorThemeAction(diagramId, themeId, mode);
     }
   }, [d2Processor, selectedColorTheme, diagramColorMode]);
+
+  // Apply a layout direction change to the current diagram code and save as a new revision
+  const handleDirectionChange = useCallback(async (direction: D2Direction) => {
+    const currentCode = d2Processor.currentD2Code;
+    if (!currentCode) return;
+
+    const updatedCode = applyD2Direction(currentCode, direction);
+    if (updatedCode === currentCode) return;
+
+    d2Processor.setEditableD2Code(updatedCode);
+    d2Processor.setCurrentD2Code(updatedCode);
+    d2Processor.saveD2Code(updatedCode);
+  }, [d2Processor]);
+
+  // Apply a font-size change directly from the toolbar picker
+  const handleFontSizeChange = useCallback((nodeFontSize: string | null, connectionFontSize: string | null) => {
+    const currentCode = d2Processor.currentD2Code;
+    if (!currentCode) return;
+
+    const settings = {
+      nodeFontSize: nodeFontSize ?? '',
+      connectionFontSize: connectionFontSize ?? '',
+      enableNodeFontSize: !!nodeFontSize,
+      enableConnectionFontSize: !!connectionFontSize,
+    };
+
+    const updatedCode = applyFontSizeToD2Code(currentCode, settings);
+    if (updatedCode === currentCode) return;
+
+    d2Processor.setEditableD2Code(updatedCode);
+    d2Processor.setCurrentD2Code(updatedCode);
+    d2Processor.saveD2Code(updatedCode);
+  }, [d2Processor]);
+
+  // Switch the layout engine for the current diagram session and recompile
+  const handleLayoutEngineChange = useCallback((engine: D2LayoutEngine) => {
+    if (engine === selectedLayoutEngine) return;
+    // Update the ref immediately so the upcoming compile call uses the new engine
+    layoutEngineRef.current = engine;
+    setSelectedLayoutEngine(engine);
+    const currentCode = d2Processor.currentD2Code;
+    if (currentCode) {
+      d2Processor.compileD2Code(currentCode, false);
+    }
+  }, [selectedLayoutEngine, d2Processor, layoutEngineRef]);
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -916,10 +952,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onNextRevision={revisionViewer.goToNextRevision}
               onRevertRevision={handleRevertRevision}
               isReverting={revisionViewer.isReverting}
-              onToggleFontSize={handleToggleFontSize}
-              colorTheme={config.features.colorThemeEnabled ? diagramColorThemeId : null}
+              onFontSizeChange={d2Processor.currentD2Code ? handleFontSizeChange : undefined}
+              colorTheme={diagramColorThemeId}
               diagramColorMode={diagramColorMode}
-              onColorThemeApply={config.features.colorThemeEnabled && d2Processor.currentD2Code ? handleColorThemeApply : undefined}
+              onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
+              onDirectionChange={d2Processor.currentD2Code ? handleDirectionChange : undefined}
+              selectedLayoutEngine={selectedLayoutEngine}
+              onLayoutEngineChange={d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
             />
 
             <DiagramCanvas
@@ -967,8 +1006,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 // Clear the last-updated node so the change-icon button will
                 // re-appear when the user clicks this node.
                 setLastIconUpdatedNodeId(null);
-                // If a diagram element is selected, ensure font-size mode is closed
-                setFontSizeEditorOpen(false);
 
                 // On mobile, if in code/edit mode, switch to chat view to show the code editor
                 if (isMobileViewport() && viewMode === 'code') {
@@ -983,8 +1020,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 setLastIconUpdatedNodeId(null);
                 // Increment highlight trigger to force re-highlighting
                 setHighlightTrigger(prev => prev + 1);
-                // If a diagram element is selected, ensure font-size mode is closed
-                setFontSizeEditorOpen(false);
 
                 // On mobile, switch to chat view to show the code editor
                 if (isMobileViewport() && viewMode === 'code') {
@@ -996,8 +1031,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             {/* Diagram Edit Toolbar — floating icon actions for selected node */}
             {viewMode === 'code'
               && d2Processor.selectedDiagramId
-              && isElementSelected
-              && !fontSizeEditorOpen
+              && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId
+              && (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)
+                || !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
               && (
                 <DiagramEditToolbar
                   selectedNodeId={d2Processor.selectedDiagramId}
@@ -1025,7 +1061,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Widget Panel - Absolutely positioned on right side */}
-          {viewMode === 'code' && fontSizeEditorOpen && !iconPicker.isOpen && (
+          {viewMode === 'code' && d2Processor.selectedDiagramId && !iconPicker.isOpen && (
             <div className="absolute right-0 top-0 h-full w-80 z-20">
               <D2WidgetPanel
                 d2Code={d2Processor.editableD2Code}
@@ -1037,9 +1073,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   await d2Processor.saveD2Code(newCode);
                 }}
                 onClose={() => {
-                  setFontSizeEditorOpen(false);
+                  d2Processor.setSelectedDiagramId(null, false);
                 }}
-                fontSizeMode={fontSizeEditorOpen}
               />
             </div>
           )}

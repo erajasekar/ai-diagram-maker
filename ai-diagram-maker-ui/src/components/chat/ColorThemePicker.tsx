@@ -2,6 +2,12 @@
 
 import { Check, Palette, Sun, Moon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ALL_THEMES } from "@/config/color-themes";
 import { cn } from "@/lib/utils";
 
@@ -67,37 +73,39 @@ export function ColorThemePicker({
         </div>
 
         {/* Theme list */}
-        <div className="space-y-0.5">
-          {ALL_THEMES.map((theme) => {
-            const isSelected = theme.id === value;
+        <TooltipProvider delayDuration={300}>
+          <div className="space-y-0.5">
+            {ALL_THEMES.map((theme) => {
+              const isSelected = theme.id === value;
 
-            return (
-              <button
-                key={theme.id}
-                onClick={() => onChange(theme.id)}
-                className={cn(
-                  "w-full flex items-center gap-2.5 px-2 py-2 rounded-md text-left transition-colors duration-100",
-                  isSelected
-                    ? "bg-accent text-accent-foreground"
-                    : "hover:bg-muted/60 text-foreground"
-                )}
-              >
-                <span className="w-3.5 shrink-0 flex items-center justify-center">
-                  {isSelected && <Check className="w-3.5 h-3.5 text-primary" />}
-                </span>
-
-                <div className="flex-1 min-w-0">
-                  <span className="text-xs font-medium leading-none truncate block">
-                    {theme.name}
-                  </span>
-                  <span className="text-xs text-muted-foreground leading-none mt-0.5 block truncate">
+              return (
+                <Tooltip key={theme.id}>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => onChange(theme.id)}
+                      className={cn(
+                        "w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors duration-100",
+                        isSelected
+                          ? "bg-accent text-accent-foreground"
+                          : "hover:bg-muted/60 text-foreground"
+                      )}
+                    >
+                      <span className="w-3.5 shrink-0 flex items-center justify-center">
+                        {isSelected && <Check className="w-3.5 h-3.5 text-primary" />}
+                      </span>
+                      <span className="text-xs font-medium leading-none truncate">
+                        {theme.name}
+                      </span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="max-w-48">
                     {theme.description}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </TooltipProvider>
       </PopoverContent>
     </Popover>
   );

@@ -9,24 +9,18 @@ import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
 import { config } from '@/lib/config';
 import type { D2Diagram } from '@/types/drawio';
-import { injectThemeOverrides } from '@/lib/d2-theme-overrides';
-import type { ColorThemePalette } from '@/config/color-themes';
 
 // D2 configuration - uses centralized config
-const getD2Config = () => {
-  const d2Config = config.d2.server;
-  return {
-    layout: d2Config.layout,
-    theme: d2Config.theme
-  };
-};
+const getD2Config = () => ({
+  layout: config.d2.server.layout,
+});
 
 const getCompileOptions = (): CompileOptions => ({
   layout: getD2Config().layout,
 });
 
-const getRenderOptions = () => ({
-  themeID: getD2Config().theme
+const getRenderOptions = (colorMode?: 'light' | 'dark') => ({
+  themeID: colorMode === 'dark' ? config.d2.darkThemeId : 0,
 });
 
 export interface D2CompilationResult {
@@ -49,20 +43,11 @@ class ServerD2Compiler {
   async compile(
     d2Code: string,
     colorMode?: 'light' | 'dark',
-    palette?: ColorThemePalette
   ): Promise<D2CompilationResult> {
     const startTime = performance.now();
 
     if (!d2Code?.trim()) {
       return { error: "D2 code is required" };
-    }
-
-    const codeToCompile = (colorMode && palette)
-      ? injectThemeOverrides(d2Code, palette, colorMode)
-      : d2Code;
-
-    if (colorMode && palette) {
-      console.log(`[RAJA] D2_SERVER_COMPILER theme-overrides injected: mode=${colorMode} originalLen=${d2Code.length} compiledLen=${codeToCompile.length}`);
     }
 
     try {
@@ -73,10 +58,10 @@ class ServerD2Compiler {
 
       // Compile D2 code
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(codeToCompile, getCompileOptions() as any);
+      const result = await d2.compile(d2Code, getCompileOptions() as any);
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, getRenderOptions());
+      const svg = await d2.render(result.diagram, getRenderOptions(colorMode));
 
       const duration = performance.now() - startTime;
       console.log(`✅ D2_SERVER_COMPILER Server-side D2 compilation successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
@@ -112,11 +97,12 @@ const serverD2Compiler = new ServerD2Compiler();
  * Compile D2 code to SVG on the server
  * 
  * @param d2Code - The D2 code to compile
+ * @param colorMode - Optional color mode; darkThemeID is set conditionally
  * @returns Promise<D2CompilationResult> - The compilation result with SVG or error
  * 
  * @example
  * ```typescript
- * const result = await compileD2ServerSide('x -> y');
+ * const result = await compileD2ServerSide('x -> y', 'dark');
  * if (result.svg) {
  *   console.log('SVG:', result.svg);
  * } else {
@@ -127,10 +113,8 @@ const serverD2Compiler = new ServerD2Compiler();
 export async function compileD2ServerSide(
   d2Code: string,
   colorMode?: 'light' | 'dark',
-  palette?: ColorThemePalette
 ): Promise<D2CompilationResult> {
-  return serverD2Compiler.compile(d2Code, colorMode, palette);
+  return serverD2Compiler.compile(d2Code, colorMode);
 }
 
 export default serverD2Compiler;
-

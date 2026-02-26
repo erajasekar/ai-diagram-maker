@@ -31,8 +31,6 @@ interface EnvironmentConfig {
   // Feature Flags
   ENABLE_MOCK_RESPONSES: boolean;
   LLM_CACHING_ENABLED: boolean;
-  NEXT_PUBLIC_ENABLE_ICONS_FEATURE: boolean;
-  NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE: boolean;
   DEFAULT_COLOR_THEME: string;
 
   // Database Configuration
@@ -41,9 +39,8 @@ interface EnvironmentConfig {
 
   // D2 Configuration
   NEXT_PUBLIC_D2_LAYOUT: 'dagre' | 'elk';
-  NEXT_PUBLIC_D2_THEME: number;
   D2_LAYOUT: 'dagre' | 'elk';
-  D2_THEME: number;
+  D2_DARK_THEME_ID: number;
   D2_API_MCP_SERVER_URL: string;
 
   // Application Configuration
@@ -148,15 +145,12 @@ function loadConfig(): EnvironmentConfig {
       AI_TEMPERATURE: 0.0,
       ENABLE_MOCK_RESPONSES: false,
       LLM_CACHING_ENABLED: false,
-      NEXT_PUBLIC_ENABLE_ICONS_FEATURE: false,
-      NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE: true,
       DEFAULT_COLOR_THEME: 'midnight-code',
       DATABASE_URL: undefined,
       USE_PRISMA_ACCELERATE: false,
       NEXT_PUBLIC_D2_LAYOUT: 'dagre',
-      NEXT_PUBLIC_D2_THEME: 0,
       D2_LAYOUT: 'dagre',
-      D2_THEME: 0,
+      D2_DARK_THEME_ID: 200,
       D2_API_MCP_SERVER_URL: 'https://d2mcp-production.up.railway.app/mcp',
       NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: 3,
 
@@ -229,8 +223,6 @@ function loadConfig(): EnvironmentConfig {
     // Feature Flags
     ENABLE_MOCK_RESPONSES: parseBoolean(process.env.ENABLE_MOCK_RESPONSES),
     LLM_CACHING_ENABLED: parseBoolean(process.env.LLM_CACHING_ENABLED, false),
-    NEXT_PUBLIC_ENABLE_ICONS_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_ICONS_FEATURE, false),
-    NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE: parseBoolean(process.env.NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE, false),
     DEFAULT_COLOR_THEME: process.env.DEFAULT_COLOR_THEME || 'midnight-code',
 
     // Database
@@ -248,9 +240,8 @@ function loadConfig(): EnvironmentConfig {
 
     // D2 Configuration
     NEXT_PUBLIC_D2_LAYOUT: validateEnum('NEXT_PUBLIC_D2_LAYOUT', process.env.NEXT_PUBLIC_D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
-    NEXT_PUBLIC_D2_THEME: parseInt(process.env.NEXT_PUBLIC_D2_THEME || '0'),
     D2_LAYOUT: validateEnum('D2_LAYOUT', process.env.D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
-    D2_THEME: parseInt(process.env.D2_THEME || '0'),
+    D2_DARK_THEME_ID: parseInt(process.env.D2_DARK_THEME_ID || '200'),
     D2_API_MCP_SERVER_URL: process.env.D2_API_MCP_SERVER_URL || 'https://d2mcp-production.up.railway.app/mcp',
 
     // Application Configuration
@@ -432,8 +423,6 @@ class ConfigProxy {
     return {
       mockResponses: cfg.ENABLE_MOCK_RESPONSES,
       llmCachingEnabled: cfg.LLM_CACHING_ENABLED,
-      iconsEnabled: cfg.NEXT_PUBLIC_ENABLE_ICONS_FEATURE,
-      colorThemeEnabled: cfg.NEXT_PUBLIC_ENABLE_COLOR_THEME_FEATURE,
       defaultColorTheme: cfg.DEFAULT_COLOR_THEME,
     };
   }
@@ -464,12 +453,11 @@ class ConfigProxy {
     return {
       client: {
         layout: cfg.NEXT_PUBLIC_D2_LAYOUT,
-        theme: cfg.NEXT_PUBLIC_D2_THEME,
       },
       server: {
         layout: cfg.D2_LAYOUT,
-        theme: cfg.D2_THEME,
       },
+      darkThemeId: cfg.D2_DARK_THEME_ID,
       mcpServerUrl: cfg.D2_API_MCP_SERVER_URL,
     };
   }
