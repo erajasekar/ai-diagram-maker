@@ -171,11 +171,14 @@ export const DiagramCanvasHeader = ({
   diagramColorMode = 'light',
   onColorThemeApply,
   onDirectionChange,
+  selectedLayoutEngine,
+  onLayoutEngineChange,
 }: DiagramCanvasHeaderProps) => {
   // Show the canvas toolbar when there is D2 code and at least one tool is available
   const showToolbar = !!currentD2Code && (
     (!!colorTheme && colorTheme !== 'none' && !!onColorThemeApply) ||
-    !!onDirectionChange
+    !!onDirectionChange ||
+    !!onLayoutEngineChange
   );
 
   return (
@@ -200,7 +203,7 @@ export const DiagramCanvasHeader = ({
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
 
-          {/* Canvas Toolbar (color theme + direction) */}
+          {/* Canvas Toolbar (color theme + direction + layout engine) */}
           {showToolbar && (
             <DiagramCanvasToolbar
               colorTheme={colorTheme}
@@ -208,6 +211,8 @@ export const DiagramCanvasHeader = ({
               onColorThemeApply={onColorThemeApply}
               currentD2Code={currentD2Code}
               onDirectionChange={onDirectionChange}
+              selectedLayoutEngine={selectedLayoutEngine}
+              onLayoutEngineChange={onLayoutEngineChange}
             />
           )}
 
@@ -283,7 +288,7 @@ export const DiagramCanvasHeader = ({
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
 
-          {/* Canvas Toolbar (color theme + direction) */}
+          {/* Canvas Toolbar (color theme + direction + layout engine) */}
           {showToolbar && (
             <DiagramCanvasToolbar
               colorTheme={colorTheme}
@@ -291,6 +296,8 @@ export const DiagramCanvasHeader = ({
               onColorThemeApply={onColorThemeApply}
               currentD2Code={currentD2Code}
               onDirectionChange={onDirectionChange}
+              selectedLayoutEngine={selectedLayoutEngine}
+              onLayoutEngineChange={onLayoutEngineChange}
             />
           )}
         </div>

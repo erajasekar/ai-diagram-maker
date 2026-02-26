@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
+import type { D2LayoutEngine } from '@/lib/d2-layout-utils';
 import {
   D2CodeSource,
   MAX_LLM_D2_CODE_RETRY,
@@ -39,6 +40,8 @@ interface UseD2CodeProcessorProps {
   colorThemeRef?: React.RefObject<{ mode: 'light' | 'dark' } | null>;
   /** Ref holding the effective color theme ID to stamp on the diagram when saving (always non-null) */
   colorThemeIdForSaveRef?: React.RefObject<string>;
+  /** Ref holding the user-selected layout engine for the current diagram session */
+  layoutEngineRef?: React.RefObject<D2LayoutEngine>;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -103,6 +106,7 @@ export const useD2CodeProcessor = ({
   iconsEnabledRef,
   colorThemeRef,
   colorThemeIdForSaveRef,
+  layoutEngineRef,
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -343,9 +347,10 @@ export const useD2CodeProcessor = ({
   const renderD2WithTerrastruct = useCallback(async (d2Code: string) => {
     try {
       const colorMode = colorThemeRef?.current?.mode;
+      const layoutEngine = layoutEngineRef?.current;
 
       // Use debounced compilation for streaming to avoid excessive concurrent requests
-      const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300, colorMode);
+      const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300, colorMode, layoutEngine);
 
       if (result.svg) {
         console.log('🎨 Debounced client-side compilation - Success, SVG Length:', result.svg.length);
@@ -367,9 +372,10 @@ export const useD2CodeProcessor = ({
 
     try {
       const colorMode = colorThemeRef?.current?.mode;
+      const layoutEngine = layoutEngineRef?.current;
 
       // Use regular compilation (not debounced) for explicit compile requests
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM, false, colorMode);
+      const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM, false, colorMode, layoutEngine);
 
       if (result.svg) {
         setCompiledSvg(result.svg);

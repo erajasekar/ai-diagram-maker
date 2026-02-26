@@ -35,6 +35,7 @@ import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
 import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
+import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -90,6 +91,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // Ref holding the effective theme ID for DB saving (never null — always falls back to selectedColorTheme)
   const colorThemeIdForSaveRef = useRef<string>(selectedColorTheme);
   colorThemeIdForSaveRef.current = selectedColorTheme;
+
+  // Layout engine for the current diagram session — defaults to ELK, reset on new diagram
+  const [selectedLayoutEngine, setSelectedLayoutEngine] = useState<D2LayoutEngine>(DEFAULT_LAYOUT_ENGINE);
+  const layoutEngineRef = useRef<D2LayoutEngine>(DEFAULT_LAYOUT_ENGINE);
+  layoutEngineRef.current = selectedLayoutEngine;
 
   // Use a ref to always have the current iconsEnabled value
   const iconsEnabledRef = useRef(false);
@@ -213,6 +219,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     iconsEnabledRef: iconsEnabledRef,
     colorThemeRef: colorThemeRef,
     colorThemeIdForSaveRef: colorThemeIdForSaveRef,
+    layoutEngineRef: layoutEngineRef,
   });
 
   const zoomControls = useZoomControls({
@@ -350,6 +357,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Reset view mode to chat
     setViewMode("chat");
 
+    // Reset layout engine to default for new diagram
+    setSelectedLayoutEngine(DEFAULT_LAYOUT_ENGINE);
 
     // Navigate to new diagram URL
     router.push('/diagram/new');
@@ -432,6 +441,18 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     d2Processor.setCurrentD2Code(updatedCode);
     d2Processor.saveD2Code(updatedCode);
   }, [d2Processor]);
+
+  // Switch the layout engine for the current diagram session and recompile
+  const handleLayoutEngineChange = useCallback((engine: D2LayoutEngine) => {
+    if (engine === selectedLayoutEngine) return;
+    // Update the ref immediately so the upcoming compile call uses the new engine
+    layoutEngineRef.current = engine;
+    setSelectedLayoutEngine(engine);
+    const currentCode = d2Processor.currentD2Code;
+    if (currentCode) {
+      d2Processor.compileD2Code(currentCode, false);
+    }
+  }, [selectedLayoutEngine, d2Processor, layoutEngineRef]);
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -914,6 +935,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               diagramColorMode={diagramColorMode}
               onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
               onDirectionChange={d2Processor.currentD2Code ? handleDirectionChange : undefined}
+              selectedLayoutEngine={selectedLayoutEngine}
+              onLayoutEngineChange={d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
             />
 
             <DiagramCanvas
