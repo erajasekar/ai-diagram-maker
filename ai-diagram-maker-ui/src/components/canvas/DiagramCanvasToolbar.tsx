@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, Layers } from "lucide-react";
+import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, GitBranch, Network } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -41,7 +41,15 @@ const DIRECTION_ICONS: Record<D2Direction, React.ElementType> = {
     up: ArrowUp,
 };
 
-const LAYOUT_ENGINE_OPTIONS: D2LayoutEngine[] = ["elk", "dagre"];
+const LAYOUT_ENGINE_OPTIONS: { value: D2LayoutEngine; Icon: React.ElementType }[] = [
+    { value: "elk", Icon: GitBranch },
+    { value: "dagre", Icon: Network },
+];
+
+const LAYOUT_ENGINE_ICONS: Record<D2LayoutEngine, React.ElementType> = {
+    elk: GitBranch,
+    dagre: Network,
+};
 
 export function DiagramCanvasToolbar({
     colorTheme,
@@ -55,6 +63,7 @@ export function DiagramCanvasToolbar({
     const showColorThemePicker = !!colorTheme && colorTheme !== "none" && !!onColorThemeApply;
     const currentDirection = parseD2Direction(currentD2Code);
     const CurrentDirectionIcon = DIRECTION_ICONS[currentDirection];
+    const CurrentLayoutIcon = LAYOUT_ENGINE_ICONS[selectedLayoutEngine];
 
     const showSeparatorBeforeDirection = showColorThemePicker && !!onDirectionChange;
     const showSeparatorBeforeLayout = (showColorThemePicker || !!onDirectionChange) && !!onLayoutEngineChange;
@@ -163,7 +172,7 @@ export function DiagramCanvasToolbar({
                                         <ToolbarButton
                                             aria-label={`Layout engine: ${D2_LAYOUT_LABELS[selectedLayoutEngine]}`}
                                         >
-                                            <Layers className="size-4" />
+                                            <CurrentLayoutIcon className="size-4" />
                                         </ToolbarButton>
                                     </PopoverTrigger>
                                 </TooltipTrigger>
@@ -183,7 +192,7 @@ export function DiagramCanvasToolbar({
                                 </p>
                                 <TooltipProvider delayDuration={300}>
                                     <div className="flex flex-col gap-0.5">
-                                        {LAYOUT_ENGINE_OPTIONS.map((engine) => {
+                                        {LAYOUT_ENGINE_OPTIONS.map(({ value: engine, Icon: EngineIcon }) => {
                                             const isActive = selectedLayoutEngine === engine;
                                             return (
                                                 <Tooltip key={engine}>
@@ -198,7 +207,7 @@ export function DiagramCanvasToolbar({
                                                                     : "hover:bg-muted/60 text-foreground"
                                                             )}
                                                         >
-                                                            <Layers className={cn("size-3.5 shrink-0", isActive ? "text-primary" : "text-muted-foreground")} />
+                                                            <EngineIcon className={cn("size-3.5 shrink-0", isActive ? "text-primary" : "text-muted-foreground")} />
                                                             <span className="text-xs font-medium">
                                                                 {D2_LAYOUT_LABELS[engine]}
                                                             </span>
