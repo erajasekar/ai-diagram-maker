@@ -7,8 +7,19 @@ import {
   HEX_COLOR_VALUE_REGEX,
   CSS_COLOR_FUNCTION_REGEX,
 } from '@/lib/d2-parser/parser/regex-constants';
-
-const STYLE_PROPERTY_PREFIX = 'style.';
+import {
+  COLOR_PROPERTY_NAMES,
+  DEFAULT_CONTENT_INDENT,
+  QUOTED_PROPERTIES,
+  STYLE_COLOR_PREFIXES,
+  STYLE_PROPERTY_PREFIX,
+} from './constants';
+import {
+  LEADING_WHITESPACE_OPTIONAL_REGEX,
+  LEADING_WHITESPACE_REGEX,
+  QUOTE_STRIP_REGEX,
+  TRAILING_SEMICOLON_BRACE_REGEX,
+} from './regex';
 
 /**
  * Extracts the raw value string from a "key: value" line.
@@ -22,7 +33,7 @@ function extractValueFromLine(line: string, key: string): string | null {
 
   let raw = trimmed.slice(prefix.length).trim();
   // Strip trailing inline comments and semicolons
-  raw = raw.replace(/\s*[;}\s]*$/, '').trim();
+  raw = raw.replace(TRAILING_SEMICOLON_BRACE_REGEX, '').trim();
 
   if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
     return raw.slice(1, -1);
@@ -39,10 +50,10 @@ function detectContentIndent(lines: string[], startLine: number, endLine: number
     const line = lines[i];
     const trimmed = line.trim();
     if (trimmed === '' || trimmed === '}' || trimmed === '{') continue;
-    const match = line.match(/^(\s+)/);
+    const match = line.match(LEADING_WHITESPACE_REGEX);
     if (match) return match[1];
   }
-  return '  ';
+  return DEFAULT_CONTENT_INDENT;
 }
 
 /**
@@ -50,21 +61,15 @@ function detectContentIndent(lines: string[], startLine: number, endLine: number
  * URLs and values containing spaces should be quoted.
  */
 function shouldQuote(property: string, value: string): boolean {
-  const isColorProperty = property === 'fill'
-    || property === 'stroke'
-    || property === 'font-color'
-    || property === 'color'
-    || property.startsWith('style.fill')
-    || property.startsWith('style.stroke')
-    || property.startsWith('style.font-color')
-    || property.startsWith('style.color');
+  const isColorProperty =
+    COLOR_PROPERTY_NAMES.some((name) => property === name) ||
+    STYLE_COLOR_PREFIXES.some((prefix) => property.startsWith(prefix));
 
   if (isColorProperty && (HEX_COLOR_VALUE_REGEX.test(value) || CSS_COLOR_FUNCTION_REGEX.test(value))) {
     return true;
   }
 
-  if (property === 'icon') return true;
-  if (property === 'label') return true;
+  if (QUOTED_PROPERTIES.includes(property as (typeof QUOTED_PROPERTIES)[number])) return true;
   if (value.includes(' ') || value.includes('"') || value.includes("'")) return true;
   if (value.startsWith('http://') || value.startsWith('https://')) return true;
   return false;
@@ -150,7 +155,7 @@ export function setProperty(lines: string[], startLine: number, endLine: number,
     if (!isDirectScopeLine(lines, startLine, i)) continue;
     const trimmed = lines[i].trim();
     if (trimmed.startsWith(`${key}:`)) {
-      const indent = lines[i].match(/^(\s*)/)?.[1] ?? '';
+      const indent = lines[i].match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
       lines[i] = `${indent}${key}: ${formatted}`;
       return 0; // no lines added
     }
@@ -180,8 +185,8 @@ export function setProperty(lines: string[], startLine: number, endLine: number,
   if (trimmedFirst.includes('{') && trimmedFirst.includes('}')) {
     // Inline block like "myNode: Label { shape: rectangle }"
     // Expand to multi-line
-    const baseIndent = firstLine.match(/^(\s*)/)?.[1] ?? '';
-    const contentIndent = baseIndent + '  ';
+    const baseIndent = firstLine.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
+    const contentIndent = baseIndent + DEFAULT_CONTENT_INDENT;
     const beforeBrace = trimmedFirst.slice(0, trimmedFirst.indexOf('{')).trim();
     const inBrace = trimmedFirst.slice(trimmedFirst.indexOf('{') + 1, trimmedFirst.lastIndexOf('}')).trim();
 
@@ -204,8 +209,8 @@ export function setProperty(lines: string[], startLine: number, endLine: number,
   if (!trimmedFirst.includes('{')) {
     // Simple declaration without block: "myNode: Label"
     // Convert to block form
-    const baseIndent = firstLine.match(/^(\s*)/)?.[1] ?? '';
-    const contentIndent = baseIndent + '  ';
+    const baseIndent = firstLine.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
+    const contentIndent = baseIndent + DEFAULT_CONTENT_INDENT;
 
     const newLines = [
       `${firstLine.trimEnd()} {`,
@@ -263,22 +268,19 @@ export function replaceStyleValues(lines: string[], replacements: Record<string,
 
     // Only process style property lines and top-level color-bearing properties
     const isStyleProp = trimmed.startsWith(STYLE_PROPERTY_PREFIX);
-    const isColorProp = trimmed.startsWith('fill:') ||
-                        trimmed.startsWith('stroke:') ||
-                        trimmed.startsWith('font-color:') ||
-                        trimmed.startsWith('color:');
+    const isColorProp = COLOR_PROPERTY_NAMES.some((name) => trimmed.startsWith(`${name}:`));
 
     if (!isStyleProp && !isColorProp) continue;
 
     const colonIdx = trimmed.indexOf(':');
     if (colonIdx === -1) continue;
 
-    const rawValue = trimmed.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, '');
+    const rawValue = trimmed.slice(colonIdx + 1).trim().replace(QUOTE_STRIP_REGEX, '');
     const replacement = lowerMap.get(rawValue.toLowerCase());
 
     if (replacement !== undefined) {
       // Replace the value portion, preserving indentation and key
-      const indent = lines[i].match(/^(\s*)/)?.[1] ?? '';
+      const indent = lines[i].match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
       const keyPart = trimmed.slice(0, colonIdx + 1);
       // Preserve quoting style from original
       const hadQuotes = trimmed.slice(colonIdx + 1).trim().startsWith('"');

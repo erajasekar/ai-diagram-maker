@@ -4,6 +4,8 @@
  */
 
 import { EDGE_MATCH_COMPLEX_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { DEFAULT_CONTENT_INDENT, MD_BLOCK_END, MD_BLOCK_START } from './constants';
+import { LEADING_WHITESPACE_OPTIONAL_REGEX, LEADING_WHITESPACE_REGEX } from './regex';
 
 /**
  * Updates markdown content within a D2 block.
@@ -33,15 +35,15 @@ export function updateMarkdownContent(
     const trimmed = line.trim();
     
     // Found start of markdown block
-    if (trimmed.includes('|md')) {
+    if (trimmed.includes(MD_BLOCK_START)) {
       mdStartLine = i;
-      const match = line.match(/^(\s+)/);
+      const match = line.match(LEADING_WHITESPACE_REGEX);
       if (match) indent = match[1];
       continue;
     }
     
     // Found end of markdown block
-    if (mdStartLine !== -1 && trimmed === '|') {
+    if (mdStartLine !== -1 && trimmed === MD_BLOCK_END) {
       mdEndLine = i;
       break;
     }
@@ -53,9 +55,9 @@ export function updateMarkdownContent(
   }
   
   // Build new markdown lines
-  const contentIndent = indent + '  ';
+  const contentIndent = indent + DEFAULT_CONTENT_INDENT;
   const newLines: string[] = [
-    `${indent}label: |md`
+    `${indent}label: ${MD_BLOCK_START}`
   ];
   
   const contentLines = newContent.split('\n');
@@ -63,7 +65,7 @@ export function updateMarkdownContent(
     newLines.push(`${contentIndent}${line}`);
   });
   
-  newLines.push(`${indent}|`);
+  newLines.push(`${indent}${MD_BLOCK_END}`);
   
   // Calculate how many lines to replace
   const oldLineCount = mdEndLine !== -1 ? (mdEndLine - mdStartLine + 1) : 1;
@@ -112,7 +114,7 @@ export function updateConnectionType(
   if (oldConnectionType === newConnectionType) return 0;
   
   // Get indentation
-  const indent = line.match(/^(\s*)/)?.[1] ?? '';
+  const indent = line.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
   
   // Build new line with updated connection type
   let newLine = `${indent}${source} ${newConnectionType} ${target}`;

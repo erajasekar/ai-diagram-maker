@@ -1,37 +1,32 @@
 import { DEFAULT_STYLES } from '@/lib/d2-parser/default-styles';
+import {
+  LABEL_BODY,
+  LABEL_FILL,
+  LABEL_HEADING,
+  LABEL_ROW,
+  LABEL_STROKE,
+  SHAPE_CLASS,
+  SHAPE_SQL_TABLE,
+} from './bottom-panel-constants';
+import type { NodeResolvedStyleColors, NodeStyleUiMeta } from './bottom-panel-types';
 
-/** Icon name for stroke color picker - matches label semantics (Line, Row, Body, Stroke) */
-export type StrokeIconName = 'minus' | 'rows3' | 'layout' | 'square';
-
-export interface NodeStyleUiMeta {
-  fillLabel: string;
-  strokeLabel: string;
-  fillPlaceholder: string;
-  strokePlaceholder: string;
-  /** Icon for stroke color - matches strokeLabel (Row→rows3, Body→layout, Stroke→square) */
-  strokeIcon: StrokeIconName;
-}
-
-export interface NodeResolvedStyleColors {
-  fill: string;
-  stroke: string;
-}
+export type { NodeResolvedStyleColors, NodeStyleUiMeta, StrokeIconName } from './bottom-panel-types';
 
 export function getNodeStyleUiMeta(shape?: string): NodeStyleUiMeta {
-  if (shape === 'class') {
+  if (shape === SHAPE_CLASS) {
     return {
-      fillLabel: 'Heading',
-      strokeLabel: 'Body',
+      fillLabel: LABEL_HEADING,
+      strokeLabel: LABEL_BODY,
       fillPlaceholder: DEFAULT_STYLES.fontColor,
       strokePlaceholder: DEFAULT_STYLES.fill,
       strokeIcon: 'layout',
     };
   }
 
-  if (shape === 'sql_table') {
+  if (shape === SHAPE_SQL_TABLE) {
     return {
-      fillLabel: 'Heading',
-      strokeLabel: 'Row',
+      fillLabel: LABEL_HEADING,
+      strokeLabel: LABEL_ROW,
       fillPlaceholder: DEFAULT_STYLES.fill,
       strokePlaceholder: DEFAULT_STYLES.fill,
       strokeIcon: 'rows3',
@@ -39,8 +34,8 @@ export function getNodeStyleUiMeta(shape?: string): NodeStyleUiMeta {
   }
 
   return {
-    fillLabel: 'Fill',
-    strokeLabel: 'Stroke',
+    fillLabel: LABEL_FILL,
+    strokeLabel: LABEL_STROKE,
     fillPlaceholder: DEFAULT_STYLES.fill,
     strokePlaceholder: DEFAULT_STYLES.stroke,
     strokeIcon: 'square',
@@ -48,14 +43,14 @@ export function getNodeStyleUiMeta(shape?: string): NodeStyleUiMeta {
 }
 
 export function getNodeDefaultColors(shape?: string): NodeResolvedStyleColors {
-  if (shape === 'class') {
+  if (shape === SHAPE_CLASS) {
     return {
       fill: DEFAULT_STYLES.fontColor,
       stroke: DEFAULT_STYLES.fill,
     };
   }
 
-  if (shape === 'sql_table') {
+  if (shape === SHAPE_SQL_TABLE) {
     return {
       fill: DEFAULT_STYLES.fill,
       stroke: DEFAULT_STYLES.fill,
