@@ -19,7 +19,10 @@ import {
     CLOSE_BRACE_REGEX,
     FIRST_NON_WHITESPACE_REGEX,
     LEADING_TRAILING_QUOTES_REGEX,
+    MD_BOLD_STAR,
+    HEADING_REGEX,
 } from '@/lib/d2-parser/parser/regex-constants';
+import { dedent } from '@/lib/d2-parser/parser/helpers';
 import { nodeHasIcon } from './d2-node-extraction';
 
 /**
@@ -201,6 +204,21 @@ export function shouldUseImageShape(context: NodeContext): boolean {
     return true;
 }
 
+/** Extract a search-friendly title from markdown content (e.g. "**Console UI**" -> "Console UI") */
+function extractTitleFromMarkdown(mdContent: string): string {
+    const lines = mdContent.split('\n');
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const boldMatch = trimmed.match(MD_BOLD_STAR);
+        if (boldMatch) return trimmed.replace(MD_BOLD_STAR, '$1').trim();
+        const headingMatch = trimmed.match(HEADING_REGEX);
+        if (headingMatch) return headingMatch[1].trim();
+        return trimmed;
+    }
+    return '';
+}
+
 /**
  * Extract basic node information from D2 code
  * 
@@ -259,7 +277,24 @@ export function extractNodeInfo(
             // Extract label property
             const labelMatch = trimmed.match(LABEL_PROPERTY_REGEX);
             if (labelMatch) {
-                label = labelMatch[1].trim().replace(LEADING_TRAILING_QUOTES_REGEX, '');
+                const rawValue = labelMatch[1].trim().replace(LEADING_TRAILING_QUOTES_REGEX, '');
+                if (rawValue === '|md' || rawValue.startsWith('|md')) {
+                    // Multiline markdown block: collect lines until closing |
+                    const mdLines: string[] = [];
+                    for (let j = i + 1; j < lines.length; j++) {
+                        const t = lines[j].trim();
+                        if (t === '|') break;
+                        mdLines.push(lines[j]);
+                    }
+                    if (mdLines.length > 0) {
+                        const content = dedent(mdLines.join('\n')).trim();
+                        label = extractTitleFromMarkdown(content) || content.split('\n')[0]?.trim() || rawValue;
+                    } else {
+                        label = rawValue;
+                    }
+                } else {
+                    label = rawValue;
+                }
             }
 
             // Extract shape property

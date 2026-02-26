@@ -1,18 +1,27 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { D2Code } from '@/lib/d2-document';
+import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Paintbrush, Square, Rows3, Layout } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { ShapeSelectPopover } from './popovers/ShapeSelectPopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
+import { MarkdownEditPopover } from './popovers/MarkdownEditPopover';
 import type { PropertiesBarProps } from './types';
 import type { D2Node } from '@/lib/d2-parser/types';
 import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-panel-utils';
 import { usePropertySave } from './usePropertySave';
-import { LABEL_INPUT_CLASS, LABEL_PLACEHOLDER, INPUT_CLASS, TOOLTIP_CONTENT_CLASS } from './constants';
+import {
+  LABEL_INPUT_CLASS,
+  LABEL_PLACEHOLDER,
+  INPUT_CLASS,
+  TOOLTIP_CONTENT_CLASS,
+  MARKDOWN_INLINE_CHAR_THRESHOLD,
+  MARKDOWN_PLACEHOLDER,
+  MARKDOWN_INLINE_INPUT_CLASS,
+} from './constants';
 
 /**
  * NodePropertiesBar - Horizontal property editor for nodes
@@ -27,6 +36,8 @@ export function NodePropertiesBar({
   onCodeUpdate,
 }: PropertiesBarProps) {
   const nodeData = element.data as D2Node;
+  const hasMarkdownLabel = !!nodeData.markdownContent;
+  const initialLabelValue = hasMarkdownLabel ? (nodeData.markdownContent ?? '') : (nodeData.label || '');
   const initialShape = nodeData.shape || 'rectangle';
   const initialColors = resolveNodeStyleColors(
     initialShape,
@@ -35,7 +46,7 @@ export function NodePropertiesBar({
   );
   
   // Local state for immediate UI updates
-  const [label, setLabel] = useState(nodeData.label || '');
+  const [label, setLabel] = useState(initialLabelValue);
   const [shape, setShape] = useState(initialShape);
   const [fillColor, setFillColor] = useState(initialColors.fill);
   const [strokeColor, setStrokeColor] = useState(initialColors.stroke);
@@ -56,8 +67,8 @@ export function NodePropertiesBar({
       nodeData.style?.fill,
       nodeData.style?.stroke
     );
-
-    setLabel(nodeData.label || '');
+    const nextLabel = nodeData.markdownContent ?? nodeData.label ?? '';
+    setLabel(nextLabel);
     setShape(nextShape);
     setFillColor(nextColors.fill);
     setStrokeColor(nextColors.stroke);
@@ -69,7 +80,13 @@ export function NodePropertiesBar({
     // Property change handlers
     const handleLabelChange = (value: string) => {
         setLabel(value);
-        debouncedSave('label', value);
+        if (hasMarkdownLabel) {
+            const lines = d2Code.split('\n');
+            updateMarkdownContent(lines, blockInfo.startLine, blockInfo.endLine, value);
+            onCodeUpdate(lines.join('\n'));
+        } else {
+            debouncedSave('label', value);
+        }
     };
 
     const handleShapeChange = (value: string) => {
@@ -97,14 +114,21 @@ export function NodePropertiesBar({
 
     return (
         <>
-            {/* Label Input - Only field with visible label */}
+            {/* Label Input - inline for short, popover for markdown >15 chars */}
             <div className={LABEL_INPUT_CLASS}>
-                <Input
-                    value={label}
-                    onChange={(e) => handleLabelChange(e.target.value)}
-                    placeholder={LABEL_PLACEHOLDER}
-                    className={INPUT_CLASS}
-                />
+                {hasMarkdownLabel && label.length > MARKDOWN_INLINE_CHAR_THRESHOLD ? (
+                    <MarkdownEditPopover
+                        value={label}
+                        onChange={handleLabelChange}
+                    />
+                ) : (
+                    <Input
+                        value={label}
+                        onChange={(e) => handleLabelChange(e.target.value)}
+                        placeholder={hasMarkdownLabel ? MARKDOWN_PLACEHOLDER : LABEL_PLACEHOLDER}
+                        className={hasMarkdownLabel ? MARKDOWN_INLINE_INPUT_CLASS : INPUT_CLASS}
+                    />
+                )}
             </div>
 
       {/* Shape Selector - Icon with Tooltip */}
