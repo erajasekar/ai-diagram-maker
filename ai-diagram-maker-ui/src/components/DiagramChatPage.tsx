@@ -1006,6 +1006,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 // Clear the last-updated node so the change-icon button will
                 // re-appear when the user clicks this node.
                 setLastIconUpdatedNodeId(null);
+                // Force icon highlight to run (helps when clicking shape instead of icon)
+                setHighlightTrigger(prev => prev + 1);
 
                 // On mobile, if in code/edit mode, switch to chat view to show the code editor
                 if (isMobileViewport() && viewMode === 'code') {

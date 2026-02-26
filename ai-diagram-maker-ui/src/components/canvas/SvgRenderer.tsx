@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { findElementIdInDomTree, isEdgePattern, extractIdsFromClasses } from '@/lib/svg-element-selection';
 import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { getNodeIdFromSvgElement, isIconElement } from '@/lib/d2-parser/svg-node-mapper';
@@ -21,8 +21,11 @@ export const SvgRenderer = ({
   selectedDiagramId,
   highlightTrigger
 }: SvgRendererProps) => {
-  // Highlight the selected icon in the diagram
-  useEffect(() => {
+  // Highlight the selected icon in the diagram.
+  // Use useLayoutEffect + double rAF so we run after React commits and the DOM is stable,
+  // fixing first-click highlight not showing (dangerouslySetInnerHTML replaces DOM each render).
+  useLayoutEffect(() => {
+    const runHighlight = () => {
     if (!svgWrapperRef.current || !selectedDiagramId) {
       // Remove any existing highlights and reset styles
       const highlightedIcons = svgWrapperRef.current?.querySelectorAll('.icon-highlighted');
@@ -143,6 +146,18 @@ export const SvgRenderer = ({
     } else {
       console.log('   ❌ No matching icon found');
     }
+    };
+
+    let cancelled = false;
+    const raf1 = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!cancelled) runHighlight();
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf1);
+    };
   }, [selectedDiagramId, compiledSvg, svgWrapperRef, highlightTrigger]);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
