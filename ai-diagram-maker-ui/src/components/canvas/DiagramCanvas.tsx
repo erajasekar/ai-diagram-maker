@@ -9,7 +9,7 @@ import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
 import { ViewEditToggle } from './ViewEditToggle';
-import { ColorThemePicker } from '@/components/chat/ColorThemePicker';
+import { DiagramCanvasToolbar } from './DiagramCanvasToolbar';
 import { Button } from '@/components/ui/button';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
@@ -170,9 +170,13 @@ export const DiagramCanvasHeader = ({
   colorTheme,
   diagramColorMode = 'light',
   onColorThemeApply,
+  onDirectionChange,
 }: DiagramCanvasHeaderProps) => {
-  // Show the color theme picker only when the diagram has a known theme (not null/undefined/"none")
-  const showColorThemePicker = !!colorTheme && colorTheme !== 'none' && !!onColorThemeApply;
+  // Show the canvas toolbar when there is D2 code and at least one tool is available
+  const showToolbar = !!currentD2Code && (
+    (!!colorTheme && colorTheme !== 'none' && !!onColorThemeApply) ||
+    !!onDirectionChange
+  );
 
   return (
     <div className="bg-background border-b border-border p-2 lg:p-4">
@@ -196,13 +200,14 @@ export const DiagramCanvasHeader = ({
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
 
-          {/* Color Theme Picker - shown in both view and edit modes when theme is known */}
-          {showColorThemePicker && (
-            <ColorThemePicker
-              value={colorTheme!}
-              onChange={(themeId) => onColorThemeApply!(themeId, diagramColorMode)}
+          {/* Canvas Toolbar (color theme + direction) */}
+          {showToolbar && (
+            <DiagramCanvasToolbar
+              colorTheme={colorTheme}
               diagramColorMode={diagramColorMode}
-              onDiagramColorModeChange={(mode) => onColorThemeApply!(colorTheme!, mode)}
+              onColorThemeApply={onColorThemeApply}
+              currentD2Code={currentD2Code}
+              onDirectionChange={onDirectionChange}
             />
           )}
 
@@ -278,13 +283,14 @@ export const DiagramCanvasHeader = ({
             <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
           )}
 
-          {/* Color Theme Picker - shown in both view and edit modes when theme is known */}
-          {showColorThemePicker && (
-            <ColorThemePicker
-              value={colorTheme!}
-              onChange={(themeId) => onColorThemeApply!(themeId, diagramColorMode)}
+          {/* Canvas Toolbar (color theme + direction) */}
+          {showToolbar && (
+            <DiagramCanvasToolbar
+              colorTheme={colorTheme}
               diagramColorMode={diagramColorMode}
-              onDiagramColorModeChange={(mode) => onColorThemeApply!(colorTheme!, mode)}
+              onColorThemeApply={onColorThemeApply}
+              currentD2Code={currentD2Code}
+              onDirectionChange={onDirectionChange}
             />
           )}
         </div>

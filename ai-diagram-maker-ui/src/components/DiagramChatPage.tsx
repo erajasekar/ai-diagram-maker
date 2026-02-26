@@ -34,6 +34,7 @@ import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
+import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -418,6 +419,19 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       await updateDiagramColorThemeAction(diagramId, themeId, mode);
     }
   }, [d2Processor, selectedColorTheme, diagramColorMode]);
+
+  // Apply a layout direction change to the current diagram code and save as a new revision
+  const handleDirectionChange = useCallback(async (direction: D2Direction) => {
+    const currentCode = d2Processor.currentD2Code;
+    if (!currentCode) return;
+
+    const updatedCode = applyD2Direction(currentCode, direction);
+    if (updatedCode === currentCode) return;
+
+    d2Processor.setEditableD2Code(updatedCode);
+    d2Processor.setCurrentD2Code(updatedCode);
+    d2Processor.saveD2Code(updatedCode);
+  }, [d2Processor]);
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -899,6 +913,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               colorTheme={diagramColorThemeId}
               diagramColorMode={diagramColorMode}
               onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
+              onDirectionChange={d2Processor.currentD2Code ? handleDirectionChange : undefined}
             />
 
             <DiagramCanvas

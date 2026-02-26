@@ -5,6 +5,7 @@
 import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
 import type { ViewMode } from '@/lib/diagram-types';
 import type { AspectRatio } from '@/lib/diagram-export';
+import type { D2Direction } from '@/lib/d2-direction-utils';
 
 export interface SvgRendererProps {
     compiledSvg: string;
@@ -66,6 +67,17 @@ export interface DiagramCanvasProps {
     highlightTrigger?: number;
 }
 
+export interface DiagramCanvasToolbarProps {
+    /** Current color theme ID — null/undefined hides the color picker */
+    colorTheme?: string | null;
+    diagramColorMode?: 'light' | 'dark';
+    onColorThemeApply?: (themeId: string, mode: 'light' | 'dark') => void;
+    /** The full D2 code string — used to derive the current direction */
+    currentD2Code?: string;
+    /** Called when the user picks a new layout direction */
+    onDirectionChange?: (direction: D2Direction) => void;
+}
+
 export interface DiagramCanvasHeaderProps {
     currentD2Code: string;
     compiledSvg: string;
@@ -84,6 +96,8 @@ export interface DiagramCanvasHeaderProps {
     colorTheme?: string | null;
     diagramColorMode?: 'light' | 'dark';
     onColorThemeApply?: (themeId: string, mode: 'light' | 'dark') => void;
+    // Direction picker
+    onDirectionChange?: (direction: D2Direction) => void;
     // Revision viewer props
     showRevisionNavigator?: boolean;
     currentRevisionVersion?: number;
