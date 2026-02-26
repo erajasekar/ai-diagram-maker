@@ -73,7 +73,7 @@ export interface DiagramCanvasToolbarProps {
     colorTheme?: string | null;
     diagramColorMode?: 'light' | 'dark';
     onColorThemeApply?: (themeId: string, mode: 'light' | 'dark') => void;
-    /** The full D2 code string — used to derive the current direction */
+    /** The full D2 code string — used to derive the current direction and font sizes */
     currentD2Code?: string;
     /** Called when the user picks a new layout direction */
     onDirectionChange?: (direction: D2Direction) => void;
@@ -81,6 +81,8 @@ export interface DiagramCanvasToolbarProps {
     selectedLayoutEngine?: D2LayoutEngine;
     /** Called when the user picks a different layout engine */
     onLayoutEngineChange?: (engine: D2LayoutEngine) => void;
+    /** Called when font size is changed via the toolbar picker */
+    onFontSizeChange?: (nodeFontSize: string | null, connectionFontSize: string | null) => void;
 }
 
 export interface DiagramCanvasHeaderProps {
@@ -95,8 +97,8 @@ export interface DiagramCanvasHeaderProps {
     // View/Edit mode toggle
     viewMode?: ViewMode;
     onViewModeChange?: (mode: ViewMode) => void;
-    // Font size settings
-    onToggleFontSize?: () => void;
+    // Font size — applied directly via toolbar popover
+    onFontSizeChange?: (nodeFontSize: string | null, connectionFontSize: string | null) => void;
     // Color theme picker — null/undefined hides the picker (legacy diagrams with unknown theme)
     colorTheme?: string | null;
     diagramColorMode?: 'light' | 'dark';

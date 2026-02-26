@@ -1,8 +1,6 @@
 "use client";
 
 import { Copy, Maximize2 } from "lucide-react";
-import { ALargeSmallIcon } from 'lucide-react';
-import { FontIcon } from '@/components/ui/FontIcon';
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
@@ -166,7 +164,7 @@ export const DiagramCanvasHeader = ({
   onNextRevision,
   onRevertRevision,
   isReverting = false,
-  onToggleFontSize,
+  onFontSizeChange,
   colorTheme,
   diagramColorMode = 'light',
   onColorThemeApply,
@@ -178,7 +176,8 @@ export const DiagramCanvasHeader = ({
   const showToolbar = !!currentD2Code && (
     (!!colorTheme && colorTheme !== 'none' && !!onColorThemeApply) ||
     !!onDirectionChange ||
-    !!onLayoutEngineChange
+    !!onLayoutEngineChange ||
+    !!onFontSizeChange
   );
 
   return (
@@ -198,12 +197,7 @@ export const DiagramCanvasHeader = ({
             />
           )}
 
-          {/* Font Size Icon - Only show in Edit mode */}
-          {viewMode === 'code' && onToggleFontSize && (
-            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
-          )}
-
-          {/* Canvas Toolbar (color theme + direction + layout engine) */}
+          {/* Canvas Toolbar (color theme + direction + layout engine + font size) */}
           {showToolbar && (
             <DiagramCanvasToolbar
               colorTheme={colorTheme}
@@ -213,6 +207,7 @@ export const DiagramCanvasHeader = ({
               onDirectionChange={onDirectionChange}
               selectedLayoutEngine={selectedLayoutEngine}
               onLayoutEngineChange={onLayoutEngineChange}
+              onFontSizeChange={onFontSizeChange}
             />
           )}
 
@@ -283,12 +278,7 @@ export const DiagramCanvasHeader = ({
             />
           )}
 
-          {/* Font Size Icon - Only show in Edit mode (icon-only, larger) */}
-          {viewMode === 'code' && onToggleFontSize && (
-            <FontIcon onClick={onToggleFontSize} Icon={ALargeSmallIcon} title="Font Size" size={20} />
-          )}
-
-          {/* Canvas Toolbar (color theme + direction + layout engine) */}
+          {/* Canvas Toolbar (color theme + direction + layout engine + font size) */}
           {showToolbar && (
             <DiagramCanvasToolbar
               colorTheme={colorTheme}
@@ -298,6 +288,7 @@ export const DiagramCanvasHeader = ({
               onDirectionChange={onDirectionChange}
               selectedLayoutEngine={selectedLayoutEngine}
               onLayoutEngineChange={onLayoutEngineChange}
+              onFontSizeChange={onFontSizeChange}
             />
           )}
         </div>

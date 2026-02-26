@@ -23,6 +23,7 @@ import {
     D2_LAYOUT_LABELS,
     D2_LAYOUT_DESCRIPTIONS,
 } from "@/lib/d2-layout-utils";
+import { FontSizeToolbarPicker } from "./FontSizeToolbarPicker";
 import type { DiagramCanvasToolbarProps } from "./types";
 
 const TOOLTIP_DELAY = 400;
@@ -59,6 +60,7 @@ export function DiagramCanvasToolbar({
     onDirectionChange,
     selectedLayoutEngine = DEFAULT_LAYOUT_ENGINE,
     onLayoutEngineChange,
+    onFontSizeChange,
 }: DiagramCanvasToolbarProps) {
     const showColorThemePicker = !!colorTheme && colorTheme !== "none" && !!onColorThemeApply;
     const currentDirection = parseD2Direction(currentD2Code);
@@ -67,6 +69,7 @@ export function DiagramCanvasToolbar({
 
     const showSeparatorBeforeDirection = showColorThemePicker && !!onDirectionChange;
     const showSeparatorBeforeLayout = (showColorThemePicker || !!onDirectionChange) && !!onLayoutEngineChange;
+    const showSeparatorBeforeFontSize = (showColorThemePicker || !!onDirectionChange || !!onLayoutEngineChange) && !!onFontSizeChange;
 
     return (
         <TooltipProvider delayDuration={TOOLTIP_DELAY}>
@@ -223,6 +226,17 @@ export function DiagramCanvasToolbar({
                                 </TooltipProvider>
                             </PopoverContent>
                         </Popover>
+                    </>
+                )}
+
+                {/* ── Font size picker ── */}
+                {onFontSizeChange && (
+                    <>
+                        {showSeparatorBeforeFontSize && <ToolbarSeparator />}
+                        <FontSizeToolbarPicker
+                            currentD2Code={currentD2Code}
+                            onFontSizeChange={onFontSizeChange}
+                        />
                     </>
                 )}
             </Toolbar>
