@@ -25,7 +25,8 @@ import {
  * Extracts the raw value string from a "key: value" line.
  * Handles quoted values (double and single quotes) and unquoted values.
  */
-function extractValueFromLine(line: string, key: string): string | null {
+function extractValueFromLine(line: string | undefined, key: string): string | null {
+  if (line == null || typeof line !== 'string') return null;
   const trimmed = line.trim();
   const prefix = `${key}:`;
 
@@ -48,6 +49,7 @@ function extractValueFromLine(line: string, key: string): string | null {
 function detectContentIndent(lines: string[], startLine: number, endLine: number): string {
   for (let i = startLine + 1; i <= endLine; i++) {
     const line = lines[i];
+    if (line == null) continue;
     const trimmed = line.trim();
     if (trimmed === '' || trimmed === '}' || trimmed === '{') continue;
     const match = line.match(LEADING_WHITESPACE_REGEX);
@@ -126,8 +128,10 @@ function isDirectScopeLine(
  * Get a property value from lines within a range.
  */
 export function getProperty(lines: string[], startLine: number, endLine: number, property: string): string | null {
+  if (startLine < 0 || endLine < 0 || !lines?.length) return null;
   const key = propertyToLineKey(property);
   const safeEnd = Math.min(endLine, lines.length - 1);
+  if (startLine > safeEnd) return null;
 
   for (let i = startLine; i <= safeEnd; i++) {
     // Only read direct-scope properties for block selections.
@@ -145,17 +149,21 @@ export function getProperty(lines: string[], startLine: number, endLine: number,
  * If no block braces exist (single-line declaration), the line is expanded into a block.
  */
 export function setProperty(lines: string[], startLine: number, endLine: number, property: string, value: string): number {
+  if (startLine < 0 || endLine < 0 || !lines?.length) return 0;
   const key = propertyToLineKey(property);
-  const safeEnd = Math.min(endLine, lines.length - 1);
+  const safeEnd = Math.min(Math.max(endLine, 0), lines.length - 1);
+  if (startLine > safeEnd) return 0;
   const formatted = formatValue(property, value);
 
   // Try to find and replace existing property
   for (let i = startLine; i <= safeEnd; i++) {
+    const line = lines[i];
+    if (line == null) continue;
     // Only update direct-scope properties (avoid nested child blocks).
     if (!isDirectScopeLine(lines, startLine, i)) continue;
-    const trimmed = lines[i].trim();
+    const trimmed = line.trim();
     if (trimmed.startsWith(`${key}:`)) {
-      const indent = lines[i].match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
+      const indent = line.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
       lines[i] = `${indent}${key}: ${formatted}`;
       return 0; // no lines added
     }
@@ -165,7 +173,8 @@ export function setProperty(lines: string[], startLine: number, endLine: number,
   // Check if there's a block (look for closing brace)
   let closingBraceLine = -1;
   for (let i = safeEnd; i >= startLine; i--) {
-    if (lines[i].trim() === '}') {
+    const line = lines[i];
+    if (line != null && line.trim() === '}') {
       closingBraceLine = i;
       break;
     }
@@ -181,6 +190,7 @@ export function setProperty(lines: string[], startLine: number, endLine: number,
 
   // No block -- check if the first line has an inline brace
   const firstLine = lines[startLine];
+  if (firstLine == null) return 0;
   const trimmedFirst = firstLine.trim();
   if (trimmedFirst.includes('{') && trimmedFirst.includes('}')) {
     // Inline block like "myNode: Label { shape: rectangle }"
@@ -234,13 +244,17 @@ export function setProperty(lines: string[], startLine: number, endLine: number,
  * Returns the number of lines removed (negative).
  */
 export function removeProperty(lines: string[], startLine: number, endLine: number, property: string): number {
+  if (startLine < 0 || endLine < 0 || !lines?.length) return 0;
   const key = propertyToLineKey(property);
   const safeEnd = Math.min(endLine, lines.length - 1);
+  if (startLine > safeEnd) return 0;
 
   for (let i = startLine; i <= safeEnd; i++) {
+    const line = lines[i];
+    if (line == null) continue;
     // Only remove direct-scope properties (avoid nested child blocks).
     if (!isDirectScopeLine(lines, startLine, i)) continue;
-    const trimmed = lines[i].trim();
+    const trimmed = line.trim();
     if (trimmed.startsWith(`${key}:`)) {
       lines.splice(i, 1);
       return -1; // one line removed
@@ -264,7 +278,9 @@ export function replaceStyleValues(lines: string[], replacements: Record<string,
   }
 
   for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
+    const line = lines[i];
+    if (line == null) continue;
+    const trimmed = line.trim();
 
     // Only process style property lines and top-level color-bearing properties
     const isStyleProp = trimmed.startsWith(STYLE_PROPERTY_PREFIX);
@@ -279,10 +295,8 @@ export function replaceStyleValues(lines: string[], replacements: Record<string,
     const replacement = lowerMap.get(rawValue.toLowerCase());
 
     if (replacement !== undefined) {
-      // Replace the value portion, preserving indentation and key
-      const indent = lines[i].match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
+      const indent = line.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
       const keyPart = trimmed.slice(0, colonIdx + 1);
-      // Preserve quoting style from original
       const hadQuotes = trimmed.slice(colonIdx + 1).trim().startsWith('"');
       const newValue = hadQuotes ? ` "${replacement}"` : ` ${replacement}`;
       lines[i] = `${indent}${keyPart}${newValue}`;

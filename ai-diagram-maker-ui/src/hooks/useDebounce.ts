@@ -9,34 +9,46 @@ import { useEffect, useRef, useCallback } from 'react';
 export function useDebouncedCallback<T extends (...args: any[]) => any>(
     callback: T,
     delay: number
-): (...args: Parameters<T>) => void {
+): ((...args: Parameters<T>) => void) & { flush: () => void } {
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const callbackRef = useRef(callback);
+    const pendingArgsRef = useRef<Parameters<T> | null>(null);
 
     // Keep callback ref updated
     useEffect(() => {
         callbackRef.current = callback;
     }, [callback]);
 
-    // Cleanup on unmount
-    useEffect(() => {
-        return () => {
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
+    const flush = useCallback(() => {
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+            if (pendingArgsRef.current) {
+                callbackRef.current(...pendingArgsRef.current);
+                pendingArgsRef.current = null;
             }
-        };
+        }
     }, []);
 
-    return useCallback(
+    // On unmount, flush any pending call so edits are not lost
+    useEffect(() => {
+        return () => flush();
+    }, [flush]);
+
+    const debouncedFn = useCallback(
         (...args: Parameters<T>) => {
             if (timeoutRef.current) {
                 clearTimeout(timeoutRef.current);
             }
-
+            pendingArgsRef.current = args;
             timeoutRef.current = setTimeout(() => {
+                timeoutRef.current = null;
+                pendingArgsRef.current = null;
                 callbackRef.current(...args);
             }, delay);
         },
         [delay]
     );
+
+    return Object.assign(debouncedFn, { flush });
 }

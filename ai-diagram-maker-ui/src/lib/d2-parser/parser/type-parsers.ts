@@ -725,6 +725,7 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
     }
 
     const style: D2Style = {};
+    let blockLabel: string | undefined;
     let insideBlock = false;
     for (const line of lines) {
         const trimmed = line.trim();
@@ -736,12 +737,23 @@ export function parseEdge(code: string, startLine: number, endLine: number, sele
             insideBlock = false;
             continue;
         }
+        if (insideBlock && trimmed.startsWith(LABEL_PREFIX)) {
+            const labelValue = trimmed.slice(LABEL_PREFIX.length).trim();
+            const unquoted = (labelValue.startsWith('"') && labelValue.endsWith('"'))
+                || (labelValue.startsWith("'") && labelValue.endsWith("'"))
+                ? labelValue.slice(1, -1)
+                : labelValue;
+            blockLabel = unquoted;
+        }
         if (trimmed.startsWith(STYLE_PREFIX)) {
             const parsed = parseStyleFromLine(trimmed);
             if (parsed) {
                 style[parsed.key] = parsed.value;
             }
         }
+    }
+    if (blockLabel !== undefined) {
+        connection.label = blockLabel;
     }
     if (Object.keys(style).length > 0) {
         connection.style = style;

@@ -234,14 +234,17 @@ export function findClickedLabelExtract(
         return null;
     }
 
-    // Search for the label in edge lines
+    // Search for the label in edge lines - use findCompleteBlock so we get the full block
+    // (including block label:) which overrides inline label
     const allLines = d2Code.split(NEWLINE_SPLIT_REGEX);
     for (let i = 0; i < allLines.length; i++) {
         const line = allLines[i];
         if (!isEdgeLine(line)) continue;
 
         if (lineContainsLabel(line, clickedLabel)) {
-            return { code: line.trim(), startLine: i, endLine: i };
+            const { startLine, endLine } = findCompleteBlock(allLines, i);
+            const code = allLines.slice(startLine, endLine + 1).join('\n');
+            return { code, startLine, endLine };
         }
     }
 
@@ -275,7 +278,9 @@ export function findOccurrenceExtract(
 
     if (matches.length >= occIndex) {
         const chosen = matches[occIndex - 1];
-        return { code: allLines[chosen].trim(), startLine: chosen, endLine: chosen };
+        const { startLine, endLine } = findCompleteBlock(allLines, chosen);
+        const code = allLines.slice(startLine, endLine + 1).join('\n');
+        return { code, startLine, endLine };
     }
 
     return null;

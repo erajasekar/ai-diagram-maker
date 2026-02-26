@@ -23,7 +23,9 @@ export function updateMarkdownContent(
   endLine: number,
   newContent: string
 ): number {
+  if (startLine < 0 || endLine < 0 || !lines?.length) return 0;
   const safeEnd = Math.min(endLine, lines.length - 1);
+  if (startLine > safeEnd) return 0;
   
   // Find the markdown block boundaries
   let mdStartLine = -1;
@@ -32,6 +34,7 @@ export function updateMarkdownContent(
   
   for (let i = startLine; i <= safeEnd; i++) {
     const line = lines[i];
+    if (line == null) continue;
     const trimmed = line.trim();
     
     // Found start of markdown block
@@ -94,9 +97,10 @@ export function updateConnectionType(
   endLine: number,
   newConnectionType: string
 ): number {
-  if (startLine >= lines.length) return 0;
+  if (startLine < 0 || endLine < 0 || startLine >= lines.length) return 0;
   
   const line = lines[startLine];
+  if (line == null) return 0;
   const trimmed = line.trim();
   
   // Use the same complex regex used by the parser

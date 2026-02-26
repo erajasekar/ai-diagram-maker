@@ -32,8 +32,8 @@ export function BottomPropertiesPanel({
         diagramType
     );
 
-    // Don't show panel if nothing is selected
-    if (!element || !blockInfo) {
+    // Don't show panel if nothing is selected or if element is synthetic (no editable source)
+    if (!element || !blockInfo || blockInfo.synthetic) {
         return null;
     }
 
