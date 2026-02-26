@@ -24,7 +24,6 @@ const SHAPE_FONT_SIZE_PRESETS: readonly FontSizePreset[] = [
     { label: "M", value: "20" },
     { label: "L", value: "24" },
     { label: "XL", value: "28" },
-    { label: "XXL", value: "32" },
 ];
 
 const CONNECTION_FONT_SIZE_PRESETS: readonly FontSizePreset[] = [
@@ -32,7 +31,6 @@ const CONNECTION_FONT_SIZE_PRESETS: readonly FontSizePreset[] = [
     { label: "M", value: "18" },
     { label: "L", value: "22" },
     { label: "XL", value: "26" },
-    { label: "XXL", value: "30" },
 ];
 
 const DEFAULT_NODE_FONT_SIZE = "16";
@@ -204,7 +202,7 @@ export function FontSizeToolbarPicker({
             >
                 {/* Shape font size */}
                 <p className="text-xs text-muted-foreground mb-1.5 px-0.5">
-                    Shape Font Size
+                    Node Font Size
                 </p>
                 <PresetRow
                     presets={SHAPE_FONT_SIZE_PRESETS}
