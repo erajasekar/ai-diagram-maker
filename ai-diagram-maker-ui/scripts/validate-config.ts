@@ -34,9 +34,8 @@ function main() {
       console.log(`Supabase URL: ${rawConfig.NEXT_PUBLIC_SUPABASE_URL ? '✓ Set' : '✗ Missing'}`);
       console.log(`Supabase Key: ${rawConfig.NEXT_PUBLIC_SUPABASE_ANON_KEY ? '✓ Set' : '✗ Missing'}`);
       console.log(`D2 Layout (Client): ${rawConfig.NEXT_PUBLIC_D2_LAYOUT}`);
-      console.log(`D2 Theme (Client): ${rawConfig.NEXT_PUBLIC_D2_THEME}`);
       console.log(`D2 Layout (Server): ${rawConfig.D2_LAYOUT}`);
-      console.log(`D2 Theme (Server): ${rawConfig.D2_THEME}`);
+      console.log(`D2 Dark Theme ID (Server): ${rawConfig.D2_DARK_THEME_ID}`);
       console.log(`Max LLM Retry: ${rawConfig.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY}`);
       
       if (rawConfig.AI_PROVIDER === 'anthropic') {
