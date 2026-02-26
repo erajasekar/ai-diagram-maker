@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Input } from '@/components/ui/input';
 import { Palette, Frame } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { MarkdownEditPopover } from './popovers/MarkdownEditPopover';
@@ -13,7 +14,7 @@ import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
 /**
  * MarkdownPropertiesBar - Horizontal property editor for markdown blocks
  * 
- * Displays: Markdown Editor, Background Color (icon), Border Color (icon)
+ * Displays: Markdown Editor (inline ≤15 chars, popover >15 chars), Background Color (icon), Border Color (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function MarkdownPropertiesBar({
@@ -77,12 +78,21 @@ export function MarkdownPropertiesBar({
 
     return (
         <>
-            {/* Markdown Editor */}
+            {/* Markdown Editor: inline when ≤15 chars, popover when >15 chars */}
             <div className="flex items-center gap-2">
-                <MarkdownEditPopover
-                    value={content}
-                    onChange={handleContentChange}
-                />
+                {content.length <= 15 ? (
+                    <Input
+                        value={content}
+                        onChange={(e) => handleContentChange(e.target.value)}
+                        placeholder="Markdown content..."
+                        className="text-sm h-8 min-w-[120px]"
+                    />
+                ) : (
+                    <MarkdownEditPopover
+                        value={content}
+                        onChange={handleContentChange}
+                    />
+                )}
             </div>
 
             {/* Background Color - Icon with Tooltip */}
@@ -98,7 +108,7 @@ export function MarkdownPropertiesBar({
                 </div>
               </TooltipTrigger>
               <TooltipContent side="top" className="bg-primary text-primary-foreground">
-                <p className="font-medium">Background</p>
+                <p className="font-medium">Background Color</p>
               </TooltipContent>
             </Tooltip>
 
@@ -115,7 +125,7 @@ export function MarkdownPropertiesBar({
                 </div>
               </TooltipTrigger>
               <TooltipContent side="top" className="bg-primary text-primary-foreground">
-                <p className="font-medium">Border</p>
+                <p className="font-medium">Border Color</p>
               </TooltipContent>
             </Tooltip>
         </>

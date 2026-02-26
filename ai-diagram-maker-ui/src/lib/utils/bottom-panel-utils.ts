@@ -1,10 +1,15 @@
 import { DEFAULT_STYLES } from '@/lib/d2-parser/default-styles';
 
+/** Icon name for stroke color picker - matches label semantics (Line, Row, Body, Stroke) */
+export type StrokeIconName = 'minus' | 'rows3' | 'layout' | 'square';
+
 export interface NodeStyleUiMeta {
   fillLabel: string;
   strokeLabel: string;
   fillPlaceholder: string;
   strokePlaceholder: string;
+  /** Icon for stroke color - matches strokeLabel (Row→rows3, Body→layout, Stroke→square) */
+  strokeIcon: StrokeIconName;
 }
 
 export interface NodeResolvedStyleColors {
@@ -19,6 +24,7 @@ export function getNodeStyleUiMeta(shape?: string): NodeStyleUiMeta {
       strokeLabel: 'Body',
       fillPlaceholder: DEFAULT_STYLES.fontColor,
       strokePlaceholder: DEFAULT_STYLES.fill,
+      strokeIcon: 'layout',
     };
   }
 
@@ -28,6 +34,7 @@ export function getNodeStyleUiMeta(shape?: string): NodeStyleUiMeta {
       strokeLabel: 'Row',
       fillPlaceholder: DEFAULT_STYLES.fill,
       strokePlaceholder: DEFAULT_STYLES.fill,
+      strokeIcon: 'rows3',
     };
   }
 
@@ -36,6 +43,7 @@ export function getNodeStyleUiMeta(shape?: string): NodeStyleUiMeta {
     strokeLabel: 'Stroke',
     fillPlaceholder: DEFAULT_STYLES.fill,
     strokePlaceholder: DEFAULT_STYLES.stroke,
+    strokeIcon: 'square',
   };
 }
 

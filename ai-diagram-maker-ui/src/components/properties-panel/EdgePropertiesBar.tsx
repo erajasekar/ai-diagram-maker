@@ -6,7 +6,7 @@ import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Blend } from 'lucide-react';
+import { Minus } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { LineStylePopover } from './popovers/LineStylePopover';
 import { ArrowStylePopover } from './popovers/ArrowStylePopover';
@@ -18,7 +18,7 @@ import { DEFAULT_STYLES } from '@/lib/d2-parser/default-styles';
 /**
  * EdgePropertiesBar - Horizontal property editor for edges/connections
  * 
- * Displays: Label, Arrow Type (icon), Line Style (icon), Border Color (icon), Stroke Width (icon)
+ * Displays: Label, Arrow Type (icon), Line Style (icon), Line Color (icon), Stroke Width (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function EdgePropertiesBar({
@@ -117,7 +117,6 @@ export function EdgePropertiesBar({
         <>
             {/* Label Input - Only field with visible label */}
             <div className="flex items-center gap-2 min-w-[200px]">
-                <Label className="text-xs whitespace-nowrap">Label:</Label>
                 <Input
                     value={label}
                     onChange={(e) => handleLabelChange(e.target.value)}
@@ -156,20 +155,20 @@ export function EdgePropertiesBar({
               </TooltipContent>
             </Tooltip>
 
-            {/* Border Color - Icon with Tooltip */}
+            {/* Line Color - Icon with Tooltip */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <div>
                   <ColorPickerPopover
                     value={strokeColor}
                     onChange={handleStrokeChange}
-                    label="Border"
-                    icon={<Blend className="h-4 w-4" />}
+                    label="Line Color"
+                    icon={<Minus className="h-4 w-4" />}
                   />
                 </div>
               </TooltipTrigger>
               <TooltipContent side="top" className="bg-primary text-primary-foreground">
-                <p className="font-medium">Border</p>
+                <p className="font-medium">Line Color</p>
               </TooltipContent>
             </Tooltip>
 
