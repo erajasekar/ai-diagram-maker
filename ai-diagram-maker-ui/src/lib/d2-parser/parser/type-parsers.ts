@@ -582,7 +582,10 @@ function handleLayerNodeExtras(node: D2Node, code: string, startLine: number): v
     if (innerProps.innerShape) node.innerShape = innerProps.innerShape;
     if (innerProps.innerId) node.innerId = innerProps.innerId;
     if (Object.keys(innerProps.innerStyle).length > 0) node.innerStyle = innerProps.innerStyle;
-    if (innerProps.markdownContent) node.markdownContent = innerProps.markdownContent;
+    // Do NOT assign innerProps.markdownContent to the parent - that comes from a nested
+    // child and would incorrectly show "Edit Markdown" for parent nodes. Parent label
+    // comes from inline declaration (e.g. business: Business Logic Layer) or parent-level
+    // label: property, set by parseNodePropertiesFromLines/applyNodeProps.
 
     try {
         const nested = extractNestedChildren(code, startLine);
