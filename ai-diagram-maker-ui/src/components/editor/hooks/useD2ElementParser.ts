@@ -123,6 +123,14 @@ export function useD2ElementParser(
         }
 
         let idForParse = rawSelectedForParse || selectedDiagramId || '';
+        // For non-edge composite selections like "nodeId::Node Label",
+        // parse the node itself instead of treating it as a field.
+        if (idForParse.includes('::')) {
+            const leftPart = idForParse.split('::')[0];
+            if (leftPart && !leftPart.includes('->') && !leftPart.includes('<-') && !leftPart.includes('--')) {
+                idForParse = leftPart;
+            }
+        }
         const extractedCode = d2Code.split('\n').slice(finalExtract.startLine, finalExtract.endLine + 1).join('\n');
         if (diagramType === 'erd' && extractedCode.includes('shape: sql_table')) {
             idForParse = idForParse.split('::')[0];

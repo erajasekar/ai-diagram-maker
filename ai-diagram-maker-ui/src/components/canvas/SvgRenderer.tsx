@@ -239,15 +239,17 @@ export const SvgRenderer = ({
       }
     }
 
-    // Always try to pass label text for edge blocks if available
+    // Pass label text for edge blocks only (avoid converting node clicks into field-pattern IDs)
     if (id) {
       let compositeId = id;
+      const isEdgeId = isEdgePattern(id);
+
       // If this is an edge block click and label text is available, append it
-      if (!isTextClick && textContent && textContent.length > 0) {
+      if (isEdgeId && !isTextClick && textContent && textContent.length > 0) {
         compositeId = `${id}::${textContent}`;
 
         onElementClick(compositeId, false);
-      } else if (isTextClick && textContent) {
+      } else if (isEdgeId && isTextClick && textContent) {
         compositeId = `${id}::${textContent}`;
 
         onElementClick(compositeId, isTextClick);
