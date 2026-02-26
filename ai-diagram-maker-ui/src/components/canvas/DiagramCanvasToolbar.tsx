@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, GitBranch, Network } from "lucide-react";
+import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, Layers, Network } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -42,12 +42,12 @@ const DIRECTION_ICONS: Record<D2Direction, React.ElementType> = {
 };
 
 const LAYOUT_ENGINE_OPTIONS: { value: D2LayoutEngine; Icon: React.ElementType }[] = [
-    { value: "elk", Icon: GitBranch },
+    { value: "elk", Icon: Layers },
     { value: "dagre", Icon: Network },
 ];
 
 const LAYOUT_ENGINE_ICONS: Record<D2LayoutEngine, React.ElementType> = {
-    elk: GitBranch,
+    elk: Layers,
     dagre: Network,
 };
 
