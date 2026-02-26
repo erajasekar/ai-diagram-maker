@@ -9,13 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DEFAULT_COLOR_PALETTE } from '@/lib/constants/color-palette';
 import { cn } from '@/lib/utils';
-
-interface ColorPickerPopoverProps {
-  value: string;
-  onChange: (value: string) => void;
-  label?: string;
-  icon?: React.ReactNode;
-}
+import type { ColorPickerPopoverProps } from '../types';
+import { HEX_COLOR_REGEX } from '../regex';
+import { POPOVER_ICON_BUTTON_CLASS, POPOVER_SIDE, POPOVER_ALIGN, DEFAULT_DISPLAY_COLOR, CUSTOM_COLOR_PLACEHOLDER } from '../constants';
 
 /**
  * ColorPickerPopover - Icon-based color picker with palette
@@ -40,7 +36,7 @@ export function ColorPickerPopover({ value, onChange, label = 'Color', icon }: C
   };
 
   // Normalize color value for display
-  const displayColor = /^#[0-9a-fA-F]{6}$/i.test(value) ? value : '#FFFFFF';
+  const displayColor = HEX_COLOR_REGEX.test(value) ? value : DEFAULT_DISPLAY_COLOR;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -48,7 +44,7 @@ export function ColorPickerPopover({ value, onChange, label = 'Color', icon }: C
         <Button
           variant="outline"
           size="icon"
-          className="h-8 w-8 relative"
+          className={`${POPOVER_ICON_BUTTON_CLASS} relative`}
           aria-label={label}
         >
           {icon || <Pipette className="h-4 w-4" />}
@@ -59,8 +55,8 @@ export function ColorPickerPopover({ value, onChange, label = 'Color', icon }: C
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        side="top"
-        align="start"
+        side={POPOVER_SIDE}
+        align={POPOVER_ALIGN}
         className="w-[280px] p-3"
       >
         <div className="space-y-3">
@@ -145,7 +141,7 @@ export function ColorPickerPopover({ value, onChange, label = 'Color', icon }: C
                 type="text"
                 value={customValue}
                 onChange={(e) => handleCustomChange(e.target.value)}
-                placeholder="#000000"
+                placeholder={CUSTOM_COLOR_PLACEHOLDER}
                 className="text-sm font-mono h-8 flex-1"
               />
               <input

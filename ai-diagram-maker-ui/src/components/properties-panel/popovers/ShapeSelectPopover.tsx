@@ -8,11 +8,8 @@ import { Shapes } from 'lucide-react';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-
-interface ShapeSelectPopoverProps {
-    value: string;
-    onChange: (value: string) => void;
-}
+import type { ShapeSelectPopoverProps } from '../types';
+import { POPOVER_ICON_BUTTON_CLASS, POPOVER_SIDE, POPOVER_ALIGN } from '../constants';
 
 /**
  * ShapeSelectPopover - Icon-based shape selector
@@ -33,15 +30,15 @@ export function ShapeSelectPopover({ value, onChange }: ShapeSelectPopoverProps)
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className={POPOVER_ICON_BUTTON_CLASS}
                     aria-label="Shape"
                 >
                     <Shapes className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent
-                side="top"
-                align="start"
+                side={POPOVER_SIDE}
+                align={POPOVER_ALIGN}
                 className="w-[280px] p-2"
             >
                 <div className="grid grid-cols-5 gap-1.5 max-h-[200px] overflow-y-auto">

@@ -6,11 +6,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { FileText } from 'lucide-react';
-
-interface MarkdownEditPopoverProps {
-    value: string;
-    onChange: (value: string) => void;
-}
+import type { MarkdownEditPopoverProps } from '../types';
+import { POPOVER_SIDE, POPOVER_ALIGN, MARKDOWN_PLACEHOLDER } from '../constants';
 
 /**
  * MarkdownEditPopover - Dedicated markdown editor in a popover
@@ -59,7 +56,7 @@ export function MarkdownEditPopover({ value, onChange }: MarkdownEditPopoverProp
                         id="markdown-content"
                         value={localValue}
                         onChange={(e) => setLocalValue(e.target.value)}
-                        placeholder="Enter markdown content..."
+                        placeholder={MARKDOWN_PLACEHOLDER}
                         className="min-h-[200px] font-mono text-sm"
                     />
                     <div className="flex gap-2 justify-end">

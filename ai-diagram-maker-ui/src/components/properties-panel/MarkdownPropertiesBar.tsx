@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
-import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { Palette, Frame } from 'lucide-react';
@@ -10,6 +9,8 @@ import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { MarkdownEditPopover } from './popovers/MarkdownEditPopover';
 import type { PropertiesBarProps } from './types';
 import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
+import { usePropertySave } from './usePropertySave';
+import { MARKDOWN_INLINE_CHAR_THRESHOLD, MARKDOWN_PLACEHOLDER, MARKDOWN_INLINE_INPUT_CLASS, TOOLTIP_CONTENT_CLASS } from './constants';
 
 /**
  * MarkdownPropertiesBar - Horizontal property editor for markdown blocks
@@ -37,22 +38,7 @@ export function MarkdownPropertiesBar({
         setStrokeColor(markdownData.style?.stroke || '');
     }, [element.id]);
 
-    // Debounced autosave function
-    const debouncedSave = useDebouncedCallback(
-        (property: string, value: string) => {
-            const d2 = D2Code.parse(d2Code);
-            const selector = d2.at(blockInfo.startLine, blockInfo.endLine);
-
-            if (value) {
-                selector.set(property, value);
-            } else {
-                selector.remove(property);
-            }
-
-            onCodeUpdate(d2.toString());
-        },
-        500
-    );
+    const debouncedSave = usePropertySave(d2Code, blockInfo, onCodeUpdate);
 
     // Property change handlers
     const handleContentChange = (value: string) => {
@@ -78,14 +64,14 @@ export function MarkdownPropertiesBar({
 
     return (
         <>
-            {/* Markdown Editor: inline when ≤15 chars, popover when >15 chars */}
+            {/* Markdown Editor: inline when ≤threshold chars, popover when >threshold */}
             <div className="flex items-center gap-2">
-                {content.length <= 15 ? (
+                {content.length <= MARKDOWN_INLINE_CHAR_THRESHOLD ? (
                     <Input
                         value={content}
                         onChange={(e) => handleContentChange(e.target.value)}
-                        placeholder="Markdown content..."
-                        className="text-sm h-8 min-w-[120px]"
+                        placeholder={MARKDOWN_PLACEHOLDER}
+                        className={MARKDOWN_INLINE_INPUT_CLASS}
                     />
                 ) : (
                     <MarkdownEditPopover
@@ -107,7 +93,7 @@ export function MarkdownPropertiesBar({
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top" className="bg-primary text-primary-foreground">
+              <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
                 <p className="font-medium">Background Color</p>
               </TooltipContent>
             </Tooltip>
@@ -124,7 +110,7 @@ export function MarkdownPropertiesBar({
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top" className="bg-primary text-primary-foreground">
+              <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
                 <p className="font-medium">Border Color</p>
               </TooltipContent>
             </Tooltip>

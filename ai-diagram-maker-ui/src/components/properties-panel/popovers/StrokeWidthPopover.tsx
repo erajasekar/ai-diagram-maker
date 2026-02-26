@@ -8,19 +8,8 @@ import { Minus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-
-interface StrokeWidthPopoverProps {
-    value: string;
-    onChange: (value: string) => void;
-}
-
-const STROKE_WIDTH_PRESETS = [
-    { value: '1', label: 'Thin', preview: 'h-[1px]' },
-    { value: '2', label: 'Normal', preview: 'h-[2px]' },
-    { value: '3', label: 'Medium', preview: 'h-[3px]' },
-    { value: '4', label: 'Thick', preview: 'h-[4px]' },
-    { value: '6', label: 'Extra Thick', preview: 'h-[6px]' },
-];
+import type { StrokeWidthPopoverProps } from '../types';
+import { STROKE_WIDTH_PRESETS, POPOVER_ICON_BUTTON_CLASS, POPOVER_SIDE, POPOVER_ALIGN, INPUT_CLASS } from '../constants';
 
 /**
  * StrokeWidthPopover - Icon-based line thickness selector
@@ -48,15 +37,15 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className={POPOVER_ICON_BUTTON_CLASS}
                     aria-label="Stroke Width"
                 >
                     <Minus className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent
-                side="top"
-                align="start"
+                side={POPOVER_SIDE}
+                align={POPOVER_ALIGN}
                 className="w-[200px] p-3"
             >
                 <div className="space-y-3">
@@ -95,7 +84,7 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
                             value={customValue}
                             onChange={(e) => handleCustomChange(e.target.value)}
                             placeholder="Enter width"
-                            className="text-sm h-8"
+                            className={INPUT_CLASS}
                             min="1"
                             max="20"
                         />

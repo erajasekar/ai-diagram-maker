@@ -9,6 +9,7 @@ import { NodePropertiesBar } from './NodePropertiesBar';
 import { EdgePropertiesBar } from './EdgePropertiesBar';
 import { MarkdownPropertiesBar } from './MarkdownPropertiesBar';
 import type { BottomPropertiesPanelProps } from './types';
+import { PANEL_MAX_HEIGHT, CONTENT_EMBEDDED_CLASS, CONTENT_DEFAULT_CLASS } from './constants';
 
 /**
  * BottomPropertiesPanel - Main container for bottom properties editing
@@ -38,7 +39,7 @@ export function BottomPropertiesPanel({
 
     const content = (
         <TooltipProvider delayDuration={0}>
-            <div className={`flex items-center gap-4 overflow-x-auto ${embedded ? 'px-2 py-1 max-w-[78vw]' : 'px-6 py-3'}`}>
+            <div className={`flex items-center gap-4 overflow-x-auto ${embedded ? CONTENT_EMBEDDED_CLASS : CONTENT_DEFAULT_CLASS}`}>
                 {element.type === 'node' && (
                     <NodePropertiesBar
                         d2Code={d2Code}
@@ -76,7 +77,7 @@ export function BottomPropertiesPanel({
     return (
         <div
             className="fixed bottom-0 left-0 right-0 bg-background border-t border-border shadow-lg z-30"
-            style={{ maxHeight: '120px' }}
+            style={{ maxHeight: PANEL_MAX_HEIGHT }}
         >
             {content}
         </div>

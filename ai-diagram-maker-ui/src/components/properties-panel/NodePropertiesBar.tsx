@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { D2Code } from '@/lib/d2-document';
-import { useDebouncedCallback } from '@/hooks/useDebounce';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Paintbrush, Square, Rows3, Layout } from 'lucide-react';
@@ -13,6 +11,8 @@ import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
 import type { PropertiesBarProps } from './types';
 import type { D2Node } from '@/lib/d2-parser/types';
 import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-panel-utils';
+import { usePropertySave } from './usePropertySave';
+import { LABEL_INPUT_CLASS, LABEL_PLACEHOLDER, INPUT_CLASS, TOOLTIP_CONTENT_CLASS } from './constants';
 
 /**
  * NodePropertiesBar - Horizontal property editor for nodes
@@ -64,22 +64,7 @@ export function NodePropertiesBar({
     setStrokeWidth(nodeData.style?.strokeWidth?.toString() || '1');
   }, [element.id]);
 
-    // Debounced autosave function
-    const debouncedSave = useDebouncedCallback(
-        (property: string, value: string) => {
-            const d2 = D2Code.parse(d2Code);
-            const selector = d2.at(blockInfo.startLine, blockInfo.endLine);
-
-            if (value) {
-                selector.set(property, value);
-            } else {
-                selector.remove(property);
-            }
-
-            onCodeUpdate(d2.toString());
-        },
-        500
-    );
+    const debouncedSave = usePropertySave(d2Code, blockInfo, onCodeUpdate);
 
     // Property change handlers
     const handleLabelChange = (value: string) => {
@@ -113,12 +98,12 @@ export function NodePropertiesBar({
     return (
         <>
             {/* Label Input - Only field with visible label */}
-            <div className="flex items-center gap-2 min-w-[200px]">
+            <div className={LABEL_INPUT_CLASS}>
                 <Input
                     value={label}
                     onChange={(e) => handleLabelChange(e.target.value)}
-                    placeholder="Enter label"
-                    className="text-sm h-8"
+                    placeholder={LABEL_PLACEHOLDER}
+                    className={INPUT_CLASS}
                 />
             </div>
 
@@ -133,7 +118,7 @@ export function NodePropertiesBar({
               />
             </div>
           </TooltipTrigger>
-          <TooltipContent side="top" className="bg-primary text-primary-foreground">
+          <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
             <p className="font-medium">Shape</p>
           </TooltipContent>
         </Tooltip>
@@ -151,7 +136,7 @@ export function NodePropertiesBar({
             />
           </div>
         </TooltipTrigger>
-        <TooltipContent side="top" className="bg-primary text-primary-foreground">
+        <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
           <p className="font-medium">{styleUiMeta.fillLabel} color</p>
         </TooltipContent>
       </Tooltip>
@@ -168,7 +153,7 @@ export function NodePropertiesBar({
             />
           </div>
         </TooltipTrigger>
-        <TooltipContent side="top" className="bg-primary text-primary-foreground">
+        <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
           <p className="font-medium">{styleUiMeta.strokeLabel} Color</p>
         </TooltipContent>
       </Tooltip>
@@ -183,7 +168,7 @@ export function NodePropertiesBar({
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top" className="bg-primary text-primary-foreground">
+              <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
                 <p className="font-medium">Width</p>
               </TooltipContent>
             </Tooltip>

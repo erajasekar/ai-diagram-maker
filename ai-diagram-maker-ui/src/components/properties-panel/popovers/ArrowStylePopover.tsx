@@ -6,18 +6,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { MoveRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-interface ArrowStylePopoverProps {
-    value: string;
-    onChange: (value: string) => void;
-}
-
-const ARROW_STYLES = [
-    { value: '->', label: 'Forward', description: 'a → b' },
-    { value: '<-', label: 'Backward', description: 'a ← b' },
-    { value: '<->', label: 'Bidirectional', description: 'a ↔ b' },
-    { value: '--', label: 'Undirected', description: 'a — b' },
-];
+import type { ArrowStylePopoverProps } from '../types';
+import { ARROW_STYLES, POPOVER_ICON_BUTTON_CLASS, POPOVER_SIDE, POPOVER_ALIGN } from '../constants';
 
 /**
  * ArrowStylePopover - Icon-based connection type selector
@@ -38,15 +28,15 @@ export function ArrowStylePopover({ value, onChange }: ArrowStylePopoverProps) {
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className={POPOVER_ICON_BUTTON_CLASS}
                     aria-label="Arrow Type"
                 >
                     <MoveRight className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent
-                side="top"
-                align="start"
+                side={POPOVER_SIDE}
+                align={POPOVER_ALIGN}
                 className="w-[200px] p-2"
             >
                 <div className="flex gap-2 justify-center">

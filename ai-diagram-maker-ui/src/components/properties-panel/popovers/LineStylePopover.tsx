@@ -6,17 +6,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-interface LineStylePopoverProps {
-    value: string;
-    onChange: (value: string) => void;
-}
-
-const LINE_STYLE_PRESETS = [
-    { value: '', label: 'Solid', pattern: 'solid' },
-    { value: '3', label: 'Dashed', pattern: 'dashed' },
-    { value: '5', label: 'Long Dash', pattern: 'long-dashed' },
-];
+import type { LineStylePopoverProps } from '../types';
+import { LINE_STYLE_PRESETS, POPOVER_ICON_BUTTON_CLASS, POPOVER_SIDE, POPOVER_ALIGN } from '../constants';
 
 /**
  * LineStylePopover - Icon-based line style selector
@@ -37,15 +28,15 @@ export function LineStylePopover({ value, onChange }: LineStylePopoverProps) {
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className={POPOVER_ICON_BUTTON_CLASS}
                     aria-label="Line Style"
                 >
                     <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent
-                side="top"
-                align="start"
+                side={POPOVER_SIDE}
+                align={POPOVER_ALIGN}
                 className="w-[180px] p-2"
             >
                 <div className="flex gap-2 justify-center">
