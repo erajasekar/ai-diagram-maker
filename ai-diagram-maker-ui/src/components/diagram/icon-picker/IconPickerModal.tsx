@@ -56,17 +56,20 @@ export function IconPickerModal({
   useEffect(() => {
     resetState();
 
-    // Pre-fill search query with current icon name if available
+    // Pre-fill search query: prefer icon name from URL, else node label, else node ID
+    const cleanNodeId = nodeId?.includes('::') ? nodeId.substring(0, nodeId.indexOf('::')) : nodeId;
+
     if (currentIconUrl) {
       const iconName = extractIconNameFromUrl(currentIconUrl);
       if (iconName) {
         setSearchQuery(iconName);
       }
-    } else if (nodeId && d2Code) {
-      // If no icon but we have a node ID, extract the node label
-      const { label: nodeLabel } = extractNodeInfo(d2Code, nodeId);
-      if (nodeLabel) {
-        setSearchQuery(nodeLabel);
+    } else if (cleanNodeId && d2Code) {
+      const { label: nodeLabel } = extractNodeInfo(d2Code, cleanNodeId);
+      // Use explicit label, or fall back to node ID (the default display name in D2)
+      const searchTerm = nodeLabel || cleanNodeId;
+      if (searchTerm) {
+        setSearchQuery(searchTerm);
       }
     }
   }, [nodeId]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -24,6 +24,7 @@ import { useDiagramTitle } from '@/hooks/useDiagramTitle';
 import { useIconPicker } from '@/hooks/useIconPicker';
 import { getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 import { nodeHasIcon } from '@/lib/services/d2-node-extraction';
+import { extractNodeIcon } from '@/lib/d2-parser/icon-replacer';
 import { hasChildren } from '@/lib/services/icon-shape-optimizer';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
@@ -1039,7 +1040,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   selectedNodeId={d2Processor.selectedDiagramId}
                   hasIcon={nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)}
                   isPickerOpen={iconPicker.isOpen}
-                  currentIconUrl={iconPicker.currentIconUrl}
+                  currentIconUrl={
+                    extractNodeIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) ??
+                    iconPicker.currentIconUrl
+                  }
                   d2Code={d2Processor.editableD2Code}
                   showIconActions={canShowIconActions}
                   selectedDiagramId={d2Processor.selectedDiagramId}
