@@ -3,25 +3,17 @@ import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
 import { config } from '@/lib/config';
 
-const getD2Config = () => {
-  const d2Config = config.d2.server;
-  return {
-    layout: d2Config.layout,
-    theme: d2Config.theme
-  };
-};
-
 const getCompileOptions = (): CompileOptions => ({
-  layout: getD2Config().layout,
+  layout: config.d2.server.layout,
 });
 
-const getRenderOptions = () => ({
-  themeID: getD2Config().theme
+const getRenderOptions = (colorMode?: 'light' | 'dark') => ({
+  darkThemeID: colorMode === 'dark' ? config.d2.darkThemeId : 0,
 });
 
 export async function POST(request: NextRequest) {
   try {
-    const { d2Code } = await request.json();
+    const { d2Code, colorMode } = await request.json();
 
     if (!d2Code) {
       return NextResponse.json(
@@ -39,8 +31,7 @@ export async function POST(request: NextRequest) {
       const result = await d2.compile(d2Code, getCompileOptions() as any);
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, getRenderOptions());
-      console.log("Render options:", getRenderOptions());
+      const svg = await d2.render(result.diagram, getRenderOptions(colorMode));
 
       return NextResponse.json({ svg });
     } catch (compilationError: unknown) {
@@ -70,4 +61,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-

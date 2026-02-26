@@ -83,8 +83,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   // Ref holding the current color theme — updated synchronously on every render
   // so compileD2Code always picks up the latest palette without needing it in deps
-  const colorThemeRef = useRef<{ mode: 'light' | 'dark'; palette: typeof colorThemePalette } | null>(null);
-  colorThemeRef.current = { mode: diagramColorMode, palette: colorThemePalette };
+  const colorThemeRef = useRef<{ mode: 'light' | 'dark' } | null>(null);
+  colorThemeRef.current = { mode: diagramColorMode };
 
   // Ref holding the effective theme ID for DB saving (never null — always falls back to selectedColorTheme)
   const colorThemeIdForSaveRef = useRef<string>(selectedColorTheme);

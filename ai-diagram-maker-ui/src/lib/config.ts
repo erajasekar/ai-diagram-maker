@@ -41,9 +41,8 @@ interface EnvironmentConfig {
 
   // D2 Configuration
   NEXT_PUBLIC_D2_LAYOUT: 'dagre' | 'elk';
-  NEXT_PUBLIC_D2_THEME: number;
   D2_LAYOUT: 'dagre' | 'elk';
-  D2_THEME: number;
+  D2_DARK_THEME_ID: number;
   D2_API_MCP_SERVER_URL: string;
 
   // Application Configuration
@@ -154,9 +153,8 @@ function loadConfig(): EnvironmentConfig {
       DATABASE_URL: undefined,
       USE_PRISMA_ACCELERATE: false,
       NEXT_PUBLIC_D2_LAYOUT: 'dagre',
-      NEXT_PUBLIC_D2_THEME: 0,
       D2_LAYOUT: 'dagre',
-      D2_THEME: 0,
+      D2_DARK_THEME_ID: 200,
       D2_API_MCP_SERVER_URL: 'https://d2mcp-production.up.railway.app/mcp',
       NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY: 3,
 
@@ -248,9 +246,8 @@ function loadConfig(): EnvironmentConfig {
 
     // D2 Configuration
     NEXT_PUBLIC_D2_LAYOUT: validateEnum('NEXT_PUBLIC_D2_LAYOUT', process.env.NEXT_PUBLIC_D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
-    NEXT_PUBLIC_D2_THEME: parseInt(process.env.NEXT_PUBLIC_D2_THEME || '0'),
     D2_LAYOUT: validateEnum('D2_LAYOUT', process.env.D2_LAYOUT, ['dagre', 'elk'] as const, 'dagre'),
-    D2_THEME: parseInt(process.env.D2_THEME || '0'),
+    D2_DARK_THEME_ID: parseInt(process.env.D2_DARK_THEME_ID || '200'),
     D2_API_MCP_SERVER_URL: process.env.D2_API_MCP_SERVER_URL || 'https://d2mcp-production.up.railway.app/mcp',
 
     // Application Configuration
@@ -464,12 +461,11 @@ class ConfigProxy {
     return {
       client: {
         layout: cfg.NEXT_PUBLIC_D2_LAYOUT,
-        theme: cfg.NEXT_PUBLIC_D2_THEME,
       },
       server: {
         layout: cfg.D2_LAYOUT,
-        theme: cfg.D2_THEME,
       },
+      darkThemeId: cfg.D2_DARK_THEME_ID,
       mcpServerUrl: cfg.D2_API_MCP_SERVER_URL,
     };
   }
