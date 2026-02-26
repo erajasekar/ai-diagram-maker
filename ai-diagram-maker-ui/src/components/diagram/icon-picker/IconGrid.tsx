@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import type { IconGridProps } from '@/lib/types/icon-picker.types';
 import { ICON_PICKER_UI_CONFIG } from '@/lib/constants/icon-picker-constants';
+import { normalizeIconUrlForCompare } from '@/lib/utils/icon-picker-utils';
 
 export const IconGrid = React.memo(function IconGrid({
   icons,
@@ -23,6 +24,7 @@ export const IconGrid = React.memo(function IconGrid({
   onShowAll,
 }: IconGridProps) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const normalizedSelectedIconUrl = normalizeIconUrlForCompare(selectedIconUrl);
 
   useEffect(() => {
     if (!hasMore || !onLoadMore) return;
@@ -87,7 +89,7 @@ export const IconGrid = React.memo(function IconGrid({
           <IconCard
             key={`${icon.source}-${icon.id}`}
             icon={icon}
-            isSelected={selectedIconUrl === icon.url}
+            isSelected={normalizedSelectedIconUrl === normalizeIconUrlForCompare(icon.url)}
             onClick={onSelectIcon}
             variant="default"
           />

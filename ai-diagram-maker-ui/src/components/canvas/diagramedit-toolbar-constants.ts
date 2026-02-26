@@ -6,8 +6,8 @@
  * DiagramEditToolbar UI constants
  */
 export const DIAGRAM_EDIT_TOOLBAR = {
-  /** Delay before showing tooltips (ms) */
-  TOOLTIP_DELAY: 400,
+  /** Delay before showing tooltips (ms) - fast like icon picker */
+  TOOLTIP_DELAY: 100,
   /** Z-index for the floating toolbar */
   Z_INDEX: 40,
   /** Default bottom position from viewport edge */

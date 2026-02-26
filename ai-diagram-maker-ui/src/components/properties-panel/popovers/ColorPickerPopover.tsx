@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Pipette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DEFAULT_COLOR_PALETTE } from '@/lib/constants/color-palette';
@@ -13,6 +14,7 @@ interface ColorPickerPopoverProps {
   value: string;
   onChange: (value: string) => void;
   label?: string;
+  icon?: React.ReactNode;
 }
 
 /**
@@ -23,7 +25,7 @@ interface ColorPickerPopoverProps {
  * - Custom color input
  * - Native color picker
  */
-export function ColorPickerPopover({ value, onChange, label = 'Color' }: ColorPickerPopoverProps) {
+export function ColorPickerPopover({ value, onChange, label = 'Color', icon }: ColorPickerPopoverProps) {
   const [open, setOpen] = useState(false);
   const [customValue, setCustomValue] = useState(value);
 
@@ -49,9 +51,9 @@ export function ColorPickerPopover({ value, onChange, label = 'Color' }: ColorPi
           className="h-8 w-8 relative"
           aria-label={label}
         >
-          <Pipette className="h-4 w-4" />
+          {icon || <Pipette className="h-4 w-4" />}
           <div 
-            className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-sm border border-border"
+            className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border border-border"
             style={{ backgroundColor: displayColor }}
           />
         </Button>
@@ -67,18 +69,21 @@ export function ColorPickerPopover({ value, onChange, label = 'Color' }: ColorPi
             <Label className="text-xs text-muted-foreground">Primary Colors</Label>
             <div className="grid grid-cols-8 gap-1.5">
               {DEFAULT_COLOR_PALETTE.primary.map((color) => (
-                <button
-                  key={color}
-                  onClick={() => handleColorSelect(color)}
-                  className={cn(
-                    "w-7 h-7 rounded border-2 transition-all hover:scale-110",
-                    value.toUpperCase() === color.toUpperCase() 
-                      ? "border-primary ring-2 ring-primary ring-offset-1" 
-                      : "border-border"
-                  )}
-                  style={{ backgroundColor: color }}
-                  title={color}
-                />
+                <Tooltip key={color}>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => handleColorSelect(color)}
+                      className={cn(
+                        "w-7 h-7 rounded-full border-2 transition-all hover:scale-110",
+                        value.toUpperCase() === color.toUpperCase()
+                          ? "border-primary ring-2 ring-primary ring-offset-1"
+                          : "border-border"
+                      )}
+                      style={{ backgroundColor: color }}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent side="top">{color}</TooltipContent>
+                </Tooltip>
               ))}
             </div>
           </div>
@@ -87,18 +92,21 @@ export function ColorPickerPopover({ value, onChange, label = 'Color' }: ColorPi
             <Label className="text-xs text-muted-foreground">Grayscale</Label>
             <div className="grid grid-cols-8 gap-1.5">
               {DEFAULT_COLOR_PALETTE.grayscale.map((color) => (
-                <button
-                  key={color}
-                  onClick={() => handleColorSelect(color)}
-                  className={cn(
-                    "w-7 h-7 rounded border-2 transition-all hover:scale-110",
-                    value.toUpperCase() === color.toUpperCase() 
-                      ? "border-primary ring-2 ring-primary ring-offset-1" 
-                      : "border-border"
-                  )}
-                  style={{ backgroundColor: color }}
-                  title={color}
-                />
+                <Tooltip key={color}>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => handleColorSelect(color)}
+                      className={cn(
+                        "w-7 h-7 rounded-full border-2 transition-all hover:scale-110",
+                        value.toUpperCase() === color.toUpperCase()
+                          ? "border-primary ring-2 ring-primary ring-offset-1"
+                          : "border-border"
+                      )}
+                      style={{ backgroundColor: color }}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent side="top">{color}</TooltipContent>
+                </Tooltip>
               ))}
             </div>
           </div>
@@ -107,18 +115,21 @@ export function ColorPickerPopover({ value, onChange, label = 'Color' }: ColorPi
             <Label className="text-xs text-muted-foreground">Pastels</Label>
             <div className="grid grid-cols-8 gap-1.5">
               {DEFAULT_COLOR_PALETTE.pastels.map((color) => (
-                <button
-                  key={color}
-                  onClick={() => handleColorSelect(color)}
-                  className={cn(
-                    "w-7 h-7 rounded border-2 transition-all hover:scale-110",
-                    value.toUpperCase() === color.toUpperCase() 
-                      ? "border-primary ring-2 ring-primary ring-offset-1" 
-                      : "border-border"
-                  )}
-                  style={{ backgroundColor: color }}
-                  title={color}
-                />
+                <Tooltip key={color}>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => handleColorSelect(color)}
+                      className={cn(
+                        "w-7 h-7 rounded-full border-2 transition-all hover:scale-110",
+                        value.toUpperCase() === color.toUpperCase()
+                          ? "border-primary ring-2 ring-primary ring-offset-1"
+                          : "border-border"
+                      )}
+                      style={{ backgroundColor: color }}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent side="top">{color}</TooltipContent>
+                </Tooltip>
               ))}
             </div>
           </div>

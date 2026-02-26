@@ -6,6 +6,7 @@ import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Paintbrush, Square } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { ShapeSelectPopover } from './popovers/ShapeSelectPopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
@@ -16,7 +17,7 @@ import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-p
 /**
  * NodePropertiesBar - Horizontal property editor for nodes
  * 
- * Displays: Label, Shape (icon), Fill Color (icon), Stroke Color (icon), Stroke Width (icon)
+ * Displays: Label, Shape (icon), Fill Color (icon), Border Color (icon), Stroke Width (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function NodePropertiesBar({
@@ -130,7 +131,7 @@ export function NodePropertiesBar({
               />
             </div>
           </TooltipTrigger>
-          <TooltipContent side="top">
+          <TooltipContent side="top" className="bg-primary text-primary-foreground">
             <p className="font-medium">Shape</p>
           </TooltipContent>
         </Tooltip>
@@ -144,27 +145,29 @@ export function NodePropertiesBar({
               value={fillColor}
               onChange={handleFillChange}
               label={styleUiMeta.fillLabel}
+              icon={<Paintbrush className="h-4 w-4" />}
             />
           </div>
         </TooltipTrigger>
-        <TooltipContent side="top">
+        <TooltipContent side="top" className="bg-primary text-primary-foreground">
           <p className="font-medium">{styleUiMeta.fillLabel}</p>
         </TooltipContent>
       </Tooltip>
 
-      {/* Stroke Color - Icon with Tooltip */}
+      {/* Border Color - Icon with Tooltip */}
       <Tooltip>
         <TooltipTrigger asChild>
           <div>
             <ColorPickerPopover
               value={strokeColor}
               onChange={handleStrokeChange}
-              label={styleUiMeta.strokeLabel}
+              label="Border"
+              icon={<Square className="h-4 w-4" />}
             />
           </div>
         </TooltipTrigger>
-        <TooltipContent side="top">
-          <p className="font-medium">{styleUiMeta.strokeLabel}</p>
+        <TooltipContent side="top" className="bg-primary text-primary-foreground">
+          <p className="font-medium">Border</p>
         </TooltipContent>
       </Tooltip>
 
@@ -178,7 +181,7 @@ export function NodePropertiesBar({
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
+              <TooltipContent side="top" className="bg-primary text-primary-foreground">
                 <p className="font-medium">Width</p>
               </TooltipContent>
             </Tooltip>

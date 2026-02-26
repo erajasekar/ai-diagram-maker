@@ -66,3 +66,17 @@ export function formatIconUrlForDisplay(iconUrl: string): string {
     return iconUrl;
   }
 }
+
+/**
+ * Normalize icon URL for reliable selection comparison.
+ * Handles encoded/decoded variants and case differences.
+ */
+export function normalizeIconUrlForCompare(iconUrl: string | null | undefined): string {
+  if (!iconUrl) return '';
+
+  try {
+    return decodeURIComponent(iconUrl).trim().toLowerCase();
+  } catch {
+    return iconUrl.trim().toLowerCase();
+  }
+}

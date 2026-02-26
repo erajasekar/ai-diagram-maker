@@ -7,6 +7,7 @@ import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { config } from "@/lib/config";
 
 const inter = Inter({
@@ -76,7 +77,9 @@ export default function RootLayout({
           >
             <ReactQueryProvider>
               <SWRProvider>
-                {children}
+                <TooltipProvider delayDuration={0}>
+                  {children}
+                </TooltipProvider>
               </SWRProvider>
             </ReactQueryProvider>
             <Toaster richColors position="top-center" />

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Shapes } from 'lucide-react';
 import { D2_SHAPES } from '@/lib/d2-parser/constants';
 import Image from 'next/image';
@@ -41,28 +42,31 @@ export function ShapeSelectPopover({ value, onChange }: ShapeSelectPopoverProps)
             <PopoverContent
                 side="top"
                 align="start"
-                className="w-[360px] p-2"
+                className="w-[280px] p-2"
             >
-                <div className="grid grid-cols-3 gap-2 max-h-[300px] overflow-y-auto">
+                <div className="grid grid-cols-5 gap-1.5 max-h-[200px] overflow-y-auto">
                     {D2_SHAPES.map((shape) => (
-                        <button
-                            key={shape}
-                            onClick={() => handleSelect(shape)}
-                            className={cn(
-                                "flex flex-col items-center gap-2 p-2 rounded hover:bg-accent",
-                                "border border-transparent transition-colors",
-                                value === shape && "bg-accent border-primary"
-                            )}
-                        >
-                            <Image
-                                src={`/shapes/${shape}.svg`}
-                                alt={shape}
-                                width={32}
-                                height={32}
-                                className="w-8 h-8 object-contain bg-white rounded border border-gray-200"
-                            />
-                            <span className="text-xs text-center">{shape}</span>
-                        </button>
+                        <Tooltip key={shape}>
+                            <TooltipTrigger asChild>
+                                <button
+                                    onClick={() => handleSelect(shape)}
+                                    className={cn(
+                                        "p-1.5 rounded hover:bg-accent",
+                                        "border-2 transition-all hover:scale-105",
+                                        value === shape && "bg-accent border-primary"
+                                    )}
+                                >
+                                    <Image
+                                        src={`/shapes/${shape}.svg`}
+                                        alt={shape}
+                                        width={24}
+                                        height={24}
+                                        className="w-6 h-6 object-contain"
+                                    />
+                                </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">{shape}</TooltipContent>
+                        </Tooltip>
                     ))}
                 </div>
             </PopoverContent>

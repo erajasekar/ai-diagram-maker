@@ -3,6 +3,7 @@
 import React from 'react';
 import { useD2ElementParser } from '@/components/editor/hooks/useD2ElementParser';
 import { getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
+import { TooltipProvider } from '@/components/ui/tooltip';
 // Property bar components
 import { NodePropertiesBar } from './NodePropertiesBar';
 import { EdgePropertiesBar } from './EdgePropertiesBar';
@@ -36,34 +37,36 @@ export function BottomPropertiesPanel({
     }
 
     const content = (
-        <div className={`flex items-center gap-4 overflow-x-auto ${embedded ? 'px-2 py-1 max-w-[78vw]' : 'px-6 py-3'}`}>
-            {element.type === 'node' && (
-                <NodePropertiesBar
-                    d2Code={d2Code}
-                    element={element}
-                    blockInfo={blockInfo}
-                    onCodeUpdate={onCodeUpdate}
-                />
-            )}
+        <TooltipProvider delayDuration={0}>
+            <div className={`flex items-center gap-4 overflow-x-auto ${embedded ? 'px-2 py-1 max-w-[78vw]' : 'px-6 py-3'}`}>
+                {element.type === 'node' && (
+                    <NodePropertiesBar
+                        d2Code={d2Code}
+                        element={element}
+                        blockInfo={blockInfo}
+                        onCodeUpdate={onCodeUpdate}
+                    />
+                )}
 
-            {element.type === 'edge' && (
-                <EdgePropertiesBar
-                    d2Code={d2Code}
-                    element={element}
-                    blockInfo={blockInfo}
-                    onCodeUpdate={onCodeUpdate}
-                />
-            )}
+                {element.type === 'edge' && (
+                    <EdgePropertiesBar
+                        d2Code={d2Code}
+                        element={element}
+                        blockInfo={blockInfo}
+                        onCodeUpdate={onCodeUpdate}
+                    />
+                )}
 
-            {element.type === 'markdown' && (
-                <MarkdownPropertiesBar
-                    d2Code={d2Code}
-                    element={element}
-                    blockInfo={blockInfo}
-                    onCodeUpdate={onCodeUpdate}
-                />
-            )}
-        </div>
+                {element.type === 'markdown' && (
+                    <MarkdownPropertiesBar
+                        d2Code={d2Code}
+                        element={element}
+                        blockInfo={blockInfo}
+                        onCodeUpdate={onCodeUpdate}
+                    />
+                )}
+            </div>
+        </TooltipProvider>
     );
 
     if (embedded) {

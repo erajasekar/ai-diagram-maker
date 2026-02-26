@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { MoveRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -46,25 +47,25 @@ export function ArrowStylePopover({ value, onChange }: ArrowStylePopoverProps) {
             <PopoverContent
                 side="top"
                 align="start"
-                className="w-[220px] p-2"
+                className="w-[200px] p-2"
             >
-                <div className="space-y-1">
+                <div className="flex gap-2 justify-center">
                     {ARROW_STYLES.map((arrow) => (
-                        <button
-                            key={arrow.value}
-                            onClick={() => handleSelect(arrow.value)}
-                            className={cn(
-                                "w-full flex items-center gap-3 p-2 rounded hover:bg-accent",
-                                "border border-transparent transition-colors",
-                                value === arrow.value && "bg-accent border-primary"
-                            )}
-                        >
-                            <div className="flex-1 flex flex-col items-start">
-                                <span className="text-sm">{arrow.label}</span>
-                                <span className="text-xs text-muted-foreground">{arrow.description}</span>
-                            </div>
-                            <span className="text-xs text-muted-foreground font-mono">{arrow.value}</span>
-                        </button>
+                        <Tooltip key={arrow.value}>
+                            <TooltipTrigger asChild>
+                                <button
+                                    onClick={() => handleSelect(arrow.value)}
+                                    className={cn(
+                                        "p-2 rounded hover:bg-accent flex items-center justify-center",
+                                        "border-2 transition-all w-12 h-10 text-lg font-bold",
+                                        value === arrow.value && "bg-accent border-primary"
+                                    )}
+                                >
+                                    {arrow.description.split(' ')[1]}
+                                </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">{arrow.label}</TooltipContent>
+                        </Tooltip>
                     ))}
                 </div>
             </PopoverContent>

@@ -30,7 +30,13 @@ export const SvgRenderer = ({
         icon.classList.remove('icon-highlighted');
         (icon as HTMLElement).style.outline = '';
         (icon as HTMLElement).style.outlineOffset = '';
-        (icon as HTMLElement).style.borderRadius = '';
+        (icon as HTMLElement).style.filter = '';
+        
+        // Also reset parent group filter if present
+        const parentG = icon.parentElement;
+        if (parentG && parentG.tagName.toLowerCase() === 'g') {
+          (parentG as HTMLElement).style.filter = '';
+        }
       });
       return;
     }
@@ -44,7 +50,13 @@ export const SvgRenderer = ({
       // Reset inline styles
       (el as HTMLElement).style.outline = '';
       (el as HTMLElement).style.outlineOffset = '';
-      (el as HTMLElement).style.borderRadius = '';
+      (el as HTMLElement).style.filter = '';
+      
+      // Also reset parent group filter if present
+      const parentG = el.parentElement;
+      if (parentG && parentG.tagName.toLowerCase() === 'g') {
+        (parentG as HTMLElement).style.filter = '';
+      }
     });
 
     // Find all SVG image elements (icons)
@@ -66,9 +78,31 @@ export const SvgRenderer = ({
     console.log('   Local ID:', localNodeId);
     console.log('   Total icons found:', allIcons.length);
 
-    let matched = false;
+    const isMatchingNodeId = (nodeId: string | null) =>
+      !!nodeId && (
+        nodeId === cleanSelectedId ||
+        nodeId === localNodeId ||
+        nodeId === selectedDiagramId ||
+        cleanSelectedId.endsWith(nodeId) ||
+        cleanSelectedId.endsWith('.' + nodeId)
+      );
+
+    const isLikelyVisibleIcon = (icon: Element) => {
+      // Skip non-rendered SVG sections (defs, masks, patterns, symbols, markers, clip paths)
+      if (icon.closest('defs, mask, pattern, symbol, marker, clipPath')) return false;
+
+      const computed = window.getComputedStyle(icon);
+      if (computed.display === 'none' || computed.visibility === 'hidden') return false;
+      if (parseFloat(computed.opacity || '1') <= 0) return false;
+
+      const rect = (icon as SVGGraphicsElement).getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+
+    const matchingIcons: SVGElement[] = [];
     for (const icon of allIcons) {
-      const nodeId = getNodeIdFromSvgElement(icon as SVGElement);
+      const svgIcon = icon as SVGElement;
+      const nodeId = getNodeIdFromSvgElement(svgIcon);
 
       // Debug: Log all available attributes for this icon element
       if (!nodeId) {
@@ -84,30 +118,29 @@ export const SvgRenderer = ({
 
       console.log('   Checking icon nodeId:', nodeId);
 
-      // Try multiple matching strategies
-      if (nodeId && (
-        nodeId === cleanSelectedId ||
-        nodeId === localNodeId ||
-        nodeId === selectedDiagramId ||
-        // Try matching with full nested path
-        cleanSelectedId.endsWith(nodeId) ||
-        // Try matching local node at the end of nested path
-        cleanSelectedId.endsWith('.' + nodeId)
-      )) {
-        console.log('   ✅ MATCHED! Highlighting icon with nodeId:', nodeId);
-
-        // Apply border box styling (SVG-compatible)
-        icon.style.outline = '4px solid #8b5cf6';
-        icon.style.outlineOffset = '4px';
-        icon.style.borderRadius = '4px';
-        icon.classList.add('icon-highlighted');
-
-        matched = true;
-        break;
+      if (isMatchingNodeId(nodeId)) {
+        matchingIcons.push(svgIcon);
       }
     }
 
-    if (!matched) {
+    const iconToHighlight =
+      matchingIcons.find((icon) => isLikelyVisibleIcon(icon)) ?? matchingIcons[0];
+
+    if (iconToHighlight) {
+      const matchedNodeId = getNodeIdFromSvgElement(iconToHighlight);
+      console.log('   ✅ MATCHED! Highlighting icon with nodeId:', matchedNodeId);
+
+      const parentG = iconToHighlight.parentElement;
+      iconToHighlight.style.filter = 'drop-shadow(0 0 0 4px #0ea5a4) drop-shadow(0 0 8px #0ea5a4)';
+      iconToHighlight.style.outline = '4px solid #0ea5a4';
+      iconToHighlight.style.outlineOffset = '4px';
+
+      if (parentG && parentG.tagName.toLowerCase() === 'g') {
+        parentG.style.filter = 'drop-shadow(0 0 0 4px #0ea5a4) drop-shadow(0 0 8px #0ea5a4)';
+      }
+
+      iconToHighlight.classList.add('icon-highlighted');
+    } else {
       console.log('   ❌ No matching icon found');
     }
   }, [selectedDiagramId, compiledSvg, svgWrapperRef, highlightTrigger]);

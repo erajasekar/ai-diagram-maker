@@ -86,6 +86,8 @@ export function useIconPicker({
 
       // Update code
       onCodeUpdate(updatedCode);
+      // Update local current icon immediately so selection state is in sync
+      setCurrentIconUrl(iconUrl);
 
       // Notify callback if provided
       if (onIconReplaced) {

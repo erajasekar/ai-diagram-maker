@@ -1032,8 +1032,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             {viewMode === 'code'
               && d2Processor.selectedDiagramId
               && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId
-              && (nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)
-                || !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
               && (
                 <DiagramEditToolbar
                   selectedNodeId={d2Processor.selectedDiagramId}
@@ -1060,8 +1058,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               )}
           </div>
 
-          {/* Widget Panel - Absolutely positioned on right side */}
-          {viewMode === 'code' && d2Processor.selectedDiagramId && !iconPicker.isOpen && (
+          {/* Widget Panel - Hidden when bottom panel is active */}
+          {false && viewMode === 'code' && d2Processor.selectedDiagramId && !iconPicker.isOpen && (
             <div className="absolute right-0 top-0 h-full w-80 z-20">
               <D2WidgetPanel
                 d2Code={d2Processor.editableD2Code}

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Minus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -56,29 +57,29 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
             <PopoverContent
                 side="top"
                 align="start"
-                className="w-[240px] p-3"
+                className="w-[200px] p-3"
             >
                 <div className="space-y-3">
-                    {/* Preset Options */}
+                    {/* Preset Options - Row layout with only visual */}
                     <div className="space-y-2">
                         <Label className="text-xs text-muted-foreground">Presets</Label>
-                        <div className="space-y-1">
+                        <div className="flex gap-2">
                             {STROKE_WIDTH_PRESETS.map((preset) => (
-                                <button
-                                    key={preset.value}
-                                    onClick={() => handlePresetSelect(preset.value)}
-                                    className={cn(
-                                        "w-full flex items-center gap-3 p-2 rounded hover:bg-accent",
-                                        "border border-transparent transition-colors",
-                                        value === preset.value && "bg-accent border-primary"
-                                    )}
-                                >
-                                    <div className="flex-1 flex items-center gap-2">
-                                        <span className="text-xs w-20 text-left">{preset.label}</span>
-                                        <div className={cn("flex-1 bg-foreground rounded", preset.preview)} />
-                                    </div>
-                                    <span className="text-xs text-muted-foreground">{preset.value}px</span>
-                                </button>
+                                <Tooltip key={preset.value}>
+                                    <TooltipTrigger asChild>
+                                        <button
+                                            onClick={() => handlePresetSelect(preset.value)}
+                                            className={cn(
+                                                "p-2 rounded hover:bg-accent flex items-center justify-center",
+                                                "border-2 transition-all w-10 h-10",
+                                                value === preset.value && "bg-accent border-primary"
+                                            )}
+                                        >
+                                            <div className={cn("w-full bg-foreground rounded", preset.preview)} />
+                                        </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">{`${preset.label} (${preset.value}px)`}</TooltipContent>
+                                </Tooltip>
                             ))}
                         </div>
                     </div>

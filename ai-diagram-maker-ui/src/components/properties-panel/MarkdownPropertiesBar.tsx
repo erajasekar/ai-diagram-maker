@@ -3,9 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Palette, Frame } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { MarkdownEditPopover } from './popovers/MarkdownEditPopover';
 import type { PropertiesBarProps } from './types';
@@ -14,7 +13,7 @@ import type { D2MarkdownBlock } from '@/lib/d2-parser/types';
 /**
  * MarkdownPropertiesBar - Horizontal property editor for markdown blocks
  * 
- * Displays: Markdown Editor, Fill Color (icon), Stroke Color (icon)
+ * Displays: Markdown Editor, Background Color (icon), Border Color (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function MarkdownPropertiesBar({
@@ -86,35 +85,37 @@ export function MarkdownPropertiesBar({
                 />
             </div>
 
-            {/* Fill Color - Icon with Tooltip */}
+            {/* Background Color - Icon with Tooltip */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <div>
                   <ColorPickerPopover
                     value={fillColor}
                     onChange={handleFillChange}
-                    label="Fill"
+                    label="Background"
+                    icon={<Palette className="h-4 w-4" />}
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
-                <p className="font-medium">Fill</p>
+              <TooltipContent side="top" className="bg-primary text-primary-foreground">
+                <p className="font-medium">Background</p>
               </TooltipContent>
             </Tooltip>
 
-            {/* Stroke Color - Icon with Tooltip */}
+            {/* Border Color - Icon with Tooltip */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <div>
                   <ColorPickerPopover
                     value={strokeColor}
                     onChange={handleStrokeChange}
-                    label="Stroke"
+                    label="Border"
+                    icon={<Frame className="h-4 w-4" />}
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
-                <p className="font-medium">Stroke</p>
+              <TooltipContent side="top" className="bg-primary text-primary-foreground">
+                <p className="font-medium">Border</p>
               </TooltipContent>
             </Tooltip>
         </>

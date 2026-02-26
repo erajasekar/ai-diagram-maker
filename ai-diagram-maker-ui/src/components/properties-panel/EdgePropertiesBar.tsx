@@ -6,6 +6,7 @@ import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Blend } from 'lucide-react';
 import { ColorPickerPopover } from './popovers/ColorPickerPopover';
 import { LineStylePopover } from './popovers/LineStylePopover';
 import { ArrowStylePopover } from './popovers/ArrowStylePopover';
@@ -17,7 +18,7 @@ import { DEFAULT_STYLES } from '@/lib/d2-parser/default-styles';
 /**
  * EdgePropertiesBar - Horizontal property editor for edges/connections
  * 
- * Displays: Label, Arrow Type (icon), Line Style (icon), Stroke Color (icon), Stroke Width (icon)
+ * Displays: Label, Arrow Type (icon), Line Style (icon), Border Color (icon), Stroke Width (icon)
  * All changes are auto-saved after 500ms debounce
  */
 export function EdgePropertiesBar({
@@ -135,7 +136,7 @@ export function EdgePropertiesBar({
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
+              <TooltipContent side="top" className="bg-primary text-primary-foreground">
                 <p className="font-medium">Arrow Type</p>
               </TooltipContent>
             </Tooltip>
@@ -150,24 +151,25 @@ export function EdgePropertiesBar({
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
+              <TooltipContent side="top" className="bg-primary text-primary-foreground">
                 <p className="font-medium">Line Style</p>
               </TooltipContent>
             </Tooltip>
 
-            {/* Stroke Color - Icon with Tooltip */}
+            {/* Border Color - Icon with Tooltip */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <div>
                   <ColorPickerPopover
                     value={strokeColor}
                     onChange={handleStrokeChange}
-                    label="Stroke"
+                    label="Border"
+                    icon={<Blend className="h-4 w-4" />}
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
-                <p className="font-medium">Stroke</p>
+              <TooltipContent side="top" className="bg-primary text-primary-foreground">
+                <p className="font-medium">Border</p>
               </TooltipContent>
             </Tooltip>
 
@@ -181,7 +183,7 @@ export function EdgePropertiesBar({
                   />
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="top">
+              <TooltipContent side="top" className="bg-primary text-primary-foreground">
                 <p className="font-medium">Width</p>
               </TooltipContent>
             </Tooltip>
