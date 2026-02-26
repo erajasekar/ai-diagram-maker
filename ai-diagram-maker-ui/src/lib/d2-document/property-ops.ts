@@ -85,6 +85,38 @@ function propertyToLineKey(property: string): string {
   return property;
 }
 
+function countChars(input: string, ch: string): number {
+  let count = 0;
+  for (const c of input) {
+    if (c === ch) count++;
+  }
+  return count;
+}
+
+/**
+ * Returns true when the current line is in the direct scope of the selected block
+ * (depth 1 relative to declaration line). This excludes nested child blocks.
+ */
+function isDirectScopeLine(
+  lines: string[],
+  startLine: number,
+  lineIndex: number
+): boolean {
+  let depth = 0;
+  for (let i = startLine; i <= lineIndex; i++) {
+    const line = lines[i] ?? '';
+    const depthAtLineStart = depth;
+
+    if (i === lineIndex) {
+      return depthAtLineStart === 1;
+    }
+
+    depth += countChars(line, '{') - countChars(line, '}');
+  }
+
+  return false;
+}
+
 /**
  * Get a property value from lines within a range.
  */
@@ -93,6 +125,8 @@ export function getProperty(lines: string[], startLine: number, endLine: number,
   const safeEnd = Math.min(endLine, lines.length - 1);
 
   for (let i = startLine; i <= safeEnd; i++) {
+    // Only read direct-scope properties for block selections.
+    if (!isDirectScopeLine(lines, startLine, i)) continue;
     const val = extractValueFromLine(lines[i], key);
     if (val !== null) return val;
   }
@@ -112,6 +146,8 @@ export function setProperty(lines: string[], startLine: number, endLine: number,
 
   // Try to find and replace existing property
   for (let i = startLine; i <= safeEnd; i++) {
+    // Only update direct-scope properties (avoid nested child blocks).
+    if (!isDirectScopeLine(lines, startLine, i)) continue;
     const trimmed = lines[i].trim();
     if (trimmed.startsWith(`${key}:`)) {
       const indent = lines[i].match(/^(\s*)/)?.[1] ?? '';
@@ -197,6 +233,8 @@ export function removeProperty(lines: string[], startLine: number, endLine: numb
   const safeEnd = Math.min(endLine, lines.length - 1);
 
   for (let i = startLine; i <= safeEnd; i++) {
+    // Only remove direct-scope properties (avoid nested child blocks).
+    if (!isDirectScopeLine(lines, startLine, i)) continue;
     const trimmed = lines[i].trim();
     if (trimmed.startsWith(`${key}:`)) {
       lines.splice(i, 1);
