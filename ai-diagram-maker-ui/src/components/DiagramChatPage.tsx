@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import type { DiagramChatPageProps } from './types';
 import { ChatInterface } from './chat/ChatInterface';
 import { CodeEditor } from './editor/CodeEditor';
-import { D2WidgetPanel } from './editor/D2WidgetPanel';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { FullscreenDiagramViewer } from './canvas/FullscreenDiagramViewer';
 import { DiagramEditorSidebar } from './diagram-editor/DiagramEditorSidebar';
@@ -1064,24 +1063,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               )}
           </div>
 
-          {/* Widget Panel - Hidden when bottom panel is active */}
-          {false && viewMode === 'code' && d2Processor.selectedDiagramId && !iconPicker.isOpen && (
-            <div className="absolute right-0 top-0 h-full w-80 z-20">
-              <D2WidgetPanel
-                d2Code={d2Processor.editableD2Code}
-                selectedDiagramId={d2Processor.selectedDiagramId}
-                isTextSelection={d2Processor.isTextSelection}
-                onCodeUpdate={async (newCode) => {
-                  d2Processor.setEditableD2Code(newCode);
-                  d2Processor.setHasUnsavedChanges(true);
-                  await d2Processor.saveD2Code(newCode);
-                }}
-                onClose={() => {
-                  d2Processor.setSelectedDiagramId(null, false);
-                }}
-              />
-            </div>
-          )}
         </div>
       </div>
 

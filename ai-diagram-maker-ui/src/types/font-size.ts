@@ -7,11 +7,6 @@ export interface FontSizeSettings {
     enableConnectionFontSize: boolean;
 }
 
-export interface FontSizeEditorProps {
-    d2Code: string;
-    onSettingsChange: (settings: FontSizeSettings) => void;
-}
-
 export interface FontIconProps {
     onClick?: () => void;
     Icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -26,11 +21,4 @@ export interface ConnectionTypeInfo {
     label: string;
     pattern: string;
     defaultSize: string;
-}
-
-export interface ConnectionTypeFontInputProps {
-    type: 'forward' | 'backward' | 'undirected' | 'bidirectional';
-    value: string;
-    onChange: (value: string) => void;
-    placeholder?: string;
 }

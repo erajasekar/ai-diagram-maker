@@ -29,7 +29,7 @@ export const ICON_SHAPE_CONFIG = {
 
   /**
    * Enable/disable edit widget enhancements
-   * Controls hints and visual indicators in NodeEditor
+   * Controls hints and visual indicators for node editing
    * 
    * @default true
    */
