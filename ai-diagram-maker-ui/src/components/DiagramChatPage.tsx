@@ -896,9 +896,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onRevertRevision={handleRevertRevision}
               isReverting={revisionViewer.isReverting}
               onToggleFontSize={handleToggleFontSize}
-              colorTheme={config.features.colorThemeEnabled ? diagramColorThemeId : null}
+              colorTheme={diagramColorThemeId}
               diagramColorMode={diagramColorMode}
-              onColorThemeApply={config.features.colorThemeEnabled && d2Processor.currentD2Code ? handleColorThemeApply : undefined}
+              onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
             />
 
             <DiagramCanvas
