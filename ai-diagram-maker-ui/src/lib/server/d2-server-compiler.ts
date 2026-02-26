@@ -20,7 +20,7 @@ const getCompileOptions = (): CompileOptions => ({
 });
 
 const getRenderOptions = (colorMode?: 'light' | 'dark') => ({
-  darkThemeID: colorMode === 'dark' ? config.d2.darkThemeId : 0,
+  themeID: colorMode === 'dark' ? config.d2.darkThemeId : 0,
 });
 
 export interface D2CompilationResult {
