@@ -1,7 +1,17 @@
 "use client";
 
 import { useLayoutEffect } from 'react';
-import { findElementIdInDomTree, isEdgePattern, extractIdsFromClasses } from '@/lib/svg-element-selection';
+import {
+  findElementIdInDomTree,
+  isEdgePattern,
+  extractIdsFromClasses,
+  findMatchingShapeElements,
+  findMatchingEdgeElements,
+  findShapeFromIcon,
+  clearDiagramHighlights,
+  applyShapeHighlight,
+  applyEdgeHighlight,
+} from '@/lib/svg-element-selection';
 import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { getNodeIdFromSvgElement, isIconElement } from '@/lib/d2-parser/svg-node-mapper';
 import type { SvgRendererProps } from './types';
@@ -21,131 +31,29 @@ export const SvgRenderer = ({
   selectedDiagramId,
   highlightTrigger
 }: SvgRendererProps) => {
-  // Highlight the selected icon in the diagram.
+  // Highlight selected shape, connection, or icon (Mermaid-style, theme-aligned).
   // Use useLayoutEffect + double rAF so we run after React commits and the DOM is stable,
   // fixing first-click highlight not showing (dangerouslySetInnerHTML replaces DOM each render).
   useLayoutEffect(() => {
     const runHighlight = () => {
-    if (!svgWrapperRef.current || !selectedDiagramId) {
-      // Remove any existing highlights and reset styles
-      const highlightedIcons = svgWrapperRef.current?.querySelectorAll('.icon-highlighted');
-      highlightedIcons?.forEach(icon => {
-        icon.classList.remove('icon-highlighted');
-        (icon as HTMLElement).style.outline = '';
-        (icon as HTMLElement).style.outlineOffset = '';
-        (icon as HTMLElement).style.filter = '';
-        
-        // Also reset parent group filter if present
-        const parentG = icon.parentElement;
-        if (parentG && parentG.tagName.toLowerCase() === 'g') {
-          (parentG as HTMLElement).style.filter = '';
+      const wrapper = svgWrapperRef.current;
+      if (!wrapper) return;
+
+      clearDiagramHighlights(wrapper);
+      if (!selectedDiagramId) return;
+
+      const isEdge = isEdgePattern(selectedDiagramId);
+
+      if (isEdge) {
+        findMatchingEdgeElements(wrapper, selectedDiagramId).forEach(applyEdgeHighlight);
+      } else {
+        let shapeEls = findMatchingShapeElements(wrapper, selectedDiagramId);
+        if (shapeEls.length === 0) {
+          const fallback = findShapeFromIcon(wrapper, selectedDiagramId, getNodeIdFromSvgElement);
+          if (fallback) shapeEls = [fallback];
         }
-      });
-      return;
-    }
-
-    const wrapper = svgWrapperRef.current;
-
-    // Remove previous highlights and reset styles
-    const previousHighlights = wrapper.querySelectorAll('.icon-highlighted');
-    previousHighlights.forEach(el => {
-      el.classList.remove('icon-highlighted');
-      // Reset inline styles
-      (el as HTMLElement).style.outline = '';
-      (el as HTMLElement).style.outlineOffset = '';
-      (el as HTMLElement).style.filter = '';
-      
-      // Also reset parent group filter if present
-      const parentG = el.parentElement;
-      if (parentG && parentG.tagName.toLowerCase() === 'g') {
-        (parentG as HTMLElement).style.filter = '';
+        shapeEls.forEach(applyShapeHighlight);
       }
-    });
-
-    // Find all SVG image elements (icons)
-    const allIcons = wrapper.querySelectorAll('image');
-
-    // Clean selectedDiagramId (remove label if present)
-    const cleanSelectedId = selectedDiagramId.indexOf('::') !== -1
-      ? selectedDiagramId.substring(0, selectedDiagramId.indexOf('::'))
-      : selectedDiagramId;
-
-    // Extract local node name from nested path (e.g., aws_cloud.vpc.ec2_group.ec2_2 → ec2_2)
-    const localNodeId = cleanSelectedId.includes('.')
-      ? cleanSelectedId.split('.').pop()!
-      : cleanSelectedId;
-
-    console.log('🎯 [Icon Highlight] Searching for icon to highlight');
-    console.log('   Selected ID:', selectedDiagramId);
-    console.log('   Clean ID:', cleanSelectedId);
-    console.log('   Local ID:', localNodeId);
-    console.log('   Total icons found:', allIcons.length);
-
-    const isMatchingNodeId = (nodeId: string | null) =>
-      !!nodeId && (
-        nodeId === cleanSelectedId ||
-        nodeId === localNodeId ||
-        nodeId === selectedDiagramId ||
-        cleanSelectedId.endsWith(nodeId) ||
-        cleanSelectedId.endsWith('.' + nodeId)
-      );
-
-    const isLikelyVisibleIcon = (icon: Element) => {
-      // Skip non-rendered SVG sections (defs, masks, patterns, symbols, markers, clip paths)
-      if (icon.closest('defs, mask, pattern, symbol, marker, clipPath')) return false;
-
-      const computed = window.getComputedStyle(icon);
-      if (computed.display === 'none' || computed.visibility === 'hidden') return false;
-      if (parseFloat(computed.opacity || '1') <= 0) return false;
-
-      const rect = (icon as SVGGraphicsElement).getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0;
-    };
-
-    const matchingIcons: SVGElement[] = [];
-    for (const icon of allIcons) {
-      const svgIcon = icon as SVGElement;
-      const nodeId = getNodeIdFromSvgElement(svgIcon);
-
-      // Debug: Log all available attributes for this icon element
-      if (!nodeId) {
-        console.log('   ⚠️ Icon with no nodeId detected. Attributes:');
-        console.log('      id:', icon.getAttribute('id'));
-        console.log('      class:', icon.getAttribute('class'));
-        console.log('      aria-label:', icon.getAttribute('aria-label'));
-        console.log('      href:', icon.getAttribute('href') || icon.getAttribute('xlink:href'));
-        console.log('      parent tag:', icon.parentElement?.tagName);
-        console.log('      parent id:', icon.parentElement?.getAttribute('id'));
-        console.log('      parent class:', icon.parentElement?.getAttribute('class'));
-      }
-
-      console.log('   Checking icon nodeId:', nodeId);
-
-      if (isMatchingNodeId(nodeId)) {
-        matchingIcons.push(svgIcon);
-      }
-    }
-
-    const iconToHighlight =
-      matchingIcons.find((icon) => isLikelyVisibleIcon(icon)) ?? matchingIcons[0];
-
-    if (iconToHighlight) {
-      const matchedNodeId = getNodeIdFromSvgElement(iconToHighlight);
-      console.log('   ✅ MATCHED! Highlighting icon with nodeId:', matchedNodeId);
-
-      const parentG = iconToHighlight.parentElement;
-      iconToHighlight.style.filter = 'drop-shadow(0 0 0 4px #0ea5a4) drop-shadow(0 0 8px #0ea5a4)';
-      iconToHighlight.style.outline = '4px solid #0ea5a4';
-      iconToHighlight.style.outlineOffset = '4px';
-
-      if (parentG && parentG.tagName.toLowerCase() === 'g') {
-        parentG.style.filter = 'drop-shadow(0 0 0 4px #0ea5a4) drop-shadow(0 0 8px #0ea5a4)';
-      }
-
-      iconToHighlight.classList.add('icon-highlighted');
-    } else {
-      console.log('   ❌ No matching icon found');
-    }
     };
 
     let cancelled = false;

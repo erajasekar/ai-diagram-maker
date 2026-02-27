@@ -4,3 +4,12 @@ export { extractIdFromAttributes, tryDecodeBase64Class, extractIdsFromClasses, i
 export { initializeClickContext, walkDomTreeForIds, searchEdgeInParentGroups, findEdgeByProximity, aggressiveShapeSearch } from './domWalk';
 
 export { findElementIdInDomTree } from './finder';
+export {
+  findMatchingShapeElements,
+  findMatchingEdgeElements,
+  findShapeFromIcon,
+  clearDiagramHighlights,
+  applyShapeHighlight,
+  applyEdgeHighlight,
+  applyIconHighlight,
+} from './highlight';
