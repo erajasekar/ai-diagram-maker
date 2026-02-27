@@ -2,12 +2,6 @@
 
 import { Check, Palette, Sun, Moon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { ALL_THEMES } from "@/config/color-themes";
 import { cn } from "@/lib/utils";
 
@@ -73,76 +67,48 @@ export function ColorThemePicker({
         </div>
 
         {/* Theme list */}
-        <TooltipProvider delayDuration={300}>
-          <div className="space-y-0.5">
-            {ALL_THEMES.map((theme) => {
-              const isSelected = theme.id === value;
-              const palette = theme[diagramColorMode];
+        <div className="space-y-0.5">
+          {ALL_THEMES.map((theme) => {
+            const isSelected = theme.id === value;
+            const palette = theme[diagramColorMode];
 
-              return (
-                <Tooltip key={theme.id}>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => onChange(theme.id)}
-                      className={cn(
-                        "w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors duration-100",
-                        isSelected
-                          ? "bg-accent text-accent-foreground"
-                          : "hover:bg-muted/60 text-foreground"
-                      )}
-                    >
-                      <span className="w-3.5 shrink-0 flex items-center justify-center">
-                        {isSelected && <Check className="w-3.5 h-3.5 text-primary" />}
-                      </span>
-                      <span className="text-xs font-medium leading-none truncate">
-                        {theme.name}
-                      </span>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" className="p-0 border-0 shadow-lg" style={{ background: "transparent" }}>
-                    <div
-                      className="rounded-md p-2.5 w-44"
+            return (
+              <button
+                key={theme.id}
+                onClick={() => onChange(theme.id)}
+                className={cn(
+                  "w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left transition-colors duration-100",
+                  isSelected
+                    ? "bg-accent text-accent-foreground"
+                    : "hover:bg-muted/60 text-foreground"
+                )}
+              >
+                <span className="w-3.5 shrink-0 flex items-center justify-center">
+                  {isSelected && <Check className="w-3.5 h-3.5 text-primary" />}
+                </span>
+                <span className="text-xs font-medium leading-none flex-1 truncate">
+                  {theme.name}
+                </span>
+                <span className="flex items-center gap-0.5 shrink-0">
+                  {[
+                    { fill: palette.primaryFill, stroke: palette.primaryStroke },
+                    { fill: palette.successFill, stroke: palette.successStroke },
+                    { fill: palette.errorFill,   stroke: palette.errorStroke   },
+                  ].map(({ fill, stroke }, i) => (
+                    <span
+                      key={i}
+                      className="inline-block w-3.5 h-3.5 rounded-sm"
                       style={{
-                        backgroundColor: palette.canvasBg,
-                        border: `1px solid ${palette.borderSubtle}`,
+                        backgroundColor: fill,
+                        border: `1.5px solid ${stroke}`,
                       }}
-                    >
-                      <p
-                        className="text-[10px] font-semibold mb-2 leading-none"
-                        style={{ color: palette.textPrimary }}
-                      >
-                        {theme.name}
-                      </p>
-                      <div className="flex gap-2">
-                        {[
-                          { label: "Primary", fill: palette.primaryFill, stroke: palette.primaryStroke },
-                          { label: "Success", fill: palette.successFill, stroke: palette.successStroke },
-                          { label: "Error",   fill: palette.errorFill,   stroke: palette.errorStroke   },
-                        ].map(({ label, fill, stroke }) => (
-                          <div key={label} className="flex flex-col items-center gap-1 flex-1">
-                            <div
-                              className="w-full h-6 rounded"
-                              style={{
-                                backgroundColor: fill,
-                                border: `2px solid ${stroke}`,
-                              }}
-                            />
-                            <span
-                              className="text-[9px] leading-none"
-                              style={{ color: palette.textPrimary }}
-                            >
-                              {label}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
-              );
-            })}
-          </div>
-        </TooltipProvider>
+                    />
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </PopoverContent>
     </Popover>
   );
