@@ -1,20 +1,34 @@
 "use client";
 
-import { BookOpen, Copy, Save, MessageSquare, Code } from "lucide-react";
+import { BookOpen, Copy, Save, MessageSquare, Code, Folder, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InlineEditableTitle } from "@/components/ui/inline-editable-title";
 import type { ViewMode } from "@/lib/diagram-types";
+import type { BasicWorkspace } from "@/types/dashboard";
 
 interface ChatPanelToolbarProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   // Title (shown in chat mode left side)
   workspaceName?: string;
+  workspaces?: BasicWorkspace[];
+  onWorkspaceChange?: (workspaceId: string) => void;
+  currentWorkspaceId?: string;
+  isNewDiagram?: boolean;
   diagramTitle: string;
   onTitleUpdate: (newTitle: string) => Promise<void>;
   canEditTitle: boolean;
@@ -35,6 +49,10 @@ export function ChatPanelToolbar({
   viewMode,
   onViewModeChange,
   workspaceName,
+  workspaces,
+  onWorkspaceChange,
+  currentWorkspaceId,
+  isNewDiagram = false,
   diagramTitle,
   onTitleUpdate,
   canEditTitle,
@@ -47,6 +65,8 @@ export function ChatPanelToolbar({
   const isChat = viewMode === "chat";
   const isCode = viewMode === "code";
 
+  const canSelectWorkspace = isNewDiagram && !!workspaces?.length && !!onWorkspaceChange;
+
   return (
     <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-background shrink-0 gap-2 min-w-0">
       {/* Left: title breadcrumb (chat) or action icons (code) */}
@@ -55,7 +75,47 @@ export function ChatPanelToolbar({
           <div className="flex items-center gap-2 min-w-0">
             {workspaceName && (
               <>
-                <span className="text-sm text-muted-foreground shrink-0">{workspaceName}</span>
+                {canSelectWorkspace ? (
+                  <DropdownMenu>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground rounded px-1 py-0.5 hover:bg-accent/50 transition-colors shrink-0 group">
+                            <Folder className="w-3.5 h-3.5 shrink-0" />
+                            <span className="max-w-[120px] truncate">{workspaceName}</span>
+                            <ChevronDown className="w-3 h-3 shrink-0 opacity-60 group-hover:opacity-100 transition-opacity" />
+                          </button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">
+                        <p>Change workspace</p>
+                      </TooltipContent>
+                    </Tooltip>
+                    <DropdownMenuContent align="start" className="w-56">
+                      <DropdownMenuLabel>Switch Workspace</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuRadioGroup
+                        value={currentWorkspaceId || ''}
+                        onValueChange={onWorkspaceChange}
+                      >
+                        {workspaces!.map((workspace) => (
+                          <DropdownMenuRadioItem
+                            key={workspace.id}
+                            value={workspace.id}
+                            className="cursor-pointer"
+                          >
+                            <div className="flex items-center gap-2">
+                              <Folder className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
+                              <span className="truncate">{workspace.name}</span>
+                            </div>
+                          </DropdownMenuRadioItem>
+                        ))}
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  <span className="text-sm text-muted-foreground shrink-0">{workspaceName}</span>
+                )}
                 <span className="text-sm text-muted-foreground shrink-0">›</span>
               </>
             )}

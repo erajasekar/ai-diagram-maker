@@ -835,11 +835,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           {/* Left Sidebar - Navigation - Hidden on mobile/tablet */}
           <div className="hidden lg:block">
             <DiagramEditorSidebar
-              workspaces={workspaceSelector.workspaces}
-              currentWorkspace={workspaceSelector.currentWorkspace}
-              onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-              isWorkspaceLoading={workspaceSelector.isLoading}
-              isNewDiagram={isNewDiagram}
               onNewDiagram={handleNewDiagram}
             />
           </div>
@@ -851,6 +846,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               workspaceName={workspaceSelector.currentWorkspace?.name}
+              workspaces={workspaceSelector.workspaces}
+              onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+              currentWorkspaceId={workspaceSelector.currentWorkspace?.id}
+              isNewDiagram={isNewDiagram}
               diagramTitle={diagramTitle.title}
               onTitleUpdate={handleTitleUpdate}
               canEditTitle={!!d2Processor.currentDiagramId}
