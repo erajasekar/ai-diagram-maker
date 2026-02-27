@@ -89,15 +89,20 @@ export function ColorThemePicker({
                 <span className="text-xs font-medium leading-none flex-1 truncate">
                   {theme.name}
                 </span>
-                <span className="flex items-center gap-0.5 shrink-0">
+                <span
+                  className="flex items-center gap-0.5 shrink-0 px-1 py-0.5 rounded"
+                  style={{ backgroundColor: palette.canvasBg }}
+                >
                   {[
-                    { fill: palette.primaryFill, stroke: palette.primaryStroke },
-                    { fill: palette.successFill, stroke: palette.successStroke },
-                    { fill: palette.errorFill,   stroke: palette.errorStroke   },
+                    { fill: palette.primaryFill,   stroke: palette.primaryStroke   },
+                    { fill: palette.secondaryFill,  stroke: palette.secondaryStroke },
+                    { fill: palette.successFill,    stroke: palette.successStroke   },
+                    { fill: palette.warningFill,    stroke: palette.warningStroke   },
+                    { fill: palette.errorFill,      stroke: palette.errorStroke     },
                   ].map(({ fill, stroke }, i) => (
                     <span
                       key={i}
-                      className="inline-block w-3.5 h-3.5 rounded-sm"
+                      className="inline-block w-3 h-3 rounded-sm"
                       style={{
                         backgroundColor: fill,
                         border: `1.5px solid ${stroke}`,
