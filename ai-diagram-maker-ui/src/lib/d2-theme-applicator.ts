@@ -1,11 +1,68 @@
 /**
  * Re-applies a color theme to existing D2 code.
- * Uses a direct source→target palette diff when the current theme is known,
- * avoiding the need to scan every theme palette.
+ * Auto-detects the actual source palette from the code's style lines so that
+ * the replacement works correctly even when the DB-recorded theme ID doesn't
+ * match the colors actually baked into the D2 source.
  */
 
 import { D2Code } from '@/lib/d2-document';
-import type { ColorThemePalette } from '@/config/color-themes';
+import { ALL_THEMES, type ColorThemePalette } from '@/config/color-themes';
+
+/**
+ * Extracts all hex color values from style property lines in D2 code.
+ * Used to detect which theme palette is actually baked into the source.
+ */
+function extractStyleColors(d2Code: string): Set<string> {
+  const colors = new Set<string>();
+  for (const line of d2Code.split('\n')) {
+    const trimmed = line.trim();
+    const isStyleProp = trimmed.startsWith('style.');
+    const isColorProp =
+      trimmed.startsWith('fill:') ||
+      trimmed.startsWith('stroke:') ||
+      trimmed.startsWith('font-color:') ||
+      trimmed.startsWith('color:');
+    if (!isStyleProp && !isColorProp) continue;
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx === -1) continue;
+    const raw = trimmed.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, '').toLowerCase();
+    if (raw.startsWith('#')) colors.add(raw);
+  }
+  return colors;
+}
+
+/**
+ * Detect the theme palette that best matches the colors actually present in
+ * the D2 code's style properties. Falls back to hintPalette when the code
+ * contains no recognisable palette colors (e.g. compile-time-only theming).
+ */
+function detectActualSourcePalette(
+  d2Code: string,
+  hintPalette: ColorThemePalette
+): { palette: ColorThemePalette; matchCount: number } {
+  const colorsInCode = extractStyleColors(d2Code);
+  if (colorsInCode.size === 0) return { palette: hintPalette, matchCount: 0 };
+
+  let bestMatchCount = 0;
+  let bestPalette = hintPalette;
+
+  for (const theme of ALL_THEMES) {
+    for (const mode of ['light', 'dark'] as const) {
+      const palette = theme[mode];
+      const paletteColors = new Set(Object.values(palette).map(c => c.toLowerCase()));
+      let matches = 0;
+      for (const color of colorsInCode) {
+        if (paletteColors.has(color)) matches++;
+      }
+      if (matches > bestMatchCount) {
+        bestMatchCount = matches;
+        bestPalette = palette;
+      }
+    }
+  }
+
+  return { palette: bestPalette, matchCount: bestMatchCount };
+}
 
 /**
  * Build a replacement map from sourcePalette colors → targetPalette colors.
@@ -57,7 +114,11 @@ export function reapplyColorTheme(
 ): string {
   if (!d2Code) return d2Code;
 
-  const replacements = buildReplacementMap(sourcePalette, targetPalette);
+  // Auto-detect the palette actually baked into the code so replacement works
+  // correctly even when the DB-recorded theme doesn't match the code colors.
+  const { palette: actualSource, matchCount } = detectActualSourcePalette(d2Code, sourcePalette);
+
+  const replacements = buildReplacementMap(actualSource, targetPalette);
   if (Object.keys(replacements).length === 0) return d2Code;
 
   const doc = D2Code.parse(d2Code);
