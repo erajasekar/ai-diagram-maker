@@ -5,12 +5,22 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 import type { PopoverOptionButtonProps } from './popover-types';
 
-const DEFAULT_BUTTON_CLASS =
-  'p-2 rounded hover:bg-accent flex items-center justify-center border-2 transition-all';
+const BASE_CLASS = 'p-2 rounded flex items-center justify-center transition-colors';
+
+const VARIANT_CLASSES = {
+  default: 'border-2 hover:bg-accent',
+  plain: 'border-0 hover:bg-accent',
+} as const;
+
+const SELECTED_CLASSES = {
+  default: 'bg-accent border-primary',
+  plain: 'bg-accent/50',
+} as const;
 
 /**
  * Reusable option button for selection popovers.
  * Wraps content in a tooltip and applies selected-state styling.
+ * Use variant="plain" for Mermaid-style (no border, hover bg only).
  */
 export function PopoverOptionButton({
   isSelected,
@@ -18,13 +28,19 @@ export function PopoverOptionButton({
   tooltip,
   className,
   children,
+  variant = 'default',
 }: PopoverOptionButtonProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           onClick={onClick}
-          className={cn(DEFAULT_BUTTON_CLASS, className, isSelected && 'bg-accent border-primary')}
+          className={cn(
+            BASE_CLASS,
+            VARIANT_CLASSES[variant],
+            isSelected && SELECTED_CLASSES[variant],
+            className
+          )}
         >
           {children}
         </button>

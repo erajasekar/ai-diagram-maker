@@ -36,10 +36,15 @@ export interface IconPopoverShellProps {
   children: ReactNode | ((helpers: { close: () => void }) => ReactNode);
 }
 
+/** 'default' = button with border; 'plain' = no border, hover bg only (Mermaid-style) */
+export type PopoverOptionVariant = 'default' | 'plain';
+
 export interface PopoverOptionButtonProps {
   isSelected: boolean;
   onClick: () => void;
   tooltip: string;
   className?: string;
   children: ReactNode;
+  /** @default 'default' */
+  variant?: PopoverOptionVariant;
 }

@@ -43,6 +43,7 @@ export function ShapeSelectPopover({ value, onChange, hideImageShape }: ShapeSel
                 close();
               }}
               tooltip={shape}
+              variant="plain"
               className="p-1.5 w-auto h-auto hover:scale-105"
             >
               <Image
