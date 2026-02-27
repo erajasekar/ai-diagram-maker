@@ -77,6 +77,7 @@ export function ColorThemePicker({
           <div className="space-y-0.5">
             {ALL_THEMES.map((theme) => {
               const isSelected = theme.id === value;
+              const palette = theme[diagramColorMode];
 
               return (
                 <Tooltip key={theme.id}>
@@ -98,8 +99,44 @@ export function ColorThemePicker({
                       </span>
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent side="right" className="max-w-48">
-                    {theme.description}
+                  <TooltipContent side="right" className="p-0 border-0 shadow-lg" style={{ background: "transparent" }}>
+                    <div
+                      className="rounded-md p-2.5 w-44"
+                      style={{
+                        backgroundColor: palette.canvasBg,
+                        border: `1px solid ${palette.borderSubtle}`,
+                      }}
+                    >
+                      <p
+                        className="text-[10px] font-semibold mb-2 leading-none"
+                        style={{ color: palette.textPrimary }}
+                      >
+                        {theme.name}
+                      </p>
+                      <div className="flex gap-2">
+                        {[
+                          { label: "Primary", fill: palette.primaryFill, stroke: palette.primaryStroke },
+                          { label: "Success", fill: palette.successFill, stroke: palette.successStroke },
+                          { label: "Error",   fill: palette.errorFill,   stroke: palette.errorStroke   },
+                        ].map(({ label, fill, stroke }) => (
+                          <div key={label} className="flex flex-col items-center gap-1 flex-1">
+                            <div
+                              className="w-full h-6 rounded"
+                              style={{
+                                backgroundColor: fill,
+                                border: `2px solid ${stroke}`,
+                              }}
+                            />
+                            <span
+                              className="text-[9px] leading-none"
+                              style={{ color: palette.textPrimary }}
+                            >
+                              {label}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </TooltipContent>
                 </Tooltip>
               );
