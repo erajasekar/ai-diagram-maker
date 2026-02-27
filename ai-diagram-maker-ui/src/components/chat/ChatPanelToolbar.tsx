@@ -27,7 +27,7 @@ interface ChatPanelToolbarProps {
 }
 
 const TOGGLE_CONTAINER_CLASSES =
-  "flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border shrink-0";
+  "flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border";
 const INACTIVE_BUTTON_CLASSES =
   "text-muted-foreground hover:text-foreground hover:bg-background/50";
 
@@ -128,26 +128,38 @@ export function ChatPanelToolbar({
         )}
       </div>
 
-      {/* Right: Chat / Code segmented toggle */}
+      {/* Right: Chat / Code segmented toggle (icon-only) */}
       <div className={TOGGLE_CONTAINER_CLASSES}>
-        <Button
-          onClick={() => onViewModeChange("chat")}
-          variant={isChat ? "default" : "ghost"}
-          size="sm"
-          className={`h-7 px-3 text-sm font-medium transition-all ${isChat ? "" : INACTIVE_BUTTON_CLASSES}`}
-        >
-          <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
-          Chat
-        </Button>
-        <Button
-          onClick={() => onViewModeChange("code")}
-          variant={isCode ? "default" : "ghost"}
-          size="sm"
-          className={`h-7 px-3 text-sm font-medium transition-all ${isCode ? "" : INACTIVE_BUTTON_CLASSES}`}
-        >
-          <Code className="w-3.5 h-3.5 mr-1.5" />
-          Code
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              onClick={() => onViewModeChange("chat")}
+              variant={isChat ? "default" : "ghost"}
+              size="sm"
+              className={`h-7 w-7 p-0 transition-all ${isChat ? "" : INACTIVE_BUTTON_CLASSES}`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p>Chat</p>
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              onClick={() => onViewModeChange("code")}
+              variant={isCode ? "default" : "ghost"}
+              size="sm"
+              className={`h-7 w-7 p-0 transition-all ${isCode ? "" : INACTIVE_BUTTON_CLASSES}`}
+            >
+              <Code className="w-3.5 h-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p>Code</p>
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   );
