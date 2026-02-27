@@ -96,6 +96,12 @@ const scripts = [
     usage: 'npm run test:ui',
   },
   {
+    name: 'mock:list',
+    command: 'npm run mock:list',
+    description: 'List all available mock prompts for testing without LLM costs',
+    usage: 'npm run mock:list',
+  },
+  {
     name: 'help',
     command: 'npm run help',
     description: 'Display this help information',
@@ -114,6 +120,7 @@ function displayHelp() {
     'Database': ['db:create-migration', 'db:run-migration', 'db:seed-plans', 'db:cleanup-diagrams', 'db:export-report', 'db:export-expired-credits'],
     'Configuration': ['validate-config'],
     'Testing': ['test', 'test:vitest', 'test:watch', 'test:ui'],
+    'Mock / Testing': ['mock:list'],
     'Help': ['help'],
   };
 
