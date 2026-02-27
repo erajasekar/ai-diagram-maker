@@ -44,45 +44,45 @@ title: {
     *Basic workflow with decision point*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 Start: {
   shape: oval
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 Process: {
   shape: rectangle
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
 }
 
 Decision: {
   shape: diamond
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
 }
 
 End: {
   shape: oval
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 Start -> Process: "Begin" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Process -> Decision: "Evaluate" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Decision -> End: "Yes" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 Decision -> Process: "No" {
-  style.stroke: "#F38BA8"
+  style.stroke: "#C62828"
 }
 \`\`\`
 
@@ -101,45 +101,45 @@ title: {
     *Web application infrastructure*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 StartNew: {
   shape: rectangle
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 Process: {
   shape: rectangle
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
 }
 
 Decision: {
   shape: diamond
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
 }
 
 End: {
   shape: oval
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 StartNew -> Process: "Begin" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Process -> Decision: "Evaluate" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Decision -> End: "Yes" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 Decision -> Process: "No" {
-  style.stroke: "#F38BA8"
+  style.stroke: "#C62828"
 }
 \`\`\`
 
@@ -159,100 +159,100 @@ title: {
     *CloudFront CDN → ALB → EC2 → RDS*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 # User
 user: User {
   shape: person
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 # AWS Cloud boundary
 aws_cloud: AWS Cloud {
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
   style.stroke-width: 2
   
   # CloudFront CDN
   cloudfront: Amazon CloudFront {
     shape: rectangle
-    style.fill: "#2D1E1E"
-    style.stroke: "#F38BA8"
+    style.fill: "#FCE4EC"
+    style.stroke: "#C62828"
   }
   
   # VPC boundary
   vpc: VPC {
-    style.fill: "#1E2D3D"
-    style.stroke: "#74C7EC"
+    style.fill: "#E3F2FD"
+    style.stroke: "#1976D2"
     style.stroke-width: 2
     
     # Application Load Balancer
     alb: Application Load Balancer {
       shape: hexagon
-      style.fill: "#1E2D3D"
-      style.stroke: "#74C7EC"
+      style.fill: "#E3F2FD"
+      style.stroke: "#1976D2"
     }
     
     # EC2 Instances
     ec2_group: EC2 Auto Scaling Group {
-      style.fill: "#2D2D44"
-      style.stroke: "#89B4FA"
+      style.fill: "#E8EAF6"
+      style.stroke: "#3949AB"
       
       ec2_1: EC2 Instance 1 {
         shape: rectangle
-        style.fill: "#2D2D44"
-        style.stroke: "#89B4FA"
+        style.fill: "#E8EAF6"
+        style.stroke: "#3949AB"
       }
       
       ec2_2: EC2 Instance 2 {
         shape: rectangle
-        style.fill: "#2D2D44"
-        style.stroke: "#89B4FA"
+        style.fill: "#E8EAF6"
+        style.stroke: "#3949AB"
       }
       
       ec2_3: EC2 Instance 3 {
         shape: rectangle
-        style.fill: "#2D2D44"
-        style.stroke: "#89B4FA"
+        style.fill: "#E8EAF6"
+        style.stroke: "#3949AB"
       }
     }
     
     # RDS Database
     rds: Amazon RDS PostgreSQL {
       shape: cylinder
-      style.fill: "#1E2D1E"
-      style.stroke: "#A6E3A1"
+      style.fill: "#E8F5E9"
+      style.stroke: "#388E3C"
     }
   }
 }
 
 # Connections
 user -> aws_cloud.cloudfront: "HTTPS Request" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws_cloud.cloudfront -> aws_cloud.vpc.alb: "Route to Origin" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_1: "Distribute Traffic" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_2: "Distribute Traffic" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws_cloud.vpc.alb -> aws_cloud.vpc.ec2_group.ec2_3: "Distribute Traffic" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws_cloud.vpc.ec2_group.ec2_1 -> aws_cloud.vpc.rds: "Read/Write Data" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 aws_cloud.vpc.ec2_group.ec2_2 -> aws_cloud.vpc.rds: "Read/Write Data" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 aws_cloud.vpc.ec2_group.ec2_3 -> aws_cloud.vpc.rds: "Read/Write Data" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 
 # Set layout direction
@@ -274,39 +274,39 @@ title: {
     *User request flow through GCP services*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 # External user
 user: User {
   shape: person
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 # Google Cloud Load Balancer
 load_balancer: Google Cloud Load Balancer {
   shape: rectangle
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
 }
 
 # VPC Network container
 vpc: VPC Network {
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
   
   # GCE VM Instance
   gce_instance: GCE VM Instance {
     shape: rectangle
-    style.fill: "#2D2D44"
-    style.stroke: "#89B4FA"
+    style.fill: "#E8EAF6"
+    style.stroke: "#3949AB"
     
     application: Application {
       shape: rectangle
-      style.fill: "#1E2D3D"
-      style.stroke: "#74C7EC"
+      style.fill: "#E3F2FD"
+      style.stroke: "#1976D2"
     }
   }
 }
@@ -314,29 +314,29 @@ vpc: VPC Network {
 # Cloud SQL Database
 cloud_sql: Cloud SQL (PostgreSQL) {
   shape: cylinder
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 # Google Cloud Storage
 gcs: Google Cloud Storage {
   shape: cylinder
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 # Traffic flow connections
 user -> load_balancer: "1. HTTPS Request" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 load_balancer -> vpc.gce_instance.application: "2. Route traffic" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 vpc.gce_instance.application -> cloud_sql: "3. Database queries (PostgreSQL)" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 vpc.gce_instance.application -> gcs: "4. File uploads" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 
 # Set layout direction
@@ -358,87 +358,87 @@ title: {
     *Request flow through Azure services*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 # Azure Subscription container
 azure_subscription: Azure Subscription {
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
   style.stroke-width: 2
   
   # API Management
   apim: Azure API Management {
     shape: hexagon
-    style.fill: "#1E2D3D"
-    style.stroke: "#74C7EC"
+    style.fill: "#E3F2FD"
+    style.stroke: "#1976D2"
   }
   
   # Azure Function
   function: Azure Function {
     shape: rectangle
-    style.fill: "#1E2D1E"
-    style.stroke: "#A6E3A1"
+    style.fill: "#E8F5E9"
+    style.stroke: "#388E3C"
   }
   
   # Azure Cache for Redis
   redis: Azure Cache for Redis {
     shape: cylinder
-    style.fill: "#2D1E1E"
-    style.stroke: "#F38BA8"
+    style.fill: "#FCE4EC"
+    style.stroke: "#C62828"
   }
   
   # Azure SQL Database
   sql_db: Azure SQL Database {
     shape: cylinder
-    style.fill: "#1E2D1E"
-    style.stroke: "#A6E3A1"
+    style.fill: "#E8F5E9"
+    style.stroke: "#388E3C"
   }
   
   # Azure Monitor
   monitor: Azure Monitor {
     shape: rectangle
-    style.fill: "#2D2217"
-    style.stroke: "#F9E2AF"
+    style.fill: "#FFF8E1"
+    style.stroke: "#F57F17"
   }
   
   # Connections within subscription
   apim -> function: "1. Trigger function" {
-    style.stroke: "#6C7086"
+    style.stroke: "#546E7A"
   }
   function -> redis: "2. Read cached data" {
-    style.stroke: "#F38BA8"
+    style.stroke: "#C62828"
   }
   function -> sql_db: "3. Write data" {
-    style.stroke: "#A6E3A1"
+    style.stroke: "#388E3C"
   }
   
   # Monitoring connections
   apim -> monitor: "Track API calls" {
-    style.stroke: "#6C7086"
+    style.stroke: "#546E7A"
   }
   function -> monitor: "Track execution" {
-    style.stroke: "#6C7086"
+    style.stroke: "#546E7A"
   }
   redis -> monitor: "Track cache operations" {
-    style.stroke: "#6C7086"
+    style.stroke: "#546E7A"
   }
   sql_db -> monitor: "Track database operations" {
-    style.stroke: "#6C7086"
+    style.stroke: "#546E7A"
   }
 }
 
 # External HTTP request
 client: HTTP Client {
   shape: person
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
 }
 
 # Client to API Management
 client -> azure_subscription.apim: "HTTP Request" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 
 # Layout direction
@@ -460,86 +460,86 @@ title: {
     *Event-driven microservices with message queue*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 # Define main components with contextual shapes and colors
 mobile_app: Mobile App {
   shape: rectangle
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
   style.border-radius: 8
   style.shadow: true
 }
 
 api_gateway: API Gateway {
   shape: hexagon
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
   style.shadow: true
 }
 
 user_service: User Service {
   shape: rectangle
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
   style.border-radius: 5
   style.shadow: true
 }
 
 notification_service: Notification Service {
   shape: rectangle
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
   style.border-radius: 5
   style.shadow: true
 }
 
 message_queue: Message Queue\\n(RabbitMQ) {
   shape: queue
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
   style.shadow: true
 }
 
 push_notifications: Push Notifications {
   shape: cloud
-  style.fill: "#2D1E1E"
-  style.stroke: "#F38BA8"
+  style.fill: "#FCE4EC"
+  style.stroke: "#C62828"
   style.shadow: true
 }
 
 # Define connections with labels
 mobile_app -> api_gateway: "HTTP/HTTPS Requests" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
   style.stroke-width: 2
 }
 
 api_gateway -> user_service: "Forward User Requests" {
-  style.stroke: "#89B4FA"
+  style.stroke: "#3949AB"
   style.stroke-width: 2
 }
 
 api_gateway -> notification_service: "Forward Notification Requests" {
-  style.stroke: "#74C7EC"
+  style.stroke: "#1976D2"
   style.stroke-width: 2
 }
 
 user_service -> message_queue: "Publish Events" {
-  style.stroke: "#F9E2AF"
+  style.stroke: "#F57F17"
   style.stroke-width: 2
   style.animated: true
 }
 
 message_queue -> notification_service: "Subscribe & Consume" {
-  style.stroke: "#F9E2AF"
+  style.stroke: "#F57F17"
   style.stroke-width: 2
   style.animated: true
 }
 
 notification_service -> push_notifications: "Send Push Notifications" {
-  style.stroke: "#F38BA8"
+  style.stroke: "#C62828"
   style.stroke-width: 2
 }
 
@@ -562,59 +562,59 @@ title: {
     *Simplified request routing pattern*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 # External actors
 client: Client Applications {
   shape: person
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 # AWS Cloud boundary
 aws: AWS Cloud {
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
   style.stroke-width: 3
   
   # API Gateway with WAF
   api_gateway: API Gateway + WAF {
     shape: hexagon
-    style.fill: "#1E2D3D"
-    style.stroke: "#74C7EC"
+    style.fill: "#E3F2FD"
+    style.stroke: "#1976D2"
   }
   
   # VPC boundary
   vpc: VPC {
-    style.fill: "#2D2D44"
-    style.stroke: "#89B4FA"
+    style.fill: "#E8EAF6"
+    style.stroke: "#3949AB"
     style.stroke-width: 2
     
     # VPC Link
     vpc_link: VPC Link {
       shape: rectangle
-      style.fill: "#2D2217"
-      style.stroke: "#F9E2AF"
+      style.fill: "#FFF8E1"
+      style.stroke: "#F57F17"
     }
     
     # Application Load Balancer
     alb: Application Load Balancer {
       shape: rectangle
-      style.fill: "#1E2D3D"
-      style.stroke: "#74C7EC"
+      style.fill: "#E3F2FD"
+      style.stroke: "#1976D2"
     }
     
     # ECS Cluster with tasks
     ecs: ECS Cluster {
-      style.fill: "#1E2D1E"
-      style.stroke: "#A6E3A1"
+      style.fill: "#E8F5E9"
+      style.stroke: "#388E3C"
       
       tasks: ECS Tasks {
         shape: rectangle
-        style.fill: "#1E2D1E"
-        style.stroke: "#A6E3A1"
+        style.fill: "#E8F5E9"
+        style.stroke: "#388E3C"
       }
     }
   }
@@ -622,28 +622,28 @@ aws: AWS Cloud {
   # Monitoring
   cloudwatch: CloudWatch Logs {
     shape: cylinder
-    style.fill: "#1E2D1E"
-    style.stroke: "#A6E3A1"
+    style.fill: "#E8F5E9"
+    style.stroke: "#388E3C"
   }
 }
 
 # Main request flow - simplified to single path
 client -> aws.api_gateway: "HTTPS Requests" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws.api_gateway -> aws.vpc.vpc_link: "Route to VPC" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws.vpc.vpc_link -> aws.vpc.alb: "Forward" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 aws.vpc.alb -> aws.vpc.ecs.tasks: "Load balance" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 
 # Single monitoring connection
 aws.vpc.ecs.tasks -> aws.cloudwatch: "Logs" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 
 # Simplified notes
@@ -657,8 +657,8 @@ notes: {
     - Centralized logging
   |
   near: bottom-right
-  style.fill: "#2D1E1E"
-  style.stroke: "#F38BA8"
+  style.fill: "#FCE4EC"
+  style.stroke: "#C62828"
 }
 
 direction: down
@@ -679,45 +679,45 @@ title: {
     *Improved scalability and reliability*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 StartNew: {
   shape: rectangle
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 Process: {
   shape: hexagon
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
 }
 
 Decision: {
   shape: diamond
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
 }
 
 End: {
   shape: oval
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 StartNew -> Process: "Begin2" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Process -> Decision: "Evaluate2" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Decision -> End: "Yes" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 Decision -> Process: "No" {
-  style.stroke: "#F38BA8"
+  style.stroke: "#C62828"
 }
 \`\`\`
 
@@ -771,31 +771,31 @@ title: {
     *Intentional syntax errors for testing*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 Start {
   shape: oval
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 
 Process: {
   shape: rectangle
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
   # Missing closing brace above
 
 Decision {  # Missing colon here
   shape: diamond
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
 }
 
 End: {
   shape: oval
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 Start -> Process: "Begin"
@@ -819,45 +819,45 @@ title: {
     *All syntax errors corrected*
   |
   near: top-center
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 Start: {
   shape: oval
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 Process: {
   shape: rectangle
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
 }
 
 Decision: {
   shape: diamond
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
 }
 
 End: {
   shape: oval
-  style.fill: "#1E2D1E"
-  style.stroke: "#A6E3A1"
+  style.fill: "#E8F5E9"
+  style.stroke: "#388E3C"
 }
 
 Start -> Process: "Begin" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Process -> Decision: "Evaluate" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Decision -> End: "Yes" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
 }
 Decision -> Process: "No" {
-  style.stroke: "#F38BA8"
+  style.stroke: "#C62828"
 }
 \`\`\`
 
@@ -879,28 +879,28 @@ title: {
     *Communication flow between users*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 shape: sequence_diagram
 
 Alice: {
   shape: rectangle
-  style.fill: "#2D2D44"
-  style.stroke: "#89B4FA"
+  style.fill: "#E8EAF6"
+  style.stroke: "#3949AB"
 }
 
 Bob: {
   shape: rectangle
-  style.fill: "#1E2D3D"
-  style.stroke: "#74C7EC"
+  style.fill: "#E3F2FD"
+  style.stroke: "#1976D2"
 }
 
 Charlie: {
   shape: rectangle
-  style.fill: "#2D2217"
-  style.stroke: "#F9E2AF"
+  style.fill: "#FFF8E1"
+  style.stroke: "#F57F17"
 }
 
 Alice -> Bob: "Hello Bob, how are you?"
@@ -1000,8 +1000,8 @@ title: {
     *Instagram-like application structure*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 User: {
@@ -1063,22 +1063,22 @@ Story: {
 
 # Relationships
 User -> Post: "creates (1:many)" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 User <-> Comment: "writes (1:many)" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 User -- Follow: "initiates (1:many)" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 User -> Story: "posts (1:many)" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Post -> Comment: "has (1:many)" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 Follow -> User: "follows (many:1)" {
-  style.stroke: "#6C7086"
+  style.stroke: "#546E7A"
 }
 
 # Layout
@@ -1100,8 +1100,8 @@ title: {
     *Entity Relationship Diagram showing Users, Posts, and Comments*
   |
   near: top-center
-  style.fill: "#1E1E2E"
-  style.stroke: "#45475A"
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
 }
 
 # Users table
@@ -1148,17 +1148,17 @@ comments: {
 
 # Relationships
 users.id -> posts.user_id: "1:N" {
-  style.stroke: "#89B4FA"
+  style.stroke: "#3949AB"
   style.stroke-width: 2
 }
 
 posts.id -> comments.post_id: "1:N" {
-  style.stroke: "#A6E3A1"
+  style.stroke: "#388E3C"
   style.stroke-width: 2
 }
 
 users.id -> comments.user_id: "1:N" {
-  style.stroke: "#F9E2AF"
+  style.stroke: "#F57F17"
   style.stroke-width: 2
 }
 
@@ -1172,8 +1172,8 @@ relationship_notes: {
     - One Post can have many Comments (1:N)  
     - One User can write many Comments (1:N)
   |
-  style.fill: "#2D1E1E"
-  style.stroke: "#F38BA8"
+  style.fill: "#FCE4EC"
+  style.stroke: "#C62828"
 }
 
 direction: right
