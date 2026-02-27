@@ -1,11 +1,21 @@
 "use client";
 
 import React from 'react';
-import { MoreHorizontal } from 'lucide-react';
 import type { LineStylePopoverProps } from '../types';
 import { LINE_STYLE_PRESETS } from '../constants';
 import { IconPopoverShell } from './IconPopoverShell';
 import { PopoverOptionButton } from './PopoverOptionButton';
+
+function LineStyleIcon({ value }: { value: string }) {
+  const dashArray = value === '3' ? '4 3' : value === '5' ? '8 5' : undefined;
+  return (
+    <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
+      <line x1="1" y1="8" x2="19" y2="8"
+        stroke="currentColor" strokeWidth="2"
+        strokeDasharray={dashArray} strokeLinecap="round" />
+    </svg>
+  );
+}
 
 /**
  * LineStylePopover - Icon-based line style selector
@@ -19,7 +29,7 @@ export function LineStylePopover({ value, onChange }: LineStylePopoverProps) {
 
   return (
     <IconPopoverShell
-      icon={<MoreHorizontal className="h-4 w-4" />}
+      icon={<LineStyleIcon value={value} />}
       ariaLabel="Line Style"
       contentClassName="w-[180px] p-2"
     >

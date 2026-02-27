@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Minus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
@@ -9,6 +8,16 @@ import type { StrokeWidthPopoverProps } from '../types';
 import { STROKE_WIDTH_PRESETS, INPUT_CLASS } from '../constants';
 import { IconPopoverShell } from './IconPopoverShell';
 import { PopoverOptionButton } from './PopoverOptionButton';
+
+function StrokeWidthIcon({ value }: { value: string }) {
+  const w = Math.min(Math.max(Number(value) || 2, 1), 6);
+  return (
+    <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
+      <line x1="2" y1="8" x2="18" y2="8"
+        stroke="currentColor" strokeWidth={w} strokeLinecap="round" />
+    </svg>
+  );
+}
 
 /**
  * StrokeWidthPopover - Icon-based line thickness selector
@@ -30,7 +39,7 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
 
   return (
     <IconPopoverShell
-      icon={<Minus className="h-4 w-4" />}
+      icon={<StrokeWidthIcon value={value} />}
       ariaLabel="Stroke Width"
       contentClassName="w-[200px] p-3"
     >
