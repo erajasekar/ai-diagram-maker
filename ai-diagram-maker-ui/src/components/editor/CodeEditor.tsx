@@ -4,9 +4,8 @@ import { useRef, useEffect, useState } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 import { useCodeHighlighting } from '@/hooks/useCodeHighlighting';
 
-import { Code, Save, Copy } from "lucide-react";
+import { Code } from "lucide-react";
 import { Streamdown } from "streamdown";
-import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import Editor, { OnMount } from '@monaco-editor/react';
 import type * as Monaco from 'monaco-editor';
@@ -18,7 +17,6 @@ import {
   EDITOR_OPTIONS,
   EDITOR_FEATURES,
   EDITOR_THEME_NAMES,
-  UI_COLORS,
   getMonacoThemeName,
 } from '@/lib/constants/editor-theme';
 
@@ -27,12 +25,7 @@ interface CodeEditorProps {
   editableD2Code: string;
   streamingD2Code: string;
   isStreamingD2: boolean;
-  hasUnsavedChanges: boolean;
-  isSaving: boolean;
-  copySuccess: boolean;
   onCodeChange: (newCode: string) => void;
-  onSave: () => void;
-  onCopy: () => void;
   // Optional: when set, the editor will highlight the corresponding
   // D2 code line for the selected diagram element when in code mode
   selectedDiagramId?: string | null;
@@ -47,12 +40,7 @@ export const CodeEditor = ({
   editableD2Code,
   streamingD2Code,
   isStreamingD2,
-  hasUnsavedChanges,
-  isSaving,
-  copySuccess,
   onCodeChange,
-  onSave,
-  onCopy,
   selectedDiagramId,
   isTextSelection = false
 }: CodeEditorProps) => {
@@ -219,63 +207,6 @@ export const CodeEditor = ({
       <div
         className={`rounded-lg h-full overflow-hidden relative flex flex-col ${(currentTheme || theme) === 'light' ? 'bg-white' : 'bg-slate-900'}`}
       >
-        {/* Header with D2 language reference and save button */}
-        <div
-          className={
-            (currentTheme || theme) === 'light'
-              ? `flex items-center justify-between relative z-[60] px-3 py-2 ${UI_COLORS.light.headerBackground} border ${UI_COLORS.light.headerBorder} rounded-t-lg`
-              : `${UI_COLORS.dark.headerBackground} px-3 py-2 flex items-center justify-between border-b border-border/20 relative z-[60]`
-          }
-        >
-          <div className="flex items-center space-x-3">
-            <a
-              href="https://d2lang.com/tour/hello-world/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-primary hover:text-primary/80 hover:underline transition-colors"
-              title="D2 Language Specification"
-            >
-              D2 Language Reference
-            </a>
-          </div>
-          <div className="flex items-center space-x-2">
-            {/* Save Button */}
-            <Button
-              onClick={onSave}
-              disabled={!hasUnsavedChanges || isSaving}
-              variant={hasUnsavedChanges && !isSaving ? "default" : "secondary"}
-              size="sm"
-              className="text-xs h-7"
-              title={hasUnsavedChanges ? "Save changes and compile" : "No changes to save"}
-            >
-              <Save className="w-3 h-3 mr-1 pointer-events-none" />
-              <span className="pointer-events-none">{isSaving ? "Compiling..." : "Save"}</span>
-            </Button>
-
-            {/* Copy button */}
-            <Button
-              onClick={onCopy}
-              variant="ghost"
-              size="icon"
-              className={`h-7 w-7 ${(currentTheme || theme) === 'light' ? UI_COLORS.light.buttonHover : UI_COLORS.dark.buttonHover}`}
-              title="Copy D2 Code"
-            >
-              <Copy className={`w-4 h-4 ${copySuccess
-                ? (currentTheme || theme) === 'light' ? UI_COLORS.light.copyIconSuccess : UI_COLORS.dark.copyIconSuccess
-                : (currentTheme || theme) === 'light'
-                  ? `${UI_COLORS.light.copyIconDefault} ${UI_COLORS.light.copyIconHover}`
-                  : `${UI_COLORS.dark.copyIconDefault} ${UI_COLORS.dark.copyIconHover}`
-                }`} />
-            </Button>
-          </div>
-        </div>
-
-
-        {/* Divider line under header (only for light theme) */}
-        {(currentTheme || theme) === 'light' && (
-          <div className={`h-px w-full ${UI_COLORS.light.dividerBackground} m-0`} />
-        )}
-
         {/* Streaming indicator */}
         {isStreamingD2 && (
           <Alert className="rounded-none border-0 bg-primary text-primary-foreground">
