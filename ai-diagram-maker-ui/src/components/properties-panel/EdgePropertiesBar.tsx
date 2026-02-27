@@ -13,7 +13,7 @@ import type { PropertiesBarProps } from './types';
 import type { D2Connection } from '@/lib/d2-parser/types';
 import { DEFAULT_STYLES } from '@/lib/d2-parser/default-styles';
 import { usePropertySave } from './usePropertySave';
-import { LABEL_INPUT_CLASS, LABEL_PLACEHOLDER, INPUT_CLASS, TOOLTIP_CONTENT_CLASS } from './constants';
+import { LABEL_INPUT_CLASS, LABEL_PLACEHOLDER, INPUT_CLASS, TOOLTIP_CONTENT_CLASS, clampStrokeWidth } from './constants';
 
 /**
  * EdgePropertiesBar - Horizontal property editor for edges/connections
@@ -34,9 +34,9 @@ export function EdgePropertiesBar({
             || edgeData.style?.['stroke-dash']?.toString()
             || '';
     const initialStrokeColor = edgeData.style?.stroke || DEFAULT_STYLES.stroke;
-    const initialStrokeWidth = edgeData.style?.strokeWidth?.toString()
-        || edgeData.style?.['stroke-width']?.toString()
-        || DEFAULT_STYLES.strokeWidth.toString();
+    const initialStrokeWidth = String(clampStrokeWidth(
+        edgeData.style?.strokeWidth ?? edgeData.style?.['stroke-width'] ?? DEFAULT_STYLES.strokeWidth
+    ));
 
     // Local state for immediate UI updates
     const [label, setLabel] = useState(edgeData.label || '');
@@ -53,9 +53,9 @@ export function EdgePropertiesBar({
                 || edgeData.style?.['stroke-dash']?.toString()
                 || '';
         const nextStrokeColor = edgeData.style?.stroke || DEFAULT_STYLES.stroke;
-        const nextStrokeWidth = edgeData.style?.strokeWidth?.toString()
-            || edgeData.style?.['stroke-width']?.toString()
-            || DEFAULT_STYLES.strokeWidth.toString();
+        const nextStrokeWidth = String(clampStrokeWidth(
+            edgeData.style?.strokeWidth ?? edgeData.style?.['stroke-width'] ?? DEFAULT_STYLES.strokeWidth
+        ));
 
         setLabel(edgeData.label || '');
         setConnectionType(edgeData.connectionType || '->');

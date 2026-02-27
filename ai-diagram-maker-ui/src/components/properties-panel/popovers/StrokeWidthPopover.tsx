@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import type { StrokeWidthPopoverProps } from '../types';
-import { STROKE_WIDTH_PRESETS, INPUT_CLASS } from '../constants';
+import { STROKE_WIDTH_PRESETS, STROKE_WIDTH_MIN, STROKE_WIDTH_MAX, clampStrokeWidth, INPUT_CLASS } from '../constants';
 import { IconPopoverShell } from './IconPopoverShell';
 import { PopoverOptionButton } from './PopoverOptionButton';
 
 function StrokeWidthIcon({ value }: { value: string }) {
-  const w = Math.min(Math.max(Number(value) || 2, 1), 6);
+  const w = Math.min(clampStrokeWidth(value), 6);
   return (
     <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
       <line x1="2" y1="8" x2="18" y2="8"
@@ -25,7 +25,12 @@ function StrokeWidthIcon({ value }: { value: string }) {
  * Displays preset stroke widths with visual preview + custom input
  */
 export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps) {
-  const [customValue, setCustomValue] = useState(value);
+  const clampedValue = String(clampStrokeWidth(value));
+  const [customValue, setCustomValue] = useState(clampedValue);
+
+  useEffect(() => {
+    setCustomValue(clampedValue);
+  }, [clampedValue]);
 
   const handlePresetSelect = (presetValue: string) => {
     onChange(presetValue);
@@ -33,13 +38,14 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
   };
 
   const handleCustomChange = (newValue: string) => {
-    setCustomValue(newValue);
-    onChange(newValue);
+    const clamped = String(clampStrokeWidth(newValue));
+    setCustomValue(clamped);
+    onChange(clamped);
   };
 
   return (
     <IconPopoverShell
-      icon={<StrokeWidthIcon value={value} />}
+      icon={<StrokeWidthIcon value={clampedValue} />}
       ariaLabel="Stroke Width"
       contentClassName="w-[200px] p-3"
     >
@@ -51,7 +57,7 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
               {STROKE_WIDTH_PRESETS.map((preset) => (
                 <PopoverOptionButton
                   key={preset.value}
-                  isSelected={value === preset.value}
+                  isSelected={clampedValue === preset.value}
                   onClick={() => {
                     handlePresetSelect(preset.value);
                     close();
@@ -76,8 +82,8 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
               onChange={(e) => handleCustomChange(e.target.value)}
               placeholder="Enter width"
               className={INPUT_CLASS}
-              min="1"
-              max="20"
+              min={STROKE_WIDTH_MIN}
+              max={STROKE_WIDTH_MAX}
             />
           </div>
         </div>

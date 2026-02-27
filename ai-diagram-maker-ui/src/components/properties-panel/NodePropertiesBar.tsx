@@ -20,6 +20,7 @@ import {
   INPUT_CLASS,
   TOOLTIP_CONTENT_CLASS,
   LABEL_LONG_CHAR_THRESHOLD,
+  clampStrokeWidth,
 } from './constants';
 
 /**
@@ -49,8 +50,8 @@ export function NodePropertiesBar({
   const [shape, setShape] = useState(initialShape);
   const [fillColor, setFillColor] = useState(initialColors.fill);
   const [strokeColor, setStrokeColor] = useState(initialColors.stroke);
-  const [strokeWidth, setStrokeWidth] = useState(
-    nodeData.style?.strokeWidth?.toString() || '1'
+  const [strokeWidth, setStrokeWidth] = useState(() =>
+    String(clampStrokeWidth(nodeData.style?.strokeWidth ?? 1))
   );
   const styleUiMeta = getNodeStyleUiMeta(shape);
   const shouldShowShapeSelector = shape !== 'class' && shape !== 'sql_table';
@@ -71,7 +72,7 @@ export function NodePropertiesBar({
     setShape(nextShape);
     setFillColor(nextColors.fill);
     setStrokeColor(nextColors.stroke);
-    setStrokeWidth(nodeData.style?.strokeWidth?.toString() || '1');
+    setStrokeWidth(String(clampStrokeWidth(nodeData.style?.strokeWidth ?? 1)));
   }, [element.id]);
 
     const debouncedSave = usePropertySave(d2Code, blockInfo, onCodeUpdate);
@@ -147,6 +148,7 @@ export function NodePropertiesBar({
               <ShapeSelectPopover
                 value={shape}
                 onChange={handleShapeChange}
+                hideImageShape={!nodeData?.icon}
               />
             </div>
           </TooltipTrigger>

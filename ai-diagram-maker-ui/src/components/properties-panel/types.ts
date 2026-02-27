@@ -52,6 +52,8 @@ export interface ArrowStylePopoverProps {
 export interface ShapeSelectPopoverProps {
   value: string;
   onChange: (value: string) => void;
+  /** When true, hide 'image' shape (D2 requires icon URL for shape: image) */
+  hideImageShape?: boolean;
 }
 
 export interface MarkdownEditPopoverProps {

@@ -32,6 +32,17 @@ export const POPOVER_ICON_BUTTON_CLASS = 'h-8 w-8';
 /** Tooltip content class for property bar tooltips */
 export const TOOLTIP_CONTENT_CLASS = 'bg-primary text-primary-foreground';
 
+/** Stroke width allowed range (D2 max border width) */
+export const STROKE_WIDTH_MIN = 1;
+export const STROKE_WIDTH_MAX = 15;
+
+/** Clamp stroke width to allowed range */
+export function clampStrokeWidth(value: number | string): number {
+  const n = typeof value === 'string' ? parseInt(value, 10) : value;
+  const v = Number.isNaN(n) ? STROKE_WIDTH_MIN : n;
+  return Math.min(STROKE_WIDTH_MAX, Math.max(STROKE_WIDTH_MIN, v));
+}
+
 /** Stroke width presets */
 export const STROKE_WIDTH_PRESETS = [
   { value: '1', label: 'Thin', preview: 'h-[1px]' },

@@ -8,12 +8,20 @@ import type { ShapeSelectPopoverProps } from '../types';
 import { IconPopoverShell } from './IconPopoverShell';
 import { PopoverOptionButton } from './PopoverOptionButton';
 
+/** D2 shape:image requires an icon URL; hide when node has no icon */
+const IMAGE_SHAPE = 'image';
+
 /**
  * ShapeSelectPopover - Icon-based shape selector
  *
- * Displays all D2 shapes in a scrollable grid layout
+ * Displays all D2 shapes in a scrollable grid layout.
+ * Hides 'image' shape when hideImageShape=true (node has no icon).
  */
-export function ShapeSelectPopover({ value, onChange }: ShapeSelectPopoverProps) {
+export function ShapeSelectPopover({ value, onChange, hideImageShape }: ShapeSelectPopoverProps) {
+  const shapes = hideImageShape
+    ? (D2_SHAPES as readonly string[]).filter((s) => s !== IMAGE_SHAPE)
+    : [...D2_SHAPES];
+
   const handleSelect = (shape: string) => {
     onChange(shape);
   };
@@ -26,7 +34,7 @@ export function ShapeSelectPopover({ value, onChange }: ShapeSelectPopoverProps)
     >
       {({ close }) => (
         <div className="grid grid-cols-5 gap-1.5 max-h-[200px] overflow-y-auto">
-          {D2_SHAPES.map((shape) => (
+          {shapes.map((shape) => (
             <PopoverOptionButton
               key={shape}
               isSelected={value === shape}
