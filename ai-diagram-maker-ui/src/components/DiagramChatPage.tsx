@@ -383,6 +383,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     const currentCode = d2Processor.currentD2Code;
     if (!currentCode) return;
 
+    // Update the ref synchronously so compileD2Code reads the correct mode/themeID
+    // before React has a chance to re-render and propagate the state update.
+    colorThemeRef.current = { mode };
+
     const sourcePalette = getThemeById(selectedColorTheme)[diagramColorMode];
     const targetPalette = getThemeById(themeId)[mode];
     const updatedCode = reapplyColorTheme(currentCode, sourcePalette, targetPalette);
