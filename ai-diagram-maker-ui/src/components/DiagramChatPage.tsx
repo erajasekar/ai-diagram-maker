@@ -836,6 +836,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           <div className="hidden lg:block">
             <DiagramEditorSidebar
               onNewDiagram={handleNewDiagram}
+              viewMode={viewMode}
+              onClearChat={chat.clearMessages}
             />
           </div>
 

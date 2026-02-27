@@ -1,21 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, FolderOpen } from "lucide-react";
+import { Plus, FolderOpen, RotateCcw } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { Toolbar, ToolbarButton } from '@/components/ui/toolbar';
+import { Toolbar, ToolbarButton, ToolbarSeparator } from '@/components/ui/toolbar';
 import { OpenDiagramDialog } from './OpenDiagramDialog';
 import { cn } from '@/lib/utils';
+import type { ViewMode } from '@/lib/diagram-types';
 
 interface DiagramEditorSidebarProps {
   onNewDiagram: () => void;
+  viewMode: ViewMode;
+  onClearChat: () => void;
 }
 
-export function DiagramEditorSidebar({ onNewDiagram }: DiagramEditorSidebarProps) {
+export function DiagramEditorSidebar({ onNewDiagram, viewMode, onClearChat }: DiagramEditorSidebarProps) {
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
 
   return (
@@ -58,6 +61,27 @@ export function DiagramEditorSidebar({ onNewDiagram }: DiagramEditorSidebarProps
               <p className="font-medium">New Diagram</p>
             </TooltipContent>
           </Tooltip>
+
+          {/* Clear Chat History — only in chat mode */}
+          {viewMode === 'chat' && (
+            <>
+              <ToolbarSeparator className="w-6 h-px my-1" />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <ToolbarButton
+                    onClick={onClearChat}
+                    aria-label="Clear Chat History"
+                    className="h-10 w-10 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </ToolbarButton>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <p className="font-medium">Clear Chat History</p>
+                </TooltipContent>
+              </Tooltip>
+            </>
+          )}
         </Toolbar>
       </div>
 
