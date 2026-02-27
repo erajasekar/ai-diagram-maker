@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from "sonner";
 import type { DiagramChatPageProps } from './types';
 import { ChatInterface } from './chat/ChatInterface';
+import { ChatPanelToolbar } from './chat/ChatPanelToolbar';
 import { CodeEditor } from './editor/CodeEditor';
 import { DiagramCanvas, DiagramCanvasHeader } from './canvas/DiagramCanvas';
 import { FullscreenDiagramViewer } from './canvas/FullscreenDiagramViewer';
@@ -40,7 +41,7 @@ import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
 import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
-import { MessageSquare, Image as ImageIcon, Menu, Code, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
+import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -383,6 +384,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleColorThemeApply = useCallback(async (themeId: string, mode: 'light' | 'dark') => {
     const currentCode = d2Processor.currentD2Code;
     if (!currentCode) return;
+
+    // Update the ref synchronously so compileD2Code reads the correct mode/themeID
+    // before React has a chance to re-render and propagate the state update.
+    colorThemeRef.current = { mode };
 
     const sourcePalette = getThemeById(selectedColorTheme)[diagramColorMode];
     const targetPalette = getThemeById(themeId)[mode];
@@ -808,28 +813,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   New Diagram
                 </Button>
 
-                {/* Switch View Mode */}
-                <Button
-                  variant="outline"
-                  className="justify-start"
-                  onClick={() => {
-                    setViewMode(viewMode === 'chat' ? 'code' : 'chat');
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  {viewMode === 'chat' ? (
-                    <>
-                      <Code className="w-4 h-4 mr-2" />
-                      Switch to Code Mode
-                    </>
-                  ) : (
-                    <>
-                      <MessageSquare className="w-4 h-4 mr-2" />
-                      Switch to Chat Mode
-                    </>
-                  )}
-                </Button>
-
                 {/* Clear Chat History - Only in chat mode */}
                 {viewMode === 'chat' && (
                   <>
@@ -873,20 +856,33 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           {/* Left Sidebar - Navigation - Hidden on mobile/tablet */}
           <div className="hidden lg:block">
             <DiagramEditorSidebar
-              workspaces={workspaceSelector.workspaces}
-              currentWorkspace={workspaceSelector.currentWorkspace}
-              onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-              isWorkspaceLoading={workspaceSelector.isLoading}
-              isNewDiagram={isNewDiagram}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
               onNewDiagram={handleNewDiagram}
-              onClearChatHistory={chat.clearMessages}
+              viewMode={viewMode}
+              onClearChat={chat.clearMessages}
             />
           </div>
 
           {/* Middle Panel - Chat Interface or Code Editor */}
           <div className={`w-full lg:w-1/3 lg:min-w-[400px] bg-card border-r border-border flex flex-col h-full ${mobileView === 'canvas' ? 'hidden lg:flex' : 'flex'}`}>
+            {/* Toolbar: Chat/Code toggle + code-mode actions */}
+            <ChatPanelToolbar
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              workspaceName={workspaceSelector.currentWorkspace?.name}
+              workspaces={workspaceSelector.workspaces}
+              onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+              currentWorkspaceId={workspaceSelector.currentWorkspace?.id}
+              isNewDiagram={isNewDiagram}
+              diagramTitle={diagramTitle.title}
+              onTitleUpdate={handleTitleUpdate}
+              canEditTitle={!!d2Processor.currentDiagramId}
+              hasUnsavedChanges={d2Processor.hasUnsavedChanges}
+              isSaving={d2Processor.isSaving}
+              copySuccess={d2Processor.copySuccess}
+              onSave={handleSaveCode}
+              onCopy={() => d2Processor.copyD2Code(viewMode)}
+            />
+
             {/* Chat Messages or Code View */}
             {viewMode === "chat" ? (
               <>
@@ -903,10 +899,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   onTriggerFileInput={chat.triggerFileInput}
                   onTriggerCodeUpload={handleTriggerCodeUpload}
                   showCodeUpload={!d2Processor.currentDiagramId}
-                  workspaceName={workspaceSelector.currentWorkspace?.name}
-                  diagramTitle={diagramTitle.title}
-                  onTitleUpdate={handleTitleUpdate}
-                  canEditTitle={!!d2Processor.currentDiagramId}
                   iconsEnabled={iconsEnabled}
                   onIconsToggle={handleIconsToggle}
                   taskProgress={chat.taskProgress}
@@ -920,12 +912,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 editableD2Code={d2Processor.editableD2Code}
                 streamingD2Code={d2Processor.streamingD2Code}
                 isStreamingD2={d2Processor.isStreamingD2}
-                hasUnsavedChanges={d2Processor.hasUnsavedChanges}
-                isSaving={d2Processor.isSaving}
-                copySuccess={d2Processor.copySuccess}
                 onCodeChange={d2Processor.handleCodeChange}
-                onSave={handleSaveCode}
-                onCopy={() => d2Processor.copyD2Code(viewMode)}
                 selectedDiagramId={d2Processor.selectedDiagramId}
                 isTextSelection={d2Processor.isTextSelection}
               />

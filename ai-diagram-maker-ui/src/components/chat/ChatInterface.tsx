@@ -7,7 +7,6 @@ import { chatMessageComponents } from '@/lib/streamdown-components';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
 import { ChatBubble } from './ChatBubble';
-import { InlineEditableTitle } from '@/components/ui/inline-editable-title';
 import { ModernChatInput } from './ModernChatInput';
 import { CollapsibleText } from '@/components/ui/collapsible-text';
 import { TaskProgressIndicator } from './TaskProgressIndicator';
@@ -27,11 +26,6 @@ interface ChatInterfaceProps {
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams
-  // Title management props
-  workspaceName?: string;
-  diagramTitle: string;
-  onTitleUpdate: (newTitle: string) => Promise<void>;
-  canEditTitle: boolean;
   // Icon management props
   iconsEnabled: boolean;
   onIconsToggle: (enabled: boolean) => void;
@@ -53,10 +47,6 @@ export const ChatInterface = ({
   onTriggerFileInput,
   onTriggerCodeUpload,
   showCodeUpload = true,
-  workspaceName,
-  diagramTitle,
-  onTitleUpdate,
-  canEditTitle,
   iconsEnabled,
   onIconsToggle,
   taskProgress,
@@ -64,24 +54,6 @@ export const ChatInterface = ({
 }: ChatInterfaceProps) => {
   return (
     <div className="flex flex-col h-full">
-      {/* Diagram Title with Workspace - Fixed at top */}
-      <div className="shrink-0 border-b border-border px-4 py-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          {workspaceName && (
-            <>
-              <span className="text-sm text-muted-foreground">{workspaceName}</span>
-              <span className="text-sm text-muted-foreground">›</span>
-            </>
-          )}
-          <InlineEditableTitle
-            value={diagramTitle}
-            onSave={onTitleUpdate}
-            placeholder="New Diagram"
-            disabled={!canEditTitle}
-          />
-        </div>
-      </div>
-
       {/* Messages Area - Scrollable */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((message) => (
