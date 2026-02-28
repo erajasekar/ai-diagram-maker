@@ -35,6 +35,7 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
+import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
 import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
 import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
@@ -744,6 +745,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   );
 
   return (
+    <DiagramThemeProvider palette={colorThemePalette}>
     <>
       {/* Revert Confirmation Dialog */}
       <ConfirmationDialog
@@ -1083,5 +1085,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         onOpenChange={setOpenDiagramDialogOpen}
       />
     </>
+    </DiagramThemeProvider>
   );
 }

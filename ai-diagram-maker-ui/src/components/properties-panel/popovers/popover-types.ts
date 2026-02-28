@@ -15,6 +15,8 @@ export interface ColorPaletteSectionProps {
   colors: readonly string[];
   value: string;
   onSelect: (color: string) => void;
+  /** Number of columns in the swatch grid. Defaults to 8. */
+  cols?: number;
 }
 
 export interface IconPopoverShellProps {

@@ -6,13 +6,13 @@ import { ColorSwatchButton } from './ColorSwatchButton';
 import type { ColorPaletteSectionProps } from './popover-types';
 
 /**
- * Renders a labeled color palette section (Primary, Grayscale, Pastels).
+ * Renders a labeled color palette section with a swatch grid.
  */
-export function ColorPaletteSection({ label, colors, value, onSelect }: ColorPaletteSectionProps) {
+export function ColorPaletteSection({ label, colors, value, onSelect, cols = 8 }: ColorPaletteSectionProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <Label className="text-xs text-muted-foreground">{label}</Label>
-      <div className="grid grid-cols-8 gap-1.5">
+      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {colors.map((color) => (
           <ColorSwatchButton
             key={color}
