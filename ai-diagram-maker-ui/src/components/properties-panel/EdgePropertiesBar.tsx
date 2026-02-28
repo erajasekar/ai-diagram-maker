@@ -34,8 +34,9 @@ export function EdgePropertiesBar({
             || edgeData.style?.['stroke-dash']?.toString()
             || '';
     const initialStrokeColor = edgeData.style?.stroke || DEFAULT_STYLES.stroke;
+    const rawStrokeWidth = edgeData.style?.strokeWidth ?? edgeData.style?.['stroke-width'] ?? DEFAULT_STYLES.strokeWidth;
     const initialStrokeWidth = String(clampStrokeWidth(
-        edgeData.style?.strokeWidth ?? edgeData.style?.['stroke-width'] ?? DEFAULT_STYLES.strokeWidth
+        typeof rawStrokeWidth === 'boolean' ? DEFAULT_STYLES.strokeWidth : rawStrokeWidth
     ));
 
     // Local state for immediate UI updates
@@ -53,8 +54,9 @@ export function EdgePropertiesBar({
                 || edgeData.style?.['stroke-dash']?.toString()
                 || '';
         const nextStrokeColor = edgeData.style?.stroke || DEFAULT_STYLES.stroke;
+        const rawNextStrokeWidth = edgeData.style?.strokeWidth ?? edgeData.style?.['stroke-width'] ?? DEFAULT_STYLES.strokeWidth;
         const nextStrokeWidth = String(clampStrokeWidth(
-            edgeData.style?.strokeWidth ?? edgeData.style?.['stroke-width'] ?? DEFAULT_STYLES.strokeWidth
+            typeof rawNextStrokeWidth === 'boolean' ? DEFAULT_STYLES.strokeWidth : rawNextStrokeWidth
         ));
 
         setLabel(edgeData.label || '');
