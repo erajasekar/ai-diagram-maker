@@ -34,11 +34,6 @@ export interface ZoomControlsProps {
     className?: string;
 }
 
-export interface ViewEditToggleProps {
-    viewMode: ViewMode;
-    onViewModeChange: (mode: ViewMode) => void;
-    size?: 'mobile' | 'desktop';
-}
 
 export interface DiagramCanvasProps {
     compiledSvg: string;
@@ -94,9 +89,8 @@ export interface DiagramCanvasHeaderProps {
     onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
     onExportDrawio?: () => void;
     onFullscreen?: () => void;
-    // View/Edit mode toggle
-    viewMode?: ViewMode;
-    onViewModeChange?: (mode: ViewMode) => void;
+    // Diagram title — shown in canvas header, synced with chat panel title
+    diagramTitle?: string;
     // Font size — applied directly via toolbar popover
     onFontSizeChange?: (nodeFontSize: string | null, connectionFontSize: string | null) => void;
     // Color theme picker — null/undefined hides the picker (legacy diagrams with unknown theme)

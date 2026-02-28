@@ -6,7 +6,6 @@ import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
-import { ViewEditToggle } from './ViewEditToggle';
 import { DiagramCanvasToolbar } from './DiagramCanvasToolbar';
 import { Button } from '@/components/ui/button';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
@@ -153,8 +152,7 @@ export const DiagramCanvasHeader = ({
   onExportPng,
   onExportDrawio,
   onFullscreen,
-  viewMode = 'chat',
-  onViewModeChange,
+  diagramTitle = 'New Diagram',
   showRevisionNavigator = false,
   currentRevisionVersion = 1,
   latestRevisionVersion = 1,
@@ -184,19 +182,10 @@ export const DiagramCanvasHeader = ({
     <div className="bg-background border-b border-border p-2 lg:p-4">
       {/* Mobile/Tablet: Stack title and buttons vertically */}
       <div className="lg:hidden">
-        <h2 className="text-sm font-semibold text-foreground mb-2">
-          Diagram Canvas
+        <h2 className="text-sm font-semibold text-foreground mb-2 truncate">
+          {diagramTitle}
         </h2>
         <div className="flex items-center justify-between gap-2">
-          {/* View/Edit Mode Toggle */}
-          {onViewModeChange && (
-            <ViewEditToggle
-              viewMode={viewMode}
-              onViewModeChange={onViewModeChange}
-              size="mobile"
-            />
-          )}
-
           {/* Canvas Toolbar (color theme + direction + layout engine + font size) */}
           {showToolbar && (
             <DiagramCanvasToolbar
@@ -265,18 +254,9 @@ export const DiagramCanvasHeader = ({
       {/* Desktop: Horizontal layout */}
       <div className="hidden lg:flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <h2 className="text-lg font-semibold text-foreground">
-            Diagram Canvas
+          <h2 className="text-lg font-semibold text-foreground truncate max-w-xs">
+            {diagramTitle}
           </h2>
-
-          {/* View/Edit Mode Toggle */}
-          {onViewModeChange && (
-            <ViewEditToggle
-              viewMode={viewMode}
-              onViewModeChange={onViewModeChange}
-              size="desktop"
-            />
-          )}
 
           {/* Canvas Toolbar (color theme + direction + layout engine + font size) */}
           {showToolbar && (

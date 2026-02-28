@@ -200,7 +200,7 @@ export const useChatInterface = ({
         if (!hasEnrichedCode) {
           onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         }
-        onViewModeChange("chat");
+        onViewModeChange("code");
 
         // Compile first to get any errors, then save to database
         if (lastUserPromptRef.current) {
