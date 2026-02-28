@@ -6,11 +6,24 @@
 import { extractIdsFromClasses, isEdgePattern } from './attrs';
 import { isShapeElement, isEdgeElement } from './checks';
 import {
-  DIAGRAM_HIGHLIGHT_COLOR,
   DIAGRAM_HIGHLIGHT_WIDTH,
-  DIAGRAM_HIGHLIGHT_FILTER,
   DIAGRAM_EDGE_HIGHLIGHT_WIDTH,
+  DIAGRAM_EDGE_HIGHLIGHT_OPACITY,
 } from '@/lib/constants/diagram-highlight';
+
+/** Read the app's --primary CSS variable at runtime for theme-aware highlight color.
+ *  The variable is already a full color value (e.g. "oklch(0.62 0.10 204)"),
+ *  so we use it directly without any additional wrapping. */
+function getThemePrimaryColor(): string {
+  if (typeof document === 'undefined') return 'oklch(0.6215 0.1019 204.2535)';
+  const val = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+  return val || 'oklch(0.6215 0.1019 204.2535)';
+}
+
+/** Build a drop-shadow filter string using the current theme primary color */
+function getHighlightFilter(color: string): string {
+  return `drop-shadow(0 0 0 ${DIAGRAM_HIGHLIGHT_WIDTH}px ${color}) drop-shadow(0 0 4px ${color})`;
+}
 
 const HIGHLIGHT_CLASS_SHAPE = 'diagram-shape-highlighted';
 const HIGHLIGHT_CLASS_EDGE = 'diagram-edge-highlighted';
@@ -172,6 +185,9 @@ export function findMatchingEdgeElements(
 
 /** Remove all diagram highlights (shape and edge) */
 export function clearDiagramHighlights(wrapper: HTMLElement): void {
+  // Remove injected highlighter-pen clone elements for edges
+  wrapper.querySelectorAll('[data-diagram-highlight-clone]').forEach((el) => el.remove());
+
   const selectors = [`.${HIGHLIGHT_CLASS_SHAPE}`, `.${HIGHLIGHT_CLASS_EDGE}`, '.icon-highlighted'];
   for (const sel of selectors) {
     wrapper.querySelectorAll(sel).forEach((el) => {
@@ -200,8 +216,9 @@ export function applyShapeHighlight(el: Element): void {
   const tag = (el as Element).tagName?.toLowerCase();
   html.classList.add(HIGHLIGHT_CLASS_SHAPE);
 
-  html.style.filter = DIAGRAM_HIGHLIGHT_FILTER;
-  html.style.outline = `${DIAGRAM_HIGHLIGHT_WIDTH}px solid ${DIAGRAM_HIGHLIGHT_COLOR}`;
+  const color = getThemePrimaryColor();
+  html.style.filter = getHighlightFilter(color);
+  html.style.outline = `${DIAGRAM_HIGHLIGHT_WIDTH}px solid ${color}`;
   html.style.outlineOffset = `${DIAGRAM_HIGHLIGHT_WIDTH}px`;
 
   if (tag === 'g') {
@@ -209,30 +226,69 @@ export function applyShapeHighlight(el: Element): void {
     const shape = el.querySelector(SHAPE_SELECTOR) as SVGElement | null;
     if (shape) {
       shape.classList.add(HIGHLIGHT_CLASS_SHAPE);
-      shape.style.stroke = DIAGRAM_HIGHLIGHT_COLOR;
+      shape.style.stroke = color;
       shape.style.strokeWidth = String(DIAGRAM_HIGHLIGHT_WIDTH);
     }
   }
 }
 
-/** Apply edge highlight (stroke color, thin width) */
+const EDGE_PATH_TAGS = new Set(['path', 'line', 'polyline']);
+
+/** Apply edge highlight — "highlighter pen" effect: inject a wide semi-transparent band behind each path */
 export function applyEdgeHighlight(el: Element): void {
   const html = el as HTMLElement;
   html.classList.add(HIGHLIGHT_CLASS_EDGE);
-  html.style.stroke = DIAGRAM_HIGHLIGHT_COLOR;
-  html.style.strokeWidth = String(DIAGRAM_EDGE_HIGHLIGHT_WIDTH);
+
+  const color = getThemePrimaryColor();
+
+  // Collect the actual stroke elements (path/line/polyline) within this edge element
+  const strokeEls: Element[] = [];
+  if (EDGE_PATH_TAGS.has(el.tagName.toLowerCase())) {
+    strokeEls.push(el);
+  } else {
+    // For a <g> edge group, find direct and nested stroke elements
+    el.querySelectorAll('path, line, polyline').forEach((child) => {
+      // Skip arrowhead markers inside <defs>/<marker>
+      if (!child.closest('defs, marker, symbol, clipPath')) {
+        strokeEls.push(child);
+      }
+    });
+  }
+
+  for (const strokeEl of strokeEls) {
+    const clone = strokeEl.cloneNode(false) as SVGElement;
+
+    // Remove any id to avoid duplicate-id issues
+    clone.removeAttribute('id');
+
+    // Highlighter pen style: wide, semi-transparent, rounded cap, no fill
+    clone.style.stroke = color;
+    clone.style.strokeWidth = String(DIAGRAM_EDGE_HIGHLIGHT_WIDTH);
+    clone.style.strokeOpacity = String(DIAGRAM_EDGE_HIGHLIGHT_OPACITY);
+    clone.style.strokeLinecap = 'round';
+    clone.style.fill = 'none';
+    clone.style.pointerEvents = 'none';
+    clone.setAttribute('data-diagram-highlight-clone', 'true');
+
+    // Insert behind the original so the actual line/arrowhead remains on top
+    strokeEl.parentElement?.insertBefore(clone, strokeEl);
+  }
 }
 
 /** Apply icon highlight (same style as shape, for nodes with icons) */
 export function applyIconHighlight(el: Element): void {
   const html = el as HTMLElement;
   html.classList.add('icon-highlighted');
-  html.style.filter = DIAGRAM_HIGHLIGHT_FILTER;
-  html.style.outline = `${DIAGRAM_HIGHLIGHT_WIDTH}px solid ${DIAGRAM_HIGHLIGHT_COLOR}`;
+
+  const color = getThemePrimaryColor();
+  const filter = getHighlightFilter(color);
+
+  html.style.filter = filter;
+  html.style.outline = `${DIAGRAM_HIGHLIGHT_WIDTH}px solid ${color}`;
   html.style.outlineOffset = `${DIAGRAM_HIGHLIGHT_WIDTH}px`;
 
   const parent = el.parentElement;
   if (parent?.tagName.toLowerCase() === 'g') {
-    (parent as HTMLElement).style.filter = DIAGRAM_HIGHLIGHT_FILTER;
+    (parent as HTMLElement).style.filter = filter;
   }
 }
