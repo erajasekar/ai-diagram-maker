@@ -11,6 +11,8 @@ export interface SvgRendererProps {
     compiledSvg: string;
     diagramContainerRef: React.RefObject<HTMLDivElement | null>;
     svgWrapperRef: React.RefObject<HTMLDivElement | null>;
+    /** When provided, enables mouse/touch drag-to-pan (used by fullscreen viewer only) */
+    onStartDrag?: (e: React.MouseEvent | React.TouchEvent) => void;
     hasDragged?: boolean;
     onDoubleClick?: () => void;
     onElementClick?: (id: string, isTextClick?: boolean) => void;

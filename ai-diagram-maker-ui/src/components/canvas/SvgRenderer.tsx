@@ -20,6 +20,8 @@ export const SvgRenderer = ({
   compiledSvg,
   diagramContainerRef,
   svgWrapperRef,
+  onStartDrag,
+  hasDragged = false,
   onDoubleClick,
   onElementClick,
   onIconClick,
@@ -29,6 +31,7 @@ export const SvgRenderer = ({
   selectedDiagramId,
   highlightTrigger
 }: SvgRendererProps) => {
+  const isDragEnabled = !!onStartDrag;
   // Highlight selected shape, connection, or icon (Mermaid-style, theme-aligned).
   // Use useLayoutEffect + double rAF so we run after React commits and the DOM is stable,
   // fixing first-click highlight not showing (dangerouslySetInnerHTML replaces DOM each render).
@@ -67,6 +70,8 @@ export const SvgRenderer = ({
   }, [selectedDiagramId, compiledSvg, svgWrapperRef, highlightTrigger]);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (hasDragged) return;
+
     const target = event.target as HTMLElement | null;
     if (!target) return;
 
@@ -186,12 +191,14 @@ export const SvgRenderer = ({
         className="svg-wrapper"
         style={{
           transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          cursor: 'default',
+          cursor: isDragEnabled ? 'grab' : 'default',
           transformOrigin: 'top left',
           width: 'fit-content',
           height: 'fit-content',
           backgroundColor: canvasBackground,
         }}
+        onMouseDown={isDragEnabled ? onStartDrag : undefined}
+        onTouchStart={isDragEnabled ? onStartDrag : undefined}
         onClick={handleClick}
       >
         <div
@@ -205,6 +212,8 @@ export const SvgRenderer = ({
               let modifiedSvg = compiledSvg
                 .replace(PRESERVE_ASPECT_RATIO_REGEX, '');
 
+              const cursorStyle = isDragEnabled ? 'grab' : 'default';
+
               const viewBoxMatch = modifiedSvg.match(VIEWBOX_REGEX);
               if (viewBoxMatch) {
                 const viewBoxValues = viewBoxMatch[1].split(' ');
@@ -212,19 +221,19 @@ export const SvgRenderer = ({
                 const height = viewBoxValues[3];
                 modifiedSvg = modifiedSvg.replace(
                   SVG_TAG_REGEX,
-                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: default;">`
+                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
                 );
               } else {
                 modifiedSvg = modifiedSvg.replace(
                   SVG_TAG_REGEX,
-                  `<svg$1 style="display: block; max-width: none; max-height: none; cursor: default;">`
+                  `<svg$1 style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
                 );
               }
 
               modifiedSvg = modifiedSvg.replace(
                 STYLE_TAG_REGEX,
                 `<style>
-                  * { cursor: default !important; }
+                  * { cursor: ${cursorStyle} !important; }
                 </style>`
               );
 
