@@ -8,21 +8,10 @@ import {
   Box,
   Layers,
   FileText,
-  ChevronDown,
-  Check,
   Pencil
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { DiagramType } from "@/types/code2prompt";
 import { type LucideIcon } from "lucide-react";
@@ -127,12 +116,6 @@ export function DiagramConfigStep({
     }
   };
 
-  const getSelectedTemplateName = () => {
-    if (isCustom) return "Custom Instructions";
-    const template = availableTemplates.find(t => t.id === selectedTemplateId);
-    return template ? template.name : "Select Template";
-  };
-
   return (
     <div className="space-y-6">
       {/* Diagram Type Selection */}
@@ -177,85 +160,86 @@ export function DiagramConfigStep({
         </div>
       </div>
 
-
-      {/* Instructions with Template Dropdown */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="instructions" className="flex items-center gap-1">
-            Instructions <span className="text-destructive">*</span>
+      {/* Instruction Template Selection - Only show when diagram type is selected */}
+      {diagramType && availableTemplates.length > 0 && (
+        <div className="space-y-3">
+          <Label className="flex items-center gap-2">
+            <FileText className="w-4 h-4 text-primary" />
+            Instruction Template
           </Label>
-          
-          {/* Template Dropdown - Only show when diagram type is selected */}
-          {diagramType && availableTemplates.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="h-8 gap-2 text-xs"
-                >
-                  {getSelectedTemplateName()}
-                  <ChevronDown className="h-3.5 w-3.5 opacity-50" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[280px]">
-                <DropdownMenuLabel className="flex items-center gap-2">
+          <div className="grid grid-cols-1 gap-2">
+            {availableTemplates.map((template) => (
+              <button
+                key={template.id}
+                onClick={() => handleTemplateSelect(template.id)}
+                className={cn(
+                  "flex items-start gap-3 rounded-lg border p-3 text-left transition-all hover:border-primary/50",
+                  selectedTemplateId === template.id && !isCustom
+                    ? "border-primary bg-primary/5 dark:bg-primary/10"
+                    : "border-border bg-card hover:bg-accent/50"
+                )}
+              >
+                <div className={cn(
+                  "flex h-8 w-8 items-center justify-center rounded-md transition-colors flex-shrink-0",
+                  selectedTemplateId === template.id && !isCustom
+                    ? "bg-primary/10 text-primary"
+                    : "bg-muted text-muted-foreground"
+                )}>
                   <FileText className="h-4 w-4" />
-                  Instruction Templates
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                
-                {/* Built-in Templates */}
-                {availableTemplates.map((template) => (
-                  <DropdownMenuItem
-                    key={template.id}
-                    onClick={() => handleTemplateSelect(template.id)}
-                    className="flex items-start gap-2 py-2 cursor-pointer"
-                  >
-                    <FileText className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm">{template.name}</span>
-                        {selectedTemplateId === template.id && !isCustom && (
-                          <Check className="h-3.5 w-3.5 text-primary" />
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {template.description}
-                      </p>
-                    </div>
-                  </DropdownMenuItem>
-                ))}
-                
-                <DropdownMenuSeparator />
-                
-                {/* Custom Template Option */}
-                <DropdownMenuItem
-                  onClick={() => handleTemplateSelect(CUSTOM_TEMPLATE_ID)}
-                  className="flex items-start gap-2 py-2 cursor-pointer"
-                >
-                  <Pencil className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm">Custom Instructions</span>
-                      {isCustom && (
-                        <Check className="h-3.5 w-3.5 text-primary" />
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Write your own specific requirements
-                    </p>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-medium text-sm text-foreground">{template.name}</h4>
+                  <p className="text-xs text-muted-foreground line-clamp-1">{template.description}</p>
+                </div>
+                {selectedTemplateId === template.id && !isCustom && (
+                  <div className="h-4 w-4 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                   </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+                )}
+              </button>
+            ))}
+
+            {/* Custom Instructions Option */}
+            <button
+              onClick={() => handleTemplateSelect(CUSTOM_TEMPLATE_ID)}
+              className={cn(
+                "flex items-start gap-3 rounded-lg border p-3 text-left transition-all hover:border-primary/50",
+                isCustom
+                  ? "border-primary bg-primary/5 dark:bg-primary/10"
+                  : "border-border bg-card hover:bg-accent/50"
+              )}
+            >
+              <div className={cn(
+                "flex h-8 w-8 items-center justify-center rounded-md transition-colors flex-shrink-0",
+                isCustom
+                  ? "bg-primary/10 text-primary"
+                  : "bg-muted text-muted-foreground"
+              )}>
+                <Pencil className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-medium text-sm text-foreground">Custom Instructions</h4>
+                <p className="text-xs text-muted-foreground">Write your own specific requirements</p>
+              </div>
+              {isCustom && (
+                <div className="h-4 w-4 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
+                </div>
+              )}
+            </button>
+          </div>
         </div>
-        
+      )}
+
+      {/* Instructions Textarea */}
+      <div className="space-y-2">
+        <Label htmlFor="instructions" className="flex items-center gap-1">
+          Instructions <span className="text-destructive">*</span>
+        </Label>
         <Textarea
           id="instructions"
           placeholder={
-            isCustom 
+            isCustom
               ? "Describe what you want to visualize in the diagram. For example: 'Focus on authentication flow' or 'Show database relationships'"
               : "Template instructions are being used. Select a different template or choose 'Custom Instructions' to modify."
           }
@@ -277,9 +261,9 @@ export function DiagramConfigStep({
           required
         />
         <p className="text-xs text-muted-foreground">
-          {isCustom 
+          {isCustom
             ? "Provide specific requirements or focus areas for the diagram generation"
-            : "Using template instructions. Select 'Custom Instructions' from the dropdown to modify."
+            : "Using template instructions. Select 'Custom Instructions' above to modify."
           }
         </p>
       </div>
