@@ -303,6 +303,15 @@ pre {
   background: transparent;
 }
 
+/* Restore list styles inside SVG foreignObject (Tailwind preflight resets them) */
+foreignObject ul {
+  list-style-type: disc;
+}
+
+foreignObject ol {
+  list-style-type: decimal;
+}
+
 /* SVG diagrams styling */
 .diagram-container svg {
   max-width: 100%;
