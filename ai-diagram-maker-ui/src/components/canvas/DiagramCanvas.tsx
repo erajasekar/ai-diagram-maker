@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Maximize2 } from "lucide-react";
+import { Copy, Eye } from "lucide-react";
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
@@ -8,6 +8,11 @@ import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
 import { DiagramCanvasToolbar } from './DiagramCanvasToolbar';
 import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
 
@@ -22,10 +27,7 @@ export const DiagramCanvas = ({
   svgWrapperRef,
   canvasRef,
   zoomScale,
-  hasDragged,
-  viewMode = 'chat',
   canvasBackground,
-  onStartDrag,
   onFitToPage,
   onZoomIn,
   onZoomOut,
@@ -36,8 +38,6 @@ export const DiagramCanvas = ({
   selectedDiagramId,
   highlightTrigger
 }: DiagramCanvasProps) => {
-  // Disable dragging when in code mode to allow reliable element clicking
-  const isDragEnabled = viewMode === 'chat';
 
   const renderCanvasContent = () => {
     if (isAutoFixingError) {
@@ -96,12 +96,9 @@ export const DiagramCanvas = ({
             compiledSvg={compiledSvg}
             diagramContainerRef={diagramContainerRef}
             svgWrapperRef={svgWrapperRef}
-            hasDragged={hasDragged}
-            onStartDrag={isDragEnabled ? onStartDrag : () => { }}
             onDoubleClick={onFitToPage}
             onElementClick={onElementClick}
             onIconClick={onIconClick}
-            viewMode={viewMode}
             canvasBackground={canvasBackground}
             diagramType={diagramType}
             selectedDiagramId={selectedDiagramId}
@@ -133,8 +130,6 @@ export const DiagramCanvas = ({
       className="flex-1 bg-muted/30 overflow-auto"
       style={{ height: 'calc(100vh - 73px)' }}
       tabIndex={0}
-      onMouseDown={isDragEnabled ? onStartDrag : undefined}
-      onTouchStart={isDragEnabled ? onStartDrag : undefined}
     >
       <div className="w-full h-full p-2 lg:p-4">
         {renderCanvasContent()}
@@ -217,15 +212,19 @@ export const DiagramCanvasHeader = ({
           {/* Action Buttons */}
           {currentD2Code && (
             <div className="flex items-center space-x-1">
-              <Button
-                onClick={onCopy}
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                title="Copy D2 Code"
-              >
-                <Copy className={`w-3.5 h-3.5 ${copySuccess ? 'text-green-600' : ''}`} />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={onCopy}
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                  >
+                    <Copy className={`w-3.5 h-3.5 ${copySuccess ? 'text-green-600' : ''}`} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
+              </Tooltip>
               {compiledSvg && (
                 <>
                   <ExportMenu
@@ -234,15 +233,19 @@ export const DiagramCanvasHeader = ({
                     onExportDrawio={onExportDrawio}
                   />
                   {onFullscreen && (
-                    <Button
-                      onClick={onFullscreen}
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
-                      title="Fullscreen"
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          onClick={onFullscreen}
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom"><p>View fullscreen</p></TooltipContent>
+                    </Tooltip>
                   )}
                 </>
               )}
@@ -290,14 +293,18 @@ export const DiagramCanvasHeader = ({
           {/* Action Buttons */}
           {currentD2Code && (
             <>
-              <Button
-                onClick={onCopy}
-                variant="ghost"
-                size="icon"
-                title="Copy D2 Code"
-              >
-                <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={onCopy}
+                    variant="ghost"
+                    size="icon"
+                  >
+                    <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
+              </Tooltip>
               {compiledSvg && (
                 <>
                   <ExportMenu
@@ -306,14 +313,18 @@ export const DiagramCanvasHeader = ({
                     onExportDrawio={onExportDrawio}
                   />
                   {onFullscreen && (
-                    <Button
-                      onClick={onFullscreen}
-                      variant="ghost"
-                      size="icon"
-                      title="Fullscreen"
-                    >
-                      <Maximize2 className="w-4 h-4" />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          onClick={onFullscreen}
+                          variant="ghost"
+                          size="icon"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom"><p>View fullscreen</p></TooltipContent>
+                    </Tooltip>
                   )}
                 </>
               )}

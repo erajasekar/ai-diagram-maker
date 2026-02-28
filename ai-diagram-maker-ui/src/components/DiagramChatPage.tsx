@@ -961,14 +961,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               svgWrapperRef={svgWrapperRef}
               canvasRef={canvasRef}
               zoomScale={zoomControls.zoomScale}
-              hasDragged={zoomControls.hasDragged}
-              viewMode={viewMode}
               canvasBackground={canvasBg}
               onCopy={() => d2Processor.copyD2Code(viewMode)}
-              onStartDrag={(e) => {
-                handleCanvasInteractionStart();
-                zoomControls.startDrag(e);
-              }}
               onFitToPage={() => {
                 handleCanvasInteractionStart();
                 zoomControls.fitToPage();
@@ -997,8 +991,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 // Force icon highlight to run (helps when clicking shape instead of icon)
                 setHighlightTrigger(prev => prev + 1);
 
-                // On mobile, if in code/edit mode, switch to chat view to show the code editor
-                if (isMobileViewport() && viewMode === 'code') {
+                // Clicking an element signals edit intent — switch to code mode
+                if (viewMode === 'chat') {
+                  setViewMode('code');
+                }
+                // On mobile, always show the left panel (code editor) when selecting an element
+                if (isMobileViewport()) {
                   setMobileView('chat');
                 }
               }}
@@ -1011,8 +1009,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 // Increment highlight trigger to force re-highlighting
                 setHighlightTrigger(prev => prev + 1);
 
-                // On mobile, switch to chat view to show the code editor
-                if (isMobileViewport() && viewMode === 'code') {
+                // Clicking an icon signals edit intent — switch to code mode
+                if (viewMode === 'chat') {
+                  setViewMode('code');
+                }
+                // On mobile, always show the left panel (code editor) when selecting an element
+                if (isMobileViewport()) {
                   setMobileView('chat');
                 }
               }}
@@ -1063,6 +1065,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           onExportPng={d2Processor.exportPng}
           onExportDrawio={d2Processor.exportDrawio}
           canvasBackground={canvasBg}
+          diagramTitle={diagramTitle.title}
         />
       )}
 

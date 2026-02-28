@@ -15,18 +15,16 @@ import {
 import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { getNodeIdFromSvgElement, isIconElement } from '@/lib/d2-parser/svg-node-mapper';
 import type { SvgRendererProps } from './types';
+
 export const SvgRenderer = ({
   compiledSvg,
   diagramContainerRef,
   svgWrapperRef,
-  hasDragged = false,
-  onStartDrag,
   onDoubleClick,
   onElementClick,
   onIconClick,
   className = "bg-muted/30",
   canvasBackground,
-  viewMode = 'chat',
   diagramType,
   selectedDiagramId,
   highlightTrigger
@@ -69,10 +67,6 @@ export const SvgRenderer = ({
   }, [selectedDiagramId, compiledSvg, svgWrapperRef, highlightTrigger]);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (hasDragged) {
-      return;
-    }
-
     const target = event.target as HTMLElement | null;
     if (!target) return;
 
@@ -83,11 +77,9 @@ export const SvgRenderer = ({
     if (onIconClick && target instanceof SVGElement) {
       let iconElement: SVGElement | null = null;
 
-      // Check if the target itself is an icon
       if (isIconElement(target)) {
         iconElement = target;
       } else {
-        // Check if we clicked on a parent element containing an icon
         const imageChild = target.querySelector('image');
         if (imageChild instanceof SVGElement) {
           iconElement = imageChild;
@@ -95,10 +87,8 @@ export const SvgRenderer = ({
       }
 
       if (iconElement) {
-        // Try to get node ID from the icon element first, then from parent
         let nodeId = getNodeIdFromSvgElement(iconElement);
 
-        // If not found on icon, try the clicked element (parent)
         if (!nodeId && target !== iconElement) {
           nodeId = getNodeIdFromSvgElement(target);
         }
@@ -106,7 +96,6 @@ export const SvgRenderer = ({
         const iconUrl = iconElement.getAttribute('href') || iconElement.getAttribute('xlink:href');
 
         if (nodeId && iconUrl) {
-          // Prevent default element click handling for icon clicks
           event.stopPropagation();
           onIconClick(nodeId, iconUrl, iconElement);
           return;
@@ -114,7 +103,6 @@ export const SvgRenderer = ({
       }
     }
 
-    // Standard element click handling
     if (!onElementClick) {
       return;
     }
@@ -124,7 +112,6 @@ export const SvgRenderer = ({
     // For flowchart and sequence diagrams, prefer the parent shape when clicking on label text
     const isFlowchartOrSequence = diagramType === 'flowchart' || diagramType === 'sequence';
     if (isTextClick && isFlowchartOrSequence) {
-      // If an id was resolved and it's a shape (not an edge), prefer selecting the parent block
       if (id) {
         try {
           if (!isEdgePattern(id)) {
@@ -137,7 +124,6 @@ export const SvgRenderer = ({
       }
 
       try {
-        // Use utilities from svg-element-selection (imported at top)
         let el: HTMLElement | null = target as HTMLElement;
         let parentId: string | null = null;
         while (el && el !== wrapper) {
@@ -162,25 +148,23 @@ export const SvgRenderer = ({
       }
     }
 
-    // Pass label text for edge blocks only (avoid converting node clicks into field-pattern IDs)
     if (id) {
       let compositeId = id;
       const isEdgeId = isEdgePattern(id);
 
-      // If this is an edge block click and label text is available, append it
       if (isEdgeId && !isTextClick && textContent && textContent.length > 0) {
         compositeId = `${id}::${textContent}`;
-
         onElementClick(compositeId, false);
       } else if (isEdgeId && isTextClick && textContent) {
         compositeId = `${id}::${textContent}`;
-
         onElementClick(compositeId, isTextClick);
       } else {
         onElementClick(id, false);
       }
     }
-  }; return (
+  };
+
+  return (
     <div
       ref={diagramContainerRef}
       className={`svg-container ${className}`}
@@ -202,20 +186,16 @@ export const SvgRenderer = ({
         className="svg-wrapper"
         style={{
           transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          cursor: viewMode === 'chat' ? 'grab' : 'default',
+          cursor: 'default',
           transformOrigin: 'top left',
           width: 'fit-content',
           height: 'fit-content',
           backgroundColor: canvasBackground,
         }}
-        onMouseDown={onStartDrag}
-        onTouchStart={onStartDrag}
         onClick={handleClick}
       >
         <div
-          style={{
-            display: 'block'
-          }}
+          style={{ display: 'block' }}
           dangerouslySetInnerHTML={{
             __html: (() => {
               if (typeof compiledSvg !== 'string' || !compiledSvg) {
@@ -225,9 +205,6 @@ export const SvgRenderer = ({
               let modifiedSvg = compiledSvg
                 .replace(PRESERVE_ASPECT_RATIO_REGEX, '');
 
-              const cursorStyle = viewMode === 'chat' ? 'grab' : 'default';
-
-              // Extract viewBox dimensions and set explicit width/height
               const viewBoxMatch = modifiedSvg.match(VIEWBOX_REGEX);
               if (viewBoxMatch) {
                 const viewBoxValues = viewBoxMatch[1].split(' ');
@@ -235,20 +212,19 @@ export const SvgRenderer = ({
                 const height = viewBoxValues[3];
                 modifiedSvg = modifiedSvg.replace(
                   SVG_TAG_REGEX,
-                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
+                  `<svg$1 width="${width}" height="${height}" style="display: block; max-width: none; max-height: none; cursor: default;">`
                 );
               } else {
                 modifiedSvg = modifiedSvg.replace(
                   SVG_TAG_REGEX,
-                  `<svg$1 style="display: block; max-width: none; max-height: none; cursor: ${cursorStyle};">`
+                  `<svg$1 style="display: block; max-width: none; max-height: none; cursor: default;">`
                 );
               }
 
-              // Add cursor style to all SVG elements
               modifiedSvg = modifiedSvg.replace(
                 STYLE_TAG_REGEX,
                 `<style>
-                  * { cursor: ${cursorStyle} !important; }
+                  * { cursor: default !important; }
                 </style>`
               );
 

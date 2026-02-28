@@ -3,7 +3,6 @@
  */
 
 import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
-import type { ViewMode } from '@/lib/diagram-types';
 import type { AspectRatio } from '@/lib/diagram-export';
 import type { D2Direction } from '@/lib/d2-direction-utils';
 import type { D2LayoutEngine } from '@/lib/d2-layout-utils';
@@ -13,13 +12,11 @@ export interface SvgRendererProps {
     diagramContainerRef: React.RefObject<HTMLDivElement | null>;
     svgWrapperRef: React.RefObject<HTMLDivElement | null>;
     hasDragged?: boolean;
-    onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
     onDoubleClick?: () => void;
     onElementClick?: (id: string, isTextClick?: boolean) => void;
     onIconClick?: (nodeId: string, iconUrl: string | null, element: SVGElement) => void;
     className?: string;
     canvasBackground?: string;
-    viewMode?: 'chat' | 'code';
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
     highlightTrigger?: number;
@@ -47,11 +44,8 @@ export interface DiagramCanvasProps {
     svgWrapperRef: React.RefObject<HTMLDivElement | null>;
     canvasRef: React.RefObject<HTMLDivElement | null>;
     zoomScale: number;
-    hasDragged?: boolean;
-    viewMode?: ViewMode;
     canvasBackground?: string;
     onCopy: () => void;
-    onStartDrag: (e: React.MouseEvent | React.TouchEvent) => void;
     onFitToPage: () => void;
     onZoomIn: () => void;
     onZoomOut: () => void;

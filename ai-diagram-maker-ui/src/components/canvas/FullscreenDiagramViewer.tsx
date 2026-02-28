@@ -16,6 +16,7 @@ interface FullscreenDiagramViewerProps {
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   onExportDrawio?: () => void;
   canvasBackground?: string;
+  diagramTitle?: string;
 }
 
 /**
@@ -29,6 +30,7 @@ export const FullscreenDiagramViewer = ({
   onExportPng,
   onExportDrawio,
   canvasBackground,
+  diagramTitle,
 }: FullscreenDiagramViewerProps) => {
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
@@ -84,8 +86,8 @@ export const FullscreenDiagramViewer = ({
     <div className="fixed inset-0 top-16 z-50 bg-background">
       {/* Header with controls */}
       <div className="absolute top-0 left-0 right-0 h-16 bg-background/95 backdrop-blur-sm border-b border-border flex items-center justify-center px-6 z-10">
-        <h2 className="text-lg font-semibold text-foreground absolute left-1/2 -translate-x-1/2">
-          Diagram Fullscreen View
+        <h2 className="text-lg font-semibold text-foreground absolute left-1/2 -translate-x-1/2 truncate max-w-sm">
+          {diagramTitle ?? 'New Diagram'}
         </h2>
 
         <div className="flex items-center gap-2 ml-auto">

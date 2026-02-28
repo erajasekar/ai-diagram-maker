@@ -13,6 +13,11 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 
@@ -51,16 +56,20 @@ export const ExportMenu = ({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant={variant}
-          size={size}
-          title="Export diagram"
-        >
-          <Download className="w-4 h-4 mr-1" />
-          <ChevronDown className="w-3 h-3" />
-        </Button>
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant={variant}
+              size={size}
+            >
+              <Download className="w-4 h-4 mr-1" />
+              <ChevronDown className="w-3 h-3" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom"><p>Export diagram</p></TooltipContent>
+      </Tooltip>
       <DropdownMenuContent align="end" className="w-48 md:w-56" sideOffset={5}>
         <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
           <FileCode className="w-4 h-4 mr-2" />
