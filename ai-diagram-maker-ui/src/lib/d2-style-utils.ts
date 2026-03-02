@@ -12,6 +12,12 @@ import {
     REMOVE_EDGE_ANIMATED_REGEX,
     NODE_SHADOW_REGEX,
     EDGE_ANIMATED_REGEX,
+    EDGE_ARROW_CAPTURE_REGEX,
+    REMOVE_ANIMATED_SELECTOR_PATTERNS,
+    REMOVE_ANIMATED_BLOCK_SUFFIX,
+    HAS_ANIMATED_TRUE_SUFFIX,
+    REGEX_ESCAPE_PATTERN,
+    REGEX_NEVER_MATCH,
 } from './d2-parser/parser/regex-constants';
 
 /** Normalize -->/<-- to ->/<- for D2 edge patterns */
@@ -30,22 +36,9 @@ const EDGE_PATTERNS_BY_TYPE: Record<D2ConnectionType, readonly string[]> = {
 
 /** Regex to remove edge animated blocks for a specific arrow - matches selector containing the arrow */
 function buildRemoveAnimatedForArrowRegex(arrow: string): RegExp {
-    const star = '\\*(?:\\.\\*)?';
-    const selectorPattern =
-        arrow === '->'
-            ? `\\(${star}\\s*->\\s*${star}\\)\\[\\*\\]`
-            : arrow === '<-'
-              ? `\\(${star}\\s*<-(?!>)\\s*${star}\\)\\[\\*\\]`
-              : arrow === '<->'
-                ? `\\(${star}\\s*<->\\s*${star}\\)\\[\\*\\]`
-                : arrow === '--'
-                  ? `\\(${star}\\s*(?<!<)--(?!>)\\s*${star}\\)\\[\\*\\]`
-                  : '';
-    if (!selectorPattern) return /$^/;
-    return new RegExp(
-        `${selectorPattern}:\\s*\\{[\\s\\S]*?style\\.animated:[\\s\\S]*?\\}\\s*`,
-        'g'
-    );
+    const selectorPattern = REMOVE_ANIMATED_SELECTOR_PATTERNS[arrow];
+    if (!selectorPattern) return REGEX_NEVER_MATCH;
+    return new RegExp(`${selectorPattern}${REMOVE_ANIMATED_BLOCK_SUFFIX}`, 'g');
 }
 
 function getEdgePatternsForAnimated(d2Code: string): string[] {
@@ -60,7 +53,7 @@ function getEdgePatternsForAnimated(d2Code: string): string[] {
 
 /** Extract connection type from edge id like "a -> b" or "CDN -> A" */
 export function extractConnectionTypeFromEdgeId(edgeId: string): D2ConnectionType | null {
-    const m = edgeId.match(/(-->|->|<--|<-|<->|--)/);
+    const m = edgeId.match(EDGE_ARROW_CAPTURE_REGEX);
     if (!m) return null;
     const arrow = m[1];
     if (arrow === '-->' || arrow === '->') return '->';
@@ -178,10 +171,8 @@ export function hasAnimatedOnConnectionType(
     const patterns = EDGE_PATTERNS_BY_TYPE[normalized];
     if (!patterns) return false;
     for (const p of patterns) {
-        const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp(
-            `${escaped}:\\s*\\{[\\s\\S]*?style\\.animated:\\s*true`
-        );
+        const escaped = p.replace(REGEX_ESCAPE_PATTERN, '\\$&');
+        const re = new RegExp(`${escaped}${HAS_ANIMATED_TRUE_SUFFIX}`);
         if (re.test(d2Code)) return true;
     }
     return false;
