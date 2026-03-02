@@ -3,10 +3,13 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import type { ConversationRecord, StatisticalMetrics, BatchAnalysis, FinalAnalysis } from './types';
 import { BatchAnalysisSchema, FinalAnalysisSchema } from './types';
 
-// The analysis model — use the faster/cheaper Haiku-class model for batches,
-// and the smarter Sonnet model for the final synthesis.
-const BATCH_MODEL = 'claude-haiku-4-5';
+// Use Sonnet for both passes — Haiku truncates its output on complex multi-field schemas.
+const BATCH_MODEL = 'claude-sonnet-4-5';
 const SYNTHESIS_MODEL = 'claude-sonnet-4-5';
+
+// Max output tokens for each generateObject call.
+const BATCH_MAX_TOKENS = 2048;
+const SYNTHESIS_MAX_TOKENS = 4096;
 
 // Max characters per prompt/response before truncating (keeps token costs low)
 const MAX_PROMPT_CHARS = 400;
@@ -109,6 +112,7 @@ Be specific. Quote directly from user prompts where possible.`;
       schema: BatchAnalysisSchema,
       system: systemPrompt,
       prompt: userPrompt,
+      maxOutputTokens: BATCH_MAX_TOKENS,
     });
     object = result.object;
   } catch (err) {
@@ -222,6 +226,7 @@ Focus on what will move the needle on free-to-paid conversion.`;
       schema: FinalAnalysisSchema,
       system: systemPrompt,
       prompt: userPrompt,
+      maxOutputTokens: SYNTHESIS_MAX_TOKENS,
     });
     object = result.object;
   } catch (err) {

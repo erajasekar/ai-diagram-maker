@@ -87,7 +87,7 @@ export const BatchAnalysisSchema = z.object({
       severity: z.enum(['critical', 'high', 'medium', 'low']),
       exampleQuote: z.string().describe('Short verbatim or paraphrased quote from a user prompt'),
     })
-  )).describe('Problems and frustrations users are experiencing'),
+  ).default([])).describe('Problems and frustrations users are experiencing'),
 
   featureRequests: jsonCoerce(z.array(
     z.object({
@@ -95,7 +95,7 @@ export const BatchAnalysisSchema = z.object({
       description: z.string().describe('What the user wants and why'),
       exampleQuote: z.string().describe('Short verbatim or paraphrased quote from a user prompt'),
     })
-  )).describe('Capabilities users are asking for that do not exist yet'),
+  ).default([])).describe('Capabilities users are asking for that do not exist yet'),
 
   bugIndicators: jsonCoerce(z.array(
     z.object({
@@ -103,17 +103,17 @@ export const BatchAnalysisSchema = z.object({
       description: z.string().describe('What appears to be broken based on user language'),
       exampleQuote: z.string().describe('Short verbatim or paraphrased quote from a user prompt'),
     })
-  )).describe('Signals that something is broken or producing wrong results'),
+  ).default([])).describe('Signals that something is broken or producing wrong results'),
 
   sentimentCounts: z.object({
     positive: z.number().int().describe('Number of conversations with positive tone'),
     neutral: z.number().int().describe('Number of conversations with neutral/informational tone'),
     negative: z.number().int().describe('Number of conversations showing frustration or disappointment'),
-  }),
+  }).default({ positive: 0, neutral: 0, negative: 0 }),
 
   conversionBarriers: jsonCoerce(z.array(
     z.string().describe('A specific reason a free user might not upgrade, inferred from the conversations')
-  )).describe('Reasons free users might not convert to paid, based on their prompts'),
+  ).default([])).describe('Reasons free users might not convert to paid, based on their prompts'),
 });
 
 export type BatchAnalysis = z.infer<typeof BatchAnalysisSchema>;
