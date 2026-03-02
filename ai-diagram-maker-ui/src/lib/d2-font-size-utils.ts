@@ -10,8 +10,6 @@ import {
     NODE_FONT_SIZE_VALUE_REGEX,
     REMOVE_NODE_FONT_SIZE_REGEX,
     REMOVE_EDGE_FONT_SIZE_REGEX,
-    LEFT_IDENTIFIER_REGEX,
-    RIGHT_IDENTIFIER_REGEX,
     FORWARD_FONT_SIZE_REGEX,
     BACKWARD_FONT_SIZE_REGEX,
     UNDIRECTED_FONT_SIZE_REGEX,
@@ -89,6 +87,10 @@ export function detectArrowTypesInCode(d2Code: string): {
         bidirectional: false,
     };
 
+    // Check for --> and <-- first (sequence diagram arrows, map to forward/backward)
+    if (d2Code.includes('-->')) result.forward = true;
+    if (d2Code.includes('<--')) result.backward = true;
+
     ARROW_TYPES.forEach(({ pattern }) => {
         let idx = 0;
         while (true) {
@@ -97,6 +99,14 @@ export function detectArrowTypesInCode(d2Code: string): {
 
             // Skip if this is part of a longer arrow (e.g., '<-' inside '<->')
             if (pattern === '<-' && d2Code[arrowPos + 2] === '>') {
+                idx = arrowPos + 1;
+                continue;
+            }
+            // Skip if -- is part of --> or <--
+            if (pattern === '--' && (
+                (arrowPos + 2 < d2Code.length && d2Code[arrowPos + 2] === '>') ||
+                (arrowPos >= 1 && d2Code[arrowPos - 1] === '<')
+            )) {
                 idx = arrowPos + 1;
                 continue;
             }
@@ -115,57 +125,29 @@ export function detectArrowTypesInCode(d2Code: string): {
 }
 
 /**
- * Detect which edge selector patterns are present in the D2 code
- * Returns an array of the EDGE_PATTERNS with their indices that should be emitted.
- * Detects all 4 connection types: ->, --, <-, <->
+ * Get all edge selector patterns to emit for connection font-size.
+ * Emits ALL 4 nesting variants for each detected arrow type to guarantee
+ * full coverage (avoids brittle per-connection identifier extraction).
  */
-function detectEdgePatternsInCode(d2Code: string): Array<{ pattern: string; index: number }> {
-    const found: Array<{ pattern: string; index: number }> = [];
-    const foundSet = new Set<string>();
+function getEdgePatternsForFontSize(d2Code: string): string[] {
+    const arrowTypes = detectArrowTypesInCode(d2Code);
+    const patterns: string[] = [];
 
-    ARROW_TYPES.forEach(({ pattern, offset, baseIndex }) => {
-        let idx = 0;
-        while (true) {
-            const arrowPos = d2Code.indexOf(pattern, idx);
-            if (arrowPos === -1) break;
+    // For each arrow type present, emit all 4 nesting patterns: (* X *), (* X *.*), (*.* X *), (*.* X *.*)
+    if (arrowTypes.forward) {
+        patterns.push(...EDGE_PATTERNS.slice(0, 4));
+    }
+    if (arrowTypes.undirected) {
+        patterns.push(...EDGE_PATTERNS.slice(4, 8));
+    }
+    if (arrowTypes.backward) {
+        patterns.push(...EDGE_PATTERNS.slice(8, 12));
+    }
+    if (arrowTypes.bidirectional) {
+        patterns.push(...EDGE_PATTERNS.slice(12, 16));
+    }
 
-            // Skip if this is part of a longer arrow (e.g., '<-' inside '<->')
-            if (pattern === '<-' && d2Code[arrowPos + 2] === '>') {
-                idx = arrowPos + 1;
-                continue;
-            }
-
-            // Left side: scan backwards to find an identifier token
-            const leftSlice = d2Code.slice(0, arrowPos);
-            const leftMatch = leftSlice.match(LEFT_IDENTIFIER_REGEX);
-            // Right side: scan forwards to find an identifier token
-            const rightSlice = d2Code.slice(arrowPos + offset);
-            const rightMatch = rightSlice.match(RIGHT_IDENTIFIER_REGEX);
-
-            const left = leftMatch ? leftMatch[1] : '';
-            const right = rightMatch ? rightMatch[1] : '';
-            const leftNested = left.includes('.');
-            const rightNested = right.includes('.');
-
-            const addPattern = (relativeIndex: number) => {
-                const absoluteIndex = baseIndex + relativeIndex;
-                const edgePattern = EDGE_PATTERNS[absoluteIndex];
-                if (!foundSet.has(edgePattern)) {
-                    foundSet.add(edgePattern);
-                    found.push({ pattern: edgePattern, index: absoluteIndex });
-                }
-            };
-
-            if (!leftNested && !rightNested) addPattern(0);
-            if (!leftNested && rightNested) addPattern(1);
-            if (leftNested && !rightNested) addPattern(2);
-            if (leftNested && rightNested) addPattern(3);
-
-            idx = arrowPos + offset;
-        }
-    });
-
-    return found.sort((a, b) => a.index - b.index);
+    return patterns;
 }
 
 export function generateFontSizeRules(settings: FontSizeSettings, d2Code?: string): string {
@@ -177,10 +159,10 @@ export function generateFontSizeRules(settings: FontSizeSettings, d2Code?: strin
 }`);
     }
 
-    // Apply the single connection font-size value to all detected arrow-type patterns
+    // Apply the single connection font-size value to all edge patterns for detected arrow types
     if (d2Code && settings.enableConnectionFontSize && settings.connectionFontSize) {
-        const patternsWithIndices = detectEdgePatternsInCode(d2Code);
-        patternsWithIndices.forEach(({ pattern }) => {
+        const patterns = getEdgePatternsForFontSize(d2Code);
+        patterns.forEach((pattern) => {
             rules.push(`${pattern}: {
   style.font-size: ${settings.connectionFontSize}
 }`);

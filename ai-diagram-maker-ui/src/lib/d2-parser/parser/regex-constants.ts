@@ -148,6 +148,17 @@ export const UNDIRECTED_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*--\s*\*(?:\.\*)?\)\[\
 /** Extracts font-size for bidirectional arrows (<->) - matches all variants */
 export const BIDIRECTIONAL_FONT_SIZE_REGEX = /\(\*(?:\.\*)?\s*<->\s*\*(?:\.\*)?\)\[\*\]:\s*\{\s*style\.font-size:\s*(\d+)/;
 
+/** Extracts connection font-size from D2 code (first matching edge rule, any arrow type) */
+export const EDGE_FONT_SIZE_EXTRACT_REGEX = /\(\*\s*(?:<->|->|<-|--)\s*\*[^)]*\)\[\*\]:\s*\{[\s\S]*?style\.font-size:\s*(\d+)/i;
+
+// SVG edge font-size post-processor patterns
+/** Matches path element with class="connection" (identifies edge groups in D2 SVG output) */
+export const SVG_CONNECTION_PATH_REGEX = /<path[^>]*class="[^"]*connection[^"]*"[^>]*>/i;
+/** Matches SVG group elements for iterating (used to find edge groups) */
+export const SVG_GROUP_REGEX = /<g\s+class="[^"]+"[^>]*>([\s\S]*?)<\/g>/g;
+/** Matches font-size in inline style for replacement */
+export const SVG_FONT_SIZE_REPLACE_REGEX = /font-size:\s*\d+px/gi;
+
 // Icon enrichment regex patterns
 /** Matches edge arrows in node extraction (includes all arrow types) */
 export const EDGE_ARROW_TYPES_REGEX = /->|<-|-->|<--/;

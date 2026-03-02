@@ -10,3 +10,6 @@ export * from './dashboard'
 
 // Message metadata types
 export * from './message-metadata'
+
+// Font size types
+export * from './font-size'
