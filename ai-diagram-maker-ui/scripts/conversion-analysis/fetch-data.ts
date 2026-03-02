@@ -56,6 +56,12 @@ export async function fetchConversations(
             select: {
               lemonPlanName: true,
               status: true,
+              plan: {
+                select: {
+                  name: true,
+                  price: true,
+                },
+              },
             },
           },
           creditBalance: {
@@ -95,7 +101,16 @@ export async function fetchConversations(
 
   const conversations: ConversationRecord[] = filtered.map((c) => {
     const onboarding = c.user.UserOnboarding[0] ?? null;
-    const isPaidUser = c.user.userPlan !== null && c.user.userPlan.status !== 'expired';
+
+    // A user is "paid" only if they have an active subscription to a plan
+    // with a real price (>0). Free/Basic/BetaUsers plans have price="0.00"
+    // and must be classified as free users.
+    const planPrice = c.user.userPlan?.plan?.price ?? '0';
+    const isPaidUser =
+      c.user.userPlan !== null &&
+      Number(planPrice) > 0 &&
+      c.user.userPlan.status !== 'expired' &&
+      c.user.userPlan.status !== 'cancelled';
 
     const creditsLimit = Number(c.user.creditBalance?.totalCreditsLimit ?? 0);
     const creditsUsed = Number(c.user.creditBalance?.totalCreditsUsed ?? 0);
@@ -118,7 +133,7 @@ export async function fetchConversations(
       onboardingComplete: onboarding?.isComplete ?? false,
       userSignupDate: c.user.createdAt,
       isPaidUser,
-      planName: c.user.userPlan?.lemonPlanName ?? null,
+      planName: c.user.userPlan?.plan?.name ?? c.user.userPlan?.lemonPlanName ?? null,
       creditsLimit,
       creditsUsed,
       creditsRemaining,
