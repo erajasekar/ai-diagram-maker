@@ -130,7 +130,7 @@ export const FinalAnalysisSchema = z.object({
     neutralPct: z.number().describe('Percentage of conversations with neutral tone (0–100)'),
     negativePct: z.number().describe('Percentage of conversations with negative/frustrated tone (0–100)'),
     interpretation: z.string().describe('What this sentiment distribution means for the product'),
-  }),
+  }).default({ positivePct: 0, neutralPct: 0, negativePct: 0, interpretation: '' }),
 
   topBugs: jsonCoerce(z.array(
     z.object({
@@ -139,9 +139,9 @@ export const FinalAnalysisSchema = z.object({
       frequency: z.string().describe('How common this bug appears to be, e.g. "Very common — 30%+ of users"'),
       userImpact: z.string().describe('How this bug affects the user experience'),
       recommendation: z.string().describe('Concrete fix or investigation step'),
-      exampleQuotes: jsonCoerce(z.array(z.string())),
+      exampleQuotes: jsonCoerce(z.array(z.string()).max(3)).default([]),
     })
-  )).describe('Top bugs to fix, ordered by priority'),
+  ).max(5).default([])).describe('Top 5 bugs to fix, ordered by priority'),
 
   topFeatureRequests: jsonCoerce(z.array(
     z.object({
@@ -150,9 +150,9 @@ export const FinalAnalysisSchema = z.object({
       conversionImpact: z.enum(['high', 'medium', 'low']).describe('Likely impact on free-to-paid conversion'),
       userSegment: z.string().describe('Who is asking for this — e.g. "developers", "all users", "designers"'),
       recommendation: z.string().describe('Suggested implementation direction'),
-      exampleQuotes: jsonCoerce(z.array(z.string())),
+      exampleQuotes: jsonCoerce(z.array(z.string()).max(3)).default([]),
     })
-  )).describe('Top feature requests ordered by demand and conversion impact'),
+  ).max(5).default([])).describe('Top 5 feature requests ordered by demand and conversion impact'),
 
   conversionBarriers: jsonCoerce(z.array(
     z.object({
@@ -160,13 +160,13 @@ export const FinalAnalysisSchema = z.object({
       impact: z.enum(['high', 'medium', 'low']),
       suggestedFix: z.string().describe('How to address this barrier to improve conversion'),
     })
-  )).describe('Specific barriers preventing free users from converting to paid'),
+  ).max(5).default([])).describe('Top 5 barriers preventing free users from converting to paid'),
 
   actionItems: z.object({
-    immediate: jsonCoerce(z.array(z.string())).describe('Actions to take this week — typically critical bugs or quick wins'),
-    shortTerm: jsonCoerce(z.array(z.string())).describe('Actions for the next 2–4 weeks'),
-    longTerm: jsonCoerce(z.array(z.string())).describe('Strategic improvements over the next 1–3 months'),
-  }),
+    immediate: jsonCoerce(z.array(z.string()).max(5)).default([]).describe('Actions to take this week — typically critical bugs or quick wins'),
+    shortTerm: jsonCoerce(z.array(z.string()).max(5)).default([]).describe('Actions for the next 2–4 weeks'),
+    longTerm: jsonCoerce(z.array(z.string()).max(5)).default([]).describe('Strategic improvements over the next 1–3 months'),
+  }).default({ immediate: [], shortTerm: [], longTerm: [] }),
 });
 
 export type FinalAnalysis = z.infer<typeof FinalAnalysisSchema>;

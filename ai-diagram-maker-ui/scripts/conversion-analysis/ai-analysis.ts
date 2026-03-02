@@ -9,7 +9,7 @@ const SYNTHESIS_MODEL = 'claude-sonnet-4-5';
 
 // Max output tokens for each generateObject call.
 const BATCH_MAX_TOKENS = 2048;
-const SYNTHESIS_MAX_TOKENS = 4096;
+const SYNTHESIS_MAX_TOKENS = 8192;
 
 // Max characters per prompt/response before truncating (keeps token costs low)
 const MAX_PROMPT_CHARS = 400;
@@ -212,12 +212,12 @@ ${barriersText}
 Produce a prioritised report with:
 1. An executive summary (2–4 sentences)
 2. Overall sentiment interpretation
-3. Top bugs to fix (deduplicated, prioritised by frequency and impact on conversion)
-4. Top feature requests (deduplicated, ordered by conversion impact)
-5. Specific conversion barriers with suggested fixes
-6. Concrete action items: immediate (this week), short-term (2–4 weeks), long-term (1–3 months)
+3. Top 5 bugs to fix — deduplicated, each with a 1-sentence recommendation and up to 3 example quotes
+4. Top 5 feature requests — deduplicated, each with a 1-sentence recommendation and up to 3 example quotes
+5. Top 5 conversion barriers with a concise suggested fix each
+6. Action items: up to 5 per bucket — immediate (this week), short-term (2–4 weeks), long-term (1–3 months)
 
-Focus on what will move the needle on free-to-paid conversion.`;
+Be concise. Each field should be 1–2 sentences max. Focus on what will move the needle on free-to-paid conversion.`;
 
   let object: FinalAnalysis;
   try {
