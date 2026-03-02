@@ -1,5 +1,23 @@
 import { z } from 'zod';
 
+/**
+ * Zod preprocessor that coerces a JSON-encoded string into a parsed value.
+ * Needed because some Claude models (especially Haiku) occasionally return
+ * array/object fields as JSON strings instead of inline JSON.
+ */
+function jsonCoerce<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((val) => {
+    if (typeof val === 'string') {
+      try {
+        return JSON.parse(val);
+      } catch {
+        return val;
+      }
+    }
+    return val;
+  }, schema);
+}
+
 // ---------------------------------------------------------------------------
 // Raw data from the database
 // ---------------------------------------------------------------------------
@@ -62,30 +80,30 @@ export interface StatisticalMetrics {
 // ---------------------------------------------------------------------------
 
 export const BatchAnalysisSchema = z.object({
-  painPoints: z.array(
+  painPoints: jsonCoerce(z.array(
     z.object({
       theme: z.string().describe('Short label for the pain point, e.g. "Diagram not rendering"'),
       description: z.string().describe('Detailed explanation of the issue'),
       severity: z.enum(['critical', 'high', 'medium', 'low']),
       exampleQuote: z.string().describe('Short verbatim or paraphrased quote from a user prompt'),
     })
-  ).describe('Problems and frustrations users are experiencing'),
+  )).describe('Problems and frustrations users are experiencing'),
 
-  featureRequests: z.array(
+  featureRequests: jsonCoerce(z.array(
     z.object({
       feature: z.string().describe('Concise feature name, e.g. "Export to PDF"'),
       description: z.string().describe('What the user wants and why'),
       exampleQuote: z.string().describe('Short verbatim or paraphrased quote from a user prompt'),
     })
-  ).describe('Capabilities users are asking for that do not exist yet'),
+  )).describe('Capabilities users are asking for that do not exist yet'),
 
-  bugIndicators: z.array(
+  bugIndicators: jsonCoerce(z.array(
     z.object({
       title: z.string().describe('Short bug title, e.g. "Arrow labels disappear on reload"'),
       description: z.string().describe('What appears to be broken based on user language'),
       exampleQuote: z.string().describe('Short verbatim or paraphrased quote from a user prompt'),
     })
-  ).describe('Signals that something is broken or producing wrong results'),
+  )).describe('Signals that something is broken or producing wrong results'),
 
   sentimentCounts: z.object({
     positive: z.number().int().describe('Number of conversations with positive tone'),
@@ -93,9 +111,9 @@ export const BatchAnalysisSchema = z.object({
     negative: z.number().int().describe('Number of conversations showing frustration or disappointment'),
   }),
 
-  conversionBarriers: z.array(
+  conversionBarriers: jsonCoerce(z.array(
     z.string().describe('A specific reason a free user might not upgrade, inferred from the conversations')
-  ).describe('Reasons free users might not convert to paid, based on their prompts'),
+  )).describe('Reasons free users might not convert to paid, based on their prompts'),
 });
 
 export type BatchAnalysis = z.infer<typeof BatchAnalysisSchema>;
@@ -114,40 +132,40 @@ export const FinalAnalysisSchema = z.object({
     interpretation: z.string().describe('What this sentiment distribution means for the product'),
   }),
 
-  topBugs: z.array(
+  topBugs: jsonCoerce(z.array(
     z.object({
       title: z.string(),
       priority: z.enum(['critical', 'high', 'medium', 'low']),
       frequency: z.string().describe('How common this bug appears to be, e.g. "Very common — 30%+ of users"'),
       userImpact: z.string().describe('How this bug affects the user experience'),
       recommendation: z.string().describe('Concrete fix or investigation step'),
-      exampleQuotes: z.array(z.string()),
+      exampleQuotes: jsonCoerce(z.array(z.string())),
     })
-  ).describe('Top bugs to fix, ordered by priority'),
+  )).describe('Top bugs to fix, ordered by priority'),
 
-  topFeatureRequests: z.array(
+  topFeatureRequests: jsonCoerce(z.array(
     z.object({
       title: z.string(),
       demand: z.enum(['very_high', 'high', 'medium', 'low']),
       conversionImpact: z.enum(['high', 'medium', 'low']).describe('Likely impact on free-to-paid conversion'),
       userSegment: z.string().describe('Who is asking for this — e.g. "developers", "all users", "designers"'),
       recommendation: z.string().describe('Suggested implementation direction'),
-      exampleQuotes: z.array(z.string()),
+      exampleQuotes: jsonCoerce(z.array(z.string())),
     })
-  ).describe('Top feature requests ordered by demand and conversion impact'),
+  )).describe('Top feature requests ordered by demand and conversion impact'),
 
-  conversionBarriers: z.array(
+  conversionBarriers: jsonCoerce(z.array(
     z.object({
       barrier: z.string().describe('Description of the conversion barrier'),
       impact: z.enum(['high', 'medium', 'low']),
       suggestedFix: z.string().describe('How to address this barrier to improve conversion'),
     })
-  ).describe('Specific barriers preventing free users from converting to paid'),
+  )).describe('Specific barriers preventing free users from converting to paid'),
 
   actionItems: z.object({
-    immediate: z.array(z.string()).describe('Actions to take this week — typically critical bugs or quick wins'),
-    shortTerm: z.array(z.string()).describe('Actions for the next 2–4 weeks'),
-    longTerm: z.array(z.string()).describe('Strategic improvements over the next 1–3 months'),
+    immediate: jsonCoerce(z.array(z.string())).describe('Actions to take this week — typically critical bugs or quick wins'),
+    shortTerm: jsonCoerce(z.array(z.string())).describe('Actions for the next 2–4 weeks'),
+    longTerm: jsonCoerce(z.array(z.string())).describe('Strategic improvements over the next 1–3 months'),
   }),
 });
 

@@ -219,6 +219,13 @@ async function main() {
     console.log('');
     console.log('Step 3/4  Running LLM analysis...');
 
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) {
+      console.error('  ✗ ANTHROPIC_API_KEY is not set. Check your .env or .env.local file.');
+      process.exit(1);
+    }
+    console.log(`          API key loaded (${apiKey.slice(0, 14)}...${apiKey.slice(-4)})`);
+
     const sampled = sampleConversations(fetchResult.conversations, opts.sample);
     console.log(`          Sampled ${sampled.length} of ${totalConversations} free-user conversations`);
 

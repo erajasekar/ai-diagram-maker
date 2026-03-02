@@ -85,7 +85,9 @@ The app lets users:
 - Edit and refine diagrams through conversation
 - Manage workspaces and diagrams
 
-Free users have a credit limit. Paid plans remove or increase this limit.`;
+Free users have a credit limit. Paid plans remove or increase this limit.
+
+IMPORTANT: Always return arrays as actual JSON arrays — never as JSON-encoded strings.`;
 
   const userPrompt = `Analyse the following ${conversations.length} user conversations with the AI diagram maker. Each shows a user prompt and the AI's response.
 
@@ -100,12 +102,22 @@ Extract:
 
 Be specific. Quote directly from user prompts where possible.`;
 
-  const { object } = await generateObject({
-    model: anthropic(BATCH_MODEL),
-    schema: BatchAnalysisSchema,
-    system: systemPrompt,
-    prompt: userPrompt,
-  });
+  let object: BatchAnalysis;
+  try {
+    const result = await generateObject({
+      model: anthropic(BATCH_MODEL),
+      schema: BatchAnalysisSchema,
+      system: systemPrompt,
+      prompt: userPrompt,
+    });
+    object = result.object;
+  } catch (err) {
+    // Unwrap nested errors for clearer diagnostics
+    const cause = err instanceof Error && (err as NodeJS.ErrnoException).cause
+      ? ` (cause: ${String((err as NodeJS.ErrnoException).cause)})`
+      : '';
+    throw new Error(`Anthropic API call failed for batch ${batchIndex + 1}: ${err instanceof Error ? err.message : String(err)}${cause}`);
+  }
 
   console.log(`  Batch ${batchIndex + 1}: ${object.sentimentCounts.negative} negative, ${object.painPoints.length} pain points, ${object.bugIndicators.length} bugs`);
 
@@ -203,12 +215,21 @@ Produce a prioritised report with:
 
 Focus on what will move the needle on free-to-paid conversion.`;
 
-  const { object } = await generateObject({
-    model: anthropic(SYNTHESIS_MODEL),
-    schema: FinalAnalysisSchema,
-    system: systemPrompt,
-    prompt: userPrompt,
-  });
+  let object: FinalAnalysis;
+  try {
+    const result = await generateObject({
+      model: anthropic(SYNTHESIS_MODEL),
+      schema: FinalAnalysisSchema,
+      system: systemPrompt,
+      prompt: userPrompt,
+    });
+    object = result.object;
+  } catch (err) {
+    const cause = err instanceof Error && (err as NodeJS.ErrnoException).cause
+      ? ` (cause: ${String((err as NodeJS.ErrnoException).cause)})`
+      : '';
+    throw new Error(`Anthropic API call failed for synthesis: ${err instanceof Error ? err.message : String(err)}${cause}`);
+  }
 
   return object;
 }
@@ -283,17 +304,34 @@ export async function runAnalysis(options: RunAnalysisOptions): Promise<RunAnaly
   console.log(`\nRunning Pass 1 — analysing ${batches.length} batches (${conversationsSampled} conversations)...`);
 
   const batchResults: BatchAnalysis[] = [];
+  let lastBatchError: unknown = null;
+
   for (let i = 0; i < batches.length; i++) {
     try {
       const result = await analyseBatch(batches[i], i, anthropic);
       batchResults.push(result);
     } catch (err) {
-      console.warn(`  Warning: Batch ${i + 1} failed, skipping. Error: ${err}`);
+      lastBatchError = err;
+      const errMessage = err instanceof Error ? err.message : String(err);
+      console.error(`  ✗ Batch ${i + 1} failed: ${errMessage}`);
+      if (err instanceof Error && err.stack) {
+        console.error(`    Cause: ${err.stack.split('\n')[1]?.trim() ?? ''}`);
+      }
+      // If the first batch fails with an auth/network error, abort early
+      if (i === 0 && batchResults.length === 0) {
+        const isAuthError = errMessage.toLowerCase().includes('401') || errMessage.toLowerCase().includes('unauthorized') || errMessage.toLowerCase().includes('api key') || errMessage.toLowerCase().includes('authentication');
+        const isNetworkError = errMessage.toLowerCase().includes('network') || errMessage.toLowerCase().includes('econnrefused') || errMessage.toLowerCase().includes('fetch failed');
+        if (isAuthError || isNetworkError) {
+          console.error('\n  Aborting: first batch hit a fatal error, skipping remaining batches.');
+          break;
+        }
+      }
     }
   }
 
   if (batchResults.length === 0) {
-    throw new Error('All batches failed — check your ANTHROPIC_API_KEY and network connection');
+    const cause = lastBatchError instanceof Error ? lastBatchError.message : String(lastBatchError ?? 'unknown');
+    throw new Error(`All batches failed.\n  Root cause: ${cause}\n  Check your ANTHROPIC_API_KEY and network connection.`);
   }
 
   console.log(`\nRunning Pass 2 — synthesising findings from ${batchResults.length} batches...`);
