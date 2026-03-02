@@ -291,8 +291,8 @@ async function main() {
     topBug: analysis.topBugs[0]?.title ?? null,
     topFeature: analysis.topFeatureRequests[0]?.title ?? null,
     executiveSummary: analysis.executiveSummary,
-    reportPath: `docs/conversion-analysis/${range.dateLabel}/report.md`,
-    analysisPath: `docs/conversion-analysis/${range.dateLabel}/analysis.json`,
+    reportPath: `data/conversion-analysis/${range.dateLabel}/results/report.md`,
+    analysisPath: `data/conversion-analysis/${range.dateLabel}/results/analysis.json`,
   };
   const trend = computeTrendComparison(tempEntry, existingEntries);
 

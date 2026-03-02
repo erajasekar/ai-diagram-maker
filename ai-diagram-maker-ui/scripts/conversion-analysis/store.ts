@@ -9,12 +9,17 @@ import type { AnalysisRun, TrendIndexEntry } from './types';
 // Project root is two levels up from scripts/conversion-analysis/
 const PROJECT_ROOT = join(__dirname, '..', '..');
 
-// Results stored in docs/ (committed — no PII)
-const DOCS_BASE = join(PROJECT_ROOT, 'docs', 'conversion-analysis');
-const TREND_INDEX_PATH = join(DOCS_BASE, 'index.json');
-
-// Raw conversation data stored in data/ (gitignored)
+// Everything lives under data/ (gitignored — may contain PII in raw prompts)
+// Layout per run:
+//   data/conversion-analysis/
+//     index.json                       ← trend index across all runs
+//     YYYY-MM-DD/
+//       conversations.json             ← raw user prompts (gitignored)
+//       results/
+//         analysis.json                ← structured LLM output
+//         report.md                    ← human-readable markdown
 const DATA_BASE = join(PROJECT_ROOT, 'data', 'conversion-analysis');
+const TREND_INDEX_PATH = join(DATA_BASE, 'index.json');
 
 function ensureDir(dir: string): void {
   if (!existsSync(dir)) {
@@ -78,26 +83,26 @@ export interface SaveResult {
 export function saveAnalysisRun(options: SaveOptions): SaveResult {
   const { dateLabel, run, reportMarkdown, rawConversationsJson } = options;
 
-  // --- docs/conversion-analysis/YYYY-MM-DD/ (committed, no PII) ---
-  const docsDir = join(DOCS_BASE, dateLabel);
-  ensureDir(docsDir);
+  const dateDir = join(DATA_BASE, dateLabel);
+  const resultsDir = join(dateDir, 'results');
 
-  const analysisPath = join(docsDir, 'analysis.json');
+  ensureDir(resultsDir);
+
+  // --- data/conversion-analysis/YYYY-MM-DD/results/ ---
+  const analysisPath = join(resultsDir, 'analysis.json');
   writeFileSync(analysisPath, JSON.stringify(run, null, 2), 'utf-8');
 
-  const reportPath = join(docsDir, 'report.md');
+  const reportPath = join(resultsDir, 'report.md');
   writeFileSync(reportPath, reportMarkdown, 'utf-8');
 
-  // --- data/conversion-analysis/YYYY-MM-DD/ (gitignored, contains raw prompts) ---
+  // --- data/conversion-analysis/YYYY-MM-DD/conversations.json ---
   let rawDataPath: string | null = null;
   if (rawConversationsJson) {
-    const dataDir = join(DATA_BASE, dateLabel);
-    ensureDir(dataDir);
-    rawDataPath = join(dataDir, 'conversations.json');
+    rawDataPath = join(dateDir, 'conversations.json');
     writeFileSync(rawDataPath, rawConversationsJson, 'utf-8');
   }
 
-  // --- Update trend index ---
+  // --- Update trend index at data/conversion-analysis/index.json ---
   const topBug = run.analysis.topBugs[0]?.title ?? null;
   const topFeature = run.analysis.topFeatureRequests[0]?.title ?? null;
 
@@ -118,15 +123,13 @@ export function saveAnalysisRun(options: SaveOptions): SaveResult {
     topBug,
     topFeature,
     executiveSummary: run.analysis.executiveSummary,
-    // Store relative paths for portability
-    reportPath: `docs/conversion-analysis/${dateLabel}/report.md`,
-    analysisPath: `docs/conversion-analysis/${dateLabel}/analysis.json`,
+    reportPath: `data/conversion-analysis/${dateLabel}/results/report.md`,
+    analysisPath: `data/conversion-analysis/${dateLabel}/results/analysis.json`,
   };
 
   const existingEntries = loadTrendIndex();
-  // Replace existing entry for the same date if re-running
-  const filtered = existingEntries.filter((e) => e.date !== dateLabel);
-  saveTrendIndex([...filtered, entry]);
+  const filteredEntries = existingEntries.filter((e) => e.date !== dateLabel);
+  saveTrendIndex([...filteredEntries, entry]);
 
   return { analysisPath, reportPath, rawDataPath, trendIndexPath: TREND_INDEX_PATH };
 }
