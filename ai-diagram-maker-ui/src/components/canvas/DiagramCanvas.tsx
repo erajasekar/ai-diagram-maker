@@ -164,12 +164,20 @@ export const DiagramCanvasHeader = ({
   onDirectionChange,
   selectedLayoutEngine,
   onLayoutEngineChange,
+  selectedLook,
+  onLookChange,
+  shadowEnabled,
+  onShadowChange,
+  animateEnabled,
+  onAnimateChange,
 }: DiagramCanvasHeaderProps) => {
+  const showLookPicker = !!onLookChange || !!onShadowChange || !!onAnimateChange;
   // Show the canvas toolbar when there is D2 code and at least one tool is available
   const showToolbar = !!currentD2Code && (
     (!!colorTheme && colorTheme !== 'none' && !!onColorThemeApply) ||
     !!onDirectionChange ||
     !!onLayoutEngineChange ||
+    showLookPicker ||
     !!onFontSizeChange
   );
 
@@ -191,6 +199,12 @@ export const DiagramCanvasHeader = ({
               onDirectionChange={onDirectionChange}
               selectedLayoutEngine={selectedLayoutEngine}
               onLayoutEngineChange={onLayoutEngineChange}
+              selectedLook={selectedLook}
+              onLookChange={onLookChange}
+              shadowEnabled={shadowEnabled}
+              onShadowChange={onShadowChange}
+              animateEnabled={animateEnabled}
+              onAnimateChange={onAnimateChange}
               onFontSizeChange={onFontSizeChange}
             />
           )}
@@ -261,7 +275,7 @@ export const DiagramCanvasHeader = ({
             {diagramTitle}
           </h2>
 
-          {/* Canvas Toolbar (color theme + direction + layout engine + font size) */}
+          {/* Canvas Toolbar (color theme + direction + layout engine + Look + font size) */}
           {showToolbar && (
             <DiagramCanvasToolbar
               colorTheme={colorTheme}
@@ -271,6 +285,12 @@ export const DiagramCanvasHeader = ({
               onDirectionChange={onDirectionChange}
               selectedLayoutEngine={selectedLayoutEngine}
               onLayoutEngineChange={onLayoutEngineChange}
+              selectedLook={selectedLook}
+              onLookChange={onLookChange}
+              shadowEnabled={shadowEnabled}
+              onShadowChange={onShadowChange}
+              animateEnabled={animateEnabled}
+              onAnimateChange={onAnimateChange}
               onFontSizeChange={onFontSizeChange}
             />
           )}

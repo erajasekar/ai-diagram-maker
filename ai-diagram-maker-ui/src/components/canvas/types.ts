@@ -6,6 +6,7 @@ import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
 import type { AspectRatio } from '@/lib/diagram-export';
 import type { D2Direction } from '@/lib/d2-direction-utils';
 import type { D2LayoutEngine } from '@/lib/d2-layout-utils';
+import type { D2LookMode } from '@/lib/d2-look-utils';
 
 export interface SvgRendererProps {
     compiledSvg: string;
@@ -74,6 +75,18 @@ export interface DiagramCanvasToolbarProps {
     onLayoutEngineChange?: (engine: D2LayoutEngine) => void;
     /** Called when font size is changed via the toolbar picker */
     onFontSizeChange?: (nodeFontSize: string | null, connectionFontSize: string | null) => void;
+    /** Currently selected look mode (Classic/Sketch) */
+    selectedLook?: D2LookMode;
+    /** Called when the user picks a different look mode */
+    onLookChange?: (look: D2LookMode) => void;
+    /** Whether node shadow is enabled */
+    shadowEnabled?: boolean;
+    /** Called when node shadow is toggled */
+    onShadowChange?: (enabled: boolean) => void;
+    /** Whether connection animation is enabled */
+    animateEnabled?: boolean;
+    /** Called when connection animation is toggled */
+    onAnimateChange?: (enabled: boolean) => void;
 }
 
 export interface DiagramCanvasHeaderProps {
@@ -98,6 +111,13 @@ export interface DiagramCanvasHeaderProps {
     // Layout engine picker
     selectedLayoutEngine?: D2LayoutEngine;
     onLayoutEngineChange?: (engine: D2LayoutEngine) => void;
+    // Look picker (Classic/Sketch) + shadow/animate options
+    selectedLook?: D2LookMode;
+    onLookChange?: (look: D2LookMode) => void;
+    shadowEnabled?: boolean;
+    onShadowChange?: (enabled: boolean) => void;
+    animateEnabled?: boolean;
+    onAnimateChange?: (enabled: boolean) => void;
     // Revision viewer props
     showRevisionNavigator?: boolean;
     currentRevisionVersion?: number;

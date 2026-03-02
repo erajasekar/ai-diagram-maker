@@ -40,6 +40,8 @@ import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
 import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
 import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
 import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
+import { type D2LookMode, DEFAULT_LOOK_MODE } from '@/lib/d2-look-utils';
+import { applyShadowAndAnimatedToD2Code, hasShadowInD2Code, hasAnimatedInD2Code } from '@/lib/d2-style-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -100,6 +102,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [selectedLayoutEngine, setSelectedLayoutEngine] = useState<D2LayoutEngine>(DEFAULT_LAYOUT_ENGINE);
   const layoutEngineRef = useRef<D2LayoutEngine>(DEFAULT_LAYOUT_ENGINE);
   layoutEngineRef.current = selectedLayoutEngine;
+
+  // Look mode (Classic/Sketch) for render options — reset on new diagram
+  const [selectedLook, setSelectedLook] = useState<D2LookMode>(DEFAULT_LOOK_MODE);
+  const lookRef = useRef<D2LookMode>(DEFAULT_LOOK_MODE);
+  lookRef.current = selectedLook;
 
   // Use a ref to always have the current iconsEnabled value
   const iconsEnabledRef = useRef(false);
@@ -224,6 +231,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     colorThemeRef: colorThemeRef,
     colorThemeIdForSaveRef: colorThemeIdForSaveRef,
     layoutEngineRef: layoutEngineRef,
+    lookRef: lookRef,
   });
 
   const zoomControls = useZoomControls({
@@ -361,8 +369,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Reset view mode to chat
     setViewMode("chat");
 
-    // Reset layout engine to default for new diagram
+    // Reset layout engine and look to defaults for new diagram
     setSelectedLayoutEngine(DEFAULT_LAYOUT_ENGINE);
+    setSelectedLook(DEFAULT_LOOK_MODE);
 
     // Navigate to new diagram URL
     router.push('/diagram/new');
@@ -453,14 +462,47 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // Switch the layout engine for the current diagram session and recompile
   const handleLayoutEngineChange = useCallback((engine: D2LayoutEngine) => {
     if (engine === selectedLayoutEngine) return;
-    // Update the ref immediately so the upcoming compile call uses the new engine
     layoutEngineRef.current = engine;
     setSelectedLayoutEngine(engine);
     const currentCode = d2Processor.currentD2Code;
     if (currentCode) {
       d2Processor.compileD2Code(currentCode, false);
     }
-  }, [selectedLayoutEngine, d2Processor, layoutEngineRef]);
+  }, [selectedLayoutEngine, d2Processor]);
+
+  // Switch the look mode (Classic/Sketch) and recompile — sketch is passed to render options
+  const handleLookChange = useCallback((look: D2LookMode) => {
+    if (look === selectedLook) return;
+    lookRef.current = look;
+    setSelectedLook(look);
+    const currentCode = d2Processor.currentD2Code;
+    if (currentCode) {
+      d2Processor.compileD2Code(currentCode, false);
+    }
+  }, [selectedLook, d2Processor]);
+
+  // Apply shadow and/or animate to D2 code and save
+  const handleShadowChange = useCallback((enabled: boolean) => {
+    const currentCode = d2Processor.currentD2Code;
+    if (!currentCode) return;
+    const animateEnabled = hasAnimatedInD2Code(currentCode);
+    const updatedCode = applyShadowAndAnimatedToD2Code(currentCode, enabled, animateEnabled);
+    if (updatedCode === currentCode) return;
+    d2Processor.setEditableD2Code(updatedCode);
+    d2Processor.setCurrentD2Code(updatedCode);
+    d2Processor.saveD2Code(updatedCode);
+  }, [d2Processor]);
+
+  const handleAnimateChange = useCallback((enabled: boolean) => {
+    const currentCode = d2Processor.currentD2Code;
+    if (!currentCode) return;
+    const shadowEnabled = hasShadowInD2Code(currentCode);
+    const updatedCode = applyShadowAndAnimatedToD2Code(currentCode, shadowEnabled, enabled);
+    if (updatedCode === currentCode) return;
+    d2Processor.setEditableD2Code(updatedCode);
+    d2Processor.setCurrentD2Code(updatedCode);
+    d2Processor.saveD2Code(updatedCode);
+  }, [d2Processor]);
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -947,6 +989,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onDirectionChange={d2Processor.currentD2Code ? handleDirectionChange : undefined}
               selectedLayoutEngine={selectedLayoutEngine}
               onLayoutEngineChange={d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
+              selectedLook={selectedLook}
+              onLookChange={d2Processor.currentD2Code ? handleLookChange : undefined}
+              shadowEnabled={d2Processor.currentD2Code ? hasShadowInD2Code(d2Processor.currentD2Code) : false}
+              onShadowChange={d2Processor.currentD2Code ? handleShadowChange : undefined}
+              animateEnabled={d2Processor.currentD2Code ? hasAnimatedInD2Code(d2Processor.currentD2Code) : false}
+              onAnimateChange={d2Processor.currentD2Code ? handleAnimateChange : undefined}
             />
 
             <DiagramCanvas

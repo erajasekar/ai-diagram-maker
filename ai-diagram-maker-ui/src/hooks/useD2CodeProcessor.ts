@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
 import type { D2LayoutEngine } from '@/lib/d2-layout-utils';
+import type { D2LookMode } from '@/lib/d2-look-utils';
 import {
   D2CodeSource,
   MAX_LLM_D2_CODE_RETRY,
@@ -42,6 +43,8 @@ interface UseD2CodeProcessorProps {
   colorThemeIdForSaveRef?: React.RefObject<string>;
   /** Ref holding the user-selected layout engine for the current diagram session */
   layoutEngineRef?: React.RefObject<D2LayoutEngine>;
+  /** Ref holding the user-selected look mode (Classic/Sketch) for render options */
+  lookRef?: React.RefObject<D2LookMode>;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -107,6 +110,7 @@ export const useD2CodeProcessor = ({
   colorThemeRef,
   colorThemeIdForSaveRef,
   layoutEngineRef,
+  lookRef,
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -348,9 +352,10 @@ export const useD2CodeProcessor = ({
     try {
       const colorMode = colorThemeRef?.current?.mode;
       const layoutEngine = layoutEngineRef?.current;
+      const sketch = lookRef?.current === 'sketch';
 
       // Use debounced compilation for streaming to avoid excessive concurrent requests
-      const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300, colorMode, layoutEngine);
+      const result: D2CompilationResult = await compileD2ClientSideDebounced(d2Code, 300, colorMode, layoutEngine, sketch);
 
       if (result.svg) {
         console.log('🎨 Debounced client-side compilation - Success, SVG Length:', result.svg.length);
@@ -363,7 +368,7 @@ export const useD2CodeProcessor = ({
     } catch (error) {
       console.error("Failed to render D2 with client-side terrastruct:", error);
     }
-  }, []);
+  }, [colorThemeRef, layoutEngineRef, lookRef]);
 
   const compileD2Code = useCallback(async (d2Code: string, isFromLLM: boolean = false): Promise<string | null> => {
     if (!d2Code.trim()) return null;
@@ -373,9 +378,10 @@ export const useD2CodeProcessor = ({
     try {
       const colorMode = colorThemeRef?.current?.mode;
       const layoutEngine = layoutEngineRef?.current;
+      const sketch = lookRef?.current === 'sketch';
 
       // Use regular compilation (not debounced) for explicit compile requests
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM, false, colorMode, layoutEngine);
+      const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM, false, colorMode, layoutEngine, sketch);
 
       if (result.svg) {
         setCompiledSvg(result.svg);
@@ -470,7 +476,7 @@ export const useD2CodeProcessor = ({
       // Return the error so it can be saved with the revision
       return errorMessage;
     }
-  }, [onAppendMessage, onDiagramCompiled]);
+  }, [onAppendMessage, onDiagramCompiled, colorThemeRef, layoutEngineRef, lookRef]);
 
   // Load initial diagram data if provided
   useEffect(() => {

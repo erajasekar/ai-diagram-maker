@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, Layers, Network } from "lucide-react";
+import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, Layers, Network, Square, PenLine } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -23,7 +23,15 @@ import {
     D2_LAYOUT_LABELS,
     D2_LAYOUT_DESCRIPTIONS,
 } from "@/lib/d2-layout-utils";
+import {
+    type D2LookMode,
+    DEFAULT_LOOK_MODE,
+    D2_LOOK_LABELS,
+    D2_LOOK_DESCRIPTIONS,
+} from "@/lib/d2-look-utils";
 import { FontSizeToolbarPicker } from "./FontSizeToolbarPicker";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import type { DiagramCanvasToolbarProps } from "./types";
 
 const TOOLTIP_DELAY = 400;
@@ -52,6 +60,16 @@ const LAYOUT_ENGINE_ICONS: Record<D2LayoutEngine, React.ElementType> = {
     dagre: Network,
 };
 
+const LOOK_OPTIONS: { value: D2LookMode; Icon: React.ElementType }[] = [
+    { value: "classic", Icon: Square },
+    { value: "sketch", Icon: PenLine },
+];
+
+const LOOK_ICONS: Record<D2LookMode, React.ElementType> = {
+    classic: Square,
+    sketch: PenLine,
+};
+
 export function DiagramCanvasToolbar({
     colorTheme,
     diagramColorMode = "light",
@@ -60,16 +78,25 @@ export function DiagramCanvasToolbar({
     onDirectionChange,
     selectedLayoutEngine = DEFAULT_LAYOUT_ENGINE,
     onLayoutEngineChange,
+    selectedLook = DEFAULT_LOOK_MODE,
+    onLookChange,
+    shadowEnabled = false,
+    onShadowChange,
+    animateEnabled = false,
+    onAnimateChange,
     onFontSizeChange,
 }: DiagramCanvasToolbarProps) {
     const showColorThemePicker = !!colorTheme && colorTheme !== "none" && !!onColorThemeApply;
     const currentDirection = parseD2Direction(currentD2Code);
     const CurrentDirectionIcon = DIRECTION_ICONS[currentDirection];
     const CurrentLayoutIcon = LAYOUT_ENGINE_ICONS[selectedLayoutEngine];
+    const CurrentLookIcon = LOOK_ICONS[selectedLook];
 
     const showSeparatorBeforeDirection = showColorThemePicker && !!onDirectionChange;
     const showSeparatorBeforeLayout = (showColorThemePicker || !!onDirectionChange) && !!onLayoutEngineChange;
-    const showSeparatorBeforeFontSize = (showColorThemePicker || !!onDirectionChange || !!onLayoutEngineChange) && !!onFontSizeChange;
+    const showLookPicker = !!onLookChange || !!onShadowChange || !!onAnimateChange;
+    const showSeparatorBeforeLook = (showColorThemePicker || !!onDirectionChange || !!onLayoutEngineChange) && showLookPicker;
+    const showSeparatorBeforeFontSize = (showColorThemePicker || !!onDirectionChange || !!onLayoutEngineChange || showLookPicker) && !!onFontSizeChange;
 
     return (
         <TooltipProvider delayDuration={TOOLTIP_DELAY}>
@@ -224,6 +251,105 @@ export function DiagramCanvasToolbar({
                                         })}
                                     </div>
                                 </TooltipProvider>
+                            </PopoverContent>
+                        </Popover>
+                    </>
+                )}
+
+                {/* ── Look picker (Classic/Sketch) + shadow/animate options ── */}
+                {showLookPicker && (
+                    <>
+                        {showSeparatorBeforeLook && <ToolbarSeparator />}
+                        <Popover>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <PopoverTrigger asChild>
+                                        <ToolbarButton
+                                            aria-label={`Look: ${D2_LOOK_LABELS[selectedLook]}`}
+                                        >
+                                            <CurrentLookIcon className="size-4" />
+                                        </ToolbarButton>
+                                    </PopoverTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">
+                                    {`Look: ${D2_LOOK_LABELS[selectedLook]}`}
+                                </TooltipContent>
+                            </Tooltip>
+
+                            <PopoverContent
+                                align="center"
+                                side="bottom"
+                                sideOffset={6}
+                                className="w-48 p-1.5"
+                            >
+                                <p className="text-xs text-muted-foreground mb-1.5 px-1">
+                                    Look
+                                </p>
+                                {onLookChange && (
+                                    <TooltipProvider delayDuration={300}>
+                                        <div className="flex flex-col gap-0.5 mb-2">
+                                            {LOOK_OPTIONS.map(({ value: look, Icon: LookIcon }) => {
+                                                const isActive = selectedLook === look;
+                                                return (
+                                                    <Tooltip key={look}>
+                                                        <TooltipTrigger asChild>
+                                                            <button
+                                                                onClick={() => onLookChange(look)}
+                                                                aria-label={D2_LOOK_LABELS[look]}
+                                                                className={cn(
+                                                                    "w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left transition-colors duration-100",
+                                                                    isActive
+                                                                        ? "bg-accent text-accent-foreground"
+                                                                        : "hover:bg-muted/60 text-foreground"
+                                                                )}
+                                                            >
+                                                                <LookIcon className={cn("size-3.5 shrink-0", isActive ? "text-primary" : "text-muted-foreground")} />
+                                                                <span className="text-xs font-medium">
+                                                                    {D2_LOOK_LABELS[look]}
+                                                                </span>
+                                                            </button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent side="right" className="max-w-48">
+                                                            {D2_LOOK_DESCRIPTIONS[look]}
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                );
+                                            })}
+                                        </div>
+                                    </TooltipProvider>
+                                )}
+                                {(onShadowChange || onAnimateChange) && (
+                                    <>
+                                        <div className="border-t my-1.5" />
+                                        <p className="text-xs text-muted-foreground mb-1 px-1">
+                                            Style options
+                                        </p>
+                                        {onShadowChange && (
+                                            <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-muted/40">
+                                                <Checkbox
+                                                    id="look-shadow"
+                                                    checked={shadowEnabled}
+                                                    onCheckedChange={(checked) => onShadowChange(checked === true)}
+                                                />
+                                                <Label htmlFor="look-shadow" className="text-xs cursor-pointer flex-1">
+                                                    Shadow node shapes
+                                                </Label>
+                                            </div>
+                                        )}
+                                        {onAnimateChange && (
+                                            <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-muted/40">
+                                                <Checkbox
+                                                    id="look-animate"
+                                                    checked={animateEnabled}
+                                                    onCheckedChange={(checked) => onAnimateChange(checked === true)}
+                                                />
+                                                <Label htmlFor="look-animate" className="text-xs cursor-pointer flex-1">
+                                                    Animate connections
+                                                </Label>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
                             </PopoverContent>
                         </Popover>
                     </>

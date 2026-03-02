@@ -159,6 +159,16 @@ export const SVG_GROUP_REGEX = /<g\s+class="[^"]+"[^>]*>([\s\S]*?)<\/g>/g;
 /** Matches font-size in inline style for replacement */
 export const SVG_FONT_SIZE_REPLACE_REGEX = /font-size:\s*\d+px/gi;
 
+// D2 style.shadow and style.animated (node/edge glob rules)
+/** Removes ** blocks that contain style.shadow (handles multiline) */
+export const REMOVE_NODE_SHADOW_REGEX = /\*\*:\s*\{[\s\S]*?style\.shadow:[\s\S]*?\}\s*/g;
+/** Removes edge blocks that contain style.animated (handles multiline) */
+export const REMOVE_EDGE_ANIMATED_REGEX = /\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\.animated:[\s\S]*?\}\s*/g;
+/** Detects ** block with style.shadow */
+export const NODE_SHADOW_REGEX = /\*\*:\s*\{[^}]*style\.shadow:\s*true/;
+/** Detects edge block with style.animated */
+export const EDGE_ANIMATED_REGEX = /\([^\)]*\)\[\*\]:\s*\{[^}]*style\.animated:\s*true/;
+
 // Icon enrichment regex patterns
 /** Matches edge arrows in node extraction (includes all arrow types) */
 export const EDGE_ARROW_TYPES_REGEX = /->|<-|-->|<--/;

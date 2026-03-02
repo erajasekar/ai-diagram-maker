@@ -23,8 +23,9 @@ const getCompileOptions = (forXmlExport: boolean = false, layoutOverride?: D2Lay
   layout: forXmlExport ? D2_XML_EXPORT_LAYOUT : (layoutOverride ?? getD2Config().layout ?? DEFAULT_LAYOUT_ENGINE),
 });
 
-const getRenderOptions = (colorMode?: 'light' | 'dark') => ({
+const getRenderOptions = (colorMode?: 'light' | 'dark', sketch?: boolean) => ({
   themeID: colorMode === 'dark' ? D2_DARK_THEME_ID : 0,
+  ...(sketch === true ? { sketch: true } : {}),
 });
 
 export interface D2CompilationResult {
@@ -70,7 +71,7 @@ class ClientD2Compiler {
     return this.initializationPromise;
   }
 
-  async compile(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
+  async compile(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine, sketch?: boolean): Promise<D2CompilationResult> {
     const compilationId = ++this.lastCompilationId;
     const startTime = performance.now();
 
@@ -118,7 +119,7 @@ class ClientD2Compiler {
       }
 
       // Render to SVG
-      let svg = await d2.render(result.diagram, getRenderOptions(colorMode));
+      let svg = await d2.render(result.diagram, getRenderOptions(colorMode, sketch));
 
       // D2 glob rules for (* -> *)[*]: { style.font-size: N } are not applied to edge labels.
       // Post-process SVG to apply connection font-size to edge label text elements.
@@ -203,7 +204,7 @@ class ClientD2Compiler {
   }
 
   // Debounced compilation for streaming - only compile after a delay with no new requests
-  async compileDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
+  async compileDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine, sketch?: boolean): Promise<D2CompilationResult> {
     return new Promise((resolve) => {
       // Cancel any existing timeout
       if (this.streamingCompilationTimeout) {
@@ -212,7 +213,7 @@ class ClientD2Compiler {
 
       // Set new timeout
       this.streamingCompilationTimeout = setTimeout(async () => {
-        const result = await this.compile(d2Code, true, false, colorMode, layoutEngine);
+        const result = await this.compile(d2Code, true, false, colorMode, layoutEngine, sketch);
         resolve(result);
       }, debounceMs);
     });
@@ -233,13 +234,13 @@ class ClientD2Compiler {
 const clientD2Compiler = new ClientD2Compiler();
 
 // Export the main compilation function
-export async function compileD2ClientSide(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
-  return clientD2Compiler.compile(d2Code, isStreaming, forXmlExport, colorMode, layoutEngine);
+export async function compileD2ClientSide(d2Code: string, isStreaming: boolean = false, forXmlExport: boolean = false, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine, sketch?: boolean): Promise<D2CompilationResult> {
+  return clientD2Compiler.compile(d2Code, isStreaming, forXmlExport, colorMode, layoutEngine, sketch);
 }
 
 // Export debounced compilation function for streaming scenarios
-export async function compileD2ClientSideDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine): Promise<D2CompilationResult> {
-  return clientD2Compiler.compileDebounced(d2Code, debounceMs, colorMode, layoutEngine);
+export async function compileD2ClientSideDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine, sketch?: boolean): Promise<D2CompilationResult> {
+  return clientD2Compiler.compileDebounced(d2Code, debounceMs, colorMode, layoutEngine, sketch);
 }
 
 // Export function to check if compiler is ready

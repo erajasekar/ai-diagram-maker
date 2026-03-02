@@ -7,13 +7,14 @@ const getCompileOptions = (): CompileOptions => ({
   layout: config.d2.server.layout,
 });
 
-const getRenderOptions = (colorMode?: 'light' | 'dark') => ({
-  darkThemeID: colorMode === 'dark' ? config.d2.darkThemeId : 0,
+const getRenderOptions = (colorMode?: 'light' | 'dark', sketch?: boolean) => ({
+  themeID: colorMode === 'dark' ? config.d2.darkThemeId : 0,
+  ...(sketch === true ? { sketch: true } : {}),
 });
 
 export async function POST(request: NextRequest) {
   try {
-    const { d2Code, colorMode } = await request.json();
+    const { d2Code, colorMode, sketch } = await request.json();
 
     if (!d2Code) {
       return NextResponse.json(
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
       const result = await d2.compile(d2Code, getCompileOptions() as any);
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, getRenderOptions(colorMode));
+      const svg = await d2.render(result.diagram, getRenderOptions(colorMode, sketch));
 
       return NextResponse.json({ svg });
     } catch (compilationError: unknown) {

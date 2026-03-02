@@ -19,8 +19,9 @@ const getCompileOptions = (): CompileOptions => ({
   layout: getD2Config().layout,
 });
 
-const getRenderOptions = (colorMode?: 'light' | 'dark') => ({
+const getRenderOptions = (colorMode?: 'light' | 'dark', sketch?: boolean) => ({
   themeID: colorMode === 'dark' ? config.d2.darkThemeId : 0,
+  ...(sketch === true ? { sketch: true } : {}),
 });
 
 export interface D2CompilationResult {
@@ -43,6 +44,7 @@ class ServerD2Compiler {
   async compile(
     d2Code: string,
     colorMode?: 'light' | 'dark',
+    sketch?: boolean,
   ): Promise<D2CompilationResult> {
     const startTime = performance.now();
 
@@ -61,7 +63,7 @@ class ServerD2Compiler {
       const result = await d2.compile(d2Code, getCompileOptions() as any);
 
       // Render to SVG
-      const svg = await d2.render(result.diagram, getRenderOptions(colorMode));
+      const svg = await d2.render(result.diagram, getRenderOptions(colorMode, sketch));
 
       const duration = performance.now() - startTime;
       console.log(`✅ D2_SERVER_COMPILER Server-side D2 compilation successful, SVG length: ${svg.length}, duration: ${duration.toFixed(2)}ms`);
@@ -113,8 +115,9 @@ const serverD2Compiler = new ServerD2Compiler();
 export async function compileD2ServerSide(
   d2Code: string,
   colorMode?: 'light' | 'dark',
+  sketch?: boolean,
 ): Promise<D2CompilationResult> {
-  return serverD2Compiler.compile(d2Code, colorMode);
+  return serverD2Compiler.compile(d2Code, colorMode, sketch);
 }
 
 export default serverD2Compiler;
