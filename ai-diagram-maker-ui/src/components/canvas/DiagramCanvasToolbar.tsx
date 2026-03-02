@@ -30,8 +30,6 @@ import {
     D2_LOOK_DESCRIPTIONS,
 } from "@/lib/d2-look-utils";
 import { FontSizeToolbarPicker } from "./FontSizeToolbarPicker";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import type { DiagramCanvasToolbarProps } from "./types";
 
 const TOOLTIP_DELAY = 400;
@@ -80,10 +78,6 @@ export function DiagramCanvasToolbar({
     onLayoutEngineChange,
     selectedLook = DEFAULT_LOOK_MODE,
     onLookChange,
-    shadowEnabled = false,
-    onShadowChange,
-    animateEnabled = false,
-    onAnimateChange,
     onFontSizeChange,
 }: DiagramCanvasToolbarProps) {
     const showColorThemePicker = !!colorTheme && colorTheme !== "none" && !!onColorThemeApply;
@@ -94,7 +88,7 @@ export function DiagramCanvasToolbar({
 
     const showSeparatorBeforeDirection = showColorThemePicker && !!onDirectionChange;
     const showSeparatorBeforeLayout = (showColorThemePicker || !!onDirectionChange) && !!onLayoutEngineChange;
-    const showLookPicker = !!onLookChange || !!onShadowChange || !!onAnimateChange;
+    const showLookPicker = !!onLookChange;
     const showSeparatorBeforeLook = (showColorThemePicker || !!onDirectionChange || !!onLayoutEngineChange) && showLookPicker;
     const showSeparatorBeforeFontSize = (showColorThemePicker || !!onDirectionChange || !!onLayoutEngineChange || showLookPicker) && !!onFontSizeChange;
 
@@ -317,38 +311,6 @@ export function DiagramCanvasToolbar({
                                             })}
                                         </div>
                                     </TooltipProvider>
-                                )}
-                                {(onShadowChange || onAnimateChange) && (
-                                    <>
-                                        <div className="border-t my-1.5" />
-                                        <p className="text-xs text-muted-foreground mb-1 px-1">
-                                            Style options
-                                        </p>
-                                        {onShadowChange && (
-                                            <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-muted/40">
-                                                <Checkbox
-                                                    id="look-shadow"
-                                                    checked={shadowEnabled}
-                                                    onCheckedChange={(checked) => onShadowChange(checked === true)}
-                                                />
-                                                <Label htmlFor="look-shadow" className="text-xs cursor-pointer flex-1">
-                                                    Shadow node shapes
-                                                </Label>
-                                            </div>
-                                        )}
-                                        {onAnimateChange && (
-                                            <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-muted/40">
-                                                <Checkbox
-                                                    id="look-animate"
-                                                    checked={animateEnabled}
-                                                    onCheckedChange={(checked) => onAnimateChange(checked === true)}
-                                                />
-                                                <Label htmlFor="look-animate" className="text-xs cursor-pointer flex-1">
-                                                    Animate connections
-                                                </Label>
-                                            </div>
-                                        )}
-                                    </>
                                 )}
                             </PopoverContent>
                         </Popover>

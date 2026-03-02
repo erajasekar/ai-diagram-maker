@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { GripVertical, ImageUp, ImageOff, ImagePlus } from "lucide-react";
+import { GripVertical, ImageUp, ImageOff, ImagePlus, Box, Activity } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -30,6 +30,12 @@ export function DiagramEditToolbar({
     selectedDiagramId = null,
     isTextSelection = false,
     onCodeUpdate,
+    showShadowButton = false,
+    shadowEnabled = false,
+    onShadowToggle,
+    showAnimateButton = false,
+    animateEnabled = false,
+    onAnimateToggle,
 }: DiagramEditToolbarProps) {
     // null = use default bottom-center CSS; {x,y} = user has dragged to a custom position
     const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
@@ -227,6 +233,46 @@ export function DiagramEditToolbar({
                             </PopoverContent>
                         </Popover>
                     ))}
+
+                    {showShadowButton && onShadowToggle && (
+                        <>
+                            {showIconActions && <ToolbarSeparator className="mx-1 h-6" />}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <ToolbarButton
+                                        aria-label="Shadow node shapes"
+                                        onClick={onShadowToggle}
+                                        className={cn(shadowEnabled && "bg-accent text-accent-foreground")}
+                                    >
+                                        <Box className="size-4" />
+                                    </ToolbarButton>
+                                </TooltipTrigger>
+                                <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    Shadow node shapes
+                                </TooltipContent>
+                            </Tooltip>
+                        </>
+                    )}
+
+                    {showAnimateButton && onAnimateToggle && (
+                        <>
+                            {(showIconActions || showShadowButton) && <ToolbarSeparator className="mx-1 h-6" />}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <ToolbarButton
+                                        aria-label="Animate connections"
+                                        onClick={onAnimateToggle}
+                                        className={cn(animateEnabled && "bg-accent text-accent-foreground")}
+                                    >
+                                        <Activity className="size-4" />
+                                    </ToolbarButton>
+                                </TooltipTrigger>
+                                <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    Animate connections
+                                </TooltipContent>
+                            </Tooltip>
+                        </>
+                    )}
 
                     {selectedDiagramId && onCodeUpdate && (
                         <>

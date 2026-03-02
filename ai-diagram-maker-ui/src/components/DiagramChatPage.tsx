@@ -41,7 +41,15 @@ import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
 import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
 import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
 import { type D2LookMode, DEFAULT_LOOK_MODE } from '@/lib/d2-look-utils';
-import { applyShadowAndAnimatedToD2Code, hasShadowInD2Code, hasAnimatedInD2Code } from '@/lib/d2-style-utils';
+import {
+    applyShadowToNode,
+    applyAnimatedToEdge,
+    applyAnimatedAtRange,
+    hasShadowOnNode,
+    hasAnimatedOnEdge,
+    hasAnimatedAtRange,
+    extractConnectionTypeFromEdgeId,
+} from '@/lib/d2-style-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -481,28 +489,60 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [selectedLook, d2Processor]);
 
-  // Apply shadow and/or animate to D2 code and save
-  const handleShadowChange = useCallback((enabled: boolean) => {
-    const currentCode = d2Processor.currentD2Code;
-    if (!currentCode) return;
-    const animateEnabled = hasAnimatedInD2Code(currentCode);
-    const updatedCode = applyShadowAndAnimatedToD2Code(currentCode, enabled, animateEnabled);
+  // Per-node shadow toggle (from bottom bar when node selected)
+  const handleShadowToggle = useCallback(() => {
+    const currentCode = d2Processor.editableD2Code || d2Processor.currentD2Code;
+    const nodeId = d2Processor.selectedDiagramId;
+    if (!currentCode || !nodeId) return;
+    const enabled = !hasShadowOnNode(currentCode, nodeId);
+    const updatedCode = applyShadowToNode(currentCode, nodeId, enabled);
     if (updatedCode === currentCode) return;
     d2Processor.setEditableD2Code(updatedCode);
     d2Processor.setCurrentD2Code(updatedCode);
+    d2Processor.setHasUnsavedChanges(true);
     d2Processor.saveD2Code(updatedCode);
   }, [d2Processor]);
 
-  const handleAnimateChange = useCallback((enabled: boolean) => {
-    const currentCode = d2Processor.currentD2Code;
-    if (!currentCode) return;
-    const shadowEnabled = hasShadowInD2Code(currentCode);
-    const updatedCode = applyShadowAndAnimatedToD2Code(currentCode, shadowEnabled, enabled);
-    if (updatedCode === currentCode) return;
-    d2Processor.setEditableD2Code(updatedCode);
-    d2Processor.setCurrentD2Code(updatedCode);
-    d2Processor.saveD2Code(updatedCode);
-  }, [d2Processor]);
+  // Per-edge animate toggle (from bottom bar when edge selected)
+  const handleAnimateToggle = useCallback(
+    (edgeBlockInfo: { startLine: number; endLine: number } | null) => {
+      const currentCode = d2Processor.editableD2Code || d2Processor.currentD2Code;
+      const edgeId = d2Processor.selectedDiagramId;
+      if (!currentCode || !edgeId) return;
+      if (!extractConnectionTypeFromEdgeId(edgeId)) return;
+
+      let enabled: boolean;
+      let updatedCode: string;
+
+      if (
+        edgeBlockInfo &&
+        edgeBlockInfo.startLine >= 0 &&
+        edgeBlockInfo.endLine >= 0
+      ) {
+        enabled = !hasAnimatedAtRange(
+          currentCode,
+          edgeBlockInfo.startLine,
+          edgeBlockInfo.endLine
+        );
+        updatedCode = applyAnimatedAtRange(
+          currentCode,
+          edgeBlockInfo.startLine,
+          edgeBlockInfo.endLine,
+          enabled
+        );
+      } else {
+        enabled = !hasAnimatedOnEdge(currentCode, edgeId);
+        updatedCode = applyAnimatedToEdge(currentCode, edgeId, enabled);
+      }
+
+      if (updatedCode === currentCode) return;
+      d2Processor.setEditableD2Code(updatedCode);
+      d2Processor.setCurrentD2Code(updatedCode);
+      d2Processor.setHasUnsavedChanges(true);
+      d2Processor.saveD2Code(updatedCode);
+    },
+    [d2Processor]
+  );
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -768,7 +808,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   const activeD2Code = d2Processor.editableD2Code || d2Processor.currentD2Code || '';
   const currentDiagramType = getDiagramType(activeD2Code);
-  const { element: selectedElement } = useD2ElementParser(
+  const { element: selectedElement, blockInfo } = useD2ElementParser(
     activeD2Code,
     d2Processor.selectedDiagramId,
     d2Processor.isTextSelection,
@@ -776,6 +816,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   );
   const isElementSelected = !!selectedElement;
   const isSelectedNode = selectedElement?.type === 'node';
+  const isSelectedEdge = selectedElement?.type === 'edge';
   const canShowIconActions = !!(
     d2Processor.selectedDiagramId &&
     isSelectedNode &&
@@ -991,10 +1032,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               onLayoutEngineChange={d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
               selectedLook={selectedLook}
               onLookChange={d2Processor.currentD2Code ? handleLookChange : undefined}
-              shadowEnabled={d2Processor.currentD2Code ? hasShadowInD2Code(d2Processor.currentD2Code) : false}
-              onShadowChange={d2Processor.currentD2Code ? handleShadowChange : undefined}
-              animateEnabled={d2Processor.currentD2Code ? hasAnimatedInD2Code(d2Processor.currentD2Code) : false}
-              onAnimateChange={d2Processor.currentD2Code ? handleAnimateChange : undefined}
             />
 
             <DiagramCanvas
@@ -1068,18 +1105,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               }}
             />
 
-            {/* Diagram Edit Toolbar — floating icon actions for selected node */}
+            {/* Diagram Edit Toolbar — floating icon/context actions for selected node or edge */}
             {viewMode === 'code'
               && d2Processor.selectedDiagramId
-              && d2Processor.selectedDiagramId !== lastIconUpdatedNodeId
+              && (d2Processor.selectedDiagramId !== lastIconUpdatedNodeId || isSelectedNode === false)
+              && (canShowIconActions || isSelectedNode || isSelectedEdge)
               && (
                 <DiagramEditToolbar
                   selectedNodeId={d2Processor.selectedDiagramId}
-                  hasIcon={nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId)}
+                  hasIcon={isSelectedNode ? nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) : false}
                   isPickerOpen={iconPicker.isOpen}
                   currentIconUrl={
-                    extractNodeIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) ??
-                    iconPicker.currentIconUrl
+                    isSelectedNode
+                      ? (extractNodeIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) ?? iconPicker.currentIconUrl)
+                      : null
                   }
                   d2Code={d2Processor.editableD2Code}
                   showIconActions={canShowIconActions}
@@ -1097,6 +1136,29 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                     iconPicker.deleteIcon(d2Processor.selectedDiagramId ?? undefined);
                     setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
                   }}
+                  showShadowButton={isSelectedNode && !!activeD2Code}
+                  shadowEnabled={isSelectedNode && !!activeD2Code ? hasShadowOnNode(activeD2Code, d2Processor.selectedDiagramId) : false}
+                  onShadowToggle={isSelectedNode && !!activeD2Code ? handleShadowToggle : undefined}
+                  showAnimateButton={isSelectedEdge && !!activeD2Code && !!extractConnectionTypeFromEdgeId(d2Processor.selectedDiagramId)}
+                  animateEnabled={
+                    isSelectedEdge && !!activeD2Code && d2Processor.selectedDiagramId
+                      ? blockInfo && blockInfo.startLine >= 0 && blockInfo.endLine >= 0
+                        ? hasAnimatedAtRange(
+                            activeD2Code,
+                            blockInfo.startLine,
+                            blockInfo.endLine
+                          )
+                        : hasAnimatedOnEdge(
+                            activeD2Code,
+                            d2Processor.selectedDiagramId
+                          )
+                      : false
+                  }
+                  onAnimateToggle={
+                    isSelectedEdge && !!activeD2Code
+                      ? () => handleAnimateToggle(blockInfo)
+                      : undefined
+                  }
                 />
               )}
           </div>

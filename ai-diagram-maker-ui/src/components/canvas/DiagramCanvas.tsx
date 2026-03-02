@@ -166,12 +166,8 @@ export const DiagramCanvasHeader = ({
   onLayoutEngineChange,
   selectedLook,
   onLookChange,
-  shadowEnabled,
-  onShadowChange,
-  animateEnabled,
-  onAnimateChange,
 }: DiagramCanvasHeaderProps) => {
-  const showLookPicker = !!onLookChange || !!onShadowChange || !!onAnimateChange;
+  const showLookPicker = !!onLookChange;
   // Show the canvas toolbar when there is D2 code and at least one tool is available
   const showToolbar = !!currentD2Code && (
     (!!colorTheme && colorTheme !== 'none' && !!onColorThemeApply) ||
@@ -201,10 +197,6 @@ export const DiagramCanvasHeader = ({
               onLayoutEngineChange={onLayoutEngineChange}
               selectedLook={selectedLook}
               onLookChange={onLookChange}
-              shadowEnabled={shadowEnabled}
-              onShadowChange={onShadowChange}
-              animateEnabled={animateEnabled}
-              onAnimateChange={onAnimateChange}
               onFontSizeChange={onFontSizeChange}
             />
           )}
@@ -287,10 +279,6 @@ export const DiagramCanvasHeader = ({
               onLayoutEngineChange={onLayoutEngineChange}
               selectedLook={selectedLook}
               onLookChange={onLookChange}
-              shadowEnabled={shadowEnabled}
-              onShadowChange={onShadowChange}
-              animateEnabled={animateEnabled}
-              onAnimateChange={onAnimateChange}
               onFontSizeChange={onFontSizeChange}
             />
           )}

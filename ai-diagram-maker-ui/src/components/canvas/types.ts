@@ -79,14 +79,6 @@ export interface DiagramCanvasToolbarProps {
     selectedLook?: D2LookMode;
     /** Called when the user picks a different look mode */
     onLookChange?: (look: D2LookMode) => void;
-    /** Whether node shadow is enabled */
-    shadowEnabled?: boolean;
-    /** Called when node shadow is toggled */
-    onShadowChange?: (enabled: boolean) => void;
-    /** Whether connection animation is enabled */
-    animateEnabled?: boolean;
-    /** Called when connection animation is toggled */
-    onAnimateChange?: (enabled: boolean) => void;
 }
 
 export interface DiagramCanvasHeaderProps {
@@ -111,13 +103,9 @@ export interface DiagramCanvasHeaderProps {
     // Layout engine picker
     selectedLayoutEngine?: D2LayoutEngine;
     onLayoutEngineChange?: (engine: D2LayoutEngine) => void;
-    // Look picker (Classic/Sketch) + shadow/animate options
+    // Look picker (Classic/Sketch) — shadow/animate moved to bottom context bar
     selectedLook?: D2LookMode;
     onLookChange?: (look: D2LookMode) => void;
-    shadowEnabled?: boolean;
-    onShadowChange?: (enabled: boolean) => void;
-    animateEnabled?: boolean;
-    onAnimateChange?: (enabled: boolean) => void;
     // Revision viewer props
     showRevisionNavigator?: boolean;
     currentRevisionVersion?: number;
@@ -131,7 +119,7 @@ export interface DiagramCanvasHeaderProps {
 }
 
 export interface DiagramEditToolbarProps {
-    /** The currently selected node ID */
+    /** The currently selected node ID (or edge id like "a -> b" when edge selected) */
     selectedNodeId: string;
     /** Whether the node already has an icon assigned */
     hasIcon: boolean;
@@ -156,4 +144,16 @@ export interface DiagramEditToolbarProps {
     isTextSelection?: boolean;
     /** Callback for properties updates */
     onCodeUpdate?: (newCode: string) => Promise<void> | void;
+    /** Show shadow toggle (when node selected) */
+    showShadowButton?: boolean;
+    /** Whether the selected node has shadow enabled */
+    shadowEnabled?: boolean;
+    /** Called when user clicks shadow button (toggles shadow for selected node) */
+    onShadowToggle?: () => void;
+    /** Show animate toggle (when connection/edge selected) */
+    showAnimateButton?: boolean;
+    /** Whether the selected connection type has animation enabled */
+    animateEnabled?: boolean;
+    /** Called when user clicks animate button (toggles animation for selected connection type) */
+    onAnimateToggle?: () => void;
 }
