@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
+import { ChatCreditDisplay } from "./ChatCreditDisplay";
 
 interface ModernChatInputProps {
   input: string;
@@ -146,8 +147,12 @@ export const ModernChatInput = ({
 
           {/* Bottom Controls Bar */}
           <div className="flex items-center justify-between px-3 pb-3">
-            {/* Left side - Attach, Code, and Icons buttons */}
+            {/* Left side - Credits, Attach, Code, and Icons buttons */}
             <div className="flex items-center gap-1">
+              <ChatCreditDisplay
+                onBuyCredits={() => setShowPricingModal(true)}
+              />
+              <div className="w-px h-5 bg-border/60" aria-hidden />
               <Button
                 type="button"
                 variant="ghost"

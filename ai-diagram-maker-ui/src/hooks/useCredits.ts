@@ -13,6 +13,8 @@ import useSWR from 'swr';
 interface CreditStatus {
   hasCredits: boolean;
   remainingCredits: number;
+  totalCredits: number;
+  usedCredits: number;
   isLoading: boolean;
   error?: Error;
 }
@@ -62,13 +64,17 @@ export function useCreditDetails(): CreditStatus {
     revalidateIfStale: false, // Don't refresh if data is stale
     fallbackData: { 
       hasCredits: true,
-      remainingCredits: 0
+      remainingCredits: 0,
+      totalCredits: 0,
+      usedCredits: 0
     }
   });
 
   return {
     hasCredits: data?.hasCredits ?? true,
     remainingCredits: data?.remainingCredits ?? 0,
+    totalCredits: data?.totalCredits ?? 0,
+    usedCredits: data?.usedCredits ?? 0,
     isLoading,
     error
   };
@@ -100,7 +106,9 @@ export function useCanPerformAction(): {
     revalidateIfStale: false,
     fallbackData: { 
       hasCredits: true,
-      remainingCredits: 0
+      remainingCredits: 0,
+      totalCredits: 0,
+      usedCredits: 0
     }
   });
 
