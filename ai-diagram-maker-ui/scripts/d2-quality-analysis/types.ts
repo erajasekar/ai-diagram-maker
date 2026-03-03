@@ -1,0 +1,261 @@
+import { z } from 'zod';
+
+/**
+ * Coerces a JSON-encoded string into a parsed value.
+ * Guards against models that serialise array/object fields as JSON strings.
+ */
+function jsonCoerce<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((val) => {
+    if (typeof val === 'string') {
+      try {
+        return JSON.parse(val);
+      } catch {
+        return val;
+      }
+    }
+    return val;
+  }, schema);
+}
+
+// ---------------------------------------------------------------------------
+// Raw data from the database
+// ---------------------------------------------------------------------------
+
+export interface ConversationTurn {
+  conversationId: string;
+  prompt: string;
+  llmResponse: string | null;   // AI text explanation (no D2 code)
+  errorMessage: string | null;
+  conversationType: string | null;
+  createdAt: Date;
+  turnIndex: number;             // 0 = initial, 1+ = follow-ups
+}
+
+export interface RevisionRecord {
+  revisionId: string;
+  version: number;
+  diagramCode: string | null;   // Full D2 code — never truncated
+  compilationError: string | null;
+  createdAt: Date;
+}
+
+/** A single diagram's full conversation + revision history. */
+export interface DiagramThread {
+  diagramId: string;
+  userId: string;
+  userEmail: string;
+  diagramTitle: string;
+  conversations: ConversationTurn[];   // Ordered by createdAt asc
+  revisions: RevisionRecord[];          // Ordered by version asc
+  /** Convenience: first revision's D2 code (the initial AI generation) */
+  initialD2Code: string | null;
+  /** Whether any revision has a compilationError */
+  hasCompilationError: boolean;
+  /** Number of follow-up correction prompts after the initial generation */
+  followUpCount: number;
+}
+
+export interface FetchResult {
+  threads: DiagramThread[];
+  period: { start: Date; end: Date };
+  totalThreads: number;
+  totalUniqueUsers: number;
+}
+
+// ---------------------------------------------------------------------------
+// Statistical metrics (computed without LLM)
+// ---------------------------------------------------------------------------
+
+export interface StatisticalMetrics {
+  totalThreads: number;
+  totalUniqueUsers: number;
+  compilationErrorRate: number;         // % of threads with at least one compilation error
+  followUpRate: number;                 // % of threads that had at least one follow-up
+  avgFollowUpsPerThread: number;
+  multiTurnRate: number;                // % of threads with 2+ conversations
+  avgRevisionsPerThread: number;
+  conversationTypeCounts: Record<string, number>; // 'text', 'image', 'code', etc.
+}
+
+// ---------------------------------------------------------------------------
+// Per-thread AI evaluation schema (Pass 1)
+// ---------------------------------------------------------------------------
+
+export const QualityEvaluationSchema = z.object({
+  qualityScore: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .describe('Overall quality score from 1 (very poor) to 10 (excellent)'),
+
+  syntaxValid: z
+    .boolean()
+    .describe('Whether the generated D2 code appears syntactically valid'),
+
+  relevanceScore: z
+    .number()
+    .int()
+    .min(1)
+    .max(5)
+    .describe('How well the D2 diagram matches the user\'s intent (1=irrelevant, 5=perfect match)'),
+
+  completenessScore: z
+    .number()
+    .int()
+    .min(1)
+    .max(5)
+    .describe('How complete the diagram is relative to what was requested (1=very incomplete, 5=fully complete)'),
+
+  diagramTypeAppropriate: z
+    .boolean()
+    .describe('Whether the chosen diagram type/structure is appropriate for the user\'s request'),
+
+  issues: jsonCoerce(
+    z.array(
+      z.object({
+        category: z
+          .enum([
+            'syntax_error',
+            'wrong_diagram_type',
+            'missing_elements',
+            'incorrect_relationships',
+            'poor_naming',
+            'incomplete_layout',
+            'style_issues',
+            'logic_error',
+            'other',
+          ])
+          .describe('Category of the issue'),
+        description: z.string().describe('Concise description of the specific issue'),
+        severity: z.enum(['critical', 'high', 'medium', 'low']),
+      })
+    ).default([])
+  ).describe('List of specific issues found in the generated D2 code'),
+
+  recommendations: jsonCoerce(
+    z.array(z.string()).max(5).default([])
+  ).describe('Specific, actionable recommendations to improve D2 generation for this type of request'),
+
+  followUpAnalysis: z.object({
+    neededCorrection: z
+      .boolean()
+      .describe('Whether the user\'s follow-up messages indicate the initial D2 was unsatisfactory'),
+    reason: z
+      .string()
+      .nullable()
+      .describe('If neededCorrection=true, what specifically was wrong based on follow-up prompts'),
+  }).default({ neededCorrection: false, reason: null }),
+
+  summary: z
+    .string()
+    .describe('1–2 sentence summary of the D2 code quality for this specific diagram request'),
+});
+
+export type QualityEvaluation = z.infer<typeof QualityEvaluationSchema>;
+
+// ---------------------------------------------------------------------------
+// Aggregate report schema (Pass 2 — synthesis across all evaluations)
+// ---------------------------------------------------------------------------
+
+export const AggregateReportSchema = z.object({
+  executiveSummary: z
+    .string()
+    .describe('2–4 sentence plain-English summary of overall D2 generation quality'),
+
+  averageQualityScore: z
+    .number()
+    .describe('Mean quality score across all evaluated threads (1–10)'),
+
+  qualityDistribution: z.object({
+    excellent: z.number().describe('% of threads scoring 9–10'),
+    good: z.number().describe('% of threads scoring 7–8'),
+    fair: z.number().describe('% of threads scoring 5–6'),
+    poor: z.number().describe('% of threads scoring 1–4'),
+  }).default({ excellent: 0, good: 0, fair: 0, poor: 0 }),
+
+  topIssuePatterns: jsonCoerce(
+    z.array(
+      z.object({
+        pattern: z.string().describe('Short name for the issue pattern, e.g. "Missing edge labels"'),
+        description: z.string().describe('What this pattern looks like and why it occurs'),
+        frequency: z.string().describe('How common, e.g. "~40% of diagrams"'),
+        severity: z.enum(['critical', 'high', 'medium', 'low']),
+        recommendation: z.string().describe('Concrete improvement to the AI generation logic or prompt'),
+      })
+    ).max(10).default([])
+  ).describe('Top recurring issue patterns across all evaluated D2 outputs'),
+
+  topRecommendations: jsonCoerce(
+    z.array(z.string()).max(8).default([])
+  ).describe('Most impactful recommendations for improving D2 generation quality, ordered by impact'),
+
+  diagramTypeInsights: jsonCoerce(
+    z.array(
+      z.object({
+        diagramType: z.string().describe('e.g. "flowchart", "sequence", "ER", "architecture"'),
+        qualityObservation: z.string().describe('Quality pattern specific to this diagram type'),
+        suggestion: z.string().describe('How to improve generation for this diagram type'),
+      })
+    ).max(6).default([])
+  ).describe('Quality observations broken down by diagram type'),
+
+  followUpPatterns: jsonCoerce(
+    z.array(z.string()).max(5).default([])
+  ).describe('Common reasons users needed to follow up and correct the initial D2 output'),
+
+  actionItems: z.object({
+    immediate: jsonCoerce(z.array(z.string()).max(5).default([])).describe(
+      'Fix this week — typically critical generation bugs or very common failure patterns'
+    ),
+    shortTerm: jsonCoerce(z.array(z.string()).max(5).default([])).describe(
+      'Improvements for the next 2–4 weeks'
+    ),
+    longTerm: jsonCoerce(z.array(z.string()).max(5).default([])).describe(
+      'Strategic D2 generation quality improvements over 1–3 months'
+    ),
+  }).default({ immediate: [], shortTerm: [], longTerm: [] }),
+});
+
+export type AggregateReport = z.infer<typeof AggregateReportSchema>;
+
+// ---------------------------------------------------------------------------
+// Complete run output stored to disk
+// ---------------------------------------------------------------------------
+
+export interface AnalysisRun {
+  runDate: string;
+  period: {
+    start: string;
+    end: string;
+    label: string;
+  };
+  stats: StatisticalMetrics;
+  evaluations: QualityEvaluation[];
+  report: AggregateReport;
+  metadata: {
+    threadsEvaluated: number;
+    modelUsed: string;
+    durationMs: number;
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Trend index entry
+// ---------------------------------------------------------------------------
+
+export interface TrendIndexEntry {
+  date: string;                 // YYYY-MM-DD or date-range label
+  period: { start: string; end: string };
+  stats: {
+    totalThreads: number;
+    compilationErrorRate: number;
+    followUpRate: number;
+    avgQualityScore: number;
+  };
+  topIssue: string | null;
+  topRecommendation: string | null;
+  executiveSummary: string;
+  reportPath: string;
+  analysisPath: string;
+}
