@@ -28,14 +28,12 @@ export function extractHighlightedBlock(
 
             // Early return if we found an edge
             if (result.extractedBlock) {
-                console.log('✅ Composite ID resulted in extracted block');
                 return result.extractedBlock;
             }
         }
     }
 
     const matchIndex = findMatchingLineIndex(lines, normalizedId);
-
 
     if (matchIndex === -1) {
         return null;

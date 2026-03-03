@@ -28,6 +28,8 @@ export const HEADING_REGEX = /^[#\s]+(.*?)$/m;
 export const IDENTIFIER_COLON_REGEX = /^\w+:/;
 export const DECLARATION_REGEX = /^([\w-]+):\s*([^\{]+)?\s*(\{|$)/;
 export const NODE_DECLARATION_SIMPLE_REGEX = /^[\w-]+:\s*\w+/;
+/** Matches node declarations with quoted labels (e.g. child_1: "New Node") */
+export const NODE_DECLARATION_QUOTED_LABEL_REGEX = /^[\w.-]+:\s*["']/;
 // Relaxed inline label pipe detection (used when scanning lines rather than full-line matching)
 export const LABEL_PIPE_INLINE_REGEX = /label:\s*\|+\w*/;
 

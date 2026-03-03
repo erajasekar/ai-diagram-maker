@@ -4,6 +4,12 @@
  * Provides a fluent, selector-based API for reading and modifying
  * D2 source code without regex in consumer code.
  *
+ * Diagram canvas editing features (add node, delete node, add connection,
+ * delete connection, move to container) are implemented via this module:
+ * - addNode(), addEdge() — add node, add connection
+ * - deleteNode(), deleteEdge() — delete node, delete connection
+ * - reparentNode() — move to container
+ *
  * @example
  * ```typescript
  * const d2 = D2Code.parse(source);
@@ -195,7 +201,10 @@ export class D2Code implements D2CodeInterface {
   addNode(id: string, options?: { label?: string; parentId?: string }): void {
     const { label, parentId } = options ?? {};
 
-    const declaration = label ? `${id}: ${label}` : id;
+    // D2 requires labels with spaces or special chars to be quoted to avoid syntax errors
+    const declaration = label
+      ? (label.includes(' ') || label.includes('"') || label.includes("'") ? `${id}: "${label.replace(/"/g, '\\"')}"` : `${id}: ${label}`)
+      : id;
 
     if (parentId) {
       const parentRange = findNodeRange(this.lines, parentId);

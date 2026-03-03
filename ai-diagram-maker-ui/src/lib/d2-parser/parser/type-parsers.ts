@@ -555,7 +555,10 @@ function parseNodeHeader(lines: string[], startLine: number, endLine: number): {
     if (!nodeIdMatch) return null;
 
     const nodeId = nodeIdMatch[1];
-    const inlineLabel = nodeIdMatch[2]?.trim();
+    let inlineLabel = nodeIdMatch[2]?.trim();
+    if (inlineLabel && (inlineLabel.startsWith('"') && inlineLabel.endsWith('"') || inlineLabel.startsWith("'") && inlineLabel.endsWith("'"))) {
+        inlineLabel = inlineLabel.slice(1, -1);
+    }
 
     const node: D2Node = {
         id: nodeId,

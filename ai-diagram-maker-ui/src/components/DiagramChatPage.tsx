@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from 'next/navigation';
 import { toast } from "sonner";
 import type { DiagramChatPageProps } from './types';
@@ -256,9 +256,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // When a node's icon is updated we hide the "Change icon" button for that
   // node. It will re-appear when the user selects/clicks another node.
   const [lastIconUpdatedNodeId, setLastIconUpdatedNodeId] = useState<string | null>(null);
-
-  // Connection mode: when set, next node click creates an edge from this node to the clicked node
-  const [connectionModeSourceNode, setConnectionModeSourceNode] = useState<string | null>(null);
 
   // Track highlight trigger to force re-highlighting when clicking already selected icons
   const [highlightTrigger, setHighlightTrigger] = useState(0);
@@ -612,7 +609,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
     const childId = generateUniqueNodeId('child', existingIds);
     const doc = D2Code.parse(code);
-    doc.addNode(childId, { parentId: nodeId });
+    // Add new node at top level with a connection (Mermaid-style), not nested inside parent
+    doc.addNode(childId, { label: 'New Node' });
     doc.addEdge(nodeId, childId);
     const newCode = doc.toString();
     d2Processor.setEditableD2Code(newCode);
@@ -623,13 +621,24 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     d2Processor.setSelectedDiagramId(null);
   }, [d2Processor]);
 
-  // Enter "connect to node" mode; next node click will create edge
-  const handleConnectToNode = useCallback(() => {
-    const nodeId = d2Processor.selectedDiagramId;
-    if (!nodeId || isEdgePattern(nodeId)) return;
-    setConnectionModeSourceNode(nodeId.split('::')[0].trim());
-    toast.info('Click another node to connect');
-  }, [d2Processor]);
+  // Create edge from source to target (used by NodePlusHandle drag-to-connect)
+  const handleConnectToNodeFromPlus = useCallback(
+    (sourceNodeId: string, targetNodeId: string) => {
+      const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+      if (!code) return;
+      const doc = D2Code.parse(code);
+      doc.addEdge(sourceNodeId, targetNodeId);
+      const newCode = doc.toString();
+      d2Processor.setEditableD2Code(newCode);
+      d2Processor.setCurrentD2Code(newCode);
+      d2Processor.setHasUnsavedChanges(true);
+      d2Processor.saveD2Code(newCode);
+      d2Processor.compileD2Code(newCode, false);
+      toast.success('Connection created');
+      d2Processor.setSelectedDiagramId(null);
+    },
+    [d2Processor]
+  );
 
   // Move selected node to a container (or new container)
   const handleMoveToContainer = useCallback(
@@ -947,6 +956,19 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
   );
 
+  // D2 does not allow children on image shapes; hide "+" for those nodes
+  const selectedNodeIsImageShape = useMemo(() => {
+    const id = d2Processor.selectedDiagramId;
+    if (!activeD2Code || !id || isEdgePattern(id)) return false;
+    const nodeId = id.split('::')[0].trim();
+    try {
+      const shape = D2Code.parse(activeD2Code).node(nodeId).get('shape');
+      return shape === 'image';
+    } catch {
+      return false;
+    }
+  }, [activeD2Code, d2Processor.selectedDiagramId]);
+
   return (
     <DiagramThemeProvider palette={colorThemePalette}>
     <>
@@ -1187,30 +1209,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               diagramType={currentDiagramType}
               selectedDiagramId={d2Processor.selectedDiagramId}
               highlightTrigger={highlightTrigger}
+              onAddChildNode={isSelectedNode && !!activeD2Code && !selectedNodeIsImageShape ? handleAddChildNode : undefined}
+              onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNodeFromPlus : undefined}
               onElementClick={(id, isTextClick) => {
-                // Connection mode: create edge from connectionModeSourceNode to clicked node
-                if (connectionModeSourceNode) {
-                  const clickedId = id.split('::')[0].trim();
-                  if (!isEdgePattern(clickedId) && clickedId !== connectionModeSourceNode) {
-                    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
-                    if (code) {
-                      const doc = D2Code.parse(code);
-                      doc.addEdge(connectionModeSourceNode, clickedId);
-                      const newCode = doc.toString();
-                      d2Processor.setEditableD2Code(newCode);
-                      d2Processor.setCurrentD2Code(newCode);
-                      d2Processor.setHasUnsavedChanges(true);
-                      d2Processor.saveD2Code(newCode);
-                      d2Processor.compileD2Code(newCode, false);
-                      toast.success('Connection created');
-                    }
-                    setConnectionModeSourceNode(null);
-                    d2Processor.setSelectedDiagramId(null);
-                    return;
-                  }
-                  setConnectionModeSourceNode(null);
-                }
-
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);
                 // Clear the last-updated node so the change-icon button will
@@ -1305,10 +1306,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   showDeleteButton={!!(isSelectedNode || isSelectedEdge) && !!activeD2Code}
                   onDeleteNode={isSelectedNode && !!activeD2Code ? handleDeleteNode : undefined}
                   onDeleteConnection={isSelectedEdge && !!activeD2Code ? () => handleDeleteConnection(blockInfo) : undefined}
-                  showAddMenuButton={isSelectedNode && !!activeD2Code && !connectionModeSourceNode}
-                  onAddChildNode={isSelectedNode && !!activeD2Code ? handleAddChildNode : undefined}
-                  onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNode : undefined}
-                  connectionModeSourceNode={connectionModeSourceNode}
                   showMoveToContainerButton={
                     isSelectedNode &&
                     !!activeD2Code &&

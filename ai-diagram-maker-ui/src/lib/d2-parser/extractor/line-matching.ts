@@ -19,7 +19,18 @@ export function findMatchingLineIndex(lines: string[], selectedDiagramId: string
     }
 
     if (cleanId.includes('::')) {
-        return findFieldLine(lines, cleanId);
+        const fieldLine = findFieldLine(lines, cleanId);
+        if (fieldLine >= 0) return fieldLine;
+        // Fallback: "id::Label" when element is single-line (node or edge)
+        const parentId = cleanId.split('::')[0];
+        if (parentId.includes('->') || parentId.includes('<-') || parentId.includes('--')) {
+            const normalizedEdgeId = parentId.replace(OCCURRENCE_MARKER_REGEX, '').trim();
+            const edgeIdForMatch = normalizedEdgeId.startsWith('(') && normalizedEdgeId.includes(')')
+                ? normalizedEdgeId.replace(PARENTHESIZED_WRAP_REGEX, '$1')
+                : normalizedEdgeId;
+            return findEdgeLine(lines, edgeIdForMatch, occurrence);
+        }
+        return findNodeLine(lines, parentId);
     }
 
     if (cleanId.includes('.')) {
@@ -132,6 +143,10 @@ function findDottedIdLine(lines: string[], cleanId: string): number {
         ) {
             return i;
         }
+        // Minimal child declaration (id only, no label) — e.g. "child_1"
+        if (line === childId || line.startsWith(`${childId} `) || line.startsWith(`${childId}{`)) {
+            return i;
+        }
     }
 
     return -1;
@@ -160,10 +175,11 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
 
             const codeEdgeMatch = edgePart.match(SEQUENCE_EDGE_REGEX);
             if (codeEdgeMatch) {
-                const codeSource = codeEdgeMatch[1].trim().split('.')[0];
-                const codeTarget = codeEdgeMatch[2].trim().split('.')[0];
+                // Strip trailing " {", labels, etc. so "child_1 {" matches "child_1"
+                const codeSource = codeEdgeMatch[1].trim().split('.')[0].split(/[\s{]/)[0];
+                const codeTarget = codeEdgeMatch[2].trim().split('.')[0].split(/[\s{]/)[0];
 
-                if (codeSource === sourceNode && codeTarget === targetNode) {
+                if (codeSource.toLowerCase() === sourceNode.toLowerCase() && codeTarget.toLowerCase() === targetNode.toLowerCase()) {
                     foundIndices.push(i);
                 }
             }
@@ -190,10 +206,18 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
 function findNodeLine(lines: string[], cleanId: string): number {
     const normalizedNodeId = cleanId.replace(/\[(\d+)\]$/, '');
 
-    // First, check for explicit node declarations
+    // First, check for explicit node declarations (with colon or opening brace)
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         if (line.startsWith(`${normalizedNodeId}:`) || line === `${normalizedNodeId}: {`) {
+            return i;
+        }
+    }
+
+    // Match minimal node declarations (id only, no label) — e.g. "child_1" or "  child_1"
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line === normalizedNodeId || line.startsWith(`${normalizedNodeId} `) || line.startsWith(`${normalizedNodeId}{`)) {
             return i;
         }
     }

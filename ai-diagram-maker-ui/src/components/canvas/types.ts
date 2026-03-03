@@ -23,6 +23,11 @@ export interface SvgRendererProps {
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
     highlightTrigger?: number;
+    /** When a node is selected, show + handle below it; callbacks for add child / drag-to-connect */
+    onAddChildNode?: () => void;
+    onConnectToNode?: (sourceNodeId: string, targetNodeId: string) => void;
+    /** Current zoom scale (wrapper has transform scale); used to position + handle in wrapper-local coords */
+    zoomScale?: number;
 }
 
 export interface ZoomControlsProps {
@@ -58,6 +63,8 @@ export interface DiagramCanvasProps {
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
     highlightTrigger?: number;
+    onAddChildNode?: () => void;
+    onConnectToNode?: (sourceNodeId: string, targetNodeId: string) => void;
 }
 
 export interface DiagramCanvasToolbarProps {

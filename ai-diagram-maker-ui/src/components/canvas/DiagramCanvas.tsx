@@ -36,9 +36,10 @@ export const DiagramCanvas = ({
   onIconClick,
   diagramType,
   selectedDiagramId,
-  highlightTrigger
+  highlightTrigger,
+  onAddChildNode,
+  onConnectToNode,
 }: DiagramCanvasProps) => {
-
   const renderCanvasContent = () => {
     if (isAutoFixingError) {
       return <AutoFixAlert state="fixing" />;
@@ -103,6 +104,9 @@ export const DiagramCanvas = ({
             diagramType={diagramType}
             selectedDiagramId={selectedDiagramId}
             highlightTrigger={highlightTrigger}
+            onAddChildNode={onAddChildNode}
+            onConnectToNode={onConnectToNode}
+            zoomScale={zoomScale}
           />
 
           {/* Zoom Controls positioned at bottom-right of canvas */}

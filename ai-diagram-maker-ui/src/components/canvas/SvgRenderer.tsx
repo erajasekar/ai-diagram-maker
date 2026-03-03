@@ -15,6 +15,7 @@ import {
 import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { getNodeIdFromSvgElement, isIconElement } from '@/lib/d2-parser/svg-node-mapper';
 import type { SvgRendererProps } from './types';
+import { NodePlusHandle } from './NodePlusHandle';
 
 export const SvgRenderer = ({
   compiledSvg,
@@ -29,7 +30,10 @@ export const SvgRenderer = ({
   canvasBackground,
   diagramType,
   selectedDiagramId,
-  highlightTrigger
+  highlightTrigger,
+  onAddChildNode,
+  onConnectToNode,
+  zoomScale = 1,
 }: SvgRendererProps) => {
   const isDragEnabled = !!onStartDrag;
   // Highlight selected shape, connection, or icon (Mermaid-style, theme-aligned).
@@ -190,6 +194,7 @@ export const SvgRenderer = ({
         ref={svgWrapperRef}
         className="svg-wrapper"
         style={{
+          position: 'relative',
           transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           cursor: isDragEnabled ? 'grab' : 'default',
           transformOrigin: 'top left',
@@ -241,6 +246,17 @@ export const SvgRenderer = ({
             })()
           }}
         />
+        {selectedDiagramId && !isEdgePattern(selectedDiagramId) && onAddChildNode && onConnectToNode && (
+          <NodePlusHandle
+            svgWrapperRef={svgWrapperRef}
+            selectedNodeId={selectedDiagramId}
+            onAddChild={onAddChildNode}
+            onConnectToNode={onConnectToNode}
+            compiledSvg={compiledSvg}
+            positionTrigger={highlightTrigger ?? 0}
+            zoomScale={zoomScale}
+          />
+        )}
       </div>
     </div>
   );
