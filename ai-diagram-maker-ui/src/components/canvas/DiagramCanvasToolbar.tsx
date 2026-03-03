@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, Layers, Network, Square, PenLine } from "lucide-react";
+import { Palette, ArrowDown, ArrowRight, ArrowLeft, ArrowUp, Layers, Network, Square, Pencil } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -60,12 +60,12 @@ const LAYOUT_ENGINE_ICONS: Record<D2LayoutEngine, React.ElementType> = {
 
 const LOOK_OPTIONS: { value: D2LookMode; Icon: React.ElementType }[] = [
     { value: "classic", Icon: Square },
-    { value: "sketch", Icon: PenLine },
+    { value: "sketch", Icon: Pencil },
 ];
 
 const LOOK_ICONS: Record<D2LookMode, React.ElementType> = {
     classic: Square,
-    sketch: PenLine,
+    sketch: Pencil,
 };
 
 export function DiagramCanvasToolbar({

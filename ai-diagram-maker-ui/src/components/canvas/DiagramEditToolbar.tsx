@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { GripVertical, ImageUp, ImageOff, ImagePlus, Box, Activity } from "lucide-react";
+import { GripVertical, ImageUp, ImageOff, ImagePlus, Contrast, Activity } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -244,7 +244,7 @@ export function DiagramEditToolbar({
                                         onClick={onShadowToggle}
                                         className={cn(shadowEnabled && "bg-accent text-accent-foreground")}
                                     >
-                                        <Box className="size-4" />
+                                        <Contrast className="size-4" />
                                     </ToolbarButton>
                                 </TooltipTrigger>
                                 <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
