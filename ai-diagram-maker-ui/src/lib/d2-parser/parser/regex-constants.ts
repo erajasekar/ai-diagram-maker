@@ -159,32 +159,9 @@ export const SVG_GROUP_REGEX = /<g\s+class="[^"]+"[^>]*>([\s\S]*?)<\/g>/g;
 /** Matches font-size in inline style for replacement */
 export const SVG_FONT_SIZE_REPLACE_REGEX = /font-size:\s*\d+px/gi;
 
-// D2 style.shadow and style.animated (node/edge glob rules)
+// D2 style utils — edge id parsing
 /** Captures arrow from edge id (e.g. "a -> b" or "a --> b") for extractConnectionTypeFromEdgeId */
 export const EDGE_ARROW_CAPTURE_REGEX = /(-->|->|<--|<-|<->|--)/;
-/** Star pattern for D2 edge selectors: * or *.* */
-export const EDGE_STAR_OPTIONAL_DOT = '\\*(?:\\.\\*)?';
-/** Suffix for remove-animated regex: block with style.animated */
-export const REMOVE_ANIMATED_BLOCK_SUFFIX = ':\\s*\\{[\\s\\S]*?style\\.animated:[\\s\\S]*?\\}\\s*';
-/** Suffix for testing if a block has style.animated: true (used in hasAnimatedOnConnectionType) */
-export const HAS_ANIMATED_TRUE_SUFFIX = ':\\s*\\{[\\s\\S]*?style\\.animated:\\s*true';
-/** Regex that never matches (no-op / impossible match) */
-export const REGEX_NEVER_MATCH = /$^/;
-/** Selector patterns for each arrow type (for remove-animated-for-arrow) */
-export const REMOVE_ANIMATED_SELECTOR_PATTERNS: Record<string, string> = {
-    '->': `(${EDGE_STAR_OPTIONAL_DOT}\\s*->\\s*${EDGE_STAR_OPTIONAL_DOT})\\[\\*\\]`,
-    '<-': `(${EDGE_STAR_OPTIONAL_DOT}\\s*<-(?!>)\\s*${EDGE_STAR_OPTIONAL_DOT})\\[\\*\\]`,
-    '<->': `(${EDGE_STAR_OPTIONAL_DOT}\\s*<->\\s*${EDGE_STAR_OPTIONAL_DOT})\\[\\*\\]`,
-    '--': `(${EDGE_STAR_OPTIONAL_DOT}\\s*(?<!<)--(?!>)\\s*${EDGE_STAR_OPTIONAL_DOT})\\[\\*\\]`,
-};
-/** Removes ** blocks that contain style.shadow (handles multiline) */
-export const REMOVE_NODE_SHADOW_REGEX = /\*\*:\s*\{[\s\S]*?style\.shadow:[\s\S]*?\}\s*/g;
-/** Removes edge blocks that contain style.animated (handles multiline) */
-export const REMOVE_EDGE_ANIMATED_REGEX = /\([^\)]*\)\[\*\]:\s*\{[\s\S]*?style\.animated:[\s\S]*?\}\s*/g;
-/** Detects ** block with style.shadow */
-export const NODE_SHADOW_REGEX = /\*\*:\s*\{[^}]*style\.shadow:\s*true/;
-/** Detects edge block with style.animated */
-export const EDGE_ANIMATED_REGEX = /\([^\)]*\)\[\*\]:\s*\{[^}]*style\.animated:\s*true/;
 
 // Icon enrichment regex patterns
 /** Matches edge arrows in node extraction (includes all arrow types) */
