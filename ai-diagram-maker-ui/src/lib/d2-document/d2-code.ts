@@ -166,6 +166,18 @@ export class D2Code implements D2CodeInterface {
   }
 
   /**
+   * Delete the block of lines in the given range (inclusive).
+   * Use for composite edge IDs when blockInfo (startLine, endLine) is known.
+   * Returns true if the range was valid and deleted.
+   */
+  deleteAtRange(startLine: number, endLine: number): boolean {
+    if (startLine < 0 || endLine < startLine || startLine >= this.lines.length) return false;
+    const safeEnd = Math.min(endLine, this.lines.length - 1);
+    deleteRange(this.lines, startLine, safeEnd);
+    return true;
+  }
+
+  /**
    * Add a new node declaration to the document.
    *
    * If `parentId` is provided the node is inserted inside the parent

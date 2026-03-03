@@ -16,6 +16,7 @@ import { CodeUploadDialog, type CodeUploadData } from './chat/CodeUploadDialog';
 import { CodeGenerationLoadingOverlay } from './chat/CodeGenerationLoadingOverlay';
 import { IconPickerModal } from './diagram/icon-picker';
 import { DiagramEditToolbar } from './canvas/DiagramEditToolbar';
+import { DIAGRAM_EDIT_TOOLBAR } from './canvas/diagramedit-toolbar-constants';
 import { useD2ElementParser } from './editor/hooks/useD2ElementParser';
 import { useD2CodeProcessor } from '@/hooks/useD2CodeProcessor';
 import { useZoomControls } from '@/hooks/useZoomControls';
@@ -50,6 +51,10 @@ import {
     hasAnimatedAtRange,
     extractConnectionTypeFromEdgeId,
 } from '@/lib/d2-style-utils';
+import { D2Code } from '@/lib/d2-document';
+import { isEdgePattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
+import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { getTopLevelNodeIds, generateUniqueNodeId } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -251,6 +256,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // When a node's icon is updated we hide the "Change icon" button for that
   // node. It will re-appear when the user selects/clicks another node.
   const [lastIconUpdatedNodeId, setLastIconUpdatedNodeId] = useState<string | null>(null);
+
+  // Connection mode: when set, next node click creates an edge from this node to the clicked node
+  const [connectionModeSourceNode, setConnectionModeSourceNode] = useState<string | null>(null);
 
   // Track highlight trigger to force re-highlighting when clicking already selected icons
   const [highlightTrigger, setHighlightTrigger] = useState(0);
@@ -540,6 +548,118 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       d2Processor.setCurrentD2Code(updatedCode);
       d2Processor.setHasUnsavedChanges(true);
       d2Processor.saveD2Code(updatedCode);
+    },
+    [d2Processor]
+  );
+
+  // Delete selected node (and all its connections)
+  const handleDeleteNode = useCallback(() => {
+    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+    const nodeId = d2Processor.selectedDiagramId;
+    if (!code || !nodeId || isEdgePattern(nodeId)) return;
+    const doc = D2Code.parse(code);
+    const deleted = doc.deleteNode(nodeId);
+    if (!deleted) return;
+    const newCode = doc.toString();
+    d2Processor.setEditableD2Code(newCode);
+    d2Processor.setCurrentD2Code(newCode);
+    d2Processor.setHasUnsavedChanges(true);
+    d2Processor.saveD2Code(newCode);
+    d2Processor.compileD2Code(newCode, false);
+    d2Processor.setSelectedDiagramId(null);
+  }, [d2Processor]);
+
+  // Delete selected connection (edge)
+  const handleDeleteConnection = useCallback(
+    (edgeBlockInfo: { startLine: number; endLine: number } | null) => {
+      const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+      const edgeId = d2Processor.selectedDiagramId;
+      if (!code || !edgeId || !isEdgePattern(edgeId)) return;
+      const doc = D2Code.parse(code);
+      let deleted = false;
+      if (edgeBlockInfo && edgeBlockInfo.startLine >= 0 && edgeBlockInfo.endLine >= 0) {
+        deleted = doc.deleteAtRange(edgeBlockInfo.startLine, edgeBlockInfo.endLine);
+      } else {
+        const baseId = edgeId.replace(/\s*::.*$/, '').trim();
+        const occMatch = baseId.match(OCCURRENCE_MARKER_REGEX);
+        const occurrence = occMatch ? parseInt(occMatch[1], 10) : 1;
+        const simpleId = baseId.replace(OCCURRENCE_MARKER_REGEX, '').trim();
+        deleted = doc.deleteEdge(simpleId, occurrence);
+      }
+      if (!deleted) return;
+      const newCode = doc.toString();
+      d2Processor.setEditableD2Code(newCode);
+      d2Processor.setCurrentD2Code(newCode);
+      d2Processor.setHasUnsavedChanges(true);
+      d2Processor.saveD2Code(newCode);
+      d2Processor.compileD2Code(newCode, false);
+      d2Processor.setSelectedDiagramId(null);
+    },
+    [d2Processor]
+  );
+
+  // Add child node to selected node (with connection)
+  const handleAddChildNode = useCallback(() => {
+    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+    const parentId = d2Processor.selectedDiagramId;
+    if (!code || !parentId || isEdgePattern(parentId)) return;
+    const nodeId = parentId.split('::')[0].trim();
+    const existingIds = new Set<string>(getTopLevelNodeIds(code).map((c) => c.id));
+    const lines = code.split('\n');
+    for (const line of lines) {
+      const m = line.trim().match(/^([A-Za-z_][\w.-]*)\s*:/);
+      if (m) existingIds.add(m[1]);
+    }
+    const childId = generateUniqueNodeId('child', existingIds);
+    const doc = D2Code.parse(code);
+    doc.addNode(childId, { parentId: nodeId });
+    doc.addEdge(nodeId, childId);
+    const newCode = doc.toString();
+    d2Processor.setEditableD2Code(newCode);
+    d2Processor.setCurrentD2Code(newCode);
+    d2Processor.setHasUnsavedChanges(true);
+    d2Processor.saveD2Code(newCode);
+    d2Processor.compileD2Code(newCode, false);
+    d2Processor.setSelectedDiagramId(null);
+  }, [d2Processor]);
+
+  // Enter "connect to node" mode; next node click will create edge
+  const handleConnectToNode = useCallback(() => {
+    const nodeId = d2Processor.selectedDiagramId;
+    if (!nodeId || isEdgePattern(nodeId)) return;
+    setConnectionModeSourceNode(nodeId.split('::')[0].trim());
+    toast.info('Click another node to connect');
+  }, [d2Processor]);
+
+  // Move selected node to a container (or new container)
+  const handleMoveToContainer = useCallback(
+    (newParentId: string | null) => {
+      const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+      const nodeId = d2Processor.selectedDiagramId;
+      if (!code || !nodeId || isEdgePattern(nodeId)) return;
+      const nodeIdClean = nodeId.split('::')[0].trim();
+      const doc = D2Code.parse(code);
+      let targetParentId: string | null = newParentId;
+      if (newParentId === null) {
+        const existingIds = new Set<string>(getTopLevelNodeIds(code).map((c) => c.id));
+        const lines = code.split('\n');
+        for (const line of lines) {
+          const m = line.trim().match(/^([A-Za-z_][\w.-]*)\s*:/);
+          if (m) existingIds.add(m[1]);
+        }
+        const newContainerId = generateUniqueNodeId('container', existingIds);
+        doc.addNode(newContainerId, { label: 'Container' });
+        targetParentId = newContainerId;
+      }
+      const ok = doc.reparentNode(nodeIdClean, targetParentId);
+      if (!ok) return;
+      const newCode = doc.toString();
+      d2Processor.setEditableD2Code(newCode);
+      d2Processor.setCurrentD2Code(newCode);
+      d2Processor.setHasUnsavedChanges(true);
+      d2Processor.saveD2Code(newCode);
+      d2Processor.compileD2Code(newCode, false);
+      d2Processor.setSelectedDiagramId(null);
     },
     [d2Processor]
   );
@@ -1068,6 +1188,29 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               selectedDiagramId={d2Processor.selectedDiagramId}
               highlightTrigger={highlightTrigger}
               onElementClick={(id, isTextClick) => {
+                // Connection mode: create edge from connectionModeSourceNode to clicked node
+                if (connectionModeSourceNode) {
+                  const clickedId = id.split('::')[0].trim();
+                  if (!isEdgePattern(clickedId) && clickedId !== connectionModeSourceNode) {
+                    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+                    if (code) {
+                      const doc = D2Code.parse(code);
+                      doc.addEdge(connectionModeSourceNode, clickedId);
+                      const newCode = doc.toString();
+                      d2Processor.setEditableD2Code(newCode);
+                      d2Processor.setCurrentD2Code(newCode);
+                      d2Processor.setHasUnsavedChanges(true);
+                      d2Processor.saveD2Code(newCode);
+                      d2Processor.compileD2Code(newCode, false);
+                      toast.success('Connection created');
+                    }
+                    setConnectionModeSourceNode(null);
+                    d2Processor.setSelectedDiagramId(null);
+                    return;
+                  }
+                  setConnectionModeSourceNode(null);
+                }
+
                 // Set the selected diagram element ID
                 d2Processor.setSelectedDiagramId(id, isTextClick);
                 // Clear the last-updated node so the change-icon button will
@@ -1158,6 +1301,36 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                     isSelectedEdge && !!activeD2Code
                       ? () => handleAnimateToggle(blockInfo)
                       : undefined
+                  }
+                  showDeleteButton={!!(isSelectedNode || isSelectedEdge) && !!activeD2Code}
+                  onDeleteNode={isSelectedNode && !!activeD2Code ? handleDeleteNode : undefined}
+                  onDeleteConnection={isSelectedEdge && !!activeD2Code ? () => handleDeleteConnection(blockInfo) : undefined}
+                  showAddMenuButton={isSelectedNode && !!activeD2Code && !connectionModeSourceNode}
+                  onAddChildNode={isSelectedNode && !!activeD2Code ? handleAddChildNode : undefined}
+                  onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNode : undefined}
+                  connectionModeSourceNode={connectionModeSourceNode}
+                  showMoveToContainerButton={
+                    isSelectedNode &&
+                    !!activeD2Code &&
+                    !!d2Processor.selectedDiagramId &&
+                    !isEdgePattern(d2Processor.selectedDiagramId)
+                  }
+                  containerOptions={(
+                    () => {
+                      const nodeId = d2Processor.selectedDiagramId?.split('::')[0]?.trim();
+                      if (!nodeId || !activeD2Code) return [];
+                      const topLevel = getTopLevelNodeIds(activeD2Code);
+                      const valid = topLevel.filter(
+                        (c) => c.id !== nodeId && !nodeId.startsWith(c.id + '.')
+                      );
+                      return [
+                        ...valid.map((c) => ({ id: c.id as string, label: c.label ?? c.id })),
+                        { id: null, label: DIAGRAM_EDIT_TOOLBAR.LABELS.NEW_CONTAINER },
+                      ];
+                    }
+                  )()}
+                  onMoveToContainer={
+                    isSelectedNode && !!activeD2Code ? handleMoveToContainer : undefined
                   }
                 />
               )}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { GripVertical, ImageUp, ImageOff, ImagePlus, Contrast, Activity } from "lucide-react";
+import { GripVertical, ImageUp, ImageOff, ImagePlus, Contrast, Activity, Trash2, Plus, FolderInput } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -36,9 +36,20 @@ export function DiagramEditToolbar({
     showAnimateButton = false,
     animateEnabled = false,
     onAnimateToggle,
+    showDeleteButton = false,
+    onDeleteNode,
+    onDeleteConnection,
+    showAddMenuButton = false,
+    onAddChildNode,
+    onConnectToNode,
+    connectionModeSourceNode = null,
+    showMoveToContainerButton = false,
+    containerOptions = [],
+    onMoveToContainer,
 }: DiagramEditToolbarProps) {
     // null = use default bottom-center CSS; {x,y} = user has dragged to a custom position
     const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
+    const [addMenuOpen, setAddMenuOpen] = useState(false);
 
     // Reset to default position whenever a different node is selected
     useEffect(() => {
@@ -271,6 +282,110 @@ export function DiagramEditToolbar({
                                     Animate connections
                                 </TooltipContent>
                             </Tooltip>
+                        </>
+                    )}
+
+                    {/* Delete node or connection */}
+                    {showDeleteButton && (onDeleteNode || onDeleteConnection) && (
+                        <>
+                            {(showIconActions || showShadowButton || showAnimateButton) && <ToolbarSeparator className="mx-1 h-6" />}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <ToolbarButton
+                                        aria-label={onDeleteNode ? DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_NODE : DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_CONNECTION}
+                                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                        onClick={onDeleteNode ?? onDeleteConnection}
+                                    >
+                                        <Trash2 className="size-4" />
+                                    </ToolbarButton>
+                                </TooltipTrigger>
+                                <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    {onDeleteNode ? DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_NODE : DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_CONNECTION}
+                                </TooltipContent>
+                            </Tooltip>
+                        </>
+                    )}
+
+                    {/* "+" menu: Add child node / Connect to node */}
+                    {showAddMenuButton && (onAddChildNode || onConnectToNode) && (
+                        <>
+                            {(showIconActions || showShadowButton || showAnimateButton || showDeleteButton) && <ToolbarSeparator className="mx-1 h-6" />}
+                            <Popover open={addMenuOpen} onOpenChange={setAddMenuOpen}>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <PopoverTrigger asChild>
+                                            <ToolbarButton aria-label="Add node or connection">
+                                                <Plus className="size-4" />
+                                            </ToolbarButton>
+                                        </PopoverTrigger>
+                                    </TooltipTrigger>
+                                    <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                        Add node or connection
+                                    </TooltipContent>
+                                </Tooltip>
+                                <PopoverContent align="center" side="top" className="w-48 p-1">
+                                    {onAddChildNode && (
+                                        <button
+                                            type="button"
+                                            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-muted"
+                                            onClick={() => {
+                                                setAddMenuOpen(false);
+                                                onAddChildNode();
+                                            }}
+                                        >
+                                            <Plus className="size-3.5" />
+                                            {DIAGRAM_EDIT_TOOLBAR.LABELS.ADD_CHILD_NODE}
+                                        </button>
+                                    )}
+                                    {onConnectToNode && (
+                                        <button
+                                            type="button"
+                                            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-muted"
+                                            onClick={() => {
+                                                setAddMenuOpen(false);
+                                                onConnectToNode();
+                                            }}
+                                        >
+                                            <Activity className="size-3.5" />
+                                            {DIAGRAM_EDIT_TOOLBAR.LABELS.CONNECT_TO_NODE}
+                                        </button>
+                                    )}
+                                </PopoverContent>
+                            </Popover>
+                        </>
+                    )}
+
+                    {/* Move to container */}
+                    {showMoveToContainerButton && containerOptions.length > 0 && onMoveToContainer && (
+                        <>
+                            {(showIconActions || showShadowButton || showAnimateButton || showDeleteButton || showAddMenuButton) && <ToolbarSeparator className="mx-1 h-6" />}
+                            <Popover>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <PopoverTrigger asChild>
+                                            <ToolbarButton aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.MOVE_TO_CONTAINER}>
+                                                <FolderInput className="size-4" />
+                                            </ToolbarButton>
+                                        </PopoverTrigger>
+                                    </TooltipTrigger>
+                                    <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                        {DIAGRAM_EDIT_TOOLBAR.LABELS.MOVE_TO_CONTAINER}
+                                    </TooltipContent>
+                                </Tooltip>
+                                <PopoverContent align="center" side="top" className="w-56 max-h-64 overflow-auto p-1">
+                                    {containerOptions.map((opt) => (
+                                        <button
+                                            key={opt.id ?? 'new'}
+                                            type="button"
+                                            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-left hover:bg-muted"
+                                            onClick={() => onMoveToContainer(opt.id)}
+                                        >
+                                            <FolderInput className="size-3.5 shrink-0" />
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </PopoverContent>
+                            </Popover>
                         </>
                     )}
 

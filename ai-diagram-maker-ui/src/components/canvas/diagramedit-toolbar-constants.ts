@@ -30,5 +30,11 @@ export const DIAGRAM_EDIT_TOOLBAR = {
     CHANGE_ICON: "Change icon",
     REMOVE_ICON: "Remove icon",
     ADD_ICON: "Add icon",
+    DELETE_NODE: "Delete node",
+    DELETE_CONNECTION: "Delete connection",
+    ADD_CHILD_NODE: "Add child node",
+    CONNECT_TO_NODE: "Connect to node",
+    MOVE_TO_CONTAINER: "Move to container",
+    NEW_CONTAINER: "New container",
   },
 } as const;

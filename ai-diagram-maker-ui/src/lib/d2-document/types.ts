@@ -47,6 +47,13 @@ export interface D2CodeInterface {
   deleteEdge(id: string, occurrence?: number): boolean;
 
   /**
+   * Delete the block of lines in the given range (inclusive).
+   * Use for composite edge IDs when blockInfo (startLine, endLine) is known.
+   * Returns true if the range was valid and deleted.
+   */
+  deleteAtRange(startLine: number, endLine: number): boolean;
+
+  /**
    * Append a new node declaration.  When `options.parentId` is given the
    * node is inserted inside that container's block.
    */
