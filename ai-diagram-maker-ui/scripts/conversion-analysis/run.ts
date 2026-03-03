@@ -7,12 +7,14 @@
  * pain points, bugs, and feature requests that affect paid conversion.
  *
  * Usage:
- *   npm run analyze:conversion                          # analyse yesterday (default)
- *   npm run analyze:conversion -- --date 2026-02-28    # analyse a specific date
- *   npm run analyze:conversion -- --days 7             # analyse the last 7 days
- *   npm run analyze:conversion -- --sample 150         # limit sample to 150 conversations
- *   npm run analyze:conversion -- --trend              # print trend history and exit
- *   npm run analyze:conversion -- --dry-run            # fetch + stats only, skip LLM
+ *   npm run analyze:conversion                                           # analyse yesterday (default)
+ *   npm run analyze:conversion -- --date 2026-02-28                     # analyse a specific date
+ *   npm run analyze:conversion -- --days 7                              # analyse the last 7 days
+ *   npm run analyze:conversion -- --from 2026-02-01 --to 2026-02-28    # analyse a specific date range
+ *   npm run analyze:conversion -- --from 2026-02-01                    # from date to yesterday
+ *   npm run analyze:conversion -- --sample 150                          # limit sample to 150 conversations
+ *   npm run analyze:conversion -- --trend                               # print trend history and exit
+ *   npm run analyze:conversion -- --dry-run                             # fetch + stats only, skip LLM
  *
  * Prerequisites:
  *   - DATABASE_URL (or SUPABASE_DIRECT_URL) in your .env
@@ -37,7 +39,9 @@ import type { AnalysisRun, FetchResult } from './types';
 // ---------------------------------------------------------------------------
 
 interface CliOptions {
-  date: string | null;        // YYYY-MM-DD
+  date: string | null;        // YYYY-MM-DD — analyse a single specific day
+  from: string | null;        // YYYY-MM-DD — start of explicit date range
+  to: string | null;          // YYYY-MM-DD — end of explicit date range (defaults to yesterday)
   days: number;               // number of days to look back (default: 1 = yesterday)
   sample: number;             // max conversations to sample for LLM (default: 200)
   dryRun: boolean;            // skip LLM, just show stats
@@ -49,6 +53,8 @@ interface CliOptions {
 function parseArgs(argv: string[]): CliOptions {
   const opts: CliOptions = {
     date: null,
+    from: null,
+    to: null,
     days: 1,
     sample: 200,
     dryRun: false,
@@ -61,6 +67,10 @@ function parseArgs(argv: string[]): CliOptions {
     const arg = argv[i];
     if (arg === '--date' && argv[i + 1]) {
       opts.date = argv[++i];
+    } else if (arg === '--from' && argv[i + 1]) {
+      opts.from = argv[++i];
+    } else if (arg === '--to' && argv[i + 1]) {
+      opts.to = argv[++i];
     } else if (arg === '--days' && argv[i + 1]) {
       opts.days = parseInt(argv[++i], 10);
     } else if (arg === '--sample' && argv[i + 1]) {
@@ -119,6 +129,7 @@ interface DateRange {
 }
 
 function resolveDateRange(opts: CliOptions): DateRange {
+  // --date: single specific day
   if (opts.date) {
     return {
       startDate: startOfDay(opts.date),
@@ -128,6 +139,24 @@ function resolveDateRange(opts: CliOptions): DateRange {
     };
   }
 
+  // --from / --to: explicit date range
+  if (opts.from) {
+    const endStr = opts.to ?? daysAgoStr(1);
+    const startDate = startOfDay(opts.from);
+    const endDate = endOfDay(endStr);
+    if (endDate < startDate) {
+      throw new Error(`--to date (${endStr}) must be on or after --from date (${opts.from}).`);
+    }
+    const dayCount = Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    return {
+      startDate,
+      endDate,
+      label: `${opts.from} to ${endStr} (${dayCount} days)`,
+      dateLabel: `${opts.from}_to_${endStr}`,
+    };
+  }
+
+  // --days N: last N days ending yesterday
   if (opts.days === 1) {
     const yesterday = daysAgoStr(1);
     return {
@@ -138,8 +167,7 @@ function resolveDateRange(opts: CliOptions): DateRange {
     };
   }
 
-  // Multi-day range
-  const endStr = daysAgoStr(1); // yesterday
+  const endStr = daysAgoStr(1);
   const startStr = daysAgoStr(opts.days);
   return {
     startDate: startOfDay(startStr),
