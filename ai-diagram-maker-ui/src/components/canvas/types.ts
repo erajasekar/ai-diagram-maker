@@ -169,14 +169,6 @@ export interface DiagramEditToolbarProps {
     onDeleteNode?: () => void;
     /** Called when user deletes the selected connection */
     onDeleteConnection?: () => void;
-    /** Show "+" add menu when a node is selected (Add child node / Connect to node) */
-    showAddMenuButton?: boolean;
-    /** Called when user chooses "Add child node" from + menu */
-    onAddChildNode?: () => void;
-    /** Called when user chooses "Connect to node" from + menu (enters connection mode) */
-    onConnectToNode?: () => void;
-    /** When set, we are in "connect to" mode; show hint and next node click will create edge */
-    connectionModeSourceNode?: string | null;
     /** Show "Move to container" when a node is selected */
     showMoveToContainerButton?: boolean;
     /** Options for move-to-container: { id, label } for each valid parent; use null id for "New container" */

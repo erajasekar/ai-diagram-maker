@@ -211,8 +211,16 @@ export function NodePlusHandle({
           className="absolute inset-0 block"
         >
           <defs>
-            <marker id="node-plus-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L9,3 z" fill="var(--primary)" />
+            <marker
+              id="node-plus-arrow"
+              markerUnits="userSpaceOnUse"
+              markerWidth="8"
+              markerHeight="6"
+              refX="7"
+              refY="3"
+              orient="auto"
+            >
+              <path d="M0,0 L0,6 L7,3 z" fill="var(--primary)" />
             </marker>
           </defs>
           <line
@@ -221,7 +229,7 @@ export function NodePlusHandle({
             x2={dragLine.endX}
             y2={dragLine.endY}
             stroke="var(--primary)"
-            strokeWidth="2"
+            strokeWidth="1.5"
             markerEnd="url(#node-plus-arrow)"
           />
         </svg>
