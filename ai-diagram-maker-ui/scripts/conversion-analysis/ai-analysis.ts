@@ -8,7 +8,9 @@ const BATCH_MODEL = 'claude-sonnet-4-5';
 const SYNTHESIS_MODEL = 'claude-sonnet-4-5';
 
 // Max output tokens for each generateObject call.
-const BATCH_MAX_TOKENS = 2048;
+// NOTE: Keeping batch tokens high enough so Claude doesn't resort to
+// serialising arrays as JSON strings to fit within the budget.
+const BATCH_MAX_TOKENS = 4096;
 const SYNTHESIS_MAX_TOKENS = 8192;
 
 // Max characters per prompt/response before truncating (keeps token costs low)
@@ -67,6 +69,56 @@ function chunk<T>(arr: T[], size: number): T[][] {
 }
 
 // ---------------------------------------------------------------------------
+// Schema recovery helper
+// ---------------------------------------------------------------------------
+
+/**
+ * Claude occasionally returns array fields as JSON-encoded strings instead of
+ * inline JSON arrays (e.g. `featureRequests: "[...]"` instead of `featureRequests: [...]`).
+ * The `jsonCoerce` / `z.preprocess` wrappers in the schema are meant to handle this, but
+ * AI SDK v5 can throw an AI_TypeValidationError before the Zod preprocessors run.
+ *
+ * This function extracts the raw value from the error, coerces any string-encoded
+ * array fields to actual arrays, and re-parses the corrected object with the schema.
+ */
+function recoverBatchAnalysisFromValidationError(err: unknown): BatchAnalysis | null {
+  if (!err || typeof err !== 'object') return null;
+
+  // The AI_TypeValidationError (or its cause) carries a `value` property with the raw LLM output.
+  const candidates = [err, (err as Record<string, unknown>).cause];
+  let rawValue: unknown = null;
+  for (const candidate of candidates) {
+    if (candidate && typeof candidate === 'object' && 'value' in (candidate as object)) {
+      rawValue = (candidate as Record<string, unknown>).value;
+      break;
+    }
+  }
+
+  if (!rawValue || typeof rawValue !== 'object') return null;
+
+  const obj = { ...(rawValue as Record<string, unknown>) };
+  const arrayFields = ['painPoints', 'featureRequests', 'bugIndicators', 'conversionBarriers'] as const;
+  for (const field of arrayFields) {
+    if (typeof obj[field] === 'string') {
+      try {
+        const parsed = JSON.parse(obj[field] as string);
+        if (Array.isArray(parsed)) {
+          obj[field] = parsed;
+        }
+      } catch {
+        obj[field] = [];
+      }
+    }
+  }
+
+  try {
+    return BatchAnalysisSchema.parse(obj);
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Pass 1 — Batch analysis
 // ---------------------------------------------------------------------------
 
@@ -116,11 +168,18 @@ Be specific. Quote directly from user prompts where possible.`;
     });
     object = result.object;
   } catch (err) {
-    // Unwrap nested errors for clearer diagnostics
-    const cause = err instanceof Error && (err as NodeJS.ErrnoException).cause
-      ? ` (cause: ${String((err as NodeJS.ErrnoException).cause)})`
-      : '';
-    throw new Error(`Anthropic API call failed for batch ${batchIndex + 1}: ${err instanceof Error ? err.message : String(err)}${cause}`);
+    // Claude occasionally serialises array fields as JSON strings instead of
+    // inline arrays. Try to recover by coercing those fields before re-throwing.
+    const recovered = recoverBatchAnalysisFromValidationError(err);
+    if (recovered) {
+      console.log(`  Batch ${batchIndex + 1}: Recovered from string-array coercion error`);
+      object = recovered;
+    } else {
+      const cause = err instanceof Error && (err as NodeJS.ErrnoException).cause
+        ? ` (cause: ${String((err as NodeJS.ErrnoException).cause)})`
+        : '';
+      throw new Error(`Anthropic API call failed for batch ${batchIndex + 1}: ${err instanceof Error ? err.message : String(err)}${cause}`);
+    }
   }
 
   console.log(`  Batch ${batchIndex + 1}: ${object.sentimentCounts.negative} negative, ${object.painPoints.length} pain points, ${object.bugIndicators.length} bugs`);
