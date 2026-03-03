@@ -32,7 +32,11 @@ export const DIAGRAM_EDIT_TOOLBAR = {
     ADD_ICON: "Add icon",
     DELETE_NODE: "Delete node",
     DELETE_CONNECTION: "Delete connection",
-    MOVE_TO_CONTAINER: "Move to container",
-    NEW_CONTAINER: "New container",
+    MOVE_TO_SUBGRAPH: "Move to subgraph",
+    REMOVE_FROM_SUBGRAPH: "Remove from subgraph",
+    DELETE_SUBGRAPH: "Delete subgraph",
+    SUBGRAPH_POPOVER_TITLE: "Subgraph",
+    NO_SUBGRAPH: "No subgraph",
+    CREATE_NEW: "Create new",
   },
 } as const;

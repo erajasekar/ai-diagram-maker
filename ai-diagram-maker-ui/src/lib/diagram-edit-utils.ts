@@ -1,11 +1,17 @@
 /**
- * Helpers for diagram canvas editing: list containers, generate unique ids.
+ * Helpers for diagram canvas editing: list containers, generate unique ids,
+ * subgraph detection for move-to-subgraph / remove-from-subgraph / delete-subgraph.
  */
 
+import { findNodeRange, extractEdgePart, containsArrow } from '@/lib/d2-document/line-scanner';
+
 const NODE_DECLARATION = /^\s*([A-Za-z_][\w.-]*)\s*:/;
+/** Matches a line that is a nested node declaration (has leading indent) */
+const NESTED_NODE_DECLARATION = /^\s+([A-Za-z_][\w.-]*)\s*:/;
 
 /**
- * Returns top-level node IDs (and optional labels) from D2 code for "Move to container" list.
+ * Returns top-level node IDs (and optional labels) from D2 code.
+ * Used by getSubgraphNodes and unique id generation.
  * Only considers root-level declarations (no indent or same indent as first line).
  * Skips lines that are edges (contain ->, <-, --).
  */
@@ -47,4 +53,157 @@ export function generateUniqueNodeId(prefix: string, existingIds: Set<string>): 
     id = `${prefix}_${n}`;
   }
   return id;
+}
+
+/**
+ * Returns the parent node id if the node is nested (dotted path), else null.
+ * e.g. "subgraph_1.untitled_node" -> "subgraph_1"
+ */
+export function getParentNodeId(nodeId: string): string | null {
+  if (!nodeId || !nodeId.includes('.')) return null;
+  return nodeId.split('.').slice(0, -1).join('.');
+}
+
+/**
+ * Returns true if the given node has at least one direct child node (is a subgraph/container).
+ */
+export function hasChildNodes(d2Code: string, nodeId: string): boolean {
+  return getDirectChildNodeIds(d2Code, nodeId).length > 0;
+}
+
+/**
+ * Returns full ids of direct children of a node (nodes declared inside its block).
+ * Used for "delete subgraph" to reparent children to top level first.
+ */
+export function getDirectChildNodeIds(d2Code: string, parentId: string): string[] {
+  const lines = d2Code.split('\n');
+  const range = findNodeRange(lines, parentId);
+  if (!range || range.endLine <= range.startLine) return [];
+  if (!lines[range.startLine]?.includes('{')) return [];
+  const childIds: string[] = [];
+  for (let i = range.startLine + 1; i < range.endLine; i++) {
+    const line = lines[i];
+    const match = line?.match(NESTED_NODE_DECLARATION);
+    if (match) {
+      const localId = match[1].trim();
+      childIds.push(parentId + '.' + localId);
+    }
+  }
+  return childIds;
+}
+
+/**
+ * Returns nodes that are subgraphs (have at least one direct child node).
+ * Used for "Move to subgraph" popover list and "Create new" when none exist.
+ */
+export function getSubgraphNodes(d2Code: string): { id: string; label?: string }[] {
+  const topLevel = getTopLevelNodeIds(d2Code);
+  const lines = d2Code.split('\n');
+  const result: { id: string; label?: string }[] = [];
+  for (const { id, label } of topLevel) {
+    const range = findNodeRange(lines, id);
+    if (!range || range.endLine <= range.startLine) continue;
+    if (!lines[range.startLine]?.includes('{')) continue;
+    let hasChild = false;
+    for (let i = range.startLine + 1; i < range.endLine; i++) {
+      if (NESTED_NODE_DECLARATION.test(lines[i] ?? '')) {
+        hasChild = true;
+        break;
+      }
+    }
+    if (hasChild) result.push({ id, label: label ?? id });
+  }
+  return result;
+}
+
+const EDGE_ARROW = /(.+?)\s*(-->|->|<--|<-|<->|--)\s*(.+)/;
+
+/**
+ * After moving a node into a subgraph, rewrite edge references so that
+ * edges that referenced the node by its short id now use the full dotted path.
+ * This prevents the layout from rendering a duplicate shape for the edge target/source.
+ */
+export function updateEdgeReferencesAfterReparent(
+  d2Code: string,
+  movedNodeId: string,
+  newParentId: string
+): string {
+  const leafId = movedNodeId.includes('.') ? movedNodeId.split('.').pop()! : movedNodeId;
+  const newFullPath = `${newParentId}.${leafId}`;
+  const lines = d2Code.split('\n');
+  const out: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!containsArrow(trimmed)) {
+      out.push(line);
+      continue;
+    }
+    const edgePart = extractEdgePart(trimmed);
+    const match = edgePart.match(EDGE_ARROW);
+    if (!match) {
+      out.push(line);
+      continue;
+    }
+    let source = match[1].trim();
+    let target = match[3].trim();
+    const arrow = match[2];
+    const needSource = source === leafId && !source.includes('.');
+    const needTarget = target === leafId && !target.includes('.');
+    if (!needSource && !needTarget) {
+      out.push(line);
+      continue;
+    }
+    if (needSource) source = newFullPath;
+    if (needTarget) target = newFullPath;
+    const newEdgePart = `${source} ${arrow} ${target}`;
+    const prefix = line.match(/^\s*/)?.[0] ?? '';
+    out.push(prefix + trimmed.replace(edgePart, newEdgePart));
+  }
+
+  return out.join('\n');
+}
+
+/**
+ * After removing a node from a subgraph and deleting the (now empty) subgraph,
+ * rewrite edge references from the dotted path back to the short id.
+ * e.g. "x -> subgraph_1.child_1" becomes "x -> child_1".
+ */
+export function updateEdgeReferencesAfterRemoveFromSubgraph(
+  d2Code: string,
+  movedNodeId: string,
+  removedParentId: string
+): string {
+  const leafId = movedNodeId.includes('.') ? movedNodeId.split('.').pop()! : movedNodeId;
+  const dottedPath = `${removedParentId}.${leafId}`;
+  const lines = d2Code.split('\n');
+  const out: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!containsArrow(trimmed)) {
+      out.push(line);
+      continue;
+    }
+    const edgePart = extractEdgePart(trimmed);
+    const match = edgePart.match(EDGE_ARROW);
+    if (!match) {
+      out.push(line);
+      continue;
+    }
+    let source = match[1].trim();
+    let target = match[3].trim();
+    const arrow = match[2];
+    if (source === dottedPath) source = leafId;
+    if (target === dottedPath) target = leafId;
+    if (source === match[1].trim() && target === match[3].trim()) {
+      out.push(line);
+      continue;
+    }
+    const newEdgePart = `${source} ${arrow} ${target}`;
+    const prefix = line.match(/^\s*/)?.[0] ?? '';
+    out.push(prefix + trimmed.replace(edgePart, newEdgePart));
+  }
+
+  return out.join('\n');
 }

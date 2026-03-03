@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { GripVertical, ImageUp, ImageOff, ImagePlus, Contrast, Activity, Trash2, FolderInput } from "lucide-react";
+import { GripVertical, ImageUp, ImageOff, ImagePlus, Contrast, Activity, Trash2, FolderInput, FolderOutput, FolderMinus } from "lucide-react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -39,9 +39,13 @@ export function DiagramEditToolbar({
     showDeleteButton = false,
     onDeleteNode,
     onDeleteConnection,
-    showMoveToContainerButton = false,
-    containerOptions = [],
-    onMoveToContainer,
+    showMoveToSubgraphButton = false,
+    subgraphOptions = [],
+    onMoveToSubgraph,
+    showRemoveFromSubgraphButton = false,
+    onRemoveFromSubgraph,
+    showDeleteSubgraphButton = false,
+    onDeleteSubgraph,
 }: DiagramEditToolbarProps) {
     // null = use default bottom-center CSS; {x,y} = user has dragged to a custom position
     const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
@@ -301,37 +305,92 @@ export function DiagramEditToolbar({
                         </>
                     )}
 
-                    {/* Move to container */}
-                    {showMoveToContainerButton && containerOptions.length > 0 && onMoveToContainer && (
+                    {/* Move to subgraph */}
+                    {showMoveToSubgraphButton && onMoveToSubgraph && (
                         <>
                             {(showIconActions || showShadowButton || showAnimateButton || showDeleteButton) && <ToolbarSeparator className="mx-1 h-6" />}
                             <Popover>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <PopoverTrigger asChild>
-                                            <ToolbarButton aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.MOVE_TO_CONTAINER}>
+                                            <ToolbarButton aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.MOVE_TO_SUBGRAPH}>
                                                 <FolderInput className="size-4" />
                                             </ToolbarButton>
                                         </PopoverTrigger>
                                     </TooltipTrigger>
                                     <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
-                                        {DIAGRAM_EDIT_TOOLBAR.LABELS.MOVE_TO_CONTAINER}
+                                        {DIAGRAM_EDIT_TOOLBAR.LABELS.MOVE_TO_SUBGRAPH}
                                     </TooltipContent>
                                 </Tooltip>
-                                <PopoverContent align="center" side="top" className="w-56 max-h-64 overflow-auto p-1">
-                                    {containerOptions.map((opt) => (
-                                        <button
-                                            key={opt.id ?? 'new'}
-                                            type="button"
-                                            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-left hover:bg-muted"
-                                            onClick={() => onMoveToContainer(opt.id)}
-                                        >
-                                            <FolderInput className="size-3.5 shrink-0" />
-                                            {opt.label}
-                                        </button>
-                                    ))}
+                                <PopoverContent align="center" side="top" className="w-56 max-h-64 overflow-auto p-2">
+                                    <p className="font-semibold text-center text-sm mb-2">{DIAGRAM_EDIT_TOOLBAR.LABELS.SUBGRAPH_POPOVER_TITLE}</p>
+                                    {subgraphOptions.length === 0 ? (
+                                        <p className="text-center text-muted-foreground text-sm mb-3">{DIAGRAM_EDIT_TOOLBAR.LABELS.NO_SUBGRAPH}</p>
+                                    ) : (
+                                        <div className="space-y-0.5 mb-2">
+                                            {subgraphOptions.map((opt) => (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-left hover:bg-muted"
+                                                    onClick={() => onMoveToSubgraph(opt.id)}
+                                                >
+                                                    <FolderInput className="size-3.5 shrink-0" />
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                    <button
+                                        type="button"
+                                        className="w-full flex items-center justify-center gap-2 px-2 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90"
+                                        onClick={() => onMoveToSubgraph(null)}
+                                    >
+                                        {DIAGRAM_EDIT_TOOLBAR.LABELS.CREATE_NEW}
+                                    </button>
                                 </PopoverContent>
                             </Popover>
+                        </>
+                    )}
+
+                    {/* Remove from subgraph (when node is inside a subgraph) */}
+                    {showRemoveFromSubgraphButton && onRemoveFromSubgraph && (
+                        <>
+                            {(showIconActions || showShadowButton || showAnimateButton || showDeleteButton || showMoveToSubgraphButton) && <ToolbarSeparator className="mx-1 h-6" />}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <ToolbarButton
+                                        aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_FROM_SUBGRAPH}
+                                        onClick={onRemoveFromSubgraph}
+                                    >
+                                        <FolderOutput className="size-4" />
+                                    </ToolbarButton>
+                                </TooltipTrigger>
+                                <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    {DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_FROM_SUBGRAPH}
+                                </TooltipContent>
+                            </Tooltip>
+                        </>
+                    )}
+
+                    {/* Delete subgraph (when selected node is a subgraph with children) */}
+                    {showDeleteSubgraphButton && onDeleteSubgraph && (
+                        <>
+                            {(showIconActions || showShadowButton || showAnimateButton || showDeleteButton || showMoveToSubgraphButton || showRemoveFromSubgraphButton) && <ToolbarSeparator className="mx-1 h-6" />}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <ToolbarButton
+                                        aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_SUBGRAPH}
+                                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                        onClick={onDeleteSubgraph}
+                                    >
+                                        <FolderMinus className="size-4" />
+                                    </ToolbarButton>
+                                </TooltipTrigger>
+                                <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                                    {DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_SUBGRAPH}
+                                </TooltipContent>
+                            </Tooltip>
                         </>
                     )}
 

@@ -52,9 +52,10 @@ import {
     extractConnectionTypeFromEdgeId,
 } from '@/lib/d2-style-utils';
 import { D2Code } from '@/lib/d2-document';
+import { findNodeRange } from '@/lib/d2-document/line-scanner';
 import { isEdgePattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants';
-import { getTopLevelNodeIds, generateUniqueNodeId } from '@/lib/diagram-edit-utils';
+import { getTopLevelNodeIds, generateUniqueNodeId, getSubgraphNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -640,29 +641,32 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     [d2Processor]
   );
 
-  // Move selected node to a container (or new container)
-  const handleMoveToContainer = useCallback(
-    (newParentId: string | null) => {
+  // Move selected node to a subgraph (or create new subgraph)
+  const handleMoveToSubgraph = useCallback(
+    (subgraphId: string | null) => {
       const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
       const nodeId = d2Processor.selectedDiagramId;
       if (!code || !nodeId || isEdgePattern(nodeId)) return;
       const nodeIdClean = nodeId.split('::')[0].trim();
       const doc = D2Code.parse(code);
-      let targetParentId: string | null = newParentId;
-      if (newParentId === null) {
+      let targetParentId: string | null = subgraphId;
+      if (subgraphId === null) {
         const existingIds = new Set<string>(getTopLevelNodeIds(code).map((c) => c.id));
         const lines = code.split('\n');
         for (const line of lines) {
           const m = line.trim().match(/^([A-Za-z_][\w.-]*)\s*:/);
           if (m) existingIds.add(m[1]);
         }
-        const newContainerId = generateUniqueNodeId('container', existingIds);
-        doc.addNode(newContainerId, { label: 'Container' });
-        targetParentId = newContainerId;
+        const newSubgraphId = generateUniqueNodeId('subgraph', existingIds);
+        doc.addNode(newSubgraphId, { label: 'Untitled subgraph' });
+        targetParentId = newSubgraphId;
       }
       const ok = doc.reparentNode(nodeIdClean, targetParentId);
+      let newCode = doc.toString();
+      if (ok && targetParentId !== null) {
+        newCode = updateEdgeReferencesAfterReparent(newCode, nodeIdClean, targetParentId);
+      }
       if (!ok) return;
-      const newCode = doc.toString();
       d2Processor.setEditableD2Code(newCode);
       d2Processor.setCurrentD2Code(newCode);
       d2Processor.setHasUnsavedChanges(true);
@@ -672,6 +676,62 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     },
     [d2Processor]
   );
+
+  // Remove selected node from its subgraph (move to top level); if subgraph has no other children, delete the subgraph
+  const handleRemoveFromSubgraph = useCallback(() => {
+    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+    const nodeId = d2Processor.selectedDiagramId;
+    if (!code || !nodeId || isEdgePattern(nodeId)) return;
+    const nodeIdClean = nodeId.split('::')[0].trim();
+    const parentId = getParentNodeId(nodeIdClean);
+    if (!parentId) return;
+    const doc = D2Code.parse(code);
+    const ok = doc.reparentNode(nodeIdClean, null);
+    if (!ok) return;
+    let newCode = doc.toString();
+    const remainingChildren = getDirectChildNodeIds(newCode, parentId);
+    if (remainingChildren.length === 0) {
+      // Rewrite edges first (subgraph_1.child_1 -> child_1) so deleteNode doesn't remove them
+      newCode = updateEdgeReferencesAfterRemoveFromSubgraph(newCode, nodeIdClean, parentId);
+      const doc2 = D2Code.parse(newCode);
+      doc2.deleteNode(parentId);
+      newCode = doc2.toString();
+    }
+    d2Processor.setEditableD2Code(newCode);
+    d2Processor.setCurrentD2Code(newCode);
+    d2Processor.setHasUnsavedChanges(true);
+    d2Processor.saveD2Code(newCode);
+    d2Processor.compileD2Code(newCode, false);
+    d2Processor.setSelectedDiagramId(null);
+  }, [d2Processor]);
+
+  // Delete selected subgraph (move its children to top level, then delete the subgraph node)
+  const handleDeleteSubgraph = useCallback(() => {
+    const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
+    const nodeId = d2Processor.selectedDiagramId;
+    if (!code || !nodeId || isEdgePattern(nodeId)) return;
+    const nodeIdClean = nodeId.split('::')[0].trim();
+    const doc = D2Code.parse(code);
+    const lines = code.split('\n');
+    const childIds = getDirectChildNodeIds(code, nodeIdClean);
+    // Reparent last (bottom-most) children first so line numbers stay valid
+    childIds.sort((a, b) => {
+      const ra = findNodeRange(lines, a);
+      const rb = findNodeRange(lines, b);
+      return (rb?.startLine ?? 0) - (ra?.startLine ?? 0);
+    });
+    for (const childId of childIds) {
+      doc.reparentNode(childId, null);
+    }
+    doc.deleteNode(nodeIdClean);
+    const newCode = doc.toString();
+    d2Processor.setEditableD2Code(newCode);
+    d2Processor.setCurrentD2Code(newCode);
+    d2Processor.setHasUnsavedChanges(true);
+    d2Processor.saveD2Code(newCode);
+    d2Processor.compileD2Code(newCode, false);
+    d2Processor.setSelectedDiagramId(null);
+  }, [d2Processor]);
 
   const handleGeneratePrompt = useCallback(async (data: CodeUploadData) => {
     try {
@@ -1306,28 +1366,44 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   showDeleteButton={!!(isSelectedNode || isSelectedEdge) && !!activeD2Code}
                   onDeleteNode={isSelectedNode && !!activeD2Code ? handleDeleteNode : undefined}
                   onDeleteConnection={isSelectedEdge && !!activeD2Code ? () => handleDeleteConnection(blockInfo) : undefined}
-                  showMoveToContainerButton={
+                  showMoveToSubgraphButton={
                     isSelectedNode &&
                     !!activeD2Code &&
                     !!d2Processor.selectedDiagramId &&
                     !isEdgePattern(d2Processor.selectedDiagramId)
                   }
-                  containerOptions={(
+                  subgraphOptions={(
                     () => {
                       const nodeId = d2Processor.selectedDiagramId?.split('::')[0]?.trim();
                       if (!nodeId || !activeD2Code) return [];
-                      const topLevel = getTopLevelNodeIds(activeD2Code);
-                      const valid = topLevel.filter(
-                        (c) => c.id !== nodeId && !nodeId.startsWith(c.id + '.')
-                      );
-                      return [
-                        ...valid.map((c) => ({ id: c.id as string, label: c.label ?? c.id })),
-                        { id: null, label: DIAGRAM_EDIT_TOOLBAR.LABELS.NEW_CONTAINER },
-                      ];
+                      const all = getSubgraphNodes(activeD2Code);
+                      return all.filter(
+                        (s) => s.id !== nodeId && !nodeId.startsWith(s.id + '.')
+                      ).map((s) => ({ id: s.id, label: s.label ?? s.id }));
                     }
                   )()}
-                  onMoveToContainer={
-                    isSelectedNode && !!activeD2Code ? handleMoveToContainer : undefined
+                  onMoveToSubgraph={
+                    isSelectedNode && !!activeD2Code ? handleMoveToSubgraph : undefined
+                  }
+                  showRemoveFromSubgraphButton={
+                    isSelectedNode &&
+                    !!activeD2Code &&
+                    !!d2Processor.selectedDiagramId &&
+                    !isEdgePattern(d2Processor.selectedDiagramId) &&
+                    getParentNodeId(d2Processor.selectedDiagramId.split('::')[0].trim()) !== null
+                  }
+                  onRemoveFromSubgraph={
+                    isSelectedNode && !!activeD2Code ? handleRemoveFromSubgraph : undefined
+                  }
+                  showDeleteSubgraphButton={
+                    isSelectedNode &&
+                    !!activeD2Code &&
+                    !!d2Processor.selectedDiagramId &&
+                    !isEdgePattern(d2Processor.selectedDiagramId) &&
+                    hasChildNodes(activeD2Code, d2Processor.selectedDiagramId.split('::')[0].trim())
+                  }
+                  onDeleteSubgraph={
+                    isSelectedNode && !!activeD2Code ? handleDeleteSubgraph : undefined
                   }
                 />
               )}
