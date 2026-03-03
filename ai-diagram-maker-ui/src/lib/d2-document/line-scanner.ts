@@ -10,7 +10,7 @@ import type { LineRange } from './types';
  * Tracks opening/closing braces to find where the block ends.
  * If no block (no braces), returns a single-line range.
  */
-function findBlockRange(lines: string[], startIndex: number): LineRange {
+export function findBlockRange(lines: string[], startIndex: number): LineRange {
   const startLine = startIndex;
   let endLine = startIndex;
 
@@ -141,7 +141,7 @@ export function findEdgeRange(lines: string[], edgeId: string, occurrence: numbe
 /**
  * Check if a line contains any D2 arrow operators.
  */
-function containsArrow(line: string): boolean {
+export function containsArrow(line: string): boolean {
   return line.includes('->') || line.includes('<-') || line.includes('--');
 }
 
@@ -149,7 +149,7 @@ function containsArrow(line: string): boolean {
  * Extract the edge declaration part from a line, stripping labels and blocks.
  * "a -> b: 'label' { ... }" => "a -> b"
  */
-function extractEdgePart(trimmed: string): string {
+export function extractEdgePart(trimmed: string): string {
   // Split at the first colon that's NOT part of an arrow
   // Be careful: "a -> b: label" -- the colon after b is the label separator
   const colonIdx = findLabelColon(trimmed);

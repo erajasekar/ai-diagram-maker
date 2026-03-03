@@ -21,6 +21,14 @@ import type { D2CodeInterface, D2SelectorInterface } from './types';
 import { D2Selector } from './d2-selector';
 import { findNodeRange, findEdgeRange } from './line-scanner';
 import { replaceStyleValues } from './property-ops';
+import {
+  deleteRange,
+  insertLines,
+  findAllEdgeRangesForNode,
+  detectContentIndent,
+  reindentBlock,
+  findClosingBraceLine,
+} from './structural-ops';
 
 export class D2Code implements D2CodeInterface {
   private lines: string[];
@@ -98,6 +106,219 @@ export class D2Code implements D2CodeInterface {
    */
   replaceValues(replacements: Record<string, string>): void {
     replaceStyleValues(this.lines, replacements);
+  }
+
+  // ─── Structural operations ───────────────────────────────────────────────
+
+  /**
+   * Delete a node and every edge that references it (as source, target, or
+   * any child node inside it).
+   *
+   * All ranges are deleted in reverse-line order so earlier deletions do not
+   * shift the indices of later ones.
+   *
+   * Returns true if the node was found and deleted, false if not found.
+   *
+   * @example
+   * d2.deleteNode("server");
+   * d2.deleteNode("aws_cloud.vpc");  // also removes aws_cloud.vpc.ec2 edges
+   */
+  deleteNode(id: string): boolean {
+    const nodeRange = findNodeRange(this.lines, id);
+    if (!nodeRange) return false;
+
+    const edgeRanges = findAllEdgeRangesForNode(this.lines, id);
+
+    // Combine all ranges, sort by startLine descending, delete in that order.
+    const allRanges = [nodeRange, ...edgeRanges];
+    allRanges.sort((a, b) => b.startLine - a.startLine);
+
+    // Deduplicate overlapping/identical ranges (edge inside node block etc.)
+    const deduped: typeof allRanges = [];
+    for (const range of allRanges) {
+      if (deduped.length === 0 || range.endLine < deduped[deduped.length - 1].startLine) {
+        deduped.push(range);
+      }
+    }
+
+    for (const range of deduped) {
+      deleteRange(this.lines, range.startLine, range.endLine);
+    }
+
+    return true;
+  }
+
+  /**
+   * Delete a single edge by its pattern string (e.g., "a -> b").
+   * Use `occurrence` to target the nth matching edge (1-based, default 1).
+   *
+   * Returns true if the edge was found and deleted, false if not found.
+   *
+   * @example
+   * d2.deleteEdge("server -> database");
+   * d2.deleteEdge("a -> b", 2);  // delete the second "a -> b"
+   */
+  deleteEdge(id: string, occurrence: number = 1): boolean {
+    const range = findEdgeRange(this.lines, id, occurrence);
+    if (!range) return false;
+    deleteRange(this.lines, range.startLine, range.endLine);
+    return true;
+  }
+
+  /**
+   * Add a new node declaration to the document.
+   *
+   * If `parentId` is provided the node is inserted inside the parent
+   * container's block (just before its closing `}`).  Otherwise it is
+   * appended at the end of the document.
+   *
+   * `id` is always the local identifier as it will appear in the D2 source
+   * (i.e. the last path segment, not the full dotted path).
+   *
+   * @example
+   * d2.addNode("lambda");
+   * d2.addNode("lambda", { label: "Lambda Function" });
+   * d2.addNode("lambda", { label: "Lambda", parentId: "aws_cloud.vpc" });
+   */
+  addNode(id: string, options?: { label?: string; parentId?: string }): void {
+    const { label, parentId } = options ?? {};
+
+    const declaration = label ? `${id}: ${label}` : id;
+
+    if (parentId) {
+      const parentRange = findNodeRange(this.lines, parentId);
+      if (!parentRange) {
+        // Parent not found — fall through to appending at document end
+      } else {
+        const closingLine = findClosingBraceLine(this.lines, parentRange.startLine, parentRange.endLine);
+
+        if (closingLine !== -1) {
+          const indent = detectContentIndent(this.lines, parentRange.startLine, parentRange.endLine);
+          insertLines(this.lines, closingLine, [`${indent}${declaration}`]);
+          return;
+        }
+
+        // Parent exists but has no block yet — expand to block form then insert
+        const parentLine = this.lines[parentRange.startLine];
+        const parentIndent = parentLine?.match(/^(\s*)/)?.[1] ?? '';
+        const contentIndent = parentIndent + '  ';
+        const trimmedParent = parentLine?.trimEnd() ?? '';
+        const expanded = [
+          `${trimmedParent} {`,
+          `${contentIndent}${declaration}`,
+          `${parentIndent}}`,
+        ];
+        this.lines.splice(parentRange.startLine, 1, ...expanded);
+        return;
+      }
+    }
+
+    // Append at document end (skip trailing blank lines)
+    const newLine = declaration;
+    if (this.lines[this.lines.length - 1]?.trim() === '') {
+      insertLines(this.lines, this.lines.length - 1, [newLine]);
+    } else {
+      this.lines.push(newLine);
+    }
+  }
+
+  /**
+   * Add a new edge (connection) between two nodes.
+   *
+   * Appends the edge declaration at the end of the document.  An optional
+   * connection type (default `->`) and label can be supplied.
+   *
+   * @example
+   * d2.addEdge("server", "database");
+   * d2.addEdge("client", "server", { type: "<->", label: "REST" });
+   */
+  addEdge(source: string, target: string, options?: { type?: string; label?: string }): void {
+    const { type = '->', label } = options ?? {};
+    const edgePart = `${source} ${type} ${target}`;
+    const declaration = label ? `${edgePart}: "${label}"` : edgePart;
+
+    if (this.lines[this.lines.length - 1]?.trim() === '') {
+      insertLines(this.lines, this.lines.length - 1, [declaration]);
+    } else {
+      this.lines.push(declaration);
+    }
+  }
+
+  /**
+   * Move a node to a new parent container (or to the top level).
+   *
+   * `nodeId` is the full dotted path of the node to move
+   * (e.g. `"aws_cloud.vpc.ec2"`).
+   *
+   * `newParentId` is the full path of the destination container, or `null`
+   * to move the node to the top level.
+   *
+   * The node's lines are extracted, re-indented to match the destination,
+   * and inserted just before the new parent's closing `}`.  Any associated
+   * edge declarations are NOT moved — only the node block itself.
+   *
+   * Returns true if the move succeeded, false if either node was not found.
+   *
+   * @example
+   * d2.reparentNode("aws_cloud.vpc.ec2", "aws_cloud");  // move up one level
+   * d2.reparentNode("aws_cloud.vpc.ec2", null);         // move to top level
+   * d2.reparentNode("lambda", "aws_cloud.vpc");         // move into container
+   */
+  reparentNode(nodeId: string, newParentId: string | null): boolean {
+    const nodeRange = findNodeRange(this.lines, nodeId);
+    if (!nodeRange) return false;
+
+    if (newParentId !== null) {
+      const parentRange = findNodeRange(this.lines, newParentId);
+      if (!parentRange) return false;
+    }
+
+    // Extract the node lines before we start mutating.
+    const extractedLines = this.lines.slice(nodeRange.startLine, nodeRange.endLine + 1);
+
+    // Delete the node from its current location.
+    deleteRange(this.lines, nodeRange.startLine, nodeRange.endLine);
+
+    // Determine the target indent and insertion position.
+    if (newParentId === null) {
+      // Moving to top level → no indentation.
+      const reindented = reindentBlock(extractedLines, '');
+      // Append before the last blank line (or at the very end).
+      const insertAt =
+        this.lines[this.lines.length - 1]?.trim() === '' ? this.lines.length - 1 : this.lines.length;
+      insertLines(this.lines, insertAt, reindented);
+    } else {
+      // After the deletion the parent's range may have shifted — re-locate it.
+      const newParentRange = findNodeRange(this.lines, newParentId);
+      if (!newParentRange) {
+        // Parent disappeared (shouldn't happen, but roll back gracefully by
+        // re-inserting at the original position).
+        insertLines(this.lines, nodeRange.startLine, extractedLines);
+        return false;
+      }
+
+      const closingLine = findClosingBraceLine(this.lines, newParentRange.startLine, newParentRange.endLine);
+
+      if (closingLine !== -1) {
+        const targetIndent = detectContentIndent(this.lines, newParentRange.startLine, newParentRange.endLine);
+        const reindented = reindentBlock(extractedLines, targetIndent);
+        insertLines(this.lines, closingLine, reindented);
+      } else {
+        // Parent has no block yet — expand it.
+        const parentLine = this.lines[newParentRange.startLine];
+        const parentIndent = parentLine?.match(/^(\s*)/)?.[1] ?? '';
+        const contentIndent = parentIndent + '  ';
+        const reindented = reindentBlock(extractedLines, contentIndent);
+        const expanded = [
+          `${parentLine?.trimEnd()} {`,
+          ...reindented,
+          `${parentIndent}}`,
+        ];
+        this.lines.splice(newParentRange.startLine, 1, ...expanded);
+      }
+    }
+
+    return true;
   }
 
   /**
