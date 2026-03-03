@@ -723,8 +723,14 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     for (const childId of childIds) {
       doc.reparentNode(childId, null);
     }
-    doc.deleteNode(nodeIdClean);
-    const newCode = doc.toString();
+    let newCode = doc.toString();
+    // Rewrite edges first (subgraph_1.child_1 -> child_1) so deleteNode doesn't remove them
+    for (const childId of childIds) {
+      newCode = updateEdgeReferencesAfterRemoveFromSubgraph(newCode, childId, nodeIdClean);
+    }
+    const doc2 = D2Code.parse(newCode);
+    doc2.deleteNode(nodeIdClean);
+    newCode = doc2.toString();
     d2Processor.setEditableD2Code(newCode);
     d2Processor.setCurrentD2Code(newCode);
     d2Processor.setHasUnsavedChanges(true);
