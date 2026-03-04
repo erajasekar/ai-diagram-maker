@@ -640,7 +640,7 @@ api_docs: {
 
 ### Code Blocks with Syntax Highlighting
 
-D2 supports embedding code snippets with syntax highlighting by specifying the programming language using \`|language\` syntax. **Only include code block examples in diagrams when the user explicitly requests them or when showing implementation details is essential to the diagram's purpose.**
+D2 supports embedding code snippets with syntax highlighting by specifying the programming language using \`|language\` syntax. **Only include code block examples in diagrams when the user explicitly requests them or when showing implementation details is essential to the diagram's purpose.** Do not apply any color styling (e.g., \`style.fill\`, \`style.stroke\`) to nodes that contain code blocks.
 
 When code blocks are requested, use this format:
 
