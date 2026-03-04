@@ -1043,19 +1043,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
   );
 
-  // D2 does not allow children on image shapes; hide "+" for those nodes
-  const selectedNodeIsImageShape = useMemo(() => {
-    const id = d2Processor.selectedDiagramId;
-    if (!activeD2Code || !id || isEdgePattern(id)) return false;
-    const nodeId = id.split('::')[0].trim();
-    try {
-      const shape = D2Code.parse(activeD2Code).node(nodeId).get('shape');
-      return shape === 'image';
-    } catch {
-      return false;
-    }
-  }, [activeD2Code, d2Processor.selectedDiagramId]);
-
   return (
     <DiagramThemeProvider palette={colorThemePalette}>
     <>
@@ -1296,7 +1283,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               diagramType={currentDiagramType}
               selectedDiagramId={d2Processor.selectedDiagramId}
               highlightTrigger={highlightTrigger}
-              onAddChildNode={isSelectedNode && !!activeD2Code && !selectedNodeIsImageShape ? handleAddChildNode : undefined}
+              onAddChildNode={isSelectedNode && !!activeD2Code ? handleAddChildNode : undefined}
               onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNodeFromPlus : undefined}
               onElementClick={(id, isTextClick) => {
                 // Set the selected diagram element ID
