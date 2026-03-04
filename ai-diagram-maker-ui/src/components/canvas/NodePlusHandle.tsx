@@ -8,6 +8,12 @@ import { getNodeIdFromSvgElement } from "@/lib/d2-parser/svg-node-mapper";
 import { isEdgePattern } from "@/lib/d2-parser/parser/arrow-detection-utils";
 import { extractIdsFromClasses } from "@/lib/svg-element-selection";
 import { cn } from "@/lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  TooltipProvider,
+} from "@/components/ui/tooltip";
 
 const PLUS_SIZE = 28;
 const GAP_BELOW_NODE = 4;
@@ -291,6 +297,9 @@ export function NodePlusHandle({
   return (
     <>
       {dragPreview}
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
     <div
       className={cn(
         "absolute z-10 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md",
@@ -314,6 +323,12 @@ export function NodePlusHandle({
     >
       <Plus className="size-4 shrink-0" strokeWidth={2.5} />
     </div>
+        </TooltipTrigger>
+        <TooltipContent side="top" sideOffset={6}>
+          Click to add new node or drag to create connection
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
     </>
   );
 }

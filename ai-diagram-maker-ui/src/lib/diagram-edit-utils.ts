@@ -1,6 +1,6 @@
 /**
  * Helpers for diagram canvas editing: list containers, generate unique ids,
- * subgraph detection for move-to-subgraph / remove-from-subgraph / delete-subgraph.
+ * container detection for move-to-container / remove-from-container / delete-container.
  */
 
 import { findNodeRange, extractEdgePart, containsArrow } from '@/lib/d2-document/line-scanner';
@@ -13,7 +13,7 @@ const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link
 
 /**
  * Returns top-level node IDs (and optional labels) from D2 code.
- * Used by getSubgraphNodes and unique id generation.
+ * Used by getContainerNodes and unique id generation.
  * Only considers root-level declarations (no indent or same indent as first line).
  * Skips lines that are edges (contain ->, <-, --).
  */
@@ -59,7 +59,7 @@ export function generateUniqueNodeId(prefix: string, existingIds: Set<string>): 
 
 /**
  * Returns the parent node id if the node is nested (dotted path), else null.
- * e.g. "subgraph_1.untitled_node" -> "subgraph_1"
+ * e.g. "container_1.untitled_node" -> "container_1"
  */
 export function getParentNodeId(nodeId: string): string | null {
   if (!nodeId || !nodeId.includes('.')) return null;
@@ -67,7 +67,7 @@ export function getParentNodeId(nodeId: string): string | null {
 }
 
 /**
- * Returns true if the given node has at least one direct child node (is a subgraph/container).
+ * Returns true if the given node has at least one direct child node (is a container).
  */
 export function hasChildNodes(d2Code: string, nodeId: string): boolean {
   return getDirectChildNodeIds(d2Code, nodeId).length > 0;
@@ -75,7 +75,7 @@ export function hasChildNodes(d2Code: string, nodeId: string): boolean {
 
 /**
  * Returns full ids of direct children of a node (nodes declared inside its block).
- * Used for "delete subgraph" to reparent children to top level first.
+ * Used for "delete container" to reparent children to top level first.
  */
 export function getDirectChildNodeIds(d2Code: string, parentId: string): string[] {
   const lines = d2Code.split('\n');
@@ -97,10 +97,10 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
 }
 
 /**
- * Returns nodes that are subgraphs (have at least one direct child node).
- * Used for "Move to subgraph" popover list and "Create new" when none exist.
+ * Returns nodes that are containers (have at least one direct child node).
+ * Used for "Move to container" popover list and "Create new" when none exist.
  */
-export function getSubgraphNodes(d2Code: string): { id: string; label?: string }[] {
+export function getContainerNodes(d2Code: string): { id: string; label?: string }[] {
   const topLevel = getTopLevelNodeIds(d2Code);
   const lines = d2Code.split('\n');
   const result: { id: string; label?: string }[] = [];
@@ -169,9 +169,9 @@ export function updateEdgeReferencesAfterReparent(
 }
 
 /**
- * After removing a node from a subgraph and deleting the (now empty) subgraph,
+ * After removing a node from a container and deleting the (now empty) container,
  * rewrite edge references from the dotted path back to the short id.
- * e.g. "x -> subgraph_1.child_1" becomes "x -> child_1".
+ * e.g. "x -> container_1.child_1" becomes "x -> child_1".
  */
 export function updateEdgeReferencesAfterRemoveFromSubgraph(
   d2Code: string,

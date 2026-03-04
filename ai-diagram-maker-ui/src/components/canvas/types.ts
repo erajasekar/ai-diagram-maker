@@ -169,18 +169,18 @@ export interface DiagramEditToolbarProps {
     onDeleteNode?: () => void;
     /** Called when user deletes the selected connection */
     onDeleteConnection?: () => void;
-    /** Show "Move to subgraph" when a node is selected */
-    showMoveToSubgraphButton?: boolean;
-    /** List of existing subgraphs { id, label }; empty when none */
-    subgraphOptions?: { id: string; label: string }[];
-    /** Called when user picks a subgraph to move the selected node into, or null to create new */
-    onMoveToSubgraph?: (subgraphId: string | null) => void;
-    /** Show "Remove from subgraph" when selected node is inside a subgraph */
-    showRemoveFromSubgraphButton?: boolean;
-    /** Called when user removes the selected node from its subgraph (move to top level) */
-    onRemoveFromSubgraph?: () => void;
-    /** Show "Delete subgraph" when selected node is a subgraph (has children) */
-    showDeleteSubgraphButton?: boolean;
-    /** Called when user deletes the selected subgraph (children moved to top level) */
-    onDeleteSubgraph?: () => void;
+    /** Show "Move to container" when a node is selected */
+    showMoveToContainerButton?: boolean;
+    /** List of existing containers { id, label }; empty when none */
+    containerOptions?: { id: string; label: string }[];
+    /** Called when user picks a container to move the selected node into, or null to create new */
+    onMoveToContainer?: (containerId: string | null) => void;
+    /** Show "Remove from container" when selected node is inside a container */
+    showRemoveFromContainerButton?: boolean;
+    /** Called when user removes the selected node from its container (move to top level) */
+    onRemoveFromContainer?: () => void;
+    /** Show "Delete container" when selected node is a container (has children) */
+    showDeleteContainerButton?: boolean;
+    /** Called when user deletes the selected container (children moved to top level) */
+    onDeleteContainer?: () => void;
 }
