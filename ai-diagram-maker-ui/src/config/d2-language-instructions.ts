@@ -645,52 +645,37 @@ D2 supports embedding code snippets with syntax highlighting by specifying the p
 When code blocks are requested, use this format:
 
 \`\`\`d2
-python_service: {
-  shape: rectangle
-  style.fill: "${palette.warningFill}"
-  style.stroke: "${palette.warningStroke}"
-  label: |python
-    def process_payment(amount, currency):
-        """Process payment with validation."""
-        if amount <= 0:
-            raise ValueError("Invalid amount")
-        
-        return PaymentProcessor.charge(
-            amount=amount,
-            currency=currency
-        )
-  |
-}
+python_service: |python
+  def process_payment(amount, currency):
+      """Process payment with validation."""
+      if amount <= 0:
+          raise ValueError("Invalid amount")
+      
+      return PaymentProcessor.charge(
+          amount=amount,
+          currency=currency
+      )
+|
 
-javascript_client: {
-  shape: rectangle
-  style.fill: "${palette.primaryFill}"
-  style.stroke: "${palette.primaryStroke}"
-  label: |javascript
-    async function fetchUserData(userId) {
-      try {
-        const response = await fetch(\`/api/users/\${userId}\`);
-        return await response.json();
-      } catch (error) {
-        console.error('Failed to fetch user:', error);
-      }
+javascript_client: |javascript
+  async function fetchUserData(userId) {
+    try {
+      const response = await fetch(\`/api/users/\${userId}\`);
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to fetch user:', error);
     }
-  |
-}
+  }
+|
 
-sql_query: {
-  shape: rectangle
-  style.fill: "${palette.successFill}"
-  style.stroke: "${palette.successStroke}"
-  label: |sql
-    SELECT u.name, COUNT(o.id) as order_count
-    FROM users u
-    LEFT JOIN orders o ON u.id = o.user_id
-    WHERE u.created_at > '2024-01-01'
-    GROUP BY u.id, u.name
-    ORDER BY order_counts DESC;
-  |
-}
+sql_query: |sql
+  SELECT u.name, COUNT(o.id) as order_count
+  FROM users u
+  LEFT JOIN orders o ON u.id = o.user_id
+  WHERE u.created_at > '2024-01-01'
+  GROUP BY u.id, u.name
+  ORDER BY order_counts DESC;
+|
 \`\`\`
 
 **Important**: For most diagrams, focus on component names, relationships, and high-level functionality rather than detailed code implementations. Reserve code blocks for scenarios where:
@@ -724,18 +709,13 @@ If a language isn't recognized, D2 defaults to plain text rendering without synt
 **Important**: When your code contains pipe characters (\`|\`), you need to add extra pipe characters to the beginning and end of the block to properly escape them:
 
 \`\`\`d2
-typescript_code: {
-  shape: rectangle
-  style.fill: "${palette.primaryFill}"
-  style.stroke: "${palette.primaryStroke}"
-  label: |||ts
-    declare function getSmallPet(): Fish | Bird;
-    const works = (a > 1) || (b < 2);
-    
-    // Union types and logical operators work fine
-    type Status = "loading" | "success" | "error";
-  |||
-}
+typescript_code: |||ts
+  declare function getSmallPet(): Fish | Bird;
+  const works = (a > 1) || (b < 2);
+  
+  // Union types and logical operators work fine
+  type Status = "loading" | "success" | "error";
+|||
 \`\`\`
 
 **Rule**: Use as many pipe characters as needed to avoid conflicts with pipes in your code content. If your code has one \`|\`, use \`||\` to start and end. If it has \`||\`, use \`|||\`, and so on.
@@ -783,25 +763,20 @@ system_overview: {
 For pure code examples, use the language-specific syntax:
 
 \`\`\`d2
-quicksort_algorithm: {
-  shape: rectangle
-  style.fill: "${palette.successFill}"
-  style.stroke: "${palette.successStroke}"
-  label: |python
-    def quicksort(arr):
-        """Quick Sort Implementation"""
-        if len(arr) <= 1:
-            return arr
-        pivot = arr[len(arr) // 2]
-        left = [x for x in arr if x < pivot]
-        middle = [x for x in arr if x == pivot]
-        right = [x for x in arr if x > pivot]
-        return quicksort(left) + middle + quicksort(right)
-    
-    # Time Complexity: O(n log n)
-    # Space Complexity: O(log n)
-  |
-}
+quicksort_algorithm: |python
+  def quicksort(arr):
+      """Quick Sort Implementation"""
+      if len(arr) <= 1:
+          return arr
+      pivot = arr[len(arr) // 2]
+      left = [x for x in arr if x < pivot]
+      middle = [x for x in arr if x == pivot]
+      right = [x for x in arr if x > pivot]
+      return quicksort(left) + middle + quicksort(right)
+  
+  # Time Complexity: O(n log n)
+  # Space Complexity: O(log n)
+|
 \`\`\`
 
 For mixed documentation with code, use Markdown format and embed code appropriately within the documentation.
