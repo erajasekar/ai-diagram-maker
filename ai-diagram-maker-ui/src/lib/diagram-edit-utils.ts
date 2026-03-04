@@ -8,6 +8,8 @@ import { findNodeRange, extractEdgePart, containsArrow } from '@/lib/d2-document
 const NODE_DECLARATION = /^\s*([A-Za-z_][\w.-]*)\s*:/;
 /** Matches a line that is a nested node declaration (has leading indent) */
 const NESTED_NODE_DECLARATION = /^\s+([A-Za-z_][\w.-]*)\s*:/;
+/** D2 property keys that are not nested nodes — exclude these when counting direct children */
+const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link']);
 
 /**
  * Returns top-level node IDs (and optional labels) from D2 code.
@@ -86,6 +88,8 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
     const match = line?.match(NESTED_NODE_DECLARATION);
     if (match) {
       const localId = match[1].trim();
+      // Skip property lines (style.fill, shape, label, etc.) — only count nested nodes
+      if (localId.includes('.') || NESTED_PROPERTY_KEYS.has(localId)) continue;
       childIds.push(parentId + '.' + localId);
     }
   }

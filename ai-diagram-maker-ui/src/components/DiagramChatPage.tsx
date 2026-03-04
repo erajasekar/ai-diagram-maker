@@ -677,7 +677,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     [d2Processor]
   );
 
-  // Remove selected node from its subgraph (move to top level); if subgraph has no other children, delete the subgraph
+  // Remove selected node from its subgraph (move to top level); parent subgraph remains in place (empty if no other children)
   const handleRemoveFromSubgraph = useCallback(() => {
     const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
     const nodeId = d2Processor.selectedDiagramId;
@@ -689,14 +689,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     const ok = doc.reparentNode(nodeIdClean, null);
     if (!ok) return;
     let newCode = doc.toString();
-    const remainingChildren = getDirectChildNodeIds(newCode, parentId);
-    if (remainingChildren.length === 0) {
-      // Rewrite edges first (subgraph_1.child_1 -> child_1) so deleteNode doesn't remove them
-      newCode = updateEdgeReferencesAfterRemoveFromSubgraph(newCode, nodeIdClean, parentId);
-      const doc2 = D2Code.parse(newCode);
-      doc2.deleteNode(parentId);
-      newCode = doc2.toString();
-    }
+    // Rewrite edge references (e.g. x -> process.child_1 becomes x -> child_1) so layout is correct
+    newCode = updateEdgeReferencesAfterRemoveFromSubgraph(newCode, nodeIdClean, parentId);
     d2Processor.setEditableD2Code(newCode);
     d2Processor.setCurrentD2Code(newCode);
     d2Processor.setHasUnsavedChanges(true);
