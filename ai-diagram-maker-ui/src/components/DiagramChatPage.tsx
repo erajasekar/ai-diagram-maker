@@ -663,7 +663,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       d2Processor.setHasUnsavedChanges(true);
       d2Processor.saveD2Code(newCode);
       d2Processor.compileD2Code(newCode, false);
-      toast.success('Connection created');
       d2Processor.setSelectedDiagramId(null);
     },
     [d2Processor]
