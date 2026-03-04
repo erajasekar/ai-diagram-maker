@@ -1391,9 +1391,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                       const nodeId = d2Processor.selectedDiagramId?.split('::')[0]?.trim();
                       if (!nodeId || !activeD2Code) return [];
                       const all = getSubgraphNodes(activeD2Code);
-                      return all.filter(
-                        (s) => s.id !== nodeId && !nodeId.startsWith(s.id + '.')
-                      ).map((s) => ({ id: s.id, label: s.label ?? s.id }));
+                      return all
+                        .filter(
+                          (s) => s.id !== nodeId && !nodeId.startsWith(s.id + '.')
+                        )
+                        .filter((s) => s.id !== 'title')
+                        .filter((s) => {
+                          try {
+                            const shape = D2Code.parse(activeD2Code).node(s.id).get('shape');
+                            return shape !== 'image';
+                          } catch {
+                            return true;
+                          }
+                        })
+                        .map((s) => ({ id: s.id, label: s.label ?? s.id }));
                     }
                   )()}
                   onMoveToSubgraph={
