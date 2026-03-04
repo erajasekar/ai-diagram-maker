@@ -4,6 +4,10 @@
  */
 
 import type { CustomUIMessage } from '@/types/message-metadata';
+import { DEFAULT_THEME } from '@/config/color-themes';
+
+// Use entity fill from theme for ERD and class diagram mocks
+const ENTITY_FILL = DEFAULT_THEME.light.entityFill;
 
 export interface ToolCallArgs {
   d2Code?: string;
@@ -1006,6 +1010,7 @@ title: {
 
 User: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +userId: string
   +username: string
   +email: string
@@ -1020,6 +1025,7 @@ User: {
 
 Post: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +postId: string
   +caption: string
   +imageUrl: string
@@ -1034,6 +1040,7 @@ Post: {
 
 Comment: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +commentId: string
   +text: string
   +timestamp: DateTime
@@ -1044,6 +1051,7 @@ Comment: {
 
 Follow: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +followId: string
   +followDate: DateTime
   +follow(): bool
@@ -1052,6 +1060,7 @@ Follow: {
 
 Story: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +storyId: string
   +mediaUrl: string
   +expiryTime: DateTime
@@ -1107,7 +1116,7 @@ title: {
 # Users table
 users: {
   shape: sql_table
-  style.fill: "#0A0F25"
+  style.fill: "${ENTITY_FILL}"
   id: int {constraint: primary_key}
   username1: varchar(50) {constraint: unique}
   email: varchar(100) {constraint: unique}
@@ -1121,7 +1130,7 @@ users: {
 # Posts table
 posts: {
   shape: sql_table
-  style.fill: "#0A0F25"
+  style.fill: "${ENTITY_FILL}"
   id: int {constraint: primary_key}
   user_id: int {constraint: foreign_key}
   title: varchar(200)
@@ -1136,7 +1145,7 @@ posts: {
 # Comments table
 comments: {
   shape: sql_table
-  style.fill: "#0A0F25"
+  style.fill: "${ENTITY_FILL}"
   id: int {constraint: primary_key}
   post_id: int {constraint: foreign_key}
   user_id: int {constraint: foreign_key}

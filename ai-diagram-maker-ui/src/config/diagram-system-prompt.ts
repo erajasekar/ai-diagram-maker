@@ -47,15 +47,7 @@ Generate 3-5 focused questions about:
 ### Required Elements
 Every diagram MUST include:
 
-1. **Title** (mandatory):
-\`\`\`d2
-title: {
-  label: "Clear Description of System/Process"
-  near: top-center
-  style.fill: "#F9FBE7"
-  style.stroke: "#666666"
-}
-\`\`\`
+1. **Title** (mandatory): Every diagram must include a descriptive title using the \`title\` block with a clear label and \`near: top-center\`. Refer to D2 language instructions for syntax details.
 
 2. **Only explicitly mentioned components**
 3. **Only explicitly described relationships**

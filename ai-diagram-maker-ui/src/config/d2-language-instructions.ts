@@ -350,12 +350,9 @@ D2's layout engine automatically arranges diagram elements, but you can influenc
 \`\`\`d2
 # Add a title at the top-center of your diagram
 title: {
-  label: |md
-    # Payment Processing Architecture
-    *High-level system overview*
-  |
+  label: Payment Processing Architecture
   near: top-center
-  style.fill: "${palette.canvasBg}"
+  style.fill: "${palette.warningFill}"
   style.stroke: "${palette.borderSubtle}"
   style.font-color: "${palette.textPrimary}"
 }
@@ -882,12 +879,9 @@ When generating D2 code, follow this structure (styling is MANDATORY):
 \`\`\`d2
 # 1. Add title and annotations with positioning
 title: {
-  label: |md
-    # System Architecture Overview
-    *High-level component interaction*
-  |
+  label: System Architecture Overview
   near: top-center
-  style.fill: "${palette.canvasBg}"
+  style.fill: "${palette.warningFill}"
   style.stroke: "${palette.borderSubtle}"
   style.font-color: "${palette.textPrimary}"
 }
