@@ -14,6 +14,7 @@ Use ONLY these color values. Do not use any other hex color values.
 | Success Node   | ${palette.successFill}   | ${palette.successStroke}   |
 | Warning Node   | ${palette.warningFill}   | ${palette.warningStroke}   |
 | Error Node     | ${palette.errorFill}     | ${palette.errorStroke}     |
+| Entity Fill    | ${palette.entityFill}    | —                          |
 | Canvas BG      | ${palette.canvasBg}      | —                          |
 | Edge / Arrow   | ${palette.edgeColor}     | —                          |
 | Border Subtle  | ${palette.borderSubtle}  | —                          |
@@ -401,12 +402,12 @@ database: {
 
 ### SQL Tables
 
-**IMPORTANT**: For \`sql_table\` shapes, never use \`style.stroke\` as it can cause rendering issues. Use \`style.fill\` with the canvas background color.
+**IMPORTANT**: For \`sql_table\` shapes, never use \`style.stroke\` as it can cause rendering issues. Use \`style.fill\` with the entity fill color to make the table header visible.
 
 \`\`\`d2
 users: {
   shape: sql_table
-  style.fill: "${palette.canvasBg}"
+  style.fill: "${palette.entityFill}"
   # Never use style.stroke for sql_table shapes
   id: int {constraint: primary_key}
   name: varchar(255)
@@ -419,7 +420,7 @@ users: {
 
 **CRITICAL**: When creating UML class diagrams, use D2's native class shape syntax. **NEVER use markdown labels with HTML-like tags** (e.g., <<interface>>, <abstract>) as they cause compilation errors.
 
-**IMPORTANT - NO COLORS FOR CLASS SHAPES**: Class shapes (shape: class) should NEVER have color styling applied. Do not use style.fill or style.stroke on class elements. This rule applies to all class diagrams, whether explicitly requested as UML diagrams or not. Class diagrams should maintain their default monochrome appearance for clarity and standard UML conventions.
+**IMPORTANT - LIMITED COLORS FOR CLASS SHAPES**: Class shapes (shape: class) may use ONLY \`style.fill: "${palette.entityFill}"\` to give the class header a visible background. Do NOT use style.stroke or any semantic fills (primaryFill, successFill, etc.) on class elements. This ensures class diagrams remain clear and readable while the header is distinguishable from the canvas.
 
 #### Correct UML Class Syntax:
 
@@ -867,7 +868,8 @@ For sequence diagrams, apply semantic colors to all participants:
 ### Avoiding Overcomplication
 - Start simple, add complexity gradually
 - **Always apply basic styling (colors, shapes)** - this is mandatory, not over-styling
-- **EXCEPTION: NEVER apply colors to class shapes (shape: class)** - class diagrams must remain monochrome
+- **EXCEPTION: For class shapes (shape: class), use ONLY \`style.fill: "${palette.entityFill}"\`** — no stroke, no semantic fills
+- **For sql_table shapes, use ONLY \`style.fill: "${palette.entityFill}"\`** — no style.stroke
 - **ONLY use valid style keywords** - refer to the official list in section 4
 - Avoid excessive visual effects (shadows, animations) unless specifically requested
 - Keep connection labels concise and meaningful
@@ -935,10 +937,11 @@ direction: right
 ## 11. Quality Checklist
 
 Before finalizing D2 code, verify:
-- [ ] **MANDATORY**: All nodes have semantic colors from the Active Color Palette (EXCEPT class shapes - see below)
-- [ ] **MANDATORY**: Class shapes (shape: class) must NEVER have color styling (no style.fill or style.stroke)
+- [ ] **MANDATORY**: All nodes have semantic colors from the Active Color Palette
+- [ ] **MANDATORY**: \`sql_table\` shapes use \`style.fill: "${palette.entityFill}"\` only — never style.stroke
+- [ ] **MANDATORY**: \`class\` shapes use \`style.fill: "${palette.entityFill}"\` only — no stroke, no semantic fills
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
-- [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error)
+- [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error/Entity)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
 - [ ] **MANDATORY**: No hex values outside of the Active Color Palette are used
 - [ ] Connections have meaningful labels
