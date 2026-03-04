@@ -17,7 +17,7 @@ import { useDiagramThemePalette } from '@/context/DiagramThemeContext';
 import { useRecentColors } from '@/hooks/useRecentColors';
 import type { ColorThemePalette } from '@/config/color-themes';
 
-/** Extracts the 5 semantic fill colors from the active theme palette */
+/** Extracts the semantic fill colors from the active theme palette */
 function getThemeFills(palette: ColorThemePalette): { fill: string; stroke: string; label: string }[] {
   return [
     { fill: palette.primaryFill,   stroke: palette.primaryStroke,   label: 'Primary'   },
@@ -25,6 +25,7 @@ function getThemeFills(palette: ColorThemePalette): { fill: string; stroke: stri
     { fill: palette.successFill,   stroke: palette.successStroke,   label: 'Success'   },
     { fill: palette.warningFill,   stroke: palette.warningStroke,   label: 'Warning'   },
     { fill: palette.errorFill,     stroke: palette.errorStroke,     label: 'Error'     },
+    { fill: palette.entityFill,    stroke: palette.borderSubtle,    label: 'Entity'    },
   ];
 }
 

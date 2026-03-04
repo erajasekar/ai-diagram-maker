@@ -96,9 +96,17 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
     return config.features.defaultColorTheme;
   });
-  const [diagramColorMode, setDiagramColorMode] = useState<'light' | 'dark'>(
-    ((initialDiagram as any)?.colorMode as 'light' | 'dark' | null | undefined) ?? 'light'
-  );
+  // Use a lazy initializer so the correct mode is available on the very first render,
+  // mirroring selectedColorTheme. DB value takes precedence; new/legacy diagrams fall back to localStorage.
+  const [diagramColorMode, setDiagramColorMode] = useState<'light' | 'dark'>(() => {
+    const dbMode = (initialDiagram as any)?.colorMode as 'light' | 'dark' | null | undefined;
+    if (dbMode === 'light' || dbMode === 'dark') return dbMode;
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(DIAGRAM_COLOR_MODE_STORAGE_KEY) as 'light' | 'dark' | null;
+      if (stored === 'light' || stored === 'dark') return stored;
+    }
+    return 'light';
+  });
   const colorThemePalette = getThemeById(selectedColorTheme)[diagramColorMode];
   const canvasBg = colorThemePalette.canvasBg;
   const router = useRouter();
@@ -153,11 +161,22 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   useEffect(() => {
     if (initialDiagram) {
       const dbThemeId = (initialDiagram as any).colorThemeId ?? null;
-      const dbMode = ((initialDiagram as any).colorMode as 'light' | 'dark' | null | undefined) ?? 'light';
+      const dbMode = (initialDiagram as any).colorMode as 'light' | 'dark' | null | undefined;
       setDiagramColorThemeId(dbThemeId);
       if (dbThemeId) {
         setSelectedColorTheme(dbThemeId);
-        setDiagramColorMode(dbMode);
+        if (dbMode === 'light' || dbMode === 'dark') {
+          // DB has an explicit mode — use it as the source of truth
+          setDiagramColorMode(dbMode);
+        } else {
+          // DB has no colorMode (legacy diagram) — preserve the user's localStorage preference
+          const storedMode = typeof window !== 'undefined'
+            ? localStorage.getItem(DIAGRAM_COLOR_MODE_STORAGE_KEY) as 'light' | 'dark' | null
+            : null;
+          if (storedMode === 'light' || storedMode === 'dark') {
+            setDiagramColorMode(storedMode);
+          }
+        }
       }
     } else {
       // New diagram — reset to no tracked theme (will be set on first save)
@@ -165,15 +184,24 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [initialDiagram]);
 
-  // Hydrate color theme/mode from localStorage on mount — only when diagram has no DB-tracked theme
+  // Hydrate color theme/mode from localStorage on mount.
+  // - selectedColorTheme: only update from localStorage if diagram has no DB-tracked theme (DB is source of truth).
+  // - diagramColorMode: update from localStorage unless the diagram has an explicit colorMode in DB.
+  //   This handles legacy diagrams that have a colorThemeId but no stored colorMode.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if ((initialDiagram as any)?.colorThemeId) return; // DB value already used in initial state
 
     const storedTheme = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
     const storedMode = localStorage.getItem(DIAGRAM_COLOR_MODE_STORAGE_KEY) as 'light' | 'dark' | null;
-    if (storedTheme) setSelectedColorTheme(storedTheme);
-    if (storedMode === 'light' || storedMode === 'dark') setDiagramColorMode(storedMode);
+
+    if (!(initialDiagram as any)?.colorThemeId && storedTheme) {
+      setSelectedColorTheme(storedTheme);
+    }
+
+    const dbMode = (initialDiagram as any)?.colorMode as 'light' | 'dark' | null | undefined;
+    if (dbMode !== 'light' && dbMode !== 'dark' && (storedMode === 'light' || storedMode === 'dark')) {
+      setDiagramColorMode(storedMode);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

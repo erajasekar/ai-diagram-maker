@@ -4,6 +4,10 @@
  */
 
 import type { CustomUIMessage } from '@/types/message-metadata';
+import { DEFAULT_THEME } from '@/config/color-themes';
+
+// Use entity fill from theme for ERD and class diagram mocks
+const ENTITY_FILL = DEFAULT_THEME.light.entityFill;
 
 export interface ToolCallArgs {
   d2Code?: string;
@@ -1006,6 +1010,7 @@ title: {
 
 User: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +userId: string
   +username: string
   +email: string
@@ -1020,6 +1025,7 @@ User: {
 
 Post: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +postId: string
   +caption: string
   +imageUrl: string
@@ -1034,6 +1040,7 @@ Post: {
 
 Comment: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +commentId: string
   +text: string
   +timestamp: DateTime
@@ -1044,6 +1051,7 @@ Comment: {
 
 Follow: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +followId: string
   +followDate: DateTime
   +follow(): bool
@@ -1052,6 +1060,7 @@ Follow: {
 
 Story: {
   shape: class
+  style.fill: "${ENTITY_FILL}"
   +storyId: string
   +mediaUrl: string
   +expiryTime: DateTime
@@ -1107,7 +1116,7 @@ title: {
 # Users table
 users: {
   shape: sql_table
-  style.fill: "#0A0F25"
+  style.fill: "${ENTITY_FILL}"
   id: int {constraint: primary_key}
   username1: varchar(50) {constraint: unique}
   email: varchar(100) {constraint: unique}
@@ -1121,7 +1130,7 @@ users: {
 # Posts table
 posts: {
   shape: sql_table
-  style.fill: "#0A0F25"
+  style.fill: "${ENTITY_FILL}"
   id: int {constraint: primary_key}
   user_id: int {constraint: foreign_key}
   title: varchar(200)
@@ -1136,7 +1145,7 @@ posts: {
 # Comments table
 comments: {
   shape: sql_table
-  style.fill: "#0A0F25"
+  style.fill: "${ENTITY_FILL}"
   id: int {constraint: primary_key}
   post_id: int {constraint: foreign_key}
   user_id: int {constraint: foreign_key}
@@ -1177,6 +1186,105 @@ relationship_notes: {
 }
 
 direction: right
+\`\`\`
+`,
+    delayMs: 100
+  },
+  {
+    id: "code-examples-binary-search",
+    prompt: "diagram for code examples",
+    response: `Here's a diagram showcasing Binary Search code examples across multiple languages using D2's code block and markdown features.
+
+\`\`\`d2
+direction: right
+
+title: {
+  label: Binary Search — Code Examples
+  near: top-center
+  style.fill: "#E9D8FD"
+  style.stroke: "#E2E8F0"
+  style.font-color: "#2D3748"
+}
+
+js: |javascript
+  function binarySearch(arr, target) {
+    let left = 0, right = arr.length - 1;
+    while (left <= right) {
+      const mid = Math.floor((left + right) / 2);
+      if (arr[mid] === target) return mid;
+      else if (arr[mid] < target) left = mid + 1;
+      else right = mid - 1;
+    }
+    return -1;
+  }
+|
+
+py: |python
+  def binary_search(arr, target):
+      left, right = 0, len(arr) - 1
+      while left <= right:
+          mid = (left + right) // 2
+          if arr[mid] == target:
+              return mid
+          elif arr[mid] < target:
+              left = mid + 1
+          else:
+              right = mid - 1
+      return -1
+|
+
+go: |go
+  func binarySearch(arr []int, target int) int {
+      left, right := 0, len(arr)-1
+      for left <= right {
+          mid := (left + right) / 2
+          if arr[mid] == target {
+              return mid
+          } else if arr[mid] < target {
+              left = mid + 1
+          } else {
+              right = mid - 1
+          }
+      }
+      return -1
+  }
+|
+
+java: {
+  shape: rectangle
+  style.fill: "#E9D8FD"
+  style.stroke: "#276749"
+  label: |md
+  ## Java — Binary Search
+
+  \`\`\`java
+  public static int binarySearch(int[] arr, int target) {
+      int left = 0, right = arr.length - 1;
+      while (left <= right) {
+          int mid = (left + right) / 2;
+          if (arr[mid] == target) return mid;
+          else if (arr[mid] < target) left = mid + 1;
+          else right = mid - 1;
+      }
+      return -1;
+  }
+  \`\`\`
+
+  ### How it works:
+  1. **Initialize** \`left = 0\`, \`right = last index\`
+  2. **Loop** while the search space is valid (\`left <= right\`)
+  3. **Midpoint** calculated as \`(left + right) / 2\`
+  4. **Compare** \`arr[mid]\` with \`target\`:
+     - ✅ **Match** → return \`mid\` (index found)
+     - ➡️ **Too small** → move \`left\` to \`mid + 1\`
+     - ⬅️ **Too large** → move \`right\` to \`mid - 1\`
+  5. **Not found** → return \`-1\`
+
+  ### Complexity:
+  - ⏱ **Time**: O(log n)
+  - 🧠 **Space**: O(1)
+  |
+}
 \`\`\`
 `,
     delayMs: 100

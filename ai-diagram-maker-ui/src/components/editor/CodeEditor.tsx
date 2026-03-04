@@ -135,8 +135,15 @@ export const CodeEditor = ({
     setIsEditorReady(true);
   };
 
-  // Listen for theme changes from ThemeToggle button
+  // Listen for theme changes from ThemeToggle button and sync initial theme from DOM/localStorage
   useEffect(() => {
+    // Sync with actual UI theme on mount (fixes editor showing light theme when app is dark after switching to code view)
+    const stored = typeof localStorage !== 'undefined' && localStorage.getItem('ai-diagram-maker-theme') as 'light' | 'dark' | null;
+    const resolved: 'light' | 'dark' = stored === 'dark' || stored === 'light'
+      ? stored
+      : (typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    setCurrentTheme(resolved);
+
     const handleThemeChange = (e: Event) => {
       const customEvent = e as CustomEvent<'light' | 'dark'>;
       setCurrentTheme(customEvent.detail);
