@@ -9,7 +9,9 @@ export {
   findMatchingEdgeElements,
   findShapeFromIcon,
   clearDiagramHighlights,
+  clearDropTargetHighlight,
   applyShapeHighlight,
   applyEdgeHighlight,
   applyIconHighlight,
+  applyDropTargetHighlight,
 } from './highlight';

@@ -3,7 +3,7 @@
 import React, { useState, useLayoutEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
-import { findMatchingShapeElements, findShapeFromIcon } from "@/lib/svg-element-selection";
+import { findMatchingShapeElements, findShapeFromIcon, clearDropTargetHighlight, applyDropTargetHighlight } from "@/lib/svg-element-selection";
 import { getNodeIdFromSvgElement } from "@/lib/d2-parser/svg-node-mapper";
 import { isEdgePattern } from "@/lib/d2-parser/parser/arrow-detection-utils";
 import { extractIdsFromClasses } from "@/lib/svg-element-selection";
@@ -55,6 +55,8 @@ export function NodePlusHandle({
 }: NodePlusHandleProps) {
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  /** Ref: node ID we currently highlight as drop target (so we only clear/apply when it changes) */
+  const dropTargetRef = useRef<string | null>(null);
   /** Viewport coords for drag preview line: from node bottom-center to pointer */
   const [dragLine, setDragLine] = useState<{ startX: number; startY: number; endX: number; endY: number } | null>(null);
   const dragStartRef = useRef<{ x: number; y: number; sourceNodeId: string } | null>(null);
@@ -145,7 +147,51 @@ export function NodePlusHandle({
     setDragLine((prev) =>
       prev ? { ...prev, endX: e.clientX, endY: e.clientY } : null
     );
-  }, []);
+
+    const wrapper = svgWrapperRef.current;
+    if (!wrapper) return;
+
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el) {
+      clearDropTargetHighlight(wrapper);
+      dropTargetRef.current = null;
+      return;
+    }
+
+    let nodeId: string | null = null;
+    let current: Element | null = el;
+    while (current && current !== wrapper) {
+      const ids = extractIdsFromClasses(current as HTMLElement);
+      const nodeIds = ids.filter((id) => !isEdgePattern(id));
+      if (nodeIds.length > 0) {
+        nodeId = nodeIds[0];
+        break;
+      }
+      current = current.parentElement;
+    }
+
+    const sourceNodeId = dragStartRef.current.sourceNodeId;
+    const cleanTarget = nodeId?.split("::")[0]?.trim() ?? null;
+    const isValidTarget = cleanTarget && cleanTarget !== sourceNodeId;
+
+    if (!isValidTarget) {
+      clearDropTargetHighlight(wrapper);
+      dropTargetRef.current = null;
+      return;
+    }
+
+    if (cleanTarget === dropTargetRef.current) return;
+
+    clearDropTargetHighlight(wrapper);
+    dropTargetRef.current = cleanTarget;
+
+    let shapeEls = findMatchingShapeElements(wrapper, cleanTarget);
+    if (shapeEls.length === 0) {
+      const fallback = findShapeFromIcon(wrapper, cleanTarget, getNodeIdFromSvgElement);
+      if (fallback) shapeEls = [fallback];
+    }
+    shapeEls.forEach(applyDropTargetHighlight);
+  }, [svgWrapperRef]);
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
@@ -155,6 +201,12 @@ export function NodePlusHandle({
       dragStartRef.current = null;
       setIsDragging(false);
       setDragLine(null);
+
+      const wrapper = svgWrapperRef.current;
+      if (wrapper) {
+        clearDropTargetHighlight(wrapper);
+        dropTargetRef.current = null;
+      }
 
       if (!start) return;
 
@@ -166,7 +218,6 @@ export function NodePlusHandle({
         return;
       }
 
-      const wrapper = svgWrapperRef.current;
       if (!wrapper) return;
 
       const el = document.elementFromPoint(e.clientX, e.clientY);

@@ -27,6 +27,7 @@ function getHighlightFilter(color: string): string {
 
 const HIGHLIGHT_CLASS_SHAPE = 'diagram-shape-highlighted';
 const HIGHLIGHT_CLASS_EDGE = 'diagram-edge-highlighted';
+const HIGHLIGHT_CLASS_DROP_TARGET = 'diagram-drop-target-highlighted';
 
 /** Normalize selected id for comparison (strip ::label for edge matching) */
 function normalizeForMatch(id: string): string {
@@ -183,15 +184,15 @@ export function findMatchingEdgeElements(
   return results;
 }
 
-/** Remove all diagram highlights (shape and edge) */
+/** Remove all diagram highlights (shape, edge, and drop-target) */
 export function clearDiagramHighlights(wrapper: HTMLElement): void {
   // Remove injected highlighter-pen clone elements for edges
   wrapper.querySelectorAll('[data-diagram-highlight-clone]').forEach((el) => el.remove());
 
-  const selectors = [`.${HIGHLIGHT_CLASS_SHAPE}`, `.${HIGHLIGHT_CLASS_EDGE}`, '.icon-highlighted'];
+  const selectors = [`.${HIGHLIGHT_CLASS_SHAPE}`, `.${HIGHLIGHT_CLASS_EDGE}`, '.icon-highlighted', `.${HIGHLIGHT_CLASS_DROP_TARGET}`];
   for (const sel of selectors) {
     wrapper.querySelectorAll(sel).forEach((el) => {
-      el.classList.remove(HIGHLIGHT_CLASS_SHAPE, HIGHLIGHT_CLASS_EDGE, 'icon-highlighted');
+      el.classList.remove(HIGHLIGHT_CLASS_SHAPE, HIGHLIGHT_CLASS_EDGE, 'icon-highlighted', HIGHLIGHT_CLASS_DROP_TARGET);
       const style = (el as HTMLElement).style;
       style.outline = '';
       style.outlineOffset = '';
@@ -205,6 +206,52 @@ export function clearDiagramHighlights(wrapper: HTMLElement): void {
         (parent as HTMLElement).style.filter = '';
       }
     });
+  }
+}
+
+/** Remove only the connection drop-target highlight (used when drag ends or target changes) */
+export function clearDropTargetHighlight(wrapper: HTMLElement): void {
+  wrapper.querySelectorAll(`.${HIGHLIGHT_CLASS_DROP_TARGET}`).forEach((el) => {
+    el.classList.remove(HIGHLIGHT_CLASS_DROP_TARGET);
+    const style = (el as HTMLElement).style;
+    style.outline = '';
+    style.outlineOffset = '';
+    style.filter = '';
+    style.stroke = '';
+    style.strokeWidth = '';
+    const parent = el.parentElement;
+    if (parent?.tagName.toLowerCase() === 'g') {
+      (parent as HTMLElement).style.filter = '';
+    }
+  });
+}
+
+/** Read --ring CSS variable for drop-target highlight (distinct from selection --primary) */
+function getDropTargetColor(): string {
+  if (typeof document === 'undefined') return 'oklch(0.49 0.12 260)';
+  const val = getComputedStyle(document.documentElement).getPropertyValue('--ring').trim();
+  return val || 'oklch(0.49 0.12 260)';
+}
+
+/** Apply drop-target highlight (e.g. when dragging a connection over a node — Mermaid-style) */
+export function applyDropTargetHighlight(el: Element): void {
+  const html = el as HTMLElement;
+  const tag = (el as Element).tagName?.toLowerCase();
+  html.classList.add(HIGHLIGHT_CLASS_DROP_TARGET);
+
+  const color = getDropTargetColor();
+  html.style.filter = getHighlightFilter(color);
+  html.style.outline = `${DIAGRAM_HIGHLIGHT_WIDTH}px dashed ${color}`;
+  html.style.outlineOffset = `${DIAGRAM_HIGHLIGHT_WIDTH}px`;
+
+  if (tag === 'g') {
+    html.style.overflow = 'visible';
+    const shape = el.querySelector(SHAPE_SELECTOR) as SVGElement | null;
+    if (shape) {
+      shape.classList.add(HIGHLIGHT_CLASS_DROP_TARGET);
+      shape.style.stroke = color;
+      shape.style.strokeWidth = String(DIAGRAM_HIGHLIGHT_WIDTH);
+    }
   }
 }
 
