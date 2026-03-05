@@ -331,9 +331,9 @@ async function main() {
   };
   const trend = computeTrendComparison(tempEntry, existingEntries);
 
-  const reportMarkdown = generateMarkdownReport(run, trend);
+  const reportMarkdown = generateMarkdownReport(run, trend, range.dateLabel);
 
-  // Save raw conversations JSON for potential re-analysis (gitignored)
+  // Save raw conversations JSON for potential re-analysis and debugging (gitignored)
   const rawConversationsJson = JSON.stringify(
     fetchResult.conversations.map((c) => ({
       id: c.conversationId,
@@ -342,7 +342,10 @@ async function main() {
       goal: c.userGoal,
       creditUsagePct: Math.round(c.creditUsagePct),
       prompt: c.prompt,
+      llmResponse: c.llmResponse,
       error: c.errorMessage,
+      modelUsed: c.modelUsed,
+      conversationDate: c.conversationDate,
     })),
     null,
     2

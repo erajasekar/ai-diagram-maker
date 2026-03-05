@@ -38,6 +38,7 @@ function formatConversationsForPrompt(conversations: ConversationRecord[]): stri
       const responseText = truncate(c.llmResponse, MAX_RESPONSE_CHARS);
       const errorText = c.errorMessage ? `  ERROR: ${truncate(c.errorMessage, 150)}` : '';
       const context = [
+        `id=${c.conversationId}`,
         c.userRole ? `role=${c.userRole}` : null,
         c.userGoal ? `goal=${c.userGoal}` : null,
         c.creditUsagePct > 0 ? `credits=${Math.round(c.creditUsagePct)}%` : null,
@@ -46,7 +47,7 @@ function formatConversationsForPrompt(conversations: ConversationRecord[]): stri
         .join(', ');
 
       return [
-        `[${i + 1}] ${context ? `(${context})` : ''}`,
+        `[${i + 1}] (${context})`,
         `  USER: ${promptText}`,
         responseText ? `  AI: ${responseText}` : '',
         errorText,

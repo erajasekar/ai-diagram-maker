@@ -82,6 +82,9 @@ export interface StatisticalMetrics {
 // ---------------------------------------------------------------------------
 
 export const QualityEvaluationSchema = z.object({
+  diagramId: z.string().optional().describe('Source diagram ID for traceability'),
+  diagramTitle: z.string().optional().describe('Source diagram title for traceability'),
+
   qualityScore: z
     .number()
     .int()

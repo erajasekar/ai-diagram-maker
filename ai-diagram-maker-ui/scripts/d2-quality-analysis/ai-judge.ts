@@ -28,12 +28,12 @@ const SYNTHESIS_MAX_TOKENS = 8192;
 function formatThreadForPrompt(thread: DiagramThread): string {
   const lines: string[] = [];
 
-  lines.push(`DIAGRAM: "${thread.diagramTitle}" (id: ${thread.diagramId})`);
+  lines.push(`DIAGRAM: "${thread.diagramTitle}" (diagramId: ${thread.diagramId})`);
   lines.push('');
 
   // Initial user request
   const initial = thread.conversations[0];
-  lines.push('--- INITIAL USER REQUEST ---');
+  lines.push(`--- INITIAL USER REQUEST (conversationId: ${initial.conversationId}) ---`);
   lines.push(initial.prompt);
   lines.push('');
 
@@ -67,7 +67,7 @@ function formatThreadForPrompt(thread: DiagramThread): string {
   if (followUps.length > 0) {
     lines.push(`--- USER FOLLOW-UP MESSAGES (${followUps.length} total — indicate quality issues with initial D2) ---`);
     followUps.forEach((c, i) => {
-      lines.push(`[Follow-up ${i + 1}]: ${c.prompt}`);
+      lines.push(`[Follow-up ${i + 1}] (conversationId: ${c.conversationId}): ${c.prompt}`);
       if (c.errorMessage) {
         lines.push(`  [Error]: ${c.errorMessage}`);
       }
@@ -146,7 +146,11 @@ Be concrete and actionable.`;
     `  [${threadIndex + 1}] "${thread.diagramTitle.slice(0, 40)}" — score: ${result.object.qualityScore}/10, issues: ${result.object.issues.length}`
   );
 
-  return result.object;
+  return {
+    ...result.object,
+    diagramId: thread.diagramId,
+    diagramTitle: thread.diagramTitle,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -343,6 +347,8 @@ export async function runJudge(options: RunJudgeOptions): Promise<RunJudgeResult
         console.error(`  ✗ Thread ${idx + 1} failed: ${errMsg}`);
         // Insert a minimal fallback evaluation so the synthesis still runs
         evaluations[idx] = {
+          diagramId: threads[idx].diagramId,
+          diagramTitle: threads[idx].diagramTitle,
           qualityScore: 1,
           syntaxValid: false,
           relevanceScore: 1,

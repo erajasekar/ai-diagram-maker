@@ -44,7 +44,8 @@ function trendArrow(delta: number | null, lowerIsBetter = false): string {
 
 export function generateMarkdownReport(
   run: AnalysisRun,
-  trend: TrendComparison
+  trend: TrendComparison,
+  dateLabel: string
 ): string {
   const { analysis, stats, period, metadata } = run;
   const lines: string[] = [];
@@ -217,6 +218,22 @@ export function generateMarkdownReport(
     longTerm.forEach((a) => lines.push(`- [ ] ${a}`));
     lines.push('');
   }
+
+  // ---- Source Data Reference ----
+  lines.push('---');
+  lines.push('');
+  lines.push('## Source Data Reference');
+  lines.push('');
+  lines.push('To investigate a specific finding, look up the conversation ID in the raw data file:');
+  lines.push('');
+  lines.push('```');
+  lines.push(`data/conversion-analysis/${dateLabel}/conversations.json`);
+  lines.push('```');
+  lines.push('');
+  lines.push('Each entry contains: `id`, `userId`, `prompt`, `llmResponse`, `error`, `modelUsed`, `conversationDate`');
+  lines.push('');
+  lines.push('The conversation IDs referenced in findings above (format: `id=<uuid>`) can be searched directly in this file.');
+  lines.push('');
 
   // ---- Metadata ----
   lines.push('---');

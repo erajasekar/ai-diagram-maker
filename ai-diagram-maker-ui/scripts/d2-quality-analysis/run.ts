@@ -320,7 +320,7 @@ async function main() {
   };
   const trend = computeTrendComparison(tempEntry, existingEntries);
 
-  const reportMarkdown = generateMarkdownReport(run, trend);
+  const reportMarkdown = generateMarkdownReport(run, trend, range.dateLabel);
 
   // Save raw diagram threads (gitignored — may contain user code)
   const rawDiagramsJson = JSON.stringify(
@@ -330,9 +330,22 @@ async function main() {
       title: t.diagramTitle,
       followUpCount: t.followUpCount,
       hasCompilationError: t.hasCompilationError,
-      conversationCount: t.conversations.length,
-      revisionCount: t.revisions.length,
-      initialPrompt: t.conversations[0]?.prompt,
+      conversations: t.conversations.map((c) => ({
+        id: c.conversationId,
+        turnIndex: c.turnIndex,
+        type: c.conversationType,
+        prompt: c.prompt,
+        llmResponse: c.llmResponse,
+        error: c.errorMessage,
+        createdAt: c.createdAt,
+      })),
+      revisions: t.revisions.map((r) => ({
+        id: r.revisionId,
+        version: r.version,
+        diagramCode: r.diagramCode,
+        compilationError: r.compilationError,
+        createdAt: r.createdAt,
+      })),
     })),
     null,
     2

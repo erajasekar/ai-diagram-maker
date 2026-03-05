@@ -43,7 +43,8 @@ function scoreLabel(score: number): string {
 
 export function generateMarkdownReport(
   run: AnalysisRun,
-  trend: TrendComparison
+  trend: TrendComparison,
+  dateLabel: string
 ): string {
   const { report, stats, period, metadata, evaluations } = run;
   const lines: string[] = [];
@@ -204,15 +205,33 @@ export function generateMarkdownReport(
   if (evaluations.length > 0) {
     lines.push('## Per-Thread Evaluation Summary');
     lines.push('');
-    lines.push('| # | Score | Syntax | Relevance | Completeness | Follow-up Needed | Issues |');
-    lines.push('|---|-------|--------|-----------|--------------|-----------------|--------|');
+    lines.push('| # | Diagram ID | Title | Score | Syntax | Relevance | Completeness | Follow-up Needed | Issues |');
+    lines.push('|---|------------|-------|-------|--------|-----------|--------------|-----------------|--------|');
     evaluations.forEach((e, i) => {
+      const idShort = e.diagramId ? `\`${e.diagramId.slice(0, 8)}…\`` : '—';
+      const title = (e.diagramTitle ?? 'Untitled').slice(0, 30);
       lines.push(
-        `| ${i + 1} | ${e.qualityScore}/10 | ${e.syntaxValid ? 'Yes' : 'No'} | ${e.relevanceScore}/5 | ${e.completenessScore}/5 | ${e.followUpAnalysis.neededCorrection ? 'Yes' : 'No'} | ${e.issues.length} |`
+        `| ${i + 1} | ${idShort} | ${title} | ${e.qualityScore}/10 | ${e.syntaxValid ? 'Yes' : 'No'} | ${e.relevanceScore}/5 | ${e.completenessScore}/5 | ${e.followUpAnalysis.neededCorrection ? 'Yes' : 'No'} | ${e.issues.length} |`
       );
     });
     lines.push('');
   }
+
+  // ---- Source Data Reference ----
+  lines.push('---');
+  lines.push('');
+  lines.push('## Source Data Reference');
+  lines.push('');
+  lines.push('To investigate a specific finding, look up the diagram or conversation ID in the raw data file:');
+  lines.push('');
+  lines.push('```');
+  lines.push(`data/d2-quality-analysis/${dateLabel}/diagrams.json`);
+  lines.push('```');
+  lines.push('');
+  lines.push('Each entry contains: `diagramId`, `conversations[].id`, `conversations[].prompt`, `conversations[].llmResponse`, `conversations[].error`, `revisions[].diagramCode`, `revisions[].compilationError`');
+  lines.push('');
+  lines.push('Diagram IDs in the per-thread table above (format: `diagramId: <uuid>`) can be searched directly in this file.');
+  lines.push('');
 
   // ---- Metadata ----
   lines.push('---');
