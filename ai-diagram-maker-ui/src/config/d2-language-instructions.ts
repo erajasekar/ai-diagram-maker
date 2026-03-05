@@ -138,6 +138,75 @@ connection.style.stroke-width: 3
 connection.style.stroke-dash: 5
 \`\`\`
 
+### Avoiding Redundant Parallel Edges
+
+**CRITICAL**: Never generate multiple separate connections between the same pair of nodes. Parallel edges create visual clutter, cause layout ambiguity, and make diagrams harder to read.
+
+#### Consolidation Rules
+1. **Single relationship type**: Merge into one edge with an aggregated or combined label.
+2. **Multiple distinct relationship types**: Use a semicolon-separated label on a single edge.
+3. **Genuinely distinct interaction paths**: Introduce an intermediate routing node to split and clarify the paths.
+
+\`\`\`d2
+# ❌ WRONG — 2 separate edges between the same two nodes
+agency -> candidate: "sends job description"
+agency -> candidate: "schedules interview"
+
+# ✅ CORRECT — option A: single consolidated label
+agency -> candidate: "job description; interview"
+
+# ✅ CORRECT — option B: intermediate routing node for distinct paths
+agency -> communication: "outreach"
+communication -> candidate: "job description"
+communication -> candidate_actions: "interview; offer; documents"
+\`\`\`
+
+\`\`\`d2
+# ❌ WRONG — duplicate data-flow edges
+service -> db: "write"
+service -> db: "read"
+service -> db: "delete"
+
+# ✅ CORRECT — one edge with aggregated label
+service -> db: "CRUD operations"
+
+# ✅ CORRECT — if read vs. write paths are semantically important
+service -> db: "read"
+service -> db_write: "write / delete"
+\`\`\`
+
+### Mandatory Edge Label Rules
+
+**CRITICAL**: Every primary connection between domain entities MUST have a non-empty, descriptive label. Empty labels (\`""\`) and whitespace-only labels (\`" "\`) are forbidden on primary edges — they destroy semantic clarity and make diagrams unreadable.
+
+#### Semantic Label Categories
+Choose the label that best describes the relationship type:
+
+| Relationship type | Example labels |
+|---|---|
+| Causal | \`leads to\`, \`causes\`, \`triggers\`, \`results in\` |
+| Temporal | \`then\`, \`followed by\`, \`after\`, \`initiates\` |
+| Hierarchical | \`contains\`, \`manages\`, \`owns\`, \`delegates to\` |
+| Data flow | \`sends\`, \`returns\`, \`queries\`, \`streams\` |
+| Control flow | \`calls\`, \`invokes\`, \`routes to\`, \`dispatches\` |
+| Dependency | \`depends on\`, \`uses\`, \`requires\` |
+
+\`\`\`d2
+# ❌ WRONG — empty and whitespace labels
+health -> performance: " "
+stress -> burnout: ""
+
+# ✅ CORRECT — descriptive semantic labels
+health -> performance: "improves"
+stress -> burnout: "leads to"
+user -> api: "HTTP Request"
+api -> db: "queries"
+decision -> branch_a: "yes"
+decision -> branch_b: "no"
+\`\`\`
+
+Derive labels from context: if two nodes are causally related, use \`leads to\` or \`causes\`; if one calls another, use \`calls\` or \`invokes\`; if data flows, name the data type (e.g. \`order data\`, \`JWT token\`).
+
 ## 4. Styling Guidelines
 
 ### Valid Style Keywords
@@ -322,6 +391,63 @@ backend_system: Backend System {
 
 frontend_system.ui -> backend_system.api: API Calls
 \`\`\`
+
+### Structural Grouping Threshold
+
+**MANDATORY**: When a diagram contains **more than 8 shapes**, you MUST group related elements into labeled containers. Flat top-level declarations for complex diagrams reduce readability and make the diagram harder to understand.
+
+#### Grouping Rules
+1. Identify the semantic categories present in the diagram (Actors, Process Steps, Decisions, Outcomes, Data Stores, External Systems, etc.).
+2. Create a container for each category.
+3. Use container nesting to represent phases or layers when applicable.
+4. Apply a subtle fill to containers so they are visually distinct from their child shapes.
+
+\`\`\`d2
+# ❌ WRONG — flat structure for a complex diagram with many shapes
+user: User { shape: person }
+recruiter: Recruiter { shape: person }
+hr_manager: HR Manager { shape: person }
+job_posting: Job Posting
+screening: Resume Screening
+interview_1: First Interview
+interview_2: Technical Interview
+offer: Offer Letter
+onboarding: Onboarding
+db: Candidate Database { shape: cylinder }
+
+# ✅ CORRECT — grouped into semantic containers
+actors: Actors {
+  style.fill: "${palette.primaryFill}"
+  user: Candidate { shape: person }
+  recruiter: Recruiter { shape: person }
+  hr_manager: HR Manager { shape: person }
+}
+
+process: Hiring Process {
+  style.fill: "${palette.secondaryFill}"
+  job_posting: Job Posting
+  screening: Resume Screening
+  interview_1: First Interview
+  interview_2: Technical Interview
+  offer: Offer Letter
+}
+
+outcomes: Outcomes {
+  style.fill: "${palette.successFill}"
+  onboarding: Onboarding
+  db: Candidate Database { shape: cylinder }
+}
+
+actors.recruiter -> process.job_posting: "creates"
+process.screening -> process.interview_1: "advances to"
+process.offer -> outcomes.onboarding: "triggers"
+\`\`\`
+
+Common container categories by diagram type:
+- **Process/Workflow**: Actors | Process Steps | Decisions | Outcomes
+- **Architecture**: Frontend | Backend | Data Layer | External Services
+- **Sequence/Timeline**: Phase 1 | Phase 2 | Phase 3
+- **Domain model**: Entities | Value Objects | Services | Repositories
 
 ### Direction Control
 \`\`\`d2
@@ -837,6 +963,15 @@ For sequence diagrams, apply semantic colors to all participants:
 - Avoid spaces in IDs: \`api_gateway\` not \`api gateway\`
 - Use consistent naming: camelCase OR snake_case, not mixed
 
+### Redundant Parallel Edges
+Never declare multiple edges between the same two nodes — consolidate into a single edge with a combined label, or introduce an intermediate routing node for genuinely distinct paths. See "Avoiding Redundant Parallel Edges" in Section 3 for full rules and examples.
+
+### Flat Structure for Complex Diagrams
+When a diagram has more than 8 shapes, never leave them as flat top-level declarations — group into semantic containers. See "Structural Grouping Threshold" in Section 5 for full rules and examples.
+
+### Empty or Meaningless Edge Labels
+Never use empty (\`""\`) or whitespace-only (\`" "\`) labels on primary connections. Every edge must have a descriptive label derived from context. See "Mandatory Edge Label Rules" in Section 3 for full rules and examples.
+
 ### Avoiding Overcomplication
 - Start simple, add complexity gradually
 - **Always apply basic styling (colors, shapes)** - this is mandatory, not over-styling
@@ -907,13 +1042,15 @@ direction: right
 
 Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: All nodes have semantic colors from the Active Color Palette
+- [ ] **MANDATORY**: Diagrams with >8 shapes use labeled containers to group elements by semantic role (Actors, Process Steps, Decisions, Outcomes, etc.)
 - [ ] **MANDATORY**: \`sql_table\` shapes use \`style.fill: "${palette.entityFill}"\` only — never style.stroke
 - [ ] **MANDATORY**: \`class\` shapes use \`style.fill: "${palette.entityFill}"\` only — no stroke, no semantic fills
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error/Entity)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
 - [ ] **MANDATORY**: No hex values outside of the Active Color Palette are used
-- [ ] Connections have meaningful labels
+- [ ] **MANDATORY**: All primary connections between domain entities have non-empty, descriptive labels — no empty strings or whitespace labels
+- [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
 - [ ] Layout direction supports readability
 - [ ] No syntax errors (colons, arrows, spacing)
 - [ ] Comments explain complex sections
