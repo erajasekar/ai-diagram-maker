@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { GripVertical, ImageUp, ImageOff, ImagePlus, Contrast, Activity, Trash2, FolderInput, FolderOutput, FolderMinus } from "lucide-react";
-import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
+import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
     Tooltip,
@@ -103,7 +103,7 @@ export function DiagramEditToolbar({
         isDragging.current = false;
     }, []);
 
-    // Build toolbar left content (grip only) — shown before the label so order is: grip | label | spacer | rest
+    // Build toolbar left content (grip only) — shown before the label so order is: grip | label | rest
     const toolbarLeft = selectedDiagramId && onCodeUpdate ? (
         <div
             className="flex items-center px-0.5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors touch-none"
@@ -116,12 +116,25 @@ export function DiagramEditToolbar({
         </div>
     ) : null;
 
-    // Build toolbar middle content: goes after label (and spacer). Groups: Image, Shadow/Animate/Delete, Container.
-    const toolbarMiddle = selectedDiagramId && onCodeUpdate ? (
+    // Icon group: add (when no icon), delete/remove (when has icon), change (when has icon) — order: add, delete, change
+    const toolbarIconGroup = selectedDiagramId && onCodeUpdate && showIconActions ? (
         <>
-            {/* Image group: add/change/remove icon — no separator between buttons */}
-            {showIconActions && (hasIcon ? (
+            {hasIcon ? (
                 <>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <ToolbarButton
+                                aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                onClick={onDeleteIcon}
+                            >
+                                <ImageOff />
+                            </ToolbarButton>
+                        </TooltipTrigger>
+                        <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                            {DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
+                        </TooltipContent>
+                    </Tooltip>
                     <Popover
                         open={isPickerOpen}
                         onOpenChange={(open) => {
@@ -144,7 +157,6 @@ export function DiagramEditToolbar({
                                 {DIAGRAM_EDIT_TOOLBAR.LABELS.CHANGE_ICON}
                             </TooltipContent>
                         </Tooltip>
-
                         <PopoverContent
                             className={DIAGRAM_EDIT_TOOLBAR.POPOVER_CLASS}
                             style={{
@@ -164,21 +176,6 @@ export function DiagramEditToolbar({
                             />
                         </PopoverContent>
                     </Popover>
-
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <ToolbarButton
-                                aria-label={DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
-                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                onClick={onDeleteIcon}
-                            >
-                                <ImageOff />
-                            </ToolbarButton>
-                        </TooltipTrigger>
-                        <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
-                            {DIAGRAM_EDIT_TOOLBAR.LABELS.REMOVE_ICON}
-                        </TooltipContent>
-                    </Tooltip>
                 </>
             ) : (
                 <Popover
@@ -203,7 +200,6 @@ export function DiagramEditToolbar({
                             {DIAGRAM_EDIT_TOOLBAR.LABELS.ADD_ICON}
                         </TooltipContent>
                     </Tooltip>
-
                     <PopoverContent
                         className={DIAGRAM_EDIT_TOOLBAR.POPOVER_CLASS}
                         style={{
@@ -223,12 +219,13 @@ export function DiagramEditToolbar({
                         />
                     </PopoverContent>
                 </Popover>
-            ))}
+            )}
+        </>
+    ) : null;
 
-            {/* Group separator before Shadow/Animate/Delete */}
-            {(showShadowButton || showAnimateButton || showDeleteButton) && <ToolbarSeparator className="mx-1 h-6" />}
-
-            {/* Shadow + Animate + Delete — no separator between */}
+    // After-shape group: shadow (and animate if needed)
+    const toolbarAfterShape = selectedDiagramId && (showShadowButton || showAnimateButton) ? (
+        <>
             {showShadowButton && onShadowToggle && (
                 <Tooltip>
                     <TooltipTrigger asChild>
@@ -245,7 +242,6 @@ export function DiagramEditToolbar({
                     </TooltipContent>
                 </Tooltip>
             )}
-
             {showAnimateButton && onAnimateToggle && (
                 <Tooltip>
                     <TooltipTrigger asChild>
@@ -262,28 +258,12 @@ export function DiagramEditToolbar({
                     </TooltipContent>
                 </Tooltip>
             )}
+        </>
+    ) : null;
 
-            {showDeleteButton && (onDeleteNode || onDeleteConnection) && (
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <ToolbarButton
-                            aria-label={onDeleteNode ? DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_NODE : DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_CONNECTION}
-                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                            onClick={onDeleteNode ?? onDeleteConnection}
-                        >
-                            <Trash2 className="size-4" />
-                        </ToolbarButton>
-                    </TooltipTrigger>
-                    <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
-                        {onDeleteNode ? DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_NODE : DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_CONNECTION}
-                    </TooltipContent>
-                </Tooltip>
-            )}
-
-            {/* Group separator before Container group */}
-            {(showMoveToContainerButton || showRemoveFromContainerButton || showDeleteContainerButton) && <ToolbarSeparator className="mx-1 h-6" />}
-
-            {/* Container group: move, remove, delete — no separator between */}
+    // Container group: move, remove, delete container
+    const toolbarContainerGroup = selectedDiagramId && (showMoveToContainerButton || showRemoveFromContainerButton || showDeleteContainerButton) ? (
+        <>
             {showMoveToContainerButton && onMoveToContainer && (
                 <Popover>
                     <Tooltip>
@@ -327,7 +307,6 @@ export function DiagramEditToolbar({
                     </PopoverContent>
                 </Popover>
             )}
-
             {showRemoveFromContainerButton && onRemoveFromContainer && (
                 <Tooltip>
                     <TooltipTrigger asChild>
@@ -343,7 +322,6 @@ export function DiagramEditToolbar({
                     </TooltipContent>
                 </Tooltip>
             )}
-
             {showDeleteContainerButton && onDeleteContainer && (
                 <Tooltip>
                     <TooltipTrigger asChild>
@@ -361,6 +339,24 @@ export function DiagramEditToolbar({
                 </Tooltip>
             )}
         </>
+    ) : null;
+
+    // End group: delete node/connection
+    const toolbarEnd = selectedDiagramId && showDeleteButton && (onDeleteNode || onDeleteConnection) ? (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <ToolbarButton
+                    aria-label={onDeleteNode ? DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_NODE : DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_CONNECTION}
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={onDeleteNode ?? onDeleteConnection}
+                >
+                    <Trash2 className="size-4" />
+                </ToolbarButton>
+            </TooltipTrigger>
+            <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                {onDeleteNode ? DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_NODE : DIAGRAM_EDIT_TOOLBAR.LABELS.DELETE_CONNECTION}
+            </TooltipContent>
+        </Tooltip>
     ) : null;
 
     // Build dynamic positioning style
@@ -389,7 +385,7 @@ export function DiagramEditToolbar({
                         "select-none flex items-center gap-0.5"
                     )}
                 >
-                    {/* Label first, then spacer, then toolbar middle (icon + container groups), then shape/color controls */}
+                    {/* Order: grip, label, icon group, shape+shadow, container, fill/stroke/width, delete */}
                     {selectedDiagramId && onCodeUpdate ? (
                         <BottomPropertiesPanel
                             d2Code={d2Code}
@@ -398,7 +394,10 @@ export function DiagramEditToolbar({
                             onCodeUpdate={onCodeUpdate}
                             embedded
                             toolbarLeft={toolbarLeft}
-                            toolbarMiddle={toolbarMiddle}
+                            toolbarIconGroup={toolbarIconGroup}
+                            toolbarAfterShape={toolbarAfterShape}
+                            toolbarContainerGroup={toolbarContainerGroup}
+                            toolbarEnd={toolbarEnd}
                         />
                     ) : null}
                 </Toolbar>

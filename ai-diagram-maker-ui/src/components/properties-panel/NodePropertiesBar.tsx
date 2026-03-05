@@ -36,6 +36,10 @@ export function NodePropertiesBar({
   onCodeUpdate,
   toolbarMiddle,
   toolbarLeft,
+  toolbarIconGroup,
+  toolbarAfterShape,
+  toolbarContainerGroup,
+  toolbarEnd,
   embeddedTriggerVariant,
 }: NodePropertiesBarProps) {
   const nodeData = element.data as D2Node;
@@ -119,10 +123,10 @@ export function NodePropertiesBar({
 
     return (
         <>
-            {/* When embedded with toolbarLeft (e.g. grip): show it first, then label */}
+            {/* 1. Grip */}
             {toolbarLeft !== undefined && toolbarLeft}
 
-            {/* Label input — after toolbarLeft when provided */}
+            {/* 2. Label */}
             <div className={LABEL_INPUT_CLASS}>
                 {hasMarkdownLabel ? (
                     <MarkdownEditDialog
@@ -144,75 +148,84 @@ export function NodePropertiesBar({
                 )}
             </div>
 
-            {/* When embedded: spacer then toolbar middle (icon/container groups), then shape/color controls */}
-            {toolbarMiddle !== undefined && (
-                <>
-                    <div className="flex-1 min-w-0" aria-hidden />
-                    {toolbarMiddle}
-                </>
+            {/* 3. Icon group (add, delete, change) */}
+            {toolbarIconGroup && toolbarIconGroup}
+
+            {/* Divider after icon group */}
+            {toolbarIconGroup && (shouldShowShapeSelector || toolbarAfterShape || toolbarContainerGroup || toolbarEnd) && (
+                <div className="w-px self-stretch min-h-6 bg-border mx-1" aria-hidden />
             )}
 
-      {/* Shape Selector - Icon with Tooltip */}
-      {shouldShowShapeSelector && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div>
-              <ShapeSelectPopover
-                value={shape}
-                onChange={handleShapeChange}
-                hideImageShape={!nodeData?.icon}
-                triggerVariant={embeddedTriggerVariant}
-              />
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
-            <p className="font-medium">Shape</p>
-          </TooltipContent>
-        </Tooltip>
-      )}
+            {/* 4. Shape + shadow/animate (toolbarAfterShape) */}
+            {shouldShowShapeSelector && (
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <div>
+                            <ShapeSelectPopover
+                                value={shape}
+                                onChange={handleShapeChange}
+                                hideImageShape={!nodeData?.icon}
+                                triggerVariant={embeddedTriggerVariant}
+                            />
+                        </div>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
+                        <p className="font-medium">Shape</p>
+                    </TooltipContent>
+                </Tooltip>
+            )}
+            {toolbarAfterShape && toolbarAfterShape}
 
-      {/* Group separator: shape | color group (fill, stroke, width) */}
-      {shouldShowShapeSelector && embeddedTriggerVariant && (
-        <div className="w-px self-stretch min-h-6 bg-border mx-1" aria-hidden />
-      )}
+            {/* Divider after shape group */}
+            {(shouldShowShapeSelector || toolbarAfterShape) && (
+                <div className="w-px self-stretch min-h-6 bg-border mx-1" aria-hidden />
+            )}
 
-      {/* Fill Color - Icon with Tooltip */}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div>
-            <ColorPickerPopover
-              value={fillColor}
-              onChange={handleFillChange}
-              label={styleUiMeta.fillLabel}
-              icon={<Paintbrush className="h-4 w-4" />}
-              triggerVariant={embeddedTriggerVariant}
-            />
-          </div>
-        </TooltipTrigger>
-        <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
-          <p className="font-medium">{styleUiMeta.fillLabel} color</p>
-        </TooltipContent>
-      </Tooltip>
+            {/* 5. Container group (move, remove, delete container) */}
+            {toolbarContainerGroup && toolbarContainerGroup}
 
-      {/* Stroke/Border Color - Icon with Tooltip (Row Color for ER, Body Color for class, Stroke Color for others) */}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div>
-            <ColorPickerPopover
-              value={strokeColor}
-              onChange={handleStrokeChange}
-              label={`${styleUiMeta.strokeLabel} Color`}
-              icon={<StrokeIcon className="h-4 w-4" />}
-              triggerVariant={embeddedTriggerVariant}
-            />
-          </div>
-        </TooltipTrigger>
-        <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
-          <p className="font-medium">{styleUiMeta.strokeLabel} Color</p>
-        </TooltipContent>
-      </Tooltip>
+            {/* Divider after container group */}
+            {toolbarContainerGroup && (
+                <div className="w-px self-stretch min-h-6 bg-border mx-1" aria-hidden />
+            )}
 
-            {/* Stroke Width - Icon with Tooltip */}
+            {/* 6. Fill color */}
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <div>
+                        <ColorPickerPopover
+                            value={fillColor}
+                            onChange={handleFillChange}
+                            label={styleUiMeta.fillLabel}
+                            icon={<Paintbrush className="h-4 w-4" />}
+                            triggerVariant={embeddedTriggerVariant}
+                        />
+                    </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
+                    <p className="font-medium">{styleUiMeta.fillLabel} color</p>
+                </TooltipContent>
+            </Tooltip>
+
+            {/* Stroke/Border color */}
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <div>
+                        <ColorPickerPopover
+                            value={strokeColor}
+                            onChange={handleStrokeChange}
+                            label={`${styleUiMeta.strokeLabel} Color`}
+                            icon={<StrokeIcon className="h-4 w-4" />}
+                            triggerVariant={embeddedTriggerVariant}
+                        />
+                    </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
+                    <p className="font-medium">{styleUiMeta.strokeLabel} Color</p>
+                </TooltipContent>
+            </Tooltip>
+
+            {/* Width */}
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
@@ -227,6 +240,14 @@ export function NodePropertiesBar({
                     <p className="font-medium">Width</p>
                 </TooltipContent>
             </Tooltip>
+
+            {/* Divider before delete */}
+            {toolbarEnd && (
+                <div className="w-px self-stretch min-h-6 bg-border mx-1" aria-hidden />
+            )}
+
+            {/* 7. Delete node (end) */}
+            {toolbarEnd && toolbarEnd}
         </>
     );
 }
