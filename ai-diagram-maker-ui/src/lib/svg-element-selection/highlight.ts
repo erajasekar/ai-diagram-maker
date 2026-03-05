@@ -69,7 +69,7 @@ function elementMatchesEdge(el: Element, edgeId: string): boolean {
   const ids = extractIdsFromClasses(el as HTMLElement);
   if (ids.length > 0) return matchesEdgeId(ids, edgeId);
   const parent = el.parentElement;
-  if (parent && parent !== el.closest('svg')) {
+  if (parent && parent !== (el.closest('svg') as Element | null)) {
     const parentIds = extractIdsFromClasses(parent as HTMLElement);
     if (parentIds.length > 0) return matchesEdgeId(parentIds, edgeId);
   }
