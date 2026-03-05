@@ -200,9 +200,6 @@ stress -> burnout: ""
 health -> performance: "improves"
 stress -> burnout: "leads to"
 user -> api: "HTTP Request"
-api -> db: "queries"
-decision -> branch_a: "yes"
-decision -> branch_b: "no"
 \`\`\`
 
 Derive labels from context: if two nodes are causally related, use \`leads to\` or \`causes\`; if one calls another, use \`calls\` or \`invokes\`; if data flows, name the data type (e.g. \`order data\`, \`JWT token\`).
