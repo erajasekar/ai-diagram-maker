@@ -1036,6 +1036,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const isElementSelected = !!selectedElement;
   const isSelectedNode = selectedElement?.type === 'node';
   const isSelectedEdge = selectedElement?.type === 'edge';
+  const isSelectedMarkdown = selectedElement?.type === 'markdown';
   const canShowIconActions = !!(
     d2Processor.selectedDiagramId &&
     isSelectedNode &&
@@ -1332,7 +1333,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             {viewMode === 'code'
               && d2Processor.selectedDiagramId
               && (d2Processor.selectedDiagramId !== lastIconUpdatedNodeId || isSelectedNode === false)
-              && (canShowIconActions || isSelectedNode || isSelectedEdge)
+              && (canShowIconActions || isSelectedNode || isSelectedEdge || isSelectedMarkdown)
               && (
                 <DiagramEditToolbar
                   selectedNodeId={d2Processor.selectedDiagramId}
