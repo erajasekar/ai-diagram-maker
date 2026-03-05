@@ -87,51 +87,63 @@ export const QualityEvaluationSchema = z.object({
 
   qualityScore: z
     .number()
-    .int()
-    .min(1)
+    .min(0)
     .max(10)
-    .describe('Overall quality score from 1 (very poor) to 10 (excellent)'),
+    .describe(
+      'Overall weighted quality score (0–10): (syntacticValidity × 0.35) + (semanticCorrectness × 0.25) + (styleValidity × 0.15) + (structuralQuality × 0.15) + (completenessAndIntent × 0.10)'
+    ),
 
   syntaxValid: z
     .boolean()
-    .describe('Whether the generated D2 code appears syntactically valid'),
-
-  relevanceScore: z
-    .number()
-    .int()
-    .min(1)
-    .max(5)
-    .describe('How well the D2 diagram matches the user\'s intent (1=irrelevant, 5=perfect match)'),
-
-  completenessScore: z
-    .number()
-    .int()
-    .min(1)
-    .max(5)
-    .describe('How complete the diagram is relative to what was requested (1=very incomplete, 5=fully complete)'),
+    .describe('Convenience boolean — true when syntacticValidity >= 7'),
 
   diagramTypeAppropriate: z
     .boolean()
     .describe('Whether the chosen diagram type/structure is appropriate for the user\'s request'),
 
+  syntacticValidity: z
+    .number()
+    .int()
+    .min(0)
+    .max(10)
+    .describe('Dimension 1 — Does the code follow D2 grammar rules without parse errors? (0=unparseable, 10=zero errors)'),
+
+  semanticCorrectness: z
+    .number()
+    .int()
+    .min(0)
+    .max(10)
+    .describe('Dimension 2 — Do references, connections, and cross-container paths make sense? (0=all broken, 10=fully correct)'),
+
+  styleValidity: z
+    .number()
+    .int()
+    .min(0)
+    .max(10)
+    .describe('Dimension 3 — Are all style.* properties valid for their element type and within allowed value ranges? (0=all invalid, 10=all valid)'),
+
+  structuralQuality: z
+    .number()
+    .int()
+    .min(0)
+    .max(10)
+    .describe('Dimension 4 — Is the D2 code well-organized, readable, and idiomatic? (0=unreadable, 10=excellent structure)'),
+
+  completenessAndIntent: z
+    .number()
+    .int()
+    .min(0)
+    .max(10)
+    .describe('Dimension 5 — Does the code represent a complete, renderable, meaningful diagram matching stated intent? (0=empty, 10=fully complete)'),
+
   issues: jsonCoerce(
     z.array(
       z.object({
         category: z
-          .enum([
-            'syntax_error',
-            'wrong_diagram_type',
-            'missing_elements',
-            'incorrect_relationships',
-            'poor_naming',
-            'incomplete_layout',
-            'style_issues',
-            'logic_error',
-            'other',
-          ])
-          .describe('Category of the issue'),
+          .enum(['syntax', 'semantic', 'style', 'quality'])
+          .describe('Error type: syntax=parse/grammar errors, semantic=reference/logic errors, style=invalid style properties, quality=poor practice'),
         description: z.string().describe('Concise description of the specific issue'),
-        severity: z.enum(['critical', 'high', 'medium', 'low']),
+        severity: z.enum(['critical', 'major', 'minor']),
       })
     ).default([])
   ).describe('List of specific issues found in the generated D2 code'),

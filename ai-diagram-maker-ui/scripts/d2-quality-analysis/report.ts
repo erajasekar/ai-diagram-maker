@@ -7,6 +7,9 @@ import type { TrendComparison } from './store';
 
 const SEVERITY_LABEL: Record<string, string> = {
   critical: 'CRITICAL',
+  major: 'MAJOR',
+  minor: 'MINOR',
+  // Legacy values for backward compat with stored analysis data
   high: 'HIGH',
   medium: 'MEDIUM',
   low: 'LOW',
@@ -104,20 +107,33 @@ export function generateMarkdownReport(
     const syntaxValidCount = evaluations.filter((e) => e.syntaxValid).length;
     const typeAppropriateCount = evaluations.filter((e) => e.diagramTypeAppropriate).length;
     const correctionNeededCount = evaluations.filter((e) => e.followUpAnalysis.neededCorrection).length;
-    const avgRelevance =
-      evaluations.reduce((s, e) => s + e.relevanceScore, 0) / evaluations.length;
-    const avgCompleteness =
-      evaluations.reduce((s, e) => s + e.completenessScore, 0) / evaluations.length;
+    const n = evaluations.length;
+
+    const avgSyntactic = evaluations.reduce((s, e) => s + e.syntacticValidity, 0) / n;
+    const avgSemantic = evaluations.reduce((s, e) => s + e.semanticCorrectness, 0) / n;
+    const avgStyle = evaluations.reduce((s, e) => s + e.styleValidity, 0) / n;
+    const avgStructure = evaluations.reduce((s, e) => s + e.structuralQuality, 0) / n;
+    const avgCompleteness = evaluations.reduce((s, e) => s + e.completenessAndIntent, 0) / n;
 
     lines.push('## Quality Breakdown');
     lines.push('');
-    lines.push('| Dimension | Score |');
-    lines.push('|-----------|-------|');
-    lines.push(`| Syntax valid | ${syntaxValidCount}/${evaluations.length} (${Math.round((syntaxValidCount / evaluations.length) * 100)}%) |`);
-    lines.push(`| Diagram type appropriate | ${typeAppropriateCount}/${evaluations.length} (${Math.round((typeAppropriateCount / evaluations.length) * 100)}%) |`);
-    lines.push(`| Avg relevance score | ${avgRelevance.toFixed(1)}/5 |`);
-    lines.push(`| Avg completeness score | ${avgCompleteness.toFixed(1)}/5 |`);
-    lines.push(`| Required follow-up correction | ${correctionNeededCount}/${evaluations.length} (${Math.round((correctionNeededCount / evaluations.length) * 100)}%) |`);
+    lines.push('### Dimension Scores (avg across all diagrams)');
+    lines.push('');
+    lines.push('| Dimension | Weight | Avg Score | Visual |');
+    lines.push('|-----------|--------|-----------|--------|');
+    lines.push(`| Syntactic Validity | 35% | ${avgSyntactic.toFixed(1)}/10 | ${scoreBar(avgSyntactic)} |`);
+    lines.push(`| Semantic Correctness | 25% | ${avgSemantic.toFixed(1)}/10 | ${scoreBar(avgSemantic)} |`);
+    lines.push(`| Style Validity | 15% | ${avgStyle.toFixed(1)}/10 | ${scoreBar(avgStyle)} |`);
+    lines.push(`| Structural Quality | 15% | ${avgStructure.toFixed(1)}/10 | ${scoreBar(avgStructure)} |`);
+    lines.push(`| Completeness & Intent | 10% | ${avgCompleteness.toFixed(1)}/10 | ${scoreBar(avgCompleteness)} |`);
+    lines.push('');
+    lines.push('### Validity Counts');
+    lines.push('');
+    lines.push('| Check | Result |');
+    lines.push('|-------|--------|');
+    lines.push(`| Syntax valid (syntacticValidity ≥ 7) | ${syntaxValidCount}/${n} (${Math.round((syntaxValidCount / n) * 100)}%) |`);
+    lines.push(`| Diagram type appropriate | ${typeAppropriateCount}/${n} (${Math.round((typeAppropriateCount / n) * 100)}%) |`);
+    lines.push(`| Required follow-up correction | ${correctionNeededCount}/${n} (${Math.round((correctionNeededCount / n) * 100)}%) |`);
     lines.push('');
   }
 
@@ -205,15 +221,17 @@ export function generateMarkdownReport(
   if (evaluations.length > 0) {
     lines.push('## Per-Thread Evaluation Summary');
     lines.push('');
-    lines.push('| # | Diagram ID | Title | Score | Syntax | Relevance | Completeness | Follow-up Needed | Issues |');
-    lines.push('|---|------------|-------|-------|--------|-----------|--------------|-----------------|--------|');
+    lines.push('| # | Diagram ID | Title | Score | Syn | Sem | Sty | Str | Cmp | Follow-up | Issues |');
+    lines.push('|---|------------|-------|-------|-----|-----|-----|-----|-----|-----------|--------|');
     evaluations.forEach((e, i) => {
       const idShort = e.diagramId ? `\`${e.diagramId.slice(0, 8)}…\`` : '—';
       const title = (e.diagramTitle ?? 'Untitled').slice(0, 30);
       lines.push(
-        `| ${i + 1} | ${idShort} | ${title} | ${e.qualityScore}/10 | ${e.syntaxValid ? 'Yes' : 'No'} | ${e.relevanceScore}/5 | ${e.completenessScore}/5 | ${e.followUpAnalysis.neededCorrection ? 'Yes' : 'No'} | ${e.issues.length} |`
+        `| ${i + 1} | ${idShort} | ${title} | ${e.qualityScore.toFixed(1)} | ${e.syntacticValidity} | ${e.semanticCorrectness} | ${e.styleValidity} | ${e.structuralQuality} | ${e.completenessAndIntent} | ${e.followUpAnalysis.neededCorrection ? 'Yes' : 'No'} | ${e.issues.length} |`
       );
     });
+    lines.push('');
+    lines.push('_Columns: Syn=Syntactic Validity, Sem=Semantic Correctness, Sty=Style Validity, Str=Structural Quality, Cmp=Completeness & Intent (all 0–10)_');
     lines.push('');
   }
 
