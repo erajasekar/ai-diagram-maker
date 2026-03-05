@@ -89,21 +89,23 @@ export function MarkdownEditDialog({ value, onChange, previewLabel }: MarkdownEd
                     {/* Split pane body */}
                     <div className="grid grid-cols-2 divide-x divide-border" style={{ height: '420px' }}>
                         {/* Left: source editor */}
-                        <div className="flex flex-col">
-                            <div className="px-4 py-2 border-b border-border bg-muted/30">
+                        <div className="flex flex-col min-h-0 overflow-hidden">
+                            <div className="px-4 py-2 border-b border-border bg-muted/30 shrink-0">
                                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                                     Markdown Source
                                 </span>
                             </div>
-                            <Textarea
-                                value={localValue}
-                                onChange={(e) => setLocalValue(e.target.value)}
-                                onKeyDown={handleKeyDown}
-                                placeholder="# Heading&#10;*italic*, **bold**&#10;&#10;Write markdown here..."
-                                className="flex-1 resize-none rounded-none border-0 font-mono text-sm focus-visible:ring-0 focus-visible:ring-offset-0 h-full"
-                                autoFocus
-                                spellCheck={false}
-                            />
+                            <div className="flex-1 min-h-0 overflow-hidden">
+                                <Textarea
+                                    value={localValue}
+                                    onChange={(e) => setLocalValue(e.target.value)}
+                                    onKeyDown={handleKeyDown}
+                                    placeholder="# Heading&#10;*italic*, **bold**&#10;&#10;Write markdown here..."
+                                    className="w-full h-full min-h-0 resize-none rounded-none border-0 font-mono text-sm focus-visible:ring-0 focus-visible:ring-offset-0 overflow-y-auto [field-sizing:fixed]"
+                                    autoFocus
+                                    spellCheck={false}
+                                />
+                            </div>
                         </div>
 
                         {/* Right: live preview */}
