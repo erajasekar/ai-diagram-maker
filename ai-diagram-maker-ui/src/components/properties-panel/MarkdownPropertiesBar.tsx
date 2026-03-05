@@ -22,6 +22,7 @@ export function MarkdownPropertiesBar({
     element,
     blockInfo,
     onCodeUpdate,
+    embeddedTriggerVariant,
 }: PropertiesBarProps) {
     const markdownData = element.data as D2MarkdownBlock;
 
@@ -78,6 +79,7 @@ export function MarkdownPropertiesBar({
                     onChange={handleFillChange}
                     label="Background"
                     icon={<Palette className="h-4 w-4" />}
+                    triggerVariant={embeddedTriggerVariant}
                   />
                 </div>
               </TooltipTrigger>
@@ -95,6 +97,7 @@ export function MarkdownPropertiesBar({
                     onChange={handleStrokeChange}
                     label="Border"
                     icon={<Frame className="h-4 w-4" />}
+                    triggerVariant={embeddedTriggerVariant}
                   />
                 </div>
               </TooltipTrigger>

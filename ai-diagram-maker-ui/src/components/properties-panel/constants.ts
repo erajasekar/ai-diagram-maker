@@ -77,6 +77,9 @@ export const PANEL_MAX_HEIGHT = '120px';
 /** Content container class when embedded */
 export const CONTENT_EMBEDDED_CLASS = 'px-2 py-1 max-w-[78vw]';
 
+/** Gap between toolbar segments when embedded (tighter so icons sit closer) */
+export const CONTENT_EMBEDDED_GAP_CLASS = 'gap-2';
+
 /** Content container class when not embedded */
 export const CONTENT_DEFAULT_CLASS = 'px-6 py-3';
 

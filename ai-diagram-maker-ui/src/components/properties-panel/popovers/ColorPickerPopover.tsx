@@ -79,6 +79,7 @@ export function ColorPickerPopover({
   onChange,
   label = 'Color',
   icon,
+  triggerVariant,
 }: ColorPickerPopoverProps) {
   const [customValue, setCustomValue] = useState(value);
   const palette = useDiagramThemePalette();
@@ -112,6 +113,7 @@ export function ColorPickerPopover({
       ariaLabel={label}
       contentClassName="w-[320px] p-3"
       triggerClassName="relative"
+      triggerVariant={triggerVariant}
       triggerExtra={
         <div
           className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border border-border"

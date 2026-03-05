@@ -12,7 +12,7 @@ import { PopoverOptionButton } from './PopoverOptionButton';
  *
  * Displays arrow types for edges
  */
-export function ArrowStylePopover({ value, onChange }: ArrowStylePopoverProps) {
+export function ArrowStylePopover({ value, onChange, triggerVariant }: ArrowStylePopoverProps) {
   const handleSelect = (arrowValue: string) => {
     onChange(arrowValue);
   };
@@ -22,6 +22,7 @@ export function ArrowStylePopover({ value, onChange }: ArrowStylePopoverProps) {
       icon={<MoveRight className="h-4 w-4" />}
       ariaLabel="Arrow Type"
       contentClassName="w-[200px] p-2"
+      triggerVariant={triggerVariant}
     >
       {({ close }) => (
         <div className="flex gap-2 justify-center">

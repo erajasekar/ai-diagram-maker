@@ -10,7 +10,7 @@ import { ShapeSelectPopover } from './popovers/ShapeSelectPopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
 import { MarkdownEditDialog } from './dialogs/MarkdownEditDialog';
 import { LabelEditDialog } from './dialogs/LabelEditDialog';
-import type { PropertiesBarProps } from './types';
+import type { NodePropertiesBarProps } from './types';
 import type { D2Node } from '@/lib/d2-parser/types';
 import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-panel-utils';
 import { usePropertySave } from './usePropertySave';
@@ -34,7 +34,10 @@ export function NodePropertiesBar({
   element,
   blockInfo,
   onCodeUpdate,
-}: PropertiesBarProps) {
+  toolbarMiddle,
+  toolbarLeft,
+  embeddedTriggerVariant,
+}: NodePropertiesBarProps) {
   const nodeData = element.data as D2Node;
   const hasMarkdownLabel = !!nodeData.markdownContent;
   const initialLabelValue = hasMarkdownLabel ? (nodeData.markdownContent ?? '') : (nodeData.label || '');
@@ -116,11 +119,10 @@ export function NodePropertiesBar({
 
     return (
         <>
-            {/* Label / Markdown editor:
-                - Markdown label → always use MarkdownEditDialog (split-pane with preview)
-                - Plain label > threshold → LabelEditDialog (spacious textarea)
-                - Plain label ≤ threshold → inline Input
-            */}
+            {/* When embedded with toolbarLeft (e.g. grip): show it first, then label */}
+            {toolbarLeft !== undefined && toolbarLeft}
+
+            {/* Label input — after toolbarLeft when provided */}
             <div className={LABEL_INPUT_CLASS}>
                 {hasMarkdownLabel ? (
                     <MarkdownEditDialog
@@ -142,6 +144,14 @@ export function NodePropertiesBar({
                 )}
             </div>
 
+            {/* When embedded: spacer then toolbar middle (icon/container groups), then shape/color controls */}
+            {toolbarMiddle !== undefined && (
+                <>
+                    <div className="flex-1 min-w-0" aria-hidden />
+                    {toolbarMiddle}
+                </>
+            )}
+
       {/* Shape Selector - Icon with Tooltip */}
       {shouldShowShapeSelector && (
         <Tooltip>
@@ -151,6 +161,7 @@ export function NodePropertiesBar({
                 value={shape}
                 onChange={handleShapeChange}
                 hideImageShape={!nodeData?.icon}
+                triggerVariant={embeddedTriggerVariant}
               />
             </div>
           </TooltipTrigger>
@@ -158,6 +169,11 @@ export function NodePropertiesBar({
             <p className="font-medium">Shape</p>
           </TooltipContent>
         </Tooltip>
+      )}
+
+      {/* Group separator: shape | color group (fill, stroke, width) */}
+      {shouldShowShapeSelector && embeddedTriggerVariant && (
+        <div className="w-px self-stretch min-h-6 bg-border mx-1" aria-hidden />
       )}
 
       {/* Fill Color - Icon with Tooltip */}
@@ -169,6 +185,7 @@ export function NodePropertiesBar({
               onChange={handleFillChange}
               label={styleUiMeta.fillLabel}
               icon={<Paintbrush className="h-4 w-4" />}
+              triggerVariant={embeddedTriggerVariant}
             />
           </div>
         </TooltipTrigger>
@@ -186,6 +203,7 @@ export function NodePropertiesBar({
               onChange={handleStrokeChange}
               label={`${styleUiMeta.strokeLabel} Color`}
               icon={<StrokeIcon className="h-4 w-4" />}
+              triggerVariant={embeddedTriggerVariant}
             />
           </div>
         </TooltipTrigger>
@@ -196,17 +214,18 @@ export function NodePropertiesBar({
 
             {/* Stroke Width - Icon with Tooltip */}
             <Tooltip>
-              <TooltipTrigger asChild>
-                <div>
-                  <StrokeWidthPopover
-                    value={strokeWidth}
-                    onChange={handleStrokeWidthChange}
-                  />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
-                <p className="font-medium">Width</p>
-              </TooltipContent>
+                <TooltipTrigger asChild>
+                    <div>
+                        <StrokeWidthPopover
+                            value={strokeWidth}
+                            onChange={handleStrokeWidthChange}
+                            triggerVariant={embeddedTriggerVariant}
+                        />
+                    </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
+                    <p className="font-medium">Width</p>
+                </TooltipContent>
             </Tooltip>
         </>
     );

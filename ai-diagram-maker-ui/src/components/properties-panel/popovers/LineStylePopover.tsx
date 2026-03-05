@@ -22,7 +22,7 @@ function LineStyleIcon({ value }: { value: string }) {
  *
  * Displays dash patterns with preview
  */
-export function LineStylePopover({ value, onChange }: LineStylePopoverProps) {
+export function LineStylePopover({ value, onChange, triggerVariant }: LineStylePopoverProps) {
   const handleSelect = (styleValue: string) => {
     onChange(styleValue);
   };
@@ -32,6 +32,7 @@ export function LineStylePopover({ value, onChange }: LineStylePopoverProps) {
       icon={<LineStyleIcon value={value} />}
       ariaLabel="Line Style"
       contentClassName="w-[180px] p-2"
+      triggerVariant={triggerVariant}
     >
       {({ close }) => (
         <div className="flex gap-2 justify-center">

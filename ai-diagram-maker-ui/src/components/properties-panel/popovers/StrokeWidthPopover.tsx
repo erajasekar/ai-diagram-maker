@@ -24,7 +24,7 @@ function StrokeWidthIcon({ value }: { value: string }) {
  *
  * Displays preset stroke widths with visual preview + custom input
  */
-export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps) {
+export function StrokeWidthPopover({ value, onChange, triggerVariant }: StrokeWidthPopoverProps) {
   const clampedValue = String(clampStrokeWidth(value));
   const [customValue, setCustomValue] = useState(clampedValue);
 
@@ -48,6 +48,7 @@ export function StrokeWidthPopover({ value, onChange }: StrokeWidthPopoverProps)
       icon={<StrokeWidthIcon value={clampedValue} />}
       ariaLabel="Stroke Width"
       contentClassName="w-[200px] p-3"
+      triggerVariant={triggerVariant}
     >
       {({ close }) => (
         <div className="space-y-3">

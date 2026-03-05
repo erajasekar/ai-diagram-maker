@@ -2,6 +2,7 @@
  * Type definitions for properties panel components
  */
 
+import type { ReactNode } from 'react';
 import type { D2Element } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '@/components/editor/hooks/useD2ElementParser';
 
@@ -12,6 +13,10 @@ export interface BottomPropertiesPanelProps {
   onCodeUpdate: (newCode: string) => void;
   diagramType?: string;
   embedded?: boolean;
+  /** When provided with embedded=true, inserted between label and shape/color controls (toolbar buttons) */
+  toolbarMiddle?: ReactNode;
+  /** When provided with embedded=true, rendered before the label (e.g. grip/drag handle). Order becomes: toolbarLeft, label, spacer, toolbarMiddle, shape/color */
+  toolbarLeft?: ReactNode;
 }
 
 export interface PropertiesBarProps {
@@ -19,6 +24,17 @@ export interface PropertiesBarProps {
   element: D2Element;
   blockInfo: BlockInfo;
   onCodeUpdate: (newCode: string) => void;
+  /** When set (e.g. 'ghost'), popover triggers use this variant for borderless toolbar look */
+  embeddedTriggerVariant?: 'outline' | 'ghost';
+  /** When provided (embedded toolbar), rendered before the label — e.g. grip for drag-to-reposition */
+  toolbarLeft?: ReactNode;
+}
+
+export interface NodePropertiesBarProps extends PropertiesBarProps {
+  /** When provided (embedded toolbar), render label first, then this content, then shape/color controls */
+  toolbarMiddle?: ReactNode;
+  /** When provided (embedded toolbar), render before the label so order is: toolbarLeft, label, spacer, toolbarMiddle, shape/color */
+  toolbarLeft?: ReactNode;
 }
 
 export interface PopoverTriggerButtonProps {
@@ -32,21 +48,25 @@ export interface ColorPickerPopoverProps {
   onChange: (value: string) => void;
   label?: string;
   icon?: React.ReactNode;
+  triggerVariant?: 'outline' | 'ghost';
 }
 
 export interface StrokeWidthPopoverProps {
   value: string;
   onChange: (value: string) => void;
+  triggerVariant?: 'outline' | 'ghost';
 }
 
 export interface LineStylePopoverProps {
   value: string;
   onChange: (value: string) => void;
+  triggerVariant?: 'outline' | 'ghost';
 }
 
 export interface ArrowStylePopoverProps {
   value: string;
   onChange: (value: string) => void;
+  triggerVariant?: 'outline' | 'ghost';
 }
 
 export interface ShapeSelectPopoverProps {
@@ -54,6 +74,7 @@ export interface ShapeSelectPopoverProps {
   onChange: (value: string) => void;
   /** When true, hide 'image' shape (D2 requires icon URL for shape: image) */
   hideImageShape?: boolean;
+  triggerVariant?: 'outline' | 'ghost';
 }
 
 export interface MarkdownEditPopoverProps {

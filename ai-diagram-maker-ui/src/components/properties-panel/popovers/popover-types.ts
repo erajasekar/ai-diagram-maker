@@ -30,6 +30,8 @@ export interface IconPopoverShellProps {
   triggerClassName?: string;
   /** Optional content rendered inside the trigger (e.g. color preview dot) */
   triggerExtra?: ReactNode;
+  /** Trigger button variant: 'outline' = bordered, 'ghost' = flat (no border). Default 'outline'. */
+  triggerVariant?: 'outline' | 'ghost';
   /** Optional override for popover side */
   side?: 'top' | 'right' | 'bottom' | 'left';
   /** Optional override for popover align */

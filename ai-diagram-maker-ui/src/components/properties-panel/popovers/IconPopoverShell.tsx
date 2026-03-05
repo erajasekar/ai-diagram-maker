@@ -16,6 +16,7 @@ export function IconPopoverShell({
   contentClassName,
   triggerClassName,
   triggerExtra,
+  triggerVariant = 'outline',
   side = POPOVER_SIDE,
   align = POPOVER_ALIGN,
   children,
@@ -27,7 +28,7 @@ export function IconPopoverShell({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant={triggerVariant}
           size="icon"
           className={triggerClassName ? `${POPOVER_ICON_BUTTON_CLASS} ${triggerClassName}` : POPOVER_ICON_BUTTON_CLASS}
           aria-label={ariaLabel}

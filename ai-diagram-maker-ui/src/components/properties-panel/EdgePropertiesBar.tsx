@@ -26,6 +26,8 @@ export function EdgePropertiesBar({
     element,
     blockInfo,
     onCodeUpdate,
+    toolbarLeft,
+    embeddedTriggerVariant,
 }: PropertiesBarProps) {
     const edgeData = element.data as D2Connection;
     const initialStrokeDash = typeof edgeData.style?.strokeDash === 'string'
@@ -102,6 +104,9 @@ export function EdgePropertiesBar({
 
     return (
         <>
+            {/* When embedded: show grip (toolbarLeft) first so the bar can be dragged */}
+            {toolbarLeft !== undefined && toolbarLeft}
+
             {/* Label Input - Only field with visible label */}
             <div className={LABEL_INPUT_CLASS}>
                 <Input
@@ -119,6 +124,7 @@ export function EdgePropertiesBar({
                   <ArrowStylePopover
                     value={connectionType}
                     onChange={handleConnectionTypeChange}
+                    triggerVariant={embeddedTriggerVariant}
                   />
                 </div>
               </TooltipTrigger>
@@ -134,6 +140,7 @@ export function EdgePropertiesBar({
                   <LineStylePopover
                     value={strokeDash}
                     onChange={handleStrokeDashChange}
+                    triggerVariant={embeddedTriggerVariant}
                   />
                 </div>
               </TooltipTrigger>
@@ -151,6 +158,7 @@ export function EdgePropertiesBar({
                     onChange={handleStrokeChange}
                     label="Line Color"
                     icon={<Minus className="h-4 w-4" />}
+                    triggerVariant={embeddedTriggerVariant}
                   />
                 </div>
               </TooltipTrigger>
@@ -166,6 +174,7 @@ export function EdgePropertiesBar({
                   <StrokeWidthPopover
                     value={strokeWidth}
                     onChange={handleStrokeWidthChange}
+                    triggerVariant={embeddedTriggerVariant}
                   />
                 </div>
               </TooltipTrigger>

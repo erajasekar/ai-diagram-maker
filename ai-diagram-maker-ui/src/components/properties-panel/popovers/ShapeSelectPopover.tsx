@@ -17,7 +17,7 @@ const IMAGE_SHAPE = 'image';
  * Displays all D2 shapes in a scrollable grid layout.
  * Hides 'image' shape when hideImageShape=true (node has no icon).
  */
-export function ShapeSelectPopover({ value, onChange, hideImageShape }: ShapeSelectPopoverProps) {
+export function ShapeSelectPopover({ value, onChange, hideImageShape, triggerVariant }: ShapeSelectPopoverProps) {
   const shapes = hideImageShape
     ? (D2_SHAPES as readonly string[]).filter((s) => s !== IMAGE_SHAPE)
     : [...D2_SHAPES];
@@ -31,6 +31,7 @@ export function ShapeSelectPopover({ value, onChange, hideImageShape }: ShapeSel
       icon={<Shapes className="h-4 w-4" />}
       ariaLabel="Shape"
       contentClassName="w-[280px] p-2"
+      triggerVariant={triggerVariant}
     >
       {({ close }) => (
         <div className="grid grid-cols-5 gap-1.5 max-h-[200px] overflow-y-auto">

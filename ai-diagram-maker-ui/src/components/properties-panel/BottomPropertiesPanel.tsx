@@ -9,13 +9,15 @@ import { NodePropertiesBar } from './NodePropertiesBar';
 import { EdgePropertiesBar } from './EdgePropertiesBar';
 import { MarkdownPropertiesBar } from './MarkdownPropertiesBar';
 import type { BottomPropertiesPanelProps } from './types';
-import { PANEL_MAX_HEIGHT, CONTENT_EMBEDDED_CLASS, CONTENT_DEFAULT_CLASS } from './constants';
+import { PANEL_MAX_HEIGHT, CONTENT_EMBEDDED_CLASS, CONTENT_DEFAULT_CLASS, CONTENT_EMBEDDED_GAP_CLASS } from './constants';
+import type { ReactNode } from 'react';
 
 /**
  * BottomPropertiesPanel - Main container for bottom properties editing
  * 
  * Displays property editors for selected elements with autosave functionality
  * Replaces the right-side widget panel with a bottom horizontal layout
+ * When embedded and toolbarMiddle is provided: label first, then spacer, then toolbarMiddle, then shape/color controls
  */
 export function BottomPropertiesPanel({
     d2Code,
@@ -23,6 +25,8 @@ export function BottomPropertiesPanel({
     isTextSelection,
     onCodeUpdate,
     embedded = false,
+    toolbarMiddle,
+    toolbarLeft,
 }: BottomPropertiesPanelProps) {
     const diagramType = getDiagramType(d2Code);
     const { element, blockInfo } = useD2ElementParser(
@@ -39,13 +43,16 @@ export function BottomPropertiesPanel({
 
     const content = (
         <TooltipProvider delayDuration={0}>
-            <div className={`flex items-center gap-4 overflow-x-auto ${embedded ? CONTENT_EMBEDDED_CLASS : CONTENT_DEFAULT_CLASS}`}>
+            <div className={`flex items-center overflow-x-auto ${embedded ? CONTENT_EMBEDDED_CLASS : CONTENT_DEFAULT_CLASS} ${embedded ? CONTENT_EMBEDDED_GAP_CLASS : 'gap-4'} ${embedded && (toolbarMiddle || toolbarLeft) ? 'flex-1 min-w-0 w-full' : ''}`}>
                 {element.type === 'node' && (
                     <NodePropertiesBar
                         d2Code={d2Code}
                         element={element}
                         blockInfo={blockInfo}
                         onCodeUpdate={onCodeUpdate}
+                        toolbarMiddle={embedded ? toolbarMiddle : undefined}
+                        toolbarLeft={embedded ? toolbarLeft : undefined}
+                        embeddedTriggerVariant={embedded ? 'ghost' : undefined}
                     />
                 )}
 
@@ -55,6 +62,8 @@ export function BottomPropertiesPanel({
                         element={element}
                         blockInfo={blockInfo}
                         onCodeUpdate={onCodeUpdate}
+                        toolbarLeft={embedded ? toolbarLeft : undefined}
+                        embeddedTriggerVariant={embedded ? 'ghost' : undefined}
                     />
                 )}
 
@@ -64,6 +73,7 @@ export function BottomPropertiesPanel({
                         element={element}
                         blockInfo={blockInfo}
                         onCodeUpdate={onCodeUpdate}
+                        embeddedTriggerVariant={embedded ? 'ghost' : undefined}
                     />
                 )}
             </div>
