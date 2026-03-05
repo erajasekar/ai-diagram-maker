@@ -1,4 +1,6 @@
-import { generateObject } from 'ai';
+import { generateObject, NoObjectGeneratedError } from 'ai';
+import { writeFileSync } from 'fs';
+import { join } from 'path';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import type {
   DiagramThread,
@@ -745,13 +747,38 @@ Produce a prioritised report with:
 
 Be specific about what in the AI's D2 generation logic or prompts should change. Pay special attention to patterns in the dimension scores — if Syntactic or Semantic scores are consistently lower than others, focus recommendations there.`;
 
-  const result = await generateObject({
-    model: anthropic(SYNTHESIS_MODEL),
-    schema: AggregateReportSchema,
-    system: systemPrompt,
-    prompt: userPrompt,
-    maxOutputTokens: SYNTHESIS_MAX_TOKENS,
-  });
+  let result;
+  try {
+    result = await generateObject({
+      model: anthropic(SYNTHESIS_MODEL),
+      schema: AggregateReportSchema,
+      system: systemPrompt,
+      prompt: userPrompt,
+      maxOutputTokens: SYNTHESIS_MAX_TOKENS,
+    });
+  } catch (err) {
+    if (NoObjectGeneratedError.isInstance(err)) {
+      console.error('\n[RAJA] synthesiseResults — NoObjectGeneratedError debug info:');
+      console.error(`  finishReason : ${err.finishReason}`);
+      console.error(`  usage        : ${JSON.stringify(err.usage)}`);
+      console.error(`  cause        : ${err.cause instanceof Error ? err.cause.message : String(err.cause)}`);
+
+      const debugPayload = {
+        finishReason: err.finishReason,
+        usage: err.usage,
+        cause: err.cause instanceof Error ? err.cause.message : String(err.cause),
+        rawText: err.text ?? null,
+      };
+      const debugPath = join(__dirname, '../../data/d2-quality-analysis/synthesis-debug.json');
+      writeFileSync(debugPath, JSON.stringify(debugPayload, null, 2), 'utf-8');
+      console.error(`\n[RAJA]  Full raw response written to: ${debugPath}`);
+      console.error(`        finishReason=${err.finishReason}  tokens=${JSON.stringify(err.usage)}`);
+      console.error('  --- raw model text (first 2000 chars) ---');
+      console.error((err.text ?? '(empty)').slice(0, 2000));
+      console.error('  --- end of preview ---');
+    }
+    throw err;
+  }
 
   // Patch the computed values that don't need LLM judgment
   return {
