@@ -64,6 +64,18 @@ function matchesEdgeId(ids: string[], selectedId: string): boolean {
   });
 }
 
+/** Check if a DOM element (or its edge parent) matches the given edge id */
+function elementMatchesEdge(el: Element, edgeId: string): boolean {
+  const ids = extractIdsFromClasses(el as HTMLElement);
+  if (ids.length > 0) return matchesEdgeId(ids, edgeId);
+  const parent = el.parentElement;
+  if (parent && parent !== el.closest('svg')) {
+    const parentIds = extractIdsFromClasses(parent as HTMLElement);
+    if (parentIds.length > 0) return matchesEdgeId(parentIds, edgeId);
+  }
+  return false;
+}
+
 /** Find the outermost shape/group element for the selected node */
 export function findMatchingShapeElements(
   wrapper: HTMLElement,
@@ -185,6 +197,17 @@ export function findMatchingEdgeElements(
   }
 
   return results;
+}
+
+/** Return only edge elements that match edgeId and do not also match excludeEdgeId (used so hover doesn't apply to the selected edge when it shares a group with the hovered edge) */
+export function findMatchingEdgeElementsExcluding(
+  wrapper: HTMLElement,
+  edgeId: string,
+  excludeEdgeId: string | null
+): Element[] {
+  const elements = findMatchingEdgeElements(wrapper, edgeId);
+  if (!excludeEdgeId || !isEdgePattern(excludeEdgeId)) return elements;
+  return elements.filter((el) => !elementMatchesEdge(el, excludeEdgeId));
 }
 
 /** Remove all diagram highlights (shape, edge, hover, and drop-target) */

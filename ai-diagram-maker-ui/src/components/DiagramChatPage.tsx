@@ -55,7 +55,7 @@ import { D2Code } from '@/lib/d2-document';
 import { findNodeRange } from '@/lib/d2-document/line-scanner';
 import { isEdgePattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants';
-import { getTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
+import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
@@ -586,8 +586,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
     const nodeId = d2Processor.selectedDiagramId;
     if (!code || !nodeId || isEdgePattern(nodeId)) return;
+    // Strip any ::... suffix (e.g. from text selections) before calling D2Code APIs
+    const baseNodeId = nodeId.replace(/\s*::.*$/, '').trim();
     const doc = D2Code.parse(code);
-    const deleted = doc.deleteNode(nodeId);
+    const deleted = doc.deleteNode(baseNodeId);
     if (!deleted) return;
     const newCode = doc.toString();
     d2Processor.setEditableD2Code(newCode);
@@ -633,12 +635,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     const parentId = d2Processor.selectedDiagramId;
     if (!code || !parentId || isEdgePattern(parentId)) return;
     const nodeId = parentId.split('::')[0].trim();
-    const existingIds = new Set<string>(getTopLevelNodeIds(code).map((c) => c.id));
-    const lines = code.split('\n');
-    for (const line of lines) {
-      const m = line.trim().match(/^([A-Za-z_][\w.-]*)\s*:/);
-      if (m) existingIds.add(m[1]);
-    }
+    const existingIds = collectAllTopLevelNodeIds(code);
     const childId = generateUniqueNodeId('child', existingIds);
     const doc = D2Code.parse(code);
     // Add new node at top level with a connection (Mermaid-style), not nested inside parent
@@ -681,12 +678,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       const doc = D2Code.parse(code);
       let targetParentId: string | null = containerId;
       if (containerId === null) {
-        const existingIds = new Set<string>(getTopLevelNodeIds(code).map((c) => c.id));
-        const lines = code.split('\n');
-        for (const line of lines) {
-          const m = line.trim().match(/^([A-Za-z_][\w.-]*)\s*:/);
-          if (m) existingIds.add(m[1]);
-        }
+        const existingIds = collectAllTopLevelNodeIds(code);
         const newContainerId = generateUniqueNodeId('container', existingIds);
         doc.addNode(newContainerId, { label: 'New Container' });
         targetParentId = newContainerId;

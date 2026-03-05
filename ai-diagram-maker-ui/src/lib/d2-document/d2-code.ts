@@ -201,7 +201,7 @@ export class D2Code implements D2CodeInterface {
   addNode(id: string, options?: { label?: string; parentId?: string }): void {
     const { label, parentId } = options ?? {};
 
-    // D2 requires labels with spaces or special chars to be quoted to avoid syntax errors
+    // D2 requires labels with spaces or quote characters to be quoted to avoid syntax errors
     const declaration = label
       ? (label.includes(' ') || label.includes('"') || label.includes("'") ? `${id}: "${label.replace(/"/g, '\\"')}"` : `${id}: ${label}`)
       : id;

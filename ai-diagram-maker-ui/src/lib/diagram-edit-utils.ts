@@ -5,9 +5,11 @@
 
 import { findNodeRange, extractEdgePart, containsArrow } from '@/lib/d2-document/line-scanner';
 
-const NODE_DECLARATION = /^\s*([A-Za-z_][\w.-]*)\s*:/;
+const NODE_DECLARATION = /^([A-Za-z_][\w.-]*)\s*:/;
 /** Matches a line that is a nested node declaration (has leading indent) */
 const NESTED_NODE_DECLARATION = /^\s+([A-Za-z_][\w.-]*)\s*:/;
+/** Matches minimal nested node id-only line (e.g. "    child_1" or "    child_1 {") */
+const NESTED_MINIMAL_ID = /^\s+([A-Za-z_][\w.-]*)\s*(?:\s*:|$|\s*\{|[#\/])/;
 /** D2 property keys that are not nested nodes — exclude these when counting direct children */
 const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link']);
 
@@ -24,23 +26,49 @@ export function getTopLevelNodeIds(d2Code: string): { id: string; label?: string
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (line !== line.trimStart()) continue; // only root-level (no leading indent)
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('//')) continue;
     // Skip edge lines
     if (trimmed.includes('->') || trimmed.includes('<-') || trimmed.includes('--')) continue;
-    const match = line.match(NODE_DECLARATION);
+    const match = trimmed.match(NODE_DECLARATION);
     if (!match) continue;
     const id = match[1].trim();
     if (seen.has(id)) continue;
     seen.add(id);
     // Optional label: "id: My Label" or "id: My Label {"
-    const afterColon = line.slice(match[0].length).trim();
+    const afterColon = trimmed.slice(match[0].length).trim();
     const labelMatch = afterColon.match(/^["']?([^"{]+)["']?\s*\{?/);
     const label = labelMatch ? labelMatch[1].trim() : undefined;
     result.push({ id, label: label || id });
   }
 
   return result;
+}
+
+/**
+ * Collect all top-level node identifiers from D2 code (colon form and minimal id-only).
+ * Only considers root-level lines (no leading indent). Used to avoid duplicate IDs
+ * when generating new child/container ids.
+ */
+export function collectAllTopLevelNodeIds(d2Code: string): Set<string> {
+  const existingIds = new Set<string>(getTopLevelNodeIds(d2Code).map((c) => c.id));
+  const lines = d2Code.split('\n');
+  for (const rawLine of lines) {
+    if (rawLine.trimStart() !== rawLine) continue;
+    const line = rawLine.trim();
+    if (!line || line.startsWith('//') || line.startsWith('#')) continue;
+    const colonMatch = line.match(/^([A-Za-z_][\w.-]*)\s*:/);
+    if (colonMatch) {
+      existingIds.add(colonMatch[1]);
+      continue;
+    }
+    const minimalIdMatch = line.match(/^([A-Za-z_][\w.-]*)\s*(?:$|[#\/])/);
+    if (minimalIdMatch) {
+      existingIds.add(minimalIdMatch[1]);
+    }
+  }
+  return existingIds;
 }
 
 /**
@@ -91,6 +119,13 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
       // Skip property lines (style.fill, shape, label, etc.) — only count nested nodes
       if (localId.includes('.') || NESTED_PROPERTY_KEYS.has(localId)) continue;
       childIds.push(parentId + '.' + localId);
+      continue;
+    }
+    const minimalMatch = line?.match(NESTED_MINIMAL_ID);
+    if (minimalMatch) {
+      const localId = minimalMatch[1].trim();
+      if (localId.includes('.') || NESTED_PROPERTY_KEYS.has(localId)) continue;
+      childIds.push(parentId + '.' + localId);
     }
   }
   return childIds;
@@ -110,7 +145,7 @@ export function getContainerNodes(d2Code: string): { id: string; label?: string 
     if (!lines[range.startLine]?.includes('{')) continue;
     let hasChild = false;
     for (let i = range.startLine + 1; i < range.endLine; i++) {
-      if (NESTED_NODE_DECLARATION.test(lines[i] ?? '')) {
+      if (NESTED_NODE_DECLARATION.test(lines[i] ?? '') || NESTED_MINIMAL_ID.test(lines[i] ?? '')) {
         hasChild = true;
         break;
       }
@@ -152,8 +187,9 @@ export function updateEdgeReferencesAfterReparent(
     let source = match[1].trim();
     let target = match[3].trim();
     const arrow = match[2];
-    const needSource = source === leafId && !source.includes('.');
-    const needTarget = target === leafId && !target.includes('.');
+    // Rewrite both leaf-id references and full dotted path (e.g. old.parent.child -> new.parent.child)
+    const needSource = (source === leafId && !source.includes('.')) || source === movedNodeId;
+    const needTarget = (target === leafId && !target.includes('.')) || target === movedNodeId;
     if (!needSource && !needTarget) {
       out.push(line);
       continue;

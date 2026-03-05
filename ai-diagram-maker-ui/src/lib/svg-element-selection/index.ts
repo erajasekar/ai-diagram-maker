@@ -7,6 +7,7 @@ export { findElementIdInDomTree } from './finder';
 export {
   findMatchingShapeElements,
   findMatchingEdgeElements,
+  findMatchingEdgeElementsExcluding,
   findShapeFromIcon,
   clearDiagramHighlights,
   clearDropTargetHighlight,

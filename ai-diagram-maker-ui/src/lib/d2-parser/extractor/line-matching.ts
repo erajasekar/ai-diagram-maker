@@ -179,7 +179,7 @@ function findEdgeLine(lines: string[], cleanId: string, occurrence: number | nul
                 const codeSource = codeEdgeMatch[1].trim().split('.')[0].split(/[\s{]/)[0];
                 const codeTarget = codeEdgeMatch[2].trim().split('.')[0].split(/[\s{]/)[0];
 
-                if (codeSource.toLowerCase() === sourceNode.toLowerCase() && codeTarget.toLowerCase() === targetNode.toLowerCase()) {
+                if (codeSource === sourceNode && codeTarget === targetNode) {
                     foundIndices.push(i);
                 }
             }

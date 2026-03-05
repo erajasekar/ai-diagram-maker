@@ -7,6 +7,7 @@ import {
   extractIdsFromClasses,
   findMatchingShapeElements,
   findMatchingEdgeElements,
+  findMatchingEdgeElementsExcluding,
   findShapeFromIcon,
   clearDiagramHighlights,
   applyShapeHighlight,
@@ -49,11 +50,16 @@ export const SvgRenderer = ({
       clearDiagramHighlights(wrapper);
       if (!selectedDiagramId && !hoveredDiagramId) return;
 
-      // Selected highlight
+      // When user is hovering a different edge, only show hover highlight (not selection on the other edge) so the edited/selected edge doesn't stay visually prominent
+      const hoveringDifferentEdge = hoveredDiagramId && isEdgePattern(hoveredDiagramId) && hoveredDiagramId !== selectedDiagramId;
+
+      // Selected highlight (skip selected edge highlight when hovering another edge)
       if (selectedDiagramId) {
         const isEdge = isEdgePattern(selectedDiagramId);
         if (isEdge) {
-          findMatchingEdgeElements(wrapper, selectedDiagramId).forEach(applyEdgeHighlight);
+          if (!hoveringDifferentEdge) {
+            findMatchingEdgeElements(wrapper, selectedDiagramId).forEach(applyEdgeHighlight);
+          }
         } else {
           let shapeEls = findMatchingShapeElements(wrapper, selectedDiagramId);
           if (shapeEls.length === 0) {
@@ -64,9 +70,10 @@ export const SvgRenderer = ({
         }
       }
 
-      // Hover highlight (softer, only when different from selected) — connections only, not nodes
+      // Hover highlight (softer, only when different from selected) — connections only; exclude elements that also match the selected edge so a shared SVG group doesn't show hover on both
       if (hoveredDiagramId && hoveredDiagramId !== selectedDiagramId && isEdgePattern(hoveredDiagramId)) {
-        findMatchingEdgeElements(wrapper, hoveredDiagramId).forEach(applyEdgeHoverHighlight);
+        const selectedEdgeId = selectedDiagramId && isEdgePattern(selectedDiagramId) ? selectedDiagramId : null;
+        findMatchingEdgeElementsExcluding(wrapper, hoveredDiagramId, selectedEdgeId).forEach(applyEdgeHoverHighlight);
       }
     };
 
