@@ -1,19 +1,25 @@
 import { z } from 'zod';
 
 /**
- * Coerces a JSON-encoded string into a parsed value.
- * Guards against models that serialise array/object fields as JSON strings.
+ * Coerces a JSON-encoded string into a parsed value and optionally truncates arrays.
+ * Guards against models that serialise array/object fields as JSON strings, and
+ * prevents hard Zod validation failures when the model returns slightly more items
+ * than the schema's .max() hint allows.
  */
-function jsonCoerce<T extends z.ZodTypeAny>(schema: T) {
+function jsonCoerce<T extends z.ZodTypeAny>(schema: T, maxItems?: number) {
   return z.preprocess((val) => {
+    let parsed = val;
     if (typeof val === 'string') {
       try {
-        return JSON.parse(val);
+        parsed = JSON.parse(val);
       } catch {
         return val;
       }
     }
-    return val;
+    if (maxItems !== undefined && Array.isArray(parsed)) {
+      return parsed.slice(0, maxItems);
+    }
+    return parsed;
   }, schema);
 }
 
@@ -203,11 +209,13 @@ export const AggregateReportSchema = z.object({
         severity: z.enum(['critical', 'high', 'medium', 'low']),
         recommendation: z.string().describe('Concrete improvement to the AI generation logic or prompt'),
       })
-    ).max(10).default([])
+    ).default([]),
+    10
   ).describe('Top recurring issue patterns across all evaluated D2 outputs'),
 
   topRecommendations: jsonCoerce(
-    z.array(z.string()).max(8).default([])
+    z.array(z.string()).default([]),
+    8
   ).describe('Most impactful recommendations for improving D2 generation quality, ordered by impact'),
 
   diagramTypeInsights: jsonCoerce(
@@ -217,21 +225,23 @@ export const AggregateReportSchema = z.object({
         qualityObservation: z.string().describe('Quality pattern specific to this diagram type'),
         suggestion: z.string().describe('How to improve generation for this diagram type'),
       })
-    ).max(6).default([])
+    ).default([]),
+    6
   ).describe('Quality observations broken down by diagram type'),
 
   followUpPatterns: jsonCoerce(
-    z.array(z.string()).max(5).default([])
+    z.array(z.string()).default([]),
+    5
   ).describe('Common reasons users needed to follow up and correct the initial D2 output'),
 
   actionItems: z.object({
-    immediate: jsonCoerce(z.array(z.string()).max(5).default([])).describe(
+    immediate: jsonCoerce(z.array(z.string()).default([]), 5).describe(
       'Fix this week — typically critical generation bugs or very common failure patterns'
     ),
-    shortTerm: jsonCoerce(z.array(z.string()).max(5).default([])).describe(
+    shortTerm: jsonCoerce(z.array(z.string()).default([]), 5).describe(
       'Improvements for the next 2–4 weeks'
     ),
-    longTerm: jsonCoerce(z.array(z.string()).max(5).default([])).describe(
+    longTerm: jsonCoerce(z.array(z.string()).default([]), 5).describe(
       'Strategic D2 generation quality improvements over 1–3 months'
     ),
   }).default({ immediate: [], shortTerm: [], longTerm: [] }),

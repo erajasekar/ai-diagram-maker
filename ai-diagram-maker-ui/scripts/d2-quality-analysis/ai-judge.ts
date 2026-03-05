@@ -671,9 +671,9 @@ async function synthesiseResults(
     completenessAndIntent: evaluations.reduce((s, e) => s + e.completenessAndIntent, 0) / evaluations.length,
   } : null;
 
-  // Aggregate all issues and recommendations
-  const allIssues = evaluations.flatMap((e) => e.issues);
-  const allRecommendations = evaluations.flatMap((e) => e.recommendations);
+  // Aggregate all issues and recommendations — cap to avoid oversized prompts
+  const allIssues = evaluations.flatMap((e) => e.issues).slice(0, 150);
+  const allRecommendations = evaluations.flatMap((e) => e.recommendations).slice(0, 80);
   const allFollowUpReasons = evaluations
     .filter((e) => e.followUpAnalysis.neededCorrection && e.followUpAnalysis.reason)
     .map((e) => e.followUpAnalysis.reason!);
@@ -682,7 +682,8 @@ async function synthesiseResults(
   const systemPrompt = `You are a senior AI systems engineer responsible for improving an AI diagram generation system.
 Your task is to synthesise quality evaluation findings from multiple diagram threads into a prioritised improvement report.
 Be concrete, specific, and actionable. Focus on patterns across all evaluations, not individual cases.
-Always return arrays as actual JSON arrays, not JSON-encoded strings.`;
+Always return arrays as actual JSON arrays, not JSON-encoded strings.
+Keep each text field concise (1–3 sentences max) to stay within token limits.`;
 
   const statsText = `
 STATISTICAL OVERVIEW (${stats.totalThreads} threads from ${stats.totalUniqueUsers} users):
