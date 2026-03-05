@@ -1160,7 +1160,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
           </div>
 
           {/* Middle Panel - Chat Interface or Code Editor */}
-          <div className={`w-full lg:w-1/3 lg:min-w-[400px] bg-card border-r border-border flex flex-col h-full ${mobileView === 'canvas' ? 'hidden lg:flex' : 'flex'}`}>
+          <div className={`w-full lg:w-1/3 lg:min-w-[400px] bg-card border-r border-border flex flex-col h-full min-h-0 ${mobileView === 'canvas' ? 'hidden lg:flex' : 'flex'}`}>
             {/* Toolbar: Chat/Code toggle + code-mode actions */}
             <ChatPanelToolbar
               viewMode={viewMode}
@@ -1183,7 +1183,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             {/* Chat Messages or Code View */}
             {viewMode === "chat" ? (
               <>
-                <ChatInterface
+                <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                  <ChatInterface
                   messages={chat.messages}
                   input={chat.input}
                   onInputChange={chat.handleInputChange}
@@ -1201,6 +1202,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   taskProgress={chat.taskProgress}
                   onClearTaskProgress={chat.clearTaskProgress}
                 />
+                </div>
                 <div ref={chatEndRef} />
               </>
             ) : (
