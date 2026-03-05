@@ -2,7 +2,7 @@ import type { D2Element, D2Connection } from '@/lib/d2-parser/types';
 import type { BlockInfo } from '../hooks/useD2ElementParser';
 import { findCompleteBlock } from '@/lib/code-highlighting';
 import { ARROW_PATTERN_REGEX, normalizeArrowPattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
-import { QUOTE_CHAR_REGEX, NEWLINE_SPLIT_REGEX, ARROW_SPLIT_REGEX, QUOTED_TEXT_REGEX, OCCURRENCE_MARKER_REGEX, PARENTHESES_QUOTES_REGEX, EDGE_PATTERN_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { QUOTE_CHAR_REGEX, NEWLINE_SPLIT_REGEX, ARROW_SPLIT_REGEX, QUOTED_TEXT_REGEX, OCCURRENCE_MARKER_REGEX, PARENTHESES_QUOTES_REGEX, EDGE_PATTERN_REGEX, SEQUENCE_LINE_EDGE_REGEX, LEADING_TRAILING_QUOTES_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import type { D2ConnectionType } from '@/lib/d2-parser/constants';
 import { DEFAULT_D2_STYLES } from '@/lib/d2-parser/constants';
 
@@ -75,7 +75,8 @@ export function findSyntheticElement(
             // actor/shape clicks (which often only appear on edge lines) from
             // incorrectly opening the Edge editor instead of the Node editor.
             const rawSelection = String(selectedDiagramId || '');
-            const rawIndicatesEdge = ARROW_PATTERN_REGEX.test(rawSelection);
+            const baseId = rawSelection.split('::')[0].replace(OCCURRENCE_MARKER_REGEX, '').trim();
+            const rawIndicatesEdge = ARROW_PATTERN_REGEX.test(baseId) || ARROW_PATTERN_REGEX.test(baseId.replace(/^\(|\)$/g, ''));
 
             const edgeMatch = line.match(EDGE_PATTERN_REGEX);
             if (edgeMatch && rawIndicatesEdge) {
@@ -109,6 +110,40 @@ export function findSyntheticElement(
                     element: syntheticEdge,
                     blockInfo: { startLine: foundLine, endLine: foundLine, synthetic: true, insertAtLine: insertAt }
                 };
+            }
+
+            // Fallback for sequence-style lines with quoted source/target (e.g. User -> "Login API": "Calls Login API")
+            if (rawIndicatesEdge) {
+                const seqMatch = line.match(SEQUENCE_LINE_EDGE_REGEX);
+                if (seqMatch) {
+                    const connectorMatch = line.match(/(-->|->|<--|<-|<->|--)/);
+                    const connector = connectorMatch ? normalizeArrowPattern(connectorMatch[1]) : '->';
+                    const source = seqMatch[1].trim().replace(LEADING_TRAILING_QUOTES_REGEX, '').trim();
+                    const target = seqMatch[2].trim().replace(LEADING_TRAILING_QUOTES_REGEX, '').trim();
+                    const labelMatch = line.match(/:\s*"([^"]*)"|:\s*'([^']*)'/);
+                    const label = labelMatch ? (labelMatch[1] ?? labelMatch[2] ?? '').trim() : '';
+
+                    const connection: D2Connection = {
+                        source,
+                        target,
+                        connectionType: connector as D2ConnectionType,
+                        range: { start: { line: foundLine, column: 0 }, end: { line: foundLine, column: line.length } }
+                    };
+                    if (label) connection.label = label;
+
+                    const syntheticEdge: D2Element = {
+                        type: 'edge',
+                        id: `${source} ${connector} ${target}`,
+                        range: connection.range,
+                        data: connection
+                    };
+
+                    const insertAt = computePreferredInsertLine(lines);
+                    return {
+                        element: syntheticEdge,
+                        blockInfo: { startLine: foundLine, endLine: foundLine, synthetic: true, insertAtLine: insertAt }
+                    };
+                }
             }
 
             // Fallback: return a synthetic node when an exact edge wasn't parsed

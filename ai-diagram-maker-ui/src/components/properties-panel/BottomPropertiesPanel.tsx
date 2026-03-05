@@ -40,8 +40,12 @@ export function BottomPropertiesPanel({
         diagramType
     );
 
-    // Don't show panel if nothing is selected or if element is synthetic (no editable source)
-    if (!element || !blockInfo || blockInfo.synthetic) {
+    // Don't show panel if nothing is selected or if element is synthetic (no editable source).
+    // Allow synthetic edges so connection clicks in sequence diagrams can open the bottom bar.
+    if (!element || !blockInfo) {
+        return null;
+    }
+    if (blockInfo.synthetic && element.type !== 'edge') {
         return null;
     }
 

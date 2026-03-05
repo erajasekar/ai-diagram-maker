@@ -15,8 +15,9 @@ export function usePropertySave(
 ) {
   return useDebouncedCallback(
     (property: string, value: string) => {
-      // Synthetic elements (e.g. implicit sequence participants) have no source range
-      if (blockInfo.synthetic || blockInfo.startLine < 0 || blockInfo.endLine < 0) {
+      // Skip only when there is no source range (e.g. implicit sequence participants).
+      // Synthetic edges have valid startLine/endLine and should be updated.
+      if (blockInfo.startLine < 0 || blockInfo.endLine < 0) {
         return;
       }
       const d2 = D2Code.parse(d2Code);

@@ -35,6 +35,7 @@ export function ArrowStylePopover({ value, onChange, triggerVariant }: ArrowStyl
                 close();
               }}
               tooltip={arrow.label}
+              variant="plain"
               className="w-12 h-10 text-lg font-bold"
             >
               {arrow.description.split(' ')[1]}

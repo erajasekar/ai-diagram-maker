@@ -3,7 +3,7 @@
  * that go beyond simple property updates.
  */
 
-import { EDGE_MATCH_COMPLEX_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { EDGE_MATCH_COMPLEX_REGEX, EDGE_MATCH_QUOTED_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { DEFAULT_CONTENT_INDENT, MD_BLOCK_END, MD_BLOCK_START } from './constants';
 import { LEADING_WHITESPACE_OPTIONAL_REGEX, LEADING_WHITESPACE_REGEX } from './regex';
 
@@ -98,31 +98,35 @@ export function updateConnectionType(
   newConnectionType: string
 ): number {
   if (startLine < 0 || endLine < 0 || startLine >= lines.length) return 0;
-  
+
   const line = lines[startLine];
   if (line == null) return 0;
   const trimmed = line.trim();
-  
-  // Use the same complex regex used by the parser
-  const match = trimmed.match(EDGE_MATCH_COMPLEX_REGEX);
-  
+
+  // Try standard regex first (unquoted source/target)
+  let match = trimmed.match(EDGE_MATCH_COMPLEX_REGEX);
+  // Fallback for sequence diagrams with quoted source/target (e.g. "Login API" -> Database: "Label")
+  if (!match) {
+    match = trimmed.match(EDGE_MATCH_QUOTED_REGEX);
+  }
+
   if (!match) return 0;
-  
+
   const source = match[1];
   const oldConnectionType = match[2];
   const target = match[3];
   // Extract label and rest of line (including any opening brace)
   const label = match[4] || match[5] || match[6];
-  
+
   // Don't change if it's already the desired type
   if (oldConnectionType === newConnectionType) return 0;
-  
+
   // Get indentation
   const indent = line.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
-  
+
   // Build new line with updated connection type
   let newLine = `${indent}${source} ${newConnectionType} ${target}`;
-  
+
   // Add label if it exists
   if (label) {
     // Check if label was quoted
@@ -133,14 +137,14 @@ export function updateConnectionType(
       newLine += `: ${label}`;
     }
   }
-  
+
   // Add opening brace if it was on the same line
   if (trimmed.includes('{')) {
     newLine += ' {';
   }
-  
+
   lines[startLine] = newLine;
-  
+
   return 0; // No lines added or removed
 }
 

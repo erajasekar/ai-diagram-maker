@@ -100,6 +100,8 @@ export const FIELD_MATCH_FULL_REGEX = /^([+\-#])?([\w-]+)(\([^\)]*\))?:\s*([^\{]
 // Complex edge match for parseEdge (quoted/unquoted labels, optional trailing {)
 // Make the unquoted label capture greedy to ensure full label text is captured
 export const EDGE_MATCH_COMPLEX_REGEX = /^([\w.]+)\s*(-->|->|<--|<-|<->|--)\s*([\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^\{]+)))?(?:\s*\{)?/;
+/** Edge regex with quoted source/target for sequence diagrams (e.g. "Login API" -> Database: "Label") */
+export const EDGE_MATCH_QUOTED_REGEX = /^\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[\w.]+)\s*(-->|->|<--|<-|<->|--)\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[\w.]+)(?::\s*(?:"([^"]*)"|'([^']*)'|([^\{]+)))?(?:\s*\{)?/;
 // D2 font-size detection and manipulation regexes
 /** Detects node font-size rules like **: { style.font-size: 20 } */
 export const NODE_FONT_SIZE_REGEX = /\*\*:\s*\{[^}]*style\.font-size:/;
