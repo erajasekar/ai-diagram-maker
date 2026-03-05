@@ -29,6 +29,8 @@ export interface ConversationTurn {
   conversationType: string | null;
   createdAt: Date;
   turnIndex: number;             // 0 = initial, 1+ = follow-ups
+  /** True when the prompt is identical to a previous turn — system auto-fix retry, not a user correction */
+  isAutoFix: boolean;
 }
 
 export interface RevisionRecord {
@@ -51,8 +53,10 @@ export interface DiagramThread {
   initialD2Code: string | null;
   /** Whether any revision has a compilationError */
   hasCompilationError: boolean;
-  /** Number of follow-up correction prompts after the initial generation */
+  /** Number of genuine user follow-up prompts (excludes auto-fix retries) */
   followUpCount: number;
+  /** Number of system auto-fix retries (same prompt resubmitted after compilation failure) */
+  autoFixCount: number;
 }
 
 export interface FetchResult {
@@ -70,8 +74,9 @@ export interface StatisticalMetrics {
   totalThreads: number;
   totalUniqueUsers: number;
   compilationErrorRate: number;         // % of threads with at least one compilation error
-  followUpRate: number;                 // % of threads that had at least one follow-up
+  followUpRate: number;                 // % of threads that had at least one genuine user follow-up
   avgFollowUpsPerThread: number;
+  autoFixRate: number;                  // % of threads that had at least one auto-fix retry
   multiTurnRate: number;                // % of threads with 2+ conversations
   avgRevisionsPerThread: number;
   conversationTypeCounts: Record<string, number>; // 'text', 'image', 'code', etc.

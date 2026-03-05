@@ -62,11 +62,25 @@ function formatThreadForPrompt(thread: DiagramThread): string {
     lines.push('');
   }
 
-  // Follow-up prompts (quality signals)
-  const followUps = thread.conversations.slice(1);
-  if (followUps.length > 0) {
-    lines.push(`--- USER FOLLOW-UP MESSAGES (${followUps.length} total — indicate quality issues with initial D2) ---`);
-    followUps.forEach((c, i) => {
+  // Separate auto-fix retries from genuine user follow-ups
+  const allFollowUps = thread.conversations.slice(1);
+  const autoFixes = allFollowUps.filter((c) => c.isAutoFix);
+  const genuineFollowUps = allFollowUps.filter((c) => !c.isAutoFix);
+
+  if (autoFixes.length > 0) {
+    lines.push(`--- SYSTEM AUTO-FIX RETRIES (${autoFixes.length} total — identical prompt resubmitted after D2 compilation failure; NOT user corrections) ---`);
+    autoFixes.forEach((c, i) => {
+      lines.push(`[Auto-fix ${i + 1}] (conversationId: ${c.conversationId}): System retried with the same prompt after a compilation error`);
+      if (c.errorMessage) {
+        lines.push(`  [Compilation error]: ${c.errorMessage}`);
+      }
+    });
+    lines.push('');
+  }
+
+  if (genuineFollowUps.length > 0) {
+    lines.push(`--- USER FOLLOW-UP MESSAGES (${genuineFollowUps.length} total — indicate quality issues with initial D2) ---`);
+    genuineFollowUps.forEach((c, i) => {
       lines.push(`[Follow-up ${i + 1}] (conversationId: ${c.conversationId}): ${c.prompt}`);
       if (c.errorMessage) {
         lines.push(`  [Error]: ${c.errorMessage}`);
@@ -557,8 +571,14 @@ async function evaluateThread(
   const threadText = formatThreadForPrompt(thread);
   const hasCode = thread.initialD2Code != null;
   const hasFollowUps = thread.followUpCount > 0;
+  const hasAutoFixes = thread.autoFixCount > 0;
+
+  const autoFixNote = hasAutoFixes
+    ? `\nNOTE: This thread contains ${thread.autoFixCount} SYSTEM AUTO-FIX RETRY(s) — these are NOT user corrections. The system automatically resubmitted the identical prompt after a D2 compilation error. Do NOT count these as user follow-ups or as evidence that the initial D2 quality was poor from the user's perspective.`
+    : '';
 
   const userPrompt = `Evaluate the quality of the AI-generated D2 diagram code below using the 5-dimension rubric from the system prompt.
+${autoFixNote}
 
 ${threadText}
 
@@ -575,7 +595,7 @@ Assess:
 7. diagramTypeAppropriate (boolean): Is the chosen diagram type/structure appropriate for the user's request?
 8. issues: List concrete problems found — each with category (syntax/semantic/style/quality), severity (critical/major/minor), and description
 9. recommendations: Up to 5 actionable improvements for the AI generation logic
-${hasFollowUps ? '10. followUpAnalysis: The user sent follow-up messages — did they indicate the initial D2 was wrong or incomplete?' : ''}
+${hasFollowUps ? '10. followUpAnalysis: The user sent genuine follow-up messages — did they indicate the initial D2 was wrong or incomplete?' : ''}
 
 Be specific and precise. Ground every ruling in the D2 syntax rules from the system prompt. Do not penalize valid D2 patterns.`;
 
@@ -667,7 +687,8 @@ Always return arrays as actual JSON arrays, not JSON-encoded strings.`;
   const statsText = `
 STATISTICAL OVERVIEW (${stats.totalThreads} threads from ${stats.totalUniqueUsers} users):
 - Compilation error rate: ${stats.compilationErrorRate}%
-- Follow-up correction rate: ${stats.followUpRate}%
+- Follow-up correction rate (genuine user follow-ups): ${stats.followUpRate}%
+- Auto-fix retry rate (system retried same prompt after compile failure): ${stats.autoFixRate}%
 - Average follow-ups per thread: ${stats.avgFollowUpsPerThread}
 - Multi-turn conversation rate: ${stats.multiTurnRate}%
 - Average revisions per diagram: ${stats.avgRevisionsPerThread}

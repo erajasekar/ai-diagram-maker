@@ -130,15 +130,21 @@ export async function fetchDiagramThreads(
     const firstConv = convs[0];
     uniqueUserIds.add(firstConv.userId);
 
-    const conversations: ConversationTurn[] = convs.map((c, idx) => ({
-      conversationId: c.id,
-      prompt: c.prompt,
-      llmResponse: c.llmResponse,
-      errorMessage: c.errorMessage,
-      conversationType: c.conversationType,
-      createdAt: c.createdAt,
-      turnIndex: idx,
-    }));
+    const seenPrompts = new Set<string>();
+    const conversations: ConversationTurn[] = convs.map((c, idx) => {
+      const isAutoFix = idx > 0 && seenPrompts.has(c.prompt);
+      seenPrompts.add(c.prompt);
+      return {
+        conversationId: c.id,
+        prompt: c.prompt,
+        llmResponse: c.llmResponse,
+        errorMessage: c.errorMessage,
+        conversationType: c.conversationType,
+        createdAt: c.createdAt,
+        turnIndex: idx,
+        isAutoFix,
+      };
+    });
 
     const revisions: RevisionRecord[] = revs.map((r) => ({
       revisionId: r.id,
@@ -150,7 +156,8 @@ export async function fetchDiagramThreads(
 
     const initialD2Code = revisions.find((r) => r.version === 1)?.diagramCode ?? null;
     const hasCompilationError = revisions.some((r) => r.compilationError != null && r.compilationError.trim() !== '');
-    const followUpCount = Math.max(0, conversations.length - 1);
+    const autoFixCount = conversations.filter((c) => c.isAutoFix).length;
+    const followUpCount = Math.max(0, conversations.length - 1 - autoFixCount);
 
     threads.push({
       diagramId,
@@ -162,6 +169,7 @@ export async function fetchDiagramThreads(
       initialD2Code,
       hasCompilationError,
       followUpCount,
+      autoFixCount,
     });
   }
 
@@ -190,6 +198,7 @@ export function computeStatistics(fetchResult: FetchResult): StatisticalMetrics 
       compilationErrorRate: 0,
       followUpRate: 0,
       avgFollowUpsPerThread: 0,
+      autoFixRate: 0,
       multiTurnRate: 0,
       avgRevisionsPerThread: 0,
       conversationTypeCounts: {},
@@ -198,6 +207,7 @@ export function computeStatistics(fetchResult: FetchResult): StatisticalMetrics 
 
   const threadsWithErrors = threads.filter((t) => t.hasCompilationError).length;
   const threadsWithFollowUp = threads.filter((t) => t.followUpCount > 0).length;
+  const threadsWithAutoFix = threads.filter((t) => t.autoFixCount > 0).length;
   const multiTurnThreads = threads.filter((t) => t.conversations.length >= 2).length;
 
   const totalFollowUps = threads.reduce((s, t) => s + t.followUpCount, 0);
@@ -218,6 +228,7 @@ export function computeStatistics(fetchResult: FetchResult): StatisticalMetrics 
     compilationErrorRate: Math.round((threadsWithErrors / threads.length) * 1000) / 10,
     followUpRate: Math.round((threadsWithFollowUp / threads.length) * 1000) / 10,
     avgFollowUpsPerThread: Math.round((totalFollowUps / threads.length) * 10) / 10,
+    autoFixRate: Math.round((threadsWithAutoFix / threads.length) * 1000) / 10,
     multiTurnRate: Math.round((multiTurnThreads / threads.length) * 1000) / 10,
     avgRevisionsPerThread: Math.round((totalRevisions / threads.length) * 10) / 10,
     conversationTypeCounts: typeCounts,

@@ -90,6 +90,7 @@ export function generateMarkdownReport(
   lines.push(`| Average quality score | ${report.averageQualityScore.toFixed(1)}/10 | ${trendArrow(trend.qualityScoreDelta)} |`);
   lines.push(`| Compilation error rate | ${stats.compilationErrorRate}% | ${trendArrow(trend.compilationErrorDelta, true)} |`);
   lines.push(`| Follow-up correction rate | ${stats.followUpRate}% | ${trendArrow(trend.followUpRateDelta, true)} |`);
+  lines.push(`| Auto-fix retry rate | ${stats.autoFixRate}% | — |`);
   lines.push(`| Avg follow-ups per diagram | ${stats.avgFollowUpsPerThread} | — |`);
   lines.push(`| Multi-turn conversation rate | ${stats.multiTurnRate}% | — |`);
   lines.push(`| Avg revisions per diagram | ${stats.avgRevisionsPerThread} | — |`);
@@ -294,7 +295,8 @@ export function printConsoleSummary(
   console.log('');
   console.log('KEY METRICS:');
   console.log(`  Compilation errors  : ${stats.compilationErrorRate}%`);
-  console.log(`  Follow-up rate      : ${stats.followUpRate}% (needed correction)`);
+  console.log(`  Follow-up rate      : ${stats.followUpRate}% (genuine user corrections)`);
+  console.log(`  Auto-fix rate       : ${stats.autoFixRate}% (system retried same prompt)`);
   console.log(`  Multi-turn rate     : ${stats.multiTurnRate}%`);
 
   if (evaluations.length > 0) {

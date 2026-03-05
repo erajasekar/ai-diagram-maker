@@ -216,7 +216,7 @@ async function main() {
   console.log('Step 2/4  Computing statistics...');
   const stats = computeStatistics(fetchResult);
   console.log(
-    `          Compilation errors: ${stats.compilationErrorRate}%  |  Follow-up rate: ${stats.followUpRate}%  |  Multi-turn: ${stats.multiTurnRate}%`
+    `          Compilation errors: ${stats.compilationErrorRate}%  |  Follow-up rate: ${stats.followUpRate}%  |  Auto-fix rate: ${stats.autoFixRate}%  |  Multi-turn: ${stats.multiTurnRate}%`
   );
 
   // ---- Step 3: AI judge ----
@@ -266,6 +266,7 @@ async function main() {
     console.log(`Unique users        : ${stats.totalUniqueUsers}`);
     console.log(`Compilation errors  : ${stats.compilationErrorRate}%`);
     console.log(`Follow-up rate      : ${stats.followUpRate}%`);
+    console.log(`Auto-fix rate       : ${stats.autoFixRate}%`);
     console.log(`Avg follow-ups      : ${stats.avgFollowUpsPerThread}`);
     console.log(`Multi-turn rate     : ${stats.multiTurnRate}%`);
     console.log(`Avg revisions       : ${stats.avgRevisionsPerThread}`);
@@ -329,11 +330,13 @@ async function main() {
       userId: t.userId,
       title: t.diagramTitle,
       followUpCount: t.followUpCount,
+      autoFixCount: t.autoFixCount,
       hasCompilationError: t.hasCompilationError,
       conversations: t.conversations.map((c) => ({
         id: c.conversationId,
         turnIndex: c.turnIndex,
         type: c.conversationType,
+        isAutoFix: c.isAutoFix,
         prompt: c.prompt,
         llmResponse: c.llmResponse,
         error: c.errorMessage,
