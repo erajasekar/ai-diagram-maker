@@ -289,6 +289,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // Track highlight trigger to force re-highlighting when clicking already selected icons
   const [highlightTrigger, setHighlightTrigger] = useState(0);
 
+  // Track element under pointer for hover highlight (so connection/edge is easier to click)
+  const [hoveredDiagramId, setHoveredDiagramId] = useState<string | null>(null);
+
   // Initialize diagram title hook
   const diagramTitle = useDiagramTitle({
     diagramId: d2Processor.currentDiagramId || null,
@@ -1283,6 +1286,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               diagramType={currentDiagramType}
               selectedDiagramId={d2Processor.selectedDiagramId}
               highlightTrigger={highlightTrigger}
+              hoveredDiagramId={hoveredDiagramId}
+              onElementHover={setHoveredDiagramId}
               onAddChildNode={isSelectedNode && !!activeD2Code ? handleAddChildNode : undefined}
               onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNodeFromPlus : undefined}
               onElementClick={(id, isTextClick) => {

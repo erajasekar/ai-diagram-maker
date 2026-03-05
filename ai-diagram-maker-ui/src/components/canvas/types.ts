@@ -23,6 +23,10 @@ export interface SvgRendererProps {
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
     highlightTrigger?: number;
+    /** Element id under the mouse (for hover highlight). When set and !== selectedDiagramId, a softer highlight is shown. Connection/edge only, not nodes. */
+    hoveredDiagramId?: string | null;
+    /** Called when the pointer moves over the diagram to report the element id under the cursor, or null when leaving. */
+    onElementHover?: (id: string | null) => void;
     /** When a node is selected, show + handle below it; callbacks for add child / drag-to-connect */
     onAddChildNode?: () => void;
     onConnectToNode?: (sourceNodeId: string, targetNodeId: string) => void;
@@ -63,6 +67,8 @@ export interface DiagramCanvasProps {
     diagramType?: DiagramType;
     selectedDiagramId?: string | null;
     highlightTrigger?: number;
+    hoveredDiagramId?: string | null;
+    onElementHover?: (id: string | null) => void;
     onAddChildNode?: () => void;
     onConnectToNode?: (sourceNodeId: string, targetNodeId: string) => void;
 }

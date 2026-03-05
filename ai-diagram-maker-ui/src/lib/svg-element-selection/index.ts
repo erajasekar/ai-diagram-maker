@@ -12,6 +12,7 @@ export {
   clearDropTargetHighlight,
   applyShapeHighlight,
   applyEdgeHighlight,
+  applyEdgeHoverHighlight,
   applyIconHighlight,
   applyDropTargetHighlight,
 } from './highlight';

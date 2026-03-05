@@ -9,6 +9,8 @@ import {
   DIAGRAM_HIGHLIGHT_WIDTH,
   DIAGRAM_EDGE_HIGHLIGHT_WIDTH,
   DIAGRAM_EDGE_HIGHLIGHT_OPACITY,
+  DIAGRAM_EDGE_HOVER_OPACITY,
+  DIAGRAM_EDGE_HOVER_WIDTH,
 } from '@/lib/constants/diagram-highlight';
 
 /** Read the app's --primary CSS variable at runtime for theme-aware highlight color.
@@ -27,6 +29,7 @@ function getHighlightFilter(color: string): string {
 
 const HIGHLIGHT_CLASS_SHAPE = 'diagram-shape-highlighted';
 const HIGHLIGHT_CLASS_EDGE = 'diagram-edge-highlighted';
+const HIGHLIGHT_CLASS_EDGE_HOVER = 'diagram-edge-hover';
 const HIGHLIGHT_CLASS_DROP_TARGET = 'diagram-drop-target-highlighted';
 
 /** Normalize selected id for comparison (strip ::label for edge matching) */
@@ -184,15 +187,16 @@ export function findMatchingEdgeElements(
   return results;
 }
 
-/** Remove all diagram highlights (shape, edge, and drop-target) */
+/** Remove all diagram highlights (shape, edge, hover, and drop-target) */
 export function clearDiagramHighlights(wrapper: HTMLElement): void {
-  // Remove injected highlighter-pen clone elements for edges
+  // Remove injected highlighter-pen clone elements for edges (selection and hover)
   wrapper.querySelectorAll('[data-diagram-highlight-clone]').forEach((el) => el.remove());
+  wrapper.querySelectorAll('[data-diagram-hover-clone]').forEach((el) => el.remove());
 
-  const selectors = [`.${HIGHLIGHT_CLASS_SHAPE}`, `.${HIGHLIGHT_CLASS_EDGE}`, '.icon-highlighted', `.${HIGHLIGHT_CLASS_DROP_TARGET}`];
+  const selectors = [`.${HIGHLIGHT_CLASS_SHAPE}`, `.${HIGHLIGHT_CLASS_EDGE}`, `.${HIGHLIGHT_CLASS_EDGE_HOVER}`, '.icon-highlighted', `.${HIGHLIGHT_CLASS_DROP_TARGET}`];
   for (const sel of selectors) {
     wrapper.querySelectorAll(sel).forEach((el) => {
-      el.classList.remove(HIGHLIGHT_CLASS_SHAPE, HIGHLIGHT_CLASS_EDGE, 'icon-highlighted', HIGHLIGHT_CLASS_DROP_TARGET);
+      el.classList.remove(HIGHLIGHT_CLASS_SHAPE, HIGHLIGHT_CLASS_EDGE, HIGHLIGHT_CLASS_EDGE_HOVER, 'icon-highlighted', HIGHLIGHT_CLASS_DROP_TARGET);
       const style = (el as HTMLElement).style;
       style.outline = '';
       style.outlineOffset = '';
@@ -337,5 +341,37 @@ export function applyIconHighlight(el: Element): void {
   const parent = el.parentElement;
   if (parent?.tagName.toLowerCase() === 'g') {
     (parent as HTMLElement).style.filter = filter;
+  }
+}
+
+/** Apply edge hover highlight (softer than selection — for preview on hover, connections only) */
+export function applyEdgeHoverHighlight(el: Element): void {
+  const html = el as HTMLElement;
+  html.classList.add(HIGHLIGHT_CLASS_EDGE_HOVER);
+
+  const color = getThemePrimaryColor();
+
+  const strokeEls: Element[] = [];
+  if (EDGE_PATH_TAGS.has(el.tagName.toLowerCase())) {
+    strokeEls.push(el);
+  } else {
+    el.querySelectorAll('path, line, polyline').forEach((child) => {
+      if (!child.closest('defs, marker, symbol, clipPath')) {
+        strokeEls.push(child);
+      }
+    });
+  }
+
+  for (const strokeEl of strokeEls) {
+    const clone = strokeEl.cloneNode(false) as SVGElement;
+    clone.removeAttribute('id');
+    clone.style.stroke = color;
+    clone.style.strokeWidth = String(DIAGRAM_EDGE_HOVER_WIDTH);
+    clone.style.strokeOpacity = String(DIAGRAM_EDGE_HOVER_OPACITY);
+    clone.style.strokeLinecap = 'round';
+    clone.style.fill = 'none';
+    clone.style.pointerEvents = 'none';
+    clone.setAttribute('data-diagram-hover-clone', 'true');
+    strokeEl.parentElement?.insertBefore(clone, strokeEl);
   }
 }

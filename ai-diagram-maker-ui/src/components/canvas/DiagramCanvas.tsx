@@ -37,6 +37,8 @@ export const DiagramCanvas = ({
   diagramType,
   selectedDiagramId,
   highlightTrigger,
+  hoveredDiagramId,
+  onElementHover,
   onAddChildNode,
   onConnectToNode,
 }: DiagramCanvasProps) => {
@@ -104,6 +106,8 @@ export const DiagramCanvas = ({
             diagramType={diagramType}
             selectedDiagramId={selectedDiagramId}
             highlightTrigger={highlightTrigger}
+            hoveredDiagramId={hoveredDiagramId}
+            onElementHover={onElementHover}
             onAddChildNode={onAddChildNode}
             onConnectToNode={onConnectToNode}
             zoomScale={zoomScale}

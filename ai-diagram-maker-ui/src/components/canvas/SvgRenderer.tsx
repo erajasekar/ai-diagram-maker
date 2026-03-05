@@ -11,6 +11,7 @@ import {
   clearDiagramHighlights,
   applyShapeHighlight,
   applyEdgeHighlight,
+  applyEdgeHoverHighlight,
 } from '@/lib/svg-element-selection';
 import { PRESERVE_ASPECT_RATIO_REGEX, VIEWBOX_REGEX, SVG_TAG_REGEX, STYLE_TAG_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { getNodeIdFromSvgElement, isIconElement } from '@/lib/d2-parser/svg-node-mapper';
@@ -31,33 +32,41 @@ export const SvgRenderer = ({
   diagramType,
   selectedDiagramId,
   highlightTrigger,
+  hoveredDiagramId,
+  onElementHover,
   onAddChildNode,
   onConnectToNode,
   zoomScale = 1,
 }: SvgRendererProps) => {
   const isDragEnabled = !!onStartDrag;
   // Highlight selected shape, connection, or icon (Mermaid-style, theme-aligned).
-  // Use useLayoutEffect + double rAF so we run after React commits and the DOM is stable,
-  // fixing first-click highlight not showing (dangerouslySetInnerHTML replaces DOM each render).
+  // Also apply hover highlight when hoveredDiagramId is set and different from selected.
   useLayoutEffect(() => {
     const runHighlight = () => {
       const wrapper = svgWrapperRef.current;
       if (!wrapper) return;
 
       clearDiagramHighlights(wrapper);
-      if (!selectedDiagramId) return;
+      if (!selectedDiagramId && !hoveredDiagramId) return;
 
-      const isEdge = isEdgePattern(selectedDiagramId);
-
-      if (isEdge) {
-        findMatchingEdgeElements(wrapper, selectedDiagramId).forEach(applyEdgeHighlight);
-      } else {
-        let shapeEls = findMatchingShapeElements(wrapper, selectedDiagramId);
-        if (shapeEls.length === 0) {
-          const fallback = findShapeFromIcon(wrapper, selectedDiagramId, getNodeIdFromSvgElement);
-          if (fallback) shapeEls = [fallback];
+      // Selected highlight
+      if (selectedDiagramId) {
+        const isEdge = isEdgePattern(selectedDiagramId);
+        if (isEdge) {
+          findMatchingEdgeElements(wrapper, selectedDiagramId).forEach(applyEdgeHighlight);
+        } else {
+          let shapeEls = findMatchingShapeElements(wrapper, selectedDiagramId);
+          if (shapeEls.length === 0) {
+            const fallback = findShapeFromIcon(wrapper, selectedDiagramId, getNodeIdFromSvgElement);
+            if (fallback) shapeEls = [fallback];
+          }
+          shapeEls.forEach(applyShapeHighlight);
         }
-        shapeEls.forEach(applyShapeHighlight);
+      }
+
+      // Hover highlight (softer, only when different from selected) — connections only, not nodes
+      if (hoveredDiagramId && hoveredDiagramId !== selectedDiagramId && isEdgePattern(hoveredDiagramId)) {
+        findMatchingEdgeElements(wrapper, hoveredDiagramId).forEach(applyEdgeHoverHighlight);
       }
     };
 
@@ -71,7 +80,7 @@ export const SvgRenderer = ({
       cancelled = true;
       cancelAnimationFrame(raf1);
     };
-  }, [selectedDiagramId, compiledSvg, svgWrapperRef, highlightTrigger]);
+  }, [selectedDiagramId, hoveredDiagramId, compiledSvg, svgWrapperRef, highlightTrigger]);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (hasDragged) return;
@@ -173,6 +182,27 @@ export const SvgRenderer = ({
     }
   };
 
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!onElementHover) return;
+    const wrapper = event.currentTarget;
+    const target = event.target as HTMLElement | null;
+    if (!target || !wrapper.contains(target)) {
+      onElementHover(null);
+      return;
+    }
+    const { id } = findElementIdInDomTree(target, wrapper);
+    // Only report hover for connections (edges); ignore nodes so we don't show node hover highlight
+    if (id && isEdgePattern(id)) {
+      onElementHover(id);
+    } else {
+      onElementHover(null);
+    }
+  };
+
+  const handleMouseLeave = () => {
+    onElementHover?.(null);
+  };
+
   return (
     <div
       ref={diagramContainerRef}
@@ -205,6 +235,8 @@ export const SvgRenderer = ({
         onMouseDown={isDragEnabled ? onStartDrag : undefined}
         onTouchStart={isDragEnabled ? onStartDrag : undefined}
         onClick={handleClick}
+        onMouseMove={onElementHover ? handleMouseMove : undefined}
+        onMouseLeave={onElementHover ? handleMouseLeave : undefined}
       >
         <div
           style={{ display: 'block' }}
