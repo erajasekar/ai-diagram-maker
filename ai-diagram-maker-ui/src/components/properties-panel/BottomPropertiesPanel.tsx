@@ -63,6 +63,7 @@ export function BottomPropertiesPanel({
                         blockInfo={blockInfo}
                         onCodeUpdate={onCodeUpdate}
                         toolbarLeft={embedded ? toolbarLeft : undefined}
+                        toolbarMiddle={embedded ? toolbarMiddle : undefined}
                         embeddedTriggerVariant={embedded ? 'ghost' : undefined}
                     />
                 )}

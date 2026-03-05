@@ -28,6 +28,8 @@ export interface PropertiesBarProps {
   embeddedTriggerVariant?: 'outline' | 'ghost';
   /** When provided (embedded toolbar), rendered before the label — e.g. grip for drag-to-reposition */
   toolbarLeft?: ReactNode;
+  /** When provided (embedded toolbar), render after label — e.g. animate/delete for edges */
+  toolbarMiddle?: ReactNode;
 }
 
 export interface NodePropertiesBarProps extends PropertiesBarProps {

@@ -27,6 +27,7 @@ export function EdgePropertiesBar({
     blockInfo,
     onCodeUpdate,
     toolbarLeft,
+    toolbarMiddle,
     embeddedTriggerVariant,
 }: PropertiesBarProps) {
     const edgeData = element.data as D2Connection;
@@ -116,6 +117,14 @@ export function EdgePropertiesBar({
                     className={INPUT_CLASS}
                 />
             </div>
+
+            {/* Embedded toolbar middle (animate, delete, etc.) — after label, before connection type icons */}
+            {toolbarMiddle !== undefined && (
+                <>
+                    <div className="flex-1 min-w-2" />
+                    {toolbarMiddle}
+                </>
+            )}
 
             {/* Arrow Type Selector - Icon with Tooltip */}
             <Tooltip>
