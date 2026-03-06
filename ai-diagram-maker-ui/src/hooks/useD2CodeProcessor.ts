@@ -311,7 +311,11 @@ export const useD2CodeProcessor = ({
           costUsd: metadata?.totalCost || 0,
           modelUsed: metadata?.model,
           processingTime: metadata?.executionTime || 0,
-          errorMessage: undefined
+          errorMessage: compilationError
+            ? (compilationError.startsWith('Unable to automatically fix')
+                ? compilationError
+                : `[AUTOFIX] ${compilationError}`)
+            : undefined,
         };
 
         const result = await saveDiagramAndRevisionAndConversationAction(actionData);
