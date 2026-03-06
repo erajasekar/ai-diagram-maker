@@ -1,6 +1,23 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText, Code2, Zap, ImagePlus, LayoutGrid, Check } from "lucide-react";
+import {
+  Send,
+  Paperclip,
+  X,
+  FileImage,
+  FileText,
+  Code2,
+  Zap,
+  ImagePlus,
+  Check,
+  Workflow,
+  ArrowLeftRight,
+  Database,
+  Box,
+  Layers,
+  Shapes,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,11 +26,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { CHAT_DIAGRAM_TYPE_OPTIONS } from "@/lib/diagram-type-options";
 import { PricingModal } from "@/components/pricing/PricingModal";
 import { ChatCreditDisplay } from "./ChatCreditDisplay";
+
+/** Same icons as code-to-diagram (DiagramConfigStep). Auto = Shapes (any diagram type). */
+const DIAGRAM_TYPE_ICONS: Record<string, LucideIcon> = {
+  auto: Shapes,
+  flowchart: Workflow,
+  sequence: ArrowLeftRight,
+  erd: Database,
+  uml: Box,
+  system_architecture: Layers,
+};
 
 interface ModernChatInputProps {
   input: string;
@@ -59,6 +91,7 @@ export const ModernChatInput = ({
 
   const selectedDiagramLabel =
     CHAT_DIAGRAM_TYPE_OPTIONS.find((opt) => opt.value === diagramType)?.label ?? "Auto";
+  const DiagramTypeIcon = DIAGRAM_TYPE_ICONS[diagramType] ?? DIAGRAM_TYPE_ICONS.auto;
 
   // Auto-resize textarea
   useEffect(() => {
@@ -185,40 +218,47 @@ export const ModernChatInput = ({
               </Button>
               {onDiagramTypeChange && (
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={!hasCredits}
-                      className={cn(
-                        "h-8 gap-1.5 rounded-full transition-all duration-200 px-2 min-w-8",
-                        "hover:bg-muted/80 hover:scale-[1.02]",
-                        "disabled:opacity-50 disabled:cursor-not-allowed",
-                        diagramType !== "auto" && "bg-primary/10 text-primary hover:bg-primary/15"
-                      )}
-                      title={`Diagram type: ${selectedDiagramLabel}`}
-                    >
-                      <LayoutGrid className="w-4 h-4 shrink-0" />
-                      <span className="max-w-[100px] truncate text-xs font-medium">
-                        {selectedDiagramLabel}
-                      </span>
-                    </Button>
-                  </DropdownMenuTrigger>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={!hasCredits}
+                          className={cn(
+                            "h-8 w-8 p-0 rounded-full transition-all duration-200",
+                            "hover:bg-muted/80 hover:scale-105",
+                            "disabled:opacity-50 disabled:cursor-not-allowed",
+                            diagramType !== "auto" && "bg-primary/10 text-primary hover:bg-primary/15"
+                          )}
+                        >
+                          <DiagramTypeIcon className="w-4 h-4 shrink-0" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      Diagram type: {selectedDiagramLabel}
+                    </TooltipContent>
+                  </Tooltip>
                   <DropdownMenuContent align="start" className="min-w-[180px]">
-                    {CHAT_DIAGRAM_TYPE_OPTIONS.map((opt) => (
-                      <DropdownMenuItem
-                        key={opt.value}
-                        onClick={() => onDiagramTypeChange(opt.value)}
-                      >
-                        {diagramType === opt.value ? (
-                          <Check className="w-4 h-4 mr-2 text-primary" />
-                        ) : (
-                          <span className="w-4 h-4 mr-2 inline-block" />
-                        )}
-                        {opt.label}
-                      </DropdownMenuItem>
-                    ))}
+                        {CHAT_DIAGRAM_TYPE_OPTIONS.map((opt) => {
+                          const Icon = DIAGRAM_TYPE_ICONS[opt.value] ?? Shapes;
+                          return (
+                            <DropdownMenuItem
+                              key={opt.value}
+                              onClick={() => onDiagramTypeChange(opt.value)}
+                            >
+                              {diagramType === opt.value ? (
+                                <Check className="w-4 h-4 mr-2 text-primary shrink-0" />
+                              ) : (
+                                <span className="w-4 h-4 mr-2 inline-block shrink-0" aria-hidden />
+                              )}
+                              <Icon className="w-4 h-4 mr-2 shrink-0 text-muted-foreground" />
+                              {opt.label}
+                            </DropdownMenuItem>
+                          );
+                        })}
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}

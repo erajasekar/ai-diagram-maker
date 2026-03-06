@@ -16,22 +16,6 @@ export const DIAGRAM_TYPE_INSTRUCTIONS: Record<string, string> = {
   uml: "Create this as a UML class diagram showing classes, their properties, methods, and relationships.",
 };
 
-/** Option for chat diagram type selector (value used in API, label for UI). */
-export interface ChatDiagramTypeOption {
-  value: string;
-  label: string;
-}
-
-/** Same options as CHAT_DIAGRAM_TYPE_OPTIONS in lib/diagram-type-options.ts (client-safe). */
-export const CHAT_DIAGRAM_TYPE_OPTIONS: ChatDiagramTypeOption[] = [
-  { value: "auto", label: "Auto" },
-  { value: "flowchart", label: "Flowchart" },
-  { value: "system_architecture", label: "System architecture" },
-  { value: "sequence", label: "Sequence diagram" },
-  { value: "erd", label: "ERD" },
-  { value: "uml", label: "UML class" },
-];
-
 /**
  * Return diagram-type-specific generation instructions.
  * Used to enhance the user prompt when a diagram type is selected (e.g. in chat or API).
