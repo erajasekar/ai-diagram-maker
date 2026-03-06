@@ -313,8 +313,8 @@ export const useD2CodeProcessor = ({
           processingTime: metadata?.executionTime || 0,
           errorMessage: compilationError
             ? (compilationError.startsWith('Unable to automatically fix')
-                ? compilationError
-                : `[AUTOFIX] ${compilationError}`)
+                ? `${compilationError}\n\n\`\`\`d2\n${d2Code}\n\`\`\``
+                : `[AUTOFIX] ${compilationError}\n\n\`\`\`d2\n${d2Code}\n\`\`\``)
             : undefined,
         };
 
