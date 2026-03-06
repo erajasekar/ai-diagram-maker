@@ -49,6 +49,8 @@ interface UseChatInterfaceProps {
   colorMode: 'light' | 'dark';
   // Called after the first LLM diagram save so the picker becomes visible
   onColorThemeSet?: (themeId: string) => void;
+  /** Selected diagram type for prompt enhancement; "auto" = no enhancement. */
+  diagramType?: string;
 }
 
 interface UseChatInterfaceReturn {
@@ -92,6 +94,7 @@ export const useChatInterface = ({
   selectedColorTheme,
   colorMode,
   onColorThemeSet,
+  diagramType = 'auto',
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -157,6 +160,11 @@ export const useChatInterface = ({
   }, [colorTheme, selectedColorTheme]);
   useEffect(() => { colorModeRef.current = colorMode; }, [colorMode]);
 
+  const diagramTypeRef = useRef<string>('auto');
+  useEffect(() => {
+    diagramTypeRef.current = diagramType;
+  }, [diagramType]);
+
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -166,6 +174,7 @@ export const useChatInterface = ({
         workspaceId: currentWorkspaceIdRef?.current,
         colorTheme: effectiveColorThemeRef.current,
         colorMode: colorModeRef.current,
+        diagramType: diagramTypeRef.current === 'auto' ? undefined : diagramTypeRef.current,
       }),
     }),
     onFinish: async ({ message }) => {

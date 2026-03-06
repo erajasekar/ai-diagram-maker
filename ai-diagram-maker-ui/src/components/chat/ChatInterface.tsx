@@ -26,6 +26,9 @@ interface ChatInterfaceProps {
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams
+  // Diagram type for prompt enhancement (default "auto" = no enhancement)
+  diagramType?: string;
+  onDiagramTypeChange?: (value: string) => void;
   // Icon management props
   iconsEnabled: boolean;
   onIconsToggle: (enabled: boolean) => void;
@@ -47,6 +50,8 @@ export const ChatInterface = ({
   onTriggerFileInput,
   onTriggerCodeUpload,
   showCodeUpload = true,
+  diagramType = "auto",
+  onDiagramTypeChange,
   iconsEnabled,
   onIconsToggle,
   taskProgress,
@@ -149,6 +154,8 @@ export const ChatInterface = ({
           showCodeUpload={showCodeUpload}
           iconsEnabled={iconsEnabled}
           onIconsToggle={onIconsToggle}
+          diagramType={diagramType}
+          onDiagramTypeChange={onDiagramTypeChange}
         />
       </div>
     </div>

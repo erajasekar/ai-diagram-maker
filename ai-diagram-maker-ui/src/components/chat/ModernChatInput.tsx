@@ -1,10 +1,17 @@
 "use client";
 
-import { Send, Paperclip, X, FileImage, FileText, Code2, Zap, ImagePlus } from "lucide-react";
+import { Send, Paperclip, X, FileImage, FileText, Code2, Zap, ImagePlus, LayoutGrid, Check } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
+import { CHAT_DIAGRAM_TYPE_OPTIONS } from "@/lib/diagram-type-options";
 import { PricingModal } from "@/components/pricing/PricingModal";
 import { ChatCreditDisplay } from "./ChatCreditDisplay";
 
@@ -22,6 +29,9 @@ interface ModernChatInputProps {
   showCodeUpload?: boolean;
   iconsEnabled?: boolean;
   onIconsToggle?: (enabled: boolean) => void;
+  /** Selected diagram type; "auto" = no enhancement. */
+  diagramType?: string;
+  onDiagramTypeChange?: (value: string) => void;
 }
 
 export const ModernChatInput = ({
@@ -38,12 +48,17 @@ export const ModernChatInput = ({
   showCodeUpload = true,
   iconsEnabled = false,
   onIconsToggle,
+  diagramType = "auto",
+  onDiagramTypeChange,
 }: ModernChatInputProps) => {
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
+
+  const selectedDiagramLabel =
+    CHAT_DIAGRAM_TYPE_OPTIONS.find((opt) => opt.value === diagramType)?.label ?? "Auto";
 
   // Auto-resize textarea
   useEffect(() => {
@@ -168,6 +183,45 @@ export const ModernChatInput = ({
               >
                 <Paperclip className="w-4 h-4" />
               </Button>
+              {onDiagramTypeChange && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={!hasCredits}
+                      className={cn(
+                        "h-8 gap-1.5 rounded-full transition-all duration-200 px-2 min-w-8",
+                        "hover:bg-muted/80 hover:scale-[1.02]",
+                        "disabled:opacity-50 disabled:cursor-not-allowed",
+                        diagramType !== "auto" && "bg-primary/10 text-primary hover:bg-primary/15"
+                      )}
+                      title={`Diagram type: ${selectedDiagramLabel}`}
+                    >
+                      <LayoutGrid className="w-4 h-4 shrink-0" />
+                      <span className="max-w-[100px] truncate text-xs font-medium">
+                        {selectedDiagramLabel}
+                      </span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="min-w-[180px]">
+                    {CHAT_DIAGRAM_TYPE_OPTIONS.map((opt) => (
+                      <DropdownMenuItem
+                        key={opt.value}
+                        onClick={() => onDiagramTypeChange(opt.value)}
+                      >
+                        {diagramType === opt.value ? (
+                          <Check className="w-4 h-4 mr-2 text-primary" />
+                        ) : (
+                          <span className="w-4 h-4 mr-2 inline-block" />
+                        )}
+                        {opt.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               <Button
                 type="button"
                 variant="ghost"

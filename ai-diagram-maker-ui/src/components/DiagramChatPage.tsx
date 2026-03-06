@@ -80,6 +80,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
+  const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
   // colorThemeId tracks the DB-persisted theme for the current diagram.
   // null means "unknown" (legacy diagram) — picker is hidden; the value is set on first LLM save.
   const [diagramColorThemeId, setDiagramColorThemeId] = useState<string | null>(
@@ -356,6 +357,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     onColorThemeSet: useCallback((themeId: string) => {
       setDiagramColorThemeId(themeId);
     }, []),
+    diagramType: chatDiagramType,
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -413,6 +415,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
     // Reset view mode to chat
     setViewMode("chat");
+
+    // Reset diagram type to auto for new diagram
+    setChatDiagramType("auto");
 
     // Reset layout engine and look to defaults for new diagram
     setSelectedLayoutEngine(DEFAULT_LAYOUT_ENGINE);
@@ -1199,6 +1204,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   showCodeUpload={!d2Processor.currentDiagramId}
                   iconsEnabled={iconsEnabled}
                   onIconsToggle={handleIconsToggle}
+                  diagramType={chatDiagramType}
+                  onDiagramTypeChange={setChatDiagramType}
                   taskProgress={chat.taskProgress}
                   onClearTaskProgress={chat.clearTaskProgress}
                 />

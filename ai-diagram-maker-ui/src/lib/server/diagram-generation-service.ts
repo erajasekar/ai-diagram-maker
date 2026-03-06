@@ -12,6 +12,7 @@ import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
+import { enhancePromptWithDiagramType, getDiagramTypeInstructions } from "./diagram-type-instructions";
 import { type CustomUIMessage } from "@/types/message-metadata";
 
 export type DiagramInputType = "text" | "ascii" | "json" | "image";
@@ -321,28 +322,14 @@ export class DiagramGenerationService {
     prompt: string,
     diagramType?: string
   ): string {
-    if (!diagramType) {
-      return prompt;
-    }
-
-    return `${prompt}\n\nDIAGRAM TYPE: ${this.getDiagramTypeInstructions(diagramType)}`;
+    return enhancePromptWithDiagramType(prompt, diagramType);
   }
 
   /**
    * Return diagram-type-specific generation instructions.
    */
   private getDiagramTypeInstructions(diagramType: string): string {
-    const typeMap: Record<string, string> = {
-      flowchart: "Create this as a flowchart diagram with clear decision points (diamond shapes), process steps (rectangles), and flow arrows showing the sequence.",
-      system_architecture: "Create this as a system architecture diagram showing system components, their relationships, and data flows. Use appropriate shapes like cylinders for databases, hexagons for external services, and rectangles for services.",
-      sequence: "Create this as a sequence diagram showing the interaction between components over time with message flows.",
-      erd: "Create this as an Entity Relationship Diagram (ERD) showing database entities, their attributes, and relationships.",
-      network_architecture: "Create this as a network architecture diagram showing network components, connections, and protocols.",
-      uml: "Create this as a UML class diagram showing classes, their properties, methods, and relationships.",
-    };
-
-    const instruction = typeMap[diagramType.toLowerCase()];
-    return instruction ?? `Create this as a ${diagramType} diagram with appropriate structure and styling.`;
+    return getDiagramTypeInstructions(diagramType);
   }
 
   /**

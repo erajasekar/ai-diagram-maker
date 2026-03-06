@@ -7,6 +7,7 @@
 
 import { convertToModelMessages, type ModelMessage } from "ai";
 import { stripD2CodeFromMessages } from "@/lib/message-utils";
+import { getDiagramTypeInstructions } from "@/lib/server/diagram-type-instructions";
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { getD2LanguageInstructions } from "@/config/d2-language-instructions";
 import { DIAGRAM_SYSTEM_PROMPT } from "@/config/diagram-system-prompt";
@@ -20,6 +21,8 @@ export interface ChatRequest {
   workspaceId?: string;
   colorTheme?: string;
   colorMode?: 'light' | 'dark';
+  /** When set (and not "auto"), the last user message is enhanced with diagram-type instructions. */
+  diagramType?: string;
 }
 
 export interface ProcessedChatRequest {
@@ -195,8 +198,16 @@ The changes I made:
    */
   public static processRequest(request: ChatRequest): ProcessedChatRequest {
     this.validateRequest(request);
-    
-    const modelMessages = this.processMessages(request.messages);
+
+    let modelMessages = this.processMessages(request.messages);
+
+    if (request.diagramType && request.diagramType !== 'auto') {
+      modelMessages = this.enhanceLastUserMessageWithDiagramType(
+        modelMessages,
+        request.diagramType
+      );
+    }
+
     const systemMessages = this.generateSystemMessages(
       request.diagramId,
       request.d2Code,
@@ -209,5 +220,37 @@ The changes I made:
       modelMessages,
       originalMessages: request.messages,
     };
+  }
+
+  /**
+   * Append diagram-type instruction to the last user message.
+   * Follows the same pattern as v1/v2 generate API (enhancePromptWithDiagramType).
+   */
+  private static enhanceLastUserMessageWithDiagramType(
+    messages: ModelMessage[],
+    diagramType: string
+  ): ModelMessage[] {
+    const instruction = `\n\nDIAGRAM TYPE: ${getDiagramTypeInstructions(diagramType)}`;
+    let lastUserIndex = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === 'user') {
+        lastUserIndex = i;
+        break;
+      }
+    }
+    if (lastUserIndex < 0) return messages;
+
+    const msg = messages[lastUserIndex];
+    const content = msg.content;
+    const updatedContent =
+      typeof content === 'string'
+        ? content + instruction
+        : Array.isArray(content)
+          ? [...content, { type: 'text' as const, text: instruction }]
+          : content;
+
+    const out = [...messages];
+    out[lastUserIndex] = { ...msg, content: updatedContent };
+    return out;
   }
 }
