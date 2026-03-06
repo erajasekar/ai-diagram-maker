@@ -88,6 +88,13 @@ registry.registerPath({
   },
 });
 
+registry.registerComponent("securitySchemes", "bearerAuth", {
+  type: "http",
+  scheme: "bearer",
+  description:
+    "API key obtained from your account dashboard. Pass as `Authorization: Bearer <api_key>`.",
+});
+
 export function generateV2OpenAPISpec() {
   const generator = new OpenApiGeneratorV31(registry.definitions);
 
@@ -112,15 +119,5 @@ export function generateV2OpenAPISpec() {
         description: "Local development",
       },
     ],
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: "http",
-          scheme: "bearer",
-          description:
-            "API key obtained from your account dashboard. Pass as `Authorization: Bearer <api_key>`.",
-        },
-      },
-    },
   });
 }
