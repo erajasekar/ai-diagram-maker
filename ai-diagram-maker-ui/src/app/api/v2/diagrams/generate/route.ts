@@ -18,10 +18,31 @@ import { NextResponse } from "next/server";
 
 export const maxDuration = 60;
 
+const ALLOWED_ORIGINS = ["http://localhost:3000"];
+
+function getCorsHeaders(requestOrigin: string | null): HeadersInit {
+  const origin = requestOrigin && ALLOWED_ORIGINS.includes(requestOrigin) ? requestOrigin : "";
+  if (!origin) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+}
+
+export async function OPTIONS(req: Request) {
+  const origin = req.headers.get("origin");
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(origin),
+  });
+}
+
 export type { DiagramInputType };
 
 export async function POST(req: Request) {
   const startTime = Date.now();
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
 
   try {
     // Authenticate — API key required (session auth is still accepted as a fallback)
@@ -35,7 +56,7 @@ export async function POST(req: Request) {
           details:
             "Valid API key required. Provide your key via the Authorization header: 'Authorization: Bearer <api_key>'",
         },
-        { status: 401 }
+        { status: 401, headers: corsHeaders }
       );
     }
 
@@ -53,7 +74,7 @@ export async function POST(req: Request) {
           error: "Invalid request",
           details: "Request body must be valid JSON",
         },
-        { status: 400 }
+        { status: 400, headers: corsHeaders }
       );
     }
 
@@ -70,7 +91,7 @@ export async function POST(req: Request) {
             ? `${firstIssue.path.join(".") || "body"}: ${firstIssue.message}`
             : "Invalid request body",
         },
-        { status: 400 }
+        { status: 400, headers: corsHeaders }
       );
     }
 
@@ -89,7 +110,7 @@ export async function POST(req: Request) {
             details:
               "For inputType 'image', content must be a valid URL (http/https) or a base64 data URI (data:image/...;base64,...)",
           },
-          { status: 400 }
+          { status: 400, headers: corsHeaders }
         );
       }
     }
@@ -104,7 +125,7 @@ export async function POST(req: Request) {
             error: "Invalid request",
             details: "For inputType 'json', content must be valid JSON",
           },
-          { status: 400 }
+          { status: 400, headers: corsHeaders }
         );
       }
     }
@@ -143,7 +164,7 @@ export async function POST(req: Request) {
         }
       }
 
-      return NextResponse.json(result, { status: statusCode });
+      return NextResponse.json(result, { status: statusCode, headers: corsHeaders });
     }
 
     // --- Success: track usage & credits ---
@@ -193,7 +214,7 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json(result, { status: 200, headers: corsHeaders });
   } catch (error) {
     console.error("V2 diagram generation API error:", error);
 
@@ -203,12 +224,13 @@ export async function POST(req: Request) {
         error: "Internal server error",
         details: error instanceof Error ? error.message : "An unexpected error occurred",
       },
-      { status: 500 }
+      { status: 500, headers: corsHeaders }
     );
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
   return NextResponse.json({
     endpoint: "/api/v2/diagrams/generate",
     version: "v2",
@@ -270,5 +292,5 @@ export async function GET() {
         prompt: "Convert this whiteboard diagram to a clean D2 diagram",
       },
     },
-  });
+  }, { headers: corsHeaders });
 }
