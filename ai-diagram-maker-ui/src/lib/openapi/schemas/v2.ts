@@ -1,0 +1,135 @@
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+import { registry } from "../registry";
+
+extendZodWithOpenApi(z);
+
+// -------------------------------------------------------------------------
+// Common schemas
+// -------------------------------------------------------------------------
+
+export const ErrorResponseSchema = registry.register(
+  "ErrorResponse",
+  z.object({
+    success: z.literal(false).openapi({ example: false }),
+    error: z.string().openapi({ example: "Invalid request" }),
+    details: z.string().optional().openapi({
+      example: "content is required and must be a non-empty string",
+    }),
+  })
+);
+
+export const RateLimitErrorSchema = registry.register(
+  "RateLimitError",
+  z.object({
+    success: z.literal(false).openapi({ example: false }),
+    error: z.literal("Rate limit exceeded").openapi({ example: "Rate limit exceeded" }),
+    details: z.string().openapi({ example: "Maximum 100 requests per day exceeded." }),
+    rateLimitError: z.object({
+      limit: z.number().openapi({ example: 100 }),
+      remaining: z.number().openapi({ example: 0 }),
+      resetAt: z.string().openapi({ example: "2026-03-07T00:00:00.000Z" }),
+      retryAfter: z.number().openapi({ example: 3600 }),
+    }),
+  })
+);
+
+// -------------------------------------------------------------------------
+// Token usage schema (shared across responses)
+// -------------------------------------------------------------------------
+
+const TokenUsageSchema = z.object({
+  promptTokens: z.number().openapi({ example: 1200 }),
+  completionTokens: z.number().openapi({ example: 450 }),
+  cachedInputTokens: z.number().optional().openapi({ example: 0 }),
+  cacheWriteInputTokens: z.number().optional().openapi({ example: 0 }),
+  totalTokens: z.number().openapi({ example: 1650 }),
+});
+
+// -------------------------------------------------------------------------
+// POST /api/v2/diagrams/generate
+// -------------------------------------------------------------------------
+
+export const GenerateDiagramV2RequestSchema = registry.register(
+  "GenerateDiagramV2Request",
+  z
+    .object({
+      inputType: z
+        .enum(["text", "ascii", "json", "image"])
+        .optional()
+        .openapi({
+          description:
+            "Type of input being provided. Defaults to `text` when omitted.",
+          example: "text",
+        }),
+      content: z.string().min(1).openapi({
+        description:
+          "The main input content. For `text`: a natural-language prompt. For `ascii`: raw ASCII art. For `json`: a JSON string. For `image`: a public URL or base64 data URI (`data:image/...;base64,...`).",
+        example:
+          "Create a microservices architecture with API gateway, auth service, and database",
+      }),
+      prompt: z.string().optional().openapi({
+        description:
+          "Optional additional instruction to accompany `ascii`, `json`, or `image` inputs. For `text` inputs this is merged with `content`.",
+        example: "Make the layout left-to-right",
+      }),
+      diagramType: z
+        .enum([
+          "flowchart",
+          "sequence",
+          "erd",
+          "system_architecture",
+          "network_architecture",
+          "uml",
+          "mindmap",
+          "workflow",
+        ])
+        .optional()
+        .openapi({
+          description: "Preferred diagram type.",
+          example: "system_architecture",
+        }),
+      isIconEnabled: z.boolean().optional().openapi({
+        description: "Whether to include icons in the generated diagram.",
+        example: false,
+      }),
+      colorTheme: z.string().optional().openapi({
+        description: "Color theme ID to apply to the diagram.",
+        example: "default",
+      }),
+      colorMode: z
+        .enum(["light", "dark"])
+        .optional()
+        .openapi({
+          description: "Rendering color mode.",
+          example: "light",
+        }),
+    })
+    .openapi({ description: "Request body for the v2 diagram generation endpoint." })
+);
+
+export const GenerateDiagramV2ResponseSchema = registry.register(
+  "GenerateDiagramV2Response",
+  z.object({
+    success: z.literal(true).openapi({ example: true }),
+    svg: z.string().openapi({
+      description: "Generated SVG diagram string.",
+      example: "<svg xmlns='http://www.w3.org/2000/svg'>...</svg>",
+    }),
+    d2Code: z.string().openapi({
+      description: "Generated D2 diagram source code.",
+      example: "direction: right\nWeb -> API -> DB",
+    }),
+    text: z.string().openapi({
+      description: "LLM explanation text (D2 code blocks removed).",
+      example: "Here is a simple system architecture diagram...",
+    }),
+    usage: TokenUsageSchema.optional().openapi({
+      description: "Token usage breakdown for this request.",
+    }),
+    modelUsed: z.string().optional().openapi({
+      description: "Identifier of the AI model that generated the diagram.",
+      example: "claude-3-5-sonnet-20241022",
+    }),
+  })
+);

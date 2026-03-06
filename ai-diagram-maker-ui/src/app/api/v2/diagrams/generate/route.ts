@@ -13,52 +13,12 @@ import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt, type DiagramInputType } from "@/lib/server/diagram-generation-service";
 import { createDiagramConversation } from "@/prisma/diagramFunctions";
 import { calculateAICredits } from "@/lib/pricing/model-pricing";
+import { GenerateDiagramV2RequestSchema } from "@/lib/openapi/schemas/v2";
 import { NextResponse } from "next/server";
 
 export const maxDuration = 60;
 
 export type { DiagramInputType };
-
-export interface GenerateDiagramRequestV2 {
-  /**
-   * Type of input being provided.
-   * - text: plain natural language prompt
-   * - ascii: ASCII art / text-based diagram to convert
-   * - json: JSON structure to visualise as a diagram
-   * - image: image URL or base64 data URI to convert to a diagram
-   * Defaults to "text" when omitted.
-   */
-  inputType?: DiagramInputType;
-
-  /**
-   * The main input content.
-   * - text:  the prompt text
-   * - ascii: raw ASCII diagram
-   * - json:  JSON string or stringified object
-   * - image: publicly accessible URL or base64 data URI (data:image/...;base64,...)
-   */
-  content: string;
-
-  /**
-   * Optional additional instruction to accompany ascii / json / image inputs.
-   * For text inputs this is merged with content.
-   */
-  prompt?: string;
-
-  /** Preferred diagram type (flowchart, sequence, erd, etc.) */
-  diagramType?: string;
-
-  /** Whether to include icons in the generated diagram */
-  isIconEnabled?: boolean;
-
-  /** Color theme ID to apply */
-  colorTheme?: string;
-
-  /** Rendering color mode */
-  colorMode?: "light" | "dark";
-}
-
-const VALID_INPUT_TYPES: DiagramInputType[] = ["text", "ascii", "json", "image"];
 
 export async function POST(req: Request) {
   const startTime = Date.now();
@@ -83,9 +43,9 @@ export async function POST(req: Request) {
     console.log("Auth source:", auth.source);
     console.log("User ID:", auth.userId);
 
-    let body: GenerateDiagramRequestV2;
+    let rawBody: unknown;
     try {
-      body = await req.json();
+      rawBody = await req.json();
     } catch {
       return NextResponse.json(
         {
@@ -97,32 +57,27 @@ export async function POST(req: Request) {
       );
     }
 
-    // --- Validation ---
+    // --- Validation via shared Zod schema ---
 
+    const parsed = GenerateDiagramV2RequestSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Invalid request",
+          details: firstIssue
+            ? `${firstIssue.path.join(".") || "body"}: ${firstIssue.message}`
+            : "Invalid request body",
+        },
+        { status: 400 }
+      );
+    }
+
+    const body = parsed.data;
     const inputType: DiagramInputType = body.inputType ?? "text";
 
-    if (!VALID_INPUT_TYPES.includes(inputType)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid request",
-          details: `inputType must be one of: ${VALID_INPUT_TYPES.join(", ")}`,
-        },
-        { status: 400 }
-      );
-    }
-
-    if (!body.content || typeof body.content !== "string" || body.content.trim().length === 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid request",
-          details: "content is required and must be a non-empty string",
-        },
-        { status: 400 }
-      );
-    }
-
+    // Extra semantic validations that Zod cannot express in a single schema
     if (inputType === "image") {
       const isUrl = body.content.startsWith("http://") || body.content.startsWith("https://");
       const isDataUri = body.content.startsWith("data:image/");
@@ -152,17 +107,6 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
-    }
-
-    if (body.diagramType !== undefined && typeof body.diagramType !== "string") {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid request",
-          details: "diagramType must be a string",
-        },
-        { status: 400 }
-      );
     }
 
     console.log("Input type:", inputType);
