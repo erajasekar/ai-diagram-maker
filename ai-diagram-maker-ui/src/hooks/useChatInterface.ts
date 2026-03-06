@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
@@ -16,6 +17,9 @@ import { calculateAICredits } from '@/lib/pricing/model-pricing';
 import { config } from '@/lib/config';
 import { enrichD2WithIcons } from '@/lib/services/d2-icon-enrichment';
 import type { TaskProgressState, TaskStage, TaskStatus } from '@/types/task-progress';
+
+const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 interface UseChatInterfaceProps {
   currentD2CodeRef: React.RefObject<string>;
@@ -493,6 +497,17 @@ export const useChatInterface = ({
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
+      const oversizedFiles = Array.from(e.target.files).filter(
+        (file) => file.size > MAX_FILE_SIZE_BYTES
+      );
+
+      if (oversizedFiles.length > 0) {
+        const names = oversizedFiles.map((f) => f.name).join(", ");
+        toast.error(`File too large: ${names}. Maximum allowed size is ${MAX_FILE_SIZE_MB}MB.`);
+        e.target.value = "";
+        return;
+      }
+
       setFiles(e.target.files);
     }
   }, []);
