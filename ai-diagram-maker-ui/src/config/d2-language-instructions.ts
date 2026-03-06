@@ -72,6 +72,22 @@ The diagram shows [explanation of how the file content was interpreted and repre
 - **Comments**: Use \`#\` for single-line comments
 - **Styling**: Use dot notation: \`node.style.fill: red\`
 
+### Label Safety Rules
+
+**CRITICAL**: Never use \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — they conflict with D2 block/text-block syntax and cause compilation errors. For multi-line content use a \`|md ... |\` block instead of a quoted string.
+
+\`\`\`d2
+# ❌ WRONG
+action_block -> result: "Process {data}" {
+  style.stroke-width: 2
+}
+
+# ✅ CORRECT
+action_block -> result: "Process data" {
+  style.stroke-width: 2
+}
+\`\`\`
+
 ### Essential D2 Syntax Patterns
 \`\`\`d2
 # Basic node declaration
@@ -960,6 +976,9 @@ For sequence diagrams, apply semantic colors to all participants:
 - Avoid spaces in IDs: \`api_gateway\` not \`api gateway\`
 - Use consistent naming: camelCase OR snake_case, not mixed
 
+### Special Characters in Labels
+Never use \`{\`, \`}\`, \`|\`, or backticks in quoted label strings — use plain words only. For multi-line labels use \`|md ... |\`. See "Label Safety Rules" in Section 1.
+
 ### Redundant Parallel Edges
 Never declare multiple edges between the same two nodes — consolidate into a single edge with a combined label, or introduce an intermediate routing node for genuinely distinct paths. See "Avoiding Redundant Parallel Edges" in Section 3 for full rules and examples.
 
@@ -1049,6 +1068,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: All primary connections between domain entities have non-empty, descriptive labels — no empty strings or whitespace labels
 - [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
 - [ ] Layout direction supports readability
+- [ ] **MANDATORY**: No \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — use plain words; use \`|md ... |\` for multi-line labels
 - [ ] No syntax errors (colons, arrows, spacing)
 - [ ] Comments explain complex sections
 - [ ] Edge/stroke styling uses \`${palette.edgeColor}\` for consistency where applicable
