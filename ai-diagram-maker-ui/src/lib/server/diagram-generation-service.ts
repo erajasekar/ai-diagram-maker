@@ -6,7 +6,7 @@
  * Supports text, ASCII, JSON, and image (multimodal) inputs.
  */
 
-import { generateText, type CoreUserMessage } from "ai";
+import { generateText, type UserModelMessage } from "ai";
 import { AIModelService } from "./ai-model-service";
 import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor";
 import { SimpleCreditValidationService } from "./credit-validation-simple";
@@ -365,7 +365,7 @@ export class DiagramGenerationService {
     // Determine whether the content is a URL or a base64 data URI
     const isUrl = imageContent.startsWith('http://') || imageContent.startsWith('https://');
 
-    const imageMessage: CoreUserMessage = {
+    const imageMessage: UserModelMessage = {
       role: 'user',
       content: [
         isUrl
