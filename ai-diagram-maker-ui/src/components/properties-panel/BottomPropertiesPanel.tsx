@@ -27,6 +27,10 @@ export function BottomPropertiesPanel({
     embedded = false,
     toolbarMiddle,
     toolbarLeft,
+    toolbarIconGroup,
+    toolbarAfterShape,
+    toolbarContainerGroup,
+    toolbarEnd,
 }: BottomPropertiesPanelProps) {
     const diagramType = getDiagramType(d2Code);
     const { element, blockInfo } = useD2ElementParser(
@@ -36,14 +40,18 @@ export function BottomPropertiesPanel({
         diagramType
     );
 
-    // Don't show panel if nothing is selected or if element is synthetic (no editable source)
-    if (!element || !blockInfo || blockInfo.synthetic) {
+    // Don't show panel if nothing is selected or if element is synthetic (no editable source).
+    // Allow synthetic edges so connection clicks in sequence diagrams can open the bottom bar.
+    if (!element || !blockInfo) {
+        return null;
+    }
+    if (blockInfo.synthetic && element.type !== 'edge') {
         return null;
     }
 
     const content = (
         <TooltipProvider delayDuration={0}>
-            <div className={`flex items-center overflow-x-auto ${embedded ? CONTENT_EMBEDDED_CLASS : CONTENT_DEFAULT_CLASS} ${embedded ? CONTENT_EMBEDDED_GAP_CLASS : 'gap-4'} ${embedded && (toolbarMiddle || toolbarLeft) ? 'flex-1 min-w-0 w-full' : ''}`}>
+            <div className={`flex items-center overflow-x-auto ${embedded ? CONTENT_EMBEDDED_CLASS : CONTENT_DEFAULT_CLASS} ${embedded ? CONTENT_EMBEDDED_GAP_CLASS : 'gap-4'} ${embedded && (toolbarMiddle || toolbarLeft || toolbarIconGroup || toolbarAfterShape || toolbarContainerGroup || toolbarEnd) ? 'flex-1 min-w-0 w-full' : ''}`}>
                 {element.type === 'node' && (
                     <NodePropertiesBar
                         d2Code={d2Code}
@@ -52,6 +60,10 @@ export function BottomPropertiesPanel({
                         onCodeUpdate={onCodeUpdate}
                         toolbarMiddle={embedded ? toolbarMiddle : undefined}
                         toolbarLeft={embedded ? toolbarLeft : undefined}
+                        toolbarIconGroup={embedded ? toolbarIconGroup : undefined}
+                        toolbarAfterShape={embedded ? toolbarAfterShape : undefined}
+                        toolbarContainerGroup={embedded ? toolbarContainerGroup : undefined}
+                        toolbarEnd={embedded ? toolbarEnd : undefined}
                         embeddedTriggerVariant={embedded ? 'ghost' : undefined}
                     />
                 )}
@@ -64,6 +76,7 @@ export function BottomPropertiesPanel({
                         onCodeUpdate={onCodeUpdate}
                         toolbarLeft={embedded ? toolbarLeft : undefined}
                         toolbarMiddle={embedded ? toolbarMiddle : undefined}
+                        toolbarEnd={embedded ? toolbarEnd : undefined}
                         embeddedTriggerVariant={embedded ? 'ghost' : undefined}
                     />
                 )}

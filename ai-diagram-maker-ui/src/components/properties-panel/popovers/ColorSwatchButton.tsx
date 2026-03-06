@@ -16,8 +16,8 @@ export function ColorSwatchButton({ color, isSelected, onSelect }: ColorSwatchBu
         <button
           onClick={onSelect}
           className={cn(
-            'w-7 h-7 rounded-full border-2 transition-all hover:scale-110',
-            isSelected ? 'border-primary ring-2 ring-primary ring-offset-1' : 'border-border'
+            'w-7 h-7 rounded-full border-0 transition-all hover:scale-110',
+            isSelected ? 'ring-2 ring-primary ring-offset-1' : ''
           )}
           style={{ backgroundColor: color }}
         />

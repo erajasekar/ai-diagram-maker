@@ -45,6 +45,7 @@ export function LineStylePopover({ value, onChange, triggerVariant }: LineStyleP
                 close();
               }}
               tooltip={preset.label}
+              variant="plain"
               className="w-12 h-10"
             >
               {preset.pattern === 'solid' && <div className="w-full h-[2px] bg-foreground" />}

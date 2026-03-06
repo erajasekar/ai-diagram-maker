@@ -49,12 +49,12 @@ function ThemeColorSwatch({
         <button
           onClick={onSelect}
           className={cn(
-            'w-7 h-7 rounded-sm border-2 transition-all hover:scale-110',
-            isSelected ? 'border-primary ring-2 ring-primary ring-offset-1' : 'border-transparent',
+            'w-7 h-7 rounded-sm border-0 transition-all hover:scale-110',
+            isSelected ? 'ring-2 ring-primary ring-offset-1' : '',
           )}
           style={{
             backgroundColor: fill,
-            boxShadow: isSelected ? undefined : `inset 0 0 0 2px ${stroke}`,
+            boxShadow: isSelected ? undefined : `inset 0 0 0 1px ${stroke}`,
           }}
         />
       </TooltipTrigger>

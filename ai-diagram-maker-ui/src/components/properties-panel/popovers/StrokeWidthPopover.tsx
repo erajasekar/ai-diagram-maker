@@ -64,6 +64,7 @@ export function StrokeWidthPopover({ value, onChange, triggerVariant }: StrokeWi
                     close();
                   }}
                   tooltip={`${preset.label} (${preset.value}px)`}
+                  variant="plain"
                   className="w-10 h-10"
                 >
                   <div className={cn('w-full bg-foreground rounded', preset.preview)} />

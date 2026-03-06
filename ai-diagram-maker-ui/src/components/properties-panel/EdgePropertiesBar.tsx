@@ -28,6 +28,7 @@ export function EdgePropertiesBar({
     onCodeUpdate,
     toolbarLeft,
     toolbarMiddle,
+    toolbarEnd,
     embeddedTriggerVariant,
 }: PropertiesBarProps) {
     const edgeData = element.data as D2Connection;
@@ -178,19 +179,27 @@ export function EdgePropertiesBar({
 
             {/* Stroke Width - Icon with Tooltip */}
             <Tooltip>
-              <TooltipTrigger asChild>
-                <div>
-                  <StrokeWidthPopover
-                    value={strokeWidth}
-                    onChange={handleStrokeWidthChange}
-                    triggerVariant={embeddedTriggerVariant}
-                  />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
-                <p className="font-medium">Width</p>
-              </TooltipContent>
+                <TooltipTrigger asChild>
+                    <div>
+                        <StrokeWidthPopover
+                            value={strokeWidth}
+                            onChange={handleStrokeWidthChange}
+                            triggerVariant={embeddedTriggerVariant}
+                        />
+                    </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className={TOOLTIP_CONTENT_CLASS}>
+                    <p className="font-medium">Width</p>
+                </TooltipContent>
             </Tooltip>
+
+            {/* Divider before delete */}
+            {toolbarEnd && (
+                <div className="w-px self-stretch min-h-6 bg-border mx-1" aria-hidden />
+            )}
+
+            {/* Delete connection (end) */}
+            {toolbarEnd && toolbarEnd}
         </>
     );
 }

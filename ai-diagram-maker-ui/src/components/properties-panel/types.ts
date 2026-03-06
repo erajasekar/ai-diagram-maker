@@ -17,6 +17,14 @@ export interface BottomPropertiesPanelProps {
   toolbarMiddle?: ReactNode;
   /** When provided with embedded=true, rendered before the label (e.g. grip/drag handle). Order becomes: toolbarLeft, label, spacer, toolbarMiddle, shape/color */
   toolbarLeft?: ReactNode;
+  /** When embedded=true, icon group (add/change/remove icon) — after label, before first divider */
+  toolbarIconGroup?: ReactNode;
+  /** When embedded=true, content after shape selector (e.g. shadow button) */
+  toolbarAfterShape?: ReactNode;
+  /** When embedded=true, container group (move/remove/delete container) — after shape group, before fill/stroke */
+  toolbarContainerGroup?: ReactNode;
+  /** When embedded=true, end action (e.g. delete node) — after fill/stroke/width, after final divider */
+  toolbarEnd?: ReactNode;
 }
 
 export interface PropertiesBarProps {
@@ -30,6 +38,8 @@ export interface PropertiesBarProps {
   toolbarLeft?: ReactNode;
   /** When provided (embedded toolbar), render after label — e.g. animate/delete for edges */
   toolbarMiddle?: ReactNode;
+  /** When provided (embedded toolbar), render at end of bar — e.g. delete connection */
+  toolbarEnd?: ReactNode;
 }
 
 export interface NodePropertiesBarProps extends PropertiesBarProps {
@@ -37,6 +47,14 @@ export interface NodePropertiesBarProps extends PropertiesBarProps {
   toolbarMiddle?: ReactNode;
   /** When provided (embedded toolbar), render before the label so order is: toolbarLeft, label, spacer, toolbarMiddle, shape/color */
   toolbarLeft?: ReactNode;
+  /** When embedded: icon group (add/remove/change icon) after label */
+  toolbarIconGroup?: ReactNode;
+  /** When embedded: content after shape selector (e.g. shadow) */
+  toolbarAfterShape?: ReactNode;
+  /** When embedded: container group after shape group */
+  toolbarContainerGroup?: ReactNode;
+  /** When embedded: end action (e.g. delete node) after fill/stroke/width */
+  toolbarEnd?: ReactNode;
 }
 
 export interface PopoverTriggerButtonProps {
