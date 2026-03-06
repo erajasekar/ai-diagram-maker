@@ -1,17 +1,20 @@
 /**
  * Diagram Generation Service
- * 
+ *
  * Handles non-streaming diagram generation for API endpoints.
  * Generates D2 code in a single LLM call and compiles to SVG.
+ * Supports text, ASCII, JSON, and image (multimodal) inputs.
  */
 
-import { generateText } from "ai";
+import { generateText, type CoreUserMessage } from "ai";
 import { AIModelService } from "./ai-model-service";
 import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor";
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
 import { type CustomUIMessage } from "@/types/message-metadata";
+
+export type DiagramInputType = "text" | "ascii" | "json" | "image";
 
 // Type for Anthropic experimental provider metadata
 interface AnthropicProviderMetadata {
@@ -27,6 +30,10 @@ interface GenerateTextResultWithMetadata {
 
 export interface DiagramGenerationRequest {
   userPrompt: string;
+  /** Input type for v2 API — defaults to 'text' when absent */
+  inputType?: DiagramInputType;
+  /** Additional instruction to accompany ascii / json / image inputs (v2 API) */
+  additionalPrompt?: string;
   diagramType?: string;
   userId: string;
   browserFingerprint?: string;
@@ -78,14 +85,12 @@ export class DiagramGenerationService {
     this.colorTheme = request.colorTheme;
     this.colorMode = request.colorMode;
 
-    try {
-      const enhancedPrompt = this.enhancePromptWithDiagramType(
-        request.userPrompt, 
-        request.diagramType
-      );
+    const inputType = request.inputType ?? 'text';
 
+    try {
       if (request.useMock) {
-        return this.generateMockDiagram(enhancedPrompt);
+        const mockPrompt = this.enhancePromptWithDiagramType(request.userPrompt, request.diagramType);
+        return this.generateMockDiagram(mockPrompt);
       }
 
       const creditCheck = await this.validateCredits(request.userId);
@@ -93,15 +98,28 @@ export class DiagramGenerationService {
         return creditCheck;
       }
 
-      const llmResult = await this.generateD2Code(enhancedPrompt);
+      // Image inputs use a multimodal message; all others use an enhanced text prompt
+      const llmResult = inputType === 'image'
+        ? await this.generateD2CodeFromImage(
+            request.userPrompt,
+            request.additionalPrompt,
+            request.diagramType
+          )
+        : await this.generateD2Code(
+            this.enhancePromptWithInputType(
+              request.userPrompt,
+              inputType,
+              request.additionalPrompt,
+              request.diagramType
+            )
+          );
+
       if (!llmResult.success) {
         return llmResult;
       }
 
-      // Get model info for tracking
       const modelInfo = this.getModelInfo();
 
-      // If there's no D2 code, return text-only response (e.g., clarifying questions)
       if (!llmResult.d2Code) {
         return {
           success: true,
@@ -247,23 +265,71 @@ export class DiagramGenerationService {
   }
 
   /**
-   * Enhance user prompt with diagram type instructions
+   * Build an enhanced prompt that incorporates input type context, an optional
+   * additional instruction, and diagram type guidance.
    */
-  private enhancePromptWithDiagramType(
-    userPrompt: string, 
+  private enhancePromptWithInputType(
+    content: string,
+    inputType: DiagramInputType,
+    additionalPrompt?: string,
     diagramType?: string
   ): string {
-    if (!diagramType) {
-      return userPrompt;
+    let prompt: string;
+
+    switch (inputType) {
+      case 'ascii':
+        prompt = [
+          "Convert the following ASCII / text diagram into a clean D2 diagram.",
+          "Preserve all nodes, connections, and labels exactly as shown.",
+          "",
+          "ASCII diagram:",
+          "```",
+          content,
+          "```",
+          ...(additionalPrompt ? ["", additionalPrompt] : []),
+        ].join('\n');
+        break;
+
+      case 'json':
+        prompt = [
+          "Generate a diagram that accurately represents the following JSON structure.",
+          "Show all keys, nested objects, arrays, and relationships between entities.",
+          "",
+          "JSON:",
+          "```json",
+          content,
+          "```",
+          ...(additionalPrompt ? ["", additionalPrompt] : []),
+        ].join('\n');
+        break;
+
+      case 'text':
+      default:
+        // For plain text, merge content and optional additional prompt
+        prompt = additionalPrompt ? `${content}\n\n${additionalPrompt}` : content;
+        break;
     }
 
-    const typeInstructions = this.getDiagramTypeInstructions(diagramType);
-    
-    return `${userPrompt}\n\n${typeInstructions}`;
+    return this.enhancePromptWithDiagramType(prompt, diagramType);
   }
 
   /**
-   * Get diagram type specific instructions
+   * Enhance a prompt with diagram-type-specific instructions.
+   * Used internally by both text and multimodal paths.
+   */
+  private enhancePromptWithDiagramType(
+    prompt: string,
+    diagramType?: string
+  ): string {
+    if (!diagramType) {
+      return prompt;
+    }
+
+    return `${prompt}\n\nDIAGRAM TYPE: ${this.getDiagramTypeInstructions(diagramType)}`;
+  }
+
+  /**
+   * Return diagram-type-specific generation instructions.
    */
   private getDiagramTypeInstructions(diagramType: string): string {
     const typeMap: Record<string, string> = {
@@ -276,13 +342,87 @@ export class DiagramGenerationService {
     };
 
     const instruction = typeMap[diagramType.toLowerCase()];
-    
-    if (instruction) {
-      return `DIAGRAM TYPE: ${instruction}`;
+    return instruction ?? `Create this as a ${diagramType} diagram with appropriate structure and styling.`;
+  }
+
+  /**
+   * Generate D2 code from an image using multimodal LLM capabilities.
+   * Builds a CoreUserMessage with an image part directly so we avoid the
+   * CustomUIMessage / convertToModelMessages path (which only handles text).
+   */
+  private async generateD2CodeFromImage(
+    imageContent: string,
+    additionalPrompt?: string,
+    diagramType?: string
+  ): Promise<DiagramGenerationResponse> {
+    const textInstruction = [
+      "Analyse this image and generate a D2 diagram that faithfully represents its content.",
+      "Identify all components, relationships, flows, and labels visible in the image.",
+      ...(additionalPrompt ? [additionalPrompt] : []),
+      ...(diagramType ? [`\nDIAGRAM TYPE: ${this.getDiagramTypeInstructions(diagramType)}`] : []),
+    ].join('\n');
+
+    // Determine whether the content is a URL or a base64 data URI
+    const isUrl = imageContent.startsWith('http://') || imageContent.startsWith('https://');
+
+    const imageMessage: CoreUserMessage = {
+      role: 'user',
+      content: [
+        isUrl
+          ? { type: 'image' as const, image: new URL(imageContent) }
+          : { type: 'image' as const, image: imageContent },
+        { type: 'text' as const, text: textInstruction },
+      ],
+    };
+
+    const systemMessages = ChatRequestProcessor.generateSystemMessages(
+      undefined,
+      undefined,
+      this.colorTheme,
+      this.colorMode
+    );
+
+    const modelInstance = this.modelService.createModelInstance();
+
+    const result = await generateText({
+      model: modelInstance.model,
+      temperature: modelInstance.config.temperature,
+      messages: [...systemMessages, imageMessage],
+    });
+
+    const { d2Code, textContent } = this.extractD2CodeAndText(result.text);
+
+    const inputTokens = result.usage?.inputTokens || 0;
+    const outputTokens = result.usage?.outputTokens || 0;
+    const cachedInputTokens = result.usage?.cachedInputTokens || 0;
+    const cacheWriteInputTokens =
+      (result as GenerateTextResultWithMetadata).experimental_providerMetadata?.anthropic?.cacheCreationInputTokens || 0;
+
+    const usage = result.usage
+      ? {
+          promptTokens: inputTokens,
+          completionTokens: outputTokens,
+          totalTokens: inputTokens + cachedInputTokens + cacheWriteInputTokens + outputTokens,
+          cachedInputTokens,
+          cacheWriteInputTokens,
+        }
+      : undefined;
+
+    if (!d2Code && textContent) {
+      return { success: true, text: textContent, usage };
     }
 
-    // Generic fallback for unknown types
-    return `Create this as a ${diagramType} diagram with appropriate structure and styling.`;
+    if (!d2Code) {
+      return {
+        success: false,
+        error: "Failed to extract D2 code from response",
+        details: "The AI response did not contain valid D2 code blocks.",
+        text: textContent || undefined,
+        usage,
+      };
+    }
+
+    return { success: true, d2Code, text: textContent || undefined, usage };
   }
 
   /**
