@@ -241,7 +241,6 @@ export const useD2CodeProcessor = ({
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0]; // Latest revision is first due to desc order
 
-
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);
           setCurrentDiagramTitle(diagram.title);
@@ -328,7 +327,6 @@ export const useD2CodeProcessor = ({
         if (result.success && result.data) {
           const { diagram } = result.data;
           const latestRevision = diagram.revisions[0];
-
 
           setCurrentDiagramId(diagram.id);
           setCurrentDiagramRevisionId(latestRevision.id);

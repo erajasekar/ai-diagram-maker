@@ -148,6 +148,7 @@ import {
   INLINE_TITLE_REGEX,
   QUOTED_LABEL_REGEX,
   LABEL_PIPE_REGEX,
+  LABEL_PROPERTY_REGEX,
   HEADING_REGEX,
   MD_BOLD_STAR,
   MD_ITALIC_STAR,
@@ -193,6 +194,15 @@ export function extractTitleFromD2Code(d2Code: string): string | null {
           const quotedMatch = trimmedLine.match(QUOTED_LABEL_REGEX);
           if (quotedMatch) {
             return quotedMatch[1].trim();
+          }
+          // Unquoted label (e.g. label: Recursive Factorial Algorithm (Python))
+          const unquotedMatch = trimmedLine.match(LABEL_PROPERTY_REGEX);
+          if (unquotedMatch) {
+            const value = unquotedMatch[1].trim();
+            // Pipe block starts with |; don't treat as title
+            if (value.length > 0 && !value.startsWith('|')) {
+              return value;
+            }
           }
         }
 

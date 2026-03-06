@@ -62,8 +62,11 @@ export const extractD2CodeFromMarkdown = (text: string): string | null => {
  * Generate a title from D2 code or user prompt
  * Priority:
  * 1. Extract title from D2 code if available
- * 2. Fall back to user prompt (truncated if needed)
+ * 2. Fall back to user prompt (truncated if needed) only if it does not look like clarification answers
  * 3. Default to 'AI Generated Diagram'
+ * 
+ * When the user answers clarification questions (e.g. "1. yes 2. no 3. python"), that text
+ * must not be used as the diagram title; we use the D2 title/label or a generic default.
  * 
  * @param userPrompt - The user's prompt text
  * @param d2Code - Optional D2 code to extract title from
@@ -81,11 +84,31 @@ export const generateDiagramTitle = (userPrompt: string, d2Code?: string): strin
     }
   }
 
+  // Don't use clarification-style answers as title (e.g. "1 yes 2. yes 3. python 4. high level")
+  if (userPrompt && looksLikeClarificationAnswers(userPrompt)) {
+    return 'AI Generated Diagram';
+  }
+
   // Fall back to user prompt
   return userPrompt.length > 50 ?
     userPrompt.substring(0, 47) + '...' :
     userPrompt || 'AI Generated Diagram';
 };
+
+/**
+ * Detect if text looks like answers to clarification questions rather than a real prompt.
+ * e.g. "1 yes 2. yes 3. python 4. high level" or "1. no 2. flowchart"
+ */
+function looksLikeClarificationAnswers(text: string): boolean {
+  if (!text || text.length > 120) return false;
+  const t = text.trim();
+  // Two or more numbered segments (e.g. "1. yes 2. yes" or "1 yes 2. yes 3. python 4. high level")
+  const hasNumberedSegments = /\d+[.)]\s*.+?\d+[.)]\s*.+/.test(t);
+  if (hasNumberedSegments) return true;
+  // Very short and starts with number + short word (e.g. "1. yes 2. no")
+  const shortNumbered = /^[\d.\s]+(?:yes|no|maybe|\w{2,15})/i.test(t) && t.length < 80;
+  return shortNumbered;
+}
 
 /**
  * Generate a change comment from user prompt
