@@ -31,6 +31,7 @@ export function BottomPropertiesPanel({
     toolbarAfterShape,
     toolbarContainerGroup,
     toolbarEnd,
+    edgeToolbarMiddle,
 }: BottomPropertiesPanelProps) {
     const diagramType = getDiagramType(d2Code);
     const { element, blockInfo } = useD2ElementParser(
@@ -75,7 +76,7 @@ export function BottomPropertiesPanel({
                         blockInfo={blockInfo}
                         onCodeUpdate={onCodeUpdate}
                         toolbarLeft={embedded ? toolbarLeft : undefined}
-                        toolbarMiddle={embedded ? toolbarMiddle : undefined}
+                        toolbarMiddle={embedded ? (edgeToolbarMiddle ?? toolbarMiddle) : undefined}
                         toolbarEnd={embedded ? toolbarEnd : undefined}
                         embeddedTriggerVariant={embedded ? 'ghost' : undefined}
                     />

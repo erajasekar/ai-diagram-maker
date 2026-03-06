@@ -25,6 +25,8 @@ export interface BottomPropertiesPanelProps {
   toolbarContainerGroup?: ReactNode;
   /** When embedded=true, end action (e.g. delete node) — after fill/stroke/width, after final divider */
   toolbarEnd?: ReactNode;
+  /** When embedded=true, passed to EdgePropertiesBar as toolbarMiddle (e.g. animate button). Only used when element type is edge. */
+  edgeToolbarMiddle?: ReactNode;
 }
 
 export interface PropertiesBarProps {

@@ -261,6 +261,24 @@ export function DiagramEditToolbar({
         </>
     ) : null;
 
+    // Animate button for edge bar only (edge bar uses toolbarMiddle, not toolbarAfterShape)
+    const edgeToolbarMiddle = selectedDiagramId && showAnimateButton && onAnimateToggle ? (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <ToolbarButton
+                    aria-label="Animate connections"
+                    onClick={onAnimateToggle}
+                    className={cn(animateEnabled && "bg-accent text-accent-foreground")}
+                >
+                    <Activity className="size-4" />
+                </ToolbarButton>
+            </TooltipTrigger>
+            <TooltipContent side={DIAGRAM_EDIT_TOOLBAR.POPOVER_SIDE}>
+                Animate connections
+            </TooltipContent>
+        </Tooltip>
+    ) : null;
+
     // Container group: move, remove, delete container
     const toolbarContainerGroup = selectedDiagramId && (showMoveToContainerButton || showRemoveFromContainerButton || showDeleteContainerButton) ? (
         <>
@@ -398,6 +416,7 @@ export function DiagramEditToolbar({
                             toolbarAfterShape={toolbarAfterShape}
                             toolbarContainerGroup={toolbarContainerGroup}
                             toolbarEnd={toolbarEnd}
+                            edgeToolbarMiddle={edgeToolbarMiddle}
                         />
                     ) : null}
                 </Toolbar>
