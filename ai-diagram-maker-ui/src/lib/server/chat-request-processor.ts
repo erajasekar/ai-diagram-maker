@@ -240,14 +240,12 @@ The changes I made:
     }
     if (lastUserIndex < 0) return messages;
 
-    const msg = messages[lastUserIndex];
+    const msg = messages[lastUserIndex] as Extract<ModelMessage, { role: 'user' }>;
     const content = msg.content;
-    const updatedContent =
+    const updatedContent: typeof content =
       typeof content === 'string'
         ? content + instruction
-        : Array.isArray(content)
-          ? [...content, { type: 'text' as const, text: instruction }]
-          : content;
+        : [...content, { type: 'text' as const, text: instruction }];
 
     const out = [...messages];
     out[lastUserIndex] = { ...msg, content: updatedContent };
