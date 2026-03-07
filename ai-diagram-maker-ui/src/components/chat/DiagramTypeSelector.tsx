@@ -14,16 +14,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { CHAT_DIAGRAM_TYPE_OPTIONS } from "@/lib/diagram-type-options";
+import { CHAT_DIAGRAM_TYPE_OPTIONS } from "@/lib/diagram-type";
+import type { DiagramTypeSelectorProps } from "@/lib/diagram-type";
 import { getDiagramTypeIcon } from "@/lib/diagram-type-icons";
-
-export interface DiagramTypeSelectorProps {
-  /** Current value (e.g. "auto", "flowchart"). */
-  value: string;
-  onChange: (value: string) => void;
-  disabled?: boolean;
-  className?: string;
-}
 
 export function DiagramTypeSelector({
   value,

@@ -9,9 +9,10 @@ import {
   Shapes,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import type { DiagramTypeValue } from "@/lib/diagram-type";
 
 /** Icons per diagram type. Matches code-to-diagram (DiagramConfigStep). Auto = Shapes. */
-export const DIAGRAM_TYPE_ICONS: Record<string, LucideIcon> = {
+export const DIAGRAM_TYPE_ICONS: Record<DiagramTypeValue, LucideIcon> = {
   auto: Shapes,
   flowchart: Workflow,
   sequence: ArrowLeftRight,
@@ -21,5 +22,5 @@ export const DIAGRAM_TYPE_ICONS: Record<string, LucideIcon> = {
 };
 
 export function getDiagramTypeIcon(value: string): LucideIcon {
-  return DIAGRAM_TYPE_ICONS[value] ?? Shapes;
+  return DIAGRAM_TYPE_ICONS[value as DiagramTypeValue] ?? Shapes;
 }
