@@ -145,6 +145,7 @@ export async function POST(req: Request) {
       userId: auth.userId,
       colorTheme: body.colorTheme,
       colorMode: body.colorMode,
+      useMock: body.useMock,
     });
 
     // --- Error responses ---
@@ -270,6 +271,7 @@ export async function GET(req: Request) {
       colorTheme: "string (optional) — color theme ID",
       colorMode: "string (optional) — 'light' or 'dark'",
       format: "string (optional, default: 'png') — output format: 'png' returns base64-encoded PNG, 'svg' returns raw SVG markup",
+      useMock: "boolean (optional) — when true, returns a mock diagram response instead of calling the AI model (useful for development/testing)",
     },
     response: {
       success: "boolean — whether generation succeeded",

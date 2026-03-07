@@ -112,6 +112,11 @@ export const GenerateDiagramV2RequestSchema = registry.register(
             "Output format. `png` returns a base64-encoded PNG string. `svg` returns the raw SVG markup. Defaults to `png`.",
           example: "png",
         }),
+      useMock: z.boolean().optional().openapi({
+        description:
+          "When `true`, returns a mock diagram response instead of calling the AI model. Useful for development and testing.",
+        example: false,
+      }),
     })
     .openapi({ description: "Request body for the v2 diagram generation endpoint." })
 );
