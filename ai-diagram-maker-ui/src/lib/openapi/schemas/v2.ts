@@ -104,6 +104,14 @@ export const GenerateDiagramV2RequestSchema = registry.register(
           description: "Rendering color mode.",
           example: "light",
         }),
+      format: z
+        .enum(["svg", "png"])
+        .optional()
+        .openapi({
+          description:
+            "Output format. `png` returns a base64-encoded PNG string. `svg` returns the raw SVG markup. Defaults to `png`.",
+          example: "png",
+        }),
     })
     .openapi({ description: "Request body for the v2 diagram generation endpoint." })
 );
@@ -112,13 +120,14 @@ export const GenerateDiagramV2ResponseSchema = registry.register(
   "GenerateDiagramV2Response",
   z.object({
     success: z.literal(true).openapi({ example: true }),
-    svg: z.string().openapi({
-      description: "Generated SVG diagram string.",
+    svg: z.string().optional().openapi({
+      description: "Generated SVG diagram string. Present only when `format=svg`.",
       example: "<svg xmlns='http://www.w3.org/2000/svg'>...</svg>",
     }),
-    d2Code: z.string().openapi({
-      description: "Generated D2 diagram source code.",
-      example: "direction: right\nWeb -> API -> DB",
+    png: z.string().optional().openapi({
+      description:
+        "Base64-encoded PNG of the diagram (no data URI prefix). Present only when `format=png` (the default).",
+      example: "iVBORw0KGgoAAAANS...",
     }),
     text: z.string().openapi({
       description: "LLM explanation text (D2 code blocks removed).",

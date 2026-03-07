@@ -14,6 +14,7 @@ import { generateDiagramFromPrompt, type DiagramInputType } from "@/lib/server/d
 import { createDiagramConversation } from "@/prisma/diagramFunctions";
 import { calculateAICredits } from "@/lib/pricing/model-pricing";
 import { GenerateDiagramV2RequestSchema } from "@/lib/openapi/schemas/v2";
+import { svgToPngBase64 } from "@/lib/server/svg-to-png";
 import { NextResponse } from "next/server";
 
 export const maxDuration = 60;
@@ -97,6 +98,7 @@ export async function POST(req: Request) {
 
     const body = parsed.data;
     const inputType: DiagramInputType = body.inputType ?? "text";
+    const outputFormat = body.format ?? "png";
 
     // Extra semantic validations that Zod cannot express in a single schema
     if (inputType === "image") {
@@ -170,7 +172,7 @@ export async function POST(req: Request) {
     // --- Success: track usage & credits ---
     console.log("=== V2 Diagram Generation Successful ===");
     console.log("SVG length:", result.svg?.length ?? 0);
-    console.log("D2 code length:", result.d2Code?.length ?? 0);
+    console.log("Output format:", outputFormat);
 
     if (result.usage && result.usage.totalTokens > 0) {
       const creditCalculation = calculateAICredits(
@@ -214,7 +216,25 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json(result, { status: 200, headers: corsHeaders });
+    // Build the success response — d2Code is intentionally excluded from the public API.
+    // The output diagram is either a raw SVG string or a base64-encoded PNG depending on `format`.
+    let diagramField: { svg: string } | { png: string };
+    if (outputFormat === "svg") {
+      diagramField = { svg: result.svg! };
+    } else {
+      const png = await svgToPngBase64(result.svg!);
+      diagramField = { png };
+    }
+
+    const successResponse = {
+      success: true,
+      ...diagramField,
+      text: result.text,
+      usage: result.usage,
+      modelUsed: result.modelUsed,
+    };
+
+    return NextResponse.json(successResponse, { status: 200, headers: corsHeaders });
   } catch (error) {
     console.error("V2 diagram generation API error:", error);
 
@@ -249,11 +269,12 @@ export async function GET(req: Request) {
       isIconEnabled: "boolean (optional) — include icons in the diagram",
       colorTheme: "string (optional) — color theme ID",
       colorMode: "string (optional) — 'light' or 'dark'",
+      format: "string (optional, default: 'png') — output format: 'png' returns base64-encoded PNG, 'svg' returns raw SVG markup",
     },
     response: {
       success: "boolean — whether generation succeeded",
-      svg: "string — generated SVG diagram (on success)",
-      d2Code: "string — generated D2 code (on success)",
+      png: "string — base64-encoded PNG of the diagram (present when format='png', the default)",
+      svg: "string — raw SVG markup (present when format='svg')",
       text: "string — LLM explanation text (on success)",
       error: "string — error message (on failure)",
       details: "string — detailed error information (on failure)",
