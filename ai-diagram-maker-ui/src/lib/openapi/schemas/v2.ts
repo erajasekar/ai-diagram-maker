@@ -50,6 +50,45 @@ const TokenUsageSchema = z.object({
 // POST /api/v2/diagrams/generate
 // -------------------------------------------------------------------------
 
+const GenerateDiagramV2OptionsSchema = registry.register(
+  "GenerateDiagramV2Options",
+  z
+    .object({
+      save: z.boolean().optional().openapi({
+        description:
+          "When `true`, persists the diagram to the user's workspace and returns `diagramUrl` in the response.",
+        example: false,
+      }),
+      workspaceId: z.string().optional().openapi({
+        description:
+          "Target workspace ID when saving. Defaults to the user's current workspace if omitted.",
+        example: "uuid-here",
+      }),
+      useMock: z.boolean().optional().openapi({
+        description:
+          "When `true`, returns a mock diagram response instead of calling the AI model. Useful for development and testing.",
+        example: false,
+      }),
+      isIconEnabled: z.boolean().optional().openapi({
+        description: "Whether to include icons in the generated diagram.",
+        example: false,
+      }),
+      colorTheme: z.string().optional().openapi({
+        description: "Color theme ID to apply to the diagram.",
+        example: "default",
+      }),
+      colorMode: z
+        .enum(["light", "dark"])
+        .optional()
+        .openapi({
+          description: "Rendering color mode.",
+          example: "light",
+        }),
+    })
+    .optional()
+    .openapi({ description: "Optional settings for diagram generation and saving." })
+);
+
 export const GenerateDiagramV2RequestSchema = registry.register(
   "GenerateDiagramV2Request",
   z
@@ -89,21 +128,6 @@ export const GenerateDiagramV2RequestSchema = registry.register(
           description: "Preferred diagram type.",
           example: "system_architecture",
         }),
-      isIconEnabled: z.boolean().optional().openapi({
-        description: "Whether to include icons in the generated diagram.",
-        example: false,
-      }),
-      colorTheme: z.string().optional().openapi({
-        description: "Color theme ID to apply to the diagram.",
-        example: "default",
-      }),
-      colorMode: z
-        .enum(["light", "dark"])
-        .optional()
-        .openapi({
-          description: "Rendering color mode.",
-          example: "light",
-        }),
       format: z
         .enum(["svg", "png"])
         .optional()
@@ -112,11 +136,7 @@ export const GenerateDiagramV2RequestSchema = registry.register(
             "Output format. `png` returns a base64-encoded PNG string. `svg` returns the raw SVG markup. Defaults to `png`.",
           example: "png",
         }),
-      useMock: z.boolean().optional().openapi({
-        description:
-          "When `true`, returns a mock diagram response instead of calling the AI model. Useful for development and testing.",
-        example: false,
-      }),
+      options: GenerateDiagramV2OptionsSchema,
     })
     .openapi({ description: "Request body for the v2 diagram generation endpoint." })
 );
@@ -137,6 +157,11 @@ export const GenerateDiagramV2ResponseSchema = registry.register(
     text: z.string().openapi({
       description: "LLM explanation text (D2 code blocks removed).",
       example: "Here is a simple system architecture diagram...",
+    }),
+    diagramUrl: z.string().optional().openapi({
+      description:
+        "URL to open the saved diagram in the editor. Present only when `options.save` was `true`.",
+      example: "/diagram/abc123",
     }),
     usage: TokenUsageSchema.optional().openapi({
       description: "Token usage breakdown for this request.",
