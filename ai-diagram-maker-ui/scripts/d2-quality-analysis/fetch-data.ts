@@ -10,6 +10,60 @@ import type {
 const prisma = new PrismaClient();
 
 // ---------------------------------------------------------------------------
+// AUTOFIX errorMessage parser
+// ---------------------------------------------------------------------------
+
+interface ParsedAutoFixError {
+  isActiveAutoFix: boolean;
+  isExhaustedAutoFix: boolean;
+  errorText: string | null;
+  d2Code: string | null;
+}
+
+/**
+ * Parses the structured errorMessage stored by the app when D2 compilation fails.
+ *
+ * Two formats:
+ *   - Active autofix:   "[AUTOFIX] <error>\n\n```d2\n<code>\n```"
+ *   - Exhausted retries: "<error starting with 'Unable to automatically fix'>\n\n```d2\n<code>\n```"
+ *
+ * Returns parsed fields so the AI judge receives clean, structured data instead
+ * of the raw concatenated string.
+ */
+function parseAutoFixErrorMessage(errorMessage: string | null): ParsedAutoFixError {
+  if (!errorMessage) {
+    return { isActiveAutoFix: false, isExhaustedAutoFix: false, errorText: null, d2Code: null };
+  }
+
+  let remaining = errorMessage;
+  let isActiveAutoFix = false;
+
+  if (remaining.startsWith('[AUTOFIX] ')) {
+    isActiveAutoFix = true;
+    remaining = remaining.slice('[AUTOFIX] '.length);
+  }
+
+  // Extract D2 code block: text before \n\n```d2\n...\n```
+  const codeBlockMatch = remaining.match(/^([\s\S]*?)\n\n```d2\n([\s\S]*)\n```\s*$/);
+
+  let errorText: string | null;
+  let d2Code: string | null;
+
+  if (codeBlockMatch) {
+    errorText = codeBlockMatch[1].trim() || null;
+    d2Code = codeBlockMatch[2];
+  } else {
+    errorText = remaining.trim() || null;
+    d2Code = null;
+  }
+
+  const isExhaustedAutoFix =
+    !isActiveAutoFix && errorText != null && errorText.startsWith('Unable to automatically fix');
+
+  return { isActiveAutoFix, isExhaustedAutoFix, errorText, d2Code };
+}
+
+// ---------------------------------------------------------------------------
 // Data fetching
 // ---------------------------------------------------------------------------
 
@@ -132,8 +186,15 @@ export async function fetchDiagramThreads(
 
     const seenPrompts = new Set<string>();
     const conversations: ConversationTurn[] = convs.map((c, idx) => {
-      const isAutoFix = idx > 0 && seenPrompts.has(c.prompt);
+      // Primary signal: the previous turn's errorMessage had [AUTOFIX] → this turn is a system retry.
+      // Fallback: duplicate prompt detection covers older records that predate the [AUTOFIX] format.
+      const prevHadActiveAutoFix =
+        idx > 0 && convs[idx - 1].errorMessage?.startsWith('[AUTOFIX] ') === true;
+      const isAutoFix = idx > 0 && (prevHadActiveAutoFix || seenPrompts.has(c.prompt));
       seenPrompts.add(c.prompt);
+
+      const parsed = parseAutoFixErrorMessage(c.errorMessage);
+
       return {
         conversationId: c.id,
         prompt: c.prompt,
@@ -143,6 +204,10 @@ export async function fetchDiagramThreads(
         createdAt: c.createdAt,
         turnIndex: idx,
         isAutoFix,
+        isActiveAutoFix: parsed.isActiveAutoFix,
+        isExhaustedAutoFix: parsed.isExhaustedAutoFix,
+        autoFixError: parsed.errorText,
+        autoFixD2Code: parsed.d2Code,
       };
     });
 
@@ -158,6 +223,7 @@ export async function fetchDiagramThreads(
     const hasCompilationError = revisions.some((r) => r.compilationError != null && r.compilationError.trim() !== '');
     const autoFixCount = conversations.filter((c) => c.isAutoFix).length;
     const followUpCount = Math.max(0, conversations.length - 1 - autoFixCount);
+    const hasExhaustedAutoFix = conversations.some((c) => c.isExhaustedAutoFix);
 
     threads.push({
       diagramId,
@@ -170,6 +236,7 @@ export async function fetchDiagramThreads(
       hasCompilationError,
       followUpCount,
       autoFixCount,
+      hasExhaustedAutoFix,
     });
   }
 

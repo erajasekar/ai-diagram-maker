@@ -64,17 +64,67 @@ function formatThreadForPrompt(thread: DiagramThread): string {
     lines.push('');
   }
 
+  // Show all turns that triggered an autofix (isActiveAutoFix=true) — these are the turns where
+  // the AI generated D2 code with a compilation error, regardless of turn index.
+  const autoFixTriggers = thread.conversations.filter((c) => c.isActiveAutoFix);
+  if (autoFixTriggers.length > 0) {
+    lines.push(`--- TURNS WITH D2 COMPILATION ERRORS (${autoFixTriggers.length} total — AI-generated code failed to compile, system initiated autofix) ---`);
+    autoFixTriggers.forEach((c, i) => {
+      lines.push(`[Error Turn ${i + 1}] (conversationId: ${c.conversationId}, turnIndex: ${c.turnIndex}): AI generated D2 code with compilation error`);
+      if (c.autoFixError) {
+        lines.push(`  Error: ${c.autoFixError}`);
+      }
+      if (c.autoFixD2Code) {
+        lines.push(`  Failing D2 code:`);
+        lines.push('  ```d2');
+        lines.push(c.autoFixD2Code);
+        lines.push('  ```');
+      }
+    });
+    lines.push('');
+  }
+
+  // Show exhausted autofix turns — the system gave up retrying
+  const exhaustedTurns = thread.conversations.filter((c) => c.isExhaustedAutoFix);
+  if (exhaustedTurns.length > 0) {
+    lines.push(`--- AUTOFIX EXHAUSTED (${exhaustedTurns.length} turn(s) — system gave up fixing D2 compilation errors after max retries) ---`);
+    exhaustedTurns.forEach((c, i) => {
+      lines.push(`[Exhausted ${i + 1}] (conversationId: ${c.conversationId}, turnIndex: ${c.turnIndex}): Autofix retries exhausted — system could not produce valid D2`);
+      if (c.autoFixError) {
+        lines.push(`  Final error: ${c.autoFixError}`);
+      }
+      if (c.autoFixD2Code) {
+        lines.push(`  Last attempted D2 code:`);
+        lines.push('  ```d2');
+        lines.push(c.autoFixD2Code);
+        lines.push('  ```');
+      }
+    });
+    lines.push('');
+  }
+
   // Separate auto-fix retries from genuine user follow-ups
   const allFollowUps = thread.conversations.slice(1);
   const autoFixes = allFollowUps.filter((c) => c.isAutoFix);
   const genuineFollowUps = allFollowUps.filter((c) => !c.isAutoFix);
 
   if (autoFixes.length > 0) {
-    lines.push(`--- SYSTEM AUTO-FIX RETRIES (${autoFixes.length} total — identical prompt resubmitted after D2 compilation failure; NOT user corrections) ---`);
+    lines.push(`--- SYSTEM AUTO-FIX RETRY TURNS (${autoFixes.length} total — system resubmitted prompt after compilation failure; NOT user corrections) ---`);
     autoFixes.forEach((c, i) => {
-      lines.push(`[Auto-fix ${i + 1}] (conversationId: ${c.conversationId}): System retried with the same prompt after a compilation error`);
-      if (c.errorMessage) {
-        lines.push(`  [Compilation error]: ${c.errorMessage}`);
+      lines.push(`[Auto-fix retry ${i + 1}] (conversationId: ${c.conversationId}, turnIndex: ${c.turnIndex}): System resubmitted prompt after previous turn's D2 compilation error`);
+      // Show the error this retry turn itself produced, if any (it may have succeeded or failed again)
+      if (c.isActiveAutoFix && c.autoFixError) {
+        lines.push(`  This retry also failed. Error: ${c.autoFixError}`);
+        if (c.autoFixD2Code) {
+          lines.push(`  Failing D2 code:`);
+          lines.push('  ```d2');
+          lines.push(c.autoFixD2Code);
+          lines.push('  ```');
+        }
+      } else if (c.isExhaustedAutoFix && c.autoFixError) {
+        lines.push(`  Autofix exhausted on this retry. Final error: ${c.autoFixError}`);
+      } else if (!c.errorMessage) {
+        lines.push(`  This retry succeeded — no compilation error.`);
       }
     });
     lines.push('');
@@ -84,7 +134,15 @@ function formatThreadForPrompt(thread: DiagramThread): string {
     lines.push(`--- USER FOLLOW-UP MESSAGES (${genuineFollowUps.length} total — indicate quality issues with initial D2) ---`);
     genuineFollowUps.forEach((c, i) => {
       lines.push(`[Follow-up ${i + 1}] (conversationId: ${c.conversationId}): ${c.prompt}`);
-      if (c.errorMessage) {
+      if (c.autoFixError) {
+        lines.push(`  [Compilation error]: ${c.autoFixError}`);
+        if (c.autoFixD2Code) {
+          lines.push(`  [Failing D2 code]:`);
+          lines.push('  ```d2');
+          lines.push(c.autoFixD2Code);
+          lines.push('  ```');
+        }
+      } else if (c.errorMessage) {
         lines.push(`  [Error]: ${c.errorMessage}`);
       }
     });
@@ -575,8 +633,16 @@ async function evaluateThread(
   const hasFollowUps = thread.followUpCount > 0;
   const hasAutoFixes = thread.autoFixCount > 0;
 
-  const autoFixNote = hasAutoFixes
-    ? `\nNOTE: This thread contains ${thread.autoFixCount} SYSTEM AUTO-FIX RETRY(s) — these are NOT user corrections. The system automatically resubmitted the identical prompt after a D2 compilation error. Do NOT count these as user follow-ups or as evidence that the initial D2 quality was poor from the user's perspective.`
+  const autoFixErrorTurns = thread.conversations.filter((c) => c.isActiveAutoFix).length;
+  const exhaustedAutoFixTurns = thread.conversations.filter((c) => c.isExhaustedAutoFix).length;
+  const autoFixOutcome = exhaustedAutoFixTurns > 0
+    ? `Autofix retries were EXHAUSTED — the system gave up after ${thread.autoFixCount} retry attempt(s) and could not produce valid D2. This is a critical quality failure.`
+    : hasAutoFixes
+      ? `Autofix eventually produced valid D2 after ${thread.autoFixCount} retry attempt(s).`
+      : '';
+
+  const autoFixNote = (hasAutoFixes || autoFixErrorTurns > 0)
+    ? `\nNOTE: This thread had ${autoFixErrorTurns} turn(s) where the AI generated D2 code with compilation errors (marked as "TURNS WITH D2 COMPILATION ERRORS" above). The system then resubmitted ${thread.autoFixCount} auto-fix retry turn(s) — these are NOT user corrections. ${autoFixOutcome} Do NOT count auto-fix retries as user follow-ups.`
     : '';
 
   const userPrompt = `Evaluate the quality of the AI-generated D2 diagram code below using the 5-dimension rubric from the system prompt.

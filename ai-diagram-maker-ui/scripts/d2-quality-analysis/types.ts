@@ -37,6 +37,20 @@ export interface ConversationTurn {
   turnIndex: number;             // 0 = initial, 1+ = follow-ups
   /** True when the prompt is identical to a previous turn — system auto-fix retry, not a user correction */
   isAutoFix: boolean;
+  /**
+   * True when errorMessage has the [AUTOFIX] prefix — the AI generated D2 code that failed to compile
+   * and the system initiated an autofix retry for the NEXT turn.
+   */
+  isActiveAutoFix: boolean;
+  /**
+   * True when errorMessage has no [AUTOFIX] prefix but still contains a D2 block, meaning
+   * autofix retries were exhausted (error starts with "Unable to automatically fix").
+   */
+  isExhaustedAutoFix: boolean;
+  /** The parsed error text extracted from the errorMessage field (strips [AUTOFIX] prefix and D2 block). */
+  autoFixError: string | null;
+  /** The failing D2 code extracted from the backtick block in errorMessage. */
+  autoFixD2Code: string | null;
 }
 
 export interface RevisionRecord {
@@ -63,6 +77,8 @@ export interface DiagramThread {
   followUpCount: number;
   /** Number of system auto-fix retries (same prompt resubmitted after compilation failure) */
   autoFixCount: number;
+  /** True when any conversation turn's autofix retries were exhausted (system gave up fixing D2 errors) */
+  hasExhaustedAutoFix: boolean;
 }
 
 export interface FetchResult {
