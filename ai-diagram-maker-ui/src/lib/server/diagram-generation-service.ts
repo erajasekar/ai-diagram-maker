@@ -41,6 +41,8 @@ export interface DiagramGenerationRequest {
   useMock?: boolean;
   colorTheme?: string;
   colorMode?: 'light' | 'dark';
+  /** Layout engine override — when set, takes precedence over the D2_LAYOUT env var */
+  layout?: 'dagre' | 'elk';
 }
 
 export interface DiagramGenerationResponse {
@@ -72,6 +74,7 @@ export class DiagramGenerationService {
   private modelService: AIModelService;
   private colorTheme?: string;
   private colorMode?: 'light' | 'dark';
+  private layout?: 'dagre' | 'elk';
 
   constructor() {
     this.modelService = AIModelService.getInstance();
@@ -85,6 +88,7 @@ export class DiagramGenerationService {
   ): Promise<DiagramGenerationResponse> {
     this.colorTheme = request.colorTheme;
     this.colorMode = request.colorMode;
+    this.layout = request.layout;
 
     const inputType = request.inputType ?? 'text';
 
@@ -248,7 +252,7 @@ export class DiagramGenerationService {
    * Compile D2 code to SVG using server-side compiler
    */
   private async compileD2ToSvg(d2Code: string): Promise<DiagramGenerationResponse> {
-    const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code, this.colorMode);
+    const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code, this.colorMode, undefined, this.layout);
 
     if (compilationResult.error) {
       return {

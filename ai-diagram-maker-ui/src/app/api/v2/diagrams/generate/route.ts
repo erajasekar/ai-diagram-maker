@@ -146,6 +146,7 @@ export async function POST(req: Request) {
       colorTheme: body.colorTheme,
       colorMode: body.colorMode,
       useMock: body.useMock,
+      layout: 'elk',
     });
 
     // --- Error responses ---
