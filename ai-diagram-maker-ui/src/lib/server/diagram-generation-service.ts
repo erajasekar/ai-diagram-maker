@@ -12,10 +12,10 @@ import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
-import { enhancePromptWithDiagramType, getDiagramTypeInstructions } from "./diagram-type-instructions";
+import { buildInputTypePrompt, enhancePromptWithDiagramType, getDiagramTypeInstructions } from "./diagram-type-instructions";
 import { type CustomUIMessage } from "@/types/message-metadata";
 
-export type DiagramInputType = "text" | "ascii" | "json" | "image";
+export type DiagramInputType = "text" | "ascii" | "json" | "image" | "mermaid";
 
 // Type for Anthropic experimental provider metadata
 interface AnthropicProviderMetadata {
@@ -279,41 +279,9 @@ export class DiagramGenerationService {
     additionalPrompt?: string,
     diagramType?: string
   ): string {
-    let prompt: string;
-
-    switch (inputType) {
-      case 'ascii':
-        prompt = [
-          "Convert the following ASCII / text diagram into a clean D2 diagram.",
-          "Preserve all nodes, connections, and labels exactly as shown.",
-          "",
-          "ASCII diagram:",
-          "```",
-          content,
-          "```",
-          ...(additionalPrompt ? ["", additionalPrompt] : []),
-        ].join('\n');
-        break;
-
-      case 'json':
-        prompt = [
-          "Generate a diagram that accurately represents the following JSON structure.",
-          "Show all keys, nested objects, arrays, and relationships between entities.",
-          "",
-          "JSON:",
-          "```json",
-          content,
-          "```",
-          ...(additionalPrompt ? ["", additionalPrompt] : []),
-        ].join('\n');
-        break;
-
-      case 'text':
-      default:
-        // For plain text, merge content and optional additional prompt
-        prompt = additionalPrompt ? `${content}\n\n${additionalPrompt}` : content;
-        break;
-    }
+    const prompt = inputType === 'text'
+      ? (additionalPrompt ? `${content}\n\n${additionalPrompt}` : content)
+      : buildInputTypePrompt(content, inputType, additionalPrompt);
 
     return this.enhancePromptWithDiagramType(prompt, diagramType);
   }

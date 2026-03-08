@@ -261,9 +261,9 @@ export async function GET(req: Request) {
     authentication: "API key via Authorization header: 'Authorization: Bearer <api_key>'",
     requestBody: {
       inputType:
-        "string (optional, default: 'text') — one of: text | ascii | json | image",
+        "string (optional, default: 'text') — one of: text | ascii | json | image | mermaid",
       content:
-        "string (required) — the input: plain prompt, ASCII art, JSON string, image URL, or base64 data URI",
+        "string (required) — the input: plain prompt, ASCII art, JSON string, image URL, base64 data URI, or Mermaid diagram definition",
       prompt:
         "string (optional) — additional instruction to accompany ascii / json / image inputs",
       diagramType:
@@ -314,6 +314,12 @@ export async function GET(req: Request) {
         inputType: "image",
         content: "https://example.com/whiteboard-photo.png",
         prompt: "Convert this whiteboard diagram to a clean D2 diagram",
+      },
+      mermaid: {
+        inputType: "mermaid",
+        content: "graph TD\n  A[Start] --> B{Decision}\n  B -->|Yes| C[Action]\n  B -->|No| D[End]",
+        prompt: "Convert this Mermaid flowchart to a D2 diagram",
+        diagramType: "flowchart",
       },
     },
   }, { headers: corsHeaders });

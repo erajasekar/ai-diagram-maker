@@ -55,7 +55,7 @@ export const GenerateDiagramV2RequestSchema = registry.register(
   z
     .object({
       inputType: z
-        .enum(["text", "ascii", "json", "image"])
+        .enum(["text", "ascii", "json", "image", "mermaid"])
         .optional()
         .openapi({
           description:
@@ -64,7 +64,7 @@ export const GenerateDiagramV2RequestSchema = registry.register(
         }),
       content: z.string().min(1).openapi({
         description:
-          "The main input content. For `text`: a natural-language prompt. For `ascii`: raw ASCII art. For `json`: a JSON string. For `image`: a public URL or base64 data URI (`data:image/...;base64,...`).",
+          "The main input content. For `text`: a natural-language prompt. For `ascii`: raw ASCII art. For `json`: a JSON string. For `image`: a public URL or base64 data URI (`data:image/...;base64,...`). For `mermaid`: a Mermaid diagram definition to convert to D2.",
         example:
           "Create a microservices architecture with API gateway, auth service, and database",
       }),
