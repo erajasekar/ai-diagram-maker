@@ -189,9 +189,13 @@ export async function POST(req: Request) {
 
     if (opts.saveDiagramEnabled === true && result.d2Code) {
       try {
-        const workspace = opts.workspaceId
+        let workspace = opts.workspaceId
           ? await findWorkspaceById(opts.workspaceId, auth.userId)
-          : await getCurrentWorkspace(auth.userId);
+          : null;
+        if (!workspace) {
+          workspace = await getCurrentWorkspace(auth.userId);
+        }
+
         if (workspace) {
           const title = generateDiagramTitle(body.content, result.d2Code);
           const diagram = await createDiagram({
