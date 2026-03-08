@@ -187,7 +187,7 @@ export async function POST(req: Request) {
     let workspaceId: string | undefined;
     let diagramUrl: string | undefined;
 
-    if (opts.save === true && result.d2Code) {
+    if (opts.saveDiagramEnabled === true && result.d2Code) {
       try {
         const workspace = opts.workspaceId
           ? await findWorkspaceById(opts.workspaceId, auth.userId)
@@ -306,7 +306,7 @@ export async function GET(req: Request) {
       format:
         "string (optional, default: 'png') — output format: 'png' returns base64-encoded PNG, 'svg' returns raw SVG markup",
       options: {
-        save:
+        saveDiagramEnabled:
           "boolean (optional) — when true, persists the diagram to the user's workspace and returns diagramUrl in the response",
         workspaceId:
           "string (optional) — target workspace ID when saving; defaults to user's current workspace if omitted",
@@ -323,7 +323,7 @@ export async function GET(req: Request) {
       svg: "string — raw SVG markup (present when format='svg')",
       text: "string — LLM explanation text (on success)",
       diagramUrl:
-        "string (optional) — URL to open the saved diagram; present only when options.save was true",
+        "string (optional) — URL to open the saved diagram; present only when options.saveDiagramEnabled was true",
       error: "string — error message (on failure)",
       details: "string — detailed error information (on failure)",
       usage: "object — token usage breakdown",
@@ -349,7 +349,7 @@ export async function GET(req: Request) {
         content: "Create a flowchart for user login flow",
         diagramType: "flowchart",
         format: "png",
-        options: { save: true },
+        options: { saveDiagramEnabled: true },
       },
       ascii: {
         inputType: "ascii",

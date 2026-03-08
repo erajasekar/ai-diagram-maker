@@ -54,7 +54,7 @@ const GenerateDiagramV2OptionsSchema = registry.register(
   "GenerateDiagramV2Options",
   z
     .object({
-      save: z.boolean().optional().openapi({
+      saveDiagramEnabled: z.boolean().optional().openapi({
         description:
           "When `true`, persists the diagram to the user's workspace and returns `diagramUrl` in the response.",
         example: false,
@@ -160,7 +160,7 @@ export const GenerateDiagramV2ResponseSchema = registry.register(
     }),
     diagramUrl: z.string().optional().openapi({
       description:
-        "URL to open the saved diagram in the editor. Present only when `options.save` was `true`.",
+        "URL to open the saved diagram in the editor. Present only when `options.saveDiagramEnabled` was `true`.",
       example: "/diagram/abc123",
     }),
     usage: TokenUsageSchema.optional().openapi({
