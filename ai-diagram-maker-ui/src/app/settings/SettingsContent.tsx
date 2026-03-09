@@ -85,10 +85,10 @@ export function SettingsContent() {
       if (result.success) {
         setCreateDialogOpen(false)
         setCreateName('')
-        setNewKeyName(result.record.name)
-        setNewKeyValue(result.apiKey)
+        setNewKeyName(result.data.record.name)
+        setNewKeyValue(result.data.apiKey)
         setNewKeyDialogOpen(true)
-        setKeys((prev) => [result.record, ...prev])
+        setKeys((prev) => [result.data.record, ...prev])
       } else {
         toast.error(result.error || 'Failed to create API key')
       }

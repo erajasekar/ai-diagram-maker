@@ -3,6 +3,7 @@
 import { getUserId } from '@/lib/server/unified-auth'
 import { revalidatePath } from 'next/cache'
 import { createApiKey, listApiKeys, deleteApiKey } from '@/prisma/apiKeyFunctions'
+import type { ActionResult } from '@/types/source-control'
 
 export type ApiKeyRecord = {
   id: string
@@ -14,18 +15,6 @@ export type ApiKeyRecord = {
   updatedAt: Date
 }
 
-export type ListApiKeysResult =
-  | { success: true; data: ApiKeyRecord[] }
-  | { success: false; error?: string }
-
-export type CreateApiKeyResult =
-  | { success: true; apiKey: string; record: ApiKeyRecord }
-  | { success: false; error?: string }
-
-export type DeleteApiKeyResult =
-  | { success: true }
-  | { success: false; error?: string }
-
 /** Default expiry: 5 years from now (aligned with create-api-key script) */
 function defaultExpiresAt(): Date {
   const d = new Date()
@@ -36,7 +25,7 @@ function defaultExpiresAt(): Date {
 /**
  * List all API keys for the current user.
  */
-export async function listApiKeysAction(): Promise<ListApiKeysResult> {
+export async function listApiKeysAction(): Promise<ActionResult<ApiKeyRecord[]>> {
   try {
     const userId = await getUserId()
     const keys = await listApiKeys(userId)
@@ -51,7 +40,7 @@ export async function listApiKeysAction(): Promise<ListApiKeysResult> {
  */
 export async function createApiKeyAction(
   name: string
-): Promise<CreateApiKeyResult> {
+): Promise<ActionResult<{ apiKey: string; record: ApiKeyRecord }>> {
   try {
     const userId = await getUserId()
     const trimmed = name?.trim()
@@ -71,8 +60,7 @@ export async function createApiKeyAction(
     }
     return {
       success: true,
-      apiKey,
-      record: recordForClient,
+      data: { apiKey, record: recordForClient },
     }
   } catch {
     return { success: false, error: 'Failed to create API key' }
@@ -84,12 +72,12 @@ export async function createApiKeyAction(
  */
 export async function deleteApiKeyAction(
   apiKeyId: string
-): Promise<DeleteApiKeyResult> {
+): Promise<ActionResult<void>> {
   try {
     const userId = await getUserId()
     await deleteApiKey(apiKeyId, userId)
     revalidatePath('/settings')
-    return { success: true }
+    return { success: true, data: undefined }
   } catch {
     return { success: false, error: 'Failed to delete API key' }
   }
