@@ -88,7 +88,7 @@ export function DiagramEditorSidebar({ onNewDiagram, viewMode, onClearChat }: Di
                       href="/settings"
                       aria-label="Settings"
                       className={cn(
-                        "h-10 w-10 text-muted-foreground hover:text-foreground hover:bg-muted",
+                        "h-10 w-10 text-muted-foreground hover:text-accent-foreground hover:bg-accent",
                         "inline-flex items-center justify-center rounded-md"
                       )}
                     >
