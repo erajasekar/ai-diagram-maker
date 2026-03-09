@@ -13,7 +13,7 @@ import type { SidebarNavLinkSectionProps } from './SidebarNavLinkSection.types'
 
 /**
  * Reusable sidebar section that renders a group label and one or more nav links (icon + label).
- * Used by UtilitiesSection and SettingsSection to avoid repeating the same structure.
+ * Used by UtilitiesSection to avoid repeating the same structure.
  */
 export function SidebarNavLinkSection({ groupLabel, items }: SidebarNavLinkSectionProps) {
   return (

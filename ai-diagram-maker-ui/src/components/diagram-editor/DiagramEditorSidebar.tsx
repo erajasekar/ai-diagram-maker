@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, FolderOpen, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { Plus, FolderOpen, RotateCcw, Settings } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { Toolbar, ToolbarButton, ToolbarSeparator } from '@/components/ui/toolbar';
+import { Toolbar, ToolbarButton, ToolbarLink, ToolbarSeparator } from '@/components/ui/toolbar';
 import { OpenDiagramDialog } from './OpenDiagramDialog';
 import { cn } from '@/lib/utils';
 import type { ViewMode } from '@/lib/diagram-types';
@@ -78,6 +79,25 @@ export function DiagramEditorSidebar({ onNewDiagram, viewMode, onClearChat }: Di
                 </TooltipTrigger>
                 <TooltipContent side="right">
                   <p className="font-medium">Clear Chat History</p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <ToolbarLink asChild>
+                    <Link
+                      href="/settings"
+                      aria-label="Settings"
+                      className={cn(
+                        "h-10 w-10 text-muted-foreground hover:text-foreground hover:bg-muted",
+                        "inline-flex items-center justify-center rounded-md"
+                      )}
+                    >
+                      <Settings className="h-4 w-4" />
+                    </Link>
+                  </ToolbarLink>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <p className="font-medium">Settings</p>
                 </TooltipContent>
               </Tooltip>
             </>

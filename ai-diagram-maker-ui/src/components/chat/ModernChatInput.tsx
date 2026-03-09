@@ -57,10 +57,11 @@ export const ModernChatInput = ({
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
-  // Auto-resize textarea
+  // Auto-resize textarea and track whether content overflows (so we only show scrollbar when needed)
   useEffect(() => {
     const textarea = textareaRef.current;
     if (textarea) {
@@ -68,6 +69,7 @@ export const ModernChatInput = ({
       const scrollHeight = textarea.scrollHeight;
       const maxHeight = 120; // ~6 lines
       textarea.style.height = Math.min(scrollHeight, maxHeight) + 'px';
+      setIsOverflowing(scrollHeight > maxHeight);
     }
   }, [input]);
 
@@ -154,8 +156,8 @@ export const ModernChatInput = ({
             disabled={isLoading || !hasCredits}
             className={cn(
               "w-full resize-none bg-transparent px-4 py-3 pr-24 text-sm placeholder:text-muted-foreground focus:outline-none",
-              "min-h-[48px] max-h-[120px] overflow-y-auto",
-              "scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent"
+              "min-h-[48px] max-h-[120px]",
+              isOverflowing ? "overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent" : "overflow-y-hidden"
             )}
             rows={1}
           />

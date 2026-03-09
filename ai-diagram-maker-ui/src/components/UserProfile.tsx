@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { User } from '@supabase/supabase-js'
-import { LogOut, User as UserIcon, ChevronDown, Activity } from 'lucide-react'
+import { LogOut, User as UserIcon, ChevronDown, Activity, Settings } from 'lucide-react'
 
 interface UserProfileProps {
   user: User
@@ -85,6 +85,13 @@ export default function UserProfile({ user }: UserProfileProps) {
               >
                 <Activity className="w-4 h-4" />
                 <span>Account</span>
+              </a>
+              <a
+                href="/settings"
+                className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+              >
+                <Settings className="w-4 h-4" />
+                <span>Settings</span>
               </a>
               <button
                 onClick={handleSignOut}
