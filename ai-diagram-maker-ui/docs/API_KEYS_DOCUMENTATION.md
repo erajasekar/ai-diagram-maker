@@ -4,6 +4,17 @@
 
 The AI Diagram Maker now supports API key authentication, allowing external applications to create diagrams programmatically without requiring user login sessions. This is backward compatible with existing session-based authentication.
 
+## Managing API keys in the app
+
+You can create and manage API keys from the **Settings** page in the app:
+
+1. Open the dashboard and click **Settings** in the left sidebar.
+2. In the **API Keys** section, click **Create API key**, give it a name (e.g. "MCP Server", "CLI"), and create it.
+3. Copy the key when it is shown (it is only displayed once) and store it securely.
+4. To revoke access, delete the key from the same Settings page.
+
+Keys created here work with the MCP server, CLI, and any integration that uses the `Authorization: Bearer <key>` header.
+
 ## Architecture
 
 ### Database Schema
