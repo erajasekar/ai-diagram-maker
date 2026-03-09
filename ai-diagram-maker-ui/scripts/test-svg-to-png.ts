@@ -17,6 +17,19 @@ import { svgToPngBase64 } from "@/lib/server/svg-to-png";
 
 const PNG_SUBDIR = "png";
 
+/**
+ * Normalizes SVG content for validation: strips BOM, XML declaration, and
+ * leading whitespace so we can reliably check for a container SVG.
+ * Accepts formats like <?xml ...?><svg ...> or <svg ...>.
+ */
+function normalizeSvgForValidation(content: string): string {
+  let s = content.trim();
+  if (s.charCodeAt(0) === 0xfeff) s = s.slice(1).trim(); // BOM
+  const xmlDecl = /^\s*<\?xml\s[^?]*\?>\s*/i;
+  s = s.replace(xmlDecl, "").trimStart();
+  return s;
+}
+
 function printUsage() {
   console.log(`
 Usage: npm run test:svg-to-png -- <directory-path>
@@ -92,9 +105,10 @@ async function main() {
         throw new Error("SVG file is empty");
       }
 
-      if (!svgContent.trimStart().startsWith("<svg")) {
+      const normalized = normalizeSvgForValidation(svgContent);
+      if (!normalized.startsWith("<svg")) {
         throw new Error(
-          "File does not appear to be a valid container SVG (expected to start with <svg)"
+          "File does not appear to be a valid container SVG (expected <svg> element, optionally preceded by <?xml ...?>)"
         );
       }
 
