@@ -17,7 +17,7 @@ interface TextSegment {
  * Extracts the D2 font-family prefix (e.g. d2-2996402539) from the SVG.
  * Fonts are defined as d2-{id}-font-regular, d2-{id}-font-semibold, etc.
  */
-function extractFontPrefix(svg: string): string {
+export function extractFontPrefix(svg: string): string {
   const match = svg.match(/d2-(\d+)-font-(?:regular|semibold|bold|italic)/);
   return match ? `d2-${match[1]}` : "d2-default";
 }
