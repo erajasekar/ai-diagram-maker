@@ -17,6 +17,62 @@ export const DIAGRAM_TYPE_INSTRUCTIONS: Record<string, string> = {
 };
 
 /**
+ * Per-input-type prompt templates used by the v2 generate API.
+ * Each entry provides a preamble instruction and an optional code fence language tag.
+ * Text and image inputs are handled separately and do not appear here.
+ */
+export const INPUT_TYPE_INSTRUCTIONS: Record<string, {
+  preamble: string;
+  fenceLanguage?: string;
+}> = {
+  ascii: {
+    preamble:
+      "Convert the following ASCII / text diagram into a clean D2 diagram. Preserve all nodes, connections, and labels exactly as shown.",
+  },
+  json: {
+    preamble:
+      "Generate a diagram that accurately represents the following JSON structure. Show all keys, nested objects, arrays, and relationships between entities.",
+    fenceLanguage: "json",
+  },
+  mermaid: {
+    preamble:
+      "Convert the following Mermaid diagram into an equivalent D2 diagram. Preserve all nodes, edges, labels, subgraphs, and directional flow exactly as described in the source.",
+    fenceLanguage: "mermaid",
+  },
+};
+
+/**
+ * Build an input-type-specific prompt that wraps the user content in the
+ * appropriate preamble and code fence, then appends any additional instruction.
+ *
+ * Falls back to a plain content + additionalPrompt merge for unknown types.
+ */
+export function buildInputTypePrompt(
+  content: string,
+  inputType: string,
+  additionalPrompt?: string
+): string {
+  const spec = INPUT_TYPE_INSTRUCTIONS[inputType.toLowerCase()];
+
+  if (!spec) {
+    return additionalPrompt ? `${content}\n\n${additionalPrompt}` : content;
+  }
+
+  const fence = spec.fenceLanguage ? `\`\`\`${spec.fenceLanguage}` : "```";
+
+  const parts = [
+    spec.preamble,
+    "",
+    fence,
+    content,
+    "```",
+    ...(additionalPrompt ? ["", additionalPrompt] : []),
+  ];
+
+  return parts.join("\n");
+}
+
+/**
  * Return diagram-type-specific generation instructions.
  * Used to enhance the user prompt when a diagram type is selected (e.g. in chat or API).
  */

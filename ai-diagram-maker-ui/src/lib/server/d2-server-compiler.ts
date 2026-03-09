@@ -15,8 +15,8 @@ const getD2Config = () => ({
   layout: config.d2.server.layout,
 });
 
-const getCompileOptions = (): CompileOptions => ({
-  layout: getD2Config().layout,
+const getCompileOptions = (layoutOverride?: 'dagre' | 'elk'): CompileOptions => ({
+  layout: layoutOverride ?? getD2Config().layout,
 });
 
 const getRenderOptions = (colorMode?: 'light' | 'dark', sketch?: boolean) => ({
@@ -45,6 +45,7 @@ class ServerD2Compiler {
     d2Code: string,
     colorMode?: 'light' | 'dark',
     sketch?: boolean,
+    layout?: 'dagre' | 'elk',
   ): Promise<D2CompilationResult> {
     const startTime = performance.now();
 
@@ -60,7 +61,7 @@ class ServerD2Compiler {
 
       // Compile D2 code
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, getCompileOptions() as any);
+      const result = await d2.compile(d2Code, getCompileOptions(layout) as any);
 
       // Render to SVG
       const svg = await d2.render(result.diagram, getRenderOptions(colorMode, sketch));
@@ -116,8 +117,9 @@ export async function compileD2ServerSide(
   d2Code: string,
   colorMode?: 'light' | 'dark',
   sketch?: boolean,
+  layout?: 'dagre' | 'elk',
 ): Promise<D2CompilationResult> {
-  return serverD2Compiler.compile(d2Code, colorMode, sketch);
+  return serverD2Compiler.compile(d2Code, colorMode, sketch, layout);
 }
 
 export default serverD2Compiler;

@@ -12,10 +12,10 @@ import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
-import { enhancePromptWithDiagramType, getDiagramTypeInstructions } from "./diagram-type-instructions";
+import { buildInputTypePrompt, enhancePromptWithDiagramType, getDiagramTypeInstructions } from "./diagram-type-instructions";
 import { type CustomUIMessage } from "@/types/message-metadata";
 
-export type DiagramInputType = "text" | "ascii" | "json" | "image";
+export type DiagramInputType = "text" | "ascii" | "json" | "image" | "mermaid";
 
 // Type for Anthropic experimental provider metadata
 interface AnthropicProviderMetadata {
@@ -41,6 +41,8 @@ export interface DiagramGenerationRequest {
   useMock?: boolean;
   colorTheme?: string;
   colorMode?: 'light' | 'dark';
+  /** Layout engine override — when set, takes precedence over the D2_LAYOUT env var */
+  layout?: 'dagre' | 'elk';
 }
 
 export interface DiagramGenerationResponse {
@@ -72,6 +74,7 @@ export class DiagramGenerationService {
   private modelService: AIModelService;
   private colorTheme?: string;
   private colorMode?: 'light' | 'dark';
+  private layout?: 'dagre' | 'elk';
 
   constructor() {
     this.modelService = AIModelService.getInstance();
@@ -85,6 +88,7 @@ export class DiagramGenerationService {
   ): Promise<DiagramGenerationResponse> {
     this.colorTheme = request.colorTheme;
     this.colorMode = request.colorMode;
+    this.layout = request.layout;
 
     const inputType = request.inputType ?? 'text';
 
@@ -248,7 +252,7 @@ export class DiagramGenerationService {
    * Compile D2 code to SVG using server-side compiler
    */
   private async compileD2ToSvg(d2Code: string): Promise<DiagramGenerationResponse> {
-    const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code, this.colorMode);
+    const compilationResult: D2CompilationResult = await compileD2ServerSide(d2Code, this.colorMode, undefined, this.layout);
 
     if (compilationResult.error) {
       return {
@@ -275,41 +279,9 @@ export class DiagramGenerationService {
     additionalPrompt?: string,
     diagramType?: string
   ): string {
-    let prompt: string;
-
-    switch (inputType) {
-      case 'ascii':
-        prompt = [
-          "Convert the following ASCII / text diagram into a clean D2 diagram.",
-          "Preserve all nodes, connections, and labels exactly as shown.",
-          "",
-          "ASCII diagram:",
-          "```",
-          content,
-          "```",
-          ...(additionalPrompt ? ["", additionalPrompt] : []),
-        ].join('\n');
-        break;
-
-      case 'json':
-        prompt = [
-          "Generate a diagram that accurately represents the following JSON structure.",
-          "Show all keys, nested objects, arrays, and relationships between entities.",
-          "",
-          "JSON:",
-          "```json",
-          content,
-          "```",
-          ...(additionalPrompt ? ["", additionalPrompt] : []),
-        ].join('\n');
-        break;
-
-      case 'text':
-      default:
-        // For plain text, merge content and optional additional prompt
-        prompt = additionalPrompt ? `${content}\n\n${additionalPrompt}` : content;
-        break;
-    }
+    const prompt = inputType === 'text'
+      ? (additionalPrompt ? `${content}\n\n${additionalPrompt}` : content)
+      : buildInputTypePrompt(content, inputType, additionalPrompt);
 
     return this.enhancePromptWithDiagramType(prompt, diagramType);
   }

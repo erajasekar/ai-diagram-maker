@@ -1,15 +1,18 @@
 /**
  * Server-side SVG to PNG converter
  *
- * Two-step process:
+ * Three-step process:
  * 1. Inline any external <image> hrefs as base64 data URIs so sharp/librsvg
  *    does not silently drop icons (sharp never makes network requests).
- * 2. Convert the inlined SVG to PNG via sharp.
+ * 2. Replace <foreignObject> (HTML markdown titles) with native SVG <text> so
+ *    librsvg can render them (librsvg does not support foreignObject).
+ * 3. Convert the preprocessed SVG to PNG via sharp.
  *
  * Fonts are not a concern here because @terrastruct/d2 embeds Source Sans Pro
  * as base64 WOFF data URIs inside the SVG <style> block, which librsvg supports.
  */
 
+import { replaceForeignObjectsWithSvgText } from "@/lib/export/svg-foreignobject-replacer";
 import sharp from "sharp";
 
 /**
@@ -58,6 +61,7 @@ async function inlineExternalImages(svg: string): Promise<string> {
  */
 export async function svgToPngBase64(svg: string): Promise<string> {
   const inlined = await inlineExternalImages(svg);
-  const buffer = await sharp(Buffer.from(inlined)).png().toBuffer();
+  const preprocessed = replaceForeignObjectsWithSvgText(inlined);
+  const buffer = await sharp(Buffer.from(preprocessed)).png().toBuffer();
   return buffer.toString("base64");
 }

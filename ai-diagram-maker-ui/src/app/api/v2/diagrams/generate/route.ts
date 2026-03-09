@@ -11,10 +11,12 @@
 
 import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt, type DiagramInputType } from "@/lib/server/diagram-generation-service";
-import { createDiagramConversation } from "@/prisma/diagramFunctions";
+import { createDiagram, createDiagramConversation } from "@/prisma/diagramFunctions";
+import { getCurrentWorkspace, findWorkspaceById } from "@/prisma/workspaceFunctions";
 import { calculateAICredits } from "@/lib/pricing/model-pricing";
 import { GenerateDiagramV2RequestSchema } from "@/lib/openapi/schemas/v2";
 import { svgToPngBase64 } from "@/lib/server/svg-to-png";
+import { generateDiagramTitle } from "@/lib/diagram-utils";
 import { NextResponse } from "next/server";
 
 export const maxDuration = 60;
@@ -136,6 +138,11 @@ export async function POST(req: Request) {
     console.log("Content length:", body.content.length);
     console.log("Diagram type:", body.diagramType ?? "unspecified");
 
+    const opts = body.options ?? {};
+    const useMock = opts.useMock ?? false;
+    const colorTheme = opts.colorTheme;
+    const colorMode = opts.colorMode;
+
     // --- Generate diagram ---
     const result = await generateDiagramFromPrompt({
       userPrompt: body.content,
@@ -143,9 +150,10 @@ export async function POST(req: Request) {
       additionalPrompt: body.prompt,
       diagramType: body.diagramType,
       userId: auth.userId,
-      colorTheme: body.colorTheme,
-      colorMode: body.colorMode,
-      useMock: body.useMock,
+      colorTheme,
+      colorMode,
+      useMock,
+      layout: 'elk',
     });
 
     // --- Error responses ---
@@ -175,6 +183,37 @@ export async function POST(req: Request) {
     console.log("SVG length:", result.svg?.length ?? 0);
     console.log("Output format:", outputFormat);
 
+    let diagramId: string | undefined;
+    let workspaceId: string | undefined;
+    let diagramUrl: string | undefined;
+
+    if (opts.saveDiagramEnabled === true && result.d2Code) {
+      try {
+        let workspace = opts.workspaceId
+          ? await findWorkspaceById(opts.workspaceId, auth.userId)
+          : null;
+        if (!workspace) {
+          workspace = await getCurrentWorkspace(auth.userId);
+        }
+
+        if (workspace) {
+          const title = generateDiagramTitle(body.content, result.d2Code);
+          const diagram = await createDiagram({
+            title,
+            workspaceId: workspace.id,
+            initialD2Code: result.d2Code,
+            colorThemeId: opts.colorTheme ?? undefined,
+            colorMode: opts.colorMode ?? undefined,
+          });
+          diagramId = diagram.id;
+          workspaceId = workspace.id;
+          diagramUrl = `/diagram/${diagram.id}`;
+        }
+      } catch (err) {
+        console.error("Failed to save diagram:", err);
+      }
+    }
+
     if (result.usage && result.usage.totalTokens > 0) {
       const creditCalculation = calculateAICredits(
         result.modelUsed ?? "unknown",
@@ -189,12 +228,12 @@ export async function POST(req: Request) {
       try {
         await createDiagramConversation({
           userId: auth.userId,
-          diagramId: undefined,
-          workspaceId: undefined,
+          diagramId,
+          workspaceId,
           prompt: body.content,
           llmResponse: result.text,
           conversationType: "text",
-          isIconEnabled: body.isIconEnabled ?? false,
+          isIconEnabled: opts.isIconEnabled ?? false,
           inputTokens: result.usage.promptTokens,
           outputTokens: result.usage.completionTokens,
           cachedInputTokens: result.usage.cachedInputTokens ?? 0,
@@ -231,6 +270,7 @@ export async function POST(req: Request) {
       success: true,
       ...diagramField,
       text: result.text,
+      ...(diagramUrl != null ? { diagramUrl } : {}),
       usage: result.usage,
       modelUsed: result.modelUsed,
     };
@@ -260,24 +300,34 @@ export async function GET(req: Request) {
     authentication: "API key via Authorization header: 'Authorization: Bearer <api_key>'",
     requestBody: {
       inputType:
-        "string (optional, default: 'text') — one of: text | ascii | json | image",
+        "string (optional, default: 'text') — one of: text | ascii | json | image | mermaid",
       content:
-        "string (required) — the input: plain prompt, ASCII art, JSON string, image URL, or base64 data URI",
+        "string (required) — the input: plain prompt, ASCII art, JSON string, image URL, base64 data URI, or Mermaid diagram definition",
       prompt:
         "string (optional) — additional instruction to accompany ascii / json / image inputs",
       diagramType:
         "string (optional) — preferred diagram type: flowchart | sequence | erd | system_architecture | network_architecture | uml",
-      isIconEnabled: "boolean (optional) — include icons in the diagram",
-      colorTheme: "string (optional) — color theme ID",
-      colorMode: "string (optional) — 'light' or 'dark'",
-      format: "string (optional, default: 'png') — output format: 'png' returns base64-encoded PNG, 'svg' returns raw SVG markup",
-      useMock: "boolean (optional) — when true, returns a mock diagram response instead of calling the AI model (useful for development/testing)",
+      format:
+        "string (optional, default: 'png') — output format: 'png' returns base64-encoded PNG, 'svg' returns raw SVG markup",
+      options: {
+        saveDiagramEnabled:
+          "boolean (optional) — when true, persists the diagram to the user's workspace and returns diagramUrl in the response",
+        workspaceId:
+          "string (optional) — target workspace ID when saving; defaults to user's current workspace if omitted",
+        useMock:
+          "boolean (optional) — when true, returns a mock diagram response instead of calling the AI model (useful for development/testing)",
+        isIconEnabled: "boolean (optional) — include icons in the diagram",
+        colorTheme: "string (optional) — color theme ID",
+        colorMode: "string (optional) — 'light' or 'dark'",
+      },
     },
     response: {
       success: "boolean — whether generation succeeded",
       png: "string — base64-encoded PNG of the diagram (present when format='png', the default)",
       svg: "string — raw SVG markup (present when format='svg')",
       text: "string — LLM explanation text (on success)",
+      diagramUrl:
+        "string (optional) — URL to open the saved diagram; present only when options.saveDiagramEnabled was true",
       error: "string — error message (on failure)",
       details: "string — detailed error information (on failure)",
       usage: "object — token usage breakdown",
@@ -298,6 +348,13 @@ export async function GET(req: Request) {
         content: "Create a microservices architecture with API gateway, auth service, and database",
         diagramType: "system_architecture",
       },
+      textWithSave: {
+        inputType: "text",
+        content: "Create a flowchart for user login flow",
+        diagramType: "flowchart",
+        format: "png",
+        options: { saveDiagramEnabled: true },
+      },
       ascii: {
         inputType: "ascii",
         content: "[Web] --> [API] --> [DB]",
@@ -313,6 +370,12 @@ export async function GET(req: Request) {
         inputType: "image",
         content: "https://example.com/whiteboard-photo.png",
         prompt: "Convert this whiteboard diagram to a clean D2 diagram",
+      },
+      mermaid: {
+        inputType: "mermaid",
+        content: "graph TD\n  A[Start] --> B{Decision}\n  B -->|Yes| C[Action]\n  B -->|No| D[End]",
+        prompt: "Convert this Mermaid flowchart to a D2 diagram",
+        diagramType: "flowchart",
       },
     },
   }, { headers: corsHeaders });
