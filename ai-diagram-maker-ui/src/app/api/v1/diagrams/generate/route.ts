@@ -1,9 +1,13 @@
 /**
  * API Route: /api/v1/diagrams/generate
- * 
+ *
  * Non-streaming diagram generation endpoint for API key authentication.
  * Generates D2 code and SVG from user prompt without streaming.
- * 
+ *
+ * IMPORTANT: V1 never persists diagram code to the workspace. It returns the
+ * generated SVG and D2 code in the response only. Credit tracking is done via
+ * createDiagramConversation (no Diagram or DiagramRevision created).
+ *
  * Version: v1
  */
 
@@ -228,7 +232,8 @@ export async function POST(req: Request) {
     console.log("SVG generated, length:", result.svg?.length || 0);
     console.log("D2 code length:", result.d2Code?.length || 0);
 
-    // Log token usage and create conversation record (which updates credit balance)
+    // Credit tracking only — V1 never persists diagram to workspace (no createDiagram call).
+    // createDiagramConversation records usage for billing; diagramId/workspaceId stay undefined.
     if (result.usage && result.usage.totalTokens > 0) {
       // Calculate credits using cost-based method
       const creditCalculation = calculateAICredits(

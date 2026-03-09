@@ -142,6 +142,8 @@ export async function POST(req: Request) {
     const useMock = opts.useMock ?? false;
     const colorTheme = opts.colorTheme;
     const colorMode = opts.colorMode;
+    // Save is opt-in only — must be explicitly true to persist diagram to workspace
+    const saveDiagramEnabled = opts.saveDiagramEnabled === true;
 
     // --- Generate diagram ---
     const result = await generateDiagramFromPrompt({
@@ -187,7 +189,7 @@ export async function POST(req: Request) {
     let workspaceId: string | undefined;
     let diagramUrl: string | undefined;
 
-    if (opts.saveDiagramEnabled === true && result.d2Code) {
+    if (saveDiagramEnabled && result.d2Code) {
       try {
         let workspace = opts.workspaceId
           ? await findWorkspaceById(opts.workspaceId, auth.userId)
