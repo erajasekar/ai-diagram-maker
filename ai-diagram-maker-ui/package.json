@@ -28,6 +28,7 @@
     "generate:icon-api": "orval",
     "generate:code2prompt-api-client": "openapi-generator-cli generate -i http://localhost:8000/openapi.json -g typescript-fetch -o src/code2prompt-api-client",
     "test": "node test-simple.mjs",
+    "test:svg-to-png": "tsx scripts/test-svg-to-png.ts",
     "test:vitest": "vitest",
     "test:watch": "vitest --watch",
     "test:ui": "vitest --ui"
