@@ -9,18 +9,7 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-
-export interface SidebarNavLinkItem {
-  href: string
-  label: string
-  icon: ReactNode
-}
-
-interface SidebarNavLinkSectionProps {
-  groupLabel: string
-  items: SidebarNavLinkItem[]
-}
+import type { SidebarNavLinkSectionProps } from './SidebarNavLinkSection.types'
 
 /**
  * Reusable sidebar section that renders a group label and one or more nav links (icon + label).
