@@ -4,8 +4,15 @@ import { getUserId } from '@/lib/server/unified-auth'
 import { revalidatePath } from 'next/cache'
 import { createApiKey, listApiKeys, deleteApiKey, revokeApiKey } from '@/prisma/apiKeyFunctions'
 import type { ActionResult } from '@/types/source-control'
+import type { ApiKeyRecord, CreateApiKeyActionData } from './api-key-types'
+import { API_KEY_ACTION_ERRORS, API_KEY_SETTINGS_PATH } from './api-key-constants'
 
-export type ApiKeyRecord = {
+export type { ApiKeyRecord } from './api-key-types'
+
+/**
+ * Map Prisma API key record to client-safe ApiKeyRecord.
+ */
+function toApiKeyRecord(record: {
   id: string
   name: string
   lastUsedAt: Date | null
@@ -13,6 +20,16 @@ export type ApiKeyRecord = {
   isActive: boolean
   createdAt: Date
   updatedAt: Date
+}): ApiKeyRecord {
+  return {
+    id: record.id,
+    name: record.name,
+    lastUsedAt: record.lastUsedAt,
+    expiresAt: record.expiresAt,
+    isActive: record.isActive,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  }
 }
 
 /**
@@ -22,9 +39,9 @@ export async function listApiKeysAction(): Promise<ActionResult<ApiKeyRecord[]>>
   try {
     const userId = await getUserId()
     const keys = await listApiKeys(userId)
-    return { success: true, data: keys }
+    return { success: true, data: keys.map(toApiKeyRecord) }
   } catch {
-    return { success: false, error: 'Failed to load API keys' }
+    return { success: false, error: API_KEY_ACTION_ERRORS.load }
   }
 }
 
@@ -34,29 +51,20 @@ export async function listApiKeysAction(): Promise<ActionResult<ApiKeyRecord[]>>
  */
 export async function createApiKeyAction(
   name: string
-): Promise<ActionResult<{ apiKey: string; record: ApiKeyRecord }>> {
+): Promise<ActionResult<CreateApiKeyActionData>> {
   try {
     const userId = await getUserId()
     const trimmed = name?.trim()
     if (!trimmed) {
-      return { success: false, error: 'Name is required' }
+      return { success: false, error: API_KEY_ACTION_ERRORS.nameRequired }
     }
     const { apiKey, record } = await createApiKey(userId, trimmed, undefined)
-    const recordForClient: ApiKeyRecord = {
-      id: record.id,
-      name: record.name,
-      lastUsedAt: record.lastUsedAt,
-      expiresAt: record.expiresAt,
-      isActive: record.isActive,
-      createdAt: record.createdAt,
-      updatedAt: record.updatedAt,
-    }
     return {
       success: true,
-      data: { apiKey, record: recordForClient },
+      data: { apiKey, record: toApiKeyRecord(record) },
     }
   } catch {
-    return { success: false, error: 'Failed to create API key' }
+    return { success: false, error: API_KEY_ACTION_ERRORS.create }
   }
 }
 
@@ -69,10 +77,10 @@ export async function deleteApiKeyAction(
   try {
     const userId = await getUserId()
     await deleteApiKey(apiKeyId, userId)
-    revalidatePath('/settings')
+    revalidatePath(API_KEY_SETTINGS_PATH)
     return { success: true, data: undefined }
   } catch {
-    return { success: false, error: 'Failed to delete API key' }
+    return { success: false, error: API_KEY_ACTION_ERRORS.delete }
   }
 }
 
@@ -85,9 +93,9 @@ export async function revokeApiKeyAction(
   try {
     const userId = await getUserId()
     await revokeApiKey(apiKeyId, userId)
-    revalidatePath('/settings')
+    revalidatePath(API_KEY_SETTINGS_PATH)
     return { success: true, data: undefined }
   } catch {
-    return { success: false, error: 'Failed to deactivate API key' }
+    return { success: false, error: API_KEY_ACTION_ERRORS.deactivate }
   }
 }

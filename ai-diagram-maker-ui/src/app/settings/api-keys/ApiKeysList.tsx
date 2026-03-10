@@ -6,17 +6,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiKeyRow } from './ApiKeyRow'
-import type { ApiKeyRecord } from '@/app/actions/api-key-actions'
-
-interface ApiKeysListProps {
-  keys: ApiKeyRecord[]
-  isLoading: boolean
-  error: string | undefined
-  onRetry: () => void
-  onCreateClick: () => void
-  onRevoke: (key: ApiKeyRecord) => void
-  onDelete: (key: ApiKeyRecord) => void
-}
+import { API_KEYS_COPY, API_KEYS_LOADING_SKELETON_COUNT } from './constants'
+import type { ApiKeysListProps } from './types'
 
 export function ApiKeysList({
   keys,
@@ -32,7 +23,7 @@ export function ApiKeysList({
       <Card>
         <CardContent className="pt-6">
           <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
+            {Array.from({ length: API_KEYS_LOADING_SKELETON_COUNT }, (_, i) => (
               <div
                 key={i}
                 className="flex items-center gap-4 py-3 border-b last:border-0"
@@ -53,10 +44,10 @@ export function ApiKeysList({
     return (
       <Alert variant="destructive">
         <AlertDescription>
-          <p className="font-medium text-sm mb-1">Failed to load API keys</p>
+          <p className="font-medium text-sm mb-1">{API_KEYS_COPY.loadErrorTitle}</p>
           <p className="text-xs mb-3">{error}</p>
           <Button variant="outline" size="sm" onClick={onRetry}>
-            Try again
+            {API_KEYS_COPY.tryAgain}
           </Button>
         </AlertDescription>
       </Alert>
@@ -72,14 +63,14 @@ export function ApiKeysList({
               <Key className="w-8 h-8 text-muted-foreground" />
             </div>
             <div>
-              <p className="font-medium text-foreground">No API keys yet</p>
+              <p className="font-medium text-foreground">{API_KEYS_COPY.emptyTitle}</p>
               <p className="text-sm text-muted-foreground mt-1">
-                Create an API key to use with the MCP server or CLI.
+                {API_KEYS_COPY.emptyDescription}
               </p>
             </div>
             <Button onClick={onCreateClick} className="gap-2">
               <Plus className="w-4 h-4" />
-              Create API key
+              {API_KEYS_COPY.createButton}
             </Button>
           </div>
         </CardContent>

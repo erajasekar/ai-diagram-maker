@@ -2,11 +2,12 @@
 
 import { Key, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ConfirmationDialog } from '@/components/ui/confirmation-dialog'
 import { useApiKeys } from './api-keys/useApiKeys'
 import { ApiKeysList } from './api-keys/ApiKeysList'
 import { CreateApiKeyDialog } from './api-keys/CreateApiKeyDialog'
 import { NewApiKeyDialog } from './api-keys/NewApiKeyDialog'
+import { ApiKeyConfirmationDialogs } from './api-keys/ApiKeyConfirmationDialogs'
+import { API_KEYS_COPY } from './api-keys/constants'
 
 export function ApiKeysSection() {
   const api = useApiKeys()
@@ -16,11 +17,11 @@ export function ApiKeysSection() {
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <Key className="w-5 h-5 text-primary" />
-          API Keys
+          {API_KEYS_COPY.sectionTitle}
         </h2>
         <Button onClick={api.openCreateDialog} className="gap-2">
           <Plus className="w-4 h-4" />
-          Create API key
+          {API_KEYS_COPY.createButton}
         </Button>
       </div>
 
@@ -53,30 +54,17 @@ export function ApiKeysSection() {
         copied={api.keyCopied}
       />
 
-      <ConfirmationDialog
-        open={!!api.deleteKeyId}
-        onOpenChange={api.handleDeleteDialogOpenChange}
-        title="Delete API key"
-        description={`Permanently delete the API key "${api.deleteKeyName}"? This cannot be undone. Any applications using this key will stop working.`}
-        confirmText="Delete"
-        cancelText="Cancel"
-        variant="destructive"
-        isLoading={api.isDeleting}
-        onConfirm={api.handleDeleteConfirm}
-        onCancel={() => api.handleDeleteDialogOpenChange(false)}
-      />
-
-      <ConfirmationDialog
-        open={!!api.revokeKeyId}
-        onOpenChange={api.handleRevokeDialogOpenChange}
-        title="Deactivate API key"
-        description={`Deactivate the API key "${api.revokeKeyName}"? It will no longer work for authentication. You can still delete it later.`}
-        confirmText="Deactivate"
-        cancelText="Cancel"
-        variant="default"
-        isLoading={api.isRevoking}
-        onConfirm={api.handleRevokeConfirm}
-        onCancel={() => api.handleRevokeDialogOpenChange(false)}
+      <ApiKeyConfirmationDialogs
+        deleteKeyId={api.deleteKeyId}
+        deleteKeyName={api.deleteKeyName}
+        onDeleteOpenChange={api.handleDeleteDialogOpenChange}
+        onDeleteConfirm={api.handleDeleteConfirm}
+        isDeleting={api.isDeleting}
+        revokeKeyId={api.revokeKeyId}
+        revokeKeyName={api.revokeKeyName}
+        onRevokeOpenChange={api.handleRevokeDialogOpenChange}
+        onRevokeConfirm={api.handleRevokeConfirm}
+        isRevoking={api.isRevoking}
       />
     </div>
   )

@@ -3,14 +3,9 @@
 import { Trash2, ShieldOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import type { ApiKeyRecord } from '@/app/actions/api-key-actions'
 import { formatApiKeyDate } from './format'
-
-interface ApiKeyRowProps {
-  keyRecord: ApiKeyRecord
-  onRevoke: (key: ApiKeyRecord) => void
-  onDelete: (key: ApiKeyRecord) => void
-}
+import { API_KEYS_COPY } from './constants'
+import type { ApiKeyRowProps } from './types'
 
 export function ApiKeyRow({ keyRecord, onRevoke, onDelete }: ApiKeyRowProps) {
   return (
@@ -33,10 +28,10 @@ export function ApiKeyRow({ keyRecord, onRevoke, onDelete }: ApiKeyRowProps) {
             size="icon"
             className="text-muted-foreground hover:text-foreground hover:bg-muted"
             onClick={() => onRevoke(keyRecord)}
-            title="Deactivate API key"
+            title={API_KEYS_COPY.deactivateButtonTitle}
           >
             <ShieldOff className="w-4 h-4" />
-            <span className="sr-only">Deactivate</span>
+            <span className="sr-only">{API_KEYS_COPY.deactivateSr}</span>
           </Button>
         )}
         <Button
@@ -44,10 +39,10 @@ export function ApiKeyRow({ keyRecord, onRevoke, onDelete }: ApiKeyRowProps) {
           size="icon"
           className="text-destructive hover:text-destructive hover:bg-destructive/10"
           onClick={() => onDelete(keyRecord)}
-          title="Delete API key"
+          title={API_KEYS_COPY.deleteButtonTitle}
         >
           <Trash2 className="w-4 h-4" />
-          <span className="sr-only">Delete</span>
+          <span className="sr-only">{API_KEYS_COPY.deleteSr}</span>
         </Button>
       </div>
     </div>

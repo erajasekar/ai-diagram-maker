@@ -12,16 +12,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-
-interface NewApiKeyDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  keyValue: string | null
-  keyName: string
-  onCopy: () => void
-  onClose: () => void
-  copied: boolean
-}
+import { API_KEYS_COPY } from './constants'
+import type { NewApiKeyDialogProps } from './types'
 
 export function NewApiKeyDialog({
   open,
@@ -41,9 +33,9 @@ export function NewApiKeyDialog({
               <Key className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <DialogTitle>API key created</DialogTitle>
+              <DialogTitle>{API_KEYS_COPY.newKeyDialogTitle}</DialogTitle>
               <DialogDescription>
-                Copy your key now. It won&apos;t be shown again.
+                {API_KEYS_COPY.newKeyDialogDescription}
               </DialogDescription>
             </div>
           </div>
@@ -65,27 +57,28 @@ export function NewApiKeyDialog({
                 variant="outline"
                 size="icon"
                 onClick={onCopy}
-                title="Copy key"
+                title={API_KEYS_COPY.copyKeyTitle}
               >
                 {copied ? (
                   <Check className="w-4 h-4 text-green-600" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
-                <span className="sr-only">{copied ? 'Copied' : 'Copy'}</span>
+                <span className="sr-only">
+                  {copied ? API_KEYS_COPY.copied : API_KEYS_COPY.copy}
+                </span>
               </Button>
             </div>
           )}
           <Alert className="border-amber-500/50 bg-amber-500/5">
             <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-500" />
             <AlertDescription>
-              Store this key securely. Anyone with this key can access your
-              account. Do not share it or commit it to version control.
+              {API_KEYS_COPY.newKeySecurityWarning}
             </AlertDescription>
           </Alert>
         </div>
         <DialogFooter>
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{API_KEYS_COPY.done}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

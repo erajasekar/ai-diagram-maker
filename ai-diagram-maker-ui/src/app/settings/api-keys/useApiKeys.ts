@@ -8,7 +8,9 @@ import {
   revokeApiKeyAction,
   type ApiKeyRecord,
 } from '@/app/actions/api-key-actions'
+import { API_KEY_ACTION_ERRORS } from '@/app/actions/api-key-constants'
 import { toast } from 'sonner'
+import { API_KEY_COPY_FEEDBACK_MS } from './constants'
 
 export function useApiKeys() {
   const [keys, setKeys] = useState<ApiKeyRecord[]>([])
@@ -38,7 +40,7 @@ export function useApiKeys() {
         setError(result.error)
       }
     } catch {
-      setError('Failed to load API keys')
+      setError(API_KEY_ACTION_ERRORS.load)
     } finally {
       setIsLoading(false)
     }
@@ -61,7 +63,7 @@ export function useApiKeys() {
   const handleCreateSubmit = (name: string) => {
     const trimmed = name.trim()
     if (!trimmed) {
-      toast.error('Please enter a name for the API key')
+      toast.error(API_KEY_ACTION_ERRORS.nameRequired)
       return
     }
     startCreating(async () => {
@@ -74,7 +76,7 @@ export function useApiKeys() {
         setNewKeyDialogOpen(true)
         setKeys((prev) => [result.data.record, ...prev])
       } else {
-        toast.error(result.error || 'Failed to create API key')
+        toast.error(result.error || API_KEY_ACTION_ERRORS.create)
       }
     })
   }
@@ -83,7 +85,7 @@ export function useApiKeys() {
     if (newKeyValue) {
       void navigator.clipboard.writeText(newKeyValue)
       setKeyCopied(true)
-      setTimeout(() => setKeyCopied(false), 2000)
+      setTimeout(() => setKeyCopied(false), API_KEY_COPY_FEEDBACK_MS)
     }
   }
 
@@ -108,7 +110,7 @@ export function useApiKeys() {
         setDeleteKeyId(null)
         setDeleteKeyName('')
       } else {
-        toast.error(result.error || 'Failed to delete API key')
+        toast.error(result.error || API_KEY_ACTION_ERRORS.delete)
       }
     })
   }
@@ -136,7 +138,7 @@ export function useApiKeys() {
         setRevokeKeyId(null)
         setRevokeKeyName('')
       } else {
-        toast.error(result.error || 'Failed to deactivate API key')
+        toast.error(result.error || API_KEY_ACTION_ERRORS.deactivate)
       }
     })
   }

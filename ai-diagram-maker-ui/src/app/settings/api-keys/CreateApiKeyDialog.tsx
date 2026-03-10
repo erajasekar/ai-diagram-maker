@@ -11,15 +11,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-
-interface CreateApiKeyDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  name: string
-  onNameChange: (name: string) => void
-  onSubmit: (name: string) => void
-  isCreating: boolean
-}
+import { API_KEYS_COPY } from './constants'
+import type { CreateApiKeyDialogProps } from './types'
 
 export function CreateApiKeyDialog({
   open,
@@ -35,18 +28,17 @@ export function CreateApiKeyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create API key</DialogTitle>
+          <DialogTitle>{API_KEYS_COPY.createDialogTitle}</DialogTitle>
           <DialogDescription>
-            Give this key a name so you can recognize it later (e.g.
-            &quot;MCP Server&quot;, &quot;CLI&quot;).
+            {API_KEYS_COPY.createDialogDescription}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="api-key-name">Name</Label>
+            <Label htmlFor="api-key-name">{API_KEYS_COPY.nameLabel}</Label>
             <Input
               id="api-key-name"
-              placeholder="e.g. MCP Server"
+              placeholder={API_KEYS_COPY.namePlaceholder}
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
@@ -55,10 +47,10 @@ export function CreateApiKeyDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {API_KEYS_COPY.cancel}
           </Button>
           <Button onClick={handleSubmit} disabled={isCreating}>
-            {isCreating ? 'Creating…' : 'Create'}
+            {isCreating ? API_KEYS_COPY.creating : API_KEYS_COPY.create}
           </Button>
         </DialogFooter>
       </DialogContent>
