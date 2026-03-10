@@ -105,6 +105,12 @@ export interface StatisticalMetrics {
 }
 
 // ---------------------------------------------------------------------------
+// Shared enums
+// ---------------------------------------------------------------------------
+
+export const SeverityEnum = z.enum(['critical', 'major', 'minor']);
+
+// ---------------------------------------------------------------------------
 // Per-thread AI evaluation schema (Pass 1)
 // ---------------------------------------------------------------------------
 
@@ -170,7 +176,7 @@ export const QualityEvaluationSchema = z.object({
           .enum(['syntax', 'semantic', 'style', 'quality'])
           .describe('Error type: syntax=parse/grammar errors, semantic=reference/logic errors, style=invalid style properties, quality=poor practice'),
         description: z.string().describe('Concise description of the specific issue'),
-        severity: z.enum(['critical', 'major', 'minor']),
+        severity: SeverityEnum,
       })
     ).default([])
   ).describe('List of specific issues found in the generated D2 code'),
@@ -222,7 +228,7 @@ export const AggregateReportSchema = z.object({
         pattern: z.string().describe('Short name for the issue pattern, e.g. "Missing edge labels"'),
         description: z.string().describe('What this pattern looks like and why it occurs'),
         frequency: z.string().describe('How common, e.g. "~40% of diagrams"'),
-        severity: z.enum(['critical', 'high', 'medium', 'low']),
+        severity: SeverityEnum,
         recommendation: z.string().describe('Concrete improvement to the AI generation logic or prompt'),
       })
     ).default([]),
