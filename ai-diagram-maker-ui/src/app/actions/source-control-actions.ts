@@ -114,7 +114,7 @@ export async function disconnectSourceControlConnectionAction(
     await deleteSourceControlConnection(connectionId, userId)
 
     // Revalidate relevant paths
-    revalidatePath('/account/connections')
+    revalidatePath('/settings/connections')
     revalidatePath('/account/source-control')
     revalidatePath('/diagram/new')
     revalidatePath('/workspace')

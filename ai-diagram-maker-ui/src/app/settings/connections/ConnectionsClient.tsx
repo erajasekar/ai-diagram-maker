@@ -12,9 +12,11 @@ import { initiateGitHubAppInstallAction } from '@/app/actions/github-app-actions
 import { toast } from 'sonner'
 import type { Connection } from '@/types/source-control'
 
+const CONNECTIONS_RETURN_PATH = '/settings/connections'
+
 /**
  * Connections Client Component
- * 
+ *
  * Client-side logic for managing GitHub connections.
  */
 export function ConnectionsClient() {
@@ -29,7 +31,7 @@ export function ConnectionsClient() {
     try {
       setError(undefined)
       const result = await getSourceControlConnectionsAction('github')
-      
+
       if (result.success) {
         setConnections(result.data)
       } else {
@@ -59,12 +61,12 @@ export function ConnectionsClient() {
   const handleConnect = () => {
     startConnecting(async () => {
       try {
-        const result = await initiateGitHubAppInstallAction(undefined, '/account/connections')
+        const result = await initiateGitHubAppInstallAction(undefined, CONNECTIONS_RETURN_PATH)
 
         if (result.success) {
           // Open GitHub App installation page in new tab
           const newWindow = window.open(result.data.installUrl, '_blank', 'width=800,height=800')
-          
+
           if (!newWindow) {
             // Popup was blocked, fallback to same window
             window.location.href = result.data.installUrl
@@ -114,7 +116,7 @@ export function ConnectionsClient() {
                 Manage your connected GitHub accounts and view repository access
               </p>
             </div>
-            
+
             {/* Refresh Button */}
             {connections.length > 0 && (
               <Button
@@ -224,4 +226,3 @@ export function ConnectionsClient() {
     </div>
   )
 }
-

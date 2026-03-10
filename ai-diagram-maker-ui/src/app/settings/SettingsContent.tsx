@@ -201,7 +201,7 @@ export function SettingsContent() {
                 Manage your connected GitHub accounts and repository access for private diagram generation
               </p>
               <Button asChild variant="secondary">
-                <Link href="/account/connections">
+                <Link href="/settings/connections">
                   Manage Connections
                   <ExternalLink className="w-4 h-4 ml-2" />
                 </Link>

@@ -2,8 +2,8 @@ import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
 import { ConnectionsClient } from './ConnectionsClient'
 
 /**
- * Connections Page
- * 
+ * Connections Page (under Settings)
+ *
  * Displays all GitHub connections for the current user.
  * Allows users to:
  * - View all connected GitHub accounts
@@ -16,7 +16,7 @@ export default function ConnectionsPage() {
   return (
     <AuthenticatedLayout
       showBackButton={true}
-      backHref="/account"
+      backHref="/settings"
       hideNewDiagramButton={false}
     >
       <ConnectionsClient />
