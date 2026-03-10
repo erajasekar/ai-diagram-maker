@@ -77,6 +77,9 @@ interface EnvironmentConfig {
   ICON_SEARCH_SERVER_URL: string;
   ICON_SEARCH_API_KEY?: string;
   NEXT_PUBLIC_ICON_SEARCH_SERVER_URL?: string;
+
+  // PNG Export via headless browser (server-side SVG-to-PNG)
+  BROWSERLESS_URL?: string;
 }
 
 // Configuration validation errors
@@ -185,6 +188,8 @@ function loadConfig(): EnvironmentConfig {
       ICON_SEARCH_SERVER_URL: 'http://localhost:3000',
       ICON_SEARCH_API_KEY: undefined,
       NEXT_PUBLIC_ICON_SEARCH_SERVER_URL: undefined,
+
+      BROWSERLESS_URL: undefined,
     };
   }
 
@@ -279,6 +284,8 @@ function loadConfig(): EnvironmentConfig {
     ICON_SEARCH_SERVER_URL: process.env.ICON_SEARCH_SERVER_URL || 'http://localhost:3000',
     ICON_SEARCH_API_KEY: process.env.ICON_SEARCH_API_KEY,
     NEXT_PUBLIC_ICON_SEARCH_SERVER_URL: process.env.NEXT_PUBLIC_ICON_SEARCH_SERVER_URL,
+
+    BROWSERLESS_URL: process.env.BROWSERLESS_URL,
   };
 }
 

@@ -60,7 +60,6 @@
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-toolbar": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
-    "@resvg/resvg-js": "^2.6.2",
     "@scalar/nextjs-api-reference": "^0.9.26",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.57.2",

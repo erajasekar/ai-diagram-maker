@@ -1,25 +1,19 @@
 /**
  * Server-side SVG to PNG converter
  *
- * Four-step process:
- * 1. Inline any external <image> hrefs as base64 data URIs so the renderer
- *    can display them (no network requests at render time).
- * 2. Replace <foreignObject> (HTML markdown titles) with native SVG <text>
- *    (resvg does not support foreignObject).
- * 3. Substitute D2 custom font-family names with real font names + weight/style,
- *    and load bundled fonts via resvg-js (resvg does not parse @font-face).
- * 4. Convert the preprocessed SVG to PNG via resvg-js.
+ * Uses a headless browser (Browserless) to render SVG to PNG, matching the
+ * client-side canvas approach. The browser natively handles foreignObject,
+ * fonts, CSS, and code blocks that resvg could not.
  *
- * Uses @resvg/resvg-js instead of Sharp for deterministic font rendering
- * on Vercel (Sharp's librsvg relies on fontconfig, which is broken in serverless).
+ * Process:
+ * 1. Inline any external <image> hrefs as base64 data URIs (browser can't fetch
+ *    external URLs from inline SVG without navigation).
+ * 2. Build a minimal HTML page with the SVG and white background.
+ * 3. POST to Browserless /screenshot API; returns PNG binary.
+ * 4. Convert to base64 and return.
  */
 
-import { replaceForeignObjectsWithSvgText } from "@/lib/export/svg-foreignobject-replacer";
-import { substituteD2Fonts } from "@/lib/export/svg-font-substitution";
-import { Resvg } from "@resvg/resvg-js";
-import path from "path";
-
-const FONT_DIR = path.join(process.cwd(), "src", "assets", "fonts");
+import { getConfig } from "@/lib/config";
 
 /**
  * Fetches all external <image> href/xlink:href URLs found in the SVG string
@@ -59,65 +53,122 @@ async function inlineExternalImages(svg: string): Promise<string> {
   );
 }
 
+interface SvgDimensions {
+  width: number;
+  height: number;
+}
+
+/**
+ * Extracts width and height from SVG attributes or viewBox.
+ */
+function parseSvgDimensions(svg: string): SvgDimensions {
+  const widthMatch = svg.match(/\bwidth=["']([\d.]+)(?:px)?["']/i);
+  const heightMatch = svg.match(/\bheight=["']([\d.]+)(?:px)?["']/i);
+  if (widthMatch && heightMatch) {
+    return {
+      width: parseFloat(widthMatch[1]),
+      height: parseFloat(heightMatch[1]),
+    };
+  }
+
+  const viewBoxMatch = svg.match(/\bviewBox=["']\s*[\d.]+\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+  if (viewBoxMatch) {
+    return {
+      width: parseFloat(viewBoxMatch[1]),
+      height: parseFloat(viewBoxMatch[2]),
+    };
+  }
+
+  return { width: 800, height: 600 };
+}
+
+/**
+ * Builds a minimal HTML page that renders the SVG with white background.
+ * Page dimensions are set explicitly so fullPage screenshot captures the desired size.
+ */
+function buildHtmlWrapper(svg: string, width: number, height: number): string {
+  const svgWithNs = svg.includes('xmlns="http://www.w3.org/2000/svg"')
+    ? svg
+    : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: ${width}px; height: ${height}px; background: white; overflow: hidden; }
+    .svg-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .svg-container svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+  </style>
+</head>
+<body>
+  <div class="svg-container">${svgWithNs}</div>
+</body>
+</html>`;
+}
+
 /** Target output width in pixels for readable text. Keeps font proportion ~16px on 5k diagrams. */
 const TARGET_OUTPUT_WIDTH = 4000;
 
 export interface SvgToPngOptions {
-  /** Target width in pixels. SVG is scaled to this width for consistent readability. Default 2400. */
+  /** Target width in pixels. SVG is scaled to this width for consistent readability. Default 4000. */
   targetWidth?: number;
 }
 
 /**
  * Converts an SVG string to a base64-encoded PNG string.
  *
+ * Uses the Browserless headless browser to render the SVG natively (same approach
+ * as client-side canvas), handling foreignObject, fonts, and code blocks correctly.
+ *
  * Scales all diagrams to targetWidth so text is consistently readable when the PNG
- * is displayed at typical screen sizes (e.g. 1200–1920px). Small diagrams scale up,
- * large diagrams scale down, avoiding tiny text on wide diagrams and huge files on
- * narrow ones.
+ * is displayed at typical screen sizes (e.g. 1200–1920px).
  *
  * @param svg - The raw SVG markup string from the D2 compiler.
- * @param options - Optional. targetWidth: scale output to this width (default 2400).
+ * @param options - Optional. targetWidth: scale output to this width (default 4000).
  * @returns Base64-encoded PNG (no data URI prefix — just the raw base64 string).
  */
 export async function svgToPngBase64(
   svg: string,
   options?: SvgToPngOptions
 ): Promise<string> {
+  const BROWSERLESS_URL =
+    getConfig().BROWSERLESS_URL ?? process.env.BROWSERLESS_URL;
+  if (!BROWSERLESS_URL) {
+    throw new Error(
+      "BROWSERLESS_URL is not configured. Set BROWSERLESS_URL in your environment for server-side PNG export."
+    );
+  }
+
   const inlined = await inlineExternalImages(svg);
-  const preprocessed = replaceForeignObjectsWithSvgText(inlined);
-  const fontSubstituted = substituteD2Fonts(preprocessed);
-
+  const { width: svgWidth, height: svgHeight } = parseSvgDimensions(inlined);
   const targetWidth = options?.targetWidth ?? TARGET_OUTPUT_WIDTH;
+  const targetHeight = Math.round((svgHeight / svgWidth) * targetWidth);
 
-  const baseOpts = {
-    font: {
-      fontFiles: [
-        path.join(FONT_DIR, "SourceSans3-Regular.ttf"),
-        path.join(FONT_DIR, "SourceSans3-SemiBold.ttf"),
-        path.join(FONT_DIR, "SourceSans3-Bold.ttf"),
-        path.join(FONT_DIR, "SourceSans3-Italic.ttf"),
-        path.join(FONT_DIR, "SourceCodePro-Regular.ttf"),
-      ],
-      loadSystemFonts: false,
-      defaultFontFamily: "Source Sans 3",
-    },
-    logLevel: "off" as const,
-  };
+  const html = buildHtmlWrapper(inlined, targetWidth, targetHeight);
 
-  const resvg = new Resvg(fontSubstituted, baseOpts);
-  const svgWidth = resvg.width;
+  const screenshotUrl = `${BROWSERLESS_URL.replace(/\/$/, "")}/screenshot`;
 
-  // Scale to target width for consistent text readability across diagram sizes
-  const fitTo =
-    svgWidth !== targetWidth
-      ? ({ mode: "width" as const, value: targetWidth })
-      : ({ mode: "original" as const });
-
-  const resvgRender = new Resvg(fontSubstituted, {
-    ...baseOpts,
-    fitTo,
+  const response = await fetch(screenshotUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      html,
+      options: {
+        fullPage: true,
+        type: "png",
+      },
+    }),
   });
 
-  const rendered = resvgRender.render();
-  return rendered.asPng().toString("base64");
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(
+      `Browserless screenshot failed (${response.status}): ${text || response.statusText}`
+    );
+  }
+
+  const buffer = Buffer.from(await response.arrayBuffer());
+  return buffer.toString("base64");
 }

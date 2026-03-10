@@ -14,14 +14,12 @@ const nextConfig: NextConfig = {
   },
   // Don't bundle these on the server:
   // - @terrastruct/d2: preserves file structure needed for WASM loading
-  // - @resvg/resvg-js: native addon with .node binary, not bundleable by webpack
-  serverExternalPackages: ['@terrastruct/d2', '@resvg/resvg-js'],
-  
-  // Explicitly include D2 WASM, worker files, and SVG-to-PNG fonts in the output
+  serverExternalPackages: ['@terrastruct/d2'],
+
+  // Explicitly include D2 WASM and worker files in the output
   outputFileTracingIncludes: {
     '/api/**': [
       './node_modules/@terrastruct/d2/dist/node-esm/**/*',
-      './src/assets/fonts/**',
     ],
   },
   
