@@ -23,8 +23,9 @@ export function CreditDisplay({
 }: CreditDisplayProps) {
   const { hasCredits, remainingCredits, isLoading } = useCreditDetails();
   const { refreshCredits } = useCanPerformAction();
+  const notYetLoaded = remainingCredits === undefined;
 
-  if (isLoading) {
+  if (isLoading || notYetLoaded) {
     return (
       <div className={`flex items-center space-x-2 ${className}`}>
         <CreditCard className="w-4 h-4 text-muted-foreground animate-pulse" />
@@ -38,7 +39,7 @@ export function CreditDisplay({
       <div className={`flex items-center space-x-2 ${className}`}>
         <CreditCard className={`w-4 h-4 ${hasCredits ? 'text-primary' : 'text-destructive'}`} />
         <span className={`text-sm font-medium ${hasCredits ? 'text-primary' : 'text-destructive'}`}>
-          {remainingCredits}
+          {remainingCredits ?? "…"}
         </span>
       </div>
     );
@@ -53,7 +54,7 @@ export function CreditDisplay({
         <div>
           <div className="flex items-center space-x-2">
             <span className="text-sm font-medium text-foreground">
-              {remainingCredits} credits remaining
+              {remainingCredits ?? "…"} credits remaining
             </span>
             <Button
               onClick={refreshCredits}
@@ -87,8 +88,9 @@ export function CreditCounter({ className = "" }: { className?: string }) {
  */
 export function CreditBadge({ className = "" }: { className?: string }) {
   const { hasCredits, remainingCredits, isLoading } = useCreditDetails();
+  const notYetLoaded = remainingCredits === undefined;
 
-  if (isLoading) {
+  if (isLoading || notYetLoaded) {
     return (
       <Badge variant="secondary" className={className}>
         <div className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse mr-1"></div>
@@ -105,7 +107,7 @@ export function CreditBadge({ className = "" }: { className?: string }) {
       <div className={`w-2 h-2 rounded-full mr-1 ${
         hasCredits ? 'bg-primary-foreground' : 'bg-destructive-foreground'
       }`}></div>
-      {remainingCredits} credits
+      {remainingCredits ?? "…"} credits
     </Badge>
   );
 }

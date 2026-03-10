@@ -12,9 +12,10 @@ import useSWR from 'swr';
 
 interface CreditStatus {
   hasCredits: boolean;
-  remainingCredits: number;
-  totalCredits: number;
-  usedCredits: number;
+  /** undefined until first successful fetch — avoids showing 0 before session is ready */
+  remainingCredits: number | undefined;
+  totalCredits: number | undefined;
+  usedCredits: number | undefined;
   isLoading: boolean;
   error?: Error;
 }
@@ -57,24 +58,18 @@ export function useHasCredits(): { hasCredits: boolean; isLoading: boolean; erro
  */
 export function useCreditDetails(): CreditStatus {
   const { data, error, isLoading } = useSWR('/api/credits/details', fetcher, {
-    // Removed automatic refresh intervals
-    refreshInterval: 0, // No automatic refresh
-    revalidateOnFocus: false, // Don't refresh on page focus
-    revalidateOnReconnect: false, // Don't refresh on network reconnect
-    revalidateIfStale: false, // Don't refresh if data is stale
-    fallbackData: { 
-      hasCredits: true,
-      remainingCredits: 0,
-      totalCredits: 0,
-      usedCredits: 0
-    }
+    refreshInterval: 0,
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+    // No fallbackData with 0 — so we don't show "0 credits" before the first successful fetch (e.g. before session is ready)
   });
 
   return {
     hasCredits: data?.hasCredits ?? true,
-    remainingCredits: data?.remainingCredits ?? 0,
-    totalCredits: data?.totalCredits ?? 0,
-    usedCredits: data?.usedCredits ?? 0,
+    remainingCredits: data?.remainingCredits,
+    totalCredits: data?.totalCredits,
+    usedCredits: data?.usedCredits,
     isLoading,
     error
   };
@@ -98,18 +93,11 @@ export function useCanPerformAction(): {
     fallbackData: { hasCredits: true }
   });
 
-  // Also get the details SWR instance to refresh both endpoints
   const { mutate: mutateDetails } = useSWR('/api/credits/details', fetcher, {
     refreshInterval: 0,
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
     revalidateIfStale: false,
-    fallbackData: { 
-      hasCredits: true,
-      remainingCredits: 0,
-      totalCredits: 0,
-      usedCredits: 0
-    }
   });
 
   return {

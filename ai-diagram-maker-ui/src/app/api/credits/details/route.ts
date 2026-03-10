@@ -31,12 +31,20 @@ export async function GET() {
 
   } catch (error) {
     console.error("Error in credit details API:", error);
-    
-    // Return fallback data on error
-    return Response.json({
-      hasCredits: true,
-      remainingCredits: 0,
-      error: "Unable to fetch credit details"
-    }, { status: 200 });
+
+    // Auth not ready or invalid — return 401 so client can show loading/retry instead of "0 credits"
+    const message = error instanceof Error ? error.message : String(error);
+    if (message === "Unauthorized" || message.includes("Unauthorized")) {
+      return Response.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    // Other errors — 500 so client doesn't treat as valid "0 credits"
+    return Response.json(
+      { error: "Unable to fetch credit details" },
+      { status: 500 }
+    );
   }
 }

@@ -19,10 +19,14 @@ export function ChatCreditDisplay({
   onBuyCredits,
   className,
 }: ChatCreditDisplayProps) {
-  const { remainingCredits, totalCredits, usedCredits, isLoading } =
+  const { remainingCredits, totalCredits, usedCredits, isLoading, error } =
     useCreditDetails();
 
-  if (isLoading) {
+  // Show loading until we have real data (avoids showing 0 before session/API is ready)
+  const notYetLoaded = remainingCredits === undefined;
+  const showLoading = isLoading || notYetLoaded;
+
+  if (showLoading && !error) {
     return (
       <div
         className={cn(
@@ -35,6 +39,9 @@ export function ChatCreditDisplay({
       </div>
     );
   }
+
+  const display = (n: number | undefined) =>
+    n === undefined ? "—" : n;
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -52,7 +59,7 @@ export function ChatCreditDisplay({
           >
             <CreditCard className="w-3.5 h-3.5" />
             <span className="text-xs font-medium tabular-nums">
-              {remainingCredits}
+              {display(remainingCredits)}
             </span>
           </button>
         </TooltipTrigger>
@@ -60,15 +67,15 @@ export function ChatCreditDisplay({
           <div className="space-y-1.5 py-0.5">
             <div className="flex justify-between gap-4 text-xs">
               <span className="text-primary-foreground/80">Total</span>
-              <span className="font-medium tabular-nums">{totalCredits}</span>
+              <span className="font-medium tabular-nums">{display(totalCredits)}</span>
             </div>
             <div className="flex justify-between gap-4 text-xs">
               <span className="text-primary-foreground/80">Used</span>
-              <span className="font-medium tabular-nums">{usedCredits}</span>
+              <span className="font-medium tabular-nums">{display(usedCredits)}</span>
             </div>
             <div className="flex justify-between gap-4 text-xs">
               <span className="text-primary-foreground/80">Remaining</span>
-              <span className="font-medium tabular-nums">{remainingCredits}</span>
+              <span className="font-medium tabular-nums">{display(remainingCredits)}</span>
             </div>
             {onBuyCredits && (
               <div className="pt-2 mt-2 border-t border-primary-foreground/20">

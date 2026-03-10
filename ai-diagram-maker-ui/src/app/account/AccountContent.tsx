@@ -169,7 +169,7 @@ export default function AccountContent() {
             Usage & Credits
           </h2>
 
-          {isLoading ? (
+          {isLoading || remainingCredits === undefined ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[1, 2, 3].map((i) => (
                 <Card key={i}>
@@ -206,7 +206,7 @@ export default function AccountContent() {
                 </CardHeader>
                 <CardContent>
                   <p className={`text-3xl font-bold ${hasCredits ? 'text-primary' : 'text-destructive'}`}>
-                    {remainingCredits}
+                    {remainingCredits ?? '…'}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1">
                     {hasCredits ? 'Ready to create diagrams' : 'No credits remaining'}
