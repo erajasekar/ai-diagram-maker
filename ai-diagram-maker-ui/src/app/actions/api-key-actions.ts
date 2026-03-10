@@ -15,13 +15,6 @@ export type ApiKeyRecord = {
   updatedAt: Date
 }
 
-/** Default expiry: 5 years from now (aligned with create-api-key script) */
-function defaultExpiresAt(): Date {
-  const d = new Date()
-  d.setFullYear(d.getFullYear() + 5)
-  return d
-}
-
 /**
  * List all API keys for the current user.
  */
@@ -37,6 +30,7 @@ export async function listApiKeysAction(): Promise<ActionResult<ApiKeyRecord[]>>
 
 /**
  * Create a new API key. The plain key is returned only once; do not persist it.
+ * No expiration (expiresAt is null).
  */
 export async function createApiKeyAction(
   name: string
@@ -47,8 +41,7 @@ export async function createApiKeyAction(
     if (!trimmed) {
       return { success: false, error: 'Name is required' }
     }
-    const expiresAt = defaultExpiresAt()
-    const { apiKey, record } = await createApiKey(userId, trimmed, expiresAt)
+    const { apiKey, record } = await createApiKey(userId, trimmed, undefined)
     const recordForClient: ApiKeyRecord = {
       id: record.id,
       name: record.name,

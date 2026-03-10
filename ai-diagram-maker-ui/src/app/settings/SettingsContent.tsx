@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { Key, Plus, Trash2, Copy, AlertTriangle } from 'lucide-react'
+import { Key, Plus, Trash2, Copy, AlertTriangle, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -48,6 +48,7 @@ export function SettingsContent() {
   const [deleteKeyId, setDeleteKeyId] = useState<string | null>(null)
   const [deleteKeyName, setDeleteKeyName] = useState('')
   const [isDeleting, startDeleting] = useTransition()
+  const [keyCopied, setKeyCopied] = useState(false)
 
   const loadKeys = async () => {
     try {
@@ -98,7 +99,8 @@ export function SettingsContent() {
   const handleCopyNewKey = () => {
     if (newKeyValue) {
       void navigator.clipboard.writeText(newKeyValue)
-      toast.success('API key copied to clipboard')
+      setKeyCopied(true)
+      setTimeout(() => setKeyCopied(false), 2000)
     }
   }
 
@@ -106,6 +108,7 @@ export function SettingsContent() {
     setNewKeyValue(null)
     setNewKeyName('')
     setNewKeyDialogOpen(false)
+    setKeyCopied(false)
   }
 
   const handleDeleteClick = (key: ApiKeyRecord) => {
@@ -141,7 +144,7 @@ export function SettingsContent() {
         <div className="border-b pb-6">
           <h1 className="text-3xl font-bold mb-2">Settings</h1>
           <p className="text-muted-foreground">
-            Manage your account settings and API keys for MCP server and other integrations.
+            Manage your account settings.
           </p>
         </div>
 
@@ -210,46 +213,35 @@ export function SettingsContent() {
           )}
 
           {!isLoading && !error && keys.length > 0 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Your API keys</CardTitle>
-                <CardDescription>
-                  Keys are shown only once when created. Never share your key or commit it to version control.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="rounded-lg border divide-y">
-                  {keys.map((key) => (
-                    <div
-                      key={key.id}
-                      className="flex flex-wrap items-center gap-3 px-4 py-3 sm:gap-4"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium truncate">{key.name}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          Created {formatDate(key.createdAt)}
-                          {key.lastUsedAt && ` · Last used ${formatDate(key.lastUsedAt)}`}
-                          {key.expiresAt && ` · Expires ${formatDate(key.expiresAt)}`}
-                        </p>
-                      </div>
-                      <Badge variant={key.isActive ? 'default' : 'secondary'}>
-                        {key.isActive ? 'Active' : 'Inactive'}
-                      </Badge>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => handleDeleteClick(key)}
-                        title="Delete API key"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        <span className="sr-only">Delete</span>
-                      </Button>
-                    </div>
-                  ))}
+            <div className="rounded-lg border divide-y">
+              {keys.map((key) => (
+                <div
+                  key={key.id}
+                  className="flex flex-wrap items-center gap-3 px-4 py-3 sm:gap-4"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium truncate">{key.name}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Created {formatDate(key.createdAt)}
+                      {key.lastUsedAt && ` · Last used ${formatDate(key.lastUsedAt)}`}
+                    </p>
+                  </div>
+                  <Badge variant={key.isActive ? 'default' : 'secondary'}>
+                    {key.isActive ? 'Active' : 'Inactive'}
+                  </Badge>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    onClick={() => handleDeleteClick(key)}
+                    title="Delete API key"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span className="sr-only">Delete</span>
+                  </Button>
                 </div>
-              </CardContent>
-            </Card>
+              ))}
+            </div>
           )}
         </div>
       </div>
@@ -316,8 +308,8 @@ export function SettingsContent() {
                   className="font-mono text-sm bg-muted"
                 />
                 <Button variant="outline" size="icon" onClick={handleCopyNewKey} title="Copy key">
-                  <Copy className="w-4 h-4" />
-                  <span className="sr-only">Copy</span>
+                  {keyCopied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                  <span className="sr-only">{keyCopied ? 'Copied' : 'Copy'}</span>
                 </Button>
               </div>
             )}
