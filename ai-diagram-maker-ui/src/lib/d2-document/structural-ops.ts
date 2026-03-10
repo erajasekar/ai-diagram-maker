@@ -8,8 +8,9 @@
  * D2Code.
  */
 
-import type { LineRange } from './types';
+import type { LineRange, EdgeForNode } from './types';
 import { findBlockRange, containsArrow, extractEdgePart, extractEdgeLabel } from './line-scanner';
+import { EDGE_ARROW_PARTS_REGEX, LEADING_WHITESPACE_REGEX, LEADING_WHITESPACE_OPTIONAL_REGEX } from './regex';
 
 // ─── Low-level line-array primitives ────────────────────────────────────────
 
@@ -79,17 +80,11 @@ export function findAllEdgeRangesForNode(lines: string[], nodeId: string): LineR
     if (referencesNode(source, nodeId) || referencesNode(target, nodeId)) {
       const range = findBlockRange(lines, i);
       ranges.push(range);
-      i = range.endLine; // skip to end of block, avoid double-counting multi-line edges
+      i = range.endLine;
     }
   }
 
   return ranges;
-}
-
-export interface EdgeForNode {
-  source: string;
-  target: string;
-  label: string | null;
 }
 
 /**
@@ -109,7 +104,7 @@ export function findAllEdgesForNode(
     if (!containsArrow(trimmed)) continue;
 
     const edgePart = extractEdgePart(trimmed);
-    const arrowMatch = edgePart.match(/(.+?)\s*(?:-->|->|<--|<-|<->|--)\s*(.+)/);
+    const arrowMatch = edgePart.match(EDGE_ARROW_PARTS_REGEX);
     if (!arrowMatch) continue;
 
     const source = arrowMatch[1].trim();
@@ -143,10 +138,10 @@ export function detectContentIndent(lines: string[], blockStart: number, blockEn
     if (line == null) continue;
     const trimmed = line.trim();
     if (trimmed === '' || trimmed === '}') continue;
-    const match = line.match(/^(\s+)/);
+    const match = line.match(LEADING_WHITESPACE_REGEX);
     if (match) return match[1];
   }
-  const parentIndent = lines[blockStart]?.match(/^(\s*)/)?.[1] ?? '';
+  const parentIndent = lines[blockStart]?.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
   return parentIndent + '  ';
 }
 
@@ -164,7 +159,7 @@ export function reindentBlock(extractedLines: string[], targetBaseIndent: string
   let currentBaseIndent = '';
   for (const line of extractedLines) {
     if (line.trim() === '') continue;
-    currentBaseIndent = line.match(/^(\s*)/)?.[1] ?? '';
+    currentBaseIndent = line.match(LEADING_WHITESPACE_OPTIONAL_REGEX)?.[1] ?? '';
     break;
   }
 

@@ -4,7 +4,7 @@ import type { D2ConnectionType } from '../constants';
 import { dedent } from './helpers';
 import { sanitizeForCompare } from '../extractor';
 import { DEFAULT_D2_STYLES, STYLE_PREFIX, SHAPE_PREFIX, LABEL_PREFIX, NEAR_PREFIX, MD_TOKEN, MD_END, COMMENT_HASH, COMMENT_SLASH } from '@/lib/d2-parser/constants';
-import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, EDGE_MATCH_COMPLEX_REGEX, ICON_VALUE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+import { FIELD_PATTERN_REGEX, FIELD_MATCH_FULL_REGEX, FIELD_LINE_REGEX, CONSTRAINT_PATTERN_REGEX, STYLE_PROPERTY_REGEX, NODE_ID_PATTERN_REGEX, NESTED_BLOCK_PATTERN_REGEX, EDGE_MATCH_COMPLEX_REGEX, ICON_VALUE_REGEX, TOPLEVEL_PIPE_LANG_CAPTURE_REGEX, LABEL_PIPE_LANG_CAPTURE_REGEX, BLOCK_ID_DECLARATION_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 
 // Helper to parse inline style/constraint block content
 function parseInlineConstraint(str: string | undefined): { constraint?: string; style?: D2Style } {
@@ -367,8 +367,8 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
         const line = lines[i].trim();
 
         // Top-level code block: first line is "id: |lang" (no braces, no "label:" prefix)
-        if (i === 0 && /^[\w-]+:\s*\|(\w+)\s*$/.test(line)) {
-            const pipeMatch = line.match(/^[\w-]+:\s*\|(\w+)\s*$/);
+        if (i === 0 && TOPLEVEL_PIPE_LANG_CAPTURE_REGEX.test(line)) {
+            const pipeMatch = line.match(TOPLEVEL_PIPE_LANG_CAPTURE_REGEX);
             if (pipeMatch) {
                 const codeLang = pipeMatch[1];
                 const codeResult = parseMarkdownContent(lines, 0);
@@ -419,7 +419,7 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
             }
         } else if (line.startsWith(LABEL_PREFIX) && line.includes('|') && !line.includes(MD_TOKEN)) {
             // Code block: label: |go, label: |python, etc.
-            const pipeMatch = line.match(/label:\s*\|(\w+)\s*$/);
+            const pipeMatch = line.match(LABEL_PIPE_LANG_CAPTURE_REGEX);
             if (pipeMatch) {
                 const codeLang = pipeMatch[1];
                 const codeResult = parseMarkdownContent(lines, i);
@@ -816,7 +816,7 @@ export function parseMarkdown(code: string, startLine: number, endLine: number, 
     const lines = code.split('\n');
     const firstLine = lines[0].trim();
 
-    const blockIdMatch = firstLine.match(/^([\w-]+):\s*\{/);
+    const blockIdMatch = firstLine.match(BLOCK_ID_DECLARATION_REGEX);
     const blockId = blockIdMatch ? blockIdMatch[1] : selectedDiagramId;
 
     let markdownContent = '';

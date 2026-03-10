@@ -1,3 +1,5 @@
+import { TOPLEVEL_PIPE_LANG_LINE_REGEX } from '@/lib/d2-parser/parser/regex-constants';
+
 export const findSingleLine = (
     startIndex: number
 ): { startLine: number; endLine: number } => {
@@ -36,7 +38,7 @@ export const findCompleteBlock = (
                 break;
             }
         }
-    } else if (/^\s*[\w-]+:\s*\|[\w]+\s*$/.test(currentTrimmed)) {
+    } else if (TOPLEVEL_PIPE_LANG_LINE_REGEX.test(currentTrimmed)) {
         // Pipe-delimited block (e.g. "js: |javascript" or "go: |go"); find closing "|"
         for (let i = startIndex + 1; i < lines.length; i++) {
             const t = (lines[i] ?? '').trim();

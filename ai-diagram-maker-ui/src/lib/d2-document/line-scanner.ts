@@ -4,6 +4,7 @@
  */
 
 import type { LineRange } from './types';
+import { EDGE_ARROW_PARTS_REGEX, QUOTED_LABEL_VALUE_REGEX } from './regex';
 
 /**
  * Find the complete block range starting from a declaration line.
@@ -107,7 +108,7 @@ function findDottedNodeRange(lines: string[], dottedId: string): LineRange | nul
  * Supports occurrence indexing (e.g., finding the 2nd "a -> b" in the file).
  */
 export function findEdgeRange(lines: string[], edgeId: string, occurrence: number = 1): LineRange | null {
-  const arrowMatch = edgeId.match(/(.+?)\s*(-->|->|<--|<-|<->|--)\s*(.+)/);
+  const arrowMatch = edgeId.match(EDGE_ARROW_PARTS_REGEX);
   if (!arrowMatch) return null;
 
   const source = arrowMatch[1].trim();
@@ -121,7 +122,7 @@ export function findEdgeRange(lines: string[], edgeId: string, occurrence: numbe
 
     // Extract just the edge part (before any colon that starts a label)
     const edgePart = extractEdgePart(trimmed);
-    const lineArrow = edgePart.match(/(.+?)\s*(?:-->|->|<--|<-|<->|--)\s*(.+)/);
+    const lineArrow = edgePart.match(EDGE_ARROW_PARTS_REGEX);
     if (!lineArrow) continue;
 
     const lineSource = lineArrow[1].trim();
@@ -172,8 +173,7 @@ export function extractEdgeLabel(trimmed: string): string | null {
   // Strip optional block { ... }
   const beforeBrace = afterColon.split('{')[0].trim();
   if (!beforeBrace) return null;
-  // Unquote: "label" or 'label' => label
-  const m = beforeBrace.match(/^["'](.+)["']$/s);
+  const m = beforeBrace.match(QUOTED_LABEL_VALUE_REGEX);
   return m ? m[1].replace(/\\"/g, '"') : beforeBrace;
 }
 

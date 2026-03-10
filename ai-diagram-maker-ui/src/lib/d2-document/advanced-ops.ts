@@ -5,7 +5,7 @@
 
 import { EDGE_MATCH_COMPLEX_REGEX, EDGE_MATCH_QUOTED_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { DEFAULT_CONTENT_INDENT, MD_BLOCK_END, MD_BLOCK_START } from './constants';
-import { LEADING_WHITESPACE_OPTIONAL_REGEX, LEADING_WHITESPACE_REGEX } from './regex';
+import { LEADING_WHITESPACE_OPTIONAL_REGEX, LEADING_WHITESPACE_REGEX, LABEL_PIPE_LANG_REGEX, TOPLEVEL_PIPE_LANG_REGEX } from './regex';
 
 /**
  * Updates markdown content within a D2 block.
@@ -80,11 +80,6 @@ export function updateMarkdownContent(
   
   return delta;
 }
-
-/** Regex to find label: |<lang> (code or markdown block start) */
-const LABEL_PIPE_LANG_REGEX = /^\s*label:\s*\|(\w+)\s*$/;
-/** Top-level code block: "id: |lang" (e.g. js: |javascript) */
-const TOPLEVEL_PIPE_LANG_REGEX = /^\s*([\w-]+):\s*\|(\w+)\s*$/;
 
 /**
  * Updates code block content within a D2 block (label: |go ... | or id: |lang for top-level nodes).

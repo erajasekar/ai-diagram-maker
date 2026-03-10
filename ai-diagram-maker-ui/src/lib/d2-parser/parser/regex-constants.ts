@@ -33,6 +33,18 @@ export const NODE_DECLARATION_QUOTED_LABEL_REGEX = /^[\w.-]+:\s*["']/;
 // Relaxed inline label pipe detection (used when scanning lines rather than full-line matching)
 export const LABEL_PIPE_INLINE_REGEX = /label:\s*\|+\w*/;
 
+/** Top-level code/markdown block first line: "id: |lang" or "id: |md" (test only) */
+export const TOPLEVEL_PIPE_LANG_LINE_REGEX = /^[\w-]+:\s*\|[\w]+\s*$/;
+
+/** Top-level code block first line: "id: |lang"; captures lang (group 1) */
+export const TOPLEVEL_PIPE_LANG_CAPTURE_REGEX = /^[\w-]+:\s*\|(\w+)\s*$/;
+
+/** Label code block line: "label: |go"; captures lang (group 1) */
+export const LABEL_PIPE_LANG_CAPTURE_REGEX = /label:\s*\|(\w+)\s*$/;
+
+/** Block declaration start for markdown: "blockId: {"; captures block id (group 1) */
+export const BLOCK_ID_DECLARATION_REGEX = /^([\w-]+):\s*\{/;
+
 // Markdown cleanup regexes
 export const MD_BOLD_STAR = /\*\*([^*]+)\*\*/g;
 export const MD_ITALIC_STAR = /\*([^*]+)\*/g;

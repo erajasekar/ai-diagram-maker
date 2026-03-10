@@ -18,32 +18,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { CODE_BLOCK_LANGUAGES, type CodeBlockLanguage, type CodeBlockEditDialogProps } from './code-block-constants';
 
-/** D2 code block languages (label: |lang) */
-export const CODE_BLOCK_LANGUAGES = [
-  'python',
-  'go',
-  'javascript',
-  'typescript',
-  'java',
-  'csharp',
-  'rust',
-  'sql',
-  'bash',
-  'json',
-  'yaml',
-  'md',
-] as const;
-
-export type CodeBlockLanguage = (typeof CODE_BLOCK_LANGUAGES)[number];
-
-interface CodeBlockEditDialogProps {
-  value: string;
-  language: string;
-  onChange: (content: string, language?: string) => void;
-  /** Short label for the trigger chip (e.g. "Go", "Python") */
-  previewLabel?: string;
-}
+export { CODE_BLOCK_LANGUAGES, type CodeBlockLanguage };
 
 /**
  * CodeBlockEditDialog – Dedicated editor for D2 code blocks (label: |go, |python, etc.).

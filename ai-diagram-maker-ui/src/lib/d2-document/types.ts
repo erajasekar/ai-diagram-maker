@@ -3,6 +3,13 @@ export interface LineRange {
   endLine: number;
 }
 
+/** Edge reference used when scanning for edges that reference a node (e.g. for delete/reparent) */
+export interface EdgeForNode {
+  source: string;
+  target: string;
+  label: string | null;
+}
+
 export interface D2SelectorInterface {
   get(property: string): string | null;
   set(property: string, value: string): void;
