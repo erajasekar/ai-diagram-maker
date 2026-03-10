@@ -59,18 +59,37 @@ async function inlineExternalImages(svg: string): Promise<string> {
   );
 }
 
+/** Target output width in pixels for readable text. Keeps font proportion ~16px on 5k diagrams. */
+const TARGET_OUTPUT_WIDTH = 4000;
+
+export interface SvgToPngOptions {
+  /** Target width in pixels. SVG is scaled to this width for consistent readability. Default 2400. */
+  targetWidth?: number;
+}
+
 /**
  * Converts an SVG string to a base64-encoded PNG string.
  *
+ * Scales all diagrams to targetWidth so text is consistently readable when the PNG
+ * is displayed at typical screen sizes (e.g. 1200–1920px). Small diagrams scale up,
+ * large diagrams scale down, avoiding tiny text on wide diagrams and huge files on
+ * narrow ones.
+ *
  * @param svg - The raw SVG markup string from the D2 compiler.
+ * @param options - Optional. targetWidth: scale output to this width (default 2400).
  * @returns Base64-encoded PNG (no data URI prefix — just the raw base64 string).
  */
-export async function svgToPngBase64(svg: string): Promise<string> {
+export async function svgToPngBase64(
+  svg: string,
+  options?: SvgToPngOptions
+): Promise<string> {
   const inlined = await inlineExternalImages(svg);
   const preprocessed = replaceForeignObjectsWithSvgText(inlined);
   const fontSubstituted = substituteD2Fonts(preprocessed);
 
-  const resvg = new Resvg(fontSubstituted, {
+  const targetWidth = options?.targetWidth ?? TARGET_OUTPUT_WIDTH;
+
+  const baseOpts = {
     font: {
       fontFiles: [
         path.join(FONT_DIR, "SourceSans3-Regular.ttf"),
@@ -82,9 +101,23 @@ export async function svgToPngBase64(svg: string): Promise<string> {
       loadSystemFonts: false,
       defaultFontFamily: "Source Sans 3",
     },
-    logLevel: "off",
+    logLevel: "off" as const,
+  };
+
+  const resvg = new Resvg(fontSubstituted, baseOpts);
+  const svgWidth = resvg.width;
+
+  // Scale to target width for consistent text readability across diagram sizes
+  const fitTo =
+    svgWidth !== targetWidth
+      ? ({ mode: "width" as const, value: targetWidth })
+      : ({ mode: "original" as const });
+
+  const resvgRender = new Resvg(fontSubstituted, {
+    ...baseOpts,
+    fitTo,
   });
 
-  const rendered = resvg.render();
+  const rendered = resvgRender.render();
   return rendered.asPng().toString("base64");
 }
