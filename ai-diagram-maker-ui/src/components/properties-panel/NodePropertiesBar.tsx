@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { D2Code, updateMarkdownContent } from '@/lib/d2-document';
+import { D2Code, updateMarkdownContent, updateCodeBlockContent } from '@/lib/d2-document';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Paintbrush, Square, Rows3, Layout } from 'lucide-react';
@@ -10,6 +10,7 @@ import { ShapeSelectPopover } from './popovers/ShapeSelectPopover';
 import { StrokeWidthPopover } from './popovers/StrokeWidthPopover';
 import { MarkdownEditDialog } from './dialogs/MarkdownEditDialog';
 import { LabelEditDialog } from './dialogs/LabelEditDialog';
+import { CodeBlockEditDialog } from './dialogs/CodeBlockEditDialog';
 import type { NodePropertiesBarProps } from './types';
 import type { D2Node } from '@/lib/d2-parser/types';
 import { getNodeStyleUiMeta, resolveNodeStyleColors } from '@/lib/utils/bottom-panel-utils';
@@ -43,8 +44,11 @@ export function NodePropertiesBar({
   embeddedTriggerVariant,
 }: NodePropertiesBarProps) {
   const nodeData = element.data as D2Node;
-  const hasMarkdownLabel = !!nodeData.markdownContent;
-  const initialLabelValue = hasMarkdownLabel ? (nodeData.markdownContent ?? '') : (nodeData.label || '');
+  const hasMarkdownLabel = !!nodeData.markdownContent && !nodeData.codeBlockLanguage;
+  const hasCodeBlockLabel = !!nodeData.codeBlockLanguage;
+  const initialLabelValue = hasMarkdownLabel || hasCodeBlockLabel
+    ? (nodeData.markdownContent ?? '')
+    : (nodeData.label || '');
   const initialShape = nodeData.shape || 'rectangle';
   const initialColors = resolveNodeStyleColors(
     initialShape,
@@ -93,9 +97,33 @@ export function NodePropertiesBar({
             const lines = d2Code.split('\n');
             updateMarkdownContent(lines, blockInfo.startLine, blockInfo.endLine, value);
             onCodeUpdate(lines.join('\n'));
+        } else if (hasCodeBlockLabel && nodeData.codeBlockLanguage) {
+            const lines = d2Code.split('\n');
+            updateCodeBlockContent(
+                lines,
+                blockInfo.startLine,
+                blockInfo.endLine,
+                nodeData.codeBlockLanguage,
+                value
+            );
+            onCodeUpdate(lines.join('\n'));
         } else {
             debouncedSave('label', value);
         }
+    };
+
+    const handleCodeBlockChange = (content: string, newLanguage?: string) => {
+        setLabel(content);
+        const lines = d2Code.split('\n');
+        updateCodeBlockContent(
+            lines,
+            blockInfo.startLine,
+            blockInfo.endLine,
+            nodeData.codeBlockLanguage ?? 'go',
+            content,
+            newLanguage
+        );
+        onCodeUpdate(lines.join('\n'));
     };
 
     const handleShapeChange = (value: string) => {
@@ -128,7 +156,14 @@ export function NodePropertiesBar({
 
             {/* 2. Label */}
             <div className={LABEL_INPUT_CLASS}>
-                {hasMarkdownLabel ? (
+                {hasCodeBlockLabel ? (
+                    <CodeBlockEditDialog
+                        value={label}
+                        language={nodeData.codeBlockLanguage ?? 'go'}
+                        onChange={handleCodeBlockChange}
+                        previewLabel={nodeData.codeBlockLanguage}
+                    />
+                ) : hasMarkdownLabel ? (
                     <MarkdownEditDialog
                         value={label}
                         onChange={handleLabelChange}

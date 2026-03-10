@@ -338,6 +338,7 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
     near?: string;
     icon?: string;
     markdownContent?: string;
+    codeBlockLanguage?: string;
     style: D2Style;
     fields: D2Field[];
     lastMdBlockEnd: number;
@@ -349,6 +350,7 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
         near?: string;
         icon?: string;
         markdownContent?: string;
+        codeBlockLanguage?: string;
         style: D2Style;
         fields: D2Field[];
         lastMdBlockEnd: number;
@@ -363,6 +365,22 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
+
+        // Top-level code block: first line is "id: |lang" (no braces, no "label:" prefix)
+        if (i === 0 && /^[\w-]+:\s*\|(\w+)\s*$/.test(line)) {
+            const pipeMatch = line.match(/^[\w-]+:\s*\|(\w+)\s*$/);
+            if (pipeMatch) {
+                const codeLang = pipeMatch[1];
+                const codeResult = parseMarkdownContent(lines, 0);
+                if (codeResult) {
+                    result.markdownContent = codeResult.content;
+                    result.codeBlockLanguage = codeLang;
+                    result.lastMdBlockEnd = codeResult.endIndex;
+                    i = codeResult.endIndex;
+                }
+            }
+            continue;
+        }
 
         // Track nesting depth for layer nodes
         if (line.includes('{')) {
@@ -398,6 +416,19 @@ function parseNodePropertiesFromLines(lines: string[], startLine: number, isLaye
                 result.markdownContent = mdResult.content;
                 i = mdResult.endIndex;
                 result.lastMdBlockEnd = i;
+            }
+        } else if (line.startsWith(LABEL_PREFIX) && line.includes('|') && !line.includes(MD_TOKEN)) {
+            // Code block: label: |go, label: |python, etc.
+            const pipeMatch = line.match(/label:\s*\|(\w+)\s*$/);
+            if (pipeMatch) {
+                const codeLang = pipeMatch[1];
+                const codeResult = parseMarkdownContent(lines, i);
+                if (codeResult) {
+                    result.markdownContent = codeResult.content;
+                    result.codeBlockLanguage = codeLang;
+                    i = codeResult.endIndex;
+                    result.lastMdBlockEnd = i;
+                }
             }
         } else if (line.startsWith(LABEL_PREFIX) && !line.includes(MD_TOKEN)) {
             result.label = line.replace(LABEL_PREFIX, '').trim().replace(/^['"]|['"]$/g, '');
@@ -610,6 +641,7 @@ function applyNodeProps(node: D2Node, props: ReturnType<typeof parseNodeProperti
     }
     if (props.near) node.near = props.near;
     if (props.markdownContent) node.markdownContent = props.markdownContent;
+    if (props.codeBlockLanguage) node.codeBlockLanguage = props.codeBlockLanguage;
     if (Object.keys(props.style).length > 0) node.style = props.style;
     if (props.fields.length > 0) node.fields = props.fields;
 }

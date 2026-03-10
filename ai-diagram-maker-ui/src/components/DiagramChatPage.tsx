@@ -43,13 +43,13 @@ import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
 import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
 import { type D2LookMode, DEFAULT_LOOK_MODE } from '@/lib/d2-look-utils';
 import {
-    applyShadowToNode,
-    applyAnimatedToEdge,
-    applyAnimatedAtRange,
-    hasShadowOnNode,
-    hasAnimatedOnEdge,
-    hasAnimatedAtRange,
-    extractConnectionTypeFromEdgeId,
+  applyShadowToNode,
+  applyAnimatedToEdge,
+  applyAnimatedAtRange,
+  hasShadowOnNode,
+  hasAnimatedOnEdge,
+  hasAnimatedAtRange,
+  extractConnectionTypeFromEdgeId,
 } from '@/lib/d2-style-utils';
 import { D2Code } from '@/lib/d2-document';
 import { findNodeRange } from '@/lib/d2-document/line-scanner';
@@ -78,7 +78,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [mobileView, setMobileView] = useState<'chat' | 'canvas'>('chat'); // Mobile view toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
-  
+
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
   // colorThemeId tracks the DB-persisted theme for the current diagram.
@@ -1046,435 +1046,435 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   return (
     <DiagramThemeProvider palette={colorThemePalette}>
-    <>
-      {/* Revert Confirmation Dialog */}
-      <ConfirmationDialog
-        open={showRevertConfirmation}
-        onOpenChange={setShowRevertConfirmation}
-        title="Revert to Previous Version?"
-        description="Reverting to a previous version will clear your chat history. This is necessary to prevent confusion for the AI assistant, as it will be working with an earlier state of your diagram. Are you sure you want to continue?"
-        confirmText="Clear History & Revert"
-        cancelText="Cancel"
-        onConfirm={handleConfirmRevert}
-        onCancel={() => setShowRevertConfirmation(false)}
-        variant="destructive"
-        isLoading={revisionViewer.isReverting}
-      />
+      <>
+        {/* Revert Confirmation Dialog */}
+        <ConfirmationDialog
+          open={showRevertConfirmation}
+          onOpenChange={setShowRevertConfirmation}
+          title="Revert to Previous Version?"
+          description="Reverting to a previous version will clear your chat history. This is necessary to prevent confusion for the AI assistant, as it will be working with an earlier state of your diagram. Are you sure you want to continue?"
+          confirmText="Clear History & Revert"
+          cancelText="Cancel"
+          onConfirm={handleConfirmRevert}
+          onCancel={() => setShowRevertConfirmation(false)}
+          variant="destructive"
+          isLoading={revisionViewer.isReverting}
+        />
 
-      <div className="flex bg-background flex-col h-full" style={{ height: 'calc(100vh - 64px)' }}>
-        {/* Mobile View Toggle - Only visible on mobile/tablet */}
-        <div className="lg:hidden flex border-b border-border bg-card mt-3">
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-none border-r"
-              >
-                <Menu className="w-5 h-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72">
-              <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
-              </SheetHeader>
-              <div className="flex flex-col gap-2 mt-6">
-                {/* Workspace Info */}
-                <div className="px-3 py-2 bg-muted rounded-lg">
-                  <div className="text-xs text-muted-foreground mb-1">Workspace</div>
-                  <div className="flex items-center gap-2">
-                    <Folder className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm font-medium">{workspaceSelector.currentWorkspace?.name || 'Default'}</span>
+        <div className="flex bg-background flex-col h-full" style={{ height: 'calc(100vh - 64px)' }}>
+          {/* Mobile View Toggle - Only visible on mobile/tablet */}
+          <div className="lg:hidden flex border-b border-border bg-card mt-3">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-none border-r"
+                >
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72">
+                <SheetHeader>
+                  <SheetTitle>Menu</SheetTitle>
+                </SheetHeader>
+                <div className="flex flex-col gap-2 mt-6">
+                  {/* Workspace Info */}
+                  <div className="px-3 py-2 bg-muted rounded-lg">
+                    <div className="text-xs text-muted-foreground mb-1">Workspace</div>
+                    <div className="flex items-center gap-2">
+                      <Folder className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">{workspaceSelector.currentWorkspace?.name || 'Default'}</span>
+                    </div>
                   </div>
+
+                  <Separator className="my-2" />
+
+                  {/* Open Diagram */}
+                  <Button
+                    variant="outline"
+                    className="justify-start"
+                    onClick={() => {
+                      setOpenDiagramDialogOpen(true);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    Open Diagram
+                  </Button>
+
+                  {/* New Diagram */}
+                  <Button
+                    className="justify-start bg-gradient-to-r from-primary to-primary-600"
+                    onClick={() => {
+                      handleNewDiagram();
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Diagram
+                  </Button>
+
+                  {/* Clear Chat History - Only in chat mode */}
+                  {viewMode === 'chat' && (
+                    <>
+                      <Separator className="my-2" />
+                      <Button
+                        variant="outline"
+                        className="justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => {
+                          chat.clearMessages();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        <RotateCcw className="w-4 h-4 mr-2" />
+                        Clear Chat History
+                      </Button>
+                    </>
+                  )}
                 </div>
+              </SheetContent>
+            </Sheet>
 
-                <Separator className="my-2" />
-
-                {/* Open Diagram */}
-                <Button
-                  variant="outline"
-                  className="justify-start"
-                  onClick={() => {
-                    setOpenDiagramDialogOpen(true);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <FolderOpen className="w-4 h-4 mr-2" />
-                  Open Diagram
-                </Button>
-
-                {/* New Diagram */}
-                <Button
-                  className="justify-start bg-gradient-to-r from-primary to-primary-600"
-                  onClick={() => {
-                    handleNewDiagram();
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  New Diagram
-                </Button>
-
-                {/* Clear Chat History - Only in chat mode */}
-                {viewMode === 'chat' && (
-                  <>
-                    <Separator className="my-2" />
-                    <Button
-                      variant="outline"
-                      className="justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={() => {
-                        chat.clearMessages();
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      <RotateCcw className="w-4 h-4 mr-2" />
-                      Clear Chat History
-                    </Button>
-                  </>
-                )}
-              </div>
-            </SheetContent>
-          </Sheet>
-
-          <Button
-            variant={mobileView === 'chat' ? 'default' : 'ghost'}
-            className="flex-1 rounded-none"
-            onClick={() => setMobileView('chat')}
-          >
-            <MessageSquare className="w-4 h-4 mr-2" />
-            Chat
-          </Button>
-          <Button
-            variant={mobileView === 'canvas' ? 'default' : 'ghost'}
-            className="flex-1 rounded-none"
-            onClick={() => setMobileView('canvas')}
-          >
-            <ImageIcon className="w-4 h-4 mr-2" />
-            Canvas
-          </Button>
-        </div>
-
-        <div className="flex flex-1 flex-col lg:flex-row overflow-hidden relative">
-          {/* Left Sidebar - Navigation - Hidden on mobile/tablet */}
-          <div className="hidden lg:block">
-            <DiagramEditorSidebar
-              onNewDiagram={handleNewDiagram}
-              viewMode={viewMode}
-              onClearChat={chat.clearMessages}
-            />
+            <Button
+              variant={mobileView === 'chat' ? 'default' : 'ghost'}
+              className="flex-1 rounded-none"
+              onClick={() => setMobileView('chat')}
+            >
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Chat
+            </Button>
+            <Button
+              variant={mobileView === 'canvas' ? 'default' : 'ghost'}
+              className="flex-1 rounded-none"
+              onClick={() => setMobileView('canvas')}
+            >
+              <ImageIcon className="w-4 h-4 mr-2" />
+              Canvas
+            </Button>
           </div>
 
-          {/* Middle Panel - Chat Interface or Code Editor */}
-          <div className={`w-full lg:w-1/3 lg:min-w-[400px] bg-card border-r border-border flex flex-col h-full min-h-0 ${mobileView === 'canvas' ? 'hidden lg:flex' : 'flex'}`}>
-            {/* Toolbar: Chat/Code toggle + code-mode actions */}
-            <ChatPanelToolbar
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              workspaceName={workspaceSelector.currentWorkspace?.name}
-              workspaces={workspaceSelector.workspaces}
-              onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
-              currentWorkspaceId={workspaceSelector.currentWorkspace?.id}
-              isNewDiagram={isNewDiagram}
-              diagramTitle={diagramTitle.title}
-              onTitleUpdate={handleTitleUpdate}
-              canEditTitle={!!d2Processor.currentDiagramId}
-              hasUnsavedChanges={d2Processor.hasUnsavedChanges}
-              isSaving={d2Processor.isSaving}
-              copySuccess={d2Processor.copySuccess}
-              onSave={handleSaveCode}
-              onCopy={() => d2Processor.copyD2Code(viewMode)}
-            />
-
-            {/* Chat Messages or Code View */}
-            {viewMode === "chat" ? (
-              <>
-                <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                  <ChatInterface
-                  messages={chat.messages}
-                  input={chat.input}
-                  onInputChange={chat.handleInputChange}
-                  onSubmit={handleSubmit}
-                  isLoading={chat.isLoading}
-                  files={chat.files}
-                  fileInputRef={chat.fileInputRef}
-                  onFileChange={chat.handleFileChange}
-                  onRemoveFile={chat.removeFile}
-                  onTriggerFileInput={chat.triggerFileInput}
-                  onTriggerCodeUpload={handleTriggerCodeUpload}
-                  showCodeUpload={!d2Processor.currentDiagramId}
-                  iconsEnabled={iconsEnabled}
-                  onIconsToggle={handleIconsToggle}
-                  diagramType={chatDiagramType}
-                  onDiagramTypeChange={setChatDiagramType}
-                  taskProgress={chat.taskProgress}
-                  onClearTaskProgress={chat.clearTaskProgress}
-                />
-                </div>
-                <div ref={chatEndRef} />
-              </>
-            ) : (
-              <CodeEditor
-                currentD2Code={d2Processor.currentD2Code}
-                editableD2Code={d2Processor.editableD2Code}
-                streamingD2Code={d2Processor.streamingD2Code}
-                isStreamingD2={d2Processor.isStreamingD2}
-                onCodeChange={d2Processor.handleCodeChange}
-                selectedDiagramId={d2Processor.selectedDiagramId}
-                isTextSelection={d2Processor.isTextSelection}
+          <div className="flex flex-1 flex-col lg:flex-row overflow-hidden relative">
+            {/* Left Sidebar - Navigation - Hidden on mobile/tablet */}
+            <div className="hidden lg:block">
+              <DiagramEditorSidebar
+                onNewDiagram={handleNewDiagram}
+                viewMode={viewMode}
+                onClearChat={chat.clearMessages}
               />
-            )}
-          </div>
+            </div>
 
-          {/* Right Panel - Canvas View */}
-          <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'} relative`}>
-            <DiagramCanvasHeader
-              currentD2Code={d2Processor.currentD2Code}
-              compiledSvg={d2Processor.compiledSvg}
-              copySuccess={d2Processor.copySuccess}
-              onCopy={() => d2Processor.copyD2Code(viewMode)}
-              onExportSvg={d2Processor.exportSvg}
-              onExportPng={d2Processor.exportPng} onExportDrawio={d2Processor.exportDrawio} onFullscreen={() => setIsFullscreen(true)}
-              diagramTitle={diagramTitle.title}
-              showRevisionNavigator={d2Processor.currentDiagramId !== ''}
-              currentRevisionVersion={revisionViewer.currentViewingVersion}
-              latestRevisionVersion={revisionViewer.latestVersion}
-              totalRevisions={revisionViewer.revisions.length}
-              isViewingLatest={revisionViewer.isViewingLatest}
-              onPreviousRevision={revisionViewer.goToPreviousRevision}
-              onNextRevision={revisionViewer.goToNextRevision}
-              onRevertRevision={handleRevertRevision}
-              isReverting={revisionViewer.isReverting}
-              onFontSizeChange={d2Processor.currentD2Code ? handleFontSizeChange : undefined}
-              colorTheme={diagramColorThemeId}
-              diagramColorMode={diagramColorMode}
-              onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
-              onDirectionChange={d2Processor.currentD2Code ? handleDirectionChange : undefined}
-              selectedLayoutEngine={selectedLayoutEngine}
-              onLayoutEngineChange={d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
-              selectedLook={selectedLook}
-              onLookChange={d2Processor.currentD2Code ? handleLookChange : undefined}
-            />
+            {/* Middle Panel - Chat Interface or Code Editor */}
+            <div className={`w-full lg:w-1/3 lg:min-w-[400px] bg-card border-r border-border flex flex-col h-full min-h-0 ${mobileView === 'canvas' ? 'hidden lg:flex' : 'flex'}`}>
+              {/* Toolbar: Chat/Code toggle + code-mode actions */}
+              <ChatPanelToolbar
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                workspaceName={workspaceSelector.currentWorkspace?.name}
+                workspaces={workspaceSelector.workspaces}
+                onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
+                currentWorkspaceId={workspaceSelector.currentWorkspace?.id}
+                isNewDiagram={isNewDiagram}
+                diagramTitle={diagramTitle.title}
+                onTitleUpdate={handleTitleUpdate}
+                canEditTitle={!!d2Processor.currentDiagramId}
+                hasUnsavedChanges={d2Processor.hasUnsavedChanges}
+                isSaving={d2Processor.isSaving}
+                copySuccess={d2Processor.copySuccess}
+                onSave={handleSaveCode}
+                onCopy={() => d2Processor.copyD2Code(viewMode)}
+              />
 
-            <DiagramCanvas
-              compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
-              streamingD2Html={d2Processor.streamingD2Html}
-              isStreamingD2={d2Processor.isStreamingD2}
-              isAutoFixingError={d2Processor.isAutoFixingError}
-              isErrorFromLLM={d2Processor.isErrorFromLLM}
-              compilationError={d2Processor.compilationError}
-              copySuccess={d2Processor.copySuccess}
-              diagramContainerRef={diagramContainerRef}
-              svgWrapperRef={svgWrapperRef}
-              canvasRef={canvasRef}
-              zoomScale={zoomControls.zoomScale}
-              canvasBackground={canvasBg}
-              onCopy={() => d2Processor.copyD2Code(viewMode)}
-              onFitToPage={() => {
-                handleCanvasInteractionStart();
-                zoomControls.fitToPage();
-              }}
-              onZoomIn={() => {
-                handleCanvasInteractionStart();
-                zoomControls.zoomIn();
-              }}
-              onZoomOut={() => {
-                handleCanvasInteractionStart();
-                zoomControls.zoomOut();
-              }}
-              onResetZoom={() => {
-                handleCanvasInteractionStart();
-                zoomControls.resetZoom();
-              }}
-              diagramType={currentDiagramType}
-              selectedDiagramId={d2Processor.selectedDiagramId}
-              highlightTrigger={highlightTrigger}
-              hoveredDiagramId={hoveredDiagramId}
-              onElementHover={setHoveredDiagramId}
-              onAddChildNode={isSelectedNode && !!activeD2Code ? handleAddChildNode : undefined}
-              onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNodeFromPlus : undefined}
-              onElementClick={(id, isTextClick) => {
-                // Set the selected diagram element ID
-                d2Processor.setSelectedDiagramId(id, isTextClick);
-                // Clear the last-updated node so the change-icon button will
-                // re-appear when the user clicks this node.
-                setLastIconUpdatedNodeId(null);
-                // Force icon highlight to run (helps when clicking shape instead of icon)
-                setHighlightTrigger(prev => prev + 1);
-
-                // Clicking an element signals edit intent — switch to code mode
-                if (viewMode === 'chat') {
-                  setViewMode('code');
-                }
-                // On mobile, always show the left panel (code editor) when selecting an element
-                if (isMobileViewport()) {
-                  setMobileView('chat');
-                }
-              }}
-              onIconClick={(nodeId, iconUrl, element) => {
-                // Select the node when icon is clicked (opens widget panel)
-                d2Processor.setSelectedDiagramId(nodeId, false);
-                // Clear the last-updated node so the change-icon button will
-                // re-appear when the user clicks this icon.
-                setLastIconUpdatedNodeId(null);
-                // Increment highlight trigger to force re-highlighting
-                setHighlightTrigger(prev => prev + 1);
-
-                // Clicking an icon signals edit intent — switch to code mode
-                if (viewMode === 'chat') {
-                  setViewMode('code');
-                }
-                // On mobile, always show the left panel (code editor) when selecting an element
-                if (isMobileViewport()) {
-                  setMobileView('chat');
-                }
-              }}
-            />
-
-            {/* Diagram Edit Toolbar — floating icon/context actions for selected node or edge */}
-            {viewMode === 'code'
-              && d2Processor.selectedDiagramId
-              && (d2Processor.selectedDiagramId !== lastIconUpdatedNodeId || isSelectedNode === false)
-              && (canShowIconActions || isSelectedNode || isSelectedEdge || isSelectedMarkdown)
-              && (
-                <DiagramEditToolbar
-                  selectedNodeId={d2Processor.selectedDiagramId}
-                  hasIcon={isSelectedNode ? nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) : false}
-                  isPickerOpen={iconPicker.isOpen}
-                  currentIconUrl={
-                    isSelectedNode
-                      ? (extractNodeIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) ?? iconPicker.currentIconUrl)
-                      : null
-                  }
-                  d2Code={d2Processor.editableD2Code}
-                  showIconActions={canShowIconActions}
+              {/* Chat Messages or Code View */}
+              {viewMode === "chat" ? (
+                <>
+                  <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                    <ChatInterface
+                      messages={chat.messages}
+                      input={chat.input}
+                      onInputChange={chat.handleInputChange}
+                      onSubmit={handleSubmit}
+                      isLoading={chat.isLoading}
+                      files={chat.files}
+                      fileInputRef={chat.fileInputRef}
+                      onFileChange={chat.handleFileChange}
+                      onRemoveFile={chat.removeFile}
+                      onTriggerFileInput={chat.triggerFileInput}
+                      onTriggerCodeUpload={handleTriggerCodeUpload}
+                      showCodeUpload={!d2Processor.currentDiagramId}
+                      iconsEnabled={iconsEnabled}
+                      onIconsToggle={handleIconsToggle}
+                      diagramType={chatDiagramType}
+                      onDiagramTypeChange={setChatDiagramType}
+                      taskProgress={chat.taskProgress}
+                      onClearTaskProgress={chat.clearTaskProgress}
+                    />
+                  </div>
+                  <div ref={chatEndRef} />
+                </>
+              ) : (
+                <CodeEditor
+                  currentD2Code={d2Processor.currentD2Code}
+                  editableD2Code={d2Processor.editableD2Code}
+                  streamingD2Code={d2Processor.streamingD2Code}
+                  isStreamingD2={d2Processor.isStreamingD2}
+                  onCodeChange={d2Processor.handleCodeChange}
                   selectedDiagramId={d2Processor.selectedDiagramId}
                   isTextSelection={d2Processor.isTextSelection}
-                  onCodeUpdate={async (newCode) => {
-                    d2Processor.setEditableD2Code(newCode);
-                    d2Processor.setHasUnsavedChanges(true);
-                    await d2Processor.saveD2Code(newCode);
-                  }}
-                  onOpenPicker={iconPicker.openPicker}
-                  onClosePicker={iconPicker.closePicker}
-                  onSelectIcon={iconPicker.selectIcon}
-                  onDeleteIcon={() => {
-                    iconPicker.deleteIcon(d2Processor.selectedDiagramId ?? undefined);
-                    setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
-                  }}
-                  showShadowButton={isSelectedNode && !!activeD2Code}
-                  shadowEnabled={isSelectedNode && !!activeD2Code ? hasShadowOnNode(activeD2Code, d2Processor.selectedDiagramId) : false}
-                  onShadowToggle={isSelectedNode && !!activeD2Code ? handleShadowToggle : undefined}
-                  showAnimateButton={isSelectedEdge && !!activeD2Code && !!extractConnectionTypeFromEdgeId(d2Processor.selectedDiagramId)}
-                  animateEnabled={
-                    isSelectedEdge && !!activeD2Code && d2Processor.selectedDiagramId
-                      ? blockInfo && blockInfo.startLine >= 0 && blockInfo.endLine >= 0
-                        ? hasAnimatedAtRange(
+                />
+              )}
+            </div>
+
+            {/* Right Panel - Canvas View */}
+            <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'} relative`}>
+              <DiagramCanvasHeader
+                currentD2Code={d2Processor.currentD2Code}
+                compiledSvg={d2Processor.compiledSvg}
+                copySuccess={d2Processor.copySuccess}
+                onCopy={() => d2Processor.copyD2Code(viewMode)}
+                onExportSvg={d2Processor.exportSvg}
+                onExportPng={d2Processor.exportPng} onExportDrawio={d2Processor.exportDrawio} onFullscreen={() => setIsFullscreen(true)}
+                diagramTitle={diagramTitle.title}
+                showRevisionNavigator={d2Processor.currentDiagramId !== ''}
+                currentRevisionVersion={revisionViewer.currentViewingVersion}
+                latestRevisionVersion={revisionViewer.latestVersion}
+                totalRevisions={revisionViewer.revisions.length}
+                isViewingLatest={revisionViewer.isViewingLatest}
+                onPreviousRevision={revisionViewer.goToPreviousRevision}
+                onNextRevision={revisionViewer.goToNextRevision}
+                onRevertRevision={handleRevertRevision}
+                isReverting={revisionViewer.isReverting}
+                onFontSizeChange={d2Processor.currentD2Code ? handleFontSizeChange : undefined}
+                colorTheme={diagramColorThemeId}
+                diagramColorMode={diagramColorMode}
+                onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
+                onDirectionChange={d2Processor.currentD2Code ? handleDirectionChange : undefined}
+                selectedLayoutEngine={selectedLayoutEngine}
+                onLayoutEngineChange={d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
+                selectedLook={selectedLook}
+                onLookChange={d2Processor.currentD2Code ? handleLookChange : undefined}
+              />
+
+              <DiagramCanvas
+                compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
+                streamingD2Html={d2Processor.streamingD2Html}
+                isStreamingD2={d2Processor.isStreamingD2}
+                isAutoFixingError={d2Processor.isAutoFixingError}
+                isErrorFromLLM={d2Processor.isErrorFromLLM}
+                compilationError={d2Processor.compilationError}
+                copySuccess={d2Processor.copySuccess}
+                diagramContainerRef={diagramContainerRef}
+                svgWrapperRef={svgWrapperRef}
+                canvasRef={canvasRef}
+                zoomScale={zoomControls.zoomScale}
+                canvasBackground={canvasBg}
+                onCopy={() => d2Processor.copyD2Code(viewMode)}
+                onFitToPage={() => {
+                  handleCanvasInteractionStart();
+                  zoomControls.fitToPage();
+                }}
+                onZoomIn={() => {
+                  handleCanvasInteractionStart();
+                  zoomControls.zoomIn();
+                }}
+                onZoomOut={() => {
+                  handleCanvasInteractionStart();
+                  zoomControls.zoomOut();
+                }}
+                onResetZoom={() => {
+                  handleCanvasInteractionStart();
+                  zoomControls.resetZoom();
+                }}
+                diagramType={currentDiagramType}
+                selectedDiagramId={d2Processor.selectedDiagramId}
+                highlightTrigger={highlightTrigger}
+                hoveredDiagramId={hoveredDiagramId}
+                onElementHover={setHoveredDiagramId}
+                onAddChildNode={isSelectedNode && !!activeD2Code ? handleAddChildNode : undefined}
+                onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNodeFromPlus : undefined}
+                onElementClick={(id, isTextClick) => {
+                  // Set the selected diagram element ID
+                  d2Processor.setSelectedDiagramId(id, isTextClick);
+                  // Clear the last-updated node so the change-icon button will
+                  // re-appear when the user clicks this node.
+                  setLastIconUpdatedNodeId(null);
+                  // Force icon highlight to run (helps when clicking shape instead of icon)
+                  setHighlightTrigger(prev => prev + 1);
+
+                  // Clicking an element signals edit intent — switch to code mode
+                  if (viewMode === 'chat') {
+                    setViewMode('code');
+                  }
+                  // On mobile, always show the left panel (code editor) when selecting an element
+                  if (isMobileViewport()) {
+                    setMobileView('chat');
+                  }
+                }}
+                onIconClick={(nodeId, iconUrl, element) => {
+                  // Select the node when icon is clicked (opens widget panel)
+                  d2Processor.setSelectedDiagramId(nodeId, false);
+                  // Clear the last-updated node so the change-icon button will
+                  // re-appear when the user clicks this icon.
+                  setLastIconUpdatedNodeId(null);
+                  // Increment highlight trigger to force re-highlighting
+                  setHighlightTrigger(prev => prev + 1);
+
+                  // Clicking an icon signals edit intent — switch to code mode
+                  if (viewMode === 'chat') {
+                    setViewMode('code');
+                  }
+                  // On mobile, always show the left panel (code editor) when selecting an element
+                  if (isMobileViewport()) {
+                    setMobileView('chat');
+                  }
+                }}
+              />
+
+              {/* Diagram Edit Toolbar — floating icon/context actions for selected node or edge */}
+              {viewMode === 'code'
+                && d2Processor.selectedDiagramId
+                && (d2Processor.selectedDiagramId !== lastIconUpdatedNodeId || isSelectedNode === false)
+                && (canShowIconActions || isSelectedNode || isSelectedEdge || isSelectedMarkdown)
+                && (
+                  <DiagramEditToolbar
+                    selectedNodeId={d2Processor.selectedDiagramId}
+                    hasIcon={isSelectedNode ? nodeHasIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) : false}
+                    isPickerOpen={iconPicker.isOpen}
+                    currentIconUrl={
+                      isSelectedNode
+                        ? (extractNodeIcon(d2Processor.editableD2Code, d2Processor.selectedDiagramId) ?? iconPicker.currentIconUrl)
+                        : null
+                    }
+                    d2Code={d2Processor.editableD2Code}
+                    showIconActions={canShowIconActions}
+                    selectedDiagramId={d2Processor.selectedDiagramId}
+                    isTextSelection={d2Processor.isTextSelection}
+                    onCodeUpdate={async (newCode) => {
+                      d2Processor.setEditableD2Code(newCode);
+                      d2Processor.setHasUnsavedChanges(true);
+                      await d2Processor.saveD2Code(newCode);
+                    }}
+                    onOpenPicker={iconPicker.openPicker}
+                    onClosePicker={iconPicker.closePicker}
+                    onSelectIcon={iconPicker.selectIcon}
+                    onDeleteIcon={() => {
+                      iconPicker.deleteIcon(d2Processor.selectedDiagramId ?? undefined);
+                      setLastIconUpdatedNodeId(d2Processor.selectedDiagramId);
+                    }}
+                    showShadowButton={isSelectedNode && !!activeD2Code}
+                    shadowEnabled={isSelectedNode && !!activeD2Code ? hasShadowOnNode(activeD2Code, d2Processor.selectedDiagramId) : false}
+                    onShadowToggle={isSelectedNode && !!activeD2Code ? handleShadowToggle : undefined}
+                    showAnimateButton={isSelectedEdge && !!activeD2Code && !!extractConnectionTypeFromEdgeId(d2Processor.selectedDiagramId)}
+                    animateEnabled={
+                      isSelectedEdge && !!activeD2Code && d2Processor.selectedDiagramId
+                        ? blockInfo && blockInfo.startLine >= 0 && blockInfo.endLine >= 0
+                          ? hasAnimatedAtRange(
                             activeD2Code,
                             blockInfo.startLine,
                             blockInfo.endLine
                           )
-                        : hasAnimatedOnEdge(
+                          : hasAnimatedOnEdge(
                             activeD2Code,
                             d2Processor.selectedDiagramId
                           )
-                      : false
-                  }
-                  onAnimateToggle={
-                    isSelectedEdge && !!activeD2Code
-                      ? () => handleAnimateToggle(blockInfo)
-                      : undefined
-                  }
-                  showDeleteButton={!!(isSelectedNode || isSelectedEdge) && !!activeD2Code}
-                  onDeleteNode={isSelectedNode && !!activeD2Code ? handleDeleteNode : undefined}
-                  onDeleteConnection={isSelectedEdge && !!activeD2Code ? () => handleDeleteConnection(blockInfo) : undefined}
-                  showMoveToContainerButton={
-                    isSelectedNode &&
-                    !!activeD2Code &&
-                    !!d2Processor.selectedDiagramId &&
-                    !isEdgePattern(d2Processor.selectedDiagramId)
-                  }
-                  containerOptions={(
-                    () => {
-                      const nodeId = d2Processor.selectedDiagramId?.split('::')[0]?.trim();
-                      if (!nodeId || !activeD2Code) return [];
-                      const all = getContainerNodes(activeD2Code);
-                      return all
-                        .filter(
-                          (s) => s.id !== nodeId && !nodeId.startsWith(s.id + '.')
-                        )
-                        .filter((s) => s.id !== 'title')
-                        .filter((s) => {
-                          try {
-                            const shape = D2Code.parse(activeD2Code).node(s.id).get('shape');
-                            return shape !== 'image';
-                          } catch {
-                            return true;
-                          }
-                        })
-                        .map((s) => ({ id: s.id, label: s.label ?? s.id }));
+                        : false
                     }
-                  )()}
-                  onMoveToContainer={
-                    isSelectedNode && !!activeD2Code ? handleMoveToContainer : undefined
-                  }
-                  showRemoveFromContainerButton={
-                    isSelectedNode &&
-                    !!activeD2Code &&
-                    !!d2Processor.selectedDiagramId &&
-                    !isEdgePattern(d2Processor.selectedDiagramId) &&
-                    getParentNodeId(d2Processor.selectedDiagramId.split('::')[0].trim()) !== null
-                  }
-                  onRemoveFromContainer={
-                    isSelectedNode && !!activeD2Code ? handleRemoveFromContainer : undefined
-                  }
-                  showDeleteContainerButton={
-                    isSelectedNode &&
-                    !!activeD2Code &&
-                    !!d2Processor.selectedDiagramId &&
-                    !isEdgePattern(d2Processor.selectedDiagramId) &&
-                    hasChildNodes(activeD2Code, d2Processor.selectedDiagramId.split('::')[0].trim())
-                  }
-                  onDeleteContainer={
-                    isSelectedNode && !!activeD2Code ? handleDeleteContainer : undefined
-                  }
-                />
-              )}
+                    onAnimateToggle={
+                      isSelectedEdge && !!activeD2Code
+                        ? () => handleAnimateToggle(blockInfo)
+                        : undefined
+                    }
+                    showDeleteButton={!!(isSelectedNode || isSelectedEdge) && !!activeD2Code}
+                    onDeleteNode={isSelectedNode && !!activeD2Code ? handleDeleteNode : undefined}
+                    onDeleteConnection={isSelectedEdge && !!activeD2Code ? () => handleDeleteConnection(blockInfo) : undefined}
+                    showMoveToContainerButton={
+                      isSelectedNode &&
+                      !!activeD2Code &&
+                      !!d2Processor.selectedDiagramId &&
+                      !isEdgePattern(d2Processor.selectedDiagramId)
+                    }
+                    containerOptions={(
+                      () => {
+                        const nodeId = d2Processor.selectedDiagramId?.split('::')[0]?.trim();
+                        if (!nodeId || !activeD2Code) return [];
+                        const all = getContainerNodes(activeD2Code);
+                        return all
+                          .filter(
+                            (s) => s.id !== nodeId && !nodeId.startsWith(s.id + '.')
+                          )
+                          .filter((s) => s.id !== 'title')
+                          .filter((s) => {
+                            try {
+                              const shape = D2Code.parse(activeD2Code).node(s.id).get('shape');
+                              return shape !== 'image';
+                            } catch {
+                              return true;
+                            }
+                          })
+                          .map((s) => ({ id: s.id, label: s.label ?? s.id }));
+                      }
+                    )()}
+                    onMoveToContainer={
+                      isSelectedNode && !!activeD2Code ? handleMoveToContainer : undefined
+                    }
+                    showRemoveFromContainerButton={
+                      isSelectedNode &&
+                      !!activeD2Code &&
+                      !!d2Processor.selectedDiagramId &&
+                      !isEdgePattern(d2Processor.selectedDiagramId) &&
+                      getParentNodeId(d2Processor.selectedDiagramId.split('::')[0].trim()) !== null
+                    }
+                    onRemoveFromContainer={
+                      isSelectedNode && !!activeD2Code ? handleRemoveFromContainer : undefined
+                    }
+                    showDeleteContainerButton={
+                      isSelectedNode &&
+                      !!activeD2Code &&
+                      !!d2Processor.selectedDiagramId &&
+                      !isEdgePattern(d2Processor.selectedDiagramId) &&
+                      hasChildNodes(activeD2Code, d2Processor.selectedDiagramId.split('::')[0].trim())
+                    }
+                    onDeleteContainer={
+                      isSelectedNode && !!activeD2Code ? handleDeleteContainer : undefined
+                    }
+                  />
+                )}
+            </div>
+
           </div>
-
         </div>
-      </div>
 
-      {/* Fullscreen Diagram Viewer */}
-      {isFullscreen && d2Processor.compiledSvg && (
-        <FullscreenDiagramViewer
-          compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
-          onClose={() => setIsFullscreen(false)}
-          onExportSvg={d2Processor.exportSvg}
-          onExportPng={d2Processor.exportPng}
-          onExportDrawio={d2Processor.exportDrawio}
-          canvasBackground={canvasBg}
-          diagramTitle={diagramTitle.title}
+        {/* Fullscreen Diagram Viewer */}
+        {isFullscreen && d2Processor.compiledSvg && (
+          <FullscreenDiagramViewer
+            compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
+            onClose={() => setIsFullscreen(false)}
+            onExportSvg={d2Processor.exportSvg}
+            onExportPng={d2Processor.exportPng}
+            onExportDrawio={d2Processor.exportDrawio}
+            canvasBackground={canvasBg}
+            diagramTitle={diagramTitle.title}
+          />
+        )}
+
+        {/* Code Upload Dialog */}
+        <CodeUploadDialog
+          open={showCodeUploadDialog}
+          onOpenChange={setShowCodeUploadDialog}
+          onGeneratePrompt={handleGeneratePrompt}
+          onLoadingStart={() => setIsCodeGenerationLoading(true)}
+          workspaceId={workspaceSelector.currentWorkspace?.id}
         />
-      )}
 
-      {/* Code Upload Dialog */}
-      <CodeUploadDialog
-        open={showCodeUploadDialog}
-        onOpenChange={setShowCodeUploadDialog}
-        onGeneratePrompt={handleGeneratePrompt}
-        onLoadingStart={() => setIsCodeGenerationLoading(true)}
-        workspaceId={workspaceSelector.currentWorkspace?.id}
-      />
+        {/* Code Generation Loading Overlay */}
+        <CodeGenerationLoadingOverlay isLoading={isCodeGenerationLoading} />
 
-      {/* Code Generation Loading Overlay */}
-      <CodeGenerationLoadingOverlay isLoading={isCodeGenerationLoading} />
-
-      {/* Open Diagram Dialog */}
-      <OpenDiagramDialog
-        open={openDiagramDialogOpen}
-        onOpenChange={setOpenDiagramDialogOpen}
-      />
-    </>
+        {/* Open Diagram Dialog */}
+        <OpenDiagramDialog
+          open={openDiagramDialogOpen}
+          onOpenChange={setOpenDiagramDialogOpen}
+        />
+      </>
     </DiagramThemeProvider>
   );
 }

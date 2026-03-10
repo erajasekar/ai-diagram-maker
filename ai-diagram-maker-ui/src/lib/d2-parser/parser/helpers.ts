@@ -64,6 +64,11 @@ export function determineElementType(code: string, selectedDiagramId: string, di
         return 'node';
     }
 
+    // Top-level code/markdown block: "id: |lang" or "id: |md" (no braces)
+    if (/^[\w-]+:\s*\|[\w]+\s*$/.test(code.trim().split('\n')[0]?.trim() ?? '')) {
+        return 'node';
+    }
+
     return 'unknown';
 }
 

@@ -8,7 +8,7 @@ export const DEFAULT_CONTENT_INDENT = '  ';
 /** Markdown block start delimiter */
 export const MD_BLOCK_START = '|md';
 
-/** Markdown block end delimiter */
+/** Markdown block end delimiter (also used for code blocks) */
 export const MD_BLOCK_END = '|';
 
 /** Prefix for style properties in D2 */

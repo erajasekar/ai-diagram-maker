@@ -50,7 +50,10 @@ export interface D2Node {
     innerId?: string;
     innerStyle?: D2Style;
     nestedChildren?: D2Node[];
+    /** Multiline content for label: |md ... | blocks */
     markdownContent?: string;
+    /** When set, node label is a code block (e.g. label: |go ... |); content is in markdownContent */
+    codeBlockLanguage?: string;
 }
 
 export interface D2Connection {

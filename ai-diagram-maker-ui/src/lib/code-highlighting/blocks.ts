@@ -11,7 +11,7 @@ export const findCompleteBlock = (
     const startLine = startIndex;
     let endLine = startIndex;
 
-    const currentTrimmed = lines[startIndex].trimStart();
+    const currentTrimmed = (lines[startIndex] ?? '').trim();
     const hasOpenBrace = currentTrimmed.includes('{');
 
     if (hasOpenBrace) {
@@ -35,6 +35,16 @@ export const findCompleteBlock = (
             if (foundOpenBrace && braceCount === 0) {
                 break;
             }
+        }
+    } else if (/^\s*[\w-]+:\s*\|[\w]+\s*$/.test(currentTrimmed)) {
+        // Pipe-delimited block (e.g. "js: |javascript" or "go: |go"); find closing "|"
+        for (let i = startIndex + 1; i < lines.length; i++) {
+            const t = (lines[i] ?? '').trim();
+            if (t === '|') {
+                endLine = i;
+                break;
+            }
+            endLine = i;
         }
     } else {
         endLine = startIndex;
