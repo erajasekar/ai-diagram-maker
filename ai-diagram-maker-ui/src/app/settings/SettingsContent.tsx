@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { Key, Plus, Trash2, Copy, AlertTriangle, Check, Github, ExternalLink } from 'lucide-react'
+import { Key, Plus, Trash2, Copy, AlertTriangle, Check, Github, ExternalLink, ShieldOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -22,6 +22,7 @@ import {
   listApiKeysAction,
   createApiKeyAction,
   deleteApiKeyAction,
+  revokeApiKeyAction,
   type ApiKeyRecord,
 } from '@/app/actions/api-key-actions'
 import { toast } from 'sonner'
@@ -49,6 +50,9 @@ export function SettingsContent() {
   const [deleteKeyId, setDeleteKeyId] = useState<string | null>(null)
   const [deleteKeyName, setDeleteKeyName] = useState('')
   const [isDeleting, startDeleting] = useTransition()
+  const [revokeKeyId, setRevokeKeyId] = useState<string | null>(null)
+  const [revokeKeyName, setRevokeKeyName] = useState('')
+  const [isRevoking, startRevoking] = useTransition()
   const [keyCopied, setKeyCopied] = useState(false)
 
   const loadKeys = async () => {
@@ -135,6 +139,34 @@ export function SettingsContent() {
     if (!open) {
       setDeleteKeyId(null)
       setDeleteKeyName('')
+    }
+  }
+
+  const handleRevokeClick = (key: ApiKeyRecord) => {
+    setRevokeKeyId(key.id)
+    setRevokeKeyName(key.name)
+  }
+
+  const handleRevokeConfirm = () => {
+    if (!revokeKeyId) return
+    startRevoking(async () => {
+      const result = await revokeApiKeyAction(revokeKeyId)
+      if (result.success) {
+        setKeys((prev) =>
+          prev.map((k) => (k.id === revokeKeyId ? { ...k, isActive: false } : k))
+        )
+        setRevokeKeyId(null)
+        setRevokeKeyName('')
+      } else {
+        toast.error(result.error || 'Failed to deactivate API key')
+      }
+    })
+  }
+
+  const handleRevokeDialogOpenChange = (open: boolean) => {
+    if (!open) {
+      setRevokeKeyId(null)
+      setRevokeKeyName('')
     }
   }
 
@@ -259,16 +291,30 @@ export function SettingsContent() {
                   <Badge variant={key.isActive ? 'default' : 'secondary'}>
                     {key.isActive ? 'Active' : 'Inactive'}
                   </Badge>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                    onClick={() => handleDeleteClick(key)}
-                    title="Delete API key"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    <span className="sr-only">Delete</span>
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    {key.isActive && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground hover:text-foreground hover:bg-muted"
+                        onClick={() => handleRevokeClick(key)}
+                        title="Deactivate API key"
+                      >
+                        <ShieldOff className="w-4 h-4" />
+                        <span className="sr-only">Deactivate</span>
+                      </Button>
+                    )}
+                      <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => handleDeleteClick(key)}
+                      title="Delete API key"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span className="sr-only">Delete</span>
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -368,6 +414,20 @@ export function SettingsContent() {
         isLoading={isDeleting}
         onConfirm={handleDeleteConfirm}
         onCancel={() => handleDeleteDialogOpenChange(false)}
+      />
+
+      {/* Deactivate confirmation */}
+      <ConfirmationDialog
+        open={!!revokeKeyId}
+        onOpenChange={handleRevokeDialogOpenChange}
+        title="Deactivate API key"
+        description={`Deactivate the API key "${revokeKeyName}"? It will no longer work for authentication. You can still delete it later.`}
+        confirmText="Deactivate"
+        cancelText="Cancel"
+        variant="default"
+        isLoading={isRevoking}
+        onConfirm={handleRevokeConfirm}
+        onCancel={() => handleRevokeDialogOpenChange(false)}
       />
     </div>
   )

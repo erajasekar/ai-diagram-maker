@@ -2,7 +2,7 @@
 
 import { getUserId } from '@/lib/server/unified-auth'
 import { revalidatePath } from 'next/cache'
-import { createApiKey, listApiKeys, deleteApiKey } from '@/prisma/apiKeyFunctions'
+import { createApiKey, listApiKeys, deleteApiKey, revokeApiKey } from '@/prisma/apiKeyFunctions'
 import type { ActionResult } from '@/types/source-control'
 
 export type ApiKeyRecord = {
@@ -73,5 +73,21 @@ export async function deleteApiKeyAction(
     return { success: true, data: undefined }
   } catch {
     return { success: false, error: 'Failed to delete API key' }
+  }
+}
+
+/**
+ * Revoke (deactivate) an API key. The key can no longer be used for authentication.
+ */
+export async function revokeApiKeyAction(
+  apiKeyId: string
+): Promise<ActionResult<void>> {
+  try {
+    const userId = await getUserId()
+    await revokeApiKey(apiKeyId, userId)
+    revalidatePath('/settings')
+    return { success: true, data: undefined }
+  } catch {
+    return { success: false, error: 'Failed to deactivate API key' }
   }
 }

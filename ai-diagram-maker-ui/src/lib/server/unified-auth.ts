@@ -26,7 +26,7 @@ export async function getUserIdFromRequest(): Promise<AuthResult | null> {
   // Check for API key in Authorization header first
   const headersList = await headers()
   const authHeader = headersList.get('authorization')
-  
+
   if (authHeader) {
     // Support both "Bearer <key>" and "<key>" formats
     const apiKey = authHeader.startsWith('Bearer ')
@@ -35,16 +35,19 @@ export async function getUserIdFromRequest(): Promise<AuthResult | null> {
 
     // Validate API key
     const userId = await validateApiKey(apiKey)
+
     if (userId) {
       return { userId, source: 'api_key' }
     }
+    // When header was present but key invalid: do NOT fall back to session (API key auth must be all-or-nothing)
+    return null
   }
 
   // Fallback to session-based auth
   try {
     const supabase = await createClient()
     const { data: { user }, error } = await supabase.auth.getUser()
-    
+
     if (error || !user) {
       return null
     }

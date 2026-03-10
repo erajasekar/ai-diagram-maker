@@ -46,8 +46,9 @@ export async function createApiKey(
 }
 
 /**
- * Validates an API key and returns the associated user ID
- * Also updates the lastUsedAt timestamp
+ * Validates an API key and returns the associated user ID.
+ * Returns null if the key is not found, inactive, or expired.
+ * Also updates the lastUsedAt timestamp on success.
  */
 export async function validateApiKey(apiKey: string): Promise<string | null> {
   const apiKeyRecord = await prismaClient.apiKey.findUnique({
