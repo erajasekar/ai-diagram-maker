@@ -8,6 +8,7 @@ export const API_KEY_ACTION_ERRORS = {
   nameRequired: 'Name is required',
   delete: 'Failed to delete API key',
   deactivate: 'Failed to deactivate API key',
+  activate: 'Failed to activate API key',
 } as const
 
 /** Path revalidated after API key mutations */

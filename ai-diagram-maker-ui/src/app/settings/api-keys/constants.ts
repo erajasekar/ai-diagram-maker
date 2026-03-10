@@ -48,5 +48,12 @@ export const API_KEYS_COPY = {
     `Deactivate the API key "${name}"? It will no longer work for authentication. You can still delete it later.`,
   revokeConfirmText: 'Deactivate',
 
+  activateButtonTitle: 'Activate API key',
+  activateSr: 'Activate',
+  activateDialogTitle: 'Activate API key',
+  activateDialogDescription: (name: string) =>
+    `Activate the API key "${name}"? It will work for authentication again.`,
+  activateConfirmText: 'Activate',
+
   cancelText: 'Cancel',
 } as const

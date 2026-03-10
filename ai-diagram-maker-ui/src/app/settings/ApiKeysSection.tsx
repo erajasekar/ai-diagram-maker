@@ -32,6 +32,7 @@ export function ApiKeysSection() {
         onRetry={api.retry}
         onCreateClick={api.openCreateDialog}
         onRevoke={api.openRevokeDialog}
+        onActivate={api.openActivateDialog}
         onDelete={api.openDeleteDialog}
       />
 
@@ -65,6 +66,11 @@ export function ApiKeysSection() {
         onRevokeOpenChange={api.handleRevokeDialogOpenChange}
         onRevokeConfirm={api.handleRevokeConfirm}
         isRevoking={api.isRevoking}
+        activateKeyId={api.activateKeyId}
+        activateKeyName={api.activateKeyName}
+        onActivateOpenChange={api.handleActivateDialogOpenChange}
+        onActivateConfirm={api.handleActivateConfirm}
+        isActivating={api.isActivating}
       />
     </div>
   )

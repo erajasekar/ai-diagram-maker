@@ -28,16 +28,18 @@ export interface ApiKeysListProps {
   onRetry: () => void
   onCreateClick: () => void
   onRevoke: (key: ApiKeyRecord) => void
+  onActivate: (key: ApiKeyRecord) => void
   onDelete: (key: ApiKeyRecord) => void
 }
 
 export interface ApiKeyRowProps {
   keyRecord: ApiKeyRecord
   onRevoke: (key: ApiKeyRecord) => void
+  onActivate: (key: ApiKeyRecord) => void
   onDelete: (key: ApiKeyRecord) => void
 }
 
-/** Props for the delete/revoke confirmation dialogs used in ApiKeysSection */
+/** Props for the delete/revoke/activate confirmation dialogs used in ApiKeysSection */
 export interface ApiKeyConfirmationDialogsProps {
   deleteKeyId: string | null
   deleteKeyName: string
@@ -49,4 +51,9 @@ export interface ApiKeyConfirmationDialogsProps {
   onRevokeOpenChange: (open: boolean) => void
   onRevokeConfirm: () => void
   isRevoking: boolean
+  activateKeyId: string | null
+  activateKeyName: string
+  onActivateOpenChange: (open: boolean) => void
+  onActivateConfirm: () => void
+  isActivating: boolean
 }

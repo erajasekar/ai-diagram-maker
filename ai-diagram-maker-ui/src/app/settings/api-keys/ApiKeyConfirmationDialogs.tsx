@@ -15,6 +15,11 @@ export function ApiKeyConfirmationDialogs({
   onRevokeOpenChange,
   onRevokeConfirm,
   isRevoking,
+  activateKeyId,
+  activateKeyName,
+  onActivateOpenChange,
+  onActivateConfirm,
+  isActivating,
 }: ApiKeyConfirmationDialogsProps) {
   return (
     <>
@@ -41,6 +46,19 @@ export function ApiKeyConfirmationDialogs({
         isLoading={isRevoking}
         onConfirm={onRevokeConfirm}
         onCancel={() => onRevokeOpenChange(false)}
+      />
+      <ConfirmationDialog
+        key={activateKeyId ?? 'activate-closed'}
+        open={!!activateKeyId}
+        onOpenChange={onActivateOpenChange}
+        title={API_KEYS_COPY.activateDialogTitle}
+        description={API_KEYS_COPY.activateDialogDescription(activateKeyName)}
+        confirmText={API_KEYS_COPY.activateConfirmText}
+        cancelText={API_KEYS_COPY.cancelText}
+        variant="default"
+        isLoading={isActivating}
+        onConfirm={onActivateConfirm}
+        onCancel={() => onActivateOpenChange(false)}
       />
     </>
   )

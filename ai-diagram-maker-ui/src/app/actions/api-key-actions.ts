@@ -2,7 +2,7 @@
 
 import { getUserId } from '@/lib/server/unified-auth'
 import { revalidatePath } from 'next/cache'
-import { createApiKey, listApiKeys, deleteApiKey, revokeApiKey } from '@/prisma/apiKeyFunctions'
+import { createApiKey, listApiKeys, deleteApiKey, revokeApiKey, activateApiKey } from '@/prisma/apiKeyFunctions'
 import type { ActionResult } from '@/types/source-control'
 import type { ApiKeyRecord, CreateApiKeyActionData } from './api-key-types'
 import { API_KEY_ACTION_ERRORS, API_KEY_SETTINGS_PATH } from './api-key-constants'
@@ -97,5 +97,21 @@ export async function revokeApiKeyAction(
     return { success: true, data: undefined }
   } catch {
     return { success: false, error: API_KEY_ACTION_ERRORS.deactivate }
+  }
+}
+
+/**
+ * Activate (reactivate) an API key. The key can be used for authentication again.
+ */
+export async function activateApiKeyAction(
+  apiKeyId: string
+): Promise<ActionResult<void>> {
+  try {
+    const userId = await getUserId()
+    await activateApiKey(apiKeyId, userId)
+    revalidatePath(API_KEY_SETTINGS_PATH)
+    return { success: true, data: undefined }
+  } catch {
+    return { success: false, error: API_KEY_ACTION_ERRORS.activate }
   }
 }

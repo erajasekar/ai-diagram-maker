@@ -6,6 +6,7 @@ import {
   createApiKeyAction,
   deleteApiKeyAction,
   revokeApiKeyAction,
+  activateApiKeyAction,
   type ApiKeyRecord,
 } from '@/app/actions/api-key-actions'
 import { API_KEY_ACTION_ERRORS } from '@/app/actions/api-key-constants'
@@ -28,6 +29,9 @@ export function useApiKeys() {
   const [revokeKeyId, setRevokeKeyId] = useState<string | null>(null)
   const [revokeKeyName, setRevokeKeyName] = useState('')
   const [isRevoking, startRevoking] = useTransition()
+  const [activateKeyId, setActivateKeyId] = useState<string | null>(null)
+  const [activateKeyName, setActivateKeyName] = useState('')
+  const [isActivating, startActivating] = useTransition()
   const [keyCopied, setKeyCopied] = useState(false)
 
   const loadKeys = async () => {
@@ -150,6 +154,34 @@ export function useApiKeys() {
     }
   }
 
+  const openActivateDialog = (key: ApiKeyRecord) => {
+    setActivateKeyId(key.id)
+    setActivateKeyName(key.name)
+  }
+
+  const handleActivateConfirm = () => {
+    if (!activateKeyId) return
+    startActivating(async () => {
+      const result = await activateApiKeyAction(activateKeyId)
+      if (result.success) {
+        setKeys((prev) =>
+          prev.map((k) => (k.id === activateKeyId ? { ...k, isActive: true } : k))
+        )
+        setActivateKeyId(null)
+        setActivateKeyName('')
+      } else {
+        toast.error(result.error || API_KEY_ACTION_ERRORS.activate)
+      }
+    })
+  }
+
+  const handleActivateDialogOpenChange = (open: boolean) => {
+    if (!open) {
+      setActivateKeyId(null)
+      setActivateKeyName('')
+    }
+  }
+
   return {
     keys,
     isLoading,
@@ -182,5 +214,11 @@ export function useApiKeys() {
     handleRevokeConfirm,
     handleRevokeDialogOpenChange,
     isRevoking,
+    openActivateDialog,
+    activateKeyId,
+    activateKeyName,
+    handleActivateConfirm,
+    handleActivateDialogOpenChange,
+    isActivating,
   }
 }

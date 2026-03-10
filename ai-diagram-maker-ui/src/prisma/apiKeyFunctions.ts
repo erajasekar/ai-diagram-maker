@@ -103,6 +103,21 @@ export async function revokeApiKey(apiKeyId: string, userId: string) {
 }
 
 /**
+ * Activates (reactivates) an API key so it can be used for authentication again.
+ */
+export async function activateApiKey(apiKeyId: string, userId: string) {
+  return await prismaClient.apiKey.updateMany({
+    where: {
+      id: apiKeyId,
+      userId,
+    },
+    data: {
+      isActive: true,
+    },
+  })
+}
+
+/**
  * Lists all API keys for a user
  */
 export async function listApiKeys(userId: string) {

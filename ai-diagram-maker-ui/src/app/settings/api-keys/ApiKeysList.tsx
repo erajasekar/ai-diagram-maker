@@ -16,6 +16,7 @@ export function ApiKeysList({
   onRetry,
   onCreateClick,
   onRevoke,
+  onActivate,
   onDelete,
 }: ApiKeysListProps) {
   if (isLoading) {
@@ -85,6 +86,7 @@ export function ApiKeysList({
           key={key.id}
           keyRecord={key}
           onRevoke={onRevoke}
+          onActivate={onActivate}
           onDelete={onDelete}
         />
       ))}
