@@ -31,6 +31,7 @@ import {
   deleteRange,
   insertLines,
   findAllEdgeRangesForNode,
+  findAllEdgesForNode,
   detectContentIndent,
   reindentBlock,
   findClosingBraceLine,
@@ -151,6 +152,33 @@ export class D2Code implements D2CodeInterface {
       deleteRange(this.lines, range.startLine, range.endLine);
     }
 
+    return true;
+  }
+
+  /**
+   * Delete a node and all its edges, then reconnect flows: for each edge
+   * that pointed TO this node and each edge that pointed FROM this node,
+   * add a new edge from the source of the incoming edge to the target of
+   * the outgoing edge (so Process -> Decision -> End becomes Process -> End).
+   * Skips self-loops and duplicate reconnections.
+   */
+  deleteNodeAndReconnect(id: string): boolean {
+    const { incoming, outgoing } = findAllEdgesForNode(this.lines, id);
+    const deleted = this.deleteNode(id);
+    if (!deleted) return false;
+
+    const added = new Set<string>();
+    for (const inc of incoming) {
+      for (const out of outgoing) {
+        const source = inc.source;
+        const target = out.target;
+        if (source === target || source === id || target === id) continue;
+        const key = `${source}->${target}`;
+        if (added.has(key)) continue;
+        added.add(key);
+        this.addEdge(source, target, { label: out.label ?? undefined });
+      }
+    }
     return true;
   }
 

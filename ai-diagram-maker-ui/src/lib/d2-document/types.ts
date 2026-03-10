@@ -40,6 +40,12 @@ export interface D2CodeInterface {
   deleteNode(id: string): boolean;
 
   /**
+   * Delete a node and reconnect flows: add edges from each incoming source
+   * to each outgoing target (e.g. Process -> Decision -> End becomes Process -> End).
+   */
+  deleteNodeAndReconnect(id: string): boolean;
+
+  /**
    * Delete a single edge by its pattern string (e.g. `"a -> b"`).
    * `occurrence` (1-based) selects which match to remove when there are
    * multiple identical edges.  Returns true if the edge was found.

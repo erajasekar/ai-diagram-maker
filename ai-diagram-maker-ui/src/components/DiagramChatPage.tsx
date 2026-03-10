@@ -586,7 +586,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     [d2Processor]
   );
 
-  // Delete selected node (and all its connections)
+  // Delete selected node (and all its connections); reconnect flows through the node (e.g. Process -> End when deleting Decision)
   const handleDeleteNode = useCallback(() => {
     const code = d2Processor.editableD2Code || d2Processor.currentD2Code;
     const nodeId = d2Processor.selectedDiagramId;
@@ -594,7 +594,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Strip any ::... suffix (e.g. from text selections) before calling D2Code APIs
     const baseNodeId = nodeId.replace(/\s*::.*$/, '').trim();
     const doc = D2Code.parse(code);
-    const deleted = doc.deleteNode(baseNodeId);
+    const deleted = doc.deleteNodeAndReconnect(baseNodeId);
     if (!deleted) return;
     const newCode = doc.toString();
     d2Processor.setEditableD2Code(newCode);

@@ -159,6 +159,25 @@ export function extractEdgePart(trimmed: string): string {
 }
 
 /**
+ * Extract the edge label from a trimmed edge declaration line, if present.
+ * "a -> b: \"Evaluate\" { ... }" => "Evaluate"
+ * "a -> b: Yes" => "Yes"
+ * "a -> b" => null
+ */
+export function extractEdgeLabel(trimmed: string): string | null {
+  const colonIdx = findLabelColon(trimmed);
+  if (colonIdx === -1) return null;
+  const afterColon = trimmed.slice(colonIdx + 1).trim();
+  if (!afterColon) return null;
+  // Strip optional block { ... }
+  const beforeBrace = afterColon.split('{')[0].trim();
+  if (!beforeBrace) return null;
+  // Unquote: "label" or 'label' => label
+  const m = beforeBrace.match(/^["'](.+)["']$/s);
+  return m ? m[1].replace(/\\"/g, '"') : beforeBrace;
+}
+
+/**
  * Find the position of the label colon in an edge declaration.
  * Returns -1 if no label colon found.
  * Needs to skip colons that are part of the edge syntax itself.

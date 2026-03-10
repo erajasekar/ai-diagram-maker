@@ -9,7 +9,7 @@
  */
 
 import type { LineRange } from './types';
-import { findBlockRange, containsArrow, extractEdgePart } from './line-scanner';
+import { findBlockRange, containsArrow, extractEdgePart, extractEdgeLabel } from './line-scanner';
 
 // ─── Low-level line-array primitives ────────────────────────────────────────
 
@@ -84,6 +84,51 @@ export function findAllEdgeRangesForNode(lines: string[], nodeId: string): LineR
   }
 
   return ranges;
+}
+
+export interface EdgeForNode {
+  source: string;
+  target: string;
+  label: string | null;
+}
+
+/**
+ * Returns all edges that reference the given nodeId, classified as incoming
+ * (target is nodeId) or outgoing (source is nodeId). Used to reconnect
+ * flows when deleting a node (e.g. Process -> Decision -> End becomes Process -> End).
+ */
+export function findAllEdgesForNode(
+  lines: string[],
+  nodeId: string
+): { incoming: EdgeForNode[]; outgoing: EdgeForNode[] } {
+  const incoming: EdgeForNode[] = [];
+  const outgoing: EdgeForNode[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (!containsArrow(trimmed)) continue;
+
+    const edgePart = extractEdgePart(trimmed);
+    const arrowMatch = edgePart.match(/(.+?)\s*(?:-->|->|<--|<-|<->|--)\s*(.+)/);
+    if (!arrowMatch) continue;
+
+    const source = arrowMatch[1].trim();
+    const target = arrowMatch[2].trim();
+    const label = extractEdgeLabel(trimmed);
+
+    if (referencesNode(target, nodeId) && referencesNode(source, nodeId)) {
+      // Self-loop on the deleted node
+      continue;
+    }
+    if (referencesNode(target, nodeId)) {
+      incoming.push({ source, target, label });
+    }
+    if (referencesNode(source, nodeId)) {
+      outgoing.push({ source, target, label });
+    }
+  }
+
+  return { incoming, outgoing };
 }
 
 // ─── Indent helpers ─────────────────────────────────────────────────────────
