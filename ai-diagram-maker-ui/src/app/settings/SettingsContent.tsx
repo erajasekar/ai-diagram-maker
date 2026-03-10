@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { Key, Plus, Trash2, Copy, AlertTriangle, Check } from 'lucide-react'
+import { Key, Plus, Trash2, Copy, AlertTriangle, Check, Github, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,6 +25,7 @@ import {
   type ApiKeyRecord,
 } from '@/app/actions/api-key-actions'
 import { toast } from 'sonner'
+import Link from 'next/link'
 
 function formatDate(d: Date | null): string {
   if (!d) return '—'
@@ -146,6 +147,35 @@ export function SettingsContent() {
           <p className="text-muted-foreground">
             Manage your account settings.
           </p>
+        </div>
+
+        {/* Integrations Section */}
+        <div className="space-y-6">
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <Github className="w-5 h-5 text-primary" />
+            Integrations
+          </h2>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-2 rounded-full bg-primary/10">
+                  <Github className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+              <CardTitle className="text-lg">GitHub Connections</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground mb-4">
+                Manage your connected GitHub accounts and repository access for private diagram generation
+              </p>
+              <Button asChild variant="secondary">
+                <Link href="/account/connections">
+                  Manage Connections
+                  <ExternalLink className="w-4 h-4 ml-2" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
         {/* API Keys Section */}

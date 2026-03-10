@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink, Github } from 'lucide-react'
+import { CreditCard, TrendingUp, Calendar, RefreshCw, User, Shield, ExternalLink } from 'lucide-react'
 import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import Link from 'next/link'
 
 export default function AccountContent() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
@@ -158,38 +157,6 @@ export default function AccountContent() {
                     <ExternalLink className="w-4 h-4 ml-2" />
                   </Button>
                 ) : null}
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* GitHub Connections Section */}
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold flex items-center">
-            <Github className="w-5 h-5 mr-2" />
-            Integrations
-          </h2>
-
-          <div className="grid grid-cols-1 gap-6">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-2 rounded-full bg-primary/10">
-                    <Github className="w-6 h-6 text-primary" />
-                  </div>
-                </div>
-                <CardTitle className="text-lg">GitHub Connections</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Manage your connected GitHub accounts and repository access for private diagram generation
-                </p>
-                <Button asChild variant="secondary">
-                  <Link href="/account/connections">
-                    Manage Connections
-                    <ExternalLink className="w-4 h-4 ml-2" />
-                  </Link>
-                </Button>
               </CardContent>
             </Card>
           </div>
