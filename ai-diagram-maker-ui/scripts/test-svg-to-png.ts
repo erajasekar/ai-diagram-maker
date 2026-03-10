@@ -9,10 +9,16 @@
  *
  * Usage:
  *   npm run test:svg-to-png -- path/to/svg-directory
+ *
+ * Requires BROWSERLESS_URL in .env.local or environment.
  */
 
-import { mkdir, readdir, readFile, stat, writeFile } from "fs/promises";
+import { config as loadEnv } from "dotenv";
 import { join } from "path";
+
+loadEnv({ path: join(process.cwd(), ".env.local") });
+
+import { mkdir, readdir, readFile, stat, writeFile } from "fs/promises";
 import { svgToPngBase64 } from "@/lib/server/svg-to-png";
 
 const PNG_SUBDIR = "png";
