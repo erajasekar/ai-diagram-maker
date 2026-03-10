@@ -1,6 +1,7 @@
 /**
  * Smart Icon Search API Route - Batch processing with caching
- * 
+ * POST /api/v1/icons/smart-search
+ *
  * This endpoint accepts a batch of nodes and intelligently:
  * 1. Checks cache for each node label + context
  * 2. Filters out cached results
@@ -8,38 +9,30 @@
  * 4. Combines cached and newly fetched results
  * 5. Tracks analytics for successful and failed searches
  * 6. Returns unified response in BatchSmartSearchResult format
- * 
+ *
  * Uses Redis/Memory cache based on CACHE_PROVIDER env var to cache icon search results.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getCache } from '@/lib/cache/cache-factory';
 import { batchSmartSearchIcons } from '@/lib/api/icon-api/icons/icons';
-import type { 
-  BatchSmartSearchRequest, 
+import type {
+  BatchSmartSearchRequest,
   BatchSmartSearchResult,
   BatchSmartSearchResultMetadata,
   NodeIconResult,
   BatchNode
 } from '@/lib/api/icon-api/models';
 import { config } from '@/lib/config';
-import { 
-  logSuccessfulIconSearch, 
-  trackMissingIcon 
+import {
+  logSuccessfulIconSearch,
+  trackMissingIcon
 } from '@/prisma/iconAnalyticsFunctions';
-
-// ============================================================================
-// Constants
-// ============================================================================
 
 const TIMEOUT_MS = 30000; // 30 seconds for batch processing
 const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 const CACHE_KEY_PREFIX = 'smart-icon:';
 const MAX_NODES_PER_REQUEST = 50;
-
-// ============================================================================
-// Types
-// ============================================================================
 
 interface CachedResults {
   cachedResults: Map<string, NodeIconResult>;
@@ -52,25 +45,13 @@ interface FailedNode {
   reason: string;
 }
 
-// ============================================================================
-// Cache Utilities
-// ============================================================================
-
-/**
- * Generate cache key for a node's smart icon search
- * Includes label and context to ensure cache accuracy
- */
 function getCacheKey(node: BatchNode): string {
-  const contextKey = node.context 
-    ? `:${JSON.stringify(node.context)}` 
+  const contextKey = node.context
+    ? `:${JSON.stringify(node.context)}`
     : '';
   return `${CACHE_KEY_PREFIX}${node.label.toLowerCase()}${contextKey}`;
 }
 
-/**
- * Check cache for multiple nodes and return cached results
- * Uses parallel lookups for optimal performance
- */
 async function getCachedResults(nodes: BatchNode[]): Promise<CachedResults> {
   const cache = getCache();
   const cachedResults = new Map<string, NodeIconResult>();
@@ -79,7 +60,7 @@ async function getCachedResults(nodes: BatchNode[]): Promise<CachedResults> {
   await Promise.all(
     nodes.map(async (node) => {
       const cacheKey = getCacheKey(node);
-      
+
       try {
         const cachedResult = await cache.get(cacheKey);
         if (cachedResult) {
@@ -98,16 +79,12 @@ async function getCachedResults(nodes: BatchNode[]): Promise<CachedResults> {
   return { cachedResults, uncachedNodes };
 }
 
-/**
- * Cache results for multiple nodes in parallel
- * Non-blocking operation that doesn't affect response time
- */
 async function cacheResults(
   nodes: BatchNode[],
   results: Record<string, NodeIconResult>
 ): Promise<void> {
   const cache = getCache();
-  
+
   await Promise.allSettled(
     nodes.map(async (node) => {
       const result = results[node.id];
@@ -123,15 +100,6 @@ async function cacheResults(
   );
 }
 
-// ============================================================================
-// Analytics Utilities
-// ============================================================================
-
-/**
- * Track analytics for successful and failed icon searches
- * This helps identify popular icons and missing icons that need to be added
- * Runs asynchronously and doesn't block the response
- */
 async function trackAnalytics(
   nodes: BatchNode[],
   results: Record<string, NodeIconResult>,
@@ -139,36 +107,28 @@ async function trackAnalytics(
 ): Promise<void> {
   const analyticsPromises: Promise<void>[] = [];
 
-  // Track successful searches
   for (const [nodeId, result] of Object.entries(results)) {
-    const node = nodes.find(n => n.id === nodeId);
+    const node = nodes.find((n) => n.id === nodeId);
     if (node) {
       analyticsPromises.push(
-        logSuccessfulIconSearch(node.label, result.iconUrl)
-          .catch(err => console.error(`Failed to log search for "${node.label}":`, err))
+        logSuccessfulIconSearch(node.label, result.iconUrl).catch((err) =>
+          console.error(`Failed to log search for "${node.label}":`, err)
+        )
       );
     }
   }
 
-  // Track missing icons
   for (const failed of failedNodes) {
     analyticsPromises.push(
-      trackMissingIcon(failed.nodeLabel)
-        .catch(err => console.error(`Failed to track missing icon for "${failed.nodeLabel}":`, err))
+      trackMissingIcon(failed.nodeLabel).catch((err) =>
+        console.error(`Failed to track missing icon for "${failed.nodeLabel}":`, err)
+      )
     );
   }
 
-  // Execute all analytics tracking in parallel
   await Promise.allSettled(analyticsPromises);
 }
 
-// ============================================================================
-// Validation Utilities
-// ============================================================================
-
-/**
- * Validate the API key configuration
- */
 function validateApiKey(): { valid: boolean; error?: NextResponse } {
   const apiKey = config.icon.apiKey?.trim();
 
@@ -186,13 +146,9 @@ function validateApiKey(): { valid: boolean; error?: NextResponse } {
   return { valid: true };
 }
 
-/**
- * Validate the batch request body
- */
 function validateBatchRequest(
   body: BatchSmartSearchRequest
 ): { valid: boolean; error?: NextResponse } {
-  // Check if nodes array exists and is not empty
   if (!body.nodes || !Array.isArray(body.nodes) || body.nodes.length === 0) {
     return {
       valid: false,
@@ -203,7 +159,6 @@ function validateBatchRequest(
     };
   }
 
-  // Check maximum nodes limit
   if (body.nodes.length > MAX_NODES_PER_REQUEST) {
     return {
       valid: false,
@@ -214,7 +169,6 @@ function validateBatchRequest(
     };
   }
 
-  // Validate each node has required fields
   for (const node of body.nodes) {
     if (!node.id || !node.label) {
       return {
@@ -230,13 +184,6 @@ function validateBatchRequest(
   return { valid: true };
 }
 
-// ============================================================================
-// Service Communication
-// ============================================================================
-
-/**
- * Call the external smart icon search service with timeout handling
- */
 async function callSmartSearchService(
   request: BatchSmartSearchRequest
 ): Promise<{ success: boolean; data?: BatchSmartSearchResult; error?: NextResponse }> {
@@ -245,7 +192,7 @@ async function callSmartSearchService(
 
   try {
     const response = await batchSmartSearchIcons(request, {
-      signal: controller.signal,
+      signal: controller.signal
     });
 
     clearTimeout(timeoutId);
@@ -255,7 +202,7 @@ async function callSmartSearchService(
       return {
         success: false,
         error: NextResponse.json(
-          { 
+          {
             error: `Smart icon search failed with status ${response.status}`,
             details: response.data
           },
@@ -268,7 +215,6 @@ async function callSmartSearchService(
       success: true,
       data: response.data as BatchSmartSearchResult
     };
-
   } catch (fetchError) {
     clearTimeout(timeoutId);
 
@@ -287,116 +233,100 @@ async function callSmartSearchService(
   }
 }
 
-// ============================================================================
-// Main Handler
-// ============================================================================
-
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
 
   try {
-    // Step 1: Validate API key
     const apiKeyValidation = validateApiKey();
     if (!apiKeyValidation.valid) {
       return apiKeyValidation.error;
     }
 
-    // Step 2: Parse and validate request body
-    const body = await request.json() as BatchSmartSearchRequest;
-    
+    const body = (await request.json()) as BatchSmartSearchRequest;
+
     const requestValidation = validateBatchRequest(body);
     if (!requestValidation.valid) {
       return requestValidation.error;
     }
 
     console.log(`🔍 Smart icon search request: ${body.nodes.length} nodes`);
-    
-    // Step 3: Check cache for all nodes
+
     const { cachedResults, uncachedNodes } = await getCachedResults(body.nodes);
 
-    // Step 4: Initialize results
     let finalResults: Record<string, NodeIconResult> = {};
     let failedNodes: FailedNode[] = [];
     let serviceMetadata: BatchSmartSearchResultMetadata | undefined;
 
-    // Convert cached results to final format
     cachedResults.forEach((result, nodeId) => {
       finalResults[nodeId] = result;
     });
 
-    // Step 5: Process uncached nodes through smart search service
     if (uncachedNodes.length > 0) {
       console.log(`🚀 Sending ${uncachedNodes.length} nodes to smart icon search service`);
-      
+
       const serviceRequest: BatchSmartSearchRequest = {
         nodes: uncachedNodes,
         diagramContext: body.diagramContext,
         topK: body.topK,
         category: body.category,
-        source: body.source,
+        source: body.source
       };
 
       const serviceResponse = await callSmartSearchService(serviceRequest);
-      
+
       if (!serviceResponse.success) {
         return serviceResponse.error;
       }
 
       const searchResult = serviceResponse.data!;
-      
-      // Merge newly fetched results
+
       finalResults = { ...finalResults, ...searchResult.results };
-      
-      // Store service metadata for later
       serviceMetadata = searchResult.metadata;
-      
-      // Capture failed nodes
+
       if (searchResult.failedNodes && searchResult.failedNodes.length > 0) {
         failedNodes = searchResult.failedNodes;
       }
 
-      console.log(`✅ Smart icon search success: ${Object.keys(searchResult.results).length} results from service`);
+      console.log(
+        `✅ Smart icon search success: ${Object.keys(searchResult.results).length} results from service`
+      );
 
-      // Cache the newly fetched results (async, don't block response)
-      cacheResults(uncachedNodes, searchResult.results)
-        .catch(err => console.error('Failed to cache smart icon search results:', err));
+      cacheResults(uncachedNodes, searchResult.results).catch((err) =>
+        console.error('Failed to cache smart icon search results:', err)
+      );
     }
 
-    // Step 6: Track analytics (async, don't block response)
-    trackAnalytics(body.nodes, finalResults, failedNodes)
-      .catch(err => console.error('Failed to track icon analytics:', err));
+    trackAnalytics(body.nodes, finalResults, failedNodes).catch((err) =>
+      console.error('Failed to track icon analytics:', err)
+    );
 
-    // Step 7: Build and return response
     const responseData: BatchSmartSearchResult = {
       results: finalResults,
       failedNodes: failedNodes.length > 0 ? failedNodes : undefined,
       metadata: {
-        // Use service metadata if available, otherwise create simple metadata
         ...(serviceMetadata && {
           searchTimeMs: serviceMetadata.searchTimeMs,
           llmTimeMs: serviceMetadata.llmTimeMs,
-          llmProvider: serviceMetadata.llmProvider,
+          llmProvider: serviceMetadata.llmProvider
         }),
-        // Always set these values based on our actual results
         totalNodes: body.nodes.length,
         successCount: Object.keys(finalResults).length,
-        executionTimeMs: Date.now() - startTime,
-      },
+        executionTimeMs: Date.now() - startTime
+      }
     };
 
     console.log(
       `✅ Smart icon search complete: ${Object.keys(finalResults).length} total results ` +
-      `(${cachedResults.size} from cache, ${Object.keys(finalResults).length - cachedResults.size} from service)`
+        `(${cachedResults.size} from cache, ${Object.keys(finalResults).length - cachedResults.size} from service)`
     );
 
     return NextResponse.json(responseData);
-
   } catch (error) {
     console.error('❌ Smart icon search API error:', error);
     return NextResponse.json(
-      { 
-        error: 'Internal server error', 
-        details: error instanceof Error ? error.message : 'Unknown error' 
+      {
+        error: 'Internal server error',
+        details: error instanceof Error ? error.message : 'Unknown error'
       },
       { status: 500 }
     );

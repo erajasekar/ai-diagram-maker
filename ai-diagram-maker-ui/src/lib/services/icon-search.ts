@@ -25,7 +25,7 @@ async function searchIconAPI(query: string): Promise<string | null> {
         );
 
         const response = await fetch(
-            `/api/icons/search?q=${encodeURIComponent(query)}&limit=1`,
+            `/api/v1/icons/search?q=${encodeURIComponent(query)}&limit=1`,
             {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' },
@@ -165,7 +165,7 @@ export async function searchIconsSmartBatch(
         );
 
         // Call smart search API on the UI's own route (which then calls the icon service)
-        const smartSearchUrl = '/api/icons/smart-search';
+        const smartSearchUrl = '/api/v1/icons/smart-search';
 
         const headers: HeadersInit = {
             'Content-Type': 'application/json',

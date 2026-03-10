@@ -4,7 +4,7 @@
 
 /**
  * Icon cache configuration
- * Note: Server-side caching is implemented in /src/app/api/icons/search/route.ts
+ * Note: Server-side caching is implemented in /src/app/api/v1/icons/search/route.ts
  * Uses Redis/Memory cache based on CACHE_PROVIDER environment variable
  */
 export const ICON_CACHE_CONFIG = {
