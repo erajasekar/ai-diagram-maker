@@ -81,7 +81,7 @@ The diagram shows [explanation of how the file content was interpreted and repre
 route_handler: Next.js Route Handler\\napp/diagram/[id]/[filename]/route.ts {
   shape: rectangle
 }
-db_lookup: Supabase Lookup\\nSELECT * WHERE id = {id} {
+db_lookup: Supabase Lookup\\nSELECT blob_url, is_public\\nWHERE diagram_id = id {
   shape: cylinder
 }
 
@@ -89,7 +89,7 @@ db_lookup: Supabase Lookup\\nSELECT * WHERE id = {id} {
 route_handler: "Next.js Route Handler\\napp/diagram/[id]/[filename]/route.ts" {
   shape: rectangle
 }
-db_lookup: "Supabase Lookup\\nSELECT * WHERE id = {id}" {
+db_lookup: "Supabase Lookup\\nSELECT blob_url, is_public\\nWHERE diagram_id = id" {
   shape: cylinder
 }
 
@@ -1051,8 +1051,8 @@ For sequence diagrams, apply semantic colors to all participants:
 ### Unquoted Node Labels
 Always wrap every node label in double quotes. Unquoted labels containing \`\\n\`, \`[\`, \`]\`, \`{\`, \`}\`, \`/\`, or other special characters cause "unexpected text after unquoted string" compilation errors. See "Always Quote Node Labels" in Section 1.
 
-- ❌ \`route_handler: Next.js Route Handler\\napp/[id]/route.ts { ... }\`
-- ✅ \`route_handler: "Next.js Route Handler\\napp/[id]/route.ts" { ... }\`
+- ❌ \`route_handler: Next.js Route Handler\\napp/diagram/[id]/route.ts { ... }\`
+- ✅ \`route_handler: "Next.js Route Handler\\napp/diagram/[id]/route.ts" { ... }\`
 
 ### Special Characters in Labels
 Never use \`{\`, \`}\`, \`|\`, or backticks in quoted label strings — use plain words only. For multi-line labels use \`|md ... |\`. See "Label Safety Rules" in Section 1.
