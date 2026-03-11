@@ -72,6 +72,33 @@ The diagram shows [explanation of how the file content was interpreted and repre
 - **Comments**: Use \`#\` for single-line comments
 - **Styling**: Use dot notation: \`node.style.fill: red\`
 
+### Always Quote Node Labels
+
+**CRITICAL**: Always wrap every node label in double quotes. This is a universal rule — even simple labels should be quoted. Unquoted labels that contain any special characters (\`\\n\`, \`[\`, \`]\`, \`{\`, \`}\`, \`.\`, \`/\`, spaces, etc.) cause D2 compilation errors like "unexpected text after unquoted string". Quoting every label eliminates this entire class of errors.
+
+\`\`\`d2
+# ❌ WRONG — unquoted labels with special characters cause compilation errors
+route_handler: Next.js Route Handler\\napp/diagram/[id]/[filename]/route.ts {
+  shape: rectangle
+}
+db_lookup: Supabase Lookup\\nSELECT * WHERE id = {id} {
+  shape: cylinder
+}
+
+# ✅ CORRECT — always wrap every node label in double quotes
+route_handler: "Next.js Route Handler\\napp/diagram/[id]/[filename]/route.ts" {
+  shape: rectangle
+}
+db_lookup: "Supabase Lookup\\nSELECT * WHERE id = {id}" {
+  shape: cylinder
+}
+
+# ✅ CORRECT — quote even simple labels for consistency and safety
+client: "Client Application"
+api_service: "API Service"
+database: "Database"
+\`\`\`
+
 ### Label Safety Rules
 
 **CRITICAL**: Never use \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — they conflict with D2 block/text-block syntax and cause compilation errors. For multi-line content use a \`|md ... |\` block instead of a quoted string.
@@ -90,17 +117,17 @@ action_block -> result: "Process data" {
 
 ### Essential D2 Syntax Patterns
 \`\`\`d2
-# Basic node declaration
-server: Web Server
+# Basic node declaration — always use quoted labels
+server: "Web Server"
 
 # Connection with label
-client -> server: HTTP Request
+client -> server: "HTTP Request"
 
 # Nested containers
 system: {
-  frontend: Frontend App
-  backend: Backend Service
-  frontend -> backend: API calls
+  frontend: "Frontend App"
+  backend: "Backend Service"
+  frontend -> backend: "API calls"
 }
 
 # Styling
@@ -365,44 +392,44 @@ cloud_service.style.font-color: "${palette.textPrimary}"
 ### Container Usage
 \`\`\`d2
 # Use containers to group related elements
-frontend_system: Frontend System {
+frontend_system: "Frontend System" {
   style.fill: "${palette.primaryFill}"
   style.stroke: "${palette.edgeColor}"
   
-  ui: User Interface {
+  ui: "User Interface" {
     style.fill: "${palette.primaryFill}"
     style.stroke: "${palette.primaryStroke}"
   }
-  state: State Management {
+  state: "State Management" {
     style.fill: "${palette.secondaryFill}"
     style.stroke: "${palette.secondaryStroke}"
   }
-  routing: Router {
+  routing: "Router" {
     style.fill: "${palette.secondaryFill}"
     style.stroke: "${palette.secondaryStroke}"
   }
 }
 
-backend_system: Backend System {
+backend_system: "Backend System" {
   style.fill: "${palette.successFill}"
   style.stroke: "${palette.edgeColor}"
   
-  api: REST API {
+  api: "REST API" {
     style.fill: "${palette.primaryFill}"
     style.stroke: "${palette.primaryStroke}"
   }
-  auth: Authentication {
+  auth: "Authentication" {
     style.fill: "${palette.secondaryFill}"
     style.stroke: "${palette.secondaryStroke}"
   }
-  db: Database {
+  db: "Database" {
     shape: cylinder
     style.fill: "${palette.successFill}"
     style.stroke: "${palette.successStroke}"
   }
 }
 
-frontend_system.ui -> backend_system.api: API Calls
+frontend_system.ui -> backend_system.api: "API Calls"
 \`\`\`
 
 ### Structural Grouping Threshold
@@ -417,38 +444,38 @@ frontend_system.ui -> backend_system.api: API Calls
 
 \`\`\`d2
 # ❌ WRONG — flat structure for a complex diagram with many shapes
-user: User { shape: person }
-recruiter: Recruiter { shape: person }
-hr_manager: HR Manager { shape: person }
-job_posting: Job Posting
-screening: Resume Screening
-interview_1: First Interview
-interview_2: Technical Interview
-offer: Offer Letter
-onboarding: Onboarding
-db: Candidate Database { shape: cylinder }
+user: "User" { shape: person }
+recruiter: "Recruiter" { shape: person }
+hr_manager: "HR Manager" { shape: person }
+job_posting: "Job Posting"
+screening: "Resume Screening"
+interview_1: "First Interview"
+interview_2: "Technical Interview"
+offer: "Offer Letter"
+onboarding: "Onboarding"
+db: "Candidate Database" { shape: cylinder }
 
 # ✅ CORRECT — grouped into semantic containers
-actors: Actors {
+actors: "Actors" {
   style.fill: "${palette.primaryFill}"
-  user: Candidate { shape: person }
-  recruiter: Recruiter { shape: person }
-  hr_manager: HR Manager { shape: person }
+  user: "Candidate" { shape: person }
+  recruiter: "Recruiter" { shape: person }
+  hr_manager: "HR Manager" { shape: person }
 }
 
-process: Hiring Process {
+process: "Hiring Process" {
   style.fill: "${palette.secondaryFill}"
-  job_posting: Job Posting
-  screening: Resume Screening
-  interview_1: First Interview
-  interview_2: Technical Interview
-  offer: Offer Letter
+  job_posting: "Job Posting"
+  screening: "Resume Screening"
+  interview_1: "First Interview"
+  interview_2: "Technical Interview"
+  offer: "Offer Letter"
 }
 
-outcomes: Outcomes {
+outcomes: "Outcomes" {
   style.fill: "${palette.successFill}"
-  onboarding: Onboarding
-  db: Candidate Database { shape: cylinder }
+  onboarding: "Onboarding"
+  db: "Candidate Database" { shape: cylinder }
 }
 
 actors.recruiter -> process.job_posting: "creates"
@@ -1021,6 +1048,12 @@ For sequence diagrams, apply semantic colors to all participants:
 - Avoid spaces in IDs: \`api_gateway\` not \`api gateway\`
 - Use consistent naming: camelCase OR snake_case, not mixed
 
+### Unquoted Node Labels
+Always wrap every node label in double quotes. Unquoted labels containing \`\\n\`, \`[\`, \`]\`, \`{\`, \`}\`, \`/\`, or other special characters cause "unexpected text after unquoted string" compilation errors. See "Always Quote Node Labels" in Section 1.
+
+- ❌ \`route_handler: Next.js Route Handler\\napp/[id]/route.ts { ... }\`
+- ✅ \`route_handler: "Next.js Route Handler\\napp/[id]/route.ts" { ... }\`
+
 ### Special Characters in Labels
 Never use \`{\`, \`}\`, \`|\`, or backticks in quoted label strings — use plain words only. For multi-line labels use \`|md ... |\`. See "Label Safety Rules" in Section 1.
 
@@ -1069,21 +1102,21 @@ title: {
   style.font-color: "${palette.textPrimary}"
 }
 
-# 2. Define main nodes with contextual shapes
-client: Client Application {
+# 2. Define main nodes with contextual shapes — always use quoted labels
+client: "Client Application" {
   shape: person
 }
-api_service: API Service {
+api_service: "API Service" {
   shape: rectangle
 }
-database: Database {
+database: "Database" {
   shape: cylinder
 }
 
 # 3. Define containers if needed for grouping
-backend_system: Backend System {
-  auth_service: Authentication
-  user_service: User Management
+backend_system: "Backend System" {
+  auth_service: "Authentication"
+  user_service: "User Management"
 }
 
 # 4. Create meaningful connections
@@ -1114,6 +1147,7 @@ direction: right
 ## 11. Quality Checklist
 
 Before finalizing D2 code, verify:
+- [ ] **MANDATORY**: Every node label is wrapped in double quotes — \`node_id: "Label"\` not \`node_id: Label\`
 - [ ] **MANDATORY**: All nodes have semantic colors from the Active Color Palette
 - [ ] **MANDATORY**: Diagrams with >8 shapes use labeled containers to group elements by semantic role (Actors, Process Steps, Decisions, Outcomes, etc.)
 - [ ] **MANDATORY**: \`sql_table\` shapes use \`style.fill: "${palette.entityFill}"\` only — never style.stroke
