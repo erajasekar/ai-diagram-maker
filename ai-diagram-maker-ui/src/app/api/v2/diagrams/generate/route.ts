@@ -140,6 +140,8 @@ export async function POST(req: Request) {
 
     const opts = body.options ?? {};
     const useMock = opts.useMock ?? false;
+    const debug = opts.debug ?? false;
+    const isIconEnabled = opts.isIconEnabled ?? false;
     const colorTheme = opts.colorTheme;
     const colorMode = opts.colorMode;
     // Save is opt-in only — must be explicitly true to persist diagram to workspace
@@ -155,6 +157,7 @@ export async function POST(req: Request) {
       colorTheme,
       colorMode,
       useMock,
+      isIconEnabled,
       layout: 'elk',
     });
 
@@ -177,7 +180,16 @@ export async function POST(req: Request) {
         }
       }
 
-      return NextResponse.json(result, { status: statusCode, headers: corsHeaders });
+      // d2Code and details are only exposed when debug mode is on
+      const errorResponse = {
+        success: result.success,
+        error: result.error,
+        ...(result.rateLimitError ? { rateLimitError: result.rateLimitError } : {}),
+        ...(debug ? { details: result.details } : {}),
+        ...(debug && result.d2Code ? { d2Code: result.d2Code } : {}),
+      };
+
+      return NextResponse.json(errorResponse, { status: statusCode, headers: corsHeaders });
     }
 
     // --- Success: track usage & credits ---
@@ -258,7 +270,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Build the success response — d2Code is intentionally excluded from the public API.
+    // Build the success response.
+    // d2Code is intentionally excluded from the public API unless debug mode is on.
     // The output diagram is either a raw SVG string or a base64-encoded PNG depending on `format`.
     let diagramField: { svg: string } | { png: string };
     if (outputFormat === "svg") {
@@ -273,6 +286,7 @@ export async function POST(req: Request) {
       ...diagramField,
       text: result.text,
       ...(diagramUrl != null ? { diagramUrl } : {}),
+      ...(debug && result.d2Code ? { d2Code: result.d2Code } : {}),
       usage: result.usage,
       modelUsed: result.modelUsed,
     };
@@ -318,7 +332,9 @@ export async function GET(req: Request) {
           "string (optional) — target workspace ID when saving; defaults to user's current workspace if omitted",
         useMock:
           "boolean (optional) — when true, returns a mock diagram response instead of calling the AI model (useful for development/testing)",
-        isIconEnabled: "boolean (optional) — include icons in the diagram",
+        isIconEnabled: "boolean (optional) — when true, post-processes the generated D2 code to add icons to diagram nodes",
+        debug:
+          "boolean (optional) — when true, includes the generated D2 source code in the response; on compilation failure, also returns d2Code and full error details",
         colorTheme: "string (optional) — color theme ID",
         colorMode: "string (optional) — 'light' or 'dark'",
       },
@@ -330,8 +346,10 @@ export async function GET(req: Request) {
       text: "string — LLM explanation text (on success)",
       diagramUrl:
         "string (optional) — URL to open the saved diagram; present only when options.saveDiagramEnabled was true",
+      d2Code:
+        "string (optional) — generated D2 source code; present only when options.debug is true",
       error: "string — error message (on failure)",
-      details: "string — detailed error information (on failure)",
+      details: "string (optional) — detailed error information; present on failure only when options.debug is true",
       usage: "object — token usage breakdown",
       modelUsed: "string — AI model identifier used",
     },

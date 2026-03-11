@@ -13,6 +13,7 @@ import { SimpleCreditValidationService } from "./credit-validation-simple";
 import { MockResponseService } from "./mock-response-service";
 import { compileD2ServerSide, type D2CompilationResult } from "./d2-server-compiler";
 import { buildInputTypePrompt, enhancePromptWithDiagramType, getDiagramTypeInstructions } from "./diagram-type-instructions";
+import { enrichD2WithIconsServerSide } from "./d2-icon-enrichment-server";
 import { type CustomUIMessage } from "@/types/message-metadata";
 
 export type DiagramInputType = "text" | "ascii" | "json" | "image" | "mermaid";
@@ -43,6 +44,8 @@ export interface DiagramGenerationRequest {
   colorMode?: 'light' | 'dark';
   /** Layout engine override — when set, takes precedence over the D2_LAYOUT env var */
   layout?: 'dagre' | 'elk';
+  /** When true, post-processes the generated D2 code to add icons to diagram nodes */
+  isIconEnabled?: boolean;
 }
 
 export interface DiagramGenerationResponse {
@@ -134,7 +137,17 @@ export class DiagramGenerationService {
         };
       }
 
-      const compilationResult = await this.compileD2ToSvg(llmResult.d2Code);
+      // Optionally enrich the D2 code with icons before compilation
+      let finalD2Code = llmResult.d2Code;
+      if (request.isIconEnabled) {
+        const { enrichedCode, iconCount } = await enrichD2WithIconsServerSide(finalD2Code);
+        if (iconCount > 0) {
+          finalD2Code = enrichedCode;
+          console.log(`Icon enrichment added ${iconCount} icons to diagram`);
+        }
+      }
+
+      const compilationResult = await this.compileD2ToSvg(finalD2Code);
       if (!compilationResult.success) {
         return compilationResult;
       }
@@ -142,7 +155,7 @@ export class DiagramGenerationService {
       return {
         success: true,
         svg: compilationResult.svg,
-        d2Code: llmResult.d2Code,
+        d2Code: finalD2Code,
         text: llmResult.text,
         usage: llmResult.usage,
         modelUsed: `${modelInfo.provider}:${modelInfo.model}`
