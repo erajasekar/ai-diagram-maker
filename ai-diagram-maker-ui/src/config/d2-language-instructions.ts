@@ -540,6 +540,8 @@ database: {
 
 **IMPORTANT**: For \`sql_table\` shapes, never use \`style.stroke\` as it can cause rendering issues. Use \`style.fill\` with the entity fill color to make the table header visible.
 
+**CRITICAL**: All \`sql_table\` field values containing brackets \`[]\`, arrows \`->\` or \`→\`, parentheses, pipes \`|\`, or CHECK/UNIQUE expressions MUST be double-quoted. Unquoted values cause "unexpected text after unquoted string" compilation errors.
+
 \`\`\`d2
 users: {
   shape: sql_table
@@ -549,6 +551,19 @@ users: {
   name: varchar(255)
   email: varchar(255) {constraint: unique}
   created_at: timestamp
+}
+\`\`\`
+
+When using annotated types (PK/FK notation, CHECK constraints), quote the entire value:
+
+\`\`\`d2
+Person: {
+  shape: sql_table
+  style.fill: "${palette.entityFill}"
+  id: "INTEGER [PK]"
+  program_code: "TEXT [FK -> Program_Module]"
+  semester: "INT CHECK(1-8)"
+  grade: "SMALLINT CHECK(6-10)"
 }
 \`\`\`
 
@@ -1011,6 +1026,15 @@ Never use \`{\`, \`}\`, \`|\`, or backticks in quoted label strings — use plai
 
 ### Block String Styling
 Never use \`|md ... | { }\` — see "Styling Nodes with Block String Labels" in Section 7.
+
+### Canvas Background Color
+To change the diagram canvas background, use \`style.fill\` at the root level (top of file). Do NOT use \`vars\`, \`d2-config\`, or \`theme-overrides\` — keys like \`BackgroundColor\` are not valid and cause compilation errors.
+
+\`\`\`d2
+direction: right
+style.fill: "${palette.canvasBg}"
+node1 -> node2: "connection"
+\`\`\`
 
 ### Redundant Parallel Edges
 Never declare multiple edges between the same two nodes — consolidate into a single edge with a combined label, or introduce an intermediate routing node for genuinely distinct paths. See "Avoiding Redundant Parallel Edges" in Section 3 for full rules and examples.
