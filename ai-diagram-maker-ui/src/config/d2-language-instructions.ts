@@ -777,6 +777,30 @@ api_docs: {
 - Use proper indentation for the content within the block
 - Mixed content (Markdown with embedded code/LaTeX) also requires \`|md\` format
 
+### Styling Nodes with Block String Labels
+
+**CRITICAL**: A block string (\`|md ... |\`) is a terminal value. Never follow it with \`{\` to add styling — this causes "unexpected text after md block string". Use \`label: |md ... |\` inside a node map instead.
+
+\`\`\`d2
+# ❌ WRONG — block string then map causes compilation error
+step_detail: |md
+  **Details here**
+| {
+  style.fill: "#FFFFFF"
+}
+
+# ✅ CORRECT — label and style inside the same node map
+step_detail: {
+  label: |md
+    **Details here**
+  |
+  style.fill: "#FFFFFF"
+  style.stroke: "#BEE3F8"
+}
+\`\`\`
+
+Alternatively, use dot-notation for styling on separate lines after the block.
+
 ### Code Blocks with Syntax Highlighting
 
 D2 supports embedding code snippets with syntax highlighting by specifying the programming language using \`|language\` syntax. **Only include code block examples in diagrams when the user explicitly requests them or when showing implementation details is essential to the diagram's purpose.** Do not apply any color styling (e.g., \`style.fill\`, \`style.stroke\`) to nodes that contain code blocks.
@@ -857,7 +881,13 @@ typescript_code: |||ts
 |||
 \`\`\`
 
-**Rule**: Use as many pipe characters as needed to avoid conflicts with pipes in your code content. If your code has one \`|\`, use \`||\` to start and end. If it has \`||\`, use \`|||\`, and so on.
+**Rule**: Use as many pipe characters as needed to avoid conflicts with pipes in your code content. If your code has one \`|\`, use \`||\` to start and end. If it has \`||\`, use \`|||\`, and so on. The same applies when \`|md\` content contains pipe characters (e.g. \`"source|target"\` in code snippets):
+
+\`\`\`d2
+note: ||md
+  Key format: \`"source|target"\` — prevents duplicate edges
+||
+\`\`\`
 
 ### Non-Markdown Text (Plain Text)
 
@@ -979,6 +1009,9 @@ For sequence diagrams, apply semantic colors to all participants:
 ### Special Characters in Labels
 Never use \`{\`, \`}\`, \`|\`, or backticks in quoted label strings — use plain words only. For multi-line labels use \`|md ... |\`. See "Label Safety Rules" in Section 1.
 
+### Block String Styling
+Never use \`|md ... | { }\` — see "Styling Nodes with Block String Labels" in Section 7.
+
 ### Redundant Parallel Edges
 Never declare multiple edges between the same two nodes — consolidate into a single edge with a combined label, or introduce an intermediate routing node for genuinely distinct paths. See "Avoiding Redundant Parallel Edges" in Section 3 for full rules and examples.
 
@@ -1069,6 +1102,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
 - [ ] Layout direction supports readability
 - [ ] **MANDATORY**: No \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — use plain words; use \`|md ... |\` for multi-line labels
+- [ ] **MANDATORY**: Block string labels use \`{ label: |md ... | style... }\` — never \`|md ... | { }\` (Section 7)
 - [ ] No syntax errors (colons, arrows, spacing)
 - [ ] Comments explain complex sections
 - [ ] Edge/stroke styling uses \`${palette.edgeColor}\` for consistency where applicable
