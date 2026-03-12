@@ -696,19 +696,6 @@ users: {
 }
 \`\`\`
 
-When using annotated types (PK/FK notation, CHECK constraints), quote the entire value:
-
-\`\`\`d2
-Person: {
-  shape: sql_table
-  style.fill: "${palette.entityFill}"
-  id: "INTEGER [PK]"
-  program_code: "TEXT [FK -> Program_Module]"
-  semester: "INT CHECK(1-8)"
-  grade: "SMALLINT CHECK(6-10)"
-}
-\`\`\`
-
 ### Class Diagrams (UML)
 
 **CRITICAL**: When creating UML class diagrams, use D2's native class shape syntax. **NEVER use markdown labels with HTML-like tags** (e.g., <<interface>>, <abstract>) as they cause compilation errors.
