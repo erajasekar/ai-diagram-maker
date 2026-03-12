@@ -98,7 +98,21 @@ export class DiagramGenerationService {
     try {
       if (request.useMock) {
         const mockPrompt = this.enhancePromptWithDiagramType(request.userPrompt, request.diagramType);
-        return this.generateMockDiagram(mockPrompt);
+        const mockResult = await this.generateMockDiagram(mockPrompt);
+
+        if (request.isIconEnabled && mockResult.success && mockResult.d2Code) {
+          const { enrichedCode, iconCount } = await enrichD2WithIconsServerSide(mockResult.d2Code);
+          if (iconCount > 0) {
+            const recompiled = await this.compileD2ToSvg(enrichedCode);
+            if (recompiled.success) {
+              mockResult.d2Code = enrichedCode;
+              mockResult.svg = recompiled.svg;
+              console.log(`Icon enrichment added ${iconCount} icons to mock diagram`);
+            }
+          }
+        }
+
+        return mockResult;
       }
 
       const creditCheck = await this.validateCredits(request.userId);

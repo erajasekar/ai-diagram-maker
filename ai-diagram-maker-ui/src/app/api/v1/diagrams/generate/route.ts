@@ -195,6 +195,7 @@ export async function POST(req: Request) {
       userId: auth.userId,
       browserFingerprint: body.browserFingerprint,
       useMock: body.useMock,
+      isIconEnabled: body.isIconEnabled,
       colorTheme: body.colorTheme,
       colorMode: body.colorMode,
     });
