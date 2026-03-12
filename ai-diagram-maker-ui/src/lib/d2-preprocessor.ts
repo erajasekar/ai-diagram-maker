@@ -36,8 +36,49 @@ function findContextualStringEnd(line: string, fromIdx: number): number {
   return -1;
 }
 
+// Structural keywords that have special D2 meaning and must never be used as
+// container/node IDs. Legitimate D2 use of these keywords is always of the
+// form `keyword: {` (block only, no label string). If a label string follows
+// the colon the LLM is treating the keyword as a regular container ID, which
+// causes a compilation error or silently broken behaviour.
+const STRUCTURAL_KEYWORDS = ['classes', 'layers', 'scenarios', 'steps', 'vars'] as const;
+const STRUCTURAL_KEYWORDS_RE = new RegExp(
+  `^(\\s*)(${STRUCTURAL_KEYWORDS.join('|')})(\\s*):(\\s*)(?!\\s*(?:\\{|$))`,
+);
+
 /**
- * Rule 1 — Escape unescaped double quotes inside double-quoted label strings.
+ * Rule 1 — Rename structural D2 keywords used (wrongly) as container IDs.
+ *
+ * The keywords `classes`, `layers`, `scenarios`, `steps`, and `vars` are
+ * reserved D2 directives. When the LLM uses them as regular container names
+ * (e.g. `classes: Java Classes {`) D2 misinterprets the block. This rule
+ * detects lines where one of those keywords appears as a node/container
+ * declaration (keyword followed by a colon and then a label, not just `{`)
+ * and renames the ID to `keyword_container` so it compiles cleanly.
+ *
+ * Legitimate D2 uses of these keywords are never followed by a label string
+ * before `{`, so they are left untouched.
+ *
+ * Examples:
+ *   classes: Java Classes {   →  classes_container: Java Classes {
+ *   steps: Step-by-Step {     →  steps_container: Step-by-Step {
+ *   layers: { base: { ... } } →  unchanged (legitimate D2)
+ *   vars: { x: 10 }           →  unchanged (legitimate D2)
+ */
+function renameStructuralKeywordContainers(code: string): string {
+  return code
+    .split('\n')
+    .map((line) => {
+      if (line.trimStart().startsWith('#')) return line;
+      return line.replace(STRUCTURAL_KEYWORDS_RE, (_, indent, keyword, space, valueSpace) => {
+        return `${indent}${keyword}_container${space}:${valueSpace}`;
+      });
+    })
+    .join('\n');
+}
+
+/**
+ * Rule 2 — Escape unescaped double quotes inside double-quoted label strings.
  *
  * Processes line by line. For each line it:
  *  1. Finds the first D2 key-value colon that is NOT inside a quoted string.
@@ -110,7 +151,7 @@ function escapeUnescapedInnerQuotes(code: string): string {
 }
 
 /**
- * Rule 2 — Replace bare `$` in double-quoted strings with "dollar ".
+ * Rule 3 — Replace bare `$` in double-quoted strings with "dollar ".
  *
  * D2 interprets `$` inside double-quoted strings as the start of a variable
  * substitution (`${varname}`), throwing "substitutions must begin on {" when
@@ -137,6 +178,7 @@ function sanitizeDollarSigns(code: string): string {
  */
 export function preprocessD2Code(d2Code: string): string {
   let processed = d2Code;
+  processed = renameStructuralKeywordContainers(processed);
   processed = escapeUnescapedInnerQuotes(processed);
   processed = sanitizeDollarSigns(processed);
   return processed;

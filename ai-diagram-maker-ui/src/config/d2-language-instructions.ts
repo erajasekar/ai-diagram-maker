@@ -115,6 +115,96 @@ action_block -> result: "Process data" {
 }
 \`\`\`
 
+### Reserved Keywords — Never Use as Node or Container IDs
+
+**CRITICAL**: D2 has reserved keywords that have special meaning as attributes and directives. These keywords **CANNOT** be used as node IDs, container IDs, or class field names. D2 will misinterpret them as built-in constructs, causing compilation errors or silently broken diagrams.
+
+#### Full Reserved Keyword List
+
+**Structural Directives** — never use as a container or node name:
+\`classes\`, \`layers\`, \`scenarios\`, \`steps\`, \`vars\`
+
+**Layout & Shape Attributes** — never use as a node ID:
+\`label\`, \`shape\`, \`icon\`, \`constraint\`, \`tooltip\`, \`link\`, \`near\`, \`width\`, \`height\`, \`direction\`, \`top\`, \`left\`, \`grid-rows\`, \`grid-columns\`, \`grid-gap\`, \`vertical-gap\`, \`horizontal-gap\`
+
+**Style Properties** — never use as a node ID or class field name:
+\`style\`, \`source-arrowhead\`, \`target-arrowhead\`, \`opacity\`, \`stroke\`, \`fill\`, \`fill-pattern\`, \`stroke-width\`, \`stroke-dash\`, \`border-radius\`, \`font\`, \`font-size\`, \`font-color\`, \`bold\`, \`italic\`, \`underline\`, \`text-transform\`, \`shadow\`, \`multiple\`, \`double-border\`, \`3d\`, \`animated\`, \`filled\`
+
+**Also reserved shape names** (cannot be used as standalone node IDs): \`class\`
+
+#### Naming Strategy for Conflicting Names
+
+When a concept name matches a reserved keyword, prepend a domain noun or append a descriptive suffix:
+
+| Reserved keyword | Instead use |
+|---|---|
+| \`classes\` | \`java_classes\`, \`uml_classes\`, \`entity_classes\` |
+| \`steps\` | \`process_steps\`, \`workflow_steps\`, \`setup_steps\` |
+| \`layers\` | \`app_layers\`, \`arch_layers\`, \`service_layers\` |
+| \`style\` | \`visual_style\`, \`theme_config\`, \`style_guide\` |
+| \`direction\` | \`flow_direction\`, \`data_direction\` |
+| \`label\` | \`display_label\`, \`node_label\` |
+| \`fill\` | \`fill_color\`, \`bg_color\` |
+| \`class\` | \`entity_class\`, \`java_class\`, \`uml_class\` |
+
+\`\`\`d2
+# ❌ WRONG — using reserved keywords as container/node IDs
+classes: Java Classes {
+  User: User {
+    shape: class
+    +id: "Long [PK]"
+  }
+}
+
+steps: Step-by-Step Process {
+  s1: "Step 1"
+  s2: "Step 2"
+}
+
+layers: Application Layers {
+  web: "Web Tier"
+  api: "API Tier"
+}
+
+# ✅ CORRECT — use descriptive IDs that do not conflict with reserved keywords
+java_classes: "Java Classes" {
+  User: "User" {
+    shape: class
+    +user_id: "Long [PK]"
+  }
+}
+
+process_steps: "Step-by-Step Process" {
+  s1: "Step 1"
+  s2: "Step 2"
+}
+
+app_layers: "Application Layers" {
+  web: "Web Tier"
+  api: "API Tier"
+}
+\`\`\`
+
+**Special case — class field names**: Inside \`shape: class\` blocks, do not use reserved style/attribute keywords as field names. Rename the field to include a domain qualifier:
+
+\`\`\`d2
+# ❌ WRONG — "style", "fill", "label" are reserved and cannot be class fields
+Entity: {
+  shape: class
+  +style: String
+  +fill: Color
+  +label: String
+}
+
+# ✅ CORRECT — use qualified field names
+Entity: {
+  shape: class
+  +visual_style: String
+  +fill_color: Color
+  +display_label: String
+}
+\`\`\`
+
 ### Essential D2 Syntax Patterns
 \`\`\`d2
 # Basic node declaration — always use quoted labels
@@ -1172,6 +1262,7 @@ direction: right
 ## 11. Quality Checklist
 
 Before finalizing D2 code, verify:
+- [ ] **MANDATORY**: No reserved D2 keywords used as node IDs, container IDs, or class field names — see "Reserved Keywords" in Section 1 for the full list and alternatives
 - [ ] **MANDATORY**: Every node label is wrapped in double quotes — \`node_id: "Label"\` not \`node_id: Label\`
 - [ ] **MANDATORY**: All nodes have semantic colors from the Active Color Palette
 - [ ] **MANDATORY**: Diagrams with >8 shapes use labeled containers to group elements by semantic role (Actors, Process Steps, Decisions, Outcomes, etc.)
