@@ -502,6 +502,31 @@ container.direction: down
 
 D2's layout engine automatically arranges diagram elements, but you can influence positioning using the \`near\` attribute. This attribute allows precise placement of elements at specific locations relative to the diagram.
 
+**CRITICAL — Root-Level Only**: The \`near\` attribute can **only** be set on **root-level shapes** (top-level nodes declared directly in the diagram, not inside any container or group). Setting \`near\` on a shape nested inside a container will cause a compilation error: \`constant near keys can only be set on root level shapes\`.
+
+\`\`\`d2
+# ❌ WRONG — near inside a container causes compilation error
+q1_group: {
+  q1_note: {
+    near: top-right   # ERROR: nested shape, not root level
+    shape: callout
+    label: "Some note"
+  }
+}
+
+# ✅ CORRECT — declare the shape at root level so near is valid
+q1_note: {
+  near: top-right
+  shape: callout
+  label: "Some note"
+  style.fill: "${palette.primaryFill}"
+}
+
+q1_group: {
+  # other group contents without near
+}
+\`\`\`
+
 #### Available Position Values
 - \`top-left\`
 - \`top-center\` 
@@ -1170,7 +1195,7 @@ Before finalizing D2 code, verify:
 - [ ] Code blocks with pipe characters use appropriate escaping (||, |||, etc.)
 - [ ] Markdown headers and lists are used effectively for documentation
 - [ ] Text shape is used when plain text is needed (no Markdown interpretation)
-- [ ] **Positioning**: Titles and annotations are positioned appropriately using \`near\` attribute
+- [ ] **Positioning**: Titles and annotations are positioned appropriately using \`near\` attribute — only on **root-level shapes**, never inside a container or group
 - [ ] **Element placement**: Critical labels use \`outside-\` positioning when needed for clarity
 - [ ] **Consistent positioning**: Similar elements use consistent \`near\` values for visual harmony
 
