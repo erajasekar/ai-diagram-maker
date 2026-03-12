@@ -5,6 +5,7 @@ import type { D2Diagram } from '@/types/drawio';
 import { isSequenceDiagram } from '@/lib/d2-parser/diagram-type-detector';
 import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
 import { extractConnectionFontSizeFromD2Code, applyEdgeFontSizeToSvg } from '@/lib/svg-edge-font-size';
+import { preprocessD2Code } from '@/lib/d2-preprocessor';
 
 // Hardcoded layout for XML/Draw.io export to ensure consistent rendering
 const D2_XML_EXPORT_LAYOUT = 'dagre' as const;
@@ -109,8 +110,10 @@ class ClientD2Compiler {
         return { error: "Compilation cancelled" };
       }
 
+      const processedD2Code = preprocessD2Code(d2Code);
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, getCompileOptions(forXmlExport, layoutEngine) as any);
+      const result = await d2.compile(processedD2Code, getCompileOptions(forXmlExport, layoutEngine) as any);
 
       // Check if compilation was cancelled before rendering
       if (controller.signal.aborted) {
@@ -123,7 +126,7 @@ class ClientD2Compiler {
 
       // D2 glob rules for (* -> *)[*]: { style.font-size: N } are not applied to edge labels.
       // Post-process SVG to apply connection font-size to edge label text elements.
-      const connectionFontSize = extractConnectionFontSizeFromD2Code(d2Code);
+      const connectionFontSize = extractConnectionFontSizeFromD2Code(processedD2Code);
       if (connectionFontSize) {
         svg = applyEdgeFontSizeToSvg(svg, connectionFontSize);
       }

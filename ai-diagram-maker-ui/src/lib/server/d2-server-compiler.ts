@@ -8,6 +8,7 @@
 import type { CompileOptions } from "@terrastruct/d2";
 import { D2 } from '@terrastruct/d2';
 import { config } from '@/lib/config';
+import { preprocessD2Code } from '@/lib/d2-preprocessor';
 import type { D2Diagram } from '@/types/drawio';
 
 // D2 configuration - uses centralized config
@@ -60,8 +61,9 @@ class ServerD2Compiler {
       const d2 = new D2();
 
       // Compile D2 code
+      const processedD2Code = preprocessD2Code(d2Code);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await d2.compile(d2Code, getCompileOptions(layout) as any);
+      const result = await d2.compile(processedD2Code, getCompileOptions(layout) as any);
 
       // Render to SVG
       const svg = await d2.render(result.diagram, getRenderOptions(colorMode, sketch));
