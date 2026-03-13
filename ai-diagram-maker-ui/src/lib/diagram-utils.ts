@@ -138,9 +138,8 @@ export const createAutoFixMessage = (errorMessage: string): string => {
     return `[AUTO_ERROR_FIX] The D2 code was truncated before all blocks were closed — the output hit the token limit mid-block.
 Error: ${errorMessage}
 
-This is not a syntax mistake — the code was simply cut off too early. Please regenerate the diagram with a much more compact structure:
+This is not a syntax mistake — the code was simply cut off too early. Please regenerate the diagram with a simpler structure:
 - Remove all # comments from the D2 code
-- Use compact inline styles for every leaf node: {style.fill: "..."; style.stroke: "..."; style.font-color: "..."}
 - Reduce the number of nodes and containers — show only the most important elements
 - Ensure every opened { block has a matching closing } before the code ends`;
   }

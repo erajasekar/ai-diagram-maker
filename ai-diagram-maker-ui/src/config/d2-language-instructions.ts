@@ -1310,9 +1310,8 @@ Before finalizing D2 code, verify:
 - [ ] **Consistent positioning**: Similar elements use consistent \`near\` values for visual harmony
 - [ ] **MANDATORY**: All opened \`{\` blocks are properly closed — count opening vs closing braces before finalising
 - [ ] **MANDATORY**: No \`#\` comments anywhere in the D2 code — remove every comment line
-- [ ] **MANDATORY**: Leaf nodes use compact inline style syntax \`{style.fill: "..."; style.stroke: "..."; style.font-color: "..."}\` — never multi-line style blocks for leaf nodes
 
-## 12. Output Completeness and Compactness
+## 12. Output Completeness
 
 ### Brace Completeness — CRITICAL
 
@@ -1327,32 +1326,17 @@ phase1: "Phase 1" {
 
 # ✅ CORRECT — every { has a matching }
 phase1: "Phase 1" {
-  step1: "Step 1" {style.fill: "#E8EAF6"; style.stroke: "#3949AB"; style.font-color: "#212121"}
+  step1: "Step 1" {
+    style.fill: "#E8EAF6"
+    style.stroke: "#3949AB"
+    style.font-color: "#212121"
+  }
 }
 \`\`\`
 
 ### No Comments in D2 Code
 
 **Do NOT add \`#\` comments anywhere in the generated D2 code.** Comments consume output tokens without contributing anything to the rendered diagram. Write clean, self-explanatory node labels instead.
-
-### Compact Inline Styles for Leaf Nodes
-
-For any leaf node (a node with no children), use compact single-line style syntax. This significantly reduces output size in large diagrams and prevents truncation.
-
-\`\`\`d2
-# ✅ Compact — use for all leaf nodes
-step1: "Step 1" {style.fill: "${palette.primaryFill}"; style.stroke: "${palette.primaryStroke}"; style.font-color: "${palette.textPrimary}"; style.border-radius: 6}
-
-# ❌ Verbose — do not use for leaf nodes; risks hitting output limit on large diagrams
-step1: "Step 1" {
-  style.fill: "${palette.primaryFill}"
-  style.stroke: "${palette.primaryStroke}"
-  style.font-color: "${palette.textPrimary}"
-  style.border-radius: 6
-}
-\`\`\`
-
-Container nodes (those with children) may use multi-line style for readability, but their child leaf nodes should always use compact inline style.
 
 ### Reduce Scope Rather Than Truncate
 
