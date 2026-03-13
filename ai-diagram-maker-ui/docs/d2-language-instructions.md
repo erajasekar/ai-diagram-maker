@@ -596,6 +596,45 @@ api_docs: {
 - Use proper indentation for the content within the block
 - Mixed content (Markdown with embedded code/LaTeX) also requires `|md` format
 
+**CRITICAL — Never use pipe-delimited tables inside `|md` blocks:**
+
+Markdown tables use `|` characters to separate columns and rows. Since D2 uses `|` as the block terminator, any pipe character inside the content will prematurely close the block and cause a compilation error. This **cannot** be fixed with extra-pipe escaping (`|||`) — the issue is structural, not an escaping problem.
+
+```d2
+❌ WRONG — pipe table causes premature block termination and compilation error:
+summary: {
+  label: |md
+    **Cashflow Summary**
+
+    | Flow | Amount |
+    |---|---|
+    | Platform fee | 2.5 SAR |
+    | Net payout | 67.5 SAR |
+  |
+}
+
+✅ CORRECT — use bold key-value pairs:
+summary: {
+  label: |md
+    **Cashflow Summary**
+
+    **Platform fee**: 2.5 SAR
+    **Net payout**: 67.5 SAR
+  |
+}
+
+✅ CORRECT — use an unordered list:
+summary: {
+  label: |md
+    **Cashflow Summary**
+    - Platform fee: 2.5 SAR
+    - Net payout: 67.5 SAR
+  |
+}
+```
+
+For true tabular data that requires rows and columns, use D2's `sql_table` shape instead of an `|md` label block.
+
 ### Code Blocks with Syntax Highlighting
 
 D2 supports embedding code snippets with syntax highlighting by specifying the programming language using `|language` syntax. **Only include code block examples in diagrams when the user explicitly requests them or when showing implementation details is essential to the diagram's purpose.**
