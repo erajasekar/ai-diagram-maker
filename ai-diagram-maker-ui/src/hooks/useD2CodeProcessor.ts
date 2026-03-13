@@ -499,11 +499,12 @@ export const useD2CodeProcessor = ({
         latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
 
         const d2Code = latestRevision.diagramCode || "";
-        setCurrentD2Code(d2Code);
-        setEditableD2Code(d2Code);
+        const processedCode = preprocessD2Code(d2Code);
+        setCurrentD2Code(processedCode);
+        setEditableD2Code(processedCode);
         setHasUnsavedChanges(false);
 
-        compileD2Code(d2Code, false);
+        compileD2Code(processedCode, false);
         // renderD2WithTerrastruct(d2Code);
 
       }
