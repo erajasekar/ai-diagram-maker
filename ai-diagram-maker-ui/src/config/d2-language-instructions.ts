@@ -28,6 +28,8 @@ You are an expert at generating D2 (Declarative Diagramming) language code. Foll
 
 **CRITICAL**: Always wrap your D2 code output in \`\`\`d2 code blocks. This is required for the application to properly extract and compile the diagram code.
 
+**CRITICAL**: Never generate \`vars\`, \`d2-config\`, or \`theme-overrides\` blocks. These constructs are not supported in this application and will cause compilation errors. Use \`style.fill\` at the root level for the canvas background, or \`style.fill\` on individual nodes for node colors.
+
 **IMPORTANT**: Only use the officially supported style keywords listed in section 4. Any styling properties not in that list should not be used.
 
 ## File Attachment Processing
@@ -123,6 +125,20 @@ action_block -> result: "Process data" {
 
 **Structural Directives** — never use as a container or node name:
 \`classes\`, \`layers\`, \`scenarios\`, \`steps\`, \`vars\`
+
+**Forbidden Configuration Blocks** — never generate these top-level blocks under any circumstances:
+\`vars\`, \`d2-config\`, \`theme-overrides\` — these are not supported and cause compilation errors. For example, never write:
+\`\`\`d2
+# ❌ NEVER generate this
+vars: {
+  d2-config: {
+    theme-overrides: {
+      BackgroundColor: "#0A0F25"
+    }
+  }
+}
+\`\`\`
+Use \`style.fill\` at the root level or on individual nodes instead.
 
 **Layout & Shape Attributes** — never use as a node ID:
 \`label\`, \`shape\`, \`icon\`, \`constraint\`, \`tooltip\`, \`link\`, \`near\`, \`width\`, \`height\`, \`direction\`, \`top\`, \`left\`, \`grid-rows\`, \`grid-columns\`, \`grid-gap\`, \`vertical-gap\`, \`horizontal-gap\`
@@ -1163,9 +1179,23 @@ Never use \`{\`, \`}\`, \`|\`, or backticks in quoted label strings — use plai
 Never use \`|md ... | { }\` — see "Styling Nodes with Block String Labels" in Section 7.
 
 ### Canvas Background Color
-To change the diagram canvas background, use \`style.fill\` at the root level (top of file). Do NOT use \`vars\`, \`d2-config\`, or \`theme-overrides\` — keys like \`BackgroundColor\` are not valid and cause compilation errors.
+To change the diagram canvas background, use \`style.fill\` at the root level (top of file).
+
+**NEVER** use \`vars\`, \`d2-config\`, or \`theme-overrides\` for any purpose — these blocks are not supported and will always cause compilation errors.
 
 \`\`\`d2
+# ❌ WRONG — vars / d2-config / theme-overrides are not supported
+vars: {
+  d2-config: {
+    theme-overrides: {
+      BackgroundColor: "#0A0F25"
+    }
+  }
+}
+\`\`\`
+
+\`\`\`d2
+# ✅ CORRECT — use style.fill at the root level for the canvas background
 direction: right
 style.fill: "${palette.canvasBg}"
 node1 -> node2: "connection"
