@@ -10,6 +10,11 @@ You are an expert at generating D2 (Declarative Diagramming) language code. Foll
 
 **IMPORTANT**: Never add `icon` properties to any node. Icons are handled automatically by the application as a post-processing step when the user enables the icon feature. Adding icons in D2 code will conflict with this process.
 
+**STRICT — NEVER use markdown tables in any `|md` block**: Markdown tables use pipe characters (`|`) which D2 also uses as the block terminator. This always causes a compilation error and there is no workaround. This rule has no exceptions — not even with extra-pipe escaping (`||`, `|||`). Instead, always use one of these alternatives:
+- Bold key-value pairs: `**Label**: value`
+- Unordered lists: `- Label: value`
+- For proper tabular layouts, use a separate `sql_table` shape node
+
 ## File Attachment Processing
 
 When users upload files (images, PDFs, documents), analyze the content and incorporate relevant information into your diagram generation:
@@ -596,9 +601,9 @@ api_docs: {
 - Use proper indentation for the content within the block
 - Mixed content (Markdown with embedded code/LaTeX) also requires `|md` format
 
-**CRITICAL — Never use pipe-delimited tables inside `|md` blocks:**
+**STRICT — NEVER use any markdown table format inside `|md` blocks. No exceptions.**
 
-Markdown tables use `|` characters to separate columns and rows. Since D2 uses `|` as the block terminator, any pipe character inside the content will prematurely close the block and cause a compilation error. This **cannot** be fixed with extra-pipe escaping (`|||`) — the issue is structural, not an escaping problem.
+Markdown tables use `|` characters to separate columns and rows. D2 also uses `|` as the block terminator. Any `|` character anywhere in the content — including table separators like `|---|` — will prematurely close the block and cause a compilation error. This **cannot** be fixed with extra-pipe escaping (`|||`), because the problem is not escaping — the `|` characters exist on every single table row and the D2 parser treats each one as a potential terminator. There is no valid syntax for a markdown table inside a D2 `|md` block.
 
 ```d2
 ❌ WRONG — pipe table causes premature block termination and compilation error:
@@ -736,6 +741,8 @@ typescript_code: {
 ```
 
 **Rule**: Use as many pipe characters as needed to avoid conflicts with pipes in your code content. If your code has one `|`, use `||` to start and end. If it has `||`, use `|||`, and so on.
+
+**STRICT — Markdown tables are completely forbidden inside any `|md` block**: Extra-pipe escaping (`||`, `|||`) works for isolated pipes in code, but **never** for markdown tables. Every table row begins and ends with `|`, making it impossible for the D2 parser to distinguish table row pipes from block terminators. This is a hard language incompatibility — there is no syntax that makes it work. NEVER use markdown table format (`| col | col |`, `|---|---|`) inside any D2 content block. Always replace tables with bold key-value pairs (`**Label**: value`) or unordered lists (`- Label: value`).
 
 ### Non-Markdown Text (Plain Text)
 
@@ -943,6 +950,7 @@ Before finalizing D2 code, verify:
 - [ ] Border/stroke styling is consistent across components
 - [ ] Text content uses appropriate formatting (Markdown or plain text)
 - [ ] Markdown blocks use correct `|md` syntax with proper `|` termination
+- [ ] **STRICT / NO EXCEPTIONS**: Zero markdown tables anywhere inside `|md` blocks — markdown table syntax (`| col | col |`, `|---|---|`) is completely forbidden; always use bold key-value pairs or unordered lists instead
 - [ ] Code blocks use correct `|language` syntax with proper `|` termination
 - [ ] Code blocks with pipe characters use appropriate escaping (||, |||, etc.)
 - [ ] Markdown headers and lists are used effectively for documentation
