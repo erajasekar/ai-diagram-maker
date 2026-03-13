@@ -199,8 +199,22 @@ export const useChatInterface = ({
       // Check if we have streaming D2 code to process
       const fullText = extractTextFromMessageParts(message.parts);
 
-      // Extract base D2 code from message
-      const baseD2Code = extractD2CodeFromMarkdown(fullText);
+      // Extract base D2 code from message.
+      // Primary: require a proper closing fence. Fallback: accept an incomplete block
+      // (no closing ```) to handle cases where the AI generated D2 code but was
+      // interrupted before outputting the closing fence (e.g. tool call mid-block or
+      // response truncation). Without this fallback the diagram renders during
+      // streaming but onFinish classifies the conversation as 'clarify' with a null
+      // diagramId, losing the generated code entirely.
+      const completeD2Code = extractD2CodeFromMarkdown(fullText);
+      const baseD2Code = completeD2Code ?? (() => {
+        const fallback = extractStreamingD2Code(fullText);
+        if (fallback.trim()) {
+          console.log('RAJA [onFinish] D2 code found via incomplete-block fallback — closing fence was missing from AI response');
+          return fallback;
+        }
+        return null;
+      })();
 
       // Check if we have enriched code (with icons)
       const hasEnrichedCode = iconEnrichmentStatusRef.current.enrichedCode !== null;
