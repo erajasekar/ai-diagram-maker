@@ -38,6 +38,9 @@ model Users {
   // Attribution tracking
   tracking             UserTracking?
 
+  // Published diagram images
+  publishedDiagrams    PublishedDiagram[]
+
   @@index([email])
 }
 
@@ -125,6 +128,7 @@ model Diagram {
   workspace            Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   revisions            DiagramRevision[]
   diagramConversations DiagramConversation[]
+  publishedDiagram     PublishedDiagram?
 
   @@index([workspaceId])
   @@index([workspaceId, createdAt])
@@ -430,4 +434,23 @@ model MissingIconRequest {
   
   @@index([requestCount(sort: Desc)])
   @@index([status])
+}
+
+// Published diagram images — one record per diagram for embed/lookup
+model PublishedDiagram {
+  id          String   @id @default(cuid())
+  diagramId   String   @unique
+  userId      String
+  blobUrl     String   @db.Text
+  title       String
+  format      String
+  isPublic    Boolean  @default(true)
+  publishedAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  diagram     Diagram  @relation(fields: [diagramId], references: [id], onDelete: Cascade)
+  user        Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([diagramId])
+  @@index([userId])
 }
