@@ -211,13 +211,107 @@ function sanitizeDollarSigns(code: string): string {
 }
 
 /**
+ * Rule 4 — Close unclosed structural braces at the end of truncated D2 code.
+ *
+ * When the LLM hits its output token limit mid-generation, the D2 code is cut
+ * off with one or more unclosed `{` blocks, producing "maps must be terminated
+ * with }" compilation errors. This rule detects that condition and appends the
+ * missing `}` characters so the code at least compiles (the last partial node
+ * may be empty, but the diagram renders).
+ *
+ * SAFETY GUARANTEES
+ * - Valid, balanced code    → depth 0 at end  → returned unchanged (no-op)
+ * - Extra `}` in code       → depth goes negative → returned unchanged
+ * - `{`/`}` inside "..." strings, |...| block strings, or # comments are
+ *   skipped — they never affect the depth counter.
+ *
+ * This rule MUST NOT run on streaming (partial) code — pass isStreaming=true
+ * to preprocessD2Code to skip it during streaming compilation.
+ */
+function balanceUnclosedBraces(code: string): string {
+  let depth = 0;
+  let i = 0;
+  const len = code.length;
+
+  while (i < len) {
+    const ch = code[i];
+
+    // Line comment: skip to end of line
+    if (ch === '#') {
+      while (i < len && code[i] !== '\n') i++;
+      continue;
+    }
+
+    // Double-quoted string: skip contents respecting \ escapes
+    if (ch === '"') {
+      i++; // skip opening "
+      while (i < len) {
+        if (code[i] === '\\') { i += 2; continue; } // escaped char
+        if (code[i] === '"') { i++; break; }         // closing "
+        i++;
+      }
+      continue;
+    }
+
+    // Block string: |...|  ||...||  |||...|||  etc.
+    // Count leading pipes to know how many are needed to close.
+    if (ch === '|') {
+      let pipeCount = 0;
+      while (i + pipeCount < len && code[i + pipeCount] === '|') pipeCount++;
+
+      // Skip optional language tag after the opening pipes (e.g. |md, |python)
+      let j = i + pipeCount;
+      while (j < len && code[j] !== '\n' && code[j] !== '|') j++;
+
+      // Advance past the opening pipes + language tag
+      i = j;
+
+      // Now scan for the matching closing sequence of the same pipe count
+      const closingSeq = '|'.repeat(pipeCount);
+      const closeIdx = code.indexOf(closingSeq, i);
+      if (closeIdx === -1) {
+        // Unclosed block string — skip to end
+        i = len;
+      } else {
+        i = closeIdx + pipeCount;
+      }
+      continue;
+    }
+
+    // Structural braces
+    if (ch === '{') {
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      // Extra closing brace — not a truncation scenario; leave code unchanged
+      if (depth < 0) return code;
+    }
+
+    i++;
+  }
+
+  if (depth === 0) return code; // already balanced
+
+  // Append missing closing braces, one per line
+  const suffix = '\n' + '}'.repeat(depth).split('').join('\n');
+  return code + suffix;
+}
+
+/**
  * Runs all preprocessing rules against raw D2 source code in sequence.
  * Returns sanitized D2 code ready for compilation.
+ *
+ * @param isStreaming - When true, skips Rule 4 (brace balancing). Partial code
+ *   during streaming compilation is intentionally incomplete and must not be
+ *   modified by the truncation-repair rule.
  */
-export function preprocessD2Code(d2Code: string): string {
+export function preprocessD2Code(d2Code: string, isStreaming = false): string {
   let processed = d2Code;
   processed = renameStructuralKeywordContainers(processed);
   processed = escapeUnescapedInnerQuotes(processed);
   processed = sanitizeDollarSigns(processed);
+  if (!isStreaming) {
+    processed = balanceUnclosedBraces(processed);
+  }
   return processed;
 }

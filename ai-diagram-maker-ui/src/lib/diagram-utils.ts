@@ -127,9 +127,24 @@ export const isAutoFixMessage = (content: string): boolean => {
 };
 
 /**
- * Create an auto-fix error message for the LLM
+ * Create an auto-fix error message for the LLM.
+ *
+ * When the error indicates truncated code (unclosed maps), a targeted message
+ * is returned that explains the root cause and how to fix it. For all other
+ * errors, the generic message is used.
  */
 export const createAutoFixMessage = (errorMessage: string): string => {
+  if (errorMessage.includes('maps must be terminated with }')) {
+    return `[AUTO_ERROR_FIX] The D2 code was truncated before all blocks were closed — the output hit the token limit mid-block.
+Error: ${errorMessage}
+
+This is not a syntax mistake — the code was simply cut off too early. Please regenerate the diagram with a much more compact structure:
+- Remove all # comments from the D2 code
+- Use compact inline styles for every leaf node: {style.fill: "..."; style.stroke: "..."; style.font-color: "..."}
+- Reduce the number of nodes and containers — show only the most important elements
+- Ensure every opened { block has a matching closing } before the code ends`;
+  }
+
   return `[AUTO_ERROR_FIX] The D2 code you just generated has a compilation error. Please fix it and provide the corrected D2 code.
 
 Error: ${errorMessage}

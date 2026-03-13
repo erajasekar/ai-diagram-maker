@@ -110,7 +110,7 @@ class ClientD2Compiler {
         return { error: "Compilation cancelled" };
       }
 
-      const processedD2Code = preprocessD2Code(d2Code);
+      const processedD2Code = preprocessD2Code(d2Code, isStreaming);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await d2.compile(processedD2Code, getCompileOptions(forXmlExport, layoutEngine) as any);
