@@ -163,7 +163,11 @@ export class DiagramGenerationService {
 
       const compilationResult = await this.compileD2ToSvg(finalD2Code);
       if (!compilationResult.success) {
-        return compilationResult;
+        return {
+          ...compilationResult,
+          usage: llmResult.usage,
+          modelUsed: `${modelInfo.provider}:${modelInfo.model}`,
+        };
       }
 
       return {

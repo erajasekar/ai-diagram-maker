@@ -178,6 +178,47 @@ export async function POST(req: Request) {
         if (result.d2Code) {
           console.error("D2 Code that failed:\n", result.d2Code);
         }
+
+        // Track credits and record error conversation even on compilation failure,
+        // mirroring the client-side errorMessage format: error + fenced D2 code block
+        if (result.usage && result.usage.totalTokens > 0) {
+          const compilationError = result.details || result.error;
+          const errorMessage = result.d2Code
+            ? `${compilationError}\n\n\`\`\`d2\n${result.d2Code}\n\`\`\``
+            : compilationError;
+
+          try {
+            const creditCalculation = calculateAICredits(
+              result.modelUsed ?? "unknown",
+              result.usage.promptTokens,
+              result.usage.completionTokens,
+              result.usage.cachedInputTokens ?? 0,
+              result.usage.cacheWriteInputTokens ?? 0,
+            );
+            await createDiagramConversation({
+              userId: auth.userId,
+              diagramId: undefined,
+              workspaceId: undefined,
+              prompt: body.content,
+              llmResponse: undefined,
+              conversationType: "text",
+              isIconEnabled: opts.isIconEnabled ?? false,
+              inputTokens: result.usage.promptTokens,
+              outputTokens: result.usage.completionTokens,
+              cachedInputTokens: result.usage.cachedInputTokens ?? 0,
+              cacheWriteInputTokens: result.usage.cacheWriteInputTokens ?? 0,
+              totalTokens: result.usage.totalTokens,
+              creditsUsed: creditCalculation.credits,
+              costUsd: creditCalculation.costUsd,
+              modelUsed: result.modelUsed,
+              processingTime: Date.now() - startTime,
+              errorMessage,
+            });
+            console.log("Compilation error conversation record created with credits tracked.");
+          } catch (e) {
+            console.error("Failed to create error conversation record:", e);
+          }
+        }
       }
 
       // d2Code and details are only exposed when debug mode is on

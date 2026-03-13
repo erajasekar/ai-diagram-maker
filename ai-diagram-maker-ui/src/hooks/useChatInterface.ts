@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { preprocessD2Code } from '@/lib/d2-preprocessor';
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { type CustomUIMessage, hasMessageMetadata } from '@/types/message-metadata';
@@ -266,9 +267,9 @@ export const useChatInterface = ({
             }, 100);
           }
 
-          // Save the enriched code (with icons) to database
+          // Save the preprocessed code to database so editor and DB are consistent
           onSaveDiagram(
-            finalD2Code,
+            preprocessD2Code(finalD2Code),
             message,
             lastUserPromptRef.current,
             D2CodeSource.TEXT_MARKDOWN_BLOCK,

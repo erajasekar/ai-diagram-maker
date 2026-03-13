@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
+import { preprocessD2Code } from '@/lib/d2-preprocessor';
 import type { D2LayoutEngine } from '@/lib/d2-layout-utils';
 import type { D2LookMode } from '@/lib/d2-look-utils';
 import {
@@ -510,11 +511,11 @@ export const useD2CodeProcessor = ({
   }, [initialDiagram, initialDiagramId, compileD2Code]);
 
   const processD2Code = useCallback((d2Code: string) => {
-
-    setCurrentD2Code(d2Code);
-    setEditableD2Code(d2Code);
+    const processedCode = preprocessD2Code(d2Code);
+    setCurrentD2Code(processedCode);
+    setEditableD2Code(processedCode);
     setHasUnsavedChanges(false);
-    compileD2Code(d2Code, true); // Pass true to indicate this is LLM-generated
+    compileD2Code(processedCode, true); // Pass true to indicate this is LLM-generated
   }, [compileD2Code]);
 
   const handleCodeChange = useCallback((newCode: string) => {
