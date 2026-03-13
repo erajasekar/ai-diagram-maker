@@ -66,13 +66,51 @@ const STRUCTURAL_KEYWORDS_RE = new RegExp(
  *   vars: { x: 10 }           →  unchanged (legitimate D2)
  */
 function renameStructuralKeywordContainers(code: string): string {
-  return code
-    .split('\n')
+  const lines = code.split('\n');
+
+  // First pass: collect which structural keywords are used as node/container IDs.
+  // A keyword used as a node ID has a quoted label (or other non-`{` content) after the colon.
+  // The same keyword may appear in connection arrows — those references must also be renamed.
+  const renamedKeywords = new Set<string>();
+  for (const line of lines) {
+    if (line.trimStart().startsWith('#')) continue;
+    const m = line.match(STRUCTURAL_KEYWORDS_RE);
+    if (m) renamedKeywords.add(m[2]); // capture group 2 is the keyword
+  }
+
+  if (renamedKeywords.size === 0) return code;
+
+  // Pre-build word-boundary regexes for each renamed keyword so we can also fix
+  // connection arrow lines where the bare keyword still appears as a node reference.
+  const refRegexes = new Map<string, RegExp>();
+  for (const kw of renamedKeywords) {
+    // Negative lookbehind/lookahead ensures we match whole identifiers only,
+    // not substrings like `layers_container` (the _ after `layers` stops the match).
+    refRegexes.set(kw, new RegExp(`(?<![a-zA-Z0-9_])${kw}(?![a-zA-Z0-9_])`, 'g'));
+  }
+
+  // Second pass: rename container declarations and, on connection lines, fix references.
+  return lines
     .map((line) => {
       if (line.trimStart().startsWith('#')) return line;
-      return line.replace(STRUCTURAL_KEYWORDS_RE, (_, indent, keyword, space, valueSpace) => {
+
+      // Rename the container declaration itself (e.g. `layers: "X" {` → `layers_container: "X" {`)
+      let result = line.replace(STRUCTURAL_KEYWORDS_RE, (_, indent, keyword, space, valueSpace) => {
         return `${indent}${keyword}_container${space}:${valueSpace}`;
       });
+
+      // For connection arrow lines, also rename bare keyword references
+      // (e.g. `layers -> y` → `layers_container -> y`).
+      // We only do this on connection lines to avoid accidentally touching quoted strings
+      // on unrelated attribute lines.
+      if (/->|<->|<-/.test(result)) {
+        for (const [kw, re] of refRegexes) {
+          re.lastIndex = 0; // reset global regex state before each use
+          result = result.replace(re, `${kw}_container`);
+        }
+      }
+
+      return result;
     })
     .join('\n');
 }
