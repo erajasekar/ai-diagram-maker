@@ -18,12 +18,15 @@
  *   npm run export:conversation-errors -- --from 2026-03-01 --to 2026-03-10
  *   npm run export:conversation-errors -- --from 2026-03-01 --output errors.json
  *
+ * When --output is omitted, saves to data/export-conversation-errors/ with a timestamped
+ * filename (conversation-errors_MM-DD.json for single day, conversation-errors_MM-DD_to_MM-DD.json for a range).
+ *
  * Output fields: id, diagramId, prompt, errorMessage (parsed), d2Code (extracted), createdAt (ISO), createdAtReadable.
  */
 
 import * as dotenv from 'dotenv';
 import { join } from 'path';
-import { writeFileSync } from 'fs';
+import { writeFileSync, mkdirSync } from 'fs';
 import { PrismaClient } from '@prisma/client';
 
 dotenv.config({ path: join(__dirname, '..', '..', '.env') });
@@ -109,6 +112,13 @@ function yesterdayStr(): string {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().split('T')[0];
+}
+
+/** Format date as MM-DD for filename. */
+function formatMonthDay(d: Date): string {
+  const m = d.getUTCMonth() + 1;
+  const day = d.getUTCDate();
+  return `${m.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
 }
 
 function resolveDateRange(opts: CliOptions): { startDate: Date; endDate: Date; label: string } {
@@ -201,12 +211,21 @@ async function main() {
 
   const json = JSON.stringify(records, null, 2);
 
-  if (opts.output) {
-    writeFileSync(opts.output, json, 'utf-8');
-    console.error(`Wrote ${records.length} record(s) to ${opts.output}`);
-  } else {
-    console.log(json);
-  }
+  const outputPath =
+    opts.output ??
+    (() => {
+      const dataDir = join(__dirname, '..', '..', 'data', 'export-conversation-errors');
+      mkdirSync(dataDir, { recursive: true });
+      const fromPart = formatMonthDay(startDate);
+      const toPart = formatMonthDay(endDate);
+      const datePart =
+        fromPart === toPart ? fromPart : `${fromPart}_to_${toPart}`;
+      const filename = `conversation-errors_${datePart}.json`;
+      return join(dataDir, filename);
+    })();
+
+  writeFileSync(outputPath, json, 'utf-8');
+  console.error(`Wrote ${records.length} record(s) to ${outputPath}`);
 
   await prisma.$disconnect();
 }
