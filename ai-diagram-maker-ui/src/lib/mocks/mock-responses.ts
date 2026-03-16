@@ -879,7 +879,7 @@ I've fixed the syntax errors:
 \`\`\`d2
 title: {
   label: |md
-    # User Authentication Sequence
+    # User Communication Sequence
     *Communication flow between users*
   |
   near: top-center
