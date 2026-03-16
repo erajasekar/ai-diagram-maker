@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Allow ngrok and other dev tunnels to access _next resources in development
+  allowedDevOrigins: ['*.ngrok-free.app', '*.ngrok.io'],
   devIndicators: false,
   images: {
     remotePatterns: [
