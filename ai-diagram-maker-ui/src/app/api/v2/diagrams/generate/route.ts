@@ -60,7 +60,7 @@ export async function POST(req: Request) {
           details:
             "Valid API key required. Provide your key via the Authorization header: 'Authorization: Bearer <api_key>'",
         },
-        { status: 401, headers: corsHeaders }
+        { status: 401, headers: { ...corsHeaders, "X-Browser-Fingerprint-Received": "false" } }
       );
     }
 
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
           error: "Invalid request",
           details: "Request body must be valid JSON",
         },
-        { status: 400, headers: corsHeaders }
+        { status: 400, headers: { ...corsHeaders, "X-Browser-Fingerprint-Received": "false" } }
       );
     }
 
@@ -95,13 +95,18 @@ export async function POST(req: Request) {
             ? `${firstIssue.path.join(".") || "body"}: ${firstIssue.message}`
             : "Invalid request body",
         },
-        { status: 400, headers: corsHeaders }
+        { status: 400, headers: { ...corsHeaders, "X-Browser-Fingerprint-Received": "false" } }
       );
     }
 
     const body = parsed.data;
     const inputType: DiagramInputType = body.inputType ?? "text";
     const outputFormat = body.format ?? "png";
+
+    const hasFingerprint = Boolean(body.browserFingerprint?.trim());
+    const fingerprintHeader: Record<string, string> = {
+      "X-Browser-Fingerprint-Received": hasFingerprint ? "true" : "false",
+    };
 
     // Extra semantic validations that Zod cannot express in a single schema
     if (inputType === "image") {
@@ -115,7 +120,7 @@ export async function POST(req: Request) {
             details:
               "For inputType 'image', content must be a valid URL (http/https) or a base64 data URI (data:image/...;base64,...)",
           },
-          { status: 400, headers: corsHeaders }
+          { status: 400, headers: { ...corsHeaders, ...fingerprintHeader } }
         );
       }
     }
@@ -130,7 +135,7 @@ export async function POST(req: Request) {
             error: "Invalid request",
             details: "For inputType 'json', content must be valid JSON",
           },
-          { status: 400, headers: corsHeaders }
+          { status: 400, headers: { ...corsHeaders, ...fingerprintHeader } }
         );
       }
     }
@@ -138,7 +143,10 @@ export async function POST(req: Request) {
     console.log("Input type:", inputType);
     console.log("Content length:", body.content.length);
     console.log("Diagram type:", body.diagramType ?? "unspecified");
-    console.log("Browser fingerprint:", body.browserFingerprint ? "present" : "not provided");
+    console.log(
+      "Browser fingerprint:",
+      hasFingerprint ? `present (${body.browserFingerprint!.trim().slice(0, 8)}...)` : "not provided"
+    );
 
     const opts = body.options ?? {};
     const useMock = opts.useMock ?? false;
@@ -173,6 +181,7 @@ export async function POST(req: Request) {
             status: 429,
             headers: {
               ...corsHeaders,
+              ...fingerprintHeader,
               "X-RateLimit-Limit": rateLimitResult.total.toString(),
               "X-RateLimit-Remaining": rateLimitResult.remaining.toString(),
               "X-RateLimit-Reset": rateLimitResult.resetAt.toISOString(),
@@ -279,7 +288,7 @@ export async function POST(req: Request) {
         ...(debug && result.d2Code ? { d2Code: result.d2Code } : {}),
       };
 
-      return NextResponse.json(errorResponse, { status: statusCode, headers: corsHeaders });
+      return NextResponse.json(errorResponse, { status: statusCode, headers: { ...corsHeaders, ...fingerprintHeader } });
     }
 
     // --- Success: track usage & credits ---
@@ -381,7 +390,7 @@ export async function POST(req: Request) {
       modelUsed: result.modelUsed,
     };
 
-    return NextResponse.json(successResponse, { status: 200, headers: { ...corsHeaders, ...rateLimitHeaders } });
+    return NextResponse.json(successResponse, { status: 200, headers: { ...corsHeaders, ...fingerprintHeader, ...rateLimitHeaders } });
   } catch (error) {
     console.error("V2 diagram generation API error:", error);
 
