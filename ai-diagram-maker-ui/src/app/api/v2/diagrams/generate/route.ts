@@ -11,6 +11,7 @@
 
 import { getUserIdFromRequest } from "@/lib/server/unified-auth";
 import { generateDiagramFromPrompt, type DiagramInputType } from "@/lib/server/diagram-generation-service";
+import { getRateLimiter } from "@/lib/server/rate-limiter";
 import { createDiagram, createDiagramConversation } from "@/prisma/diagramFunctions";
 import { getCurrentWorkspace, findWorkspaceById } from "@/prisma/workspaceFunctions";
 import { calculateAICredits } from "@/lib/pricing/model-pricing";
@@ -137,6 +138,7 @@ export async function POST(req: Request) {
     console.log("Input type:", inputType);
     console.log("Content length:", body.content.length);
     console.log("Diagram type:", body.diagramType ?? "unspecified");
+    console.log("Browser fingerprint:", body.browserFingerprint ? "present" : "not provided");
 
     const opts = body.options ?? {};
     const useMock = opts.useMock ?? false;
@@ -147,6 +149,52 @@ export async function POST(req: Request) {
     // Save is opt-in only — must be explicitly true to persist diagram to workspace
     const saveDiagramEnabled = opts.saveDiagramEnabled === true;
 
+    // --- Rate limiting (match v1: only when browserFingerprint is present) ---
+    const fingerprint = body.browserFingerprint?.trim() ? body.browserFingerprint.trim() : undefined;
+    const rateLimiter = getRateLimiter();
+    let rateLimitHeaders: Record<string, string> = {};
+
+    if (fingerprint) {
+      const rateLimitResult = await rateLimiter.checkRateLimit(fingerprint);
+      if (!rateLimitResult.allowed) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Rate limit exceeded",
+            details: `Maximum ${rateLimitResult.total} requests per day exceeded. Please try again after ${rateLimitResult.resetAt.toISOString()}`,
+            rateLimitError: {
+              limit: rateLimitResult.total,
+              remaining: rateLimitResult.remaining,
+              resetAt: rateLimitResult.resetAt.toISOString(),
+              retryAfter: Math.ceil((rateLimitResult.resetAt.getTime() - Date.now()) / 1000),
+            },
+          },
+          {
+            status: 429,
+            headers: {
+              ...corsHeaders,
+              "X-RateLimit-Limit": rateLimitResult.total.toString(),
+              "X-RateLimit-Remaining": rateLimitResult.remaining.toString(),
+              "X-RateLimit-Reset": rateLimitResult.resetAt.toISOString(),
+              "Retry-After": Math.ceil((rateLimitResult.resetAt.getTime() - Date.now()) / 1000).toString(),
+            },
+          }
+        );
+      }
+
+      // Mirror v1: include headers on success when fingerprint provided
+      try {
+        const status = await rateLimiter.getRateLimitStatus(fingerprint);
+        rateLimitHeaders = {
+          "X-RateLimit-Limit": status.total.toString(),
+          "X-RateLimit-Remaining": status.remaining.toString(),
+          "X-RateLimit-Reset": status.resetAt.toISOString(),
+        };
+      } catch {
+        // ignore
+      }
+    }
+
     // --- Generate diagram ---
     const result = await generateDiagramFromPrompt({
       userPrompt: body.content,
@@ -154,6 +202,7 @@ export async function POST(req: Request) {
       additionalPrompt: body.prompt,
       diagramType: body.diagramType,
       userId: auth.userId,
+      browserFingerprint: body.browserFingerprint,
       colorTheme,
       colorMode,
       useMock,
@@ -332,7 +381,7 @@ export async function POST(req: Request) {
       modelUsed: result.modelUsed,
     };
 
-    return NextResponse.json(successResponse, { status: 200, headers: corsHeaders });
+    return NextResponse.json(successResponse, { status: 200, headers: { ...corsHeaders, ...rateLimitHeaders } });
   } catch (error) {
     console.error("V2 diagram generation API error:", error);
 

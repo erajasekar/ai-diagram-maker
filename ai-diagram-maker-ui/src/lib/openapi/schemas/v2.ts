@@ -112,6 +112,11 @@ export const GenerateDiagramV2RequestSchema = registry.register(
         example:
           "Create a microservices architecture with API gateway, auth service, and database",
       }),
+      browserFingerprint: z.string().optional().openapi({
+        description:
+          "Browser fingerprint used for per-browser rate limiting. If omitted, the API falls back to a per-user rate limit key.",
+        example: "9f2c2d5b4b0d7a3e",
+      }),
       prompt: z.string().optional().openapi({
         description:
           "Optional additional instruction to accompany `ascii`, `json`, or `image` inputs. For `text` inputs this is merged with `content`.",
