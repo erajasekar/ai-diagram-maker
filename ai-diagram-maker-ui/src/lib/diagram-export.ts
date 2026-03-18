@@ -267,6 +267,89 @@ export const exportPngClientSide = async (
   }
 };
 
+const DEFAULT_PUBLISH_MAX_WIDTH = 2000;
+
+/**
+ * Renders SVG to a PNG Blob suitable for publishing (e.g. to /api/diagrams/publish).
+ * Caps width at maxWidth to keep file size reasonable; aspect ratio preserved.
+ *
+ * @param svgContent - The SVG content to render
+ * @param maxWidth - Maximum width in pixels (default 2000)
+ * @returns Promise resolving to a PNG Blob
+ */
+export const getPngBlobForPublish = async (
+  svgContent: string,
+  maxWidth: number = DEFAULT_PUBLISH_MAX_WIDTH
+): Promise<Blob> => {
+  const tempContainer = document.createElement('div');
+  tempContainer.style.position = 'absolute';
+  tempContainer.style.left = '-9999px';
+  tempContainer.style.visibility = 'hidden';
+  document.body.appendChild(tempContainer);
+
+  try {
+    tempContainer.innerHTML = svgContent;
+    const svgElement = tempContainer.querySelector('svg');
+    if (!svgElement) {
+      throw new Error('Invalid SVG content - no SVG element found');
+    }
+
+    await inlineExternalImagesInSvg(svgElement as SVGSVGElement);
+
+    let width: number, height: number;
+    if (svgElement.width?.baseVal?.value && svgElement.height?.baseVal?.value) {
+      width = svgElement.width.baseVal.value;
+      height = svgElement.height.baseVal.value;
+    } else if (svgElement.viewBox?.baseVal) {
+      width = svgElement.viewBox.baseVal.width;
+      height = svgElement.viewBox.baseVal.height;
+    } else {
+      const rect = svgElement.getBoundingClientRect();
+      width = rect.width || 800;
+      height = rect.height || 600;
+    }
+
+    const scale = Math.min(1, maxWidth / width);
+    const canvasWidth = Math.round(width * scale);
+    const canvasHeight = Math.round(height * scale);
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Failed to get canvas context');
+
+    canvas.width = canvasWidth;
+    canvas.height = canvasHeight;
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    let processedSvgData = new XMLSerializer().serializeToString(svgElement);
+    if (!processedSvgData.includes('xmlns="http://www.w3.org/2000/svg"')) {
+      processedSvgData = processedSvgData.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+    const dataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(processedSvgData)));
+
+    await new Promise<void>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
+        resolve();
+      };
+      img.onerror = () => reject(new Error('Failed to load SVG as image'));
+      img.crossOrigin = 'anonymous';
+      img.src = dataUrl;
+    });
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('Canvas export failed'))),
+        'image/png',
+        1.0
+      );
+    });
+  } finally {
+    document.body.removeChild(tempContainer);
+  }
+};
 
 /**
  * PNG export using client-side canvas rendering

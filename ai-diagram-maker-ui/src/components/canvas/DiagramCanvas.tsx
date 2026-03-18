@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Eye } from "lucide-react";
+import { Copy, Eye, Link2Off, Share2 } from "lucide-react";
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
@@ -155,6 +155,10 @@ export const DiagramCanvasHeader = ({
   onExportPng,
   onExportDrawio,
   onFullscreen,
+  onPublish,
+  onUnpublish,
+  isPublished = false,
+  showRepublish = false,
   diagramTitle = 'New Diagram',
   showRevisionNavigator = false,
   currentRevisionVersion = 1,
@@ -239,6 +243,51 @@ export const DiagramCanvasHeader = ({
                 </TooltipTrigger>
                 <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
               </Tooltip>
+              {compiledSvg && isPublished && showRepublish && onPublish && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={() => onPublish()}
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom"><p>Republish (update public image)</p></TooltipContent>
+                </Tooltip>
+              )}
+              {compiledSvg && isPublished && onUnpublish && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={() => onUnpublish()}
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                    >
+                      <Link2Off className="w-3.5 h-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom"><p>Unpublish (remove public image link)</p></TooltipContent>
+                </Tooltip>
+              )}
+              {compiledSvg && !isPublished && onPublish && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={() => onPublish()}
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom"><p>Publish as public image link</p></TooltipContent>
+                </Tooltip>
+              )}
               {compiledSvg && (
                 <>
                   <ExportMenu
@@ -321,6 +370,36 @@ export const DiagramCanvasHeader = ({
                 </TooltipTrigger>
                 <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
               </Tooltip>
+              {compiledSvg && isPublished && showRepublish && onPublish && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button onClick={() => onPublish()} variant="ghost" size="icon">
+                      <Share2 className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom"><p>Republish (update public image)</p></TooltipContent>
+                </Tooltip>
+              )}
+              {compiledSvg && isPublished && onUnpublish && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button onClick={() => onUnpublish()} variant="ghost" size="icon">
+                      <Link2Off className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom"><p>Unpublish (remove public image link)</p></TooltipContent>
+                </Tooltip>
+              )}
+              {compiledSvg && !isPublished && onPublish && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button onClick={() => onPublish()} variant="ghost" size="icon">
+                      <Share2 className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom"><p>Publish as public image link</p></TooltipContent>
+                </Tooltip>
+              )}
               {compiledSvg && (
                 <>
                   <ExportMenu

@@ -47,6 +47,9 @@ next-env.d.ts
 # diagram exports
 /diagram-exports/
 
+# local published diagram uploads (dev only)
+/public/_uploads/
+
 # svg-to-png test output (png subdir under fixtures)
 scripts/fixtures/png/
 /data/

@@ -103,6 +103,14 @@ export interface DiagramCanvasHeaderProps {
     onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
     onExportDrawio?: () => void;
     onFullscreen?: () => void;
+    /** Publish diagram as public PNG URL (embed link). Only show when diagram is saved. */
+    onPublish?: () => Promise<void>;
+    /** Unpublish diagram (remove public link). Shown when diagram is published. */
+    onUnpublish?: () => Promise<void>;
+    /** Whether the diagram is currently published (shows Unpublish when true). */
+    isPublished?: boolean;
+    /** When true and published, show Republish button (title or diagram content changed since last publish). */
+    showRepublish?: boolean;
     // Diagram title — shown in canvas header, synced with chat panel title
     diagramTitle?: string;
     // Font size — applied directly via toolbar popover

@@ -71,3 +71,22 @@ export const prismaClient = globalThis.prisma || createPrismaClient();
 if (!config.env.isProduction) {
   globalThis.prisma = prismaClient;
 }
+
+/** Fallback client when the main client does not expose publishedDiagram (e.g. some Accelerate/edge setups). */
+let _publishedDiagramClient: PrismaClientType | null = null;
+
+/**
+ * Returns a Prisma client that has the publishedDiagram delegate.
+ * Use this for publish/unpublish/img routes when prismaClient.publishedDiagram is undefined at runtime.
+ */
+export function getPrismaClientWithPublishedDiagram(): PrismaClientType {
+  if (prismaClient.publishedDiagram) return prismaClient;
+  if (_publishedDiagramClient) return _publishedDiagramClient;
+  // Use static require so Turbopack can resolve @prisma/client at build time (dynamic paths are not supported).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { PrismaClient: StandardPrismaClass } = require("@prisma/client") as {
+    PrismaClient: new (options?: unknown) => PrismaClientType;
+  };
+  _publishedDiagramClient = new StandardPrismaClass() as PrismaClientType;
+  return _publishedDiagramClient;
+}

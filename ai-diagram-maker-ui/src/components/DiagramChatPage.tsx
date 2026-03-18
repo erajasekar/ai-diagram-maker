@@ -36,6 +36,7 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
+import { getPngBlobForPublish } from '@/lib/diagram-export';
 import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
 import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
@@ -78,6 +79,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [mobileView, setMobileView] = useState<'chat' | 'canvas'>('chat'); // Mobile view toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
+  const [isPublished, setIsPublished] = useState(false);
+  /** Baseline at last publish/republish — Republish only shown when title or content differs from this. */
+  const [lastPublishedTitle, setLastPublishedTitle] = useState<string | null>(null);
+  const [lastPublishedRevisionVersion, setLastPublishedRevisionVersion] = useState<number | null>(null);
+  /** Content fingerprint at last publish (length + prefix of D2 code) so Republish shows when diagram elements change (e.g. via chat) even before revision list refreshes. */
+  const [lastPublishedContentFingerprint, setLastPublishedContentFingerprint] = useState<string | null>(null);
 
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
@@ -439,6 +446,139 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleTriggerCodeUpload = useCallback(() => {
     setShowCodeUploadDialog(true);
   }, []);
+
+  // Publish diagram as public PNG URL (for embedding in Notion, Confluence, etc.)
+  const handlePublish = useCallback(async () => {
+    const diagramId = d2Processor.currentDiagramId;
+    const title = diagramTitle.title?.trim() || 'Diagram';
+    const compiledSvg = revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg;
+    if (!diagramId || !compiledSvg) {
+      toast.error('Save the diagram first to publish.');
+      return;
+    }
+    try {
+      const blob = await getPngBlobForPublish(compiledSvg);
+      const formData = new FormData();
+      formData.append('image', blob, 'diagram.png');
+      formData.append('diagramId', diagramId);
+      formData.append('title', title);
+      const res = await fetch('/api/diagrams/publish', { method: 'POST', body: formData });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast.error(err.error || 'Publish failed');
+        return;
+      }
+      const { publicUrl } = (await res.json()) as { publicUrl: string };
+      setIsPublished(true);
+      setLastPublishedTitle(title);
+      setLastPublishedRevisionVersion(revisionViewer.currentViewingVersion ?? revisionViewer.latestVersion);
+      const code = d2Processor.currentD2Code || '';
+      setLastPublishedContentFingerprint(`${code.length}:${code.slice(0, 80)}`);
+      await navigator.clipboard.writeText(publicUrl);
+      toast.success('Public image link copied to clipboard');
+    } catch (e) {
+      console.error('Publish failed:', e);
+      toast.error('Failed to publish. Try again.');
+    }
+  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, d2Processor.compiledSvg, diagramTitle.title, revisionViewer.isViewingLatest, revisionViewer.revisionSvg, revisionViewer.currentViewingVersion, revisionViewer.latestVersion]);
+
+  // Unpublish diagram (remove public image URL)
+  const handleUnpublish = useCallback(async () => {
+    const diagramId = d2Processor.currentDiagramId;
+    if (!diagramId) return;
+    try {
+      const res = await fetch('/api/diagrams/unpublish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ diagramId }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast.error(err.error || 'Unpublish failed');
+        return;
+      }
+      setIsPublished(false);
+      setLastPublishedTitle(null);
+      setLastPublishedRevisionVersion(null);
+      setLastPublishedContentFingerprint(null);
+      toast.success('Diagram unpublished. The public image link no longer works.');
+    } catch (e) {
+      console.error('Unpublish failed:', e);
+      toast.error('Failed to unpublish. Try again.');
+    }
+  }, [d2Processor.currentDiagramId]);
+
+  // Reset publish baseline when switching to a different diagram
+  useEffect(() => {
+    setLastPublishedTitle(null);
+    setLastPublishedRevisionVersion(null);
+    setLastPublishedContentFingerprint(null);
+  }, [diagramId]);
+
+  // Fetch published status when viewing a saved diagram
+  useEffect(() => {
+    const id = diagramId && diagramId !== 'new' ? diagramId : d2Processor.currentDiagramId;
+    if (!id || id === 'new') {
+      setIsPublished(false);
+      setLastPublishedTitle(null);
+      setLastPublishedRevisionVersion(null);
+      setLastPublishedContentFingerprint(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/diagrams/${id}/published`)
+      .then((res) => (res.ok ? res.json() : { published: false }))
+      .then((data: { published?: boolean }) => {
+        if (!cancelled) {
+          const published = !!data.published;
+          setIsPublished(published);
+          if (!published) {
+            setLastPublishedTitle(null);
+            setLastPublishedRevisionVersion(null);
+            setLastPublishedContentFingerprint(null);
+          }
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIsPublished(false);
+          setLastPublishedTitle(null);
+          setLastPublishedRevisionVersion(null);
+          setLastPublishedContentFingerprint(null);
+        }
+      });
+    return () => { cancelled = true; };
+  }, [diagramId, d2Processor.currentDiagramId]);
+
+  // When diagram is published and we have no baseline yet, set baseline from current title/revision/content (e.g. after load)
+  useEffect(() => {
+    if (!isPublished || !d2Processor.currentDiagramId) return;
+    const code = d2Processor.currentD2Code || '';
+    if (lastPublishedTitle === null) {
+      const title = diagramTitle.title?.trim() || 'Diagram';
+      const version = revisionViewer.currentViewingVersion ?? revisionViewer.latestVersion;
+      setLastPublishedTitle(title);
+      setLastPublishedRevisionVersion(version);
+      if (code.length > 0) setLastPublishedContentFingerprint(`${code.length}:${code.slice(0, 80)}`);
+    } else if (lastPublishedContentFingerprint === null && code.length > 0) {
+      setLastPublishedContentFingerprint(`${code.length}:${code.slice(0, 80)}`);
+    }
+  }, [isPublished, d2Processor.currentDiagramId, d2Processor.currentD2Code, lastPublishedTitle, lastPublishedContentFingerprint, diagramTitle.title, revisionViewer.currentViewingVersion, revisionViewer.latestVersion]);
+
+  const showRepublish = useMemo(() => {
+    if (!isPublished || lastPublishedTitle === null) return false;
+    if (lastPublishedRevisionVersion === null && lastPublishedContentFingerprint === null) return false;
+    const title = diagramTitle.title?.trim() || 'Diagram';
+    if (title !== lastPublishedTitle) return true;
+    const currentVersion = revisionViewer.currentViewingVersion ?? revisionViewer.latestVersion;
+    if (currentVersion !== lastPublishedRevisionVersion) return true;
+    if (d2Processor.hasUnsavedChanges) return true;
+    if (lastPublishedContentFingerprint !== null && d2Processor.currentD2Code) {
+      const fp = d2Processor.currentD2Code.length + ':' + d2Processor.currentD2Code.slice(0, 80);
+      if (fp !== lastPublishedContentFingerprint) return true;
+    }
+    return false;
+  }, [isPublished, lastPublishedTitle, lastPublishedRevisionVersion, lastPublishedContentFingerprint, diagramTitle.title, revisionViewer.currentViewingVersion, revisionViewer.latestVersion, d2Processor.hasUnsavedChanges, d2Processor.currentD2Code]);
 
   // Apply a color theme to the current diagram code and persist to DB
   const handleColorThemeApply = useCallback(async (themeId: string, mode: 'light' | 'dark') => {
@@ -1233,7 +1373,13 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 copySuccess={d2Processor.copySuccess}
                 onCopy={() => d2Processor.copyD2Code(viewMode)}
                 onExportSvg={d2Processor.exportSvg}
-                onExportPng={d2Processor.exportPng} onExportDrawio={d2Processor.exportDrawio} onFullscreen={() => setIsFullscreen(true)}
+                onExportPng={d2Processor.exportPng}
+                onExportDrawio={d2Processor.exportDrawio}
+                onPublish={d2Processor.currentDiagramId ? handlePublish : undefined}
+                onUnpublish={d2Processor.currentDiagramId && isPublished ? handleUnpublish : undefined}
+                isPublished={isPublished}
+                showRepublish={showRepublish}
+                onFullscreen={() => setIsFullscreen(true)}
                 diagramTitle={diagramTitle.title}
                 showRevisionNavigator={d2Processor.currentDiagramId !== ''}
                 currentRevisionVersion={revisionViewer.currentViewingVersion}
