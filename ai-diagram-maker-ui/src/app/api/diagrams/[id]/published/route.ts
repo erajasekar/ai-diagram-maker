@@ -29,9 +29,9 @@ export async function GET(
   const db = getPrismaClientWithPublishedDiagram();
   const row = await db.publishedDiagram.findUnique({
     where: { diagramId: diagramId.trim() },
-    select: { isPublic: true },
+    select: { isPublic: true, aspectRatio: true },
   });
 
   const published = !!(row?.isPublic);
-  return NextResponse.json({ published });
+  return NextResponse.json({ published, aspectRatio: row?.aspectRatio ?? null });
 }

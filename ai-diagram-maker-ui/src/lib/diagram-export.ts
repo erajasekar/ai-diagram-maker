@@ -279,7 +279,8 @@ const DEFAULT_PUBLISH_MAX_WIDTH = 2000;
  */
 export const getPngBlobForPublish = async (
   svgContent: string,
-  maxWidth: number = DEFAULT_PUBLISH_MAX_WIDTH
+  maxWidth: number = DEFAULT_PUBLISH_MAX_WIDTH,
+  aspectRatio: AspectRatio = 'original'
 ): Promise<Blob> => {
   const tempContainer = document.createElement('div');
   tempContainer.style.position = 'absolute';
@@ -309,9 +310,41 @@ export const getPngBlobForPublish = async (
       height = rect.height || 600;
     }
 
-    const scale = Math.min(1, maxWidth / width);
-    const canvasWidth = Math.round(width * scale);
-    const canvasHeight = Math.round(height * scale);
+    // Compute canvas dimensions with optional aspect ratio (contain behavior)
+    const aspectRatioConfig = ASPECT_RATIOS.find(r => r.value === aspectRatio);
+    let canvasWidth: number;
+    let canvasHeight: number;
+    let drawWidth: number;
+    let drawHeight: number;
+
+    if (aspectRatioConfig?.ratio) {
+      const targetRatio = aspectRatioConfig.ratio;
+      const base = Math.max(width, height, 800);
+      if (targetRatio > 1) {
+        canvasWidth = base;
+        canvasHeight = base / targetRatio;
+      } else {
+        canvasHeight = base;
+        canvasWidth = base * targetRatio;
+      }
+      const scaleX = canvasWidth / width;
+      const scaleY = canvasHeight / height;
+      const contain = Math.min(scaleX, scaleY);
+      drawWidth = width * contain;
+      drawHeight = height * contain;
+    } else {
+      canvasWidth = width;
+      canvasHeight = height;
+      drawWidth = width;
+      drawHeight = height;
+    }
+
+    // Cap output size for publish
+    const scale = Math.min(1, maxWidth / canvasWidth);
+    canvasWidth = Math.round(canvasWidth * scale);
+    canvasHeight = Math.round(canvasHeight * scale);
+    drawWidth = Math.round(drawWidth * scale);
+    drawHeight = Math.round(drawHeight * scale);
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -331,7 +364,9 @@ export const getPngBlobForPublish = async (
     await new Promise<void>((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
+        const x = Math.round((canvasWidth - drawWidth) / 2);
+        const y = Math.round((canvasHeight - drawHeight) / 2);
+        ctx.drawImage(img, x, y, drawWidth, drawHeight);
         resolve();
       };
       img.onerror = () => reject(new Error('Failed to load SVG as image'));

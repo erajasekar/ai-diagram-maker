@@ -1,8 +1,9 @@
 "use client";
 
 import { Download, ChevronDown, Image as ImageIcon, FileCode, Network } from "lucide-react";
-import { ASPECT_RATIOS, type AspectRatio } from '@/lib/diagram-export';
+import type { AspectRatio } from '@/lib/diagram-export';
 import { isMobileViewport } from '@/lib/breakpoints';
+import { AspectRatioMenuItems } from './AspectRatioMenuItems';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,16 +84,12 @@ export const ExportMenu = ({
             <div className="px-2 py-1.5 text-sm font-medium text-muted-foreground">
               Export as PNG
             </div>
-            {ASPECT_RATIOS.map((ratio) => (
-              <DropdownMenuItem
-                key={ratio.value}
-                onClick={() => onExportPng(ratio.value)}
-                className="cursor-pointer pl-6"
-              >
-                <ImageIcon className="w-4 h-4 mr-2" />
-                {ratio.label}
-              </DropdownMenuItem>
-            ))}
+            <AspectRatioMenuItems
+              value={null}
+              onChange={(ratio) => onExportPng(ratio)}
+              className="cursor-pointer pl-6"
+              showCheckmark={false}
+            />
           </>
         ) : (
           // Desktop layout: Use submenu for PNG options
@@ -104,15 +101,12 @@ export const ExportMenu = ({
             <DropdownMenuSubContent
               className="max-h-[280px] overflow-y-auto w-56"
             >
-              {ASPECT_RATIOS.map((ratio) => (
-                <DropdownMenuItem
-                  key={ratio.value}
-                  onClick={() => onExportPng(ratio.value)}
-                  className="cursor-pointer"
-                >
-                  {ratio.label}
-                </DropdownMenuItem>
-              ))}
+              <AspectRatioMenuItems
+                value={null}
+                onChange={(ratio) => onExportPng(ratio)}
+                className="cursor-pointer"
+                showCheckmark={false}
+              />
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         )}

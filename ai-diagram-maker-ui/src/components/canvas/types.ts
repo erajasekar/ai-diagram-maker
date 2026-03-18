@@ -111,6 +111,10 @@ export interface DiagramCanvasHeaderProps {
     isPublished?: boolean;
     /** When true and published, show Republish button (title or diagram content changed since last publish). */
     showRepublish?: boolean;
+    /** Selected size/aspect ratio for publish/republish (required first publish). */
+    publishAspectRatio?: AspectRatio | null;
+    /** Update the selected publish size/aspect ratio. */
+    onPublishAspectRatioChange?: (aspectRatio: AspectRatio) => void;
     // Diagram title — shown in canvas header, synced with chat panel title
     diagramTitle?: string;
     // Font size — applied directly via toolbar popover

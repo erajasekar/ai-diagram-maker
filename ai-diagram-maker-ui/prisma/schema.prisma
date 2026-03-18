@@ -444,6 +444,7 @@ model PublishedDiagram {
   blobUrl     String   @db.Text
   title       String
   format      String
+  aspectRatio String   @default("original")
   isPublic    Boolean  @default(true)
   publishedAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
