@@ -4,9 +4,9 @@ import { findDiagramById } from '@/prisma/diagramFunctions';
 import { getPrismaClientWithPublishedDiagram } from '@/prisma/db';
 import { storage } from '@/lib/storage';
 import { toImageFilename } from '@/lib/utils/slug';
+import { ASPECT_RATIOS } from '@/lib/diagram-export';
 
 const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
-const ALLOWED_ASPECT_RATIOS = new Set(['original', '1:1', '4:3', '16:9', 'a4-landscape', 'a4-portrait']);
 
 export async function POST(req: Request) {
   const auth = await getUserIdFromRequest();
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Title cannot be empty' }, { status: 400 });
   }
   const aspectRatio = aspectRatioRaw.trim();
-  if (!ALLOWED_ASPECT_RATIOS.has(aspectRatio)) {
+  if (!ASPECT_RATIOS.some((r) => r.value === aspectRatio)) {
     return NextResponse.json({ error: 'Invalid aspectRatio' }, { status: 400 });
   }
 
