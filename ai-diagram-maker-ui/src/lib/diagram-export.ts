@@ -86,202 +86,32 @@ export const exportSvg = (svgContent: string, filename?: string): void => {
   URL.revokeObjectURL(url);
 };
 
-/**
- * Client-side PNG export using canvas
- * Works well for simple diagrams but may fail for complex ones due to security restrictions
- * 
- * @param svgContent - The SVG content to export
- * @param filename - The filename for the exported PNG
- * @param aspectRatio - The aspect ratio for the output (default: 'original')
- */
-export const exportPngClientSide = async (
-  svgContent: string,
-  filename: string,
-  aspectRatio: AspectRatio = 'original'
-): Promise<void> => {
-  // Create a hidden container for SVG to avoid DOM interference
-  const tempContainer = document.createElement('div');
-  tempContainer.style.position = 'absolute';
-  tempContainer.style.left = '-9999px';
-  tempContainer.style.visibility = 'hidden';
-  document.body.appendChild(tempContainer);
-
-  try {
-    // Insert SVG into hidden container
-    tempContainer.innerHTML = svgContent;
-    const svgElement = tempContainer.querySelector('svg');
-
-    if (!svgElement) {
-      throw new Error('Invalid SVG content - no SVG element found');
-    }
-
-    // Inline any external <image> references (icons) as data URIs to avoid
-    // broken icons / CORS issues when rasterizing SVG to canvas.
-    await inlineExternalImagesInSvg(svgElement as SVGSVGElement);
-
-    // Get device pixel ratio for high-DPI displays
-    const devicePixelRatio = window.devicePixelRatio || 1;
-    const scaleFactor = Math.max(devicePixelRatio, 2); // Minimum 2x for crisp images
-
-    // Get original SVG dimensions with multiple fallback strategies
-    let originalSvgWidth: number, originalSvgHeight: number;
-
-    if (svgElement.width?.baseVal?.value && svgElement.height?.baseVal?.value) {
-      originalSvgWidth = svgElement.width.baseVal.value;
-      originalSvgHeight = svgElement.height.baseVal.value;
-    } else if (svgElement.viewBox?.baseVal) {
-      originalSvgWidth = svgElement.viewBox.baseVal.width;
-      originalSvgHeight = svgElement.viewBox.baseVal.height;
-    } else {
-      // Fallback: get computed dimensions
-      const rect = svgElement.getBoundingClientRect();
-      originalSvgWidth = rect.width || 800;
-      originalSvgHeight = rect.height || 600;
-    }
-
-    // Calculate canvas dimensions and SVG scaling based on aspect ratio
-    let canvasWidth: number, canvasHeight: number, scaledSvgWidth: number, scaledSvgHeight: number;
-    const aspectRatioConfig = ASPECT_RATIOS.find(r => r.value === aspectRatio);
-
-    if (aspectRatioConfig?.ratio) {
-      // Use aspect ratio - ensure entire SVG fits within the target ratio
-      const targetRatio = aspectRatioConfig.ratio;
-
-      // Maintain a reasonable canvas size (minimum 400px on smaller dimension)
-      const minDimension = 400;
-      const maxDimension = Math.max(originalSvgWidth, originalSvgHeight, 800);
-
-      if (targetRatio > 1) {
-        // Landscape ratio
-        canvasWidth = maxDimension;
-        canvasHeight = maxDimension / targetRatio;
-        if (canvasHeight < minDimension) {
-          canvasHeight = minDimension;
-          canvasWidth = minDimension * targetRatio;
-        }
-      } else {
-        // Portrait ratio
-        canvasHeight = maxDimension;
-        canvasWidth = maxDimension * targetRatio;
-        if (canvasWidth < minDimension) {
-          canvasWidth = minDimension;
-          canvasHeight = minDimension / targetRatio;
-        }
-      }
-
-      // Calculate how to fit the SVG within the canvas (contain behavior)
-      const scaleX = canvasWidth / originalSvgWidth;
-      const scaleY = canvasHeight / originalSvgHeight;
-      const scale = Math.min(scaleX, scaleY); // Use smaller scale to ensure it fits
-
-      scaledSvgWidth = originalSvgWidth * scale;
-      scaledSvgHeight = originalSvgHeight * scale;
-    } else {
-      // Original size
-      canvasWidth = originalSvgWidth;
-      canvasHeight = originalSvgHeight;
-      scaledSvgWidth = originalSvgWidth;
-      scaledSvgHeight = originalSvgHeight;
-    }
-
-    // Create canvas with high resolution
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-
-    if (!ctx) {
-      throw new Error('Failed to get canvas context');
-    }
-
-    // Set canvas size with high resolution
-    const outputWidth = canvasWidth * scaleFactor;
-    const outputHeight = canvasHeight * scaleFactor;
-
-    canvas.width = outputWidth;
-    canvas.height = outputHeight;
-
-    // Scale the context to match the device pixel ratio
-    ctx.scale(scaleFactor, scaleFactor);
-
-    // Enable high-quality rendering
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-
-    // Fill white background
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-    // Ensure SVG has proper namespace
-    let processedSvgData = new XMLSerializer().serializeToString(svgElement);
-    if (!processedSvgData.includes('xmlns="http://www.w3.org/2000/svg"')) {
-      processedSvgData = processedSvgData.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-    }
-
-    // Create data URL with Base64 encoding (more reliable than blob URL)
-    const dataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(processedSvgData)));
-
-    // Load and draw the image
-    await new Promise<void>((resolve, reject) => {
-      const img = new Image();
-
-      img.onload = function () {
-        try {
-          // Calculate positioning to center the SVG in the canvas
-          const x = (canvasWidth - scaledSvgWidth) / 2;
-          const y = (canvasHeight - scaledSvgHeight) / 2;
-
-          // Draw image centered in the canvas
-          ctx.drawImage(img, x, y, scaledSvgWidth, scaledSvgHeight);
-
-          // Convert to PNG with high quality using toBlob (more reliable than toDataURL)
-          canvas.toBlob(function (blob) {
-            if (!blob) {
-              reject(new Error('Failed to create PNG blob'));
-              return;
-            }
-
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.download = filename;
-            link.href = url;
-            link.click();
-            URL.revokeObjectURL(url);
-
-            console.log(`PNG generated: ${outputWidth}x${outputHeight} pixels (${scaleFactor}x scale) - ${aspectRatioConfig?.label || 'Original Size'}`);
-            resolve();
-          }, 'image/png', 1.0); // Maximum quality
-        } catch (error) {
-          reject(error);
-        }
-      };
-
-      img.onerror = function () {
-        reject(new Error('Failed to load SVG as image'));
-      };
-
-      img.crossOrigin = 'anonymous';
-      img.src = dataUrl;
-    });
-  } finally {
-    // Clean up
-    document.body.removeChild(tempContainer);
-  }
-};
-
-const DEFAULT_PUBLISH_MAX_WIDTH = 2000;
+/** Options for the shared SVG-to-PNG renderer */
+interface RenderSvgToPngOptions {
+  aspectRatio: AspectRatio;
+  /** Scale factor for high-DPI (e.g. devicePixelRatio). Default 1. */
+  scaleFactor?: number;
+  /** Cap output width (for publish). When set, scales down to fit. */
+  maxWidth?: number;
+  /** Min dimension when using aspect ratio (for export). Default 0. */
+  minDimension?: number;
+}
 
 /**
- * Renders SVG to a PNG Blob suitable for publishing (e.g. to /api/diagrams/publish).
- * Caps width at maxWidth to keep file size reasonable; aspect ratio preserved.
- *
- * @param svgContent - The SVG content to render
- * @param maxWidth - Maximum width in pixels (default 2000)
- * @returns Promise resolving to a PNG Blob
+ * Shared core: Renders SVG to a PNG Blob. Used by both export and publish flows.
+ * Runs in the browser (requires DOM and canvas).
  */
-export const getPngBlobForPublish = async (
+async function renderSvgToPngBlob(
   svgContent: string,
-  maxWidth: number = DEFAULT_PUBLISH_MAX_WIDTH,
-  aspectRatio: AspectRatio = 'original'
-): Promise<Blob> => {
+  options: RenderSvgToPngOptions
+): Promise<Blob> {
+  const {
+    aspectRatio,
+    scaleFactor = 1,
+    maxWidth,
+    minDimension = 0,
+  } = options;
+
   const tempContainer = document.createElement('div');
   tempContainer.style.position = 'absolute';
   tempContainer.style.left = '-9999px';
@@ -310,8 +140,7 @@ export const getPngBlobForPublish = async (
       height = rect.height || 600;
     }
 
-    // Compute canvas dimensions with optional aspect ratio (contain behavior)
-    const aspectRatioConfig = ASPECT_RATIOS.find(r => r.value === aspectRatio);
+    const aspectRatioConfig = ASPECT_RATIOS.find((r) => r.value === aspectRatio);
     let canvasWidth: number;
     let canvasHeight: number;
     let drawWidth: number;
@@ -319,14 +148,24 @@ export const getPngBlobForPublish = async (
 
     if (aspectRatioConfig?.ratio) {
       const targetRatio = aspectRatioConfig.ratio;
-      const base = Math.max(width, height, 800);
+      const maxDimension = Math.max(width, height, 800);
+
       if (targetRatio > 1) {
-        canvasWidth = base;
-        canvasHeight = base / targetRatio;
+        canvasWidth = maxDimension;
+        canvasHeight = maxDimension / targetRatio;
+        if (minDimension > 0 && canvasHeight < minDimension) {
+          canvasHeight = minDimension;
+          canvasWidth = minDimension * targetRatio;
+        }
       } else {
-        canvasHeight = base;
-        canvasWidth = base * targetRatio;
+        canvasHeight = maxDimension;
+        canvasWidth = maxDimension * targetRatio;
+        if (minDimension > 0 && canvasWidth < minDimension) {
+          canvasWidth = minDimension;
+          canvasHeight = minDimension / targetRatio;
+        }
       }
+
       const scaleX = canvasWidth / width;
       const scaleY = canvasHeight / height;
       const contain = Math.min(scaleX, scaleY);
@@ -339,12 +178,23 @@ export const getPngBlobForPublish = async (
       drawHeight = height;
     }
 
-    // Cap output size for publish
-    const scale = Math.min(1, maxWidth / canvasWidth);
-    canvasWidth = Math.round(canvasWidth * scale);
-    canvasHeight = Math.round(canvasHeight * scale);
-    drawWidth = Math.round(drawWidth * scale);
-    drawHeight = Math.round(drawHeight * scale);
+    if (maxWidth !== undefined && maxWidth > 0 && canvasWidth > maxWidth) {
+      const scale = maxWidth / canvasWidth;
+      canvasWidth = Math.round(canvasWidth * scale);
+      canvasHeight = Math.round(canvasHeight * scale);
+      drawWidth = Math.round(drawWidth * scale);
+      drawHeight = Math.round(drawHeight * scale);
+    } else if (scaleFactor !== 1) {
+      canvasWidth = Math.round(canvasWidth * scaleFactor);
+      canvasHeight = Math.round(canvasHeight * scaleFactor);
+      drawWidth = Math.round(drawWidth * scaleFactor);
+      drawHeight = Math.round(drawHeight * scaleFactor);
+    } else {
+      canvasWidth = Math.round(canvasWidth);
+      canvasHeight = Math.round(canvasHeight);
+      drawWidth = Math.round(drawWidth);
+      drawHeight = Math.round(drawHeight);
+    }
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -352,6 +202,8 @@ export const getPngBlobForPublish = async (
 
     canvas.width = canvasWidth;
     canvas.height = canvasHeight;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = 'white';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
@@ -359,7 +211,9 @@ export const getPngBlobForPublish = async (
     if (!processedSvgData.includes('xmlns="http://www.w3.org/2000/svg"')) {
       processedSvgData = processedSvgData.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
     }
-    const dataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(processedSvgData)));
+    const dataUrl =
+      'data:image/svg+xml;base64,' +
+      btoa(unescape(encodeURIComponent(processedSvgData)));
 
     await new Promise<void>((resolve, reject) => {
       const img = new Image();
@@ -384,6 +238,61 @@ export const getPngBlobForPublish = async (
   } finally {
     document.body.removeChild(tempContainer);
   }
+}
+
+/**
+ * Client-side PNG export using canvas.
+ * Works well for simple diagrams but may fail for complex ones due to security restrictions.
+ *
+ * @param svgContent - The SVG content to export
+ * @param filename - The filename for the exported PNG
+ * @param aspectRatio - The aspect ratio for the output (default: 'original')
+ */
+export const exportPngClientSide = async (
+  svgContent: string,
+  filename: string,
+  aspectRatio: AspectRatio = 'original'
+): Promise<void> => {
+  const scaleFactor = Math.max(window.devicePixelRatio || 1, 2);
+  const blob = await renderSvgToPngBlob(svgContent, {
+    aspectRatio,
+    scaleFactor,
+    minDimension: 400,
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = url;
+  link.click();
+  URL.revokeObjectURL(url);
+
+  const aspectRatioConfig = ASPECT_RATIOS.find((r) => r.value === aspectRatio);
+  console.log(
+    `PNG generated (${scaleFactor}x scale) - ${aspectRatioConfig?.label ?? 'Original Size'}`
+  );
+};
+
+const DEFAULT_PUBLISH_MAX_WIDTH = 2000;
+
+/**
+ * Renders SVG to a PNG Blob suitable for publishing (e.g. to /api/diagrams/publish).
+ * Caps width at maxWidth to keep file size reasonable; aspect ratio preserved.
+ *
+ * @param svgContent - The SVG content to render
+ * @param maxWidth - Maximum width in pixels (default 2000)
+ * @param aspectRatio - The aspect ratio for the output
+ * @returns Promise resolving to a PNG Blob
+ */
+export const getPngBlobForPublish = async (
+  svgContent: string,
+  maxWidth: number = DEFAULT_PUBLISH_MAX_WIDTH,
+  aspectRatio: AspectRatio = 'original'
+): Promise<Blob> => {
+  return renderSvgToPngBlob(svgContent, {
+    aspectRatio,
+    maxWidth,
+  });
 };
 
 /**
