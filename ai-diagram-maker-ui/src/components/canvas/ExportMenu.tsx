@@ -1,16 +1,12 @@
 "use client";
 
-import { Download, ChevronDown, Image as ImageIcon, FileCode, Network } from "lucide-react";
-import type { AspectRatio } from '@/lib/diagram-export';
-import { isMobileViewport } from '@/lib/breakpoints';
-import { AspectRatioMenuItems } from './AspectRatioMenuItems';
+import { useState } from "react";
+import { Download, ChevronDown, FileCode, Network } from "lucide-react";
+import { ASPECT_RATIOS, type AspectRatio } from "@/lib/diagram-export";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
@@ -19,8 +15,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Button } from '@/components/ui/button';
-import { useState, useEffect } from 'react';
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { AspectRatioVisualIcon } from "./AspectRatioVisualIcon";
 
 interface ExportMenuProps {
   onExportSvg: () => void;
@@ -31,9 +28,9 @@ interface ExportMenuProps {
 }
 
 /**
- * Reusable export menu component for diagram export functionality
- * Provides SVG, PNG, and Draw.io export with multiple aspect ratio options for PNG
- * On mobile, PNG options are shown inline instead of in a submenu for better UX
+ * Reusable export menu component for diagram export functionality.
+ * Provides SVG, PNG, and Draw.io export with inline size icons for PNG
+ * (matching the publish image dropdown UX).
  */
 export const ExportMenu = ({
   onExportSvg,
@@ -42,80 +39,75 @@ export const ExportMenu = ({
   variant = "ghost",
   size = "sm"
 }: ExportMenuProps) => {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    const checkIfMobile = () => {
-      setIsMobile(isMobileViewport());
-    };
-
-    checkIfMobile();
-    window.addEventListener('resize', checkIfMobile);
-
-    return () => window.removeEventListener('resize', checkIfMobile);
-  }, []);
+  const handleExportPng = (ratio: AspectRatio) => {
+    onExportPng(ratio);
+    setIsOpen(false);
+  };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant={variant}
-              size={size}
-            >
+            <Button variant={variant} size={size}>
               <Download className="w-4 h-4 mr-1" />
               <ChevronDown className="w-3 h-3" />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="bottom"><p>Export diagram</p></TooltipContent>
+        <TooltipContent side="bottom">
+          <p>Export diagram</p>
+        </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-48 md:w-56" sideOffset={5}>
+      <DropdownMenuContent align="end" className="w-52" sideOffset={5}>
+        {/* ── SVG ── */}
         <DropdownMenuItem onClick={onExportSvg} className="cursor-pointer">
           <FileCode className="w-4 h-4 mr-2" />
           Export as SVG
         </DropdownMenuItem>
 
-        {isMobile ? (
-          // Mobile layout: Show PNG options directly in the menu
-          <>
-            <DropdownMenuSeparator />
-            <div className="px-2 py-1.5 text-sm font-medium text-muted-foreground">
-              Export as PNG
-            </div>
-            <AspectRatioMenuItems
-              value={null}
-              onChange={(ratio) => onExportPng(ratio)}
-              className="cursor-pointer pl-6"
-              showCheckmark={false}
-            />
-          </>
-        ) : (
-          // Desktop layout: Use submenu for PNG options
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="cursor-pointer">
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Export as PNG
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent
-              className="max-h-[280px] overflow-y-auto w-56"
-            >
-              <AspectRatioMenuItems
-                value={null}
-                onChange={(ratio) => onExportPng(ratio)}
-                className="cursor-pointer"
-                showCheckmark={false}
-              />
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        )}
+        <DropdownMenuSeparator />
 
-        {/* Draw.io export option */}
+        {/* ── PNG (inline size icons) ── */}
+        <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          Export as PNG
+        </div>
+        <div className="px-2 pb-2 flex flex-wrap gap-1.5">
+          {ASPECT_RATIOS.map((ratio) => (
+            <Tooltip key={ratio.value}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => handleExportPng(ratio.value)}
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-md transition-colors",
+                    "w-8 h-8 shrink-0",
+                    "hover:bg-accent hover:text-accent-foreground",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "text-muted-foreground"
+                  )}
+                  aria-label={ratio.label}
+                >
+                  <AspectRatioVisualIcon value={ratio.value} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs">
+                {ratio.label}
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
+
+        {/* ── Draw.io ── */}
         {onExportDrawio && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onExportDrawio} className="cursor-pointer">
+            <DropdownMenuItem
+              onClick={onExportDrawio}
+              className="cursor-pointer"
+            >
               <Network className="w-4 h-4 mr-2" />
               Export as Draw.io
             </DropdownMenuItem>
