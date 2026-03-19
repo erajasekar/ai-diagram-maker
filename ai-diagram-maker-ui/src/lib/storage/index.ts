@@ -1,7 +1,8 @@
+import { config } from '@/lib/config';
 import type { StorageProvider } from './types';
 
 function createStorageProvider(): StorageProvider {
-  const provider = process.env.STORAGE_PROVIDER ?? 'local';
+  const provider = config.imageStorage.provider;
   switch (provider) {
     case 'vercel-blob': {
       // eslint-disable-next-line @typescript-eslint/no-require-imports

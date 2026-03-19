@@ -220,6 +220,7 @@ MAX_REQUESTS_PER_DAY_PER_FINGERPRINT  # Default: 10
 NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY  # Default: 3
 NEXT_PUBLIC_D2_LAYOUT              # "dagre" | "elk" (default: dagre)
 NEXT_PUBLIC_D2_THEME               # "0" (default)
+IMAGE_STORAGE_PROVIDER             # "local" | "vercel-blob" | "cloudflare-r2" (default: local). For vercel-blob, set BLOB_READ_WRITE_TOKEN (used automatically by @vercel/blob).
 ```
 
 Use `npm run validate-config` to check your environment setup.

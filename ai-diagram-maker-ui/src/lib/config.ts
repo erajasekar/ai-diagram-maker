@@ -80,6 +80,9 @@ interface EnvironmentConfig {
 
   // PNG Export via headless browser (server-side SVG-to-PNG)
   BROWSERLESS_URL?: string;
+
+  // Image storage for published diagram PNGs (server-side only)
+  IMAGE_STORAGE_PROVIDER: 'local' | 'vercel-blob' | 'cloudflare-r2';
 }
 
 // Configuration validation errors
@@ -190,6 +193,8 @@ function loadConfig(): EnvironmentConfig {
       NEXT_PUBLIC_ICON_SEARCH_SERVER_URL: undefined,
 
       BROWSERLESS_URL: undefined,
+
+      IMAGE_STORAGE_PROVIDER: 'local',
     };
   }
 
@@ -286,6 +291,13 @@ function loadConfig(): EnvironmentConfig {
     NEXT_PUBLIC_ICON_SEARCH_SERVER_URL: process.env.NEXT_PUBLIC_ICON_SEARCH_SERVER_URL,
 
     BROWSERLESS_URL: process.env.BROWSERLESS_URL,
+
+    IMAGE_STORAGE_PROVIDER: validateEnum(
+      'IMAGE_STORAGE_PROVIDER',
+      process.env.IMAGE_STORAGE_PROVIDER,
+      ['local', 'vercel-blob', 'cloudflare-r2'] as const,
+      'local'
+    ),
   };
 }
 
@@ -548,6 +560,14 @@ class ConfigProxy {
       serverUrl: cfg.ICON_SEARCH_SERVER_URL,
       apiKey: cfg.ICON_SEARCH_API_KEY,
       publicServerUrl: cfg.NEXT_PUBLIC_ICON_SEARCH_SERVER_URL,
+    };
+  }
+
+  // Image storage (published diagram PNGs; server-side only)
+  get imageStorage() {
+    const cfg = getConfig();
+    return {
+      provider: cfg.IMAGE_STORAGE_PROVIDER,
     };
   }
 }
