@@ -153,7 +153,7 @@ Use \`style.fill\` at the root level or on individual nodes instead.
 **Style Properties** — never use as a node ID or class field name:
 \`style\`, \`source-arrowhead\`, \`target-arrowhead\`, \`opacity\`, \`stroke\`, \`fill\`, \`fill-pattern\`, \`stroke-width\`, \`stroke-dash\`, \`border-radius\`, \`font\`, \`font-size\`, \`font-color\`, \`bold\`, \`italic\`, \`underline\`, \`text-transform\`, \`shadow\`, \`multiple\`, \`double-border\`, \`3d\`, \`animated\`, \`filled\`
 
-**Also reserved shape names** (cannot be used as standalone node IDs): \`class\`
+**Also reserved shape names** (cannot be used as standalone node IDs): \`class\`, \`step\` — use a different ID and set \`shape: step\` when you need the step shape.
 
 #### Naming Strategy for Conflicting Names
 
@@ -168,6 +168,8 @@ When a concept name matches a reserved keyword, prepend a domain noun or append 
 | \`direction\` | \`flow_direction\`, \`data_direction\` |
 | \`label\` | \`display_label\`, \`node_label\` |
 | \`fill\` | \`fill_color\`, \`bg_color\` |
+| \`stroke\` | \`border_stroke\`, \`outline_stroke\`, \`node_outline\` |
+| \`step\` | \`process_step\`, \`workflow_step\`, \`phase_step\` |
 | \`class\` | \`entity_class\`, \`java_class\`, \`uml_class\` |
 
 \`\`\`d2
@@ -205,6 +207,23 @@ process_steps: "Step-by-Step Process" {
 app_layers: "Application Layers" {
   web: "Web Tier"
   api: "API Tier"
+}
+
+# ❌ WRONG — \`stroke\` and \`step\` are reserved; cannot be node/container IDs
+stroke: "Border / outline" {
+  shape: rectangle
+}
+step: "Setup phase" {
+  shape: step
+}
+
+# ✅ CORRECT — use safe IDs; apply colors with \`style.stroke\`, shape with \`shape: step\`
+outline_node: "Border / outline" {
+  shape: rectangle
+  style.stroke: "${palette.primaryStroke}"
+}
+setup_phase: "Setup phase" {
+  shape: step
 }
 \`\`\`
 
@@ -1327,7 +1346,7 @@ direction: right
 ## 11. Quality Checklist
 
 Before finalizing D2 code, verify:
-- [ ] **MANDATORY**: No reserved D2 keywords used as node IDs, container IDs, or class field names — see "Reserved Keywords" in Section 1 for the full list and alternatives
+- [ ] **MANDATORY**: No reserved D2 keywords used as node IDs, container IDs, or class field names — see "Reserved Keywords" in Section 1 for the full list and alternatives (includes \`stroke\`, \`step\`, and other style/shape names)
 - [ ] **MANDATORY**: Every node label is wrapped in double quotes — \`node_id: "Label"\` not \`node_id: Label\`
 - [ ] **MANDATORY**: All nodes have semantic colors from the Active Color Palette
 - [ ] **MANDATORY**: Diagrams with >8 shapes use labeled containers to group elements by semantic role (Actors, Process Steps, Decisions, Outcomes, etc.)

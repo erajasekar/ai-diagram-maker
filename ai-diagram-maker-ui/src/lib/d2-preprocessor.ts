@@ -116,6 +116,91 @@ function renameStructuralKeywordContainers(code: string): string {
 }
 
 /**
+ * Keywords that are valid D2 style keys or shape names but must not be used as
+ * standalone node/container IDs. Unlike STRUCTURAL_KEYWORDS, legitimate uses
+ * include lines like `stroke: red` inside a style map — those must stay untouched.
+ */
+const RESERVED_STYLE_SHAPE_NODE_IDS = ['stroke', 'step'] as const;
+
+/**
+ * For `stroke: … {` / `step: … {` on one line: treat the value before `{` as a style
+ * literal (do not rename) when it looks like a color — hex or a single lowercase
+ * word (named CSS colors: red, aliceblue, …). No hardcoded color list; mistaken
+ * node IDs should use quoted labels or mixed-case / multi-token names per LLM rules.
+ */
+function shouldRenameStrokeStepNodeValue(betweenColonAndBrace: string): boolean {
+  const inner = betweenColonAndBrace.trim();
+  if (inner === '') return false;
+  if (/^#[0-9a-fA-F]{3,8}$/i.test(inner)) return false;
+  if (/^[a-z]+$/.test(inner)) return false;
+  return true;
+}
+
+/**
+ * True when `keyword` is used as a node/container ID on this line (not as a style value).
+ */
+function lineUsesKeywordAsNodeId(line: string, keyword: string): boolean {
+  if (line.trimStart().startsWith('#')) return false;
+  const idStart = new RegExp(`^\\s*${keyword}\\s*:`);
+  if (!idStart.test(line)) return false;
+  // Quoted label after colon — always a mistaken node id (style uses style.stroke, not stroke: "...")
+  if (new RegExp(`^\\s*${keyword}\\s*:\\s*"`).test(line)) return true;
+  const braceIdx = line.indexOf('{');
+  if (braceIdx === -1) return false;
+  const colonIdx = line.indexOf(':');
+  const afterColon = line.slice(colonIdx + 1, braceIdx);
+  return shouldRenameStrokeStepNodeValue(afterColon);
+}
+
+/**
+ * Rule 1b — Rename `stroke` and `step` when used as node/container IDs.
+ *
+ * `stroke` and `step` are reserved as style property and shape names. When the LLM
+ * declares `stroke: "Something" {` or `step: "Phase 1" {`, D2 mis-parses or fails.
+ * One-line `stroke: <color> {` / `step: <color> {` is left unchanged when `<color>` is
+ * hex (`#rgb`) or a single lowercase word (named colors in `style: { }` blocks).
+ */
+function renameReservedStyleShapeNodeIds(code: string): string {
+  const lines = code.split('\n');
+
+  const renamedKeywords = new Set<string>();
+  for (const line of lines) {
+    for (const kw of RESERVED_STYLE_SHAPE_NODE_IDS) {
+      if (lineUsesKeywordAsNodeId(line, kw)) renamedKeywords.add(kw);
+    }
+  }
+
+  if (renamedKeywords.size === 0) return code;
+
+  const refRegexes = new Map<string, RegExp>();
+  for (const kw of renamedKeywords) {
+    refRegexes.set(kw, new RegExp(`(?<![a-zA-Z0-9_])${kw}(?![a-zA-Z0-9_])`, 'g'));
+  }
+
+  return lines
+    .map((line) => {
+      if (line.trimStart().startsWith('#')) return line;
+
+      let result = line;
+      for (const kw of RESERVED_STYLE_SHAPE_NODE_IDS) {
+        if (!lineUsesKeywordAsNodeId(line, kw)) continue;
+        const declRe = new RegExp(`^(\\s*)${kw}(\\s*):`);
+        result = result.replace(declRe, (_, indent: string, space: string) => `${indent}${kw}_container${space}:`);
+      }
+
+      if (/->|<->|<-/.test(result)) {
+        for (const [kw, re] of refRegexes) {
+          re.lastIndex = 0;
+          result = result.replace(re, `${kw}_container`);
+        }
+      }
+
+      return result;
+    })
+    .join('\n');
+}
+
+/**
  * Rule 2 — Escape unescaped double quotes inside double-quoted label strings.
  *
  * Processes line by line. For each line it:
@@ -308,6 +393,7 @@ function balanceUnclosedBraces(code: string): string {
 export function preprocessD2Code(d2Code: string, isStreaming = false): string {
   let processed = d2Code;
   processed = renameStructuralKeywordContainers(processed);
+  processed = renameReservedStyleShapeNodeIds(processed);
   processed = escapeUnescapedInnerQuotes(processed);
   processed = sanitizeDollarSigns(processed);
   if (!isStreaming) {
