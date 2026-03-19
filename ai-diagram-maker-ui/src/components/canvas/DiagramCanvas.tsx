@@ -1,20 +1,13 @@
 "use client";
 
-import { Copy, Eye, Link2Off, Share2 } from "lucide-react";
+import { Copy, Eye } from "lucide-react";
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
 import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
 import { DiagramCanvasToolbar } from './DiagramCanvasToolbar';
-import type { AspectRatio } from '@/lib/diagram-export';
-import { AspectRatioMenuItems } from './AspectRatioMenuItems';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { PublishControl } from './PublishControl';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,
@@ -169,6 +162,7 @@ export const DiagramCanvasHeader = ({
   showRepublish = false,
   publishAspectRatio = null,
   onPublishAspectRatioChange,
+  publishedUrl = null,
   diagramTitle = 'New Diagram',
   showRevisionNavigator = false,
   currentRevisionVersion = 1,
@@ -199,61 +193,19 @@ export const DiagramCanvasHeader = ({
     !!onFontSizeChange
   );
 
-  const canOpenPublishMenu = (isPublished ? showRepublish : true) && !!onPublish;
-  const publishActionLabel = isPublished ? 'Republish' : 'Publish';
-  const publishActionEnabled = !!publishAspectRatio;
-
-  const renderPublishMenu = (opts: { buttonClassName?: string; iconClassName: string }) => {
-    if (!compiledSvg || !canOpenPublishMenu) return null;
-    return (
-      <DropdownMenu>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button onClick={(e) => e.preventDefault()} variant="ghost" size="icon" className={opts.buttonClassName}>
-                <Share2 className={opts.iconClassName} />
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom"><p>{publishActionLabel}</p></TooltipContent>
-        </Tooltip>
-        <DropdownMenuContent align="end" className="w-56" sideOffset={5}>
-          <div className="px-2 py-1.5 text-sm font-medium text-muted-foreground">Size</div>
-          <AspectRatioMenuItems
-            value={publishAspectRatio}
-            onChange={(ratio) => onPublishAspectRatioChange?.(ratio)}
-            keepOpenOnSelect
-          />
-          <DropdownMenuSeparator />
-          <div className="p-2">
-            <Button
-              type="button"
-              className="w-full"
-              disabled={!publishActionEnabled}
-              onClick={() => onPublish?.()}
-            >
-              {publishActionLabel}
-            </Button>
-          </div>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  };
-
-  const renderPublishButtons = (opts: { buttonClassName?: string; iconClassName: string }) => (
-    <>
-      {renderPublishMenu(opts)}
-      {compiledSvg && isPublished && onUnpublish && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button onClick={() => onUnpublish()} variant="ghost" size="icon" className={opts.buttonClassName}>
-              <Link2Off className={opts.iconClassName} />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom"><p>Unpublish</p></TooltipContent>
-        </Tooltip>
-      )}
-    </>
+  const renderPublishControl = (opts: { buttonClassName?: string; iconClassName?: string }) => (
+    <PublishControl
+      compiledSvg={compiledSvg}
+      isPublished={isPublished}
+      showRepublish={showRepublish}
+      publishAspectRatio={publishAspectRatio}
+      publishedUrl={publishedUrl}
+      onPublishAspectRatioChange={onPublishAspectRatioChange}
+      onPublish={onPublish}
+      onUnpublish={onUnpublish}
+      buttonClassName={opts.buttonClassName}
+      iconClassName={opts.iconClassName}
+    />
   );
 
   return (
@@ -310,7 +262,7 @@ export const DiagramCanvasHeader = ({
                 </TooltipTrigger>
                 <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
               </Tooltip>
-              {renderPublishButtons({ buttonClassName: "h-8 w-8", iconClassName: "w-3.5 h-3.5" })}
+              {renderPublishControl({ buttonClassName: "h-8 w-8", iconClassName: "w-3.5 h-3.5" })}
               {compiledSvg && (
                 <>
                   <ExportMenu
@@ -393,7 +345,7 @@ export const DiagramCanvasHeader = ({
                 </TooltipTrigger>
                 <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
               </Tooltip>
-              {renderPublishButtons({ iconClassName: "w-4 h-4" })}
+              {renderPublishControl({ iconClassName: "w-4 h-4" })}
               {compiledSvg && (
                 <>
                   <ExportMenu

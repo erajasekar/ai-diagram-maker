@@ -2,10 +2,12 @@ import { NextResponse } from 'next/server';
 import { getUserIdFromRequest } from '@/lib/server/unified-auth';
 import { findDiagramById } from '@/prisma/diagramFunctions';
 import { getPrismaClientWithPublishedDiagram } from '@/prisma/db';
+import { toImageFilename } from '@/lib/utils/slug';
 
 /**
  * GET /api/diagrams/[id]/published
  * Returns whether the diagram is currently published (isPublic). Auth required; only for own diagram.
+ * Also returns the public URL if published, reconstructed from stored title.
  */
 export async function GET(
   _req: Request,
@@ -29,9 +31,20 @@ export async function GET(
   const db = getPrismaClientWithPublishedDiagram();
   const row = await db.publishedDiagram.findUnique({
     where: { diagramId: diagramId.trim() },
-    select: { isPublic: true, aspectRatio: true },
+    select: { isPublic: true, aspectRatio: true, title: true },
   });
 
   const published = !!(row?.isPublic);
-  return NextResponse.json({ published, aspectRatio: row?.aspectRatio ?? null });
+
+  let publicUrl: string | null = null;
+  if (published && row?.title) {
+    const baseUrl =
+      process.env.NEXT_PUBLIC_APP_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+      'http://localhost:3000';
+    const slug = toImageFilename(row.title);
+    publicUrl = `${baseUrl}/img/${diagramId.trim()}/${slug}`;
+  }
+
+  return NextResponse.json({ published, aspectRatio: row?.aspectRatio ?? null, publicUrl });
 }

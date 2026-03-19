@@ -82,6 +82,8 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
   const [publishAspectRatio, setPublishAspectRatio] = useState<AspectRatio | null>(null);
+  /** Full public URL of the published image — populated after publish or on load for already-published diagrams. */
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
   /** Baseline at last publish/republish — Republish only shown when title or content differs from this. */
   const [lastPublishedTitle, setLastPublishedTitle] = useState<string | null>(null);
   const [lastPublishedRevisionVersion, setLastPublishedRevisionVersion] = useState<number | null>(null);
@@ -477,12 +479,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       }
       const { publicUrl } = (await res.json()) as { publicUrl: string };
       setIsPublished(true);
+      setPublishedUrl(publicUrl);
       setLastPublishedTitle(title);
       setLastPublishedRevisionVersion(revisionViewer.currentViewingVersion ?? revisionViewer.latestVersion);
       const code = d2Processor.currentD2Code || '';
       setLastPublishedContentFingerprint(`${code.length}:${code.slice(0, 80)}`);
       await navigator.clipboard.writeText(publicUrl);
-      toast.success('Public image link copied to clipboard');
     } catch (e) {
       console.error('Publish failed:', e);
       toast.error('Failed to publish. Try again.');
@@ -505,10 +507,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         return;
       }
       setIsPublished(false);
+      setPublishedUrl(null);
       setLastPublishedTitle(null);
       setLastPublishedRevisionVersion(null);
       setLastPublishedContentFingerprint(null);
-      toast.success('Diagram unpublished. The public image link no longer works.');
     } catch (e) {
       console.error('Unpublish failed:', e);
       toast.error('Failed to unpublish. Try again.');
@@ -521,6 +523,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     setLastPublishedRevisionVersion(null);
     setLastPublishedContentFingerprint(null);
     setPublishAspectRatio(null);
+    setPublishedUrl(null);
   }, [diagramId]);
 
   // Fetch published status when viewing a saved diagram
@@ -528,6 +531,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     const id = diagramId && diagramId !== 'new' ? diagramId : d2Processor.currentDiagramId;
     if (!id || id === 'new') {
       setIsPublished(false);
+      setPublishedUrl(null);
       setLastPublishedTitle(null);
       setLastPublishedRevisionVersion(null);
       setLastPublishedContentFingerprint(null);
@@ -536,11 +540,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     let cancelled = false;
     fetch(`/api/diagrams/${id}/published`)
       .then((res) => (res.ok ? res.json() : { published: false }))
-      .then((data: { published?: boolean; aspectRatio?: AspectRatio | null }) => {
+      .then((data: { published?: boolean; aspectRatio?: AspectRatio | null; publicUrl?: string | null }) => {
         if (!cancelled) {
           const published = !!data.published;
           setIsPublished(published);
           if (data.aspectRatio) setPublishAspectRatio(data.aspectRatio);
+          setPublishedUrl(data.publicUrl ?? null);
           if (!published) {
             setLastPublishedTitle(null);
             setLastPublishedRevisionVersion(null);
@@ -551,6 +556,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       .catch(() => {
         if (!cancelled) {
           setIsPublished(false);
+          setPublishedUrl(null);
           setLastPublishedTitle(null);
           setLastPublishedRevisionVersion(null);
           setLastPublishedContentFingerprint(null);
@@ -1390,6 +1396,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 showRepublish={showRepublish}
                 publishAspectRatio={publishAspectRatio}
                 onPublishAspectRatioChange={setPublishAspectRatio}
+                publishedUrl={publishedUrl}
                 onFullscreen={() => setIsFullscreen(true)}
                 diagramTitle={diagramTitle.title}
                 showRevisionNavigator={d2Processor.currentDiagramId !== ''}

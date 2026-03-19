@@ -115,6 +115,8 @@ export interface DiagramCanvasHeaderProps {
     publishAspectRatio?: AspectRatio | null;
     /** Update the selected publish size/aspect ratio. */
     onPublishAspectRatioChange?: (aspectRatio: AspectRatio) => void;
+    /** Full public URL of the published image (available after first publish or on load for already-published diagrams). */
+    publishedUrl?: string | null;
     // Diagram title — shown in canvas header, synced with chat panel title
     diagramTitle?: string;
     // Font size — applied directly via toolbar popover
