@@ -47,7 +47,7 @@ The diagram shows [explanation of how the file content was interpreted and repre
 
 ### Basic Syntax Rules
 - **Nodes**: Simply declare them: `node_name` or `node_name: Label`
-- **Connections**: Use arrows: `source -> target` or `source -> target: "label"`
+- **Connections**: Use arrows: `source -> target` or `source -> target: "label"`. The target must be ONLY a node/container ID — never chain `.style.stroke` or any property to it. For edge styling, use: `source -> target: "label" { style.stroke: value }`
 - **Bidirectional**: Use `<->` for bidirectional connections
 - **Comments**: Use `#` for single-line comments
 - **Styling**: Use dot notation: `node.style.fill: red`
@@ -112,10 +112,26 @@ database.style.stroke: "#666666"    # Consistent stroke
 - `--` Undirected line
 
 ### Connection Styling
+
+**CRITICAL**: The target of a connection arrow must be ONLY a node/container ID. Never chain `.style.stroke` or any style property to the target.
+
 ```d2
-connection.style.stroke: "#666666"     # Consistent stroke color
-connection.style.stroke-width: 3
-connection.style.stroke-dash: 5
+# ✅ CORRECT — edge styling uses a block after the label
+frontend -> api: "HTTP requests" {
+  style.stroke: "#666666"
+  style.stroke-width: 2
+}
+
+# ✅ CORRECT — glob to style all edges (optional)
+(* -> *)[*]: {
+  style.stroke: "#666666"
+}
+
+# ❌ WRONG — never chain .style to the target
+frontend -> api.style.stroke: "#718096"
+
+# ❌ WRONG — target must be a node ID only
+api -> data_layer.redis.style.stroke: "#718096"
 ```
 
 ## 4. Styling Guidelines
@@ -814,6 +830,12 @@ For sequence diagrams, apply contextual colors to all participants:
 - ❌ `node.shape = circle` (wrong assignment)
 - ✅ `node.shape: circle`
 
+### Connection Target Must Be Node ID Only
+Never chain `.style.stroke` or any style property to the connection target. D2 interprets `a -> b.style.stroke: "#718096"` as an invalid target.
+
+- ❌ `frontend -> api.style.stroke: "#718096"`
+- ✅ `frontend -> api: "requests" { style.stroke: "#666666" }`
+
 ### Naming Conventions
 - Use descriptive names: `user_authentication` not `ua`
 - Avoid spaces in IDs: `api_gateway` not `api gateway`
@@ -896,6 +918,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: Related components use similar color families
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
 - [ ] **MANDATORY**: No `icon` properties on any node — icons are added automatically by the application in post-processing
+- [ ] **MANDATORY**: Connection targets are node IDs only — no `.style.stroke` or other properties chained to the target; use `source -> target: "label" { style.stroke: x }` for edge styling
 - [ ] Connections have meaningful labels
 - [ ] Colors are semantic and reflect component relationships
 - [ ] Layout direction supports readability

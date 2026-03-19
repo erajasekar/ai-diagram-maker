@@ -76,7 +76,7 @@ The diagram shows [explanation of how the file content was interpreted and repre
 
 ### Basic Syntax Rules
 - **Nodes**: Simply declare them: \`node_name\` or \`node_name: Label\`
-- **Connections**: Use arrows: \`source -> target\` or \`source -> target: "label"\`
+- **Connections**: Use arrows: \`source -> target\` or \`source -> target: "label"\`. The target must be ONLY a node/container ID — never chain \`.style.stroke\` or any property to it. For edge styling, use: \`source -> target: "label" { style.stroke: value }\`
 - **Bidirectional**: Use \`<->\` for bidirectional connections
 - **Comments**: Use \`#\` for single-line comments
 - **Styling**: Use dot notation: \`node.style.fill: red\`
@@ -307,10 +307,26 @@ database.style.stroke: "${palette.successStroke}"
 - \`--\` Undirected line
 
 ### Connection Styling
+
+**CRITICAL**: The target of a connection arrow must be ONLY a node/container ID. Never chain \`.style.stroke\` or any style property to the target.
+
 \`\`\`d2
-connection.style.stroke: "${palette.edgeColor}"
-connection.style.stroke-width: 3
-connection.style.stroke-dash: 5
+# ✅ CORRECT — edge styling uses a block after the label
+frontend -> api: "HTTP requests" {
+  style.stroke: "${palette.edgeColor}"
+  style.stroke-width: 2
+}
+
+# ✅ CORRECT — glob to style all edges (optional)
+(* -> *)[*]: {
+  style.stroke: "${palette.edgeColor}"
+}
+
+# ❌ WRONG — never chain .style to the target
+frontend -> api.style.stroke: "#718096"
+
+# ❌ WRONG — target must be a node ID only
+api -> data_layer.redis.style.stroke: "#718096"
 \`\`\`
 
 ### Avoiding Redundant Parallel Edges
@@ -1228,6 +1244,12 @@ For sequence diagrams, apply semantic colors to all participants:
 - ❌ \`node.shape = circle\` (wrong assignment)
 - ✅ \`node.shape: circle\`
 
+### Connection Target Must Be Node ID Only
+Never chain \`.style.stroke\` or any style property to the connection target. D2 interprets \`a -> b.style.stroke: "#718096"\` as an invalid target.
+
+- ❌ \`frontend -> api.style.stroke: "#718096"\`
+- ✅ \`frontend -> api: "requests" { style.stroke: "${palette.edgeColor}" }\`
+
 ### Naming Conventions
 - Use descriptive names: \`user_authentication\` not \`ua\`
 - Avoid spaces in IDs: \`api_gateway\` not \`api gateway\`
@@ -1358,6 +1380,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: No hex values outside of the Active Color Palette are used
 - [ ] **MANDATORY**: All primary connections between domain entities have non-empty, descriptive labels — no empty strings or whitespace labels
 - [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
+- [ ] **MANDATORY**: Connection targets are node IDs only — no \`.style.stroke\` or other properties chained to the target; use \`source -> target: "label" { style.stroke: x }\` for edge styling
 - [ ] Layout direction supports readability
 - [ ] **MANDATORY**: No \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — use plain words; use \`|md ... |\` for multi-line labels
 - [ ] **MANDATORY**: Block string labels use \`{ label: |md ... | style... }\` — never \`|md ... | { }\` (Section 7)
