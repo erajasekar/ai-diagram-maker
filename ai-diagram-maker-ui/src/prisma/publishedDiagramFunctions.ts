@@ -42,6 +42,7 @@ export async function findPublishedDiagramForOwner(
 /** Result for public image redirect (GET /img/[id]/[filename]) */
 export interface PublishedDiagramForRedirect {
   blobUrl: string
+  updatedAt: Date
 }
 
 /**
@@ -53,10 +54,10 @@ export async function findPublicPublishedDiagramForRedirect(
 ): Promise<PublishedDiagramForRedirect | null> {
   const row = await getClient().publishedDiagram.findUnique({
     where: { diagramId },
-    select: { blobUrl: true, isPublic: true },
+    select: { blobUrl: true, updatedAt: true, isPublic: true },
   })
   if (!row || !row.isPublic) return null
-  return { blobUrl: row.blobUrl }
+  return { blobUrl: row.blobUrl, updatedAt: row.updatedAt }
 }
 
 /**

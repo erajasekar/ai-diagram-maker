@@ -25,5 +25,8 @@ export async function GET(
   if (!row) {
     return new NextResponse(null, { status: 404 });
   }
-  return NextResponse.redirect(row.blobUrl, 302);
+  // Append cache-busting query param so CDN/browsers fetch fresh content after republish.
+  // Vercel Blob (and similar) overwrite same URL but CDN caches by URL; local provider ignores query string.
+  const cacheBustedUrl = `${row.blobUrl}${row.blobUrl.includes('?') ? '&' : '?'}v=${row.updatedAt.getTime()}`;
+  return NextResponse.redirect(cacheBustedUrl, 302);
 }
