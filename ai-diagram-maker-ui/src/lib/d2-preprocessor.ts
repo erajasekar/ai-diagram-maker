@@ -123,17 +123,50 @@ function renameStructuralKeywordContainers(code: string): string {
 const RESERVED_STYLE_SHAPE_NODE_IDS = ['stroke', 'step'] as const;
 
 /**
- * For `stroke: … {` / `step: … {` on one line: treat the value before `{` as a style
- * literal (do not rename) when it looks like a color — hex or a single lowercase
- * word (named CSS colors: red, aliceblue, …). No hardcoded color list; mistaken
- * node IDs should use quoted labels or mixed-case / multi-token names per LLM rules.
+ * For `stroke: … {` / `step: … {` on one line: rename unless the value before `{` is
+ * clearly a stroke color literal (hex or one lowercase word). Empty value means
+ * `stroke: {` / `step: {` — a nested map using a reserved id (must rename).
  */
 function shouldRenameStrokeStepNodeValue(betweenColonAndBrace: string): boolean {
   const inner = betweenColonAndBrace.trim();
-  if (inner === '') return false;
+  if (inner === '') return true;
   if (/^#[0-9a-fA-F]{3,8}$/i.test(inner)) return false;
   if (/^[a-z]+$/.test(inner)) return false;
   return true;
+}
+
+/** Content of the first `"..."` after `keyword:` at line start (handles `\"` escapes). */
+function extractQuotedValueAfterStrokeStepKey(line: string, keyword: string): string | null {
+  const prefix = new RegExp(`^\\s*${keyword}\\s*:\\s*"`);
+  const m = line.match(prefix);
+  if (!m || m.index === undefined) return null;
+  let i = m.index + m[0].length;
+  let out = '';
+  while (i < line.length) {
+    const c = line[i];
+    if (c === '\\' && i + 1 < line.length) {
+      out += line[i + 1];
+      i += 2;
+      continue;
+    }
+    if (c === '"') return out;
+    out += c;
+    i++;
+  }
+  return null;
+}
+
+/**
+ * `stroke: "#RRGGBB"` / `stroke: "red"` inside `style: { }` are valid — not node IDs.
+ */
+function isQuotedStrokeOrStepStyleColorLine(line: string, keyword: string): boolean {
+  const inner = extractQuotedValueAfterStrokeStepKey(line, keyword);
+  if (inner === null) return false;
+  const t = inner.trim();
+  if (t === '') return false;
+  if (/^#[0-9a-fA-F]{3,8}$/i.test(t)) return true;
+  if (/^[a-z]+$/.test(t)) return true;
+  return false;
 }
 
 /**
@@ -143,8 +176,10 @@ function lineUsesKeywordAsNodeId(line: string, keyword: string): boolean {
   if (line.trimStart().startsWith('#')) return false;
   const idStart = new RegExp(`^\\s*${keyword}\\s*:`);
   if (!idStart.test(line)) return false;
-  // Quoted label after colon — always a mistaken node id (style uses style.stroke, not stroke: "...")
-  if (new RegExp(`^\\s*${keyword}\\s*:\\s*"`).test(line)) return true;
+  // Quoted value — node label mistake unless it is clearly a stroke color literal
+  if (new RegExp(`^\\s*${keyword}\\s*:\\s*"`).test(line)) {
+    return !isQuotedStrokeOrStepStyleColorLine(line, keyword);
+  }
   const braceIdx = line.indexOf('{');
   if (braceIdx === -1) return false;
   const colonIdx = line.indexOf(':');
@@ -157,8 +192,10 @@ function lineUsesKeywordAsNodeId(line: string, keyword: string): boolean {
  *
  * `stroke` and `step` are reserved as style property and shape names. When the LLM
  * declares `stroke: "Something" {` or `step: "Phase 1" {`, D2 mis-parses or fails.
- * One-line `stroke: <color> {` / `step: <color> {` is left unchanged when `<color>` is
- * hex (`#rgb`) or a single lowercase word (named colors in `style: { }` blocks).
+ * One-line `stroke: <color> {` is left unchanged when `<color>` is hex or a single
+ * lowercase word. Bare `stroke: {` / `step: {` (nested container) is always renamed.
+ * Quoted colors `stroke: "#RRGGBB"` / `stroke: "navy"` (e.g. inside `style: { }`) are
+ * left unchanged.
  */
 function renameReservedStyleShapeNodeIds(code: string): string {
   const lines = code.split('\n');
