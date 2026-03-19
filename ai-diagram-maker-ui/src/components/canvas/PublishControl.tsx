@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import {
-  Globe,
+  SquareArrowOutUpRight,
   Link2Off,
   Copy,
   Check,
@@ -162,7 +162,7 @@ export function PublishControl({
               {isCopied ? (
                 <Check className={cn(iconClassName ?? "w-4 h-4", "text-green-600")} />
               ) : (
-                <Globe className={cn(iconClassName ?? "w-4 h-4")} />
+                <SquareArrowOutUpRight className={cn(iconClassName ?? "w-4 h-4")} />
               )}
             </Button>
           </DropdownMenuTrigger>
@@ -229,7 +229,7 @@ export function PublishControl({
                 {isPublishing ? (
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 ) : (
-                  <Globe className="w-4 h-4 shrink-0" />
+                  <SquareArrowOutUpRight className="w-4 h-4 shrink-0" />
                 )}
                 <span>{isPublishing ? "Publishing…" : publishLabel}</span>
               </DropdownMenuItem>
