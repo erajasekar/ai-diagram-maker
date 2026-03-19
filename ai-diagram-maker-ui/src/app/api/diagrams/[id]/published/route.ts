@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getUserIdFromRequest } from '@/lib/server/unified-auth';
 import { findDiagramById } from '@/prisma/diagramFunctions';
-import { getPrismaClientWithPublishedDiagram } from '@/prisma/db';
+import { findPublishedDiagramForOwner } from '@/prisma/publishedDiagramFunctions';
 import { toImageFilename } from '@/lib/utils/slug';
 
 /**
@@ -28,12 +28,7 @@ export async function GET(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const db = getPrismaClientWithPublishedDiagram();
-  const row = await db.publishedDiagram.findUnique({
-    where: { diagramId: diagramId.trim() },
-    select: { isPublic: true, aspectRatio: true, title: true },
-  });
-
+  const row = await findPublishedDiagramForOwner(diagramId.trim());
   const published = !!(row?.isPublic);
 
   let publicUrl: string | null = null;

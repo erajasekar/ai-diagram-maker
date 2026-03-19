@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getUserIdFromRequest } from '@/lib/server/unified-auth';
 import { findDiagramById } from '@/prisma/diagramFunctions';
-import { getPrismaClientWithPublishedDiagram } from '@/prisma/db';
+import { upsertPublishedDiagram } from '@/prisma/publishedDiagramFunctions';
 import { storage } from '@/lib/storage';
 import { toImageFilename } from '@/lib/utils/slug';
 import { ASPECT_RATIOS } from '@/lib/diagram-export';
@@ -59,25 +59,12 @@ export async function POST(req: Request) {
   const key = `diagrams/${diagramId}.png`;
   try {
     const { url: blobUrl } = await storage.upload(key, image, { contentType: 'image/png' });
-    const db = getPrismaClientWithPublishedDiagram();
-    await db.publishedDiagram.upsert({
-      where: { diagramId },
-      create: {
-        diagramId,
-        userId: auth.userId,
-        blobUrl,
-        title: titleStr,
-        format: 'png',
-        aspectRatio,
-        isPublic: true,
-      },
-      update: {
-        blobUrl,
-        title: titleStr,
-        isPublic: true,
-        aspectRatio,
-        updatedAt: new Date(),
-      },
+    await upsertPublishedDiagram({
+      diagramId,
+      userId: auth.userId,
+      blobUrl,
+      title: titleStr,
+      aspectRatio,
     });
   } catch (err) {
     console.error('Publish failed:', err);

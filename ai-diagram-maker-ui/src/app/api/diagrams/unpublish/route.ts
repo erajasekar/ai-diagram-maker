@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getUserIdFromRequest } from '@/lib/server/unified-auth';
-import { getPrismaClientWithPublishedDiagram } from '@/prisma/db';
+import { unpublishDiagram } from '@/prisma/publishedDiagramFunctions';
 
 export async function POST(req: Request) {
   const auth = await getUserIdFromRequest();
@@ -21,17 +21,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const db = getPrismaClientWithPublishedDiagram();
-    await db.publishedDiagram.updateMany({
-      where: {
-        diagramId: diagramId.trim(),
-        userId: auth.userId,
-      },
-      data: {
-        isPublic: false,
-        updatedAt: new Date(),
-      },
-    });
+    await unpublishDiagram(diagramId.trim(), auth.userId);
   } catch {
     return NextResponse.json({ error: 'Database error' }, { status: 500 });
   }
