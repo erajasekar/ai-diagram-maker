@@ -273,7 +273,7 @@ database.style.stroke: "${palette.successStroke}"
 ### Standard Shapes
 - \`rectangle\` (default) - General purpose, services, processes
 - \`circle\` - Users, actors, endpoints
-- \`diamond\` - Decision points, gateways
+- \`diamond\` - Decision points, gateways (**never** \`style.double-border\` — whitelisted shapes only; see "double-border shape whitelist" in Section 4)
 - \`cylinder\` - Databases, storage systems
 - \`hexagon\` - External services, APIs
 - \`oval\` - Start/end points in workflows
@@ -412,7 +412,46 @@ Derive labels from context: if two nodes are causally related, use \`leads to\` 
 - \`shadow\` - Drop shadow effect (shapes only)
 - \`3D\` - 3D appearance (rectangle/square only)
 - \`multiple\` - Multiple stacked appearance (shapes only)
-- \`double-border\` - Double border (rectangles and ovals only)
+- \`double-border\` - Double outline; **allowed only** on \`square\`, \`rectangle\` (default node shape counts as rectangle), \`circle\`, and \`oval\` — see strict rules below
+
+### double-border — shape whitelist (STRICT — NO EXCEPTIONS)
+
+**CRITICAL**: Set \`style.double-border: true\` **only** when that node's \`shape\` is exactly one of: \`square\`, \`rectangle\`, \`circle\`, \`oval\`. If the diagram does not set \`shape\`, the default is rectangle — \`double-border\` is allowed there.
+
+**FORBIDDEN**: Never set \`style.double-border\` on **any other shape**, including \`diamond\` (decisions/gateways), \`hexagon\`, \`cylinder\`, \`parallelogram\`, \`step\`, \`queue\`, \`cloud\`, \`person\`, \`package\`, \`callout\`, \`document\`, \`stored_data\`, \`text\`, \`sql_table\`, \`class\`, \`sequence_diagram\`, or any shape not in the whitelist above.
+
+**Rationale**: Double-border reads as a stacked rectangular frame; on diamonds it is visually wrong and must not be generated. For emphasis on a diamond, use \`style.stroke-width\`, \`style.stroke\`, or semantic fill only — **not** \`double-border\`.
+
+\`\`\`d2
+# ❌ WRONG — double-border on diamond (never generate this)
+decision.shape: diamond
+decision.style.double-border: true
+decision.style.fill: "${palette.warningFill}"
+decision.style.stroke: "${palette.warningStroke}"
+
+# ✅ CORRECT — diamond: single border; emphasize with stroke-width if needed
+decision.shape: diamond
+decision.style.fill: "${palette.warningFill}"
+decision.style.stroke: "${palette.warningStroke}"
+decision.style.stroke-width: 2
+decision.style.font-color: "${palette.textPrimary}"
+
+# ✅ CORRECT — double-border only on square, rectangle, circle, or oval
+important_step.shape: rectangle
+important_step.style.double-border: true
+important_step.style.fill: "${palette.primaryFill}"
+important_step.style.stroke: "${palette.primaryStroke}"
+important_step.style.font-color: "${palette.textPrimary}"
+
+core_module.shape: square
+core_module.style.double-border: true
+
+user_actor.shape: circle
+user_actor.style.double-border: true
+
+end_state.shape: oval
+end_state.style.double-border: true
+\`\`\`
 
 **Text Styling:**
 - \`font\` - Font family
@@ -524,7 +563,7 @@ queue.style.fill: "${palette.warningFill}"
 queue.style.stroke: "${palette.warningStroke}"
 queue.style.font-color: "${palette.textPrimary}"
 
-decision.shape: diamond        # Decision points
+decision.shape: diamond        # Decision points — never style.double-border on diamond
 decision.style.fill: "${palette.warningFill}"
 decision.style.stroke: "${palette.warningStroke}"
 decision.style.font-color: "${palette.textPrimary}"
@@ -1421,6 +1460,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error/Entity)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
+- [ ] **MANDATORY**: \`style.double-border\` appears **only** on nodes whose shape is \`square\`, \`rectangle\`, \`circle\`, or \`oval\` — **never** on \`diamond\` or any other shape (Section 4, double-border whitelist)
 - [ ] **MANDATORY**: No hex values outside of the Active Color Palette are used
 - [ ] **MANDATORY**: All primary connections between domain entities have non-empty, descriptive labels — no empty strings or whitespace labels
 - [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
