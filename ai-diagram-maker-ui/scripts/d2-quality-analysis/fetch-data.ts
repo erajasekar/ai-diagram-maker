@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { EXCLUDED_ANALYSIS_USER_IDS } from '../analysis-user-exclusions';
 import type {
   ConversationTurn,
   RevisionRecord,
@@ -74,7 +75,8 @@ function parseAutoFixErrorMessage(errorMessage: string | null): ParsedAutoFixErr
  * Groups records by diagramId to form complete conversation threads, then
  * fetches the corresponding DiagramRevision records for each diagram.
  *
- * Internal "Raja" test users are excluded post-fetch (case-insensitive).
+ * Internal "Raja" test users and the landing-page free-tools user are excluded
+ * post-fetch (case-insensitive for name/email; user id for tools account).
  */
 export async function fetchDiagramThreads(
   startDate: Date,
@@ -111,8 +113,9 @@ export async function fetchDiagramThreads(
     orderBy: { createdAt: 'asc' },
   });
 
-  // Filter out internal "Raja" test users (case-insensitive)
+  // Filter out internal "Raja" test users and landing-page tool traffic
   const filtered = rawConversations.filter((c) => {
+    if (EXCLUDED_ANALYSIS_USER_IDS.has(c.userId)) return false;
     const name = (c.user.fullName ?? '').toLowerCase();
     const email = c.user.email.toLowerCase();
     return !name.includes('raja') && !email.includes('raja');

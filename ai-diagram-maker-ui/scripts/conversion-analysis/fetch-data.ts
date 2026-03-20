@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { EXCLUDED_ANALYSIS_USER_IDS } from '../analysis-user-exclusions';
 import type { ConversationRecord, FetchResult, StatisticalMetrics } from './types';
 
 const prisma = new PrismaClient();
@@ -23,7 +24,7 @@ function percentile(sorted: number[], pct: number): number {
 /**
  * Fetches all DiagramConversation records for the given date range,
  * joined with user plan, credit balance, and onboarding context.
- * Excludes internal "Raja" test users.
+ * Excludes internal "Raja" test users and the landing-page free-tools user.
  */
 export async function fetchConversations(
   startDate: Date,
@@ -88,8 +89,9 @@ export async function fetchConversations(
     orderBy: { createdAt: 'desc' },
   });
 
-  // Filter out internal "Raja" test users post-fetch (case-insensitive)
+  // Filter out internal "Raja" test users and landing-page tool traffic
   const filtered = rawConversations.filter((c) => {
+    if (EXCLUDED_ANALYSIS_USER_IDS.has(c.userId)) return false;
     const name = (c.user.fullName ?? '').toLowerCase();
     const email = c.user.email.toLowerCase();
     return !name.includes('raja') && !email.includes('raja');

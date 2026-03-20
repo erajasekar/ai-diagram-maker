@@ -6,6 +6,8 @@
 -- Output: Minimal data needed for conversion rate optimization
 --
 -- Excludes: Users with "Raja" in fullName (internal testing)
+-- Excludes: Landing-page free-tools user (diagrams not saved; skews analysis)
+--   user id: 621da224-e4f9-4b6a-a759-51cafd3a818c
 -- =====================================================
 
 -- Main Query: Comprehensive User Conversation Analysis
@@ -114,8 +116,9 @@ LEFT JOIN "Diagram" d ON dc."diagramId" = d.id
 -- Join attribution tracking
 LEFT JOIN "UserTracking" ut ON u.id = ut."userId"
 
--- Exclude internal testing users
+-- Exclude internal testing users and landing-page free-tools traffic
 WHERE (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+    AND dc."userId" <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
 
 -- Order by user and conversation sequence for analysis
 ORDER BY 
@@ -189,8 +192,9 @@ LEFT JOIN "UserOnboarding" uo ON u.id = uo."userId"
 WHERE 
     -- Only free users
     up.id IS NULL
-    -- Exclude internal testing
+    -- Exclude internal testing and landing-page free-tools user
     AND (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+    AND u.id <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
     -- Users who have at least tried the product
     AND dc.id IS NOT NULL
 
@@ -224,6 +228,7 @@ LEFT JOIN "UserPlan" up ON u.id = up."userId"
 WHERE 
     dc."errorMessage" IS NOT NULL
     AND (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+    AND dc."userId" <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
 
 GROUP BY dc."errorMessage"
 ORDER BY error_count DESC
@@ -264,6 +269,7 @@ LEFT JOIN "UserPlan" up ON u.id = up."userId"
 
 WHERE 
     (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+    AND dc."userId" <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
     AND (
         dc.prompt ILIKE '%can you%' 
         OR dc.prompt ILIKE '%can i%'
@@ -305,6 +311,7 @@ WITH user_metrics AS (
     LEFT JOIN "DiagramConversation" dc ON u.id = dc."userId"
     LEFT JOIN "UserPlan" up ON u.id = up."userId"
     WHERE (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+        AND u.id <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
         AND dc.id IS NOT NULL
     GROUP BY u.id, up.id
 )

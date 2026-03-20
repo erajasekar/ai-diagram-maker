@@ -1,5 +1,6 @@
 -- PostgreSQL query to extract user prompts from diagram conversations
 -- Excludes users whose fullName contains "Raja"
+-- Excludes landing-page free-tools user (621da224-e4f9-4b6a-a759-51cafd3a818c)
 
 SELECT 
     dc.id AS conversation_id,
@@ -22,7 +23,8 @@ SELECT
     dc."createdAt" AS created_at
 FROM "DiagramConversation" dc
 INNER JOIN "Users" u ON dc."userId" = u.id
-WHERE u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%'
+WHERE (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+    AND dc."userId" <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
 ORDER BY dc."createdAt" DESC;
 
 -- Alternative query: Get only the prompt text (simplified output)
@@ -33,7 +35,8 @@ SELECT
     dc."createdAt" AS created_at
 FROM "DiagramConversation" dc
 INNER JOIN "Users" u ON dc."userId" = u.id
-WHERE u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%'
+WHERE (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+    AND dc."userId" <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
 ORDER BY dc."createdAt" DESC;
 
 -- Query with diagram information included
@@ -49,7 +52,8 @@ FROM "DiagramConversation" dc
 INNER JOIN "Users" u ON dc."userId" = u.id
 LEFT JOIN "Diagram" d ON dc."diagramId" = d.id
 LEFT JOIN "Workspace" w ON dc."workspaceId" = w.id
-WHERE u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%'
+WHERE (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+    AND dc."userId" <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
 ORDER BY dc."createdAt" DESC;
 
 -- Export to CSV format (copy command)
@@ -62,6 +66,7 @@ ORDER BY dc."createdAt" DESC;
 --         dc."createdAt" AS created_at
 --     FROM "DiagramConversation" dc
 --     INNER JOIN "Users" u ON dc."userId" = u.id
---     WHERE u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%'
+--     WHERE (u."fullName" IS NULL OR u."fullName" NOT ILIKE '%Raja%')
+--         AND dc."userId" <> '621da224-e4f9-4b6a-a759-51cafd3a818c'
 --     ORDER BY dc."createdAt" DESC
 -- ) TO '/path/to/output.csv' WITH CSV HEADER;
