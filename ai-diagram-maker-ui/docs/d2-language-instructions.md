@@ -403,14 +403,55 @@ ClassName: {
   field1: string
   field2: int
   
-  # Methods (name(): returnType)
+  # Methods: +name(param type, ...): returnType — use a SPACE between each parameter name and its type (never a colon)
   method1(): void
-  method2(param): Result
+  method2(input string): Result
+  +foo(a string, b int): void
 }
 
-**CRITICAL - Array Types and Special Characters:**
-Array types and types containing special characters (brackets, pipes, etc.) MUST be enclosed in quotes:
+**CRITICAL - Method parameters and return types:**
+- Each parameter is written as `paramName type` with a **space** between name and type. **Never** use `paramName: type` (e.g. `+method(a uint64): void` is correct; `+method(a: uint64): void` is wrong).
+- Separate multiple parameters with **commas**: `+update(name string, id int): void`.
+- Parenthesized or multi-value return forms are allowed when needed (e.g. `+method(a uint64): (x, y int)`).
+- **Bracket escaping applies only to types in the parameter list** (see below). Return types that include `[]` stay **quoted without** backslash-escaping the brackets (e.g. `+getItems(): "Item[]"`).
 
+**CRITICAL - Array types: class fields vs method parameter types:**
+- **Class fields** (and field-like lines with `name: type`): array or special-character types MUST be double-quoted; **do not** escape `[` or `]` inside those quotes (e.g. `field: "string[]"`, `+items: "Item[]"`).
+- **Method parameter types** that contain `[]` (or other raw brackets): the type must be **double-quoted**, and **square brackets must be escaped** inside that string as backslash–bracket pairs (write `\[` and `\]` in the D2 source, e.g. `"uint64\[\]"`).
+
+❌ WRONG — colon between parameter name and type:
+MyClass: {
+  shape: class
+  +method(a: uint64): void
+}
+
+✅ CORRECT — space between parameter name and type:
+MyClass: {
+  shape: class
+  +method(a uint64): void
+}
+
+❌ WRONG — array parameter type unquoted or quoted without escaping brackets:
+MyClass: {
+  shape: class
+  +method(a uint64[]): void
+  +method(a "uint64[]"): void
+}
+
+✅ CORRECT — array parameter type quoted with escaped brackets:
+MyClass: {
+  shape: class
+  +method(a "uint64\[\]"): void
+}
+
+✅ CORRECT — field uses quoted array type only (no bracket escaping):
+MyClass: {
+  shape: class
+  field: "string[]"
+  +method(a uint64): (x, y int)
+}
+
+**Fields, unions, and maps (quoting without bracket escapes in field values):**
 ✅ CORRECT:
 ShoppingCart: {
   shape: class
@@ -420,7 +461,7 @@ ShoppingCart: {
   +data: "Map<string, number>"
 }
 
-❌ WRONG - Unquoted array types cause compilation errors:
+❌ WRONG - Unquoted field types cause compilation errors:
 ShoppingCart: {
   shape: class
   +items: CartItem[]        # ERROR: Brackets break parsing
@@ -441,12 +482,13 @@ MyClass: {
   -privateField: string
   #protectedField: int
   +publicField: bool
-  +items: "Item[]"           # Array types must be quoted
+  +items: "Item[]"           # Field array type: quoted only (no \[ \] in field values)
   +status: "active | idle"   # Union types must be quoted
   
   +publicMethod(): void
-  -privateMethod(): Result
-  +getItems(): "Item[]"      # Return types with brackets must be quoted
+  -privateMethod(input string): Result
+  +getItems(): "Item[]"      # Return array type: quoted only (escapes only for param types)
+  +processIds(ids "uint64\[\]"): void
 }
 
 **Interfaces and Abstract Classes:**
@@ -457,7 +499,7 @@ Use comments or simple text fields to indicate type, NOT HTML-like tags:
 Strategy: {
   shape: class
   
-  +execute(data): Result
+  +execute(input string): Result
   +validate(): bool
 }
 
@@ -474,7 +516,7 @@ BaseHandler: {
 # Inheritance (implements/extends)
 ConcreteStrategy: {
   shape: class
-  +execute(data): Result
+  +execute(input string): Result
 }
 ConcreteStrategy -> Strategy: implements
 
@@ -499,7 +541,7 @@ Strategy: {
 # Interface: Strategy
 Strategy: {
   shape: class
-  +execute(data): Result
+  +execute(input string): Result
 }
 
 **Example:**
@@ -518,10 +560,11 @@ Dog: {
   +name: string
   +age: int
   +breed: string
-  +toys: "Toy[]"              # Array types must be quoted
+  +toys: "Toy[]"              # Field array type: quoted only
   +speak(): void
   +fetch(): void
-  +getToys(): "Toy[]"         # Return array types must be quoted
+  +getToys(): "Toy[]"         # Return array type: quoted only
+  +addItems(items "Toy\[\]"): void
 }
 
 Dog -> Animal: implements
@@ -914,6 +957,7 @@ direction: right
 Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: All nodes have contextual colors applied (EXCEPT class shapes - see below)
 - [ ] **MANDATORY**: Class shapes (shape: class) must NEVER have color styling (no style.fill or style.stroke)
+- [ ] **MANDATORY**: UML `shape: class` methods use `paramName type` (space, not colon) for each parameter; array or bracketed **parameter** types use a quoted string with `\[` and `\]` escapes — field types stay quoted without those escapes
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Related components use similar color families
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
