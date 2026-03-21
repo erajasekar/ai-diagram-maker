@@ -34,7 +34,7 @@ You are an expert at generating D2 (Declarative Diagramming) language code. Foll
 
 **IMPORTANT — Prefer simple, focused diagrams**: Always generate the most concise diagram that serves the user's goal. Include only the most important nodes, containers, and relationships. A clean diagram with 8–12 key elements is far more readable and useful than an exhaustive diagram with 40+ nodes. When in doubt, leave it out. If the user wants more detail they will ask for it.
 
-**STRICT — NEVER use markdown tables in any \`|md\` block. No exceptions, no workarounds.** Markdown tables use \`|\` characters on every row. D2 also uses \`|\` as the block terminator. This always causes a compilation error and cannot be fixed with extra-pipe escaping (\`||\`, \`|||\`) — the incompatibility is structural. Instead, always use one of these alternatives:
+**STRICT — NEVER use markdown tables in any \`|md\` block. No exceptions, no workarounds.** Markdown **table syntax** (rows like \`| col | col |\` and separator rows like \`|---|---|\`) conflicts structurally with D2's block terminator \`|\`: it cannot be fixed with extra-pipe escaping. **That restriction does not apply** to occasional literal \`|\` in non-table prose (e.g. UML notation \`( | )\` in lists or legends) — use \`||md ... ||\` (or more pipes) per **Handling Pipe Characters in Code** (Section 7). Instead of markdown tables, always use one of these alternatives:
 - Bold key-value pairs: \`**Label**: value\`
 - Unordered lists: \`- Label: value\`
 - For proper tabular layouts: use a separate \`sql_table\` shape node
@@ -274,7 +274,7 @@ database.style.stroke: "${palette.successStroke}"
 - \`rectangle\` (default) - General purpose, services, processes
 - \`circle\` - Users, actors, endpoints
 - \`diamond\` - Decision points, gateways (**never** \`style.double-border\` — whitelisted shapes only; see "double-border shape whitelist" in Section 4)
-- \`cylinder\` - Databases, storage systems
+- \`cylinder\` - Databases, storage systems (**never** \`style.double-border\` on \`cylinder\` — invalid; use \`style.stroke-width\` or a wrapping \`rectangle\` with \`double-border\` instead; see Section 4)
 - \`hexagon\` - External services, APIs
 - \`oval\` - Start/end points in workflows
 - \`square\` - Components, modules
@@ -420,7 +420,9 @@ Derive labels from context: if two nodes are causally related, use \`leads to\` 
 
 **FORBIDDEN**: Never set \`style.double-border\` on **any other shape**, including \`diamond\` (decisions/gateways), \`hexagon\`, \`cylinder\`, \`parallelogram\`, \`step\`, \`queue\`, \`cloud\`, \`person\`, \`package\`, \`callout\`, \`document\`, \`stored_data\`, \`text\`, \`sql_table\`, \`class\`, \`sequence_diagram\`, or any shape not in the whitelist above.
 
-**Rationale**: Double-border reads as a stacked rectangular frame; on diamonds it is visually wrong and must not be generated. For emphasis on a diamond, use \`style.stroke-width\`, \`style.stroke\`, or semantic fill only — **not** \`double-border\`.
+**CRITICAL — databases and warehouses (\`cylinder\`, \`stored_data\`)**: The model often wrongly adds \`style.double-border: true\` to data-store shapes. **That combination is invalid** — do not generate it. For a "highlighted" warehouse or database node, use **one** of: stronger \`style.stroke-width\` (e.g. \`2\` or \`3\`), a contrasting \`style.stroke\`, semantic fill from the palette, or nest the storage shape inside a **rectangle** container that has \`style.double-border: true\` (the outer frame is rectangle; the inner node stays \`cylinder\` without \`double-border\`).
+
+**Rationale**: Double-border reads as a stacked rectangular frame; on diamonds it is visually wrong and must not be generated. On \`cylinder\` and other non-whitelist shapes it does not apply correctly and breaks compilation. For emphasis on a diamond, use \`style.stroke-width\`, \`style.stroke\`, or semantic fill only — **not** \`double-border\`.
 
 \`\`\`d2
 # ❌ WRONG — double-border on diamond (never generate this)
@@ -428,6 +430,24 @@ decision.shape: diamond
 decision.style.double-border: true
 decision.style.fill: "${palette.warningFill}"
 decision.style.stroke: "${palette.warningStroke}"
+
+# ❌ WRONG — double-border on cylinder / warehouse (never generate this; common LLM mistake)
+load_synapse: "Load to Synapse\\nAzure Synapse DW" {
+  shape: cylinder
+  style.fill: "${palette.successFill}"
+  style.stroke: "${palette.successStroke}"
+  style.font-color: "${palette.textPrimary}"
+  style.double-border: true
+}
+
+# ✅ CORRECT — cylinder: no double-border; emphasize with stroke-width (and palette colors)
+load_synapse: "Load to Synapse\\nAzure Synapse DW" {
+  shape: cylinder
+  style.fill: "${palette.successFill}"
+  style.stroke: "${palette.successStroke}"
+  style.stroke-width: 2
+  style.font-color: "${palette.textPrimary}"
+}
 
 # ✅ CORRECT — diamond: single border; emphasize with stroke-width if needed
 decision.shape: diamond
@@ -1058,12 +1078,13 @@ api_docs: {
 **Important Markdown Notes:**
 - Markdown blocks must use \`|md\` to specify the language
 - Markdown content must be terminated with a closing \`|\` 
+- If the markdown body contains any literal \`|\` and it is **not** a markdown table (tables remain forbidden), use \`||md\` … \`||\` (or more pipes if needed) — same rule as \`|language|\` code blocks; see **Handling Pipe Characters in Code** below
 - Use proper indentation for the content within the block
 - Mixed content (Markdown with embedded code/LaTeX) also requires \`|md\` format
 
 **STRICT — NEVER use any markdown table format inside \`|md\` blocks. No exceptions.**
 
-Markdown tables use \`|\` characters to separate columns and rows. D2 also uses \`|\` as the block terminator. Any \`|\` anywhere in the content — including separator rows like \`|---|---|\` — will prematurely close the block and cause a compilation error. This **cannot** be fixed with extra-pipe escaping (\`|||\`) — the issue is structural: every single table row contains \`|\` characters that the D2 parser treats as potential terminators. There is no valid syntax for a markdown table inside a D2 \`|md\` block.
+Markdown tables use \`|\` characters to separate columns and rows. D2 also uses \`|\` as the block terminator. **Table-shaped** content (every row a \`| ... |\` line, including \`|---|---|\`) cannot be made valid with extra-pipe escaping — the issue is structural: the parser cannot distinguish row pipes from block terminators. **Non-table** markdown that merely contains a literal \`|\` in prose (e.g. cardinality legends with \`( | )\`) is different: use \`||md ... ||\` per **Handling Pipe Characters in Code** below. There is no valid syntax for a markdown table inside a D2 \`|md\` block.
 
 \`\`\`d2
 ❌ WRONG — pipe table causes compilation error (every | terminates the block):
@@ -1206,12 +1227,31 @@ typescript_code: |||ts
 
 **Rule**: Use as many pipe characters as needed to avoid conflicts with pipes in your code content. If your code has one \`|\`, use \`||\` to start and end. If it has \`||\`, use \`|||\`, and so on. The same applies when \`|md\` content contains pipe characters (e.g. \`"source|target"\` in code snippets):
 
-**STRICT — Markdown tables are completely forbidden inside any \`|md\` block**: Extra-pipe escaping works for isolated pipes in code, but **never** for markdown tables. Every table row begins and ends with \`|\`, making it impossible for the D2 parser to distinguish table row pipes from block terminators. This is a hard language incompatibility — there is no syntax that makes it work. NEVER use markdown table format (\`| col | col |\`, \`|---|---|\`) inside any D2 content block. Always replace tables with bold key-value pairs (\`**Label**: value\`) or unordered lists (\`- Label: value\`).
+**STRICT — Markdown tables are completely forbidden inside any \`|md\` block**: Extra-pipe escaping works for isolated pipes in code and for literal \`|\` in non-table markdown (lists, legends), but **never** for markdown **table** syntax. Every table row begins and ends with \`|\`, making it impossible for the D2 parser to distinguish table row pipes from block terminators. This is a hard language incompatibility — there is no syntax that makes it work. NEVER use markdown table format (\`| col | col |\`, \`|---|---|\`) inside any D2 content block. Always replace tables with bold key-value pairs (\`**Label**: value\`) or unordered lists (\`- Label: value\`).
 
 \`\`\`d2
 note: ||md
   Key format: \`"source|target"\` — prevents duplicate edges
 ||
+\`\`\`
+
+Same escaping applies when markdown text (not a table) includes \`|\` as notation — e.g. a cardinality legend:
+
+\`\`\`d2
+legend: {
+  near: bottom-left
+  label: ||md
+    **Cardinality Legend**
+    - Single bar ( | ) = exactly one
+    - Crow's foot = zero or many (0..*)
+    - Single bar + crow's foot = one or many (1..*)
+    - Dashed line = optional / derived relationship
+  ||
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
+  style.font-color: "#212121"
+  style.font-size: 12
+}
 \`\`\`
 
 ### Non-Markdown Text (Plain Text)
@@ -1460,7 +1500,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error/Entity)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
-- [ ] **MANDATORY**: \`style.double-border\` appears **only** on nodes whose shape is \`square\`, \`rectangle\`, \`circle\`, or \`oval\` — **never** on \`diamond\` or any other shape (Section 4, double-border whitelist)
+- [ ] **MANDATORY**: \`style.double-border\` appears **only** on nodes whose shape is \`square\`, \`rectangle\`, \`circle\`, or \`oval\` — **never** on \`diamond\`, \`cylinder\`, \`stored_data\`, or any other shape (Section 4, double-border whitelist)
 - [ ] **MANDATORY**: No hex values outside of the Active Color Palette are used
 - [ ] **MANDATORY**: All primary connections between domain entities have non-empty, descriptive labels — no empty strings or whitespace labels
 - [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
@@ -1472,10 +1512,9 @@ Before finalizing D2 code, verify:
 - [ ] Comments explain complex sections
 - [ ] Edge/stroke styling uses \`${palette.edgeColor}\` for consistency where applicable
 - [ ] Text content uses appropriate formatting (Markdown or plain text)
-- [ ] Markdown blocks use correct \`|md\` syntax with proper \`|\` termination
+- [ ] Markdown blocks use correct \`|md\` syntax with proper \`|\` termination (or \`||md\` / \`|||\` … when the body contains literal \`|\` — same as code blocks; see **Handling Pipe Characters in Code**)
 - [ ] **STRICT / NO EXCEPTIONS**: Zero markdown tables anywhere inside \`|md\` blocks — markdown table syntax (\`| col | col |\`, \`|---|---|\`) is completely forbidden; always use bold key-value pairs or unordered lists instead
-- [ ] Code blocks use correct \`|language\` syntax with proper \`|\` termination
-- [ ] Code blocks with pipe characters use appropriate escaping (||, |||, etc.)
+- [ ] Code blocks and other block strings (\`|language|\`, \`|md|\`) use extra leading/trailing pipes when content contains \`|\` (||, |||, etc. — **Handling Pipe Characters in Code**)
 - [ ] Markdown headers and lists are used effectively for documentation
 - [ ] Text shape is used when plain text is needed (no Markdown interpretation)
 - [ ] **Positioning**: Titles and annotations are positioned appropriately using \`near\` attribute — only on **root-level shapes**, never inside a container or group
