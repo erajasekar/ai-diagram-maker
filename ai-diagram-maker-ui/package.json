@@ -22,6 +22,7 @@
     "update-icon-availability": "tsx scripts/d2-node-analyzer/update-icon-availability.ts",
     "mock:list": "tsx scripts/list-mock-prompts.ts",
     "help": "tsx scripts/help.ts",
+    "git:delete-old-branches": "bash scripts/delete-old-git-branches.sh",
     "analyze:conversion": "tsx scripts/conversion-analysis/run.ts",
     "analyze:conversion:trend": "tsx scripts/conversion-analysis/run.ts --trend",
     "analyze:d2-quality": "tsx scripts/d2-quality-analysis/run.ts",

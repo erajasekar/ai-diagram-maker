@@ -29,6 +29,9 @@ This will display a categorized list of all scripts with their descriptions and 
 - `npm run db:export-expired-credits -- YYYY-MM-DD` - Export users with expired credits
 - `npx tsx scripts/normalize-user-emails.ts` - Normalize all user emails to lowercase (one-time migration)
 
+### Git
+- `npm run git:delete-old-branches -- --days N [--dry-run]` - Delete stale local/remote branches (see `docs/delete-old-git-branches.md`)
+
 ### Configuration
 - `npm run validate-config` - Validate environment variables
 

@@ -107,6 +107,14 @@ const scripts = [
     description: 'Display this help information',
     usage: 'npm run help',
   },
+  {
+    name: 'git:delete-old-branches',
+    command: 'npm run git:delete-old-branches',
+    description:
+      'Delete local and remote branches older than N days (yours, name without "delete"); use --dry-run first',
+    usage:
+      'npm run git:delete-old-branches -- --days 90 --dry-run\n       npm run git:delete-old-branches -- --days 90 --age-by tip --dry-run\n       See docs/delete-old-git-branches.md (why count may not change with --days)',
+  },
 ];
 
 function displayHelp() {
@@ -121,6 +129,7 @@ function displayHelp() {
     'Configuration': ['validate-config'],
     'Testing': ['test', 'test:vitest', 'test:watch', 'test:ui'],
     'Mock / Testing': ['mock:list'],
+    'Git utilities': ['git:delete-old-branches'],
     'Help': ['help'],
   };
 
