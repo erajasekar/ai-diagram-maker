@@ -36,7 +36,7 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
-import { getPngBlobForPublish } from '@/lib/diagram-export';
+import { exportPng as exportPngUtil, generateExportFilename, getPngBlobForPublish } from '@/lib/diagram-export';
 import type { AspectRatio } from '@/lib/diagram-export';
 import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
@@ -465,7 +465,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       return;
     }
     try {
-      const blob = await getPngBlobForPublish(compiledSvg, undefined, publishAspectRatio);
+      const blob = await getPngBlobForPublish(
+        compiledSvg,
+        undefined,
+        publishAspectRatio,
+        canvasBg
+      );
       const formData = new FormData();
       formData.append('image', blob, 'diagram.png');
       formData.append('diagramId', diagramId);
@@ -489,7 +494,18 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       console.error('Publish failed:', e);
       toast.error('Failed to publish. Try again.');
     }
-  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, d2Processor.compiledSvg, diagramTitle.title, revisionViewer.isViewingLatest, revisionViewer.revisionSvg, revisionViewer.currentViewingVersion, revisionViewer.latestVersion, publishAspectRatio]);
+  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, d2Processor.compiledSvg, diagramTitle.title, revisionViewer.isViewingLatest, revisionViewer.revisionSvg, revisionViewer.currentViewingVersion, revisionViewer.latestVersion, publishAspectRatio, canvasBg]);
+
+  // Export PNG with canvas-matched background color (applies only to downloaded PNG)
+  const handleExportPng = useCallback(async (aspectRatio: AspectRatio = 'original') => {
+    if (!d2Processor.compiledSvg) return;
+    const filename = generateExportFilename(diagramTitle.title, 'png');
+    try {
+      await exportPngUtil(d2Processor.compiledSvg, filename, aspectRatio, canvasBg);
+    } catch (error) {
+      console.error("Failed to export PNG:", error);
+    }
+  }, [d2Processor.compiledSvg, diagramTitle.title, canvasBg]);
 
   // Unpublish diagram (remove public image URL)
   const handleUnpublish = useCallback(async () => {
@@ -1388,7 +1404,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 copySuccess={d2Processor.copySuccess}
                 onCopy={() => d2Processor.copyD2Code(viewMode)}
                 onExportSvg={d2Processor.exportSvg}
-                onExportPng={d2Processor.exportPng}
+                onExportPng={handleExportPng}
                 onExportDrawio={d2Processor.exportDrawio}
                 onPublish={d2Processor.currentDiagramId ? handlePublish : undefined}
                 onUnpublish={d2Processor.currentDiagramId && isPublished ? handleUnpublish : undefined}
@@ -1614,7 +1630,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             compiledSvg={revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg}
             onClose={() => setIsFullscreen(false)}
             onExportSvg={d2Processor.exportSvg}
-            onExportPng={d2Processor.exportPng}
+            onExportPng={handleExportPng}
             onExportDrawio={d2Processor.exportDrawio}
             canvasBackground={canvasBg}
             diagramTitle={diagramTitle.title}

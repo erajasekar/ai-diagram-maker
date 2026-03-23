@@ -95,6 +95,8 @@ interface RenderSvgToPngOptions {
   maxWidth?: number;
   /** Min dimension when using aspect ratio (for export). Default 0. */
   minDimension?: number;
+  /** Background fill color for padded canvas areas. Default white. */
+  backgroundColor?: string;
 }
 
 /**
@@ -110,6 +112,7 @@ async function renderSvgToPngBlob(
     scaleFactor = 1,
     maxWidth,
     minDimension = 0,
+    backgroundColor = 'white',
   } = options;
 
   const tempContainer = document.createElement('div');
@@ -204,7 +207,7 @@ async function renderSvgToPngBlob(
     canvas.height = canvasHeight;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.fillStyle = 'white';
+    ctx.fillStyle = backgroundColor;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     let processedSvgData = new XMLSerializer().serializeToString(svgElement);
@@ -251,13 +254,15 @@ async function renderSvgToPngBlob(
 export const exportPngClientSide = async (
   svgContent: string,
   filename: string,
-  aspectRatio: AspectRatio = 'original'
+  aspectRatio: AspectRatio = 'original',
+  backgroundColor?: string
 ): Promise<void> => {
   const scaleFactor = Math.max(window.devicePixelRatio || 1, 2);
   const blob = await renderSvgToPngBlob(svgContent, {
     aspectRatio,
     scaleFactor,
     minDimension: 400,
+    backgroundColor,
   });
 
   const url = URL.createObjectURL(blob);
@@ -287,11 +292,13 @@ const DEFAULT_PUBLISH_MAX_WIDTH = 2000;
 export const getPngBlobForPublish = async (
   svgContent: string,
   maxWidth: number = DEFAULT_PUBLISH_MAX_WIDTH,
-  aspectRatio: AspectRatio = 'original'
+  aspectRatio: AspectRatio = 'original',
+  backgroundColor?: string
 ): Promise<Blob> => {
   return renderSvgToPngBlob(svgContent, {
     aspectRatio,
     maxWidth,
+    backgroundColor,
   });
 };
 
@@ -306,7 +313,8 @@ export const getPngBlobForPublish = async (
 export const exportPng = async (
   svgContent: string,
   filename?: string,
-  aspectRatio: AspectRatio = 'original'
+  aspectRatio: AspectRatio = 'original',
+  backgroundColor?: string
 ): Promise<void> => {
   if (!svgContent) {
     throw new Error('SVG content is required for PNG export');
@@ -315,7 +323,7 @@ export const exportPng = async (
   const finalFilename = filename || `diagram-${Date.now()}.png`;
 
   console.log('🖼️ Exporting PNG client-side...');
-  await exportPngClientSide(svgContent, finalFilename, aspectRatio);
+  await exportPngClientSide(svgContent, finalFilename, aspectRatio, backgroundColor);
   console.log('✅ PNG export successful');
 };
 
