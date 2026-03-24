@@ -403,7 +403,102 @@ function escapeSquareBracketsInMethodParams(code: string): string {
 }
 
 /**
- * Rule 5 (skipped during streaming) — Close unclosed structural braces at the end of truncated D2 code.
+ * Rule 5 — Auto-upgrade `|md` block string pipe delimiters when content contains pipes.
+ *
+ * D2 block strings (`|md\ncontent\n|`) are terminated by the FIRST occurrence
+ * of the same pipe sequence anywhere in the code after the opening. Any `|` in
+ * the content — even inline (e.g. `1.0 | 1.5 | 2.0`) — causes premature
+ * termination and a compilation error.
+ *
+ * This rule targets only `|md` blocks (markdown). The closing delimiter is
+ * located by scanning line-by-line for a line whose ENTIRE trimmed content is
+ * exactly the closing pipe sequence (e.g. `  |` trims to `|`). This means pipe
+ * characters embedded mid-line in the content (e.g. `1.0 | 1.5`) are safely
+ * skipped — they never trim to a bare `|`. If the content pipe count is >=
+ * the delimiter count, both opening and closing delimiters are upgraded.
+ *
+ * Examples:
+ *   label: |md\n  1.0 | 1.5\n  |   →  label: ||md\n  1.0 | 1.5\n  ||
+ *   label: ||md\n  a || b\n  ||     →  label: |||md\n  a || b\n  |||
+ *   label: |md\n  plain text\n  |   →  unchanged
+ *   code: |python\n  a | b\n  |     →  unchanged (only md is handled here)
+ */
+function upgradeBlockStringDelimiters(code: string): string {
+  const lines = code.split('\n');
+  const result: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Detect a markdown block string opener only: a line ending with one-or-more
+    // `|` followed by exactly `md`, preceded by a colon-style assignment.
+    // e.g. `  label: |md`, `node: ||md`
+    const openMatch = line.match(/^(.*?:\s*)(\|+)(md)(\s*)$/);
+    if (openMatch) {
+      const [, linePrefix, openPipes, langTag, trailingSpace] = openMatch;
+      const pipeCount = openPipes.length;
+      const closingSeq = '|'.repeat(pipeCount);
+
+      // Find the closing delimiter: first subsequent line whose trimmed content
+      // is exactly the closing pipe sequence (handles indented closings like `  |`).
+      let closingIdx = -1;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (lines[j].trim() === closingSeq) {
+          closingIdx = j;
+          break;
+        }
+      }
+
+      if (closingIdx !== -1) {
+        const contentLines = lines.slice(i + 1, closingIdx);
+        const contentText = contentLines.join('\n');
+
+        // Count the maximum number of consecutive `|` characters in the content.
+        let maxPipes = 0;
+        let cur = 0;
+        for (const ch of contentText) {
+          cur = ch === '|' ? cur + 1 : 0;
+          if (cur > maxPipes) maxPipes = cur;
+        }
+
+        if (maxPipes >= pipeCount) {
+          // Upgrade: the new delimiter must strictly exceed the max pipes in content.
+          const newCount = maxPipes + 1;
+          const newPipes = '|'.repeat(newCount);
+
+          result.push(`${linePrefix}${newPipes}${langTag}${trailingSpace}`);
+          result.push(...contentLines);
+
+          // Reconstruct the closing line, preserving its original indentation and
+          // any trailing whitespace that followed the old closing pipes.
+          const closingLine = lines[closingIdx];
+          const closingIndent = /^(\s*)/.exec(closingLine)?.[1] ?? '';
+          const closingTrail = /\|+(\s*)$/.exec(closingLine)?.[1] ?? '';
+          result.push(`${closingIndent}${newPipes}${closingTrail}`);
+
+          i = closingIdx + 1;
+          continue;
+        }
+
+        // No upgrade needed — emit the block unchanged.
+        result.push(line);
+        result.push(...contentLines);
+        result.push(lines[closingIdx]);
+        i = closingIdx + 1;
+        continue;
+      }
+    }
+
+    result.push(line);
+    i++;
+  }
+
+  return result.join('\n');
+}
+
+/**
+ * Rule 7 (skipped during streaming) — Close unclosed structural braces at the end of truncated D2 code.
  *
  * When the LLM hits its output token limit mid-generation, the D2 code is cut
  * off with one or more unclosed `{` blocks, producing "maps must be terminated
@@ -493,7 +588,7 @@ function balanceUnclosedBraces(code: string): string {
  * Runs all preprocessing rules against raw D2 source code in sequence.
  * Returns sanitized D2 code ready for compilation.
  *
- * @param isStreaming - When true, skips Rule 4 (brace balancing). Partial code
+ * @param isStreaming - When true, skips Rule 6 (brace balancing). Partial code
  *   during streaming compilation is intentionally incomplete and must not be
  *   modified by the truncation-repair rule.
  */
@@ -504,6 +599,7 @@ export function preprocessD2Code(d2Code: string, isStreaming = false): string {
   processed = escapeUnescapedInnerQuotes(processed);
   processed = sanitizeDollarSigns(processed);
   processed = escapeSquareBracketsInMethodParams(processed);
+  processed = upgradeBlockStringDelimiters(processed);
   if (!isStreaming) {
     processed = balanceUnclosedBraces(processed);
   }

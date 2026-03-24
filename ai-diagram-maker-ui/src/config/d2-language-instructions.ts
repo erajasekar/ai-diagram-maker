@@ -1077,10 +1077,44 @@ api_docs: {
 
 **Important Markdown Notes:**
 - Markdown blocks must use \`|md\` to specify the language
-- Markdown content must be terminated with a closing \`|\` 
-- If the markdown body contains any literal \`|\` and it is **not** a markdown table (tables remain forbidden), use \`||md\` … \`||\` (or more pipes if needed) — same rule as \`|language|\` code blocks; see **Handling Pipe Characters in Code** below
+- Markdown content must be terminated with a closing \`|\`
+- **CRITICAL — pipe characters in content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters in the source — even \`|\` characters embedded in a line of prose (e.g. \`1.0 | 1.5 | 2.0\`). **Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead.** If the content also contains \`||\`, use \`|||md … |||\`, and so on. This applies to ALL inline pipe usage: pipe-separated values, UML cardinality notation \`( | )\`, bitwise-OR examples, etc.
 - Use proper indentation for the content within the block
 - Mixed content (Markdown with embedded code/LaTeX) also requires \`|md\` format
+
+\`\`\`d2
+❌ WRONG — inline pipes in content terminate the |md block prematurely:
+rubric_levels: {
+  label: |md
+    **Valid Rubric Levels**
+    1.0 | 1.5 | 2.0 | 2.5 | 3.0
+  |
+  style.fill: "#FFF8E1"
+}
+
+✅ CORRECT — use ||md when content contains any | character:
+rubric_levels: {
+  label: ||md
+    **Valid Rubric Levels**
+    1.0 | 1.5 | 2.0 | 2.5 | 3.0
+  ||
+  style.fill: "#FFF8E1"
+}
+
+❌ WRONG — even a single inline | breaks a |md block:
+note: {
+  label: |md
+    Cardinality: zero or one (0 | 1)
+  |
+}
+
+✅ CORRECT — upgrade to ||md because content has | :
+note: {
+  label: ||md
+    Cardinality: zero or one (0 | 1)
+  ||
+}
+\`\`\`
 
 **STRICT — NEVER use any markdown table format inside \`|md\` blocks. No exceptions.**
 
@@ -1512,7 +1546,7 @@ Before finalizing D2 code, verify:
 - [ ] Comments explain complex sections
 - [ ] Edge/stroke styling uses \`${palette.edgeColor}\` for consistency where applicable
 - [ ] Text content uses appropriate formatting (Markdown or plain text)
-- [ ] Markdown blocks use correct \`|md\` syntax with proper \`|\` termination (or \`||md\` / \`|||\` … when the body contains literal \`|\` — same as code blocks; see **Handling Pipe Characters in Code**)
+- [ ] Markdown blocks use correct \`|md\` syntax with proper \`|\` termination — **if content has any \`|\` character (pipe-separated values, cardinality, bitwise OR, etc.) use \`||md … ||\` instead of \`|md … |\`; if content has \`||\`, use \`|||md … |||\`** (see **Handling Pipe Characters in Code**)
 - [ ] **STRICT / NO EXCEPTIONS**: Zero markdown tables anywhere inside \`|md\` blocks — markdown table syntax (\`| col | col |\`, \`|---|---|\`) is completely forbidden; always use bold key-value pairs or unordered lists instead
 - [ ] Code blocks and other block strings (\`|language|\`, \`|md|\`) use extra leading/trailing pipes when content contains \`|\` (||, |||, etc. — **Handling Pipe Characters in Code**)
 - [ ] Markdown headers and lists are used effectively for documentation
