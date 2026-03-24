@@ -584,6 +584,50 @@ function balanceUnclosedBraces(code: string): string {
   return code + suffix;
 }
 
+// Maps common LLM-generated direction aliases to valid D2 direction values.
+const DIRECTION_ALIAS_MAP: Record<string, string> = {
+  'top-down': 'down',
+  'top_down': 'down',
+  'bottom-up': 'up',
+  'bottom_up': 'up',
+  'left-right': 'right',
+  'left_right': 'right',
+  'right-left': 'left',
+  'right_left': 'left',
+  'top': 'up',
+  'bottom': 'down',
+  'horizontal': 'right',
+  'vertical': 'down',
+  'TD': 'down',
+  'LR': 'right',
+  'RL': 'left',
+  'BT': 'up',
+};
+
+const DIRECTION_LINE_RE = /^(\s*(?:[\w.]+\.)?direction\s*:\s*)(\S+)(\s*(?:#.*)?)$/;
+
+/**
+ * Rule 8 — Correct invalid direction values to valid D2 direction values.
+ *
+ * D2 only accepts `up`, `down`, `left`, `right` as direction values.
+ * LLMs frequently generate invalid values like `top-down`, `bottom-up`,
+ * `left-right`, `top`, `horizontal`, etc. This rule maps those aliases
+ * to the correct D2 values so the diagram compiles cleanly.
+ */
+function fixInvalidDirectionValues(code: string): string {
+  return code
+    .split('\n')
+    .map((line) => {
+      const match = DIRECTION_LINE_RE.exec(line);
+      if (!match) return line;
+      const [, prefix, value, suffix] = match;
+      const corrected = DIRECTION_ALIAS_MAP[value];
+      if (!corrected) return line;
+      return `${prefix}${corrected}${suffix}`;
+    })
+    .join('\n');
+}
+
 /**
  * Runs all preprocessing rules against raw D2 source code in sequence.
  * Returns sanitized D2 code ready for compilation.
@@ -600,6 +644,7 @@ export function preprocessD2Code(d2Code: string, isStreaming = false): string {
   processed = sanitizeDollarSigns(processed);
   processed = escapeSquareBracketsInMethodParams(processed);
   processed = upgradeBlockStringDelimiters(processed);
+  processed = fixInvalidDirectionValues(processed);
   if (!isStreaming) {
     processed = balanceUnclosedBraces(processed);
   }

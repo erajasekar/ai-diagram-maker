@@ -697,9 +697,11 @@ Common container categories by diagram type:
 - **Domain model**: Entities | Value Objects | Services | Repositories
 
 ### Direction Control
+
+**CRITICAL — Valid direction values**: \`direction\` only accepts \`up\`, \`down\`, \`left\`, or \`right\`.
+
 \`\`\`d2
-# Control layout direction
-direction: right  # or left, up, down
+direction: right  # or up, down, left
 
 # For specific containers
 container.direction: down
