@@ -333,7 +333,77 @@ function sanitizeDollarSigns(code: string): string {
 }
 
 /**
- * Rule 4 — Close unclosed structural braces at the end of truncated D2 code.
+ * Rule 4 — Escape unescaped square brackets inside quoted strings within
+ * UML method parameter lists (class shape).
+ *
+ * In D2 `shape: class` method signatures, quoted type strings inside the
+ * parameter parentheses require `[` and `]` to be escaped as `\[` and `\]`.
+ * Without escaping, patterns like `(items "CartItem[]")` or
+ * `(data "map[string]string")` cause compilation errors.
+ *
+ * Field-value types (`: "Type[]"`) and return types (after `)`) do NOT need
+ * this escaping — only quoted types within `(...)` do.
+ *
+ * Examples:
+ *   +placeOrder(items "CartItem[]"): "Order"
+ *     →  +placeOrder(items "CartItem\[\]"): "Order"
+ *   +sendEmail(to string, data "map[string]string"): void
+ *     →  +sendEmail(to string, data "map\[string\]string"): void
+ *   +getItems(): "Item[]"
+ *     →  unchanged (return type, outside parens)
+ *   +items: "Item[]"
+ *     →  unchanged (field declaration, no parens)
+ *   +method(ids "uint64\[\]"): void
+ *     →  unchanged (already escaped)
+ */
+function escapeSquareBracketsInMethodParams(code: string): string {
+  return code
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trimStart();
+      // Only process lines that look like UML method signatures:
+      // must start with a visibility modifier (+, -, #, ~) and contain parens.
+      if (!/^[+\-#~]/.test(trimmed)) return line;
+
+      const parenStart = line.indexOf('(');
+      if (parenStart === -1) return line; // no parens → field declaration, skip
+
+      // Find the matching closing paren by tracking nesting depth
+      let depth = 0;
+      let parenEnd = -1;
+      for (let i = parenStart; i < line.length; i++) {
+        if (line[i] === '(') depth++;
+        else if (line[i] === ')') {
+          depth--;
+          if (depth === 0) {
+            parenEnd = i;
+            break;
+          }
+        }
+      }
+      if (parenEnd === -1) return line;
+
+      const prefix = line.slice(0, parenStart + 1);
+      const params = line.slice(parenStart + 1, parenEnd);
+      const suffix = line.slice(parenEnd); // includes ')' and the rest (return type)
+
+      // Within the param list, escape unescaped [ and ] inside quoted strings only
+      const escapedParams = params.replace(/"((?:[^"\\]|\\.)*)"/g, (match, content: string) => {
+        if (!content.includes('[') && !content.includes(']')) return match;
+        const escaped = content
+          .replace(/(?<!\\)\[/g, '\\[')
+          .replace(/(?<!\\)\]/g, '\\]');
+        return `"${escaped}"`;
+      });
+
+      if (escapedParams === params) return line;
+      return prefix + escapedParams + suffix;
+    })
+    .join('\n');
+}
+
+/**
+ * Rule 5 (skipped during streaming) — Close unclosed structural braces at the end of truncated D2 code.
  *
  * When the LLM hits its output token limit mid-generation, the D2 code is cut
  * off with one or more unclosed `{` blocks, producing "maps must be terminated
@@ -433,6 +503,7 @@ export function preprocessD2Code(d2Code: string, isStreaming = false): string {
   processed = renameReservedStyleShapeNodeIds(processed);
   processed = escapeUnescapedInnerQuotes(processed);
   processed = sanitizeDollarSigns(processed);
+  processed = escapeSquareBracketsInMethodParams(processed);
   if (!isStreaming) {
     processed = balanceUnclosedBraces(processed);
   }
