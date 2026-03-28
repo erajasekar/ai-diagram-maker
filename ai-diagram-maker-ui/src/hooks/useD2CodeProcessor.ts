@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { compileD2ClientSide, compileD2ClientSideDebounced, D2CompilationResult } from '@/lib/d2-client-compiler';
+import { compileD2ClientSide, compileD2ClientSideDebounced, cancelCurrentD2Compilation, D2CompilationResult } from '@/lib/d2-client-compiler';
 import { preprocessD2Code } from '@/lib/d2-preprocessor';
 import type { D2LayoutEngine } from '@/lib/d2-layout-utils';
 import type { D2LookMode } from '@/lib/d2-look-utils';
@@ -383,8 +383,15 @@ export const useD2CodeProcessor = ({
       const layoutEngine = layoutEngineRef?.current;
       const sketch = lookRef?.current === 'sketch';
 
-      // Use regular compilation (not debounced) for explicit compile requests
-      const result: D2CompilationResult = await compileD2ClientSide(d2Code, isFromLLM, false, colorMode, layoutEngine, sketch);
+      // Cancel any in-flight streaming compilation before running the final compile.
+      // isFromLLM must NOT be passed as isStreaming — doing so would skip brace-balancing
+      // (Rule 7 in d2-preprocessor) on truncated LLM output, causing "maps must be
+      // terminated with }" errors even though the saved code (preprocessed with
+      // isStreaming=false) compiles fine.
+      if (isFromLLM) {
+        cancelCurrentD2Compilation();
+      }
+      const result: D2CompilationResult = await compileD2ClientSide(d2Code, false, false, colorMode, layoutEngine, sketch);
 
       if (result.svg) {
         setCompiledSvg(result.svg);

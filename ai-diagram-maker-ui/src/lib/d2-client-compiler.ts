@@ -192,7 +192,7 @@ class ClientD2Compiler {
   }
 
   // Cancel current compilation if one is running
-  private cancelCurrentCompilation(): void {
+  cancelCurrentCompilation(): void {
     if (this.currentCompilationController) {
       console.log('🚫 Cancelling previous compilation...');
       this.currentCompilationController.abort();
@@ -244,6 +244,11 @@ export async function compileD2ClientSide(d2Code: string, isStreaming: boolean =
 // Export debounced compilation function for streaming scenarios
 export async function compileD2ClientSideDebounced(d2Code: string, debounceMs: number = D2_COMPILER_CONSTANTS.defaultDebounceMs, colorMode?: 'light' | 'dark', layoutEngine?: D2LayoutEngine, sketch?: boolean): Promise<D2CompilationResult> {
   return clientD2Compiler.compileDebounced(d2Code, debounceMs, colorMode, layoutEngine, sketch);
+}
+
+// Cancel any in-flight streaming compilation before starting a final (non-streaming) compile
+export function cancelCurrentD2Compilation(): void {
+  clientD2Compiler.cancelCurrentCompilation();
 }
 
 // Export function to check if compiler is ready
