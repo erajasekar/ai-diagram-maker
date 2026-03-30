@@ -53,6 +53,7 @@ export async function hasCreditsRemaining(userId: string): Promise<boolean> {
       select: {
         totalCreditsLimit: true,
         totalCreditsUsed: true,
+        planCreditsLimit: true,
         billingCycleEndDate: true
       }
     })
@@ -65,9 +66,9 @@ export async function hasCreditsRemaining(userId: string): Promise<boolean> {
     // Check if billing cycle expired
     const now = new Date()
     if (now > result.billingCycleEndDate) {
-      // Billing cycle expired - assume they have credits until reset
-      // The actual reset will happen on next credit consumption
-      return true
+      // Billing cycle expired — user gets fresh planCreditsLimit credits on next consumption.
+      // Only allow access if the plan actually grants credits (prevents zero-credit plans slipping through).
+      return Number(result.planCreditsLimit) > 0
     }
 
     // Simple calculation: remaining = limit - used
@@ -90,6 +91,7 @@ export async function getRemainingCreditsCount(userId: string): Promise<number> 
       select: {
         totalCreditsLimit: true,
         totalCreditsUsed: true,
+        planCreditsLimit: true,
         billingCycleEndDate: true
       }
     })
@@ -99,8 +101,9 @@ export async function getRemainingCreditsCount(userId: string): Promise<number> 
     // Check if billing cycle expired
     const now = new Date()
     if (now > result.billingCycleEndDate) {
-      // Return full limit if cycle expired (will reset on next consumption)
-      return Number(result.totalCreditsLimit)
+      // Cycle expired — user gets planCreditsLimit fresh credits on next consumption.
+      // Return planCreditsLimit so the UI shows what they'll have after the reset.
+      return Number(result.planCreditsLimit)
     }
 
     const remainingCredits = Number(result.totalCreditsLimit) - Number(result.totalCreditsUsed)
