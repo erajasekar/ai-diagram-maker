@@ -244,6 +244,17 @@ function escapeLabelForMermaid(label: string): string {
 /** Flowchart edge labels: single line (matches common Mermaid style); node labels may still use `\\n`. */
 function escapeEdgeLabelForMermaid(label: string): string {
   return stripOuterQuotes(label)
+    .replace(/\\n/g, ' ')
+    .replace(/\r?\n/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/"/g, '\\"');
+}
+
+/** Flowchart container (subgraph) labels: single line for readability/layout stability. */
+function escapeContainerLabelForMermaid(label: string): string {
+  return stripOuterQuotes(label)
+    .replace(/\\n/g, ' ')
     .replace(/\r?\n/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -273,7 +284,8 @@ function emitNodeLine(node: IRNode): string | null {
 
   switch (node.shape) {
     case 'person':
-      return `${id}(["${label}"])`;
+      // Mermaid flowcharts don't have a true "person" shape; emit rectangle for predictable layouts.
+      return `${id}["${label}"]`;
     case 'cylinder':
       return `${id}[("${label}")]`;
     case 'circle':
@@ -304,7 +316,31 @@ function mermaidEdgeOp(direction: IRDirection): string {
   }
 }
 
-function scanD2Edges(d2Code: string, diagramType: string | undefined): {
+function resolvePossiblyRelativeId(rawId: string, scopeFullId: string | null, knownFullIds: Set<string>): string {
+  const id = rawId.trim();
+  if (!id) return id;
+  if (id.includes('.')) return id;
+  if (!scopeFullId) return id;
+  if (knownFullIds.has(id)) return id;
+
+  const scopeParts = scopeFullId.split('.').filter(Boolean);
+  for (let n = scopeParts.length; n >= 1; n--) {
+    const prefix = scopeParts.slice(0, n).join('.');
+    const candidate = `${prefix}.${id}`;
+    if (knownFullIds.has(candidate)) return candidate;
+  }
+  return id;
+}
+
+function scanD2EdgesScoped(
+  d2Code: string,
+  diagramType: string | undefined,
+  opts: {
+    knownFullIds: Set<string>;
+    // Returns the innermost container scope for a given line, or null for root scope.
+    scopeForLine: (lineIndex: number) => string | null;
+  }
+): {
   edges: Pick<IREdge, 'fromFull' | 'toFull' | 'label' | 'direction'>[];
   warnings: string[];
 } {
@@ -332,12 +368,19 @@ function scanD2Edges(d2Code: string, diagramType: string | undefined): {
     const elementLines = lines.slice(blockRange.startLine, blockRange.endLine + 1);
     const elementCode = elementLines.join('\n');
     const parsed = parseEdge(elementCode, 0, elementLines.length - 1, '', diagramType);
-    if (!parsed || parsed.type !== 'edge') continue;
+    if (!parsed || parsed.type !== 'edge') {
+      i = blockRange.endLine;
+      continue;
+    }
 
-    if (!('source' in parsed.data) || !('target' in parsed.data) || !('connectionType' in parsed.data)) continue;
+    if (!('source' in parsed.data) || !('target' in parsed.data) || !('connectionType' in parsed.data)) {
+      i = blockRange.endLine;
+      continue;
+    }
 
-    const fromFull = parsed.data.source;
-    const toFull = parsed.data.target;
+    const scope = opts.scopeForLine(i);
+    const fromFull = resolvePossiblyRelativeId(parsed.data.source, scope, opts.knownFullIds);
+    const toFull = resolvePossiblyRelativeId(parsed.data.target, scope, opts.knownFullIds);
 
     const label = parsed.data.label ? stripOuterQuotes(parsed.data.label) : null;
     edges.push({
@@ -458,7 +501,40 @@ function parseD2Graph(d2Code: string): {
     if (meta?.shape === 'class') classRootFullIds.push(id);
   }
 
-  const { edges: scannedEdges, warnings: edgeWarnings } = scanD2Edges(d2Code, diagramType);
+  const knownFullIds = new Set<string>([...nodeTree.keys()]);
+
+  // Pre-compute container ranges so we can resolve edges written with relative ids inside a container block.
+  const containerRanges: { fullId: string; startLine: number; endLine: number; depth: number }[] = [];
+  for (const containerFullId of containersFull) {
+    const range = findNodeRange(lines, containerFullId);
+    const meta = nodeTree.get(containerFullId);
+    if (!range || !meta) continue;
+    containerRanges.push({
+      fullId: containerFullId,
+      startLine: range.startLine,
+      endLine: range.endLine,
+      depth: meta.depth,
+    });
+  }
+  // Prefer deepest (most nested) container; tie-break with smallest span.
+  containerRanges.sort((a, b) => {
+    if (a.depth !== b.depth) return b.depth - a.depth;
+    const spanA = a.endLine - a.startLine;
+    const spanB = b.endLine - b.startLine;
+    return spanA - spanB;
+  });
+
+  const scopeForLine = (lineIndex: number): string | null => {
+    for (const r of containerRanges) {
+      if (lineIndex >= r.startLine && lineIndex <= r.endLine) return r.fullId;
+    }
+    return null;
+  };
+
+  const { edges: scannedEdges, warnings: edgeWarnings } = scanD2EdgesScoped(d2Code, diagramType, {
+    knownFullIds,
+    scopeForLine,
+  });
   warnings.push(...edgeWarnings);
 
   const allFullIds = new Set<string>([...nodeTree.keys()]);
@@ -1065,6 +1141,8 @@ function codegenMermaid(graph: ReturnType<typeof parseD2Graph>): { mermaid: stri
   const containerIdSet = new Set(containers.map((c) => c.id));
   const nodesById = new Map(nodes.map((n) => [n.id, n]));
 
+  const EMIT_COLOR_STYLES = false;
+
   // Containers are represented only by subgraphs; avoid duplicating the same id as a node + subgraph.
   const shouldEmitNodeShape = (node: IRNode): boolean => !node.isContainer;
 
@@ -1086,7 +1164,7 @@ function codegenMermaid(graph: ReturnType<typeof parseD2Graph>): { mermaid: stri
   }
 
   const emitContainerSubgraph = (container: IRContainer, baseIndent: string) => {
-    const containerLabel = escapeLabelForMermaid(container.label);
+    const containerLabel = escapeContainerLabelForMermaid(container.label);
     lines.push(`${baseIndent}subgraph ${container.id}["${containerLabel}"]`);
     const inner = baseIndent + indent;
 
@@ -1125,35 +1203,37 @@ function codegenMermaid(graph: ReturnType<typeof parseD2Graph>): { mermaid: stri
     }
   }
 
-  // Emit color styles via Mermaid `classDef`/`class`.
-  // Note: we intentionally ignore other D2 `style.*` fields and only map fill/stroke colors.
-  const colorClassDefLines: string[] = [];
-  const colorClassAssignmentLines: string[] = [];
+  if (EMIT_COLOR_STYLES) {
+    // Emit color styles via Mermaid `classDef`/`class`.
+    // Note: we intentionally ignore other D2 `style.*` fields and only map fill/stroke colors.
+    const colorClassDefLines: string[] = [];
+    const colorClassAssignmentLines: string[] = [];
 
-  for (const node of nodes) {
-    if (!declared.has(node.id)) continue;
-    const fill = node.style?.fill;
-    const stroke = node.style?.stroke;
-    const color =
-      node.style?.fontColor ??
-      stroke ??
-      (fill ? pickReadableTextColor(fill) : undefined);
+    for (const node of nodes) {
+      if (!declared.has(node.id)) continue;
+      const fill = node.style?.fill;
+      const stroke = node.style?.stroke;
+      const color =
+        node.style?.fontColor ??
+        stroke ??
+        (fill ? pickReadableTextColor(fill) : undefined);
 
-    if (!fill && !stroke && !color) continue;
-    const parts: string[] = [];
-    if (fill) parts.push(`fill:${fill}`);
-    if (stroke) parts.push(`stroke:${stroke}`);
-    if (color) parts.push(`color:${color}`);
+      if (!fill && !stroke && !color) continue;
+      const parts: string[] = [];
+      if (fill) parts.push(`fill:${fill}`);
+      if (stroke) parts.push(`stroke:${stroke}`);
+      if (color) parts.push(`color:${color}`);
 
-    const className = `cls_${node.id}`;
-    colorClassDefLines.push(`classDef ${className} ${parts.join(',')}`);
-    colorClassAssignmentLines.push(`class ${node.id} ${className}`);
-  }
+      const className = `cls_${node.id}`;
+      colorClassDefLines.push(`classDef ${className} ${parts.join(',')}`);
+      colorClassAssignmentLines.push(`class ${node.id} ${className}`);
+    }
 
-  if (colorClassDefLines.length > 0) {
-    lines.push('');
-    lines.push(...colorClassDefLines);
-    lines.push(...colorClassAssignmentLines);
+    if (colorClassDefLines.length > 0) {
+      lines.push('');
+      lines.push(...colorClassDefLines);
+      lines.push(...colorClassAssignmentLines);
+    }
   }
 
   lines.push('');
