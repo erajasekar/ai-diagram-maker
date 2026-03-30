@@ -59,6 +59,7 @@ import { isEdgePattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
+import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -89,6 +90,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [lastPublishedRevisionVersion, setLastPublishedRevisionVersion] = useState<number | null>(null);
   /** Content fingerprint at last publish (length + prefix of D2 code) so Republish shows when diagram elements change (e.g. via chat) even before revision list refreshes. */
   const [lastPublishedContentFingerprint, setLastPublishedContentFingerprint] = useState<string | null>(null);
+
+  // D2 -> Mermaid conversion (emits a chat message)
+  const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
 
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
@@ -375,6 +379,45 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   useEffect(() => {
     appendMessageRef.current = chat.append;
   }, [chat.append]);
+
+  const handleConvertToMermaid = useCallback(() => {
+    const code = d2Processor.editableD2Code ?? d2Processor.currentD2Code ?? '';
+    const trimmed = code.trim();
+    if (!trimmed) {
+      toast.error('No D2 code to convert.');
+      return;
+    }
+
+    setIsConvertingMermaid(true);
+    try {
+      const result = d2ToMermaid(trimmed);
+
+      if (!result.mermaid.trim()) {
+        toast.error('Could not convert D2 to Mermaid.');
+        return;
+      }
+
+      // Ensure the user sees the result in the chat panel
+      setViewMode('chat');
+      setMobileView('chat');
+
+      // Make it feel like a normal chat exchange (user request -> assistant response)
+      chat.appendUserMessage('Convert to Mermaid');
+
+      const mermaid = result.mermaid.trim();
+      const markdown = `Here is the Mermaid version of your diagram:\n\n\`\`\`mermaid\n${mermaid}\n\`\`\``;
+      const lineCount = markdown.split('\n').length;
+      chat.appendAssistantMessageStreaming(markdown, {
+        intervalMs: lineCount > 200 ? 10 : 25,
+        linesPerTick: lineCount > 200 ? 4 : 1,
+      });
+    } catch (e) {
+      console.error('Mermaid conversion failed:', e);
+      toast.error('Mermaid conversion failed.');
+    } finally {
+      setIsConvertingMermaid(false);
+    }
+  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, chat.appendAssistantMessageStreaming, chat.appendUserMessage]);
 
   // Initialize icon picker hook
   const iconPicker = useIconPicker({
@@ -1332,6 +1375,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onNewDiagram={handleNewDiagram}
                 viewMode={viewMode}
                 onClearChat={chat.clearMessages}
+                canConvertMermaid={!!(d2Processor.editableD2Code ?? d2Processor.currentD2Code ?? '').trim()}
+                isConvertingMermaid={isConvertingMermaid}
+                onConvertMermaid={handleConvertToMermaid}
               />
             </div>
 

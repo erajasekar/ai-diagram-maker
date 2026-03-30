@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Plus, FolderOpen, RotateCcw, Settings } from "lucide-react";
+import { Plus, FolderOpen, RotateCcw, Settings, Wand2 } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -17,9 +17,19 @@ interface DiagramEditorSidebarProps {
   onNewDiagram: () => void;
   viewMode: ViewMode;
   onClearChat: () => void;
+  canConvertMermaid?: boolean;
+  isConvertingMermaid?: boolean;
+  onConvertMermaid?: () => void | Promise<void>;
 }
 
-export function DiagramEditorSidebar({ onNewDiagram, viewMode, onClearChat }: DiagramEditorSidebarProps) {
+export function DiagramEditorSidebar({
+  onNewDiagram,
+  viewMode,
+  onClearChat,
+  canConvertMermaid = false,
+  isConvertingMermaid = false,
+  onConvertMermaid,
+}: DiagramEditorSidebarProps) {
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
 
   return (
@@ -60,6 +70,26 @@ export function DiagramEditorSidebar({ onNewDiagram, viewMode, onClearChat }: Di
             </TooltipTrigger>
             <TooltipContent side="right">
               <p className="font-medium">New Diagram</p>
+            </TooltipContent>
+          </Tooltip>
+
+          {/* Convert to Mermaid (chat response) */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <ToolbarButton
+                onClick={() => void onConvertMermaid?.()}
+                aria-label="Convert to Mermaid"
+                className={cn(
+                  "h-10 w-10",
+                  !canConvertMermaid || isConvertingMermaid ? "opacity-50 cursor-not-allowed" : ""
+                )}
+                disabled={!canConvertMermaid || isConvertingMermaid}
+              >
+                <Wand2 className="h-5 w-5" />
+              </ToolbarButton>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p className="font-medium">{isConvertingMermaid ? 'Converting…' : 'Convert to Mermaid'}</p>
             </TooltipContent>
           </Tooltip>
 

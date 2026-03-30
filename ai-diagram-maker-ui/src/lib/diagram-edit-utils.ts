@@ -111,22 +111,29 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
   if (!range || range.endLine <= range.startLine) return [];
   if (!lines[range.startLine]?.includes('{')) return [];
   const childIds: string[] = [];
-  for (let i = range.startLine + 1; i < range.endLine; i++) {
-    const line = lines[i];
-    const match = line?.match(NESTED_NODE_DECLARATION);
-    if (match) {
-      const localId = match[1].trim();
-      // Skip property lines (style.fill, shape, label, etc.) — only count nested nodes
-      if (localId.includes('.') || NESTED_PROPERTY_KEYS.has(localId)) continue;
-      childIds.push(parentId + '.' + localId);
-      continue;
+  // Brace depth within this node's block. Only declarations at depth 1 are direct
+  // children; deeper lines belong to nested containers.
+  let braceDepth = 0;
+  for (let i = range.startLine; i <= range.endLine; i++) {
+    const line = lines[i] ?? '';
+    if (i > range.startLine && i < range.endLine && braceDepth === 1) {
+      const match = line.match(NESTED_NODE_DECLARATION);
+      if (match) {
+        const localId = match[1].trim();
+        if (!localId.includes('.') && !NESTED_PROPERTY_KEYS.has(localId)) {
+          childIds.push(parentId + '.' + localId);
+        }
+      } else {
+        const minimalMatch = line.match(NESTED_MINIMAL_ID);
+        if (minimalMatch) {
+          const localId = minimalMatch[1].trim();
+          if (!localId.includes('.') && !NESTED_PROPERTY_KEYS.has(localId)) {
+            childIds.push(parentId + '.' + localId);
+          }
+        }
+      }
     }
-    const minimalMatch = line?.match(NESTED_MINIMAL_ID);
-    if (minimalMatch) {
-      const localId = minimalMatch[1].trim();
-      if (localId.includes('.') || NESTED_PROPERTY_KEYS.has(localId)) continue;
-      childIds.push(parentId + '.' + localId);
-    }
+    braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
   }
   return childIds;
 }
