@@ -7,13 +7,15 @@ import { D2Code } from '@/lib/d2-document';
 import { useDebouncedCallback } from '@/hooks/useDebounce';
 import type { BlockInfo } from '@/components/editor/hooks/useD2ElementParser';
 import { DEBOUNCE_MS } from './constants';
+import { registerPropertySaveFlusher } from './property-save-registry';
+import { useEffect } from 'react';
 
 export function usePropertySave(
   d2Code: string,
   blockInfo: BlockInfo,
   onCodeUpdate: (newCode: string) => void
 ) {
-  return useDebouncedCallback(
+  const debounced = useDebouncedCallback(
     (property: string, value: string) => {
       // Skip only when there is no source range (e.g. implicit sequence participants).
       // Synthetic edges have valid startLine/endLine and should be updated.
@@ -33,4 +35,10 @@ export function usePropertySave(
     },
     DEBOUNCE_MS
   );
+
+  useEffect(() => {
+    return registerPropertySaveFlusher(debounced.flush);
+  }, [debounced.flush]);
+
+  return debounced;
 }

@@ -60,6 +60,7 @@ import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants'
 import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
+import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -94,6 +95,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   // D2 -> Mermaid conversion (emits a chat message)
   const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
   const [mermaidCache, setMermaidCache] = useState<{ d2: string; mermaid: string } | null>(null);
+
+  // Keep a synchronous reference to the *latest* D2 code the user has edited.
+  // This avoids stale-state reads when the user edits via the bottom properties panel
+  // (or Monaco) and immediately clicks Convert/Export before React state flushes.
+  const latestD2CodeRef = useRef<string>('');
 
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
@@ -382,7 +388,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   }, [chat.append]);
 
   const handleConvertToMermaid = useCallback(() => {
-    const code = d2Processor.editableD2Code ?? d2Processor.currentD2Code ?? '';
+    // Ensure any in-progress bottom-panel edits are applied before reading code.
+    flushPendingPropertySaves();
+
+    const code = latestD2CodeRef.current || d2Processor.editableD2Code || d2Processor.currentD2Code || '';
     const trimmed = code.trim();
     if (!trimmed) {
       toast.error('No D2 code to convert.');
@@ -422,7 +431,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   }, [d2Processor.editableD2Code, d2Processor.currentD2Code, chat.appendAssistantMessageStreaming, chat.appendUserMessage]);
 
   const handleExportMermaid = useCallback(() => {
-    const code = d2Processor.editableD2Code ?? d2Processor.currentD2Code ?? '';
+    flushPendingPropertySaves();
+
+    const code = latestD2CodeRef.current || d2Processor.editableD2Code || d2Processor.currentD2Code || '';
     const trimmed = code.trim();
     if (!trimmed) {
       toast.error('No D2 code to export.');
@@ -461,6 +472,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       toast.error('Mermaid export failed.');
     }
   }, [d2Processor.editableD2Code, d2Processor.currentD2Code, diagramTitle.title, isConvertingMermaid, mermaidCache]);
+
+  // Wrap code-editor edits so our latest-code ref updates synchronously.
+  const handleEditorCodeChange = useCallback((newCode: string) => {
+    latestD2CodeRef.current = newCode;
+    d2Processor.handleCodeChange(newCode);
+  }, [d2Processor.handleCodeChange]);
 
   // Initialize icon picker hook
   const iconPicker = useIconPicker({
@@ -1478,7 +1495,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   editableD2Code={d2Processor.editableD2Code}
                   streamingD2Code={d2Processor.streamingD2Code}
                   isStreamingD2={d2Processor.isStreamingD2}
-                  onCodeChange={d2Processor.handleCodeChange}
+                  onCodeChange={handleEditorCodeChange}
                   selectedDiagramId={d2Processor.selectedDiagramId}
                   isTextSelection={d2Processor.isTextSelection}
                 />
@@ -1620,6 +1637,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                     selectedDiagramId={d2Processor.selectedDiagramId}
                     isTextSelection={d2Processor.isTextSelection}
                     onCodeUpdate={async (newCode) => {
+                      latestD2CodeRef.current = newCode;
                       d2Processor.setEditableD2Code(newCode);
                       d2Processor.setHasUnsavedChanges(true);
                       await d2Processor.saveD2Code(newCode);

@@ -766,6 +766,10 @@ function sanitizeSequenceParticipantId(label: string): string {
   return base;
 }
 
+function normalizeSequenceParticipantLabel(label: string): string {
+  return stripOuterQuotes(label).replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function scanD2SequenceEdges(d2Code: string): {
   edges: { fromFull: string; toFull: string; arrow: SequenceArrowToken; label: string | null }[];
   warnings: string[];
@@ -775,6 +779,8 @@ function scanD2SequenceEdges(d2Code: string): {
   const warnings: string[] = [];
 
   let insideMarkdown = false;
+
+  const diagramType = getDiagramType(d2Code);
 
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i]?.trim() ?? '';
@@ -803,7 +809,22 @@ function scanD2SequenceEdges(d2Code: string): {
     const fromFull = m[1].trim();
     const arrow = m[2] as SequenceArrowToken;
     const toFull = m[3].trim();
-    const label = extractEdgeLabel(lineForEdge);
+
+    // Prefer parser label (supports both inline `a -> b: "x"` and block `label:`).
+    // Fall back to the inline label extractor when parsing fails.
+    let label: string | null = null;
+    try {
+      const elementLines = lines.slice(blockRange.startLine, blockRange.endLine + 1);
+      const elementCode = elementLines.join('\n');
+      const parsed = parseEdge(elementCode, 0, elementLines.length - 1, '', diagramType);
+      if (parsed && parsed.type === 'edge' && 'label' in parsed.data && typeof (parsed.data as any).label === 'string') {
+        label = (parsed.data as any).label as string;
+      } else {
+        label = extractEdgeLabel(lineForEdge);
+      }
+    } catch {
+      label = extractEdgeLabel(lineForEdge);
+    }
 
     edges.push({ fromFull, toFull, arrow, label });
     i = blockRange.endLine;
@@ -820,6 +841,18 @@ function codegenMermaidSequenceDiagram(d2Code: string): { mermaid: string; warni
   const { edges, warnings: edgeWarnings } = scanD2SequenceEdges(d2Code);
   warnings.push(...edgeWarnings);
 
+  // Build a map of node-id -> display label so participant labels reflect edits
+  // done through the bottom properties panel (which writes `label:` into node blocks).
+  const nodeLabelByFullId = new Map<string, string>();
+  try {
+    const graph = parseD2Graph(d2Code);
+    for (const n of graph.nodes) {
+      nodeLabelByFullId.set(stripOuterQuotes(n.fullId).trim(), normalizeSequenceParticipantLabel(n.label));
+    }
+  } catch {
+    // ignore; we can fall back to node ids
+  }
+
   // Participants are inferred from edge endpoints, in first-seen order.
   const participantsByFull = new Map<string, { id: string; label: string }>();
   const usedIds = new Set<string>();
@@ -827,15 +860,17 @@ function codegenMermaidSequenceDiagram(d2Code: string): { mermaid: string; warni
 
   const ensureParticipant = (fullId: string) => {
     if (participantsByFull.has(fullId)) return;
-    const label = stripOuterQuotes(leafId(fullId)).trim();
-    let id = sanitizeSequenceParticipantId(label);
+    const normalizedFullId = stripOuterQuotes(fullId).trim();
+    const d2IdLeaf = stripOuterQuotes(leafId(normalizedFullId)).trim();
+    const label = nodeLabelByFullId.get(normalizedFullId) ?? normalizeSequenceParticipantLabel(d2IdLeaf);
+    let id = sanitizeSequenceParticipantId(d2IdLeaf);
     if (usedIds.has(id)) {
       let n = 2;
       while (usedIds.has(`${id}_${n}`)) n++;
       id = `${id}_${n}`;
     }
     usedIds.add(id);
-    participantsByFull.set(fullId, { id, label: label || fullId });
+    participantsByFull.set(fullId, { id, label: label || d2IdLeaf || fullId });
     participantOrder.push(fullId);
   };
 
