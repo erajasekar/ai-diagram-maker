@@ -1,0 +1,191 @@
+#!/usr/bin/env tsx
+
+/**
+ * Combined Daily Report — Main Entry Point
+ *
+ * Reads daily-metrics + conversion-analysis output for a given date,
+ * generates a single self-contained HTML report, and saves it to:
+ *   - data/reports/YYYY-MM-DD-daily.html   (local, gitignored, uploaded as GitHub Actions artifact)
+ *   - Supabase DailyAnalyticsReport   (for historical trend queries)
+ *
+ * Usage:
+ *   npm run generate:daily-report                    # yesterday (default)
+ *   npm run generate:daily-report -- --date 2026-03-28
+ *   npm run generate:daily-report -- --dry-run       # generate HTML only, skip Supabase
+ *
+ * This script must run AFTER analyze:daily-metrics and analyze:conversion.
+ *
+ * Prerequisites:
+ *   - DATABASE_URL in your .env (for Supabase save)
+ *   - data/daily-metrics/YYYY-MM-DD.json (from analyze:daily-metrics)
+ *   - data/conversion-analysis/YYYY-MM-DD/results/analysis.json (from analyze:conversion)
+ */
+
+import * as dotenv from 'dotenv';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { join } from 'path';
+import { PrismaClient } from '@prisma/client';
+
+dotenv.config({ path: join(__dirname, '..', '..', '.env') });
+dotenv.config({ path: join(__dirname, '..', '..', '.env.local') });
+
+import { generateCombinedHtml } from './html';
+import type { DailyMetrics } from '../daily-metrics/types';
+import type { AnalysisRun } from '../conversion-analysis/types';
+
+const PROJECT_ROOT = join(__dirname, '..', '..');
+const prisma = new PrismaClient();
+
+// ---------------------------------------------------------------------------
+// CLI
+// ---------------------------------------------------------------------------
+
+function daysAgoStr(n: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().split('T')[0];
+}
+
+function parseArgs(argv: string[]): { date: string; dryRun: boolean } {
+  const opts = { date: daysAgoStr(1), dryRun: false };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--date' && argv[i + 1]) opts.date = argv[++i];
+    else if (argv[i] === '--dry-run') opts.dryRun = true;
+  }
+  return opts;
+}
+
+// ---------------------------------------------------------------------------
+// Loaders
+// ---------------------------------------------------------------------------
+
+function loadMetrics(date: string): DailyMetrics | null {
+  const path = join(PROJECT_ROOT, 'data', 'daily-metrics', `${date}.json`);
+  if (!existsSync(path)) {
+    console.warn(`  ⚠ Daily metrics not found: ${path}`);
+    return null;
+  }
+  return JSON.parse(readFileSync(path, 'utf-8')) as DailyMetrics;
+}
+
+function loadAnalysis(date: string): AnalysisRun | null {
+  const path = join(
+    PROJECT_ROOT,
+    'data',
+    'conversion-analysis',
+    date,
+    'results',
+    'analysis.json'
+  );
+  if (!existsSync(path)) {
+    console.warn(`  ⚠ Conversion analysis not found: ${path}`);
+    return null;
+  }
+  return JSON.parse(readFileSync(path, 'utf-8')) as AnalysisRun;
+}
+
+// ---------------------------------------------------------------------------
+// Save to Supabase
+// ---------------------------------------------------------------------------
+
+async function saveToSupabase(
+  date: string,
+  metrics: DailyMetrics,
+  analysis: AnalysisRun | null,
+  htmlReport: string
+): Promise<void> {
+  const reportDate = new Date(`${date}T00:00:00.000Z`);
+
+  await prisma.dailyAnalyticsReport.upsert({
+    where: { reportDate_reportType: { reportDate, reportType: 'combined' } },
+    create: {
+      reportDate,
+      reportType: 'combined',
+      metricsJson: metrics as object,
+      analysisJson: analysis ? (analysis as object) : undefined,
+      htmlReport,
+    },
+    update: {
+      metricsJson: metrics as object,
+      analysisJson: analysis ? (analysis as object) : undefined,
+      htmlReport,
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+
+  console.log('');
+  console.log('Combined Daily Report');
+  console.log('='.repeat(50));
+  console.log(`Date  : ${opts.date}`);
+  console.log(`Mode  : ${opts.dryRun ? 'dry-run (HTML only, no Supabase)' : 'full'}`);
+  console.log('');
+
+  // Load data
+  console.log('Step 1/3  Loading data...');
+  const metrics = loadMetrics(opts.date);
+  const analysis = loadAnalysis(opts.date);
+
+  if (!metrics) {
+    console.error(
+      '\nError: Daily metrics are required. Run `npm run analyze:daily-metrics` first.'
+    );
+    process.exit(1);
+  }
+
+  console.log(`          Metrics: loaded`);
+  console.log(`          Analysis: ${analysis ? 'loaded' : 'not found (report will be partial)'}`);
+
+  // Generate HTML
+  console.log('');
+  console.log('Step 2/3  Generating HTML report...');
+  const html = generateCombinedHtml(metrics, analysis);
+
+  // Save HTML locally
+  const reportsDir = join(PROJECT_ROOT, 'data', 'reports');
+  if (!existsSync(reportsDir)) mkdirSync(reportsDir, { recursive: true });
+  const htmlPath = join(reportsDir, `${opts.date}-daily.html`);
+  writeFileSync(htmlPath, html, 'utf-8');
+  console.log(`          Saved → ${htmlPath}`);
+
+  if (opts.dryRun) {
+    console.log('');
+    console.log('(dry-run — Supabase save skipped)');
+    return;
+  }
+
+  // Save to Supabase
+  console.log('');
+  console.log('Step 3/3  Saving to Supabase...');
+  try {
+    await saveToSupabase(opts.date, metrics, analysis, html);
+    console.log('          Saved to DailyAnalyticsReport table');
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    // Non-fatal: HTML is already saved locally
+    if (msg.includes('does not exist') || msg.includes('relation')) {
+      console.warn(
+        '          ⚠ DailyAnalyticsReport table not found — run the migration first:'
+      );
+      console.warn('            set -a && source .env.local && set +a && npx prisma migrate deploy');
+    } else {
+      console.warn(`          ⚠ Supabase save failed: ${msg}`);
+    }
+  } finally {
+    await prisma.$disconnect();
+  }
+
+  console.log('');
+  console.log(`Report ready: ${htmlPath}`);
+}
+
+main().catch((err) => {
+  console.error('\nFatal error:', err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

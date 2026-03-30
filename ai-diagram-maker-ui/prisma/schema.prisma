@@ -41,6 +41,9 @@ model Users {
   // Published diagram images
   publishedDiagrams    PublishedDiagram[]
 
+  // Analytics event tracking
+  userEvents           UserEvent[]
+
   @@index([email])
 }
 
@@ -454,4 +457,34 @@ model PublishedDiagram {
 
   @@index([diagramId])
   @@index([userId])
+}
+
+// High-signal user events for conversion funnel tracking
+// Populated by Phase 2 (follow-up): plan views, credit limit hits, upgrade clicks
+model UserEvent {
+  id         String   @id @default(cuid())
+  userId     String
+  eventType  String   // 'plan_view', 'credit_limit_hit', 'upgrade_click'
+  metadata   Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  user       Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, eventType, createdAt])
+  @@index([eventType, createdAt])
+}
+
+// Daily analytics reports stored in Supabase for trend queries
+model DailyAnalyticsReport {
+  id           String   @id @default(cuid())
+  reportDate   DateTime @db.Date
+  reportType   String   @default("combined") // 'combined'
+  metricsJson  Json?
+  analysisJson Json?
+  htmlReport   String?  @db.Text
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([reportDate, reportType])
+  @@index([reportDate])
 }
