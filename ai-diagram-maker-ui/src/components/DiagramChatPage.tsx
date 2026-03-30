@@ -36,7 +36,7 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
-import { exportPng as exportPngUtil, generateExportFilename, getPngBlobForPublish } from '@/lib/diagram-export';
+import { exportPng as exportPngUtil, exportText, generateExportFilename, getPngBlobForPublish } from '@/lib/diagram-export';
 import type { AspectRatio } from '@/lib/diagram-export';
 import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
@@ -93,6 +93,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
   // D2 -> Mermaid conversion (emits a chat message)
   const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
+  const [mermaidCache, setMermaidCache] = useState<{ d2: string; mermaid: string } | null>(null);
 
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
@@ -405,6 +406,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       chat.appendUserMessage('Convert to Mermaid');
 
       const mermaid = result.mermaid.trim();
+      setMermaidCache({ d2: trimmed, mermaid });
       const markdown = `Here is the Mermaid version of your diagram:\n\n\`\`\`mermaid\n${mermaid}\n\`\`\``;
       const lineCount = markdown.split('\n').length;
       chat.appendAssistantMessageStreaming(markdown, {
@@ -418,6 +420,47 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       setIsConvertingMermaid(false);
     }
   }, [d2Processor.editableD2Code, d2Processor.currentD2Code, chat.appendAssistantMessageStreaming, chat.appendUserMessage]);
+
+  const handleExportMermaid = useCallback(() => {
+    const code = d2Processor.editableD2Code ?? d2Processor.currentD2Code ?? '';
+    const trimmed = code.trim();
+    if (!trimmed) {
+      toast.error('No D2 code to export.');
+      return;
+    }
+
+    // If the user already ran Convert-to-Mermaid for this exact D2 snapshot, reuse it.
+    let mermaid = mermaidCache?.d2 === trimmed ? mermaidCache.mermaid : '';
+
+    if (!mermaid) {
+      if (isConvertingMermaid) {
+        toast.error('Mermaid conversion is in progress. Try again in a moment.');
+        return;
+      }
+
+      try {
+        const result = d2ToMermaid(trimmed);
+        mermaid = result.mermaid.trim();
+        if (!mermaid) {
+          toast.error('Could not convert D2 to Mermaid.');
+          return;
+        }
+        setMermaidCache({ d2: trimmed, mermaid });
+      } catch (e) {
+        console.error('Mermaid export conversion failed:', e);
+        toast.error('Mermaid export failed.');
+        return;
+      }
+    }
+
+    const filename = generateExportFilename(diagramTitle.title, 'mmd');
+    try {
+      exportText(mermaid, filename);
+    } catch (e) {
+      console.error('Mermaid export download failed:', e);
+      toast.error('Mermaid export failed.');
+    }
+  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, diagramTitle.title, isConvertingMermaid, mermaidCache]);
 
   // Initialize icon picker hook
   const iconPicker = useIconPicker({
@@ -1452,6 +1495,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onExportSvg={d2Processor.exportSvg}
                 onExportPng={handleExportPng}
                 onExportDrawio={d2Processor.exportDrawio}
+                onExportMermaid={handleExportMermaid}
                 onPublish={d2Processor.currentDiagramId ? handlePublish : undefined}
                 onUnpublish={d2Processor.currentDiagramId && isPublished ? handleUnpublish : undefined}
                 isPublished={isPublished}
@@ -1678,6 +1722,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             onExportSvg={d2Processor.exportSvg}
             onExportPng={handleExportPng}
             onExportDrawio={d2Processor.exportDrawio}
+            onExportMermaid={handleExportMermaid}
             canvasBackground={canvasBg}
             diagramTitle={diagramTitle.title}
           />

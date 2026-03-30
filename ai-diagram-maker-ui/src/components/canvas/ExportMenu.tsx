@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, ChevronDown, FileCode, Network } from "lucide-react";
+import { Download, ChevronDown, FileCode, FileText, Network } from "lucide-react";
 import { ASPECT_RATIOS, type AspectRatio } from "@/lib/diagram-export";
 import {
   DropdownMenu,
@@ -23,6 +23,7 @@ interface ExportMenuProps {
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   onExportDrawio?: () => void;
+  onExportMermaid?: () => void | Promise<void>;
   variant?: "ghost" | "default" | "outline";
   size?: "sm" | "default" | "icon";
 }
@@ -36,6 +37,7 @@ export const ExportMenu = ({
   onExportSvg,
   onExportPng,
   onExportDrawio,
+  onExportMermaid,
   variant = "ghost",
   size = "sm"
 }: ExportMenuProps) => {
@@ -110,6 +112,20 @@ export const ExportMenu = ({
             >
               <Network className="w-4 h-4 mr-2" />
               Export as Draw.io
+            </DropdownMenuItem>
+          </>
+        )}
+
+        {/* ── Mermaid ── */}
+        {onExportMermaid && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => void onExportMermaid()}
+              className="cursor-pointer"
+            >
+              <FileText className="w-4 h-4 mr-2" />
+              Export as Mermaid
             </DropdownMenuItem>
           </>
         )}

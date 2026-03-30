@@ -15,6 +15,7 @@ interface FullscreenDiagramViewerProps {
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
   onExportDrawio?: () => void;
+  onExportMermaid?: () => void | Promise<void>;
   canvasBackground?: string;
   diagramTitle?: string;
 }
@@ -29,6 +30,7 @@ export const FullscreenDiagramViewer = ({
   onExportSvg,
   onExportPng,
   onExportDrawio,
+  onExportMermaid,
   canvasBackground,
   diagramTitle,
 }: FullscreenDiagramViewerProps) => {
@@ -97,6 +99,7 @@ export const FullscreenDiagramViewer = ({
               onExportSvg={onExportSvg}
               onExportPng={onExportPng}
               onExportDrawio={onExportDrawio}
+              onExportMermaid={onExportMermaid}
             />
           )}
 
