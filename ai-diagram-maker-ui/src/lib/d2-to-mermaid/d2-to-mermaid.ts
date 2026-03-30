@@ -694,10 +694,20 @@ function emitMermaidClassMemberLine(line: string): string | null {
   const paren = m[3] || '';
   const typePart = m[4].trim();
   if (!typePart) return null;
+
+  const normalizeType = (t: string) => {
+    const tt = t.trim();
+    if (!tt) return tt;
+    // Match common Mermaid classDiagram style: `String` rather than `string`.
+    if (/^string$/i.test(tt)) return 'String';
+    return tt;
+  };
+
+  const normalizedType = normalizeType(typePart);
   if (paren) {
-    return `${vis}${name}${paren} ${typePart}`.replace(/\s+/g, ' ').trim();
+    return `${vis}${name}${paren} ${normalizedType}`.replace(/\s+/g, ' ').trim();
   }
-  return `${vis}${typePart} ${name}`.replace(/\s+/g, ' ').trim();
+  return `${vis}${normalizedType} ${name}`.replace(/\s+/g, ' ').trim();
 }
 
 function shouldUseClassDiagramOutput(d2Code: string, classRootFullIds: string[]): boolean {
@@ -711,11 +721,31 @@ function classDiagramLinkOp(direction: IRDirection): string {
     case '<->':
       return '<-->';
     case '--':
-      return '---';
+      return '--';
     case '->':
     default:
       return '-->';
   }
+}
+
+function parseClassDiagramCardinalities(label: string): {
+  relationLabel: string;
+  left?: string;
+  right?: string;
+} {
+  const raw = stripOuterQuotes(label).trim();
+  const m = raw.match(/^(.*?)(?:\s*\(([^()]+)\))\s*$/);
+  if (!m) return { relationLabel: raw };
+  const relationLabel = (m[1] ?? '').trim();
+  const card = (m[2] ?? '').trim();
+
+  const parts = card.split(':').map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 2) {
+    const [left, right] = parts;
+    return { relationLabel: relationLabel || raw, left, right };
+  }
+
+  return { relationLabel: raw };
 }
 
 /** U+2236 RATIO — visually like ':'. Mermaid classDiagram treats ASCII ':' in relation labels as syntax. */
@@ -739,14 +769,12 @@ function codegenMermaidClassDiagram(
         : graph.direction === 'BT'
           ? 'BT'
           : 'TB';
-  const title = extractErdTitleComment(d2Code);
+  // Match common Mermaid classDiagram output style: no title comment / direction line.
   const classSet = new Set(classRootFullIds);
   const srcLines = d2Code.split('\n');
   const out: string[] = [];
 
-  if (title) out.push(`%% Title: ${escapeTitleForComment(title)}`);
   out.push('classDiagram');
-  out.push(`direction ${dir}`);
   out.push('');
 
   for (const classFullId of classRootFullIds) {
@@ -769,7 +797,15 @@ function codegenMermaidClassDiagram(
     if (!classSet.has(e.fromFull) || !classSet.has(e.toFull)) continue;
     const op = classDiagramLinkOp(e.direction);
     if (e.label) {
-      out.push(`${from} ${op} ${to} : ${sanitizeClassDiagramRelationLabel(e.label)}`);
+      const { relationLabel, left, right } = parseClassDiagramCardinalities(e.label);
+      const safeLabel = relationLabel ? sanitizeClassDiagramRelationLabel(relationLabel) : '';
+      if (left && right) {
+        if (safeLabel) out.push(`${from} "${left}" ${op} "${right}" ${to} : ${safeLabel}`);
+        else out.push(`${from} "${left}" ${op} "${right}" ${to}`);
+      } else {
+        if (safeLabel) out.push(`${from} ${op} ${to} : ${safeLabel}`);
+        else out.push(`${from} ${op} ${to}`);
+      }
     } else {
       out.push(`${from} ${op} ${to}`);
     }
