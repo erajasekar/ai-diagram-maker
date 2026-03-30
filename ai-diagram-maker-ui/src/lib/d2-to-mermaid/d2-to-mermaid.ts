@@ -4,7 +4,7 @@ import { extractTitleFromD2Code } from '@/lib/d2-parser';
 import { parseEdge, parseNode } from '@/lib/d2-parser/parser';
 import { FIELD_PATTERN_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { getDirectChildNodeIds, getTopLevelNodeIds } from '@/lib/diagram-edit-utils';
-import { containsArrow, findBlockRange, findNodeRange } from '@/lib/d2-document/line-scanner';
+import { containsArrow, extractEdgeLabel, extractEdgePart, findBlockRange, findNodeRange } from '@/lib/d2-document/line-scanner';
 import type { D2ConnectionType } from '@/lib/d2-parser/constants';
 
 type MermaidFlowDirection = 'LR' | 'RL' | 'TD' | 'BT';
@@ -739,6 +739,175 @@ function extractErdTitleComment(d2Code: string): string | null {
   return primary;
 }
 
+type SequenceArrowToken = '-->' | '->' | '<--' | '<-' | '<->' | '--';
+
+function escapeSequenceMessage(label: string): string {
+  return stripOuterQuotes(label)
+    .replace(/\r?\n/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/"/g, '\\"');
+}
+
+function quoteIfNeededSequenceLabel(label: string): string {
+  // Mermaid identifiers can be unquoted, but labels containing spaces or punctuation should be quoted.
+  return /^[A-Za-z0-9_]+$/.test(label) ? label : `"${label.replace(/"/g, '\\"')}"`;
+}
+
+function sanitizeSequenceParticipantId(label: string): string {
+  const base = label
+    .trim()
+    .replace(/[^A-Za-z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+/, '')
+    .replace(/_+$/, '');
+  if (!base) return hashedMermaidIdFallback(label);
+  if (!/^[A-Za-z_]/.test(base)) return `p_${base}`;
+  return base;
+}
+
+function scanD2SequenceEdges(d2Code: string): {
+  edges: { fromFull: string; toFull: string; arrow: SequenceArrowToken; label: string | null }[];
+  warnings: string[];
+} {
+  const lines = d2Code.split('\n');
+  const edges: { fromFull: string; toFull: string; arrow: SequenceArrowToken; label: string | null }[] = [];
+  const warnings: string[] = [];
+
+  let insideMarkdown = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i]?.trim() ?? '';
+
+    if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) continue;
+
+    if (trimmed.includes('|md') || trimmed === '|') {
+      insideMarkdown = !insideMarkdown;
+      continue;
+    }
+    if (insideMarkdown) continue;
+
+    if (!containsArrow(trimmed)) continue;
+    if (trimmed.startsWith('style.') || trimmed.startsWith('shape:') || trimmed.startsWith('label:')) continue;
+
+    const blockRange = findBlockRange(lines, i);
+    const lineForEdge = (lines[i] ?? '').trim();
+
+    const edgePart = extractEdgePart(lineForEdge);
+    const m = edgePart.match(/(.+?)\s*(-->|->|<--|<-|<->|--)\s*(.+)/);
+    if (!m) {
+      i = blockRange.endLine;
+      continue;
+    }
+
+    const fromFull = m[1].trim();
+    const arrow = m[2] as SequenceArrowToken;
+    const toFull = m[3].trim();
+    const label = extractEdgeLabel(lineForEdge);
+
+    edges.push({ fromFull, toFull, arrow, label });
+    i = blockRange.endLine;
+  }
+
+  if (edges.length === 0) warnings.push('No edges parsed from D2 input.');
+  return { edges, warnings };
+}
+
+function codegenMermaidSequenceDiagram(d2Code: string): { mermaid: string; warnings: string[] } {
+  const warnings: string[] = [];
+  const title = extractErdTitleComment(d2Code) ?? extractTitleFromD2Code(d2Code);
+
+  const { edges, warnings: edgeWarnings } = scanD2SequenceEdges(d2Code);
+  warnings.push(...edgeWarnings);
+
+  // Participants are inferred from edge endpoints, in first-seen order.
+  const participantsByFull = new Map<string, { id: string; label: string }>();
+  const usedIds = new Set<string>();
+  const participantOrder: string[] = [];
+
+  const ensureParticipant = (fullId: string) => {
+    if (participantsByFull.has(fullId)) return;
+    const label = stripOuterQuotes(leafId(fullId)).trim();
+    let id = sanitizeSequenceParticipantId(label);
+    if (usedIds.has(id)) {
+      let n = 2;
+      while (usedIds.has(`${id}_${n}`)) n++;
+      id = `${id}_${n}`;
+    }
+    usedIds.add(id);
+    participantsByFull.set(fullId, { id, label: label || fullId });
+    participantOrder.push(fullId);
+  };
+
+  for (const e of edges) {
+    ensureParticipant(e.fromFull);
+    ensureParticipant(e.toFull);
+  }
+
+  const out: string[] = [];
+  if (title) out.push(`%% Title: ${escapeTitleForComment(title)}`);
+  out.push('sequenceDiagram');
+  out.push('');
+
+  const indent = '    ';
+  for (const fullId of participantOrder) {
+    const p = participantsByFull.get(fullId);
+    if (!p) continue;
+    const id = p.id;
+    const label = p.label;
+    if (id === label && /^[A-Za-z_][\w]*$/.test(label)) {
+      out.push(`${indent}participant ${id}`);
+    } else {
+      out.push(`${indent}participant ${id} as ${quoteIfNeededSequenceLabel(label)}`);
+    }
+  }
+
+  out.push('');
+  for (const e of edges) {
+    const from = participantsByFull.get(e.fromFull);
+    const to = participantsByFull.get(e.toFull);
+    if (!from || !to) continue;
+
+    let fromId = from.id;
+    let toId = to.id;
+    let arrowOp: string;
+
+    switch (e.arrow) {
+      case '->':
+        arrowOp = '->>';
+        break;
+      case '-->':
+        arrowOp = '-->>';
+        break;
+      case '<-':
+        arrowOp = '->>';
+        [fromId, toId] = [toId, fromId];
+        break;
+      case '<--':
+        arrowOp = '-->>';
+        [fromId, toId] = [toId, fromId];
+        break;
+      case '<->':
+        arrowOp = '->>';
+        warnings.push('Bidirectional (<->) edge approximated as a single message.');
+        break;
+      case '--':
+      default:
+        arrowOp = '->>';
+        warnings.push('Undirected (--) edge approximated as a single message.');
+        break;
+    }
+
+    if (e.label) {
+      out.push(`${indent}${fromId} ${arrowOp} ${toId}: ${escapeSequenceMessage(e.label)}`);
+    } else {
+      out.push(`${indent}${fromId} ${arrowOp} ${toId}`);
+    }
+  }
+
+  return { mermaid: out.join('\n').replace(/\n\n+$/, '\n'), warnings };
+}
+
 function mapConstraintToErTags(constraint: string | undefined): string | undefined {
   if (!constraint) return undefined;
   const x = constraint.trim().toLowerCase().replace(/-/g, '_');
@@ -974,6 +1143,10 @@ function codegenMermaid(graph: ReturnType<typeof parseD2Graph>): { mermaid: stri
 export function d2ToMermaid(d2Code: string): D2ToMermaidResult {
   const source = d2Code ?? '';
   if (!source.trim()) return { mermaid: '', warnings: ['Empty D2 input.'] };
+
+  if (getDiagramType(source) === 'sequence') {
+    return codegenMermaidSequenceDiagram(source);
+  }
 
   const graph = parseD2Graph(source);
   if (shouldUseErDiagramOutput(source, graph.sqlTableRootFullIds, graph.edges)) {
