@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Analytics — 2026-03-29</title>
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-light: #EEF2FF;
+  --success: #10B981;
+  --success-light: #ECFDF5;
+  --warning: #F59E0B;
+  --warning-light: #FFFBEB;
+  --danger: #EF4444;
+  --danger-light: #FEF2F2;
+  --neutral: #6B7280;
+  --bg: #F3F4F6;
+  --card: #FFFFFF;
+  --border: #E5E7EB;
+  --text: #111827;
+  --text-muted: #6B7280;
+  --text-light: #9CA3AF;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+.container { max-width: 1080px; margin: 0 auto; padding: 32px 24px; }
+
+/* Header */
+.report-header { background: var(--primary); color: white; padding: 28px 32px; border-radius: 12px; margin-bottom: 28px; }
+.report-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+.report-header .meta { opacity: 0.75; font-size: 13px; margin-bottom: 20px; }
+.hero-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.hero-card { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 14px 16px; }
+.hero-card .value { font-size: 28px; font-weight: 700; }
+.hero-card .label { font-size: 11px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+.hero-card .sub { font-size: 12px; opacity: 0.65; margin-top: 2px; }
+.hero-card.highlight { background: rgba(255,255,255,0.25); }
+
+/* Sections */
+.section { margin-bottom: 24px; }
+.section-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.section-title::before { content: ''; display: block; width: 4px; height: 18px; background: var(--primary); border-radius: 2px; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.card + .card { margin-top: 16px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 14px; }
+
+/* Metric rows inside cards */
+.metric-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.metric-row:last-child { border-bottom: none; }
+.metric-row .key { font-size: 13px; color: var(--text-muted); }
+.metric-row .val { font-size: 15px; font-weight: 600; color: var(--text); }
+.metric-row .val.success { color: var(--success); }
+.metric-row .val.warning { color: var(--warning); }
+.metric-row .val.danger { color: var(--danger); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 7px 10px; background: var(--bg); color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+
+/* Progress bar */
+.progress { background: var(--bg); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 3px; }
+.progress-fill { height: 100%; border-radius: 4px; }
+.progress-fill.low { background: var(--success); }
+.progress-fill.medium { background: var(--warning); }
+.progress-fill.high { background: var(--danger); }
+
+/* Badges */
+.badge { display: inline-block; padding: 2px 7px; border-radius: 9999px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.badge-paid { background: var(--success-light); color: var(--success); }
+.badge-free { background: var(--bg); color: var(--neutral); border: 1px solid var(--border); }
+.badge-critical { background: var(--danger-light); color: var(--danger); }
+.badge-high { background: var(--warning-light); color: var(--warning); }
+.badge-medium { background: #EFF6FF; color: #1D4ED8; }
+.badge-low { background: var(--bg); color: var(--neutral); }
+
+/* Alert box */
+.alert { border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; }
+.alert-upgrade { background: var(--warning-light); border: 1px solid #FDE68A; color: #92400E; font-weight: 500; }
+
+/* Sentiment bars */
+.sentiment-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.sentiment-label { width: 65px; font-size: 12px; color: var(--text-muted); }
+.sentiment-bar-wrap { flex: 1; background: var(--bg); border-radius: 4px; height: 18px; overflow: hidden; }
+.sentiment-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: white; min-width: 24px; }
+.sentiment-fill.positive { background: var(--success); }
+.sentiment-fill.neutral  { background: var(--neutral); }
+.sentiment-fill.negative { background: var(--danger); }
+.sentiment-pct { width: 42px; font-size: 12px; font-weight: 600; text-align: right; }
+
+/* Summary box */
+.summary-box { background: var(--primary-light); border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.7; margin-bottom: 18px; }
+
+/* Finding items */
+.finding { padding: 14px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; }
+.finding:last-child { margin-bottom: 0; }
+.finding-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.finding-num { font-size: 12px; color: var(--text-light); font-weight: 600; }
+.finding-title { font-weight: 600; font-size: 14px; }
+.finding-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.finding-rec { font-size: 13px; background: var(--bg); padding: 7px 10px; border-radius: 6px; margin-top: 7px; }
+.finding-quotes { margin-top: 7px; }
+.finding-quotes blockquote { font-size: 12px; color: var(--text-muted); font-style: italic; padding: 3px 10px; border-left: 2px solid var(--border); margin-bottom: 3px; }
+
+/* Action items */
+.action-group { margin-bottom: 14px; }
+.action-group-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 7px; }
+.action-item { display: flex; gap: 7px; font-size: 13px; margin-bottom: 5px; line-height: 1.4; }
+.action-item::before { content: '☐'; font-size: 14px; flex-shrink: 0; color: var(--primary); }
+
+/* Empty state */
+.empty { text-align: center; padding: 32px; color: var(--text-light); font-size: 13px; }
+
+/* Footer */
+footer { text-align: center; padding: 20px; font-size: 11px; color: var(--text-light); border-top: 1px solid var(--border); margin-top: 32px; }
+
+@media (max-width: 700px) {
+  .hero-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: white; }
+  .container { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="report-header">
+  <h1>Daily Analytics Report — 2026-03-29</h1>
+  <div class="meta">Generated 3/30/2026, 2:07:04 AM UTC</div>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <div class="value">7</div>
+      <div class="label">DAU</div>
+      <div class="sub">6 new · 1 returning</div>
+    </div>
+    <div class="hero-card">
+      <div class="value">6</div>
+      <div class="label">Diagrams Created</div>
+      <div class="sub">10 conversations</div>
+    </div>
+    <div class="hero-card highlight">
+      <div class="value">0.0%</div>
+      <div class="label">Conversion Rate</div>
+      <div class="sub">last 7d · 0/89 users</div>
+    </div>
+    <div class="hero-card">
+      <div class="value">20</div>
+      <div class="label">At Credit Limit</div>
+      <div class="sub">upgrade candidates</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">User Activity &amp; Conversion</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Today's Activity</div>
+      <div class="metric-row"><span class="key">Daily Active Users</span><span class="val">7</span></div>
+      <div class="metric-row"><span class="key">New Users</span><span class="val">6</span></div>
+      <div class="metric-row"><span class="key">Returning Users</span><span class="val">1</span></div>
+      <div class="metric-row"><span class="key">Active (last 30d)</span><span class="val">335</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Conversion (last 7 days)</div>
+      <div class="metric-row"><span class="key">New Users in Window</span><span class="val">89</span></div>
+      <div class="metric-row"><span class="key">Converted to Paid</span><span class="val danger">0</span></div>
+      <div class="metric-row"><span class="key">Conversion Rate</span><span class="val danger">0.0%</span></div>
+      <div class="metric-row"><span class="key">Churn Candidates</span><span class="val warning">74</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Diagram Health</div>
+  <div class="card">
+    <div class="three-col" style="gap:0">
+      <div style="padding:0 20px 0 0; border-right:1px solid var(--border)">
+        <div class="card-title">Volume</div>
+        <div class="metric-row"><span class="key">Diagrams Created</span><span class="val">6</span></div>
+        <div class="metric-row"><span class="key">Conversations</span><span class="val">10</span></div>
+        <div class="metric-row"><span class="key">Total Revisions</span><span class="val">6</span></div>
+      </div>
+      <div style="padding:0 20px; border-right:1px solid var(--border)">
+        <div class="card-title">Satisfaction Proxy</div>
+        <div class="metric-row"><span class="key">Avg Revisions/Diagram</span><span class="val ">1.0</span></div>
+        <div class="metric-row"><span class="key">High-Retry Diagrams (>3)</span><span class="val ">0</span></div>
+      </div>
+      <div style="padding:0 0 0 20px">
+        <div class="card-title">Quality</div>
+        <div class="metric-row"><span class="key">Compile Error Rate</span><span class="val ">0.0%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Credits &amp; Upgrade Opportunities</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Top Credit Users Today · Total: 346.00</div>
+      <table><thead><tr><th>User</th><th style="text-align:right">Credits</th><th>Plan</th></tr></thead><tbody><tr>
+      <td>f2024376436@umt.edu.pk</td>
+      <td style="text-align:right;font-weight:600">77.00</td>
+      <td><span class="badge badge-free">Free</span></td>
+    </tr><tr>
+      <td>muhammadbali562@gmail.com</td>
+      <td style="text-align:right;font-weight:600">73.00</td>
+      <td><span class="badge badge-free">Free</span></td>
+    </tr><tr>
+      <td>mario.rustemi@hotmail.gr</td>
+      <td style="text-align:right;font-weight:600">50.00</td>
+      <td><span class="badge badge-free">Free</span></td>
+    </tr><tr>
+      <td>pranjalsorte1802@gmail.com</td>
+      <td style="text-align:right;font-weight:600">45.00</td>
+      <td><span class="badge badge-free">Free</span></td>
+    </tr><tr>
+      <td>jrojas@accelerize360.com</td>
+      <td style="text-align:right;font-weight:600">38.00</td>
+      <td><span class="badge badge-free">Free</span></td>
+    </tr><tr>
+      <td>aaron.carroll128@gmail.com</td>
+      <td style="text-align:right;font-weight:600">37.00</td>
+      <td><span class="badge badge-free">Free</span></td>
+    </tr><tr>
+      <td>christophermais@gmail.com</td>
+      <td style="text-align:right;font-weight:600">26.00</td>
+      <td><span class="badge badge-free">Free</span></td>
+    </tr></tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-title">At Credit Limit (≥90%) — Upgrade Candidates</div>
+      <div class="alert alert-upgrade">⚠ Some users have hit 100% — they cannot create more diagrams</div>
+           <table><thead><tr><th>User</th><th>Plan</th><th>Usage</th></tr></thead><tbody><tr>
+      <td>karlpm77@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">750.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>y-nagata@azumafoods.co.jp</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">374.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>maulik@fluvina.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">372.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>enkidu3994@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">346.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>cristiancifuentes80@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">302.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>3042shruti@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">288.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>svinyukhin@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">284.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>shanoferkulsam@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">278.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>ggmate16@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">270.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>sandipofkolkata007@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">262.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>mohammedsamsheer39@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">252.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>rushanansari5486@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">242.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>hanan.al.zuhairi@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">236.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>anandjoy8@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">232.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>oberhoffx@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">226.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>quocthanhnho@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">224.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>alio.2003jammal@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">224.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>madiganiprasannakumar13@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">222.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>aminehyn@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">222.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr><tr>
+      <td>alosolokoem@gmail.com</td>
+      <td>Basic</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;font-weight:600;color:var(--danger)">222.0%</div>
+        <div class="progress"><div class="progress-fill high" style="width:100%"></div></div>
+      </td>
+    </tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Conversion Analysis (AI)</div>
+
+  <div class="summary-box">Free users show neutral sentiment but face workflow friction from multi-turn clarifying questions and lack of upfront sizing controls, causing abandonment before they experience full value. The free tier is extremely generous (71% of users at ≥90% credits, some exceeding limits), eliminating urgency to upgrade. Critical priorities: reduce friction with one-shot generation, introduce credit scarcity, and surface paid-tier value propositions during the workflow.</div>
+
+  <div class="two-col" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">User Sentiment — 10 conversations</div>
+      <div class="sentiment-row">
+        <span class="sentiment-label">Positive</span>
+        <div class="sentiment-bar-wrap"><div class="sentiment-fill positive" style="width:0%"></div></div>
+        <span class="sentiment-pct">0.0%</span>
+      </div>
+      <div class="sentiment-row">
+        <span class="sentiment-label">Neutral</span>
+        <div class="sentiment-bar-wrap"><div class="sentiment-fill neutral" style="width:100%">100.0%</div></div>
+        <span class="sentiment-pct">100.0%</span>
+      </div>
+      <div class="sentiment-row">
+        <span class="sentiment-label">Negative</span>
+        <div class="sentiment-bar-wrap"><div class="sentiment-fill negative" style="width:0%"></div></div>
+        <span class="sentiment-pct">0.0%</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:10px">Neutral sentiment suggests the product works but fails to delight. Users aren't frustrated enough to complain, but aren't excited enough to convert. The lack of emotional engagement plus high credit availability means users have no motivation to upgrade.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Free User Stats</div>
+      <div class="metric-row"><span class="key">Free Users</span><span class="val">7</span></div>
+      <div class="metric-row"><span class="key">Paid Users Active</span><span class="val">0</span></div>
+      <div class="metric-row"><span class="key">Error Rate</span><span class="val ">0.0%</span></div>
+      <div class="metric-row"><span class="key">Credit Pressure (≥90%)</span><span class="val">71.4%</span></div>
+      <div class="metric-row"><span class="key">One-time Users</span><span class="val">57.1%</span></div>
+      <div class="metric-row"><span class="key">Avg Conv / Free User</span><span class="val">1.4</span></div>
+      <div class="metric-row"><span class="key">Engagement Ratio</span><span class="val">0.00×</span></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Top Bugs to Fix</div>
+      <div class="empty">No bugs identified</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top Feature Requests</div>
+      
+    <div class="finding">
+      <div class="finding-header">
+        <span class="finding-num">1.</span>
+        <span class="finding-title">One-shot diagram generation (skip clarifying questions)</span>
+        <span class="badge badge-medium">High</span>
+      </div>
+      <div class="finding-meta">Conversion impact: high · all users</div>
+      <div class="finding-rec">Allow users to opt into 'quick mode' that generates diagrams immediately with sensible defaults, or make clarifying questions optional/skippable for experienced users.</div>
+      <div class="finding-quotes"><blockquote>"To make sure the diagram fits your slide perfectly, I have a few quick questions..."</blockquote><blockquote>"To make sure the ERD is accurate and complete, I have a few questions..."</blockquote><blockquote>"generate diagram (user expected immediate generation after providing Hospital Management System requirements)"</blockquote></div>
+    </div>
+    <div class="finding">
+      <div class="finding-header">
+        <span class="finding-num">2.</span>
+        <span class="finding-title">Upfront print/export size controls</span>
+        <span class="badge badge-medium">Medium</span>
+      </div>
+      <div class="finding-meta">Conversion impact: medium · users preparing diagrams for print or presentations</div>
+      <div class="finding-rec">Add a size/format selector at the start of each diagram request (letter, A4, slide 16:9, etc.) so output is correctly dimensioned on first generation.</div>
+      <div class="finding-quotes"><blockquote>"I need the diagram to fit on a letter-size sheet of paper (8&quot; x 11&quot;)."</blockquote></div>
+    </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Conversion Barriers</div>
+      
+    <div class="finding">
+      <div class="finding-header">
+        <span class="finding-num">1.</span>
+        <span class="finding-title">Overly generous free tier removes urgency to upgrade — 71% of users at ≥90% credits, 57% exceeded limits without hard blocks</span>
+        <span class="badge badge-high">high</span>
+      </div>
+      <div class="finding-rec">Reduce free credit allocation by 40–50% and enforce hard caps. Show 'X credits remaining' prominently after each diagram generation.</div>
+    </div>
+    <div class="finding">
+      <div class="finding-header">
+        <span class="finding-num">2.</span>
+        <span class="finding-title">No visibility into paid features or upgrade value proposition during workflow</span>
+        <span class="badge badge-high">high</span>
+      </div>
+      <div class="finding-rec">Inject contextual upsell messaging (e.g., 'Paid users unlock unlimited revisions, priority generation, and export to Figma') at natural decision points like after 2nd diagram or at 50% credits.</div>
+    </div>
+    <div class="finding">
+      <div class="finding-header">
+        <span class="finding-num">3.</span>
+        <span class="finding-title">Multi-turn clarifying questions create friction and cause drop-off before users see value</span>
+        <span class="badge badge-high">high</span>
+      </div>
+      <div class="finding-rec">Default to one-shot generation with smart assumptions. Offer clarifying questions as an optional 'advanced mode' for users who want precision.</div>
+    </div>
+    <div class="finding">
+      <div class="finding-header">
+        <span class="finding-num">4.</span>
+        <span class="finding-title">57% one-time usage rate suggests users don't see ongoing utility or habit formation</span>
+        <span class="badge badge-medium">medium</span>
+      </div>
+      <div class="finding-rec">Send follow-up email 24 hours after first diagram with a use-case-specific template (e.g., 'Need another ERD? Try these prompts') to drive repeat engagement.</div>
+    </div>
+    <div class="finding">
+      <div class="finding-header">
+        <span class="finding-num">5.</span>
+        <span class="finding-title">Slow response times (90% of responses &gt;10s, median 14.7s) may cause users to question quality or abandon mid-session</span>
+        <span class="badge badge-medium">medium</span>
+      </div>
+      <div class="finding-rec">Show a progress indicator with estimated time remaining, or offer 'priority generation' as a paid feature to create performance-based upgrade motivation.</div>
+    </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Action Items</div>
+      <div class="action-group"><div class="action-group-label">This Week</div><div class="action-item">Reduce free-tier credits by 50% and enforce hard limits to create upgrade urgency</div><div class="action-item">Add visible credit counter after each diagram generation ('X/Y credits used')</div><div class="action-item">Inject one upsell message at 50% credit usage highlighting paid features</div></div><div class="action-group"><div class="action-group-label">Next 2–4 Weeks</div><div class="action-item">Ship 'quick mode' toggle that skips clarifying questions and generates diagrams immediately with defaults</div><div class="action-item">Add upfront size/format selector (letter, A4, slide, custom) to diagram requests</div><div class="action-item">Implement progress indicator for diagram generation showing estimated time remaining</div><div class="action-item">Launch re-engagement email campaign targeting one-time users with use-case templates</div></div><div class="action-group"><div class="action-group-label">1–3 Months</div><div class="action-item">Build habit loop: weekly digest of 'diagram ideas' based on user's industry/past prompts</div><div class="action-item">Develop 'priority generation' as paid feature to monetize performance (sub-5s response)</div><div class="action-item">Create collaboration features (team workspaces, shared diagram libraries) as premium tier anchor</div></div>
+    </div>
+  </div>
+</div>
+</div>
+<footer>
+  Generated 3/30/2026, 2:07:04 AM UTC
+   · Model: claude-sonnet-4-5 · 10 conversations sampled
+</footer>
+</body>
+</html>

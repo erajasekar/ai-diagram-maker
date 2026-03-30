@@ -1,0 +1,108 @@
+name: Daily Analytics
+
+on:
+  schedule:
+    # 6:00 AM UTC daily — covers full previous day's data
+    - cron: '0 6 * * *'
+  # Allow manual trigger with optional overrides
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Date to analyze (YYYY-MM-DD). Defaults to yesterday.'
+        required: false
+        default: ''
+      conversion_window:
+        description: 'Conversion rate window in days (default: 7)'
+        required: false
+        default: '7'
+      dry_run:
+        description: 'Dry run — skip Supabase save (true/false)'
+        required: false
+        default: 'false'
+
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ai-diagram-maker-ui
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: ai-diagram-maker-ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      # -----------------------------------------------------------------------
+      # Step 1: Pure SQL metrics (DAU, new/returning users, credits, conversion)
+      # -----------------------------------------------------------------------
+      - name: Run daily metrics
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          if [ -n "${{ github.event.inputs.conversion_window }}" ]; then
+            ARGS="$ARGS --window ${{ github.event.inputs.conversion_window }}"
+          fi
+          npm run analyze:daily-metrics -- $ARGS
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      # -----------------------------------------------------------------------
+      # Step 2: LLM conversation analysis (sentiment, bugs, feature requests)
+      # -----------------------------------------------------------------------
+      - name: Run conversion analysis
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          npm run analyze:conversion -- $ARGS
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      # -----------------------------------------------------------------------
+      # Step 3: Combine into single HTML report + save to Supabase
+      # -----------------------------------------------------------------------
+      - name: Generate combined HTML report
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          npm run generate:daily-report -- $ARGS
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      # -----------------------------------------------------------------------
+      # Upload HTML + JSON as downloadable artifact (retained 90 days)
+      # -----------------------------------------------------------------------
+      - name: Upload report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-analytics-${{ github.run_id }}
+          path: ai-diagram-maker-ui/data/
+          retention-days: 90
