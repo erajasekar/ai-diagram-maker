@@ -22,7 +22,7 @@
  */
 
 import * as dotenv from 'dotenv';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { PrismaClient } from '@prisma/client';
 
@@ -69,19 +69,31 @@ function loadMetrics(date: string): DailyMetrics | null {
 }
 
 function loadAnalysis(date: string): AnalysisRun | null {
-  const path = join(
-    PROJECT_ROOT,
-    'data',
-    'conversion-analysis',
-    date,
-    'results',
-    'analysis.json'
-  );
-  if (!existsSync(path)) {
-    console.warn(`  ⚠ Conversion analysis not found: ${path}`);
-    return null;
+  const convDir = join(PROJECT_ROOT, 'data', 'conversion-analysis');
+
+  // 1. Try exact date folder (single-day run)
+  const singlePath = join(convDir, date, 'results', 'analysis.json');
+  if (existsSync(singlePath)) {
+    return JSON.parse(readFileSync(singlePath, 'utf-8')) as AnalysisRun;
   }
-  return JSON.parse(readFileSync(path, 'utf-8')) as AnalysisRun;
+
+  // 2. Try range folders ending on this date (e.g. "2026-03-27_to_2026-03-29")
+  if (existsSync(convDir)) {
+    const match = readdirSync(convDir)
+      .filter((f) => f.endsWith(`_to_${date}`))
+      .sort()
+      .reverse()[0]; // most recent first if multiple
+
+    if (match) {
+      const rangePath = join(convDir, match, 'results', 'analysis.json');
+      if (existsSync(rangePath)) {
+        return JSON.parse(readFileSync(rangePath, 'utf-8')) as AnalysisRun;
+      }
+    }
+  }
+
+  console.warn(`  ⚠ Conversion analysis not found for date: ${date}`);
+  return null;
 }
 
 // ---------------------------------------------------------------------------

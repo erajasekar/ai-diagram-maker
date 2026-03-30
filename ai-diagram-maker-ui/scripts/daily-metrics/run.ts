@@ -31,7 +31,8 @@ import { saveDailyMetrics } from './store';
 
 interface CliOptions {
   date: string;
-  window: number;   // conversion window in days (default: 7)
+  days: number;    // number of days to cover ending on --date (default: 1)
+  window: number;  // conversion rate window in days (default: 7)
   dryRun: boolean;
 }
 
@@ -42,9 +43,10 @@ function daysAgoStr(n: number): string {
 }
 
 function parseArgs(argv: string[]): CliOptions {
-  const opts: CliOptions = { date: daysAgoStr(1), window: 7, dryRun: false };
+  const opts: CliOptions = { date: daysAgoStr(1), days: 1, window: 7, dryRun: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--date' && argv[i + 1]) opts.date = argv[++i];
+    else if (argv[i] === '--days' && argv[i + 1]) opts.days = parseInt(argv[++i], 10);
     else if (argv[i] === '--window' && argv[i + 1]) opts.window = parseInt(argv[++i], 10);
     else if (argv[i] === '--dry-run') opts.dryRun = true;
   }
@@ -61,7 +63,8 @@ async function main() {
   console.log('');
   console.log('Daily Metrics');
   console.log('='.repeat(50));
-  console.log(`Date     : ${opts.date}`);
+  console.log(`End date : ${opts.date}`);
+  console.log(`Period   : ${opts.days} day${opts.days > 1 ? 's' : ''}`);
   console.log(`Window   : ${opts.window}-day conversion window`);
   console.log(`Mode     : ${opts.dryRun ? 'dry-run' : 'full'}`);
   console.log('');
@@ -71,7 +74,7 @@ async function main() {
 
   let metrics;
   try {
-    metrics = await fetchDailyMetrics(opts.date, opts.window);
+    metrics = await fetchDailyMetrics(opts.date, opts.window, opts.days);
   } finally {
     await prisma.$disconnect();
   }

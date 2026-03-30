@@ -311,11 +311,15 @@ async function fetchConversionMetrics(windowDays: number): Promise<ConversionMet
 // ---------------------------------------------------------------------------
 
 export async function fetchDailyMetrics(
-  reportDate: string,        // YYYY-MM-DD
-  conversionWindowDays = 7
+  reportDate: string,        // YYYY-MM-DD — end date of the period
+  conversionWindowDays = 7,
+  days = 1                   // number of days to cover ending on reportDate
 ): Promise<DailyMetrics> {
-  const startDate = new Date(`${reportDate}T00:00:00.000Z`);
   const endDate = new Date(`${reportDate}T23:59:59.999Z`);
+  const startDate = new Date(`${reportDate}T00:00:00.000Z`);
+  if (days > 1) {
+    startDate.setUTCDate(startDate.getUTCDate() - (days - 1));
+  }
 
   const [userActivity, diagramActivity, creditMetrics, conversion] = await Promise.all([
     fetchUserActivity(startDate, endDate),

@@ -24,6 +24,7 @@
     "help": "tsx scripts/help.ts",
     "git:delete-old-branches": "bash scripts/delete-old-git-branches.sh",
     "analyze:daily-metrics": "tsx scripts/daily-metrics/run.ts",
+    "download:reports": "tsx scripts/download-reports/run.ts",
     "analyze:conversion": "tsx scripts/conversion-analysis/run.ts",
     "analyze:conversion:trend": "tsx scripts/conversion-analysis/run.ts --trend",
     "analyze:d2-quality": "tsx scripts/d2-quality-analysis/run.ts",
