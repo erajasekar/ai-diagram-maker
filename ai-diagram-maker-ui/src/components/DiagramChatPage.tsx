@@ -391,7 +391,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Ensure any in-progress bottom-panel edits are applied before reading code.
     flushPendingPropertySaves();
 
-    const code = latestD2CodeRef.current || d2Processor.editableD2Code || d2Processor.currentD2Code || '';
+    // Prefer the processor's editable code (it reflects toolbar/property-panel edits).
+    // Fall back to the latest editor ref for the rare case where the user clicks Convert
+    // between a Monaco keystroke and the next React state commit.
+    const code = d2Processor.editableD2Code || latestD2CodeRef.current || d2Processor.currentD2Code || '';
     const trimmed = code.trim();
     if (!trimmed) {
       toast.error('No D2 code to convert.');
@@ -433,7 +436,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleExportMermaid = useCallback(() => {
     flushPendingPropertySaves();
 
-    const code = latestD2CodeRef.current || d2Processor.editableD2Code || d2Processor.currentD2Code || '';
+    const code = d2Processor.editableD2Code || latestD2CodeRef.current || d2Processor.currentD2Code || '';
     const trimmed = code.trim();
     if (!trimmed) {
       toast.error('No D2 code to export.');
@@ -483,6 +486,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const iconPicker = useIconPicker({
     d2Code: d2Processor.editableD2Code || d2Processor.currentD2Code,
     onCodeUpdate: useCallback((newCode: string) => {
+      latestD2CodeRef.current = newCode;
       d2Processor.setEditableD2Code(newCode);
       d2Processor.setCurrentD2Code(newCode);
       d2Processor.setHasUnsavedChanges(true);
@@ -500,6 +504,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleNewDiagram = useCallback(() => {
     // Clear all chat messages
     chat.clearMessages();
+
+    // Clear any cached D2 snapshot / conversions from the previous diagram
+    latestD2CodeRef.current = '';
+    setMermaidCache(null);
 
     // Reset D2 processor state
     d2Processor.setCurrentDiagramId("");
