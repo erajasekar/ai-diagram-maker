@@ -664,6 +664,41 @@ function mermaidClassDiagramId(d2NodeId: string): string {
   return s || 'Class';
 }
 
+function sanitizeMermaidClassName(raw: string): string {
+  const base = stripOuterQuotes(raw).trim();
+  let s = base.replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+/, '').replace(/_+$/, '');
+  if (!s) s = hashedMermaidIdFallback(raw);
+  if (/^\d/.test(s)) s = `_${s}`;
+  return s;
+}
+
+function buildClassDiagramIdMap(
+  graph: ReturnType<typeof parseD2Graph>,
+  classRootFullIds: string[],
+): Map<string, string> {
+  const byFull = new Map<string, string>();
+  const nodeByFull = new Map(graph.nodes.map((n) => [stripOuterQuotes(n.fullId).trim(), n] as const));
+
+  const used = new Set<string>();
+  for (const rawFullId of classRootFullIds) {
+    const fullId = stripOuterQuotes(rawFullId).trim();
+    const node = nodeByFull.get(fullId);
+    const preferred = node?.label ? stripOuterQuotes(node.label).trim() : '';
+    const fallback = leafId(fullId);
+
+    let id = sanitizeMermaidClassName(preferred || fallback || fullId);
+    if (used.has(id)) {
+      let n = 2;
+      while (used.has(`${id}_${n}`)) n++;
+      id = `${id}_${n}`;
+    }
+    used.add(id);
+    byFull.set(rawFullId, id);
+  }
+
+  return byFull;
+}
+
 /** Lines inside a class `{ ... }` at brace depth 1 (immediate body lines only). */
 function linesInBlockDepthOne(lines: string[], range: { startLine: number; endLine: number }): string[] {
   const out: string[] = [];
@@ -771,6 +806,7 @@ function codegenMermaidClassDiagram(
           : 'TB';
   // Match common Mermaid classDiagram output style: no title comment / direction line.
   const classSet = new Set(classRootFullIds);
+  const classIdByFullId = buildClassDiagramIdMap(graph, classRootFullIds);
   const srcLines = d2Code.split('\n');
   const out: string[] = [];
 
@@ -778,7 +814,7 @@ function codegenMermaidClassDiagram(
   out.push('');
 
   for (const classFullId of classRootFullIds) {
-    const cid = mermaidClassDiagramId(classFullId);
+    const cid = classIdByFullId.get(classFullId) ?? mermaidClassDiagramId(classFullId);
     const range = findNodeRange(srcLines, classFullId);
     out.push(`class ${cid} {`);
     if (range) {
@@ -792,8 +828,8 @@ function codegenMermaidClassDiagram(
   }
 
   for (const e of graph.edges) {
-    const from = mermaidClassDiagramId(e.fromFull);
-    const to = mermaidClassDiagramId(e.toFull);
+    const from = classIdByFullId.get(e.fromFull) ?? mermaidClassDiagramId(e.fromFull);
+    const to = classIdByFullId.get(e.toFull) ?? mermaidClassDiagramId(e.toFull);
     if (!classSet.has(e.fromFull) || !classSet.has(e.toFull)) continue;
     const op = classDiagramLinkOp(e.direction);
     if (e.label) {
