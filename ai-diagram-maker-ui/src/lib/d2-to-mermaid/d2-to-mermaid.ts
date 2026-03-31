@@ -1128,6 +1128,94 @@ function erEntityNameFromTableId(tableFullId: string): string {
   return leaf.replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
 }
 
+function sanitizeMermaidErEntityName(raw: string): string {
+  const base = stripOuterQuotes(raw).trim();
+  let s = base
+    .replace(/[^a-zA-Z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+/, '')
+    .replace(/_+$/, '')
+    .toUpperCase();
+  if (!s) s = hashedMermaidIdFallback(raw).toUpperCase();
+  if (/^\d/.test(s)) s = `E_${s}`;
+  return s;
+}
+
+function extractExplicitNodeLabelFromRange(
+  srcLines: string[],
+  range: { startLine: number; endLine: number },
+): string | null {
+  let braceDepth = 0;
+  let inMd = false;
+  const md: string[] = [];
+
+  for (let i = range.startLine; i <= range.endLine; i++) {
+    const line = srcLines[i] ?? '';
+    const trimmed = line.trim();
+
+    const openBraces = (line.match(/\{/g) || []).length;
+    const closeBraces = (line.match(/\}/g) || []).length;
+
+    if (i === range.startLine) {
+      braceDepth += openBraces - closeBraces;
+      continue;
+    }
+
+    if (braceDepth === 1) {
+      if (inMd) {
+        if (trimmed === '|') {
+          const text = md.join(' ').replace(/\s+/g, ' ').trim();
+          return text || null;
+        }
+        if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('//')) md.push(trimmed);
+      } else {
+        if (/^label:\s*\|\s*md\b/i.test(trimmed)) {
+          inMd = true;
+        } else {
+          const m = trimmed.match(/^label:\s*(.+?)\s*$/);
+          if (m) {
+            const raw = m[1] ?? '';
+            const val = stripOuterQuotes(raw).trim();
+            return val || null;
+          }
+        }
+      }
+    }
+
+    braceDepth += openBraces - closeBraces;
+    if (braceDepth <= 0) break;
+  }
+
+  return null;
+}
+
+function buildErEntityNameMap(
+  d2Code: string,
+  sqlTableRootFullIds: string[],
+): Map<string, string> {
+  const byFull = new Map<string, string>();
+  const srcLines = d2Code.split('\n');
+
+  const used = new Set<string>();
+  for (const rawFullId of sqlTableRootFullIds) {
+    const fullId = stripOuterQuotes(rawFullId).trim();
+    const range = findNodeRange(srcLines, rawFullId);
+    const preferred = range ? extractExplicitNodeLabelFromRange(srcLines, range) ?? '' : '';
+    const fallback = leafId(fullId);
+
+    let ent = sanitizeMermaidErEntityName(preferred || fallback || fullId);
+    if (used.has(ent)) {
+      let n = 2;
+      while (used.has(`${ent}_${n}`)) n++;
+      ent = `${ent}_${n}`;
+    }
+    used.add(ent);
+    byFull.set(rawFullId, ent);
+  }
+
+  return byFull;
+}
+
 /** True when every endpoint is a dotted field ref (e.g. users.id). Mixed architecture + ERD uses flowchart instead. */
 function edgesAreErdColumnStyle(edges: IREdge[]): boolean {
   if (edges.length === 0) return true;
@@ -1154,7 +1242,8 @@ function codegenMermaidErd(
   out.push('erDiagram');
 
   const tableSet = new Set(sqlTableRootFullIds);
-  const entityName = (tableFullId: string) => erEntityNameFromTableId(tableFullId);
+  const entityNameByTableFullId = buildErEntityNameMap(d2Code, sqlTableRootFullIds);
+  const entityName = (tableFullId: string) => entityNameByTableFullId.get(tableFullId) ?? erEntityNameFromTableId(tableFullId);
   const srcLines = d2Code.split('\n');
 
   for (const tableFullId of sqlTableRootFullIds) {
