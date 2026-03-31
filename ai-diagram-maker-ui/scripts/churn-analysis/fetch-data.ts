@@ -1,4 +1,4 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { EXCLUDED_ANALYSIS_USER_IDS } from '../analysis-user-exclusions';
 import type { ChurnConversation, FetchResult } from './types';
 
@@ -9,17 +9,17 @@ export const prisma = new PrismaClient();
 // ---------------------------------------------------------------------------
 
 interface ChurnRow {
-  conversation_id: string;
-  user_id: string;
-  user_email: string;
-  full_name: string | null;
+  conversationId: string;
+  userId: string;
+  userEmail: string;
+  fullName: string | null;
   prompt: string;
-  llm_response: string | null;
-  error_message: string | null;
-  created_at: Date;
-  diagram_title: string | null;
-  total_conversations: bigint;
-  first_conversation_at: Date;
+  llmResponse: string | null;
+  errorMessage: string | null;
+  createdAt: Date;
+  diagramTitle: string | null;
+  totalConversations: bigint;
+  firstConversationAt: Date;
 }
 
 // ---------------------------------------------------------------------------
@@ -59,61 +59,61 @@ export async function fetchChurnConversations(
   // We use a different approach: filter in JS after fetching to keep the query simpler.
   const rows = await prisma.$queryRaw<ChurnRow[]>`
     SELECT
-      dc.id              AS conversation_id,
-      dc.user_id,
-      u.email            AS user_email,
-      u.full_name,
+      dc.id                        AS "conversationId",
+      dc."userId",
+      u.email                      AS "userEmail",
+      u."fullName",
       dc.prompt,
-      dc.llm_response,
-      dc.error_message,
-      dc.created_at,
-      d.title            AS diagram_title,
-      u_stats.total_conversations,
-      u_stats.first_conversation_at
+      dc."llmResponse",
+      dc."errorMessage",
+      dc."createdAt",
+      d.title                      AS "diagramTitle",
+      u_stats.total_conversations  AS "totalConversations",
+      u_stats.first_conversation_at AS "firstConversationAt"
     FROM "DiagramConversation" dc
-    JOIN "Users" u ON u.id = dc.user_id
-    LEFT JOIN "Diagram" d ON d.id = dc.diagram_id
+    JOIN "Users" u ON u.id = dc."userId"
+    LEFT JOIN "Diagram" d ON d.id = dc."diagramId"
     JOIN (
       SELECT
-        user_id,
-        COUNT(*)::bigint          AS total_conversations,
-        MIN(created_at)           AS first_conversation_at
+        "userId",
+        COUNT(*)::bigint   AS total_conversations,
+        MIN("createdAt")   AS first_conversation_at
       FROM "DiagramConversation"
-      GROUP BY user_id
-    ) u_stats ON u_stats.user_id = dc.user_id
+      GROUP BY "userId"
+    ) u_stats ON u_stats."userId" = dc."userId"
     WHERE
       u_stats.first_conversation_at >= ${windowStart}
       AND u_stats.first_conversation_at < ${windowEnd}
       AND u_stats.total_conversations <= ${maxConversations}
-    ORDER BY dc.created_at ASC
+    ORDER BY dc."createdAt" ASC
   `;
 
   // Post-filter: remove excluded IDs and "raja" internal users
   const filtered = rows.filter((r) => {
-    if (excludedIds.includes(r.user_id)) return false;
-    const name = (r.full_name ?? '').toLowerCase();
-    const email = r.user_email.toLowerCase();
+    if (excludedIds.includes(r.userId)) return false;
+    const name = (r.fullName ?? '').toLowerCase();
+    const email = r.userEmail.toLowerCase();
     return !name.includes('raja') && !email.includes('raja');
   });
 
-  const uniqueUsers = new Set(filtered.map((r) => r.user_id));
+  const uniqueUsers = new Set(filtered.map((r) => r.userId));
 
   const conversations: ChurnConversation[] = filtered.map((r) => {
     const daysSinceFirstSession = Math.floor(
-      (endDate.getTime() - r.first_conversation_at.getTime()) / (1000 * 60 * 60 * 24)
+      (endDate.getTime() - new Date(r.firstConversationAt).getTime()) / (1000 * 60 * 60 * 24)
     );
 
     return {
-      userId: r.user_id,
-      userEmail: r.user_email,
-      conversationId: r.conversation_id,
+      userId: r.userId,
+      userEmail: r.userEmail,
+      conversationId: r.conversationId,
       prompt: r.prompt,
-      llmResponse: r.llm_response,
-      errorMessage: r.error_message,
-      createdAt: r.created_at,
-      totalConversations: Number(r.total_conversations),
+      llmResponse: r.llmResponse,
+      errorMessage: r.errorMessage,
+      createdAt: new Date(r.createdAt),
+      totalConversations: Number(r.totalConversations),
       daysSinceFirstSession,
-      diagramTitle: r.diagram_title,
+      diagramTitle: r.diagramTitle,
     };
   });
 
