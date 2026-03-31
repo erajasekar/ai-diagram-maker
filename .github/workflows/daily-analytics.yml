@@ -81,6 +81,23 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       # -----------------------------------------------------------------------
+      # Step 2.5: First-session churn analysis (why users don't return)
+      # -----------------------------------------------------------------------
+      - name: Run churn analysis
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          npm run analyze:churn -- $ARGS
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      # -----------------------------------------------------------------------
       # Step 3: Combine into single HTML report + save to Supabase
       # -----------------------------------------------------------------------
       - name: Generate combined HTML report
