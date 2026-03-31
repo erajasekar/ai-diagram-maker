@@ -29,9 +29,10 @@ import { PrismaClient } from '@prisma/client';
 dotenv.config({ path: join(__dirname, '..', '..', '.env') });
 dotenv.config({ path: join(__dirname, '..', '..', '.env.local') });
 
-import { generateCombinedHtml } from './html';
+import { generateCombinedHtml, type TrendPoint } from './html';
 import type { DailyMetrics } from '../daily-metrics/types';
 import type { AnalysisRun } from '../conversion-analysis/types';
+import type { ChurnAnalysisRun } from '../churn-analysis/types';
 
 const PROJECT_ROOT = join(__dirname, '..', '..');
 const prisma = new PrismaClient();
@@ -96,6 +97,58 @@ function loadAnalysis(date: string): AnalysisRun | null {
   return null;
 }
 
+function loadChurnAnalysis(date: string): ChurnAnalysisRun | null {
+  const path = join(PROJECT_ROOT, 'data', 'churn-analysis', `${date}.json`);
+  if (!existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, 'utf-8')) as ChurnAnalysisRun;
+  } catch {
+    console.warn(`  ⚠ Could not parse churn analysis for date: ${date}`);
+    return null;
+  }
+}
+
+async function loadTrendData(date: string): Promise<TrendPoint[]> {
+  const endDate = new Date(`${date}T23:59:59.999Z`);
+  const startDate = new Date(endDate);
+  startDate.setUTCDate(startDate.getUTCDate() - 29); // last 30 days inclusive
+
+  try {
+    const rows = await prisma.dailyAnalyticsReport.findMany({
+      where: {
+        reportDate: { gte: startDate, lte: endDate },
+        reportType: 'combined',
+      },
+      select: { reportDate: true, metricsJson: true },
+      orderBy: { reportDate: 'asc' },
+    });
+
+    return rows
+      .map((row) => {
+        const m = row.metricsJson as Record<string, unknown> | null;
+        if (!m) return null;
+
+        const conv = m.conversion as Record<string, unknown> | undefined;
+        const ua = m.userActivity as Record<string, unknown> | undefined;
+        const cm = m.creditMetrics as Record<string, unknown> | undefined;
+
+        return {
+          date: row.reportDate.toISOString().split('T')[0],
+          conversionRate: Number(conv?.conversionRate ?? 0),
+          dau: Number(ua?.dau ?? 0),
+          atCreditLimit: Array.isArray(cm?.usersAtCreditLimit)
+            ? (cm.usersAtCreditLimit as unknown[]).length
+            : Number(cm?.atCreditLimit ?? 0),
+          churnCandidates: Number(conv?.churnCandidates ?? 0),
+        } satisfies TrendPoint;
+      })
+      .filter((p): p is TrendPoint => p !== null);
+  } catch {
+    // Non-fatal: trend chart will be omitted if query fails
+    return [];
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Save to Supabase
 // ---------------------------------------------------------------------------
@@ -104,9 +157,15 @@ async function saveToSupabase(
   date: string,
   metrics: DailyMetrics,
   analysis: AnalysisRun | null,
+  churnRun: ChurnAnalysisRun | null,
   htmlReport: string
 ): Promise<void> {
   const reportDate = new Date(`${date}T00:00:00.000Z`);
+
+  // Combine analysis + churn into a single analysisJson blob
+  const analysisJson = (analysis || churnRun)
+    ? { conversion: analysis ?? null, churn: churnRun ?? null }
+    : undefined;
 
   await prisma.dailyAnalyticsReport.upsert({
     where: { reportDate_reportType: { reportDate, reportType: 'combined' } },
@@ -114,12 +173,12 @@ async function saveToSupabase(
       reportDate,
       reportType: 'combined',
       metricsJson: metrics as object,
-      analysisJson: analysis ? (analysis as object) : undefined,
+      analysisJson: analysisJson as object | undefined,
       htmlReport,
     },
     update: {
       metricsJson: metrics as object,
-      analysisJson: analysis ? (analysis as object) : undefined,
+      analysisJson: analysisJson as object | undefined,
       htmlReport,
     },
   });
@@ -143,6 +202,8 @@ async function main() {
   console.log('Step 1/3  Loading data...');
   const metrics = loadMetrics(opts.date);
   const analysis = loadAnalysis(opts.date);
+  const churnRun = loadChurnAnalysis(opts.date);
+  const trendData = await loadTrendData(opts.date);
 
   if (!metrics) {
     console.error(
@@ -153,11 +214,13 @@ async function main() {
 
   console.log(`          Metrics: loaded`);
   console.log(`          Analysis: ${analysis ? 'loaded' : 'not found (report will be partial)'}`);
+  console.log(`          Churn: ${churnRun ? `loaded (${churnRun.totalUsersAnalyzed} users)` : 'not found (run analyze:churn to add)'}`);
+  console.log(`          Trend: ${trendData.length} days of history`);
 
   // Generate HTML
   console.log('');
   console.log('Step 2/3  Generating HTML report...');
-  const html = generateCombinedHtml(metrics, analysis);
+  const html = generateCombinedHtml(metrics, analysis, churnRun, trendData);
 
   // Save HTML locally
   const reportsDir = join(PROJECT_ROOT, 'data', 'reports');
@@ -176,7 +239,7 @@ async function main() {
   console.log('');
   console.log('Step 3/3  Saving to Supabase...');
   try {
-    await saveToSupabase(opts.date, metrics, analysis, html);
+    await saveToSupabase(opts.date, metrics, analysis, churnRun, html);
     console.log('          Saved to DailyAnalyticsReport table');
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

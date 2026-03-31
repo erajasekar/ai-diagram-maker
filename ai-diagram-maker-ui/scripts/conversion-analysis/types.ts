@@ -111,6 +111,14 @@ export const BatchAnalysisSchema = z.object({
     negative: z.number().int().describe('Number of conversations showing frustration or disappointment'),
   }).default({ positive: 0, neutral: 0, negative: 0 }),
 
+  satisfactionScores: jsonCoerce(z.array(
+    z.object({
+      index: z.number().int().describe('1-based position of the conversation in this batch'),
+      score: z.number().int().min(1).max(5).describe('1=very disappointed, 2=disappointed, 3=neutral, 4=satisfied, 5=delighted'),
+      reason: z.string().describe('One sentence explaining this score'),
+    })
+  ).default([])).describe('Per-conversation satisfaction score: did the user get what they wanted from this interaction?'),
+
   conversionBarriers: jsonCoerce(z.array(
     z.string().describe('A specific reason a free user might not upgrade, inferred from the conversations')
   ).default([])).describe('Reasons free users might not convert to paid, based on their prompts'),
@@ -161,6 +169,14 @@ export const FinalAnalysisSchema = z.object({
       suggestedFix: z.string().describe('How to address this barrier to improve conversion'),
     })
   ).max(5).default([])).describe('Top 5 barriers preventing free users from converting to paid'),
+
+  satisfactionDistribution: z.object({
+    avgScore: z.number().describe('Mean satisfaction score across all conversations (1–5)'),
+    delightedPct: z.number().describe('% of conversations scoring 4–5 (user got what they wanted)'),
+    disappointedPct: z.number().describe('% of conversations scoring 1–2 (user did not get what they wanted)'),
+    topDrivers: jsonCoerce(z.array(z.string()).max(3)).default([]).describe('Top factors driving satisfaction'),
+    topDetractors: jsonCoerce(z.array(z.string()).max(3)).default([]).describe('Top factors driving dissatisfaction'),
+  }).default({ avgScore: 0, delightedPct: 0, disappointedPct: 0, topDrivers: [], topDetractors: [] }),
 
   actionItems: z.object({
     immediate: jsonCoerce(z.array(z.string()).max(5)).default([]).describe('Actions to take this week — typically critical bugs or quick wins'),

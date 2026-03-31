@@ -27,6 +27,7 @@
     "download:reports": "tsx scripts/download-reports/run.ts",
     "analyze:conversion": "tsx scripts/conversion-analysis/run.ts",
     "analyze:conversion:trend": "tsx scripts/conversion-analysis/run.ts --trend",
+    "analyze:churn": "tsx scripts/churn-analysis/run.ts",
     "analyze:d2-quality": "tsx scripts/d2-quality-analysis/run.ts",
     "analyze:d2-quality:trend": "tsx scripts/d2-quality-analysis/run.ts --trend",
     "generate:daily-report": "tsx scripts/combined-report/run.ts",

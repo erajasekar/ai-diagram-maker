@@ -1,5 +1,14 @@
 import type { DailyMetrics } from '../daily-metrics/types';
 import type { AnalysisRun } from '../conversion-analysis/types';
+import type { ChurnAnalysisRun } from '../churn-analysis/types';
+
+export interface TrendPoint {
+  date: string;            // YYYY-MM-DD
+  conversionRate: number;
+  dau: number;
+  atCreditLimit: number;
+  churnCandidates: number;
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -166,6 +175,45 @@ tr:last-child td { border-bottom: none; }
 
 /* Empty state */
 .empty { text-align: center; padding: 32px; color: var(--text-light); font-size: 13px; }
+
+/* Trend chart */
+.trend-chart { display: flex; align-items: flex-end; gap: 4px; height: 80px; padding: 0 4px; }
+.trend-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.trend-bar { width: 100%; border-radius: 3px 3px 0 0; transition: opacity 0.1s; position: relative; }
+.trend-bar:hover::after { content: attr(title); position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; font-size: 11px; padding: 3px 6px; border-radius: 4px; white-space: nowrap; z-index: 10; pointer-events: none; }
+.trend-date { font-size: 9px; color: var(--text-light); writing-mode: vertical-rl; transform: rotate(180deg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-height: 36px; }
+.trend-goal-line { border-top: 2px dashed var(--success); position: relative; }
+.trend-goal-line::after { content: '10% goal'; position: absolute; right: 4px; top: -14px; font-size: 10px; color: var(--success); font-weight: 600; }
+.trend-chart-wrap { position: relative; }
+.trend-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.trend-metric-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: flex; justify-content: space-between; }
+.trend-metric-label span { font-weight: 400; color: var(--text); font-size: 13px; text-transform: none; letter-spacing: 0; }
+
+/* Churn section */
+.exit-reason { padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+.exit-reason:last-child { margin-bottom: 0; }
+.exit-reason-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.exit-reason-title { font-weight: 600; font-size: 14px; flex: 1; }
+.exit-reason-freq { font-size: 12px; color: var(--text-muted); }
+.exit-reason-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+.exit-reason-fix { font-size: 13px; background: var(--bg); padding: 6px 10px; border-radius: 6px; }
+.stat-highlight { background: var(--primary-light); border-radius: 8px; padding: 14px 16px; text-align: center; }
+.stat-highlight .value { font-size: 26px; font-weight: 700; color: var(--primary); }
+.stat-highlight .label { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.churn-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+
+/* Satisfaction */
+.satisfaction-bars { margin-top: 6px; }
+.sat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sat-label { width: 20px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: right; }
+.sat-bar-wrap { flex: 1; background: var(--bg); border-radius: 4px; height: 14px; overflow: hidden; }
+.sat-bar { height: 100%; border-radius: 4px; }
+.sat-bar.s5 { background: #059669; }
+.sat-bar.s4 { background: #10B981; }
+.sat-bar.s3 { background: var(--neutral); }
+.sat-bar.s2 { background: #F97316; }
+.sat-bar.s1 { background: var(--danger); }
+.sat-pct { width: 36px; font-size: 11px; font-weight: 600; text-align: right; color: var(--text-muted); }
 
 /* Footer */
 footer { text-align: center; padding: 20px; font-size: 11px; color: var(--text-light); border-top: 1px solid var(--border); margin-top: 32px; }
@@ -366,6 +414,35 @@ function conversionAnalysisSection(run: AnalysisRun): string {
     longTerm.length > 0 ? `<div class="action-group"><div class="action-group-label">1–3 Months</div>${longTerm.map(a => `<div class="action-item">${esc(a)}</div>`).join('')}</div>` : '',
   ].join('') || '<div class="empty">No action items</div>';
 
+  // Satisfaction distribution (may not be present in older runs)
+  const sat = (analysis as unknown as Record<string, unknown>).satisfactionDistribution as {
+    avgScore?: number; delightedPct?: number; disappointedPct?: number;
+    topDrivers?: string[]; topDetractors?: string[];
+  } | undefined;
+
+  const satHtml = sat && (sat.avgScore ?? 0) > 0 ? `
+    <div style="margin-top:14px">
+      <div class="card-title" style="margin-bottom:6px">Satisfaction Score — avg ${sat.avgScore?.toFixed(1) ?? '?'}/5 · ${pct(sat.delightedPct ?? 0)} delighted · ${pct(sat.disappointedPct ?? 0)} disappointed</div>
+      <div class="satisfaction-bars">
+        ${[5,4,3,2,1].map((score) => {
+          const total = [positivePct + neutralPct + negativePct, 100].find(v => v > 0) ?? 100;
+          // rough distribution from delighted/disappointed pcts
+          const barWidth =
+            score === 5 ? Math.round((sat.delightedPct ?? 0) * 0.6) :
+            score === 4 ? Math.round((sat.delightedPct ?? 0) * 0.4) :
+            score === 3 ? Math.round(100 - (sat.delightedPct ?? 0) - (sat.disappointedPct ?? 0)) :
+            score === 2 ? Math.round((sat.disappointedPct ?? 0) * 0.6) :
+                          Math.round((sat.disappointedPct ?? 0) * 0.4);
+          return `<div class="sat-row">
+            <div class="sat-label">${score}★</div>
+            <div class="sat-bar-wrap"><div class="sat-bar s${score}" style="width:${Math.max(barWidth, barWidth > 0 ? 3 : 0)}%"></div></div>
+            <div class="sat-pct">${barWidth}%</div>
+          </div>`;
+        }).join('')}
+      </div>
+      ${sat.topDetractors?.length ? `<div style="font-size:12px;color:var(--danger);margin-top:8px">⚠ ${sat.topDetractors.slice(0,2).map(d => esc(d)).join(' · ')}</div>` : ''}
+    </div>` : '';
+
   return `
 <div class="section">
   <div class="section-title">Conversion Analysis (AI)</div>
@@ -391,6 +468,7 @@ function conversionAnalysisSection(run: AnalysisRun): string {
         <span class="sentiment-pct">${pct(negativePct)}</span>
       </div>
       <div style="font-size:12px;color:var(--text-muted);margin-top:10px">${esc(interpretation)}</div>
+      ${satHtml}
     </div>
     <div class="card">
       <div class="card-title">Free User Stats</div>
@@ -428,6 +506,149 @@ function conversionAnalysisSection(run: AnalysisRun): string {
 </div>`;
 }
 
+function trendSection(trendData: TrendPoint[]): string {
+  if (trendData.length < 2) return '';
+
+  function renderBars(
+    points: TrendPoint[],
+    getValue: (p: TrendPoint) => number,
+    color: string,
+    goalPct?: number
+  ): string {
+    const values = points.map(getValue);
+    const max = Math.max(...values, goalPct ?? 0, 0.001);
+
+    const bars = points.map((p) => {
+      const v = getValue(p);
+      const heightPct = Math.max((v / max) * 100, 2);
+      const shortDate = p.date.slice(5); // MM-DD
+      return `<div class="trend-bar-wrap">
+        <div class="trend-bar" style="height:${heightPct}%;background:${color}" title="${p.date}: ${v.toFixed(v < 10 ? 1 : 0)}"></div>
+        <div class="trend-date">${shortDate}</div>
+      </div>`;
+    }).join('');
+
+    const goalLine = goalPct !== undefined
+      ? `<div class="trend-goal-line" style="position:absolute;top:${100 - (goalPct / max) * 100}%;left:0;right:0"></div>`
+      : '';
+
+    return `<div class="trend-chart-wrap" style="position:relative"><div class="trend-chart">${bars}</div>${goalLine}</div>`;
+  }
+
+  const latest = trendData[trendData.length - 1];
+  const prev = trendData[trendData.length - 2];
+
+  function delta(curr: number, last: number, lowerIsBetter = false): string {
+    const d = curr - last;
+    if (Math.abs(d) < 0.05) return '';
+    const sign = d > 0 ? '+' : '';
+    const isGood = lowerIsBetter ? d < 0 : d > 0;
+    const color = isGood ? 'var(--success)' : 'var(--danger)';
+    return ` <span style="color:${color};font-size:11px">${sign}${d.toFixed(1)}</span>`;
+  }
+
+  return `
+<div class="section">
+  <div class="section-title">30-Day Trends</div>
+  <div class="card">
+    <div class="trend-charts">
+      <div>
+        <div class="trend-metric-label">Conversion Rate (%) <span>${latest.conversionRate.toFixed(1)}%${delta(latest.conversionRate, prev.conversionRate)}</span></div>
+        ${renderBars(trendData, (p) => p.conversionRate, 'var(--primary)', 10)}
+      </div>
+      <div>
+        <div class="trend-metric-label">Daily Active Users <span>${latest.dau}${delta(latest.dau, prev.dau)}</span></div>
+        ${renderBars(trendData, (p) => p.dau, '#7C3AED')}
+      </div>
+      <div>
+        <div class="trend-metric-label">At Credit Limit <span>${latest.atCreditLimit}${delta(latest.atCreditLimit, prev.atCreditLimit)}</span></div>
+        ${renderBars(trendData, (p) => p.atCreditLimit, 'var(--warning)')}
+      </div>
+      <div>
+        <div class="trend-metric-label">Churn Candidates <span>${latest.churnCandidates}${delta(latest.churnCandidates, prev.churnCandidates, true)}</span></div>
+        ${renderBars(trendData, (p) => p.churnCandidates, 'var(--danger)')}
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function churnSection(run: ChurnAnalysisRun): string {
+  const { synthesis: s } = run;
+
+  const exitReasonsHtml = s.topExitReasons.length === 0
+    ? '<div class="empty">No exit reasons identified</div>'
+    : s.topExitReasons.map((r, i) => `
+    <div class="exit-reason">
+      <div class="exit-reason-header">
+        <span class="finding-num">${i + 1}.</span>
+        <span class="exit-reason-title">${esc(r.reason)}</span>
+        <span class="exit-reason-freq">${esc(r.frequency)}</span>
+      </div>
+      <div class="exit-reason-desc">${esc(r.description)}</div>
+      <div class="exit-reason-fix">→ ${esc(r.recommendation)}</div>
+    </div>`).join('');
+
+  const actionItemsHtml = s.actionItems.length === 0
+    ? '<div class="empty">No action items</div>'
+    : s.actionItems.map((a) => `
+    <div class="action-item">
+      <span class="badge ${a.impact === 'high' ? 'badge-critical' : a.impact === 'medium' ? 'badge-medium' : 'badge-low'}" style="flex-shrink:0;margin-top:1px">${a.impact}</span>
+      ${esc(a.action)}
+    </div>`).join('');
+
+  const failuresHtml = s.failurePatterns.length > 0
+    ? s.failurePatterns.map((f) => `<div class="action-item">${esc(f)}</div>`).join('')
+    : '<div class="empty">No patterns identified</div>';
+
+  const successColor = s.diagramSuccessRate >= 70 ? 'var(--success)' : s.diagramSuccessRate >= 50 ? 'var(--warning)' : 'var(--danger)';
+  const wowColor = s.wowMomentRate >= 50 ? 'var(--danger)' : s.wowMomentRate >= 30 ? 'var(--warning)' : 'var(--success)';
+
+  return `
+<div class="section">
+  <div class="section-title">First-Session Churn Analysis</div>
+  <div class="summary-box">${esc(s.executiveSummary)}</div>
+
+  <div class="churn-stats">
+    <div class="stat-highlight">
+      <div class="value" style="color:${successColor}">${s.diagramSuccessRate.toFixed(0)}%</div>
+      <div class="label">Diagram Success Rate</div>
+    </div>
+    <div class="stat-highlight">
+      <div class="value" style="color:${wowColor}">${s.wowMomentRate.toFixed(0)}%</div>
+      <div class="label">Wow-Moment Misses</div>
+    </div>
+    <div class="stat-highlight">
+      <div class="value">${run.totalUsersAnalyzed}</div>
+      <div class="label">Churned Users Analyzed</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Why Users Don't Return</div>
+      ${exitReasonsHtml}
+    </div>
+    <div class="card">
+      <div class="card-title">Failure Patterns</div>
+      ${failuresHtml}
+      <div style="margin-top:16px">
+        <div class="card-title">Action Items</div>
+        ${actionItemsHtml}
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function noChurnSection(): string {
+  return `
+<div class="section">
+  <div class="section-title">First-Session Churn Analysis</div>
+  <div class="card"><div class="empty">No churn analysis available.<br>Run <code>npm run analyze:churn</code> to generate it.</div></div>
+</div>`;
+}
+
 function noAnalysisSection(): string {
   return `
 <div class="section">
@@ -442,17 +663,21 @@ function noAnalysisSection(): string {
 
 export function generateCombinedHtml(
   metrics: DailyMetrics,
-  analysisRun: AnalysisRun | null
+  analysisRun: AnalysisRun | null,
+  churnRun: ChurnAnalysisRun | null = null,
+  trendData: TrendPoint[] = [],
 ): string {
   const convRate = metrics.conversion.conversionRate;
 
   const sections = [
     heroSection(metrics, convRate),
+    trendData.length >= 2 ? trendSection(trendData) : '',
     userActivitySection(metrics),
     diagramActivitySection(metrics.diagramActivity),
     creditsSection(metrics.creditMetrics),
     analysisRun ? conversionAnalysisSection(analysisRun) : noAnalysisSection(),
-  ].join('\n');
+    churnRun ? churnSection(churnRun) : noChurnSection(),
+  ].filter(Boolean).join('\n');
 
   const modelInfo = analysisRun
     ? `Model: ${esc(analysisRun.metadata.modelUsed)} · ${analysisRun.metadata.conversationsSampled} conversations sampled`

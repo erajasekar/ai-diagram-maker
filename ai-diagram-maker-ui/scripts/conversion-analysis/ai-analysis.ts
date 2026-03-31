@@ -98,7 +98,7 @@ function recoverBatchAnalysisFromValidationError(err: unknown): BatchAnalysis | 
   if (!rawValue || typeof rawValue !== 'object') return null;
 
   const obj = { ...(rawValue as Record<string, unknown>) };
-  const arrayFields = ['painPoints', 'featureRequests', 'bugIndicators', 'conversionBarriers'] as const;
+  const arrayFields = ['painPoints', 'featureRequests', 'bugIndicators', 'conversionBarriers', 'satisfactionScores'] as const;
   for (const field of arrayFields) {
     if (typeof obj[field] === 'string') {
       try {
@@ -155,6 +155,13 @@ Extract:
 3. Bug indicators — what seems broken or producing wrong results?
 4. Sentiment — count how many are positive, neutral, or negative/frustrated
 5. Conversion barriers — why might these free users NOT upgrade to paid?
+6. Satisfaction scores — for EACH conversation, rate satisfaction 1-5:
+   - 5 = Delighted: user got exactly what they wanted, no friction
+   - 4 = Satisfied: user got a useful result with minor issues
+   - 3 = Neutral: unclear outcome, informational request, or partial success
+   - 2 = Disappointed: user did not get what they wanted, visible frustration
+   - 1 = Very disappointed: error, complete mismatch, or explicit complaint
+   Score based on: response quality, error presence, follow-up frustration signals, and whether the diagram request was fulfilled.
 
 Be specific. Quote directly from user prompts where possible.`;
 
@@ -211,11 +218,18 @@ async function synthesiseAnalysis(
     { positive: 0, neutral: 0, negative: 0 }
   );
 
-  // Collect all pain points, bugs, features, and barriers from all batches
+  // Collect all pain points, bugs, features, barriers, and satisfaction scores from all batches
   const allPainPoints = batchResults.flatMap((b) => b.painPoints);
   const allBugs = batchResults.flatMap((b) => b.bugIndicators);
   const allFeatures = batchResults.flatMap((b) => b.featureRequests);
   const allBarriers = batchResults.flatMap((b) => b.conversionBarriers);
+  const allSatisfactionScores = batchResults.flatMap((b) => b.satisfactionScores);
+
+  // Pre-compute satisfaction distribution for the synthesis prompt
+  const satScores = allSatisfactionScores.map((s) => s.score).filter((s) => s >= 1 && s <= 5);
+  const satAvg = satScores.length > 0 ? satScores.reduce((a, b) => a + b, 0) / satScores.length : 0;
+  const satDelighted = satScores.length > 0 ? (satScores.filter((s) => s >= 4).length / satScores.length) * 100 : 0;
+  const satDisappointed = satScores.length > 0 ? (satScores.filter((s) => s <= 2).length / satScores.length) * 100 : 0;
 
   const systemPrompt = `You are a senior product analyst for an AI-powered diagram maker SaaS. 
 Your task is to synthesise findings from multiple batch analyses into a final, prioritised report 
@@ -260,10 +274,20 @@ AGGREGATED SENTIMENT ACROSS ${batchResults.length} BATCHES:
       ? `\nCONVERSION BARRIERS:\n${[...new Set(allBarriers)].map((b) => `- ${b}`).join('\n')}`
       : '\nCONVERSION BARRIERS: None identified';
 
+  const satisfactionText = satScores.length > 0
+    ? `\nSATISFACTION SCORES (${satScores.length} conversations scored):
+- Average score: ${satAvg.toFixed(2)}/5
+- Delighted (4–5): ${satDelighted.toFixed(1)}%
+- Disappointed (1–2): ${satDisappointed.toFixed(1)}%
+- Score distribution: ${[1, 2, 3, 4, 5].map((s) => `${s}★: ${satScores.filter((x) => x === s).length}`).join(', ')}
+- Low-scoring conversations (score ≤ 2): ${allSatisfactionScores.filter((s) => s.score <= 2).map((s) => s.reason).slice(0, 8).join(' | ')}`
+    : '\nSATISFACTION SCORES: No data';
+
   const userPrompt = `Synthesise the following analysis data into a final prioritised product report.
 
 ${statsText}
 ${sentimentText}
+${satisfactionText}
 ${painPointsText}
 ${bugsText}
 ${featuresText}
@@ -272,10 +296,11 @@ ${barriersText}
 Produce a prioritised report with:
 1. An executive summary (2–4 sentences)
 2. Overall sentiment interpretation
-3. Top 5 bugs to fix — deduplicated, each with a 1-sentence recommendation and up to 3 example quotes
-4. Top 5 feature requests — deduplicated, each with a 1-sentence recommendation and up to 3 example quotes
-5. Top 5 conversion barriers with a concise suggested fix each
-6. Action items: up to 5 per bucket — immediate (this week), short-term (2–4 weeks), long-term (1–3 months)
+3. Satisfaction distribution — avg score, % delighted (4–5), % disappointed (1–2), top 3 drivers of satisfaction, top 3 detractors
+4. Top 5 bugs to fix — deduplicated, each with a 1-sentence recommendation and up to 3 example quotes
+5. Top 5 feature requests — deduplicated, each with a 1-sentence recommendation and up to 3 example quotes
+6. Top 5 conversion barriers with a concise suggested fix each
+7. Action items: up to 5 per bucket — immediate (this week), short-term (2–4 weeks), long-term (1–3 months)
 
 Be concise. Each field should be 1–2 sentences max. Focus on what will move the needle on free-to-paid conversion.`;
 
@@ -352,6 +377,7 @@ export async function runAnalysis(options: RunAnalysisOptions): Promise<RunAnaly
       topBugs: [],
       topFeatureRequests: [],
       conversionBarriers: [],
+      satisfactionDistribution: { avgScore: 0, delightedPct: 0, disappointedPct: 0, topDrivers: [], topDetractors: [] },
       actionItems: { immediate: [], shortTerm: [], longTerm: [] },
     };
     return {
