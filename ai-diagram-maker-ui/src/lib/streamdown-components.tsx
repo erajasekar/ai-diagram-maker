@@ -7,8 +7,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Copy } from 'lucide-react';
+import { Copy, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { DARK_THEME_COLORS, EDITOR_OPTIONS, LIGHT_THEME_COLORS } from '@/lib/constants/editor-theme';
 import { toMermaidLiveEditUrl } from '@/lib/mermaid-live-url';
 
@@ -50,6 +51,7 @@ function CodeBlockPre({ children, ...props }: ComponentPropsWithoutRef<'pre'>) {
     () => isMermaidCodeBlock(children, props.className),
     [children, props.className],
   );
+  const showActionButtons = !showMermaidLiveLink || showMermaidLinkAfterStable;
 
   // Streamdown can render incomplete markdown while the assistant is still streaming.
   // Delay the Mermaid Live link until the code block stops changing.
@@ -95,26 +97,23 @@ function CodeBlockPre({ children, ...props }: ComponentPropsWithoutRef<'pre'>) {
     }
   }, []);
 
-  const handleOpenInMermaidLive = useCallback(
-    (event: React.MouseEvent<HTMLAnchorElement>) => {
-      event.preventDefault();
-      event.stopPropagation();
+  const handleOpenInMermaidLive = useCallback((event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
 
-      const code = preRef.current?.innerText ?? '';
-      if (!code.trim()) return;
+    const code = preRef.current?.innerText ?? '';
+    if (!code.trim()) return;
 
-      const url = toMermaidLiveEditUrl(code.trim(), 'default');
-      window.open(url, '_blank', 'noopener,noreferrer');
-    },
-    [],
-  );
+    const url = toMermaidLiveEditUrl(code.trim(), 'default');
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }, []);
 
   return (
     <div className="relative group">
       <pre
         ref={preRef}
         {...props}
-        className="whitespace-pre-wrap rounded-md p-3 border"
+        className="whitespace-pre-wrap rounded-md p-3 pb-8 border"
         style={{
           backgroundColor: colors.background,
           color: colors.foreground,
@@ -126,39 +125,51 @@ function CodeBlockPre({ children, ...props }: ComponentPropsWithoutRef<'pre'>) {
       >
         {children}
       </pre>
-      {showMermaidLiveLink && showMermaidLinkAfterStable && (
-        <>
-          <p className="my-2">
-            <span className="block">You can view and edit this Mermaid diagram in Mermaid Live. Use it to quickly refine layout, labels, and styling.</span>
-            <span className="block">Click below to open the diagram.</span>
-          </p>
-          <p className="my-2">
-            <a
-              href="#"
-              onClick={handleOpenInMermaidLive}
-              className="underline underline-offset-4 hover:no-underline"
-            >
-              Open in Mermaid Editor
-            </a>
-          </p>
-        </>
+      {showActionButtons && (
+        <div className="absolute bottom-2 right-2 flex items-center gap-1">
+          {showMermaidLiveLink && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={handleOpenInMermaidLive}
+                  aria-label="Open in Mermaid Live"
+                >
+                  <ExternalLink />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="font-medium">Open in Mermaid Live</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-7 w-7"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  void handleCopy();
+                }}
+                aria-label={copied ? 'Copied' : 'Copy code'}
+              >
+                <Copy className={copied ? 'text-green-600' : ''} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="font-medium">{copied ? 'Copied' : 'Copy code'}</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
       )}
-      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="h-7 w-7"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            void handleCopy();
-          }}
-          aria-label={copied ? 'Copied' : 'Copy code'}
-        >
-          <Copy className={copied ? 'text-green-600' : ''} />
-        </Button>
-      </div>
     </div>
   );
 }
