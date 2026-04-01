@@ -8,11 +8,21 @@ type MermaidLiveState = {
 };
 
 function bytesToBase64(bytes: Uint8Array): string {
+    // Node-safe + browser-safe base64.
+    // Prefer Buffer in Node to avoid relying on `btoa`.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const maybeBuffer = (globalThis as any).Buffer as typeof Buffer | undefined;
+    if (maybeBuffer) {
+        return maybeBuffer.from(bytes).toString('base64');
+    }
+
     let binary = '';
     const chunkSize = 0x8000;
     for (let i = 0; i < bytes.length; i += chunkSize) {
         binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
     }
+
+    // In browsers, btoa exists.
     return btoa(binary);
 }
 
