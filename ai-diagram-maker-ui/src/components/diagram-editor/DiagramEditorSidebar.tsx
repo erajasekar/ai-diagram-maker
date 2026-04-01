@@ -87,7 +87,7 @@ export function DiagramEditorSidebar({
                 disabled={!canConvertMermaid || isConvertingMermaid}
               >
                 <Image
-                  src="/mermaid-icons.png"
+                  src="/mermaid-icon.png"
                   alt="Mermaid"
                   width={20}
                   height={20}
