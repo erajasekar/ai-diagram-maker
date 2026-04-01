@@ -1,13 +1,13 @@
 #!/usr/bin/env tsx
 
 /**
- * Export a user's D2 code from Supabase Postgres as a single deduped document.
+ * Export a user's D2 code from Supabase Postgres as a single deduped Markdown document.
  *
  * NOTE: This lives in scripts/_temp/ on purpose so it's easy to remove later.
  *
  * Usage:
  *   npx tsx scripts/_temp/export-user-d2-dedup.ts --userId <USER_ID>
- *   npx tsx scripts/_temp/export-user-d2-dedup.ts --userId <USER_ID> --out exports/user.d2.txt
+ *   npx tsx scripts/_temp/export-user-d2-dedup.ts --userId <USER_ID> --out exports/user.d2.md
  *
  * Env:
  *   SUPABASE_DIRECT_URL is recommended (postgresql://...). DATABASE_URL also works if it's direct.
@@ -276,18 +276,43 @@ function chooseBestTitle(extracted: string, fallback: string): string {
 }
 
 function formatExportDocument(blocks: D2Block[], separator: string): string {
-  const header = `Total D2 diagrams: ${blocks.length}`;
-  if (blocks.length === 0) return `${header}\n`;
+  const safeSeparator = separator.trim() || '---';
+  const parts: string[] = [
+    '# D2 Diagrams Export',
+    '',
+    `**Total Diagrams:** ${blocks.length}`,
+    '',
+  ];
 
-  const parts: string[] = [header, ''];
+  if (blocks.length === 0) {
+    return `${parts.join('\n')}\n`;
+  }
+
+  parts.push(safeSeparator, '');
+
   blocks.forEach((block, index) => {
     const num = index + 1;
-    parts.push(`D2 #${num}: ${block.title}`);
-    if (block.appUrl) parts.push(`App URL: ${block.appUrl}`);
-    if (block.mermaidLiveUrl) parts.push(`Mermaid Live URL: ${block.mermaidLiveUrl}`);
+    parts.push(`## ${num}. ${block.title}`);
     parts.push('');
-    parts.push(block.code.trim());
-    if (num !== blocks.length) parts.push(separator.trimEnd());
+    if (block.appUrl) {
+      parts.push(`**App URL:** ${block.appUrl}`);
+      parts.push('');
+    }
+    if (block.mermaidLiveUrl) {
+      parts.push(`**Mermaid Live URL:** ${block.mermaidLiveUrl}`);
+      parts.push('');
+    }
+
+    const code = block.code.trim();
+    // If code contains triple backticks, use a longer fence to keep Markdown valid.
+    const fence = code.includes('```') ? '````' : '```';
+    parts.push(`${fence}d2`);
+    parts.push(code);
+    parts.push(fence);
+    parts.push('');
+    if (num !== blocks.length) {
+      parts.push(safeSeparator, '');
+    }
   });
 
   return `${parts.join('\n')}\n`;
@@ -295,7 +320,7 @@ function formatExportDocument(blocks: D2Block[], separator: string): string {
 
 function defaultOutPath(userId: string): string {
   const safeUserId = userId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return resolve(process.cwd(), 'exports', `d2-user-${safeUserId}.txt`);
+  return resolve(process.cwd(), 'exports', `d2-user-${safeUserId}.md`);
 }
 
 async function main() {
