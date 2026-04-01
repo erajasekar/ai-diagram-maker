@@ -6,15 +6,32 @@
 
 "use client";
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DARK_THEME_COLORS, EDITOR_OPTIONS, LIGHT_THEME_COLORS } from '@/lib/constants/editor-theme';
 
 import type { ComponentPropsWithoutRef } from 'react';
 
 function CodeBlockPre({ children, ...props }: ComponentPropsWithoutRef<'pre'>) {
   const preRef = useRef<HTMLPreElement | null>(null);
   const [copied, setCopied] = useState(false);
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    const getThemeFromRoot = (): 'light' | 'dark' => (root.classList.contains('dark') ? 'dark' : 'light');
+
+    setResolvedTheme(getThemeFromRoot());
+
+    const observer = new MutationObserver(() => {
+      setResolvedTheme(getThemeFromRoot());
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const colors = resolvedTheme === 'light' ? LIGHT_THEME_COLORS : DARK_THEME_COLORS;
 
   const handleCopy = useCallback(async () => {
     const text = preRef.current?.innerText ?? '';
@@ -34,7 +51,15 @@ function CodeBlockPre({ children, ...props }: ComponentPropsWithoutRef<'pre'>) {
       <pre
         ref={preRef}
         {...props}
-        className="bg-muted/50 text-foreground text-sm font-mono whitespace-pre-wrap rounded-md p-3 border border-border"
+        className="whitespace-pre-wrap rounded-md p-3 border"
+        style={{
+          backgroundColor: colors.background,
+          color: colors.foreground,
+          borderColor: colors.border,
+          fontFamily: EDITOR_OPTIONS.fontFamily,
+          fontSize: EDITOR_OPTIONS.fontSize,
+          lineHeight: EDITOR_OPTIONS.lineHeight,
+        }}
       >
         {children}
       </pre>
@@ -87,7 +112,14 @@ export const chatMessageComponents = {
     <CodeBlockPre {...props}>{children}</CodeBlockPre>
   ),
   code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => (
-    <code {...props} className="text-foreground text-sm font-mono">
+    <code
+      {...props}
+      className="text-sm font-mono"
+      style={{
+        color: 'inherit',
+        backgroundColor: 'transparent',
+      }}
+    >
       {children}
     </code>
   ),

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Plus, FolderOpen, RotateCcw, Settings, Wand2 } from "lucide-react";
+import { Plus, FolderOpen, RotateCcw, Settings } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -85,7 +86,13 @@ export function DiagramEditorSidebar({
                 )}
                 disabled={!canConvertMermaid || isConvertingMermaid}
               >
-                <Wand2 className="h-5 w-5" />
+                <Image
+                  src="/mermaid-icon.png"
+                  alt="Mermaid"
+                  width={20}
+                  height={20}
+                  className="h-5 w-5"
+                />
               </ToolbarButton>
             </TooltipTrigger>
             <TooltipContent side="right">
