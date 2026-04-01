@@ -61,7 +61,6 @@ import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, get
 import { config } from '@/lib/config';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
-import { useDebouncedCallback } from '@/hooks/useDebounce';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -477,22 +476,11 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [d2Processor.editableD2Code, d2Processor.currentD2Code, diagramTitle.title, isConvertingMermaid, mermaidCache]);
 
-  // Code editor edits currently only update local state; autosave ensures edits are persisted
-  // (and compiled) without requiring a separate Save button.
-  const debouncedEditorSave = useDebouncedCallback(
-    (newCode: string) => {
-      // Save the exact snapshot that was last typed.
-      void d2Processor.saveD2Code(newCode);
-    },
-    1200
-  );
-
   // Wrap code-editor edits so our latest-code ref updates synchronously.
   const handleEditorCodeChange = useCallback((newCode: string) => {
     latestD2CodeRef.current = newCode;
     d2Processor.handleCodeChange(newCode);
-    debouncedEditorSave(newCode);
-  }, [d2Processor.handleCodeChange, debouncedEditorSave]);
+  }, [d2Processor.handleCodeChange]);
 
   // Initialize icon picker hook
   const iconPicker = useIconPicker({
@@ -520,9 +508,6 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Clear any cached D2 snapshot / conversions from the previous diagram
     latestD2CodeRef.current = '';
     setMermaidCache(null);
-
-    // Flush any pending autosave from the code editor before resetting.
-    debouncedEditorSave.flush();
 
     // Reset D2 processor state
     d2Processor.setCurrentDiagramId("");
@@ -562,7 +547,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
 
     // Navigate to new diagram URL
     router.push('/diagram/new');
-  }, [chat, d2Processor, diagramTitle, router, debouncedEditorSave]);
+  }, [chat, d2Processor, diagramTitle, router]);
 
   // Handle user prompt tracking for chat
   const handleUserPromptTracking = useCallback((prompt: string) => {
