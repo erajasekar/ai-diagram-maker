@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Plus, FolderOpen, RotateCcw, Settings } from "lucide-react";
@@ -32,6 +32,20 @@ export function DiagramEditorSidebar({
   onConvertMermaid,
 }: DiagramEditorSidebarProps) {
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    const compute = () => setIsDarkTheme(root.classList.contains('dark'));
+    compute();
+
+    const observer = new MutationObserver(compute);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const mermaidIconSrc = isDarkTheme ? '/mermaid-icon-dark.png' : '/mermaid-icon-white.png';
 
   return (
     <>
@@ -87,7 +101,7 @@ export function DiagramEditorSidebar({
                 disabled={!canConvertMermaid || isConvertingMermaid}
               >
                 <Image
-                  src="/mermaid-icon.png"
+                  src={mermaidIconSrc}
                   alt="Mermaid"
                   width={20}
                   height={20}
