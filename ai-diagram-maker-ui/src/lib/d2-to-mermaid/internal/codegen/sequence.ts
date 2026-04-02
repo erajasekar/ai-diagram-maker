@@ -12,6 +12,15 @@ import { escapeTitleForComment } from '../utils/escape-utils';
 import { extractErdTitleComment } from '../utils/title-utils';
 import { hashedMermaidIdFallback, leafId } from '../utils/id-utils';
 import { stripOuterQuotes } from '../utils/string-utils';
+import { MERMAID_INDENT } from '../shared/mermaid-constants';
+import { collapseWhitespace, trimTrailingBlankLines } from '../shared/mermaid-utils';
+import {
+    NON_ALPHANUMERIC_UNDERSCORE_REGEX,
+    STARTS_WITH_DIGIT_REGEX,
+    TRIM_EDGE_UNDERSCORES_REGEX,
+    UNDERSCORE_RUN_REGEX,
+    WHITESPACE_RUN_REGEX,
+} from '../shared/mermaid-regex';
 
 type SequenceArrowToken = '-->' | '->' | '<--' | '<-' | '<->' | '--';
 
@@ -23,7 +32,7 @@ function escapeSequenceMessage(label: string): string {
         .replace(/\\n/g, '<br/>')
         .replace(/\r?\n/g, '<br/>')
         .replace(/\s*<br\/>\s*/g, '<br/>')
-        .replace(/\s+/g, ' ')
+        .replace(WHITESPACE_RUN_REGEX, ' ')
         .trim()
         .replace(/"/g, '\\"');
 }
@@ -35,17 +44,16 @@ function quoteIfNeededSequenceLabel(label: string): string {
 function sanitizeSequenceParticipantId(label: string): string {
     const base = label
         .trim()
-        .replace(/[^A-Za-z0-9_]/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_+/, '')
-        .replace(/_+$/, '');
+        .replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_')
+        .replace(UNDERSCORE_RUN_REGEX, '_')
+        .replace(TRIM_EDGE_UNDERSCORES_REGEX, '');
     if (!base) return hashedMermaidIdFallback(label);
-    if (!/^[A-Za-z_]/.test(base)) return `p_${base}`;
+    if (STARTS_WITH_DIGIT_REGEX.test(base)) return `p_${base}`;
     return base;
 }
 
 function normalizeSequenceParticipantLabel(label: string): string {
-    return stripOuterQuotes(label).replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
+    return collapseWhitespace(stripOuterQuotes(label).replace(/\r?\n/g, ' ')).trim();
 }
 
 function isD2EdgeRuleSelector(edgePart: string): boolean {
@@ -178,7 +186,7 @@ export function codegenMermaidSequenceDiagram(d2Code: string): { mermaid: string
     out.push('sequenceDiagram');
     out.push('');
 
-    const indent = '    ';
+    const indent = MERMAID_INDENT;
     for (const fullId of participantOrder) {
         const p = participantsByFull.get(fullId);
         if (!p) continue;
@@ -228,5 +236,5 @@ export function codegenMermaidSequenceDiagram(d2Code: string): { mermaid: string
         else out.push(`${indent}${fromId} ${arrowOp} ${toId}`);
     }
 
-    return { mermaid: out.join('\n').replace(/\n\n+$/, '\n'), warnings };
+    return { mermaid: trimTrailingBlankLines(out.join('\n')), warnings };
 }

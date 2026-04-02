@@ -8,11 +8,13 @@ import {
 import { pickReadableTextColor } from '../utils/color-utils';
 import { emitNodeLine } from '../utils/shape-utils';
 import type { MermaidIrGraph } from '../graph/build-mermaid-ir-graph';
+import { MERMAID_INDENT } from '../shared/mermaid-constants';
+import { BARE_MERMAID_EDGE_LABEL_REGEX } from '../shared/mermaid-regex';
 
 function isBareMermaidEdgeLabel(label: string): boolean {
     // Safe subset for unquoted Mermaid edge labels.
     // Examples: 1, 1:N, ok, v2, HTTP, GET:/foo
-    return /^[A-Za-z0-9_.:/:-]+$/.test(label);
+    return BARE_MERMAID_EDGE_LABEL_REGEX.test(label);
 }
 
 export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: string; warnings: string[] } {
@@ -25,7 +27,7 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     lines.push(`flowchart ${direction}`);
     lines.push('');
 
-    const indent = '    ';
+    const indent = MERMAID_INDENT;
     const containerIdSet = new Set(containers.map((c) => c.id));
     const nodesById = new Map(nodes.map((n) => [n.id, n] as const));
 

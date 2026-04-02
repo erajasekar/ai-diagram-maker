@@ -3,6 +3,7 @@ import { containsArrow, findBlockRange } from '@/lib/d2-document/line-scanner';
 import type { D2ConnectionType } from '@/lib/d2-parser/constants';
 import type { IRDirection } from '../types';
 import { stripOuterQuotes } from '../utils/string-utils';
+import { PIPE_BLOCK_END_REGEX, PIPE_BLOCK_START_REGEX } from '../shared/mermaid-regex';
 
 function normalizeEdgeDirection(connectionType: D2ConnectionType): IRDirection {
     if (connectionType === '->' || connectionType === '<-' || connectionType === '<->' || connectionType === '--') {
@@ -62,8 +63,8 @@ export function scanD2EdgesScoped(
     // Previously we toggled on any line that equals '|', which broke on |json blocks
     // (closing '|' would flip us into markdown mode and swallow all following edges).
     let insidePipeBlock = false;
-    const PIPE_BLOCK_START = /:\s*\|\s*[A-Za-z][\w-]*\s*$/;
-    const PIPE_BLOCK_END = /^\|\s*$/;
+    const PIPE_BLOCK_START = PIPE_BLOCK_START_REGEX;
+    const PIPE_BLOCK_END = PIPE_BLOCK_END_REGEX;
 
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i]?.trim() ?? '';

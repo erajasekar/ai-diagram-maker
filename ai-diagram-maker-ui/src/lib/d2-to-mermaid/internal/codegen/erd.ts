@@ -7,6 +7,16 @@ import { escapeLabelForMermaid, escapeTitleForComment } from '../utils/escape-ut
 import { extractErdTitleComment } from '../utils/title-utils';
 import { hashedMermaidIdFallback, leafId } from '../utils/id-utils';
 import { stripOuterQuotes } from '../utils/string-utils';
+import { braceDepthDelta, collapseWhitespace } from '../shared/mermaid-utils';
+import {
+    NON_ALPHANUMERIC_UNDERSCORE_REGEX,
+    STARTS_WITH_DIGIT_REGEX,
+    UNDERSCORE_RUN_REGEX,
+    WHITESPACE_RUN_REGEX,
+    TRIM_EDGE_UNDERSCORES_REGEX,
+    OPEN_BRACE_REGEX,
+    CLOSE_BRACE_REGEX,
+} from '../shared/mermaid-regex';
 
 function stripLooseOuterQuotes(s: string): string {
     // Be tolerant of mismatched quotes (e.g. int" or "int)
@@ -38,12 +48,11 @@ function simplifyErDisplayType(raw: string): string {
 function sanitizeMermaidErAttributeName(raw: string): string {
     const base = stripLooseOuterQuotes(raw);
     let s = base
-        .replace(/[^a-zA-Z0-9_]/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_+/, '')
-        .replace(/_+$/, '');
+        .replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_')
+        .replace(UNDERSCORE_RUN_REGEX, '_')
+        .replace(TRIM_EDGE_UNDERSCORES_REGEX, '');
     if (!s) s = `field_${hashedMermaidIdFallback(raw).slice(0, 8)}`;
-    if (/^\d/.test(s)) s = `f_${s}`;
+    if (STARTS_WITH_DIGIT_REGEX.test(s)) s = `f_${s}`;
     return s;
 }
 
@@ -171,7 +180,7 @@ function extractDirectSqlTableFieldLines(srcLines: string[], range: { startLine:
     for (let i = range.startLine; i <= range.endLine; i++) {
         const line = srcLines[i] ?? '';
         if (i === range.startLine) {
-            braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+            braceDepth += braceDepthDelta(line);
             continue;
         }
 
@@ -181,7 +190,7 @@ function extractDirectSqlTableFieldLines(srcLines: string[], range: { startLine:
             if (trimmed) out.push(line);
         }
 
-        braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+        braceDepth += braceDepthDelta(line);
         if (braceDepth <= 0) break;
     }
     return out;
@@ -189,18 +198,17 @@ function extractDirectSqlTableFieldLines(srcLines: string[], range: { startLine:
 
 function erEntityNameFromTableId(tableFullId: string): string {
     const leaf = leafId(tableFullId);
-    return leaf.replace(/[^a-zA-Z0-9_]/g, '_');
+    return leaf.replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_');
 }
 
 function sanitizeMermaidErEntityName(raw: string): string {
     const base = stripOuterQuotes(raw).trim();
     let s = base
-        .replace(/[^a-zA-Z0-9_]/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_+/, '')
-        .replace(/_+$/, '');
+        .replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_')
+        .replace(UNDERSCORE_RUN_REGEX, '_')
+        .replace(TRIM_EDGE_UNDERSCORES_REGEX, '');
     if (!s) s = hashedMermaidIdFallback(raw);
-    if (/^\d/.test(s)) s = `E_${s}`;
+    if (STARTS_WITH_DIGIT_REGEX.test(s)) s = `E_${s}`;
     return s;
 }
 
@@ -213,8 +221,8 @@ function extractExplicitNodeLabelFromRange(srcLines: string[], range: { startLin
         const line = srcLines[i] ?? '';
         const trimmed = line.trim();
 
-        const openBraces = (line.match(/\{/g) || []).length;
-        const closeBraces = (line.match(/\}/g) || []).length;
+        const openBraces = (line.match(OPEN_BRACE_REGEX) || []).length;
+        const closeBraces = (line.match(CLOSE_BRACE_REGEX) || []).length;
 
         if (i === range.startLine) {
             braceDepth += openBraces - closeBraces;
@@ -224,7 +232,7 @@ function extractExplicitNodeLabelFromRange(srcLines: string[], range: { startLin
         if (braceDepth === 1) {
             if (inMd) {
                 if (trimmed === '|') {
-                    const text = md.join(' ').replace(/\s+/g, ' ').trim();
+                    const text = collapseWhitespace(md.join(' ')).trim();
                     return text || null;
                 }
                 if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('//')) md.push(trimmed);

@@ -1,4 +1,6 @@
 import { normalizeLabel, stripOuterQuotes } from './string-utils';
+import { collapseWhitespace } from '../shared/mermaid-utils';
+import { WHITESPACE_RUN_REGEX } from '../shared/mermaid-regex';
 
 function stripSimpleMarkdown(normalized: string): string {
     // `normalized` may contain Mermaid newlines (`\n`). Treat each line separately.
@@ -70,7 +72,7 @@ function beautifyInlineJsonish(normalized: string): string {
 }
 
 export function escapeTitleForComment(title: string): string {
-    return title.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
+    return collapseWhitespace(title.replace(/\r?\n/g, ' ')).trim();
 }
 
 /** Escape for text inside Mermaid "...". Do not double `\`; `\n` from normalizeLabel must stay a single backslash for line breaks. */
@@ -104,7 +106,7 @@ export function escapeContainerLabelForMermaid(label: string): string {
     return stripOuterQuotes(label)
         .replace(/\\n/g, ' ')
         .replace(/\r?\n/g, ' ')
-        .replace(/\s+/g, ' ')
+        .replace(WHITESPACE_RUN_REGEX, ' ')
         .trim()
         .replace(/"/g, '\\"');
 }

@@ -2,6 +2,7 @@ import { getDirectChildNodeIds, getTopLevelNodeIds } from '@/lib/diagram-edit-ut
 import { parseNode } from '@/lib/d2-parser/parser';
 import { findNodeRange } from '@/lib/d2-document/line-scanner';
 import { leafId } from '../utils/id-utils';
+import { PIPE_BLOCK_END_REGEX, PIPE_BLOCK_LANG_CAPTURE_REGEX } from '../shared/mermaid-regex';
 
 function escapeHtmlText(s: string): string {
     return s
@@ -34,14 +35,14 @@ function buildSqlTableHtmlLabel(tableName: string, fields: Array<{ name?: string
 
 function extractPipeBlockContentFromDocument(allLines: string[], startLineIndex: number): { lang: string; content: string } | null {
     const startLine = allLines[startLineIndex] ?? '';
-    const m = startLine.trim().match(/:\s*\|\s*([A-Za-z][\w-]*)\s*$/);
+    const m = startLine.trim().match(PIPE_BLOCK_LANG_CAPTURE_REGEX);
     if (!m) return null;
     const lang = m[1] ?? '';
 
     const contentLines: string[] = [];
     for (let i = startLineIndex + 1; i < allLines.length; i++) {
         const line = allLines[i] ?? '';
-        if (line.trim() === '|') break;
+        if (PIPE_BLOCK_END_REGEX.test(line.trim())) break;
         contentLines.push(line);
     }
 

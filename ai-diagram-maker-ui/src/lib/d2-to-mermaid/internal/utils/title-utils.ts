@@ -1,4 +1,5 @@
 import { extractTitleFromD2Code } from '@/lib/d2-parser';
+import { braceDepthDelta, collapseWhitespace } from '../shared/mermaid-utils';
 
 export function extractErdTitleComment(d2Code: string): string | null {
     const primary = extractTitleFromD2Code(d2Code);
@@ -15,7 +16,7 @@ export function extractErdTitleComment(d2Code: string): string | null {
         const t = line.trim();
 
         if (i === titleLine) {
-            depth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+            depth += braceDepthDelta(line);
             continue;
         }
 
@@ -23,13 +24,13 @@ export function extractErdTitleComment(d2Code: string): string | null {
             if (t === '|') inMd = false;
             else {
                 const m = line.match(/\*([^*]+)\*/);
-                if (m) subtitle = m[1].replace(/\s+/g, ' ').trim();
+                if (m) subtitle = collapseWhitespace(m[1]).trim();
             }
         } else if (/\blabel:\s*\|\s*md\b/.test(line)) {
             inMd = true;
         }
 
-        depth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+        depth += braceDepthDelta(line);
         if (depth <= 0) break;
     }
 

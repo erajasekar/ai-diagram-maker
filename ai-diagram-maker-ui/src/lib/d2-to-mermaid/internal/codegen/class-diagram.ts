@@ -6,6 +6,17 @@ import type { MermaidIrGraph } from '../graph/build-mermaid-ir-graph';
 import { escapeLabelForMermaid } from '../utils/escape-utils';
 import { hashedMermaidIdFallback, leafId } from '../utils/id-utils';
 import { stripOuterQuotes } from '../utils/string-utils';
+import { MERMAID_SAFE_RATIO } from '../shared/mermaid-constants';
+import { braceDepthDelta, trimTrailingBlankLines } from '../shared/mermaid-utils';
+import {
+    CLASS_RELATION_CARDINALITY_REGEX,
+    COLON_REGEX,
+    NON_ALPHANUMERIC_UNDERSCORE_REGEX,
+    STARTS_WITH_DIGIT_REGEX,
+    TRIM_EDGE_UNDERSCORES_REGEX,
+    UNDERSCORE_RUN_REGEX,
+    WHITESPACE_RUN_REGEX,
+} from '../shared/mermaid-regex';
 
 const CLASS_PROPERTY_NAME_BLOCKLIST = new Set([
     'shape',
@@ -20,16 +31,19 @@ const CLASS_PROPERTY_NAME_BLOCKLIST = new Set([
 ]);
 
 function mermaidClassDiagramId(d2NodeId: string): string {
-    let s = leafId(d2NodeId).replace(/[^a-zA-Z0-9_]/g, '_');
-    if (/^\d/.test(s)) s = `_${s}`;
+    let s = leafId(d2NodeId).replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_');
+    if (STARTS_WITH_DIGIT_REGEX.test(s)) s = `_${s}`;
     return s || 'Class';
 }
 
 function sanitizeMermaidClassName(raw: string): string {
     const base = stripOuterQuotes(raw).trim();
-    let s = base.replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+/, '').replace(/_+$/, '');
+    let s = base
+        .replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_')
+        .replace(UNDERSCORE_RUN_REGEX, '_')
+        .replace(TRIM_EDGE_UNDERSCORES_REGEX, '');
     if (!s) s = hashedMermaidIdFallback(raw);
-    if (/^\d/.test(s)) s = `_${s}`;
+    if (STARTS_WITH_DIGIT_REGEX.test(s)) s = `_${s}`;
     return s;
 }
 
@@ -60,10 +74,11 @@ function buildClassDiagramIdMap(graph: MermaidIrGraph, classRootFullIds: string[
 function linesInBlockDepthOne(lines: string[], range: { startLine: number; endLine: number }): string[] {
     const out: string[] = [];
     let braceDepth = 0;
+
     for (let i = range.startLine; i <= range.endLine; i++) {
         const line = lines[i] ?? '';
         if (i === range.startLine) {
-            braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+            braceDepth += braceDepthDelta(line);
             continue;
         }
         if (i > range.startLine && i < range.endLine && braceDepth === 1) {
@@ -71,7 +86,7 @@ function linesInBlockDepthOne(lines: string[], range: { startLine: number; endLi
             if (t && !t.startsWith('#') && !t.startsWith('//')) out.push(line);
         }
         if (i !== range.startLine) {
-            braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+            braceDepth += braceDepthDelta(line);
         }
     }
     return out;
@@ -95,8 +110,8 @@ function emitMermaidClassMemberLine(line: string): string | null {
     };
 
     const normalizedType = normalizeType(typePart);
-    if (paren) return `${vis}${name}${paren} ${normalizedType}`.replace(/\s+/g, ' ').trim();
-    return `${vis}${normalizedType} ${name}`.replace(/\s+/g, ' ').trim();
+    if (paren) return `${vis}${name}${paren} ${normalizedType}`.replace(WHITESPACE_RUN_REGEX, ' ').trim();
+    return `${vis}${normalizedType} ${name}`.replace(WHITESPACE_RUN_REGEX, ' ').trim();
 }
 
 export function shouldUseClassDiagramOutput(d2Code: string, classRootFullIds: string[]): boolean {
@@ -119,7 +134,7 @@ function classDiagramLinkOp(direction: IRDirection): string {
 
 function parseClassDiagramCardinalities(label: string): { relationLabel: string; left?: string; right?: string } {
     const raw = stripOuterQuotes(label).trim();
-    const m = raw.match(/^(.*?)(?:\s*\(([^()]+)\))\s*$/);
+    const m = raw.match(CLASS_RELATION_CARDINALITY_REGEX);
     if (!m) return { relationLabel: raw };
     const relationLabel = (m[1] ?? '').trim();
     const card = (m[2] ?? '').trim();
@@ -133,10 +148,8 @@ function parseClassDiagramCardinalities(label: string): { relationLabel: string;
     return { relationLabel: raw };
 }
 
-const MERMAID_SAFE_RATIO = '\u2236';
-
 function sanitizeClassDiagramRelationLabel(label: string): string {
-    return escapeLabelForMermaid(label).replace(/:/g, MERMAID_SAFE_RATIO);
+    return escapeLabelForMermaid(label).replace(COLON_REGEX, MERMAID_SAFE_RATIO);
 }
 
 export function codegenMermaidClassDiagram(
@@ -187,5 +200,5 @@ export function codegenMermaidClassDiagram(
         }
     }
 
-    return { mermaid: out.join('\n').replace(/\n\n+$/, '\n'), warnings };
+    return { mermaid: trimTrailingBlankLines(out.join('\n')), warnings };
 }

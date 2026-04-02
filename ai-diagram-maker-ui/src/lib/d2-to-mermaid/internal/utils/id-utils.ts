@@ -1,7 +1,17 @@
+import {
+    NON_ALPHANUMERIC_UNDERSCORE_REGEX,
+    STARTS_WITH_DIGIT_REGEX,
+    TRIM_EDGE_UNDERSCORES_REGEX,
+    UNDERSCORE_RUN_REGEX,
+} from '../shared/mermaid-regex';
+
 function sanitizeMermaidSegment(raw: string): string {
-    let s = raw.replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+    let s = raw
+        .replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_')
+        .replace(UNDERSCORE_RUN_REGEX, '_')
+        .replace(TRIM_EDGE_UNDERSCORES_REGEX, '');
     if (!s) s = 'node';
-    if (/^\d/.test(s)) s = `_${s}`;
+    if (STARTS_WITH_DIGIT_REGEX.test(s)) s = `_${s}`;
     return s;
 }
 
@@ -11,7 +21,7 @@ export function leafId(fullId: string): string {
 
 /** Fallback when a full id cannot be mapped (should not happen). */
 export function hashedMermaidIdFallback(raw: string): string {
-    const base = raw.replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_') || 'node';
+    const base = raw.replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_').replace(UNDERSCORE_RUN_REGEX, '_') || 'node';
     let hash = 5381;
     for (const c of raw) hash = (hash * 33) ^ c.charCodeAt(0);
     return `${base}_${(hash >>> 0).toString(16)}`;
@@ -41,11 +51,11 @@ const MERMAID_FLOWCHART_RESERVED_ID = new Set([
 function pathStyleMermaidId(fullId: string): string {
     let s = fullId
         .replace(/\./g, '_')
-        .replace(/[^a-zA-Z0-9_]/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_|_$/g, '');
+        .replace(NON_ALPHANUMERIC_UNDERSCORE_REGEX, '_')
+        .replace(UNDERSCORE_RUN_REGEX, '_')
+        .replace(TRIM_EDGE_UNDERSCORES_REGEX, '');
     if (!s) s = 'node';
-    if (/^\d/.test(s)) s = `_${s}`;
+    if (STARTS_WITH_DIGIT_REGEX.test(s)) s = `_${s}`;
     if (MERMAID_FLOWCHART_RESERVED_ID.has(s.toLowerCase())) s = `${s}_n`;
     return s;
 }
