@@ -13,6 +13,22 @@ const NESTED_MINIMAL_ID = /^\s+([A-Za-z_][\w.-]*)\s*(?:\s*:|$|\s*\{|[#\/])/;
 /** D2 property keys that are not nested nodes — exclude these when counting direct children */
 const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link']);
 
+function isD2PropertyKeyId(id: string): boolean {
+  const key = id.trim().toLowerCase();
+  if (!key) return false;
+  if (key === 'direction') return true;
+  if (key === 'style' || key.startsWith('style.')) return true;
+  if (key === 'tooltip' || key.startsWith('tooltip.')) return true;
+  if (key === 'link' || key.startsWith('link.')) return true;
+  if (key === 'near') return true;
+  // Dotted property keys like "style.fill" end up as nodes if not excluded.
+  if (key.includes('.')) {
+    const prefix = key.split('.')[0];
+    if (prefix && ['style', 'tooltip', 'link'].includes(prefix)) return true;
+  }
+  return false;
+}
+
 /**
  * Returns top-level node IDs (and optional labels) from D2 code.
  * Used by getContainerNodes and unique id generation.
@@ -34,6 +50,7 @@ export function getTopLevelNodeIds(d2Code: string): { id: string; label?: string
     const match = trimmed.match(NODE_DECLARATION);
     if (!match) continue;
     const id = match[1].trim();
+    if (isD2PropertyKeyId(id)) continue;
     if (seen.has(id)) continue;
     seen.add(id);
     // Optional label: "id: My Label" or "id: My Label {"
@@ -114,9 +131,21 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
   // Brace depth within this node's block. Only declarations at depth 1 are direct
   // children; deeper lines belong to nested containers.
   let braceDepth = 0;
+  let inMarkdownBlock = false;
   for (let i = range.startLine; i <= range.endLine; i++) {
     const line = lines[i] ?? '';
     if (i > range.startLine && i < range.endLine && braceDepth === 1) {
+      const trimmed = line.trim();
+
+      // Skip markdown blocks (label/tooltip) inside a node.
+      // Without this, content lines like "Auth: ..." are mis-detected as child nodes.
+      if (!inMarkdownBlock && /^(label|tooltip):\s*\|\s*md\b/i.test(trimmed)) {
+        inMarkdownBlock = true;
+      } else if (inMarkdownBlock) {
+        if (trimmed === '|') inMarkdownBlock = false;
+        continue;
+      }
+
       const match = line.match(NESTED_NODE_DECLARATION);
       if (match) {
         const localId = match[1].trim();

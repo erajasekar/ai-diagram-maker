@@ -44,6 +44,8 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const emitContainerSubgraph = (container: IRContainer, baseIndent: string) => {
         const containerLabel = escapeContainerLabelForMermaid(container.label);
         lines.push(`${baseIndent}subgraph ${container.id}["${containerLabel}"]`);
+        // Treat containers as declared so edges can target the subgraph ID directly.
+        declared.add(container.id);
         const inner = baseIndent + indent;
 
         for (const childNodeId of container.children) {
@@ -110,12 +112,15 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     }
 
     lines.push('');
+
     for (const e of edges) {
         const op = mermaidEdgeOp(e.direction);
+        const from = e.from;
+        const to = e.to;
         if (e.label) {
-            lines.push(`${indent}${e.from} ${op}|"${escapeEdgeLabelForMermaid(e.label)}"| ${e.to}`);
+            lines.push(`${indent}${from} ${op}|"${escapeEdgeLabelForMermaid(e.label)}"| ${to}`);
         } else {
-            lines.push(`${indent}${e.from} ${op} ${e.to}`);
+            lines.push(`${indent}${from} ${op} ${to}`);
         }
     }
 

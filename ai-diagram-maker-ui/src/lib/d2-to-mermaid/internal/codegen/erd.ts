@@ -1,6 +1,5 @@
 import { getDiagramType } from '@/lib/d2-parser/diagram-type-detector';
 import { FIELD_PATTERN_REGEX } from '@/lib/d2-parser/parser/regex-constants';
-import { getDirectChildNodeIds } from '@/lib/diagram-edit-utils';
 import { findNodeRange } from '@/lib/d2-document/line-scanner';
 import type { IREdge } from '../types';
 import type { MermaidIrGraph } from '../graph/build-mermaid-ir-graph';
@@ -8,6 +7,16 @@ import { escapeLabelForMermaid, escapeTitleForComment } from '../utils/escape-ut
 import { extractErdTitleComment } from '../utils/title-utils';
 import { hashedMermaidIdFallback, leafId } from '../utils/id-utils';
 import { stripOuterQuotes } from '../utils/string-utils';
+
+function stripLooseOuterQuotes(s: string): string {
+    // Be tolerant of mismatched quotes (e.g. int" or "int)
+    return s.trim().replace(/^["']/, '').replace(/["']$/, '').trim();
+}
+
+function extractConstraintToken(s: string): string | undefined {
+    const m = s.match(/constraint:\s*([\w-]+)/i);
+    return m?.[1];
+}
 
 function mapConstraintToErTags(constraint: string | undefined): string | undefined {
     if (!constraint) return undefined;
@@ -19,31 +28,168 @@ function mapConstraintToErTags(constraint: string | undefined): string | undefin
 }
 
 function simplifyErDisplayType(raw: string): string {
-    let t = stripOuterQuotes(raw).trim();
+    let t = stripLooseOuterQuotes(raw);
     if (/^enum\b/i.test(t)) return 'enum';
     t = t.replace(/\([^)]*\)/g, '').trim();
     const first = t.split(/\s+/)[0];
     return first || 'unknown';
 }
 
-function parseSqlTableColumnLine(line: string): { name: string; type: string; constraint?: string } | null {
-    const m = line.match(FIELD_PATTERN_REGEX);
-    if (!m) return null;
-    const name = m[2].trim();
-    if (['shape', 'label', 'icon'].includes(name)) return null;
-    const typeRaw = m[4].trim();
-    const inner = m[5]?.trim();
-    let constraint: string | undefined;
-    if (inner) {
-        const c = inner.match(/constraint:\s*([\w-]+)/);
-        if (c) constraint = c[1];
+function sanitizeMermaidErAttributeName(raw: string): string {
+    const base = stripLooseOuterQuotes(raw);
+    let s = base
+        .replace(/[^a-zA-Z0-9_]/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_+/, '')
+        .replace(/_+$/, '');
+    if (!s) s = `field_${hashedMermaidIdFallback(raw).slice(0, 8)}`;
+    if (/^\d/.test(s)) s = `f_${s}`;
+    return s;
+}
+
+function parseSqlTableColumnLine(
+    line: string,
+): { name: string; type: string; constraint?: string; isPlaceholder?: boolean } | null {
+    const trimmed = line.trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('#') || trimmed.startsWith('//')) return null;
+
+    // Exclude common D2 property keys inside blocks; these are not table fields.
+    // Note: style.* and tooltip.* often appear in sql_table diagrams.
+    // Keep this check early to avoid mis-parsing "style.fill: \"#0A0F25\"" as a column.
+    if (/^(?:style|tooltip|link|near|direction|opacity|fill|stroke|font-size|font-color)\b/i.test(trimmed)) {
+        return null;
     }
-    return { name, type: typeRaw, constraint };
+
+    // Handle ellipsis placeholder lines like "...": "other fields"
+    const placeholderToken = stripLooseOuterQuotes(trimmed.replace(/:.*$/, '')).trim();
+    if (placeholderToken === '...') {
+        const colonIdxSimple = trimmed.indexOf(':');
+        if (colonIdxSimple >= 0) {
+            const rhsRaw = trimmed.slice(colonIdxSimple + 1).trim();
+            const rhs = stripLooseOuterQuotes(rhsRaw);
+            const rhsText = rhs.replace(/\{[^}]*\}/g, '').trim();
+            if (rhsText && rhsText !== '...') {
+                return { name: sanitizeMermaidErAttributeName(rhsText), type: 'string' };
+            }
+        }
+        return { name: '...', type: '...', isPlaceholder: true };
+    }
+
+    // Prefer a tolerant parser that supports quoted field names.
+    // Example: "Function Id": int {constraint: foreign_key}
+    const colonIdx = (() => {
+        let inDouble = false;
+        let inSingle = false;
+        for (let i = 0; i < trimmed.length; i++) {
+            const ch = trimmed[i];
+            if (ch === '"' && !inSingle) inDouble = !inDouble;
+            else if (ch === "'" && !inDouble) inSingle = !inSingle;
+            else if (ch === ':' && !inDouble && !inSingle) return i;
+        }
+        return -1;
+    })();
+
+    if (colonIdx < 0) {
+        // Fall back to legacy pattern (unquoted ids) if there is no colon.
+        const m = trimmed.match(FIELD_PATTERN_REGEX);
+        if (!m) return null;
+        const name0 = m[2].trim();
+        if (['shape', 'label', 'icon', 'style', 'tooltip', 'link'].includes(name0)) return null;
+        const typeRaw0 = m[4].trim();
+        const inner0 = m[5]?.trim();
+        let constraint0: string | undefined;
+        if (inner0) {
+            const c = inner0.match(/constraint:\s*([\w-]+)/);
+            if (c) constraint0 = c[1];
+        }
+        return { name: name0, type: typeRaw0, constraint: constraint0 };
+    }
+
+    const leftRaw = trimmed.slice(0, colonIdx).trim();
+    const restRaw = trimmed.slice(colonIdx + 1).trim();
+
+    // Remove leading field markers (+/-/#) often used in D2 lists.
+    const left = leftRaw.replace(/^([+\-#])\s+/, '').trim();
+
+    // Unquoted dotted keys are almost always D2 properties (style.fill, tooltip.near, etc.).
+    // Treat them as non-columns.
+    if (!/^['"]/i.test(left) && left.includes('.')) {
+        const prefix = left.split('.')[0]?.trim().toLowerCase();
+        if (prefix && ['style', 'tooltip', 'link', 'near'].includes(prefix)) return null;
+    }
+
+    const nameRaw = stripLooseOuterQuotes(left);
+    const nameKey = nameRaw.trim().toLowerCase();
+    if (
+        ['shape', 'label', 'icon', 'style', 'tooltip', 'link', 'near', 'direction', 'opacity', 'fill', 'stroke'].includes(
+            nameKey,
+        )
+    ) {
+        return null;
+    }
+    if (nameKey.startsWith('style.') || nameKey.startsWith('tooltip.') || nameKey.startsWith('link.')) return null;
+
+    const valueMatch = restRaw.match(/^(.*?)\s*(?:\{([^}]*)\})?\s*$/);
+    const typeRaw = (valueMatch?.[1] ?? '').trim();
+    const inner = (valueMatch?.[2] ?? '').trim();
+    let constraint: string | undefined;
+    if (inner) constraint = extractConstraintToken(inner);
+    if (!constraint && typeRaw) {
+        // Common pattern in your D2: Id: "int {constraint: primary_key}"
+        const unquoted = stripLooseOuterQuotes(typeRaw);
+        constraint = extractConstraintToken(unquoted);
+    }
+
+    // If there is no explicit type (e.g. "int id": {constraint: primary_key})
+    // treat the left as "<type> <name>".
+    if (!typeRaw) {
+        const parts = nameRaw.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+            const inferredType = parts[0];
+            const inferredName = parts.slice(1).join('_');
+            if (inferredName === '...') return { name: '...', type: '...', constraint, isPlaceholder: true };
+            return { name: sanitizeMermaidErAttributeName(inferredName), type: inferredType, constraint };
+        }
+        return null;
+    }
+
+    if (stripLooseOuterQuotes(typeRaw) === '...') return { name: '...', type: '...', isPlaceholder: true };
+
+    const typeDispCandidate = simplifyErDisplayType(typeRaw);
+    // Mermaid ERD types should look like identifiers (int, varchar, json, uuid, timestamp, ...).
+    // If we end up with a non-identifier (e.g. "#0A0F25"), this line was likely a D2 property.
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(typeDispCandidate)) return null;
+
+    return { name: sanitizeMermaidErAttributeName(nameRaw), type: typeRaw, constraint };
+}
+
+function extractDirectSqlTableFieldLines(srcLines: string[], range: { startLine: number; endLine: number }): string[] {
+    if (range.endLine <= range.startLine) return [];
+    let braceDepth = 0;
+    const out: string[] = [];
+    for (let i = range.startLine; i <= range.endLine; i++) {
+        const line = srcLines[i] ?? '';
+        if (i === range.startLine) {
+            braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+            continue;
+        }
+
+        // Only consider direct children (depth 1) inside the sql_table block.
+        if (braceDepth === 1) {
+            const trimmed = line.trim();
+            if (trimmed) out.push(line);
+        }
+
+        braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+        if (braceDepth <= 0) break;
+    }
+    return out;
 }
 
 function erEntityNameFromTableId(tableFullId: string): string {
     const leaf = leafId(tableFullId);
-    return leaf.replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
+    return leaf.replace(/[^a-zA-Z0-9_]/g, '_');
 }
 
 function sanitizeMermaidErEntityName(raw: string): string {
@@ -52,9 +198,8 @@ function sanitizeMermaidErEntityName(raw: string): string {
         .replace(/[^a-zA-Z0-9_]/g, '_')
         .replace(/_+/g, '_')
         .replace(/^_+/, '')
-        .replace(/_+$/, '')
-        .toUpperCase();
-    if (!s) s = hashedMermaidIdFallback(raw).toUpperCase();
+        .replace(/_+$/, '');
+    if (!s) s = hashedMermaidIdFallback(raw);
     if (/^\d/.test(s)) s = `E_${s}`;
     return s;
 }
@@ -145,7 +290,12 @@ export function codegenMermaidErd(
     const warnings = graph.warnings.filter((w) => w !== 'No edges parsed from D2 input.');
     const out: string[] = [];
     const title = extractErdTitleComment(d2Code);
-    if (title) out.push(`%% Title: ${escapeTitleForComment(title)}`);
+    if (title) {
+        const cleaned = title.split('—')[0]?.trim() || title;
+        out.push('---');
+        out.push(`title: ${escapeTitleForComment(cleaned)}`);
+        out.push('---');
+    }
     out.push('erDiagram');
 
     const tableSet = new Set(sqlTableRootFullIds);
@@ -159,13 +309,14 @@ export function codegenMermaidErd(
         out.push('');
         out.push(`    ${ent} {`);
         if (range) {
-            const children = getDirectChildNodeIds(d2Code, tableFullId);
-            for (const childFull of children) {
-                const cr = findNodeRange(srcLines, childFull);
-                if (!cr) continue;
-                const decl = srcLines[cr.startLine] ?? '';
+            const fieldLines = extractDirectSqlTableFieldLines(srcLines, range);
+            for (const decl of fieldLines) {
                 const col = parseSqlTableColumnLine(decl);
                 if (!col) continue;
+                if (col.isPlaceholder) {
+                    out.push('        %% ...');
+                    continue;
+                }
                 const typeDisp = simplifyErDisplayType(col.type);
                 const tag = mapConstraintToErTags(col.constraint);
                 const tail = tag ? ` ${tag}` : '';

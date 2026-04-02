@@ -17,7 +17,12 @@ type SequenceArrowToken = '-->' | '->' | '<--' | '<-' | '<->' | '--';
 
 function escapeSequenceMessage(label: string): string {
     return stripOuterQuotes(label)
-        .replace(/\r?\n/g, ' ')
+        // Some labels come through as the literal two-character sequence "\\n"
+        // rather than an actual newline character.
+        .replace(/\\r\\n/g, '<br/>')
+        .replace(/\\n/g, '<br/>')
+        .replace(/\r?\n/g, '<br/>')
+        .replace(/\s*<br\/>\s*/g, '<br/>')
         .replace(/\s+/g, ' ')
         .trim()
         .replace(/"/g, '\\"');
@@ -41,6 +46,26 @@ function sanitizeSequenceParticipantId(label: string): string {
 
 function normalizeSequenceParticipantLabel(label: string): string {
     return stripOuterQuotes(label).replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function isD2EdgeRuleSelector(edgePart: string): boolean {
+    // D2 edge/arrow rule syntax examples:
+    //   (* -> *)[*]: { style.font-size: 22 }
+    //   (*.* -> *.*)[*]: { ... }
+    const t = edgePart.trim();
+    if (!t) return false;
+    if (t.startsWith('(*') || t.startsWith('(')) {
+        if (/[\[\]\*]/.test(t)) return true;
+    }
+    return false;
+}
+
+function normalizeSequenceEndpointToParticipant(fullId: string): string {
+    const normalized = stripOuterQuotes(fullId).trim();
+    // Prefer top-level container as participant for dotted endpoints like A.method.
+    const dot = normalized.indexOf('.');
+    if (dot > 0) return normalized.slice(0, dot);
+    return normalized;
 }
 
 function scanD2SequenceEdges(d2Code: string): {
@@ -72,15 +97,19 @@ function scanD2SequenceEdges(d2Code: string): {
         const lineForEdge = (lines[i] ?? '').trim();
 
         const edgePart = extractEdgePart(lineForEdge);
+        if (isD2EdgeRuleSelector(edgePart)) {
+            i = blockRange.endLine;
+            continue;
+        }
         const m = edgePart.match(/(.+?)\s*(-->|->|<--|<-|<->|--)\s*(.+)/);
         if (!m) {
             i = blockRange.endLine;
             continue;
         }
 
-        const fromFull = m[1].trim();
+        const fromFull = normalizeSequenceEndpointToParticipant(m[1].trim());
         const arrow = m[2] as SequenceArrowToken;
-        const toFull = m[3].trim();
+        const toFull = normalizeSequenceEndpointToParticipant(m[3].trim());
 
         let label: string | null = null;
         try {
