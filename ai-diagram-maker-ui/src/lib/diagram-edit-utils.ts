@@ -131,18 +131,26 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
   // Brace depth within this node's block. Only declarations at depth 1 are direct
   // children; deeper lines belong to nested containers.
   let braceDepth = 0;
-  let inMarkdownBlock = false;
+  let inPipeBlock = false;
+  const PIPE_BLOCK_START = /^([A-Za-z_][\w.-]*):\s*\|\s*[A-Za-z][\w-]*\s*$/;
   for (let i = range.startLine; i <= range.endLine; i++) {
     const line = lines[i] ?? '';
     if (i > range.startLine && i < range.endLine && braceDepth === 1) {
       const trimmed = line.trim();
 
-      // Skip markdown blocks (label/tooltip) inside a node.
-      // Without this, content lines like "Auth: ..." are mis-detected as child nodes.
-      if (!inMarkdownBlock && /^(label|tooltip):\s*\|\s*md\b/i.test(trimmed)) {
-        inMarkdownBlock = true;
-      } else if (inMarkdownBlock) {
-        if (trimmed === '|') inMarkdownBlock = false;
+      // Skip any D2 pipe blocks (label: |md, astContent: |json, tooltip: |md, etc.).
+      // Without this, content lines like "Auth: ..." or "voice: {...}" are mis-detected
+      // as child nodes, which breaks container detection and Mermaid output.
+      const pipeStart = !inPipeBlock ? trimmed.match(PIPE_BLOCK_START) : null;
+      if (pipeStart) {
+        const localId = pipeStart[1]?.trim();
+        if (localId && !localId.includes('.') && !NESTED_PROPERTY_KEYS.has(localId)) {
+          childIds.push(parentId + '.' + localId);
+        }
+        inPipeBlock = true;
+        continue;
+      } else if (inPipeBlock) {
+        if (trimmed === '|') inPipeBlock = false;
         continue;
       }
 

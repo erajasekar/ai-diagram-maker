@@ -3,6 +3,46 @@ import { parseNode } from '@/lib/d2-parser/parser';
 import { findNodeRange } from '@/lib/d2-document/line-scanner';
 import { leafId } from '../utils/id-utils';
 
+function extractPipeBlockContentFromDocument(allLines: string[], startLineIndex: number): { lang: string; content: string } | null {
+    const startLine = allLines[startLineIndex] ?? '';
+    const m = startLine.trim().match(/:\s*\|\s*([A-Za-z][\w-]*)\s*$/);
+    if (!m) return null;
+    const lang = m[1] ?? '';
+
+    const contentLines: string[] = [];
+    for (let i = startLineIndex + 1; i < allLines.length; i++) {
+        const line = allLines[i] ?? '';
+        if (line.trim() === '|') break;
+        contentLines.push(line);
+    }
+
+    const nonEmpty = contentLines.filter((l) => l.trim().length > 0);
+    const minIndent = nonEmpty.length
+        ? Math.min(...nonEmpty.map((l) => (l.match(/^\s*/) ?? [''])[0].length))
+        : 0;
+    const normalized = contentLines.map((l) => l.slice(minIndent));
+    return { lang, content: normalized.join('\n').trim() };
+}
+
+function summarizeInlineObjectLike(content: string): string | null {
+    // Handles a common pattern used in your D2 sample:
+    //   voice: { inbound_keywords: X, pronunciation_dict: Y, additional_configs: Z }
+    const line = content.split(/\r?\n/).map((l) => l.trim()).find((l) => l.length > 0);
+    if (!line) return null;
+
+    const m = line.match(/^([A-Za-z_][\w-]*)\s*:\s*\{\s*(.*?)\s*\}\s*$/);
+    if (!m) return null;
+    const rootKey = m[1];
+    const inner = m[2] ?? '';
+    const keys = inner
+        .split(',')
+        .map((part) => part.trim())
+        .map((part) => part.split(':')[0]?.trim())
+        .filter((k): k is string => !!k);
+    if (keys.length === 0) return null;
+    return `${rootKey}:\n- ${keys.join('\n- ')}`;
+}
+
 export interface NodeMeta {
     fullId: string;
     label: string;
@@ -53,6 +93,18 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
                             fontColor: typeof node.style['font-color'] === 'string' ? node.style['font-color'] : undefined,
                         };
                     }
+                }
+            }
+
+            // If this node is defined via a D2 pipe block (e.g. `astContent: |json ... |`),
+            // the parser often leaves `label` as `|json`. Extract the actual block content
+            // so Mermaid output matches the intended diagram.
+            if (typeof label === 'string' && /^\|[A-Za-z][\w-]*$/.test(label.trim())) {
+                const extracted = extractPipeBlockContentFromDocument(lines, range.startLine);
+                if (extracted?.content) {
+                    const summarized = summarizeInlineObjectLike(extracted.content);
+                    label = summarized ?? extracted.content;
+                    shape = shape ?? 'rectangle';
                 }
             }
         }

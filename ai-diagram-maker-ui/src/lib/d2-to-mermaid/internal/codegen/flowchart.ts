@@ -12,13 +12,40 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const declared = new Set<string>();
     const lines: string[] = [];
 
-    if (title) lines.push(`%% Title: ${escapeTitleForComment(title)}`);
+    if (title) lines.push(`%% ${escapeTitleForComment(title)}`);
     lines.push(`flowchart ${direction}`);
     lines.push('');
 
     const indent = '    ';
     const containerIdSet = new Set(containers.map((c) => c.id));
     const nodesById = new Map(nodes.map((n) => [n.id, n] as const));
+
+    // Optional readability: alias ROOT container IDs to uppercase (AI-style).
+    // Keep nested containers and node IDs unchanged.
+    const containerAlias = new Map<string, string>();
+    const takenIds = new Set<string>([...containerIdSet, ...nodesById.keys(), 'Title']);
+    for (const c of containers) {
+        if (c.parent !== null) continue;
+        const upper = c.id.toUpperCase();
+        if (upper !== c.id && !takenIds.has(upper)) {
+            containerAlias.set(c.id, upper);
+            takenIds.add(upper);
+        }
+    }
+
+    const aliasId = (id: string): string => containerAlias.get(id) ?? id;
+
+    const edgeKey = (e: (typeof edges)[number]): string => `${e.from}|${e.direction}|${e.to}|${e.label ?? ''}`;
+    const emittedEdges = new Set<string>();
+
+    if (title) {
+        // Match common AI-generated Mermaid style by including an explicit Title node.
+        // Keep it disconnected; it's purely for display.
+        lines.push(`${indent}%% Title`);
+        lines.push(`${indent}Title["${escapeContainerLabelForMermaid(title)}"]`);
+        lines.push('');
+        declared.add('Title');
+    }
 
     const EMIT_COLOR_STYLES = false;
 
@@ -43,9 +70,10 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
 
     const emitContainerSubgraph = (container: IRContainer, baseIndent: string) => {
         const containerLabel = escapeContainerLabelForMermaid(container.label);
-        lines.push(`${baseIndent}subgraph ${container.id}["${containerLabel}"]`);
+        const containerOutId = aliasId(container.id);
+        lines.push(`${baseIndent}subgraph ${containerOutId}["${containerLabel}"]`);
         // Treat containers as declared so edges can target the subgraph ID directly.
-        declared.add(container.id);
+        declared.add(containerOutId);
         const inner = baseIndent + indent;
 
         for (const childNodeId of container.children) {
@@ -60,6 +88,24 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
             emitNodeShape(childNode, inner);
             const nestedContainer = containers.find((c) => c.id === childNodeId);
             if (nestedContainer) emitContainerSubgraph(nestedContainer, inner);
+        }
+
+        // Emit edges between *direct* child nodes inside this subgraph (AI-style).
+        // Keep it simple and deterministic: only edges where both endpoints are direct children.
+        const directChildren = new Set(container.children);
+        for (const e of edges) {
+            if (!directChildren.has(e.from) || !directChildren.has(e.to)) continue;
+            const key = edgeKey(e);
+            if (emittedEdges.has(key)) continue;
+            const op = mermaidEdgeOp(e.direction);
+            const from = aliasId(e.from);
+            const to = aliasId(e.to);
+            if (e.label) {
+                lines.push(`${inner}${from} ${op}|"${escapeEdgeLabelForMermaid(e.label)}"| ${to}`);
+            } else {
+                lines.push(`${inner}${from} ${op} ${to}`);
+            }
+            emittedEdges.add(key);
         }
 
         lines.push(`${baseIndent}end`);
@@ -114,9 +160,11 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     lines.push('');
 
     for (const e of edges) {
+        const key = edgeKey(e);
+        if (emittedEdges.has(key)) continue;
         const op = mermaidEdgeOp(e.direction);
-        const from = e.from;
-        const to = e.to;
+        const from = aliasId(e.from);
+        const to = aliasId(e.to);
         if (e.label) {
             lines.push(`${indent}${from} ${op}|"${escapeEdgeLabelForMermaid(e.label)}"| ${to}`);
         } else {
@@ -125,7 +173,9 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     }
 
     for (const e of edges) {
-        if (!declared.has(e.from) || !declared.has(e.to)) {
+        const from = aliasId(e.from);
+        const to = aliasId(e.to);
+        if (!declared.has(from) || !declared.has(to)) {
             warnings.push(`Edge uses undeclared node id(s): ${e.from} -> ${e.to}`);
         }
     }

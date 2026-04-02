@@ -43,18 +43,31 @@ export function scanD2EdgesScoped(
     const edges: Pick<import('../types').IREdge, 'fromFull' | 'toFull' | 'label' | 'direction'>[] = [];
     const warnings: string[] = [];
 
-    let insideMarkdown = false;
+    // D2 supports multiline string blocks like:
+    //   label: |md
+    //     ...
+    //     |
+    // and also non-md blocks like |json. These blocks can contain ':' and '->'
+    // characters that should NOT be treated as structure (nodes/edges).
+    // Previously we toggled on any line that equals '|', which broke on |json blocks
+    // (closing '|' would flip us into markdown mode and swallow all following edges).
+    let insidePipeBlock = false;
+    const PIPE_BLOCK_START = /:\s*\|\s*[A-Za-z][\w-]*\s*$/;
+    const PIPE_BLOCK_END = /^\|\s*$/;
 
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i]?.trim() ?? '';
 
         if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) continue;
 
-        if (trimmed.includes('|md') || trimmed === '|') {
-            insideMarkdown = !insideMarkdown;
+        if (!insidePipeBlock && PIPE_BLOCK_START.test(trimmed)) {
+            insidePipeBlock = true;
             continue;
         }
-        if (insideMarkdown) continue;
+        if (insidePipeBlock) {
+            if (PIPE_BLOCK_END.test(trimmed)) insidePipeBlock = false;
+            continue;
+        }
 
         if (!containsArrow(trimmed)) continue;
         if (trimmed.startsWith('style.') || trimmed.startsWith('shape:') || trimmed.startsWith('label:')) continue;
