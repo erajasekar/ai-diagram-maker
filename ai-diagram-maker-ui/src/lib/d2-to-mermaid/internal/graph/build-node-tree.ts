@@ -82,6 +82,34 @@ export interface NodeMeta {
     style: { fill?: string; stroke?: string; fontColor?: string };
 }
 
+function isIconOnlyTemplateBlock(elementLines: string[]): boolean {
+    // Treat blocks like:
+    //   foo: {
+    //     icon: "..."
+    //     style.fill: "..."   # optional
+    //   }
+    // as "template" blocks used to attach icon metadata, not as actual diagram nodes.
+    // We only consider them templates when the block contains *only* icon/style/comment/blank lines.
+    let sawIcon = false;
+    const inner = elementLines.slice(1, Math.max(1, elementLines.length - 1));
+
+    for (const raw of inner) {
+        const t = raw.trim();
+        if (!t) continue;
+        if (t.startsWith('#') || t.startsWith('//')) continue;
+        if (t.startsWith('icon:')) {
+            sawIcon = true;
+            continue;
+        }
+        if (t.startsWith('style.')) continue;
+
+        // Anything else (shape/label/near/nested nodes/etc.) means this is a real node.
+        return false;
+    }
+
+    return sawIcon;
+}
+
 export function buildNodeTree(d2Code: string, diagramType: string | undefined, lines: string[]): {
     nodeTree: Map<string, NodeMeta>;
     containersFull: Set<string>;
@@ -89,10 +117,13 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
     sqlTableRootFullIds: string[];
     classRootFullIds: string[];
     topLevelDiagramIds: string[];
+    iconTemplateCandidateFullIds: string[];
 } {
     const nodeTree = new Map<string, NodeMeta>();
     const containersFull = new Set<string>();
     const childrenOfFull = new Map<string, string[]>();
+
+    const iconOnlyCandidates = new Set<string>();
 
     const parseNodeMeta = (fullId: string, parentFullId: string | null, depth: number) => {
         const rawChildren = getDirectChildNodeIds(d2Code, fullId);
@@ -116,6 +147,26 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
                     const node = parsed.data as any;
                     label = node.markdownContent ?? node.label ?? fallbackLeaf;
                     shape = node.shape ?? 'rectangle';
+
+                    // Icon-only template candidates (typically used by AI as a "definition" block)
+                    // should not become standalone Mermaid nodes.
+                    const hasIcon = typeof node.icon === 'string' && node.icon.trim().length > 0;
+                    const hasExplicitLabel = node.labelExplicit === true;
+                    const hasMarkdownLabel = typeof node.markdownContent === 'string' && node.markdownContent.trim().length > 0;
+                    const hasExplicitShape = typeof node.shape === 'string' && node.shape.trim().length > 0;
+                    const hasChildren = rawChildren.length > 0;
+                    if (
+                        parentFullId === null &&
+                        hasIcon &&
+                        !hasExplicitLabel &&
+                        !hasMarkdownLabel &&
+                        !hasExplicitShape &&
+                        !hasChildren &&
+                        isIconOnlyTemplateBlock(elementLines)
+                    ) {
+                        iconOnlyCandidates.add(fullId);
+                    }
+
                     if (node.style?.fill || node.style?.stroke || node.style?.['font-color']) {
                         style = {
                             fill: typeof node.style.fill === 'string' ? node.style.fill : undefined,
@@ -182,6 +233,16 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
         if (meta?.shape === 'class') classRootFullIds.push(id);
     }
 
+    // Only treat icon-only candidates as "templates" if there is another node in the tree
+    // sharing the same leaf id. This avoids removing legitimate standalone nodes that only
+    // happen to use `icon:` and rely on the default label.
+    const leafCounts = new Map<string, number>();
+    for (const fullId of nodeTree.keys()) {
+        const leaf = leafId(fullId);
+        leafCounts.set(leaf, (leafCounts.get(leaf) ?? 0) + 1);
+    }
+    const iconTemplateCandidateFullIds = [...iconOnlyCandidates].filter((fullId) => (leafCounts.get(leafId(fullId)) ?? 0) > 1);
+
     return {
         nodeTree,
         containersFull,
@@ -189,5 +250,6 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
         sqlTableRootFullIds,
         classRootFullIds,
         topLevelDiagramIds,
+        iconTemplateCandidateFullIds,
     };
 }

@@ -9,78 +9,6 @@ import { pickReadableTextColor } from '../utils/color-utils';
 import { emitNodeLine } from '../utils/shape-utils';
 import type { MermaidIrGraph } from '../graph/build-mermaid-ir-graph';
 
-function escapeHtmlText(s: string): string {
-    return s
-        .replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        // Avoid Mermaid string-escaping issues by keeping quotes as HTML entities.
-        .replace(/"/g, '&quot;');
-}
-
-function mdLineToHtml(line: string): string {
-    // `line` must already be HTML-escaped.
-    let s = line;
-    // Headings: "# Title" -> "<b>Title</b>"
-    s = s.replace(/^\s{0,3}#+\s+/, '');
-    // Bold: **foo**
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-    // Italic: *foo* and _foo_
-    s = s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>');
-    s = s.replace(/(^|[^_])_([^_]+)_(?!_)/g, '$1<i>$2</i>');
-    // Inline code: `foo`
-    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-    return s.trim();
-}
-
-function formatAiHtmlNodeLabel(raw: string): string {
-    // Keep existing HTML labels (e.g. sql_table rendering).
-    if (raw.includes('<br/>') || raw.includes('<b>') || raw.includes('</b>')) return raw;
-
-    const withNewlines = raw.replace(/\\n/g, '\n');
-    const lines = withNewlines
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length > 0);
-
-    if (lines.length === 0) return raw;
-
-    const escaped = lines.map(escapeHtmlText).map(mdLineToHtml);
-
-    // If the first line isn't explicitly bold, bold it (AI-style).
-    if (!/^<b>.*<\/b>$/.test(escaped[0] ?? '') && !(escaped[0] ?? '').includes('<b>')) {
-        escaped[0] = `<b>${escaped[0]}</b>`;
-    }
-
-    // Insert a divider after header lines for list-like blocks.
-    const rest = escaped.slice(1);
-    const looksLikeList = rest.some((l) => l.startsWith('•') || l.startsWith('→'));
-    const headerEndsWithColon = (escaped[0] ?? '').replace(/<[^>]+>/g, '').trim().endsWith(':');
-    if (rest.length > 0 && (looksLikeList || headerEndsWithColon)) {
-        return `${escaped[0]}<br/>──────────────<br/>${rest.join('<br/>')}`;
-    }
-
-    // Otherwise just join with <br/>.
-    if (rest.length === 0) return escaped[0]!;
-    return escaped.join('<br/>');
-}
-
-function emitAiStyleNodeLine(node: IRNode, htmlLabel: string): string | null {
-    // AI-style shape conventions seen in user examples:
-    // - D2 `hexagon` becomes a stadium/round-ish node in Mermaid: id(["..."])
-    // - D2 `diamond` becomes a Mermaid hexagon: id{{"..."}}
-    // Keep other shapes as-is.
-    const id = node.id;
-    switch (node.shape) {
-        case 'hexagon':
-            return `${id}(["${htmlLabel}"])`;
-        case 'diamond':
-            return `${id}{{"${htmlLabel}"}}`;
-        default:
-            return emitNodeLine({ ...node, label: htmlLabel });
-    }
-}
-
 function isBareMermaidEdgeLabel(label: string): boolean {
     // Safe subset for unquoted Mermaid edge labels.
     // Examples: 1, 1:N, ok, v2, HTTP, GET:/foo
@@ -94,8 +22,6 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const declared = new Set<string>();
     const lines: string[] = [];
 
-    // For AI-style flowcharts, keep the output focused on the diagram itself.
-    // We intentionally do not emit a separate Title node.
     lines.push(`flowchart ${direction}`);
     lines.push('');
 
@@ -103,78 +29,19 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const containerIdSet = new Set(containers.map((c) => c.id));
     const nodesById = new Map(nodes.map((n) => [n.id, n] as const));
 
-    // Optional readability: alias ROOT container IDs to uppercase (AI-style).
-    // Keep nested containers and node IDs unchanged.
-    const containerAlias = new Map<string, string>();
-    const takenIds = new Set<string>([...containerIdSet, ...nodesById.keys()]);
-
-    const GENERIC_TAIL_WORDS = new Set(
-        [
-            'definition',
-            'body',
-            'layer',
-            'core',
-            'service',
-            'server',
-            'client',
-            'clients',
-            'type',
-            'function',
-            'module',
-            'system',
-            'architecture',
-        ].map((s) => s.toLowerCase()),
-    );
-
-    const suggestRootAliasFromLabel = (label: string): string | null => {
-        const clean = label
-            .replace(/\r?\n/g, ' ')
-            .replace(/[`*"]+/g, '')
-            .replace(/\s+/g, ' ')
-            .trim();
-        if (!clean) return null;
-
-        const tokens = clean
-            .split(/\s+/)
-            .map((t) => t.replace(/[^A-Za-z0-9]/g, ''))
-            .filter(Boolean);
-        if (tokens.length === 0) return null;
-
-        // Pick a meaningful tail token, skipping generic suffix words.
-        for (let i = tokens.length - 1; i >= 0; i--) {
-            const tok = tokens[i]!;
-            if (!tok) continue;
-            if (GENERIC_TAIL_WORDS.has(tok.toLowerCase())) continue;
-            if (tok.length >= 3) return tok.toUpperCase();
-        }
-
-        // Fallback to first token.
-        return tokens[0]!.toUpperCase();
-    };
-
-    for (const c of containers) {
-        if (c.parent !== null) continue;
-
-        const fromLabel = suggestRootAliasFromLabel(c.label);
-        if (fromLabel && fromLabel !== c.id && !takenIds.has(fromLabel)) {
-            containerAlias.set(c.id, fromLabel);
-            takenIds.add(fromLabel);
-            continue;
-        }
-
-        const upper = c.id.toUpperCase();
-        if (upper !== c.id && !takenIds.has(upper)) {
-            containerAlias.set(c.id, upper);
-            takenIds.add(upper);
-        }
+    // Title (approximation): render as a subgraph so Mermaid displays it like a header.
+    if (title && title.trim().length > 0) {
+        const safe = escapeLabelForMermaid(title);
+        lines.push(`${indent}%% Title (approximation)`);
+        lines.push(`${indent}subgraph TITLE["${safe}"]`);
+        lines.push(`${indent}end`);
+        lines.push('');
     }
 
-    const aliasId = (id: string): string => containerAlias.get(id) ?? id;
+    const aliasId = (id: string): string => id;
 
     const edgeKey = (e: (typeof edges)[number]): string => `${e.from}|${e.direction}|${e.to}|${e.label ?? ''}`;
     const emittedEdges = new Set<string>();
-
-    void title;
 
     const EMIT_COLOR_STYLES = true;
 
@@ -183,8 +50,9 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const emitNodeShape = (node: IRNode, lineIndent: string = indent) => {
         if (declared.has(node.id)) return;
         if (!shouldEmitNodeShape(node)) return;
-        const htmlLabel = formatAiHtmlNodeLabel(node.label);
-        const shapeLine = emitAiStyleNodeLine(node, htmlLabel);
+        // Keep output simple (AI-style): plain text labels, no HTML formatting.
+        // Preserve shape mapping, but emitNodeLine handles escaping + \n.
+        const shapeLine = emitNodeLine(node);
         if (!shapeLine) return;
         lines.push(`${lineIndent}${shapeLine}`);
         declared.add(node.id);
@@ -205,6 +73,10 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
         // Treat containers as declared so edges can target the subgraph ID directly.
         declared.add(containerOutId);
         const inner = baseIndent + indent;
+
+        // Match common Mermaid style: specify direction inside subgraphs.
+        lines.push(`${inner}direction TB`);
+        lines.push('');
 
         for (const childNodeId of container.children) {
             const childNode = nodesById.get(childNodeId);

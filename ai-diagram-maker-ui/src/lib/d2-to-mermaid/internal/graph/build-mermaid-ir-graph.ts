@@ -38,7 +38,15 @@ export function buildMermaidIrGraphFromD2(d2Code: string): MermaidIrGraph {
   const title = extractErdTitleComment(d2Code) ?? extractTitleFromD2Code(d2Code);
   const lines = d2Code.split('\n');
 
-  const { nodeTree, containersFull, childrenOfFull, sqlTableRootFullIds, classRootFullIds, topLevelDiagramIds } =
+  const {
+    nodeTree,
+    containersFull,
+    childrenOfFull,
+    sqlTableRootFullIds,
+    classRootFullIds,
+    topLevelDiagramIds,
+    iconTemplateCandidateFullIds,
+  } =
     buildNodeTree(d2Code, diagramType, lines);
 
   const knownFullIds = new Set<string>([...nodeTree.keys()]);
@@ -50,7 +58,7 @@ export function buildMermaidIrGraphFromD2(d2Code: string): MermaidIrGraph {
   });
   warnings.push(...edgeWarnings);
 
-  const { nodes, containers, edges } = buildFlowchartIr({
+  const { nodes: rawNodes, containers, edges } = buildFlowchartIr({
     nodeTree,
     containersFull,
     childrenOfFull,
@@ -58,6 +66,24 @@ export function buildMermaidIrGraphFromD2(d2Code: string): MermaidIrGraph {
     sqlTableRootFullIds,
     warnings,
   });
+
+  // Omit icon-only "template" blocks from Mermaid output.
+  // These often appear as top-level D2 declarations like:
+  //   alb: { icon: "..." }
+  // while the real node lives under a scoped id like `aws.vpc.alb`.
+  // Keeping them creates disconnected extra nodes in Mermaid.
+  const edgeUsedFullIds = new Set<string>();
+  for (const e of scannedEdges) {
+    edgeUsedFullIds.add(e.fromFull);
+    edgeUsedFullIds.add(e.toFull);
+  }
+
+  const dropTemplateFullIds = new Set(
+    iconTemplateCandidateFullIds.filter((fullId) => !edgeUsedFullIds.has(fullId)),
+  );
+
+  const nodes = rawNodes.filter((n) => !dropTemplateFullIds.has(n.fullId));
+  const filteredTopLevelDiagramIds = topLevelDiagramIds.filter((id) => !dropTemplateFullIds.has(id));
 
   return {
     direction,
@@ -67,7 +93,7 @@ export function buildMermaidIrGraphFromD2(d2Code: string): MermaidIrGraph {
     edges,
     sqlTableRootFullIds,
     classRootFullIds,
-    topLevelDiagramIds,
+    topLevelDiagramIds: filteredTopLevelDiagramIds,
     warnings,
   };
 }
