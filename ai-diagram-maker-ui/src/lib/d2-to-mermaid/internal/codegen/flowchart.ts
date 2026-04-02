@@ -4,22 +4,81 @@ import {
     escapeContainerLabelForMermaid,
     escapeEdgeLabelForMermaid,
     escapeLabelForMermaid,
-    escapeTitleForComment,
 } from '../utils/escape-utils';
 import { pickReadableTextColor } from '../utils/color-utils';
 import { emitNodeLine } from '../utils/shape-utils';
 import type { MermaidIrGraph } from '../graph/build-mermaid-ir-graph';
 
-function splitAiStyleTitle(title: string): { commentTitle: string; titleNodeLabel: string } {
-    const t = title.trim();
-    // Prefer em dash split when available: "A — B" -> comment "A", node label "A\nB".
-    const parts = t.split('—').map((x) => x.trim()).filter(Boolean);
-    if (parts.length >= 2) {
-        const main = parts[0]!;
-        const sub = parts.slice(1).join(' — ');
-        return { commentTitle: main, titleNodeLabel: `${main}\n${sub}` };
+function escapeHtmlText(s: string): string {
+    return s
+        .replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        // Avoid Mermaid string-escaping issues by keeping quotes as HTML entities.
+        .replace(/"/g, '&quot;');
+}
+
+function mdLineToHtml(line: string): string {
+    // `line` must already be HTML-escaped.
+    let s = line;
+    // Headings: "# Title" -> "<b>Title</b>"
+    s = s.replace(/^\s{0,3}#+\s+/, '');
+    // Bold: **foo**
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    // Italic: *foo* and _foo_
+    s = s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>');
+    s = s.replace(/(^|[^_])_([^_]+)_(?!_)/g, '$1<i>$2</i>');
+    // Inline code: `foo`
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    return s.trim();
+}
+
+function formatAiHtmlNodeLabel(raw: string): string {
+    // Keep existing HTML labels (e.g. sql_table rendering).
+    if (raw.includes('<br/>') || raw.includes('<b>') || raw.includes('</b>')) return raw;
+
+    const withNewlines = raw.replace(/\\n/g, '\n');
+    const lines = withNewlines
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+    if (lines.length === 0) return raw;
+
+    const escaped = lines.map(escapeHtmlText).map(mdLineToHtml);
+
+    // If the first line isn't explicitly bold, bold it (AI-style).
+    if (!/^<b>.*<\/b>$/.test(escaped[0] ?? '') && !(escaped[0] ?? '').includes('<b>')) {
+        escaped[0] = `<b>${escaped[0]}</b>`;
     }
-    return { commentTitle: t, titleNodeLabel: t };
+
+    // Insert a divider after header lines for list-like blocks.
+    const rest = escaped.slice(1);
+    const looksLikeList = rest.some((l) => l.startsWith('•') || l.startsWith('→'));
+    const headerEndsWithColon = (escaped[0] ?? '').replace(/<[^>]+>/g, '').trim().endsWith(':');
+    if (rest.length > 0 && (looksLikeList || headerEndsWithColon)) {
+        return `${escaped[0]}<br/>──────────────<br/>${rest.join('<br/>')}`;
+    }
+
+    // Otherwise just join with <br/>.
+    if (rest.length === 0) return escaped[0]!;
+    return escaped.join('<br/>');
+}
+
+function emitAiStyleNodeLine(node: IRNode, htmlLabel: string): string | null {
+    // AI-style shape conventions seen in user examples:
+    // - D2 `hexagon` becomes a stadium/round-ish node in Mermaid: id(["..."])
+    // - D2 `diamond` becomes a Mermaid hexagon: id{{"..."}}
+    // Keep other shapes as-is.
+    const id = node.id;
+    switch (node.shape) {
+        case 'hexagon':
+            return `${id}(["${htmlLabel}"])`;
+        case 'diamond':
+            return `${id}{{"${htmlLabel}"}}`;
+        default:
+            return emitNodeLine({ ...node, label: htmlLabel });
+    }
 }
 
 function isBareMermaidEdgeLabel(label: string): boolean {
@@ -35,8 +94,8 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const declared = new Set<string>();
     const lines: string[] = [];
 
-    const titleFmt = title ? splitAiStyleTitle(title) : null;
-    if (titleFmt) lines.push(`%% ${escapeTitleForComment(titleFmt.commentTitle)}`);
+    // For AI-style flowcharts, keep the output focused on the diagram itself.
+    // We intentionally do not emit a separate Title node.
     lines.push(`flowchart ${direction}`);
     lines.push('');
 
@@ -47,7 +106,7 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     // Optional readability: alias ROOT container IDs to uppercase (AI-style).
     // Keep nested containers and node IDs unchanged.
     const containerAlias = new Map<string, string>();
-    const takenIds = new Set<string>([...containerIdSet, ...nodesById.keys(), 'Title']);
+    const takenIds = new Set<string>([...containerIdSet, ...nodesById.keys()]);
 
     const GENERIC_TAIL_WORDS = new Set(
         [
@@ -115,14 +174,7 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const edgeKey = (e: (typeof edges)[number]): string => `${e.from}|${e.direction}|${e.to}|${e.label ?? ''}`;
     const emittedEdges = new Set<string>();
 
-    if (titleFmt) {
-        // Match common AI-generated Mermaid style by including an explicit Title node.
-        // Keep it disconnected; it's purely for display.
-        lines.push(`${indent}%% Title`);
-        lines.push(`${indent}Title["${escapeLabelForMermaid(titleFmt.titleNodeLabel)}"]`);
-        lines.push('');
-        declared.add('Title');
-    }
+    void title;
 
     const EMIT_COLOR_STYLES = true;
 
@@ -131,7 +183,8 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const emitNodeShape = (node: IRNode, lineIndent: string = indent) => {
         if (declared.has(node.id)) return;
         if (!shouldEmitNodeShape(node)) return;
-        const shapeLine = emitNodeLine(node);
+        const htmlLabel = formatAiHtmlNodeLabel(node.label);
+        const shapeLine = emitAiStyleNodeLine(node, htmlLabel);
         if (!shapeLine) return;
         lines.push(`${lineIndent}${shapeLine}`);
         declared.add(node.id);
@@ -211,40 +264,6 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
         }
     }
 
-    if (EMIT_COLOR_STYLES) {
-        const norm = (v: string | undefined): string | undefined => {
-            if (!v) return undefined;
-            const t = v.trim();
-            if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
-            return t;
-        };
-
-        const styleLines: string[] = [];
-        for (const node of nodes) {
-            if (!declared.has(node.id)) continue;
-            if (node.isContainer) continue;
-            const fill = norm(node.style?.fill);
-            const stroke = norm(node.style?.stroke);
-            const color = norm(node.style?.fontColor) ?? (fill ? pickReadableTextColor(fill) : undefined);
-
-            const parts: string[] = [];
-            if (fill) parts.push(`fill:${fill}`);
-            if (stroke) parts.push(`stroke:${stroke}`);
-            if (color) parts.push(`color:${color}`);
-            if (parts.length === 0) continue;
-
-            styleLines.push(`${indent}style ${aliasId(node.id)} ${parts.join(',')}`);
-        }
-
-        if (styleLines.length > 0) {
-            lines.push('');
-            lines.push(`${indent}%% Styling`);
-            lines.push(...styleLines);
-        }
-    }
-
-    lines.push('');
-
     for (const e of edges) {
         const key = edgeKey(e);
         if (emittedEdges.has(key)) continue;
@@ -260,6 +279,40 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
             }
         } else {
             lines.push(`${indent}${from} ${op} ${to}`);
+        }
+    }
+
+    if (EMIT_COLOR_STYLES) {
+        const norm = (v: string | undefined): string | undefined => {
+            if (!v) return undefined;
+            const t = v.trim();
+            if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
+            return t;
+        };
+
+        const styleLines: string[] = [];
+        for (const node of nodes) {
+            if (!declared.has(node.id)) continue;
+            if (node.isContainer) continue;
+            const fill = norm(node.style?.fill);
+            const stroke = norm(node.style?.stroke);
+            let color = norm(node.style?.fontColor) ?? (fill ? pickReadableTextColor(fill) : undefined);
+            // Match common AI output: use a softer dark text color when background is light.
+            if (color === '#000000') color = '#2D3748';
+
+            const parts: string[] = [];
+            if (fill) parts.push(`fill:${fill}`);
+            if (stroke) parts.push(`stroke:${stroke}`);
+            if (color) parts.push(`color:${color}`);
+            if (parts.length === 0) continue;
+
+            styleLines.push(`${indent}style ${aliasId(node.id)} ${parts.join(',')}`);
+        }
+
+        if (styleLines.length > 0) {
+            lines.push('');
+            lines.push(`${indent}%% Styling`);
+            lines.push(...styleLines);
         }
     }
 

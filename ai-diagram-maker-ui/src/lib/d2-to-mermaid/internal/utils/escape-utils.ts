@@ -85,12 +85,18 @@ export function escapeLabelForMermaid(label: string): string {
 
 /** Flowchart edge labels: single line (matches common Mermaid style); node labels may still use `\\n`. */
 export function escapeEdgeLabelForMermaid(label: string): string {
-    return stripOuterQuotes(label)
-        .replace(/\\n/g, ' ')
-        .replace(/\r?\n/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .replace(/"/g, '\\"');
+    const t = stripOuterQuotes(label);
+    // AI-style: keep user-authored newlines as HTML breaks.
+    // D2 strings often encode line breaks as literal `\n`.
+    const withBreaks = t
+        .replace(/\\n/g, '<br/>')
+        .replace(/\r?\n/g, '<br/>')
+        .replace(/\s*<br\/>\s*/g, '<br/>')
+        .trim();
+
+    // Escape bare '&' for HTML labels (avoid double-escaping entities).
+    const htmlSafe = withBreaks.replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;');
+    return htmlSafe.replace(/"/g, '\\"');
 }
 
 /** Flowchart container (subgraph) labels: single line for readability/layout stability. */

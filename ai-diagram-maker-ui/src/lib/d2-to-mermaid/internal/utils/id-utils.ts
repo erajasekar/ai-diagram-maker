@@ -52,7 +52,7 @@ function pathStyleMermaidId(fullId: string): string {
 
 /**
  * Short ids when leaf is unique (`url_service`), path when not (`web_server_url_service`).
- * A single root-level `sql_table` uses `DB`. Simple lowercase roots become PascalCase (`browser` → `Browser`).
+ * A single root-level `sql_table` uses `DB`.
  */
 export function buildReadableMermaidIdMap(fullIds: string[], sqlTableSingletonFullId: string | null): Map<string, string> {
     const map = new Map<string, string>();
@@ -93,10 +93,6 @@ export function buildReadableMermaidIdMap(fullIds: string[], sqlTableSingletonFu
         const bucket = byLeaf.get(leafKey(fid)) ?? [];
         let preferred = bucket.length === 1 ? leafKey(fid) : pathStyleMermaidId(fid);
 
-        // PascalCase long single-word roots (e.g. browser → Browser); keep short ids like `web` as-is.
-        if (!fid.includes('.') && /^[a-z]+$/.test(preferred) && preferred.length >= 6) {
-            preferred = preferred.charAt(0).toUpperCase() + preferred.slice(1);
-        }
         reserve(fid, preferred);
     }
 
