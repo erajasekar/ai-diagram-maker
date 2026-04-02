@@ -66,6 +66,15 @@ const scripts = [
     usage: 'npm run db:export-expired-credits -- YYYY-MM-DD\n       Example: npm run db:export-expired-credits -- 2025-01-01\n       Output: CSV file with userId, email, and hasCredits (only false values)',
   },
   {
+    name: 'db:export-user-d2',
+    command: 'npm run db:export-user-d2',
+    description: 'Export a user\'s D2 code (deduped) to a single document file',
+    usage:
+      'npm run db:export-user-d2 -- --userId <USER_ID>\n' +
+      '       Optional: --out exports/my-user.d2.txt --maxTopLevelIds 80\n' +
+      '       Requires: SUPABASE_DIRECT_URL (postgresql://...) in .env/.env.local',
+  },
+  {
     name: 'validate-config',
     command: 'npm run validate-config',
     description: 'Validate environment configuration and required variables',
@@ -125,7 +134,7 @@ function displayHelp() {
   // Group scripts by category
   const categories = {
     'Development': ['dev', 'build', 'start', 'lint'],
-    'Database': ['db:create-migration', 'db:run-migration', 'db:seed-plans', 'db:cleanup-diagrams', 'db:export-report', 'db:export-expired-credits'],
+    'Database': ['db:create-migration', 'db:run-migration', 'db:seed-plans', 'db:cleanup-diagrams', 'db:export-report', 'db:export-expired-credits', 'db:export-user-d2'],
     'Configuration': ['validate-config'],
     'Testing': ['test', 'test:vitest', 'test:watch', 'test:ui'],
     'Mock / Testing': ['mock:list'],
@@ -136,15 +145,15 @@ function displayHelp() {
   for (const [category, scriptNames] of Object.entries(categories)) {
     console.log(`\n${category}`);
     console.log('─'.repeat(80));
-    
+
     const categoryScripts = scripts.filter(s => scriptNames.includes(s.name));
-    
+
     for (const script of categoryScripts) {
       console.log(`\n  ${script.name}`);
       console.log(`  ${script.description}`);
       console.log(`  Usage: ${script.usage.split('\n').join('\n         ')}`);
     }
-    
+
     console.log('');
   }
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Plus, FolderOpen, RotateCcw, Settings } from "lucide-react";
 import {
@@ -17,10 +18,34 @@ interface DiagramEditorSidebarProps {
   onNewDiagram: () => void;
   viewMode: ViewMode;
   onClearChat: () => void;
+  canConvertMermaid?: boolean;
+  isConvertingMermaid?: boolean;
+  onConvertMermaid?: () => void | Promise<void>;
 }
 
-export function DiagramEditorSidebar({ onNewDiagram, viewMode, onClearChat }: DiagramEditorSidebarProps) {
+export function DiagramEditorSidebar({
+  onNewDiagram,
+  viewMode,
+  onClearChat,
+  canConvertMermaid = false,
+  isConvertingMermaid = false,
+  onConvertMermaid,
+}: DiagramEditorSidebarProps) {
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    const compute = () => setIsDarkTheme(root.classList.contains('dark'));
+    compute();
+
+    const observer = new MutationObserver(compute);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const mermaidIconSrc = isDarkTheme ? '/mermaid-icon-dark.png' : '/mermaid-icon-white.png';
 
   return (
     <>
@@ -60,6 +85,32 @@ export function DiagramEditorSidebar({ onNewDiagram, viewMode, onClearChat }: Di
             </TooltipTrigger>
             <TooltipContent side="right">
               <p className="font-medium">New Diagram</p>
+            </TooltipContent>
+          </Tooltip>
+
+          {/* Convert to Mermaid (chat response) */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <ToolbarButton
+                onClick={() => void onConvertMermaid?.()}
+                aria-label="Convert to Mermaid"
+                className={cn(
+                  "h-10 w-10",
+                  !canConvertMermaid || isConvertingMermaid ? "opacity-50 cursor-not-allowed" : ""
+                )}
+                disabled={!canConvertMermaid || isConvertingMermaid}
+              >
+                <Image
+                  src={mermaidIconSrc}
+                  alt="Mermaid"
+                  width={20}
+                  height={20}
+                  className="h-5 w-5"
+                />
+              </ToolbarButton>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p className="font-medium">{isConvertingMermaid ? 'Converting…' : 'Convert to Mermaid'}</p>
             </TooltipContent>
           </Tooltip>
 

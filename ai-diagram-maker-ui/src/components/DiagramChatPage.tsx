@@ -36,7 +36,7 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
-import { exportPng as exportPngUtil, generateExportFilename, getPngBlobForPublish } from '@/lib/diagram-export';
+import { exportPng as exportPngUtil, exportText, generateExportFilename, getPngBlobForPublish } from '@/lib/diagram-export';
 import type { AspectRatio } from '@/lib/diagram-export';
 import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
@@ -59,6 +59,8 @@ import { isEdgePattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
+import { d2ToMermaid } from '@/lib/d2-to-mermaid';
+import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -89,6 +91,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [lastPublishedRevisionVersion, setLastPublishedRevisionVersion] = useState<number | null>(null);
   /** Content fingerprint at last publish (length + prefix of D2 code) so Republish shows when diagram elements change (e.g. via chat) even before revision list refreshes. */
   const [lastPublishedContentFingerprint, setLastPublishedContentFingerprint] = useState<string | null>(null);
+
+  // D2 -> Mermaid conversion (emits a chat message)
+  const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
+  const [mermaidCache, setMermaidCache] = useState<{ d2: string; mermaid: string } | null>(null);
+
+  // Keep a synchronous reference to the *latest* D2 code the user has edited.
+  // This avoids stale-state reads when the user edits via the bottom properties panel
+  // (or Monaco) and immediately clicks Convert/Export before React state flushes.
+  const latestD2CodeRef = useRef<string>('');
 
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
@@ -376,10 +387,106 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     appendMessageRef.current = chat.append;
   }, [chat.append]);
 
+  const handleConvertToMermaid = useCallback(() => {
+    // Ensure any in-progress bottom-panel edits are applied before reading code.
+    flushPendingPropertySaves();
+
+    // Prefer the processor's editable code (it reflects toolbar/property-panel edits).
+    // Fall back to the latest editor ref for the rare case where the user clicks Convert
+    // between a Monaco keystroke and the next React state commit.
+    const code = d2Processor.editableD2Code || latestD2CodeRef.current || d2Processor.currentD2Code || '';
+    const trimmed = code.trim();
+    if (!trimmed) {
+      toast.error('No D2 code to convert.');
+      return;
+    }
+
+    setIsConvertingMermaid(true);
+    try {
+      const result = d2ToMermaid(trimmed);
+
+      if (!result.mermaid.trim()) {
+        toast.error('Could not convert D2 to Mermaid.');
+        return;
+      }
+
+      // Ensure the user sees the result in the chat panel
+      setViewMode('chat');
+      setMobileView('chat');
+
+      // Make it feel like a normal chat exchange (user request -> assistant response)
+      chat.appendUserMessage('Convert to Mermaid');
+
+      const mermaid = result.mermaid.trim();
+      setMermaidCache({ d2: trimmed, mermaid });
+      const markdown = `Here is the Mermaid version of your diagram:\n\n\`\`\`mermaid\n${mermaid}\n\`\`\``;
+      const lineCount = markdown.split('\n').length;
+      chat.appendAssistantMessageStreaming(markdown, {
+        intervalMs: lineCount > 200 ? 10 : 25,
+        linesPerTick: lineCount > 200 ? 4 : 1,
+      });
+    } catch (e) {
+      console.error('Mermaid conversion failed:', e);
+      toast.error('Mermaid conversion failed.');
+    } finally {
+      setIsConvertingMermaid(false);
+    }
+  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, chat.appendAssistantMessageStreaming, chat.appendUserMessage]);
+
+  const handleExportMermaid = useCallback(() => {
+    flushPendingPropertySaves();
+
+    const code = d2Processor.editableD2Code || latestD2CodeRef.current || d2Processor.currentD2Code || '';
+    const trimmed = code.trim();
+    if (!trimmed) {
+      toast.error('No D2 code to export.');
+      return;
+    }
+
+    // If the user already ran Convert-to-Mermaid for this exact D2 snapshot, reuse it.
+    let mermaid = mermaidCache?.d2 === trimmed ? mermaidCache.mermaid : '';
+
+    if (!mermaid) {
+      if (isConvertingMermaid) {
+        toast.error('Mermaid conversion is in progress. Try again in a moment.');
+        return;
+      }
+
+      try {
+        const result = d2ToMermaid(trimmed);
+        mermaid = result.mermaid.trim();
+        if (!mermaid) {
+          toast.error('Could not convert D2 to Mermaid.');
+          return;
+        }
+        setMermaidCache({ d2: trimmed, mermaid });
+      } catch (e) {
+        console.error('Mermaid export conversion failed:', e);
+        toast.error('Mermaid export failed.');
+        return;
+      }
+    }
+
+    const filename = generateExportFilename(diagramTitle.title, 'mmd');
+    try {
+      exportText(mermaid, filename);
+    } catch (e) {
+      console.error('Mermaid export download failed:', e);
+      toast.error('Mermaid export failed.');
+    }
+  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, diagramTitle.title, isConvertingMermaid, mermaidCache]);
+
+  // Wrap code-editor edits so our latest-code ref updates synchronously.
+  const handleEditorCodeChange = useCallback((newCode: string) => {
+    latestD2CodeRef.current = newCode;
+    d2Processor.handleCodeChange(newCode);
+  }, [d2Processor.handleCodeChange]);
+
   // Initialize icon picker hook
   const iconPicker = useIconPicker({
     d2Code: d2Processor.editableD2Code || d2Processor.currentD2Code,
     onCodeUpdate: useCallback((newCode: string) => {
+      latestD2CodeRef.current = newCode;
       d2Processor.setEditableD2Code(newCode);
       d2Processor.setCurrentD2Code(newCode);
       d2Processor.setHasUnsavedChanges(true);
@@ -397,6 +504,10 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const handleNewDiagram = useCallback(() => {
     // Clear all chat messages
     chat.clearMessages();
+
+    // Clear any cached D2 snapshot / conversions from the previous diagram
+    latestD2CodeRef.current = '';
+    setMermaidCache(null);
 
     // Reset D2 processor state
     d2Processor.setCurrentDiagramId("");
@@ -1332,6 +1443,9 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onNewDiagram={handleNewDiagram}
                 viewMode={viewMode}
                 onClearChat={chat.clearMessages}
+                canConvertMermaid={!!(d2Processor.editableD2Code ?? d2Processor.currentD2Code ?? '').trim()}
+                isConvertingMermaid={isConvertingMermaid}
+                onConvertMermaid={handleConvertToMermaid}
               />
             </div>
 
@@ -1389,7 +1503,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   editableD2Code={d2Processor.editableD2Code}
                   streamingD2Code={d2Processor.streamingD2Code}
                   isStreamingD2={d2Processor.isStreamingD2}
-                  onCodeChange={d2Processor.handleCodeChange}
+                  onCodeChange={handleEditorCodeChange}
                   selectedDiagramId={d2Processor.selectedDiagramId}
                   isTextSelection={d2Processor.isTextSelection}
                 />
@@ -1406,6 +1520,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onExportSvg={d2Processor.exportSvg}
                 onExportPng={handleExportPng}
                 onExportDrawio={d2Processor.exportDrawio}
+                onExportMermaid={handleExportMermaid}
                 onPublish={d2Processor.currentDiagramId ? handlePublish : undefined}
                 onUnpublish={d2Processor.currentDiagramId && isPublished ? handleUnpublish : undefined}
                 isPublished={isPublished}
@@ -1530,6 +1645,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                     selectedDiagramId={d2Processor.selectedDiagramId}
                     isTextSelection={d2Processor.isTextSelection}
                     onCodeUpdate={async (newCode) => {
+                      latestD2CodeRef.current = newCode;
                       d2Processor.setEditableD2Code(newCode);
                       d2Processor.setHasUnsavedChanges(true);
                       await d2Processor.saveD2Code(newCode);
@@ -1632,6 +1748,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
             onExportSvg={d2Processor.exportSvg}
             onExportPng={handleExportPng}
             onExportDrawio={d2Processor.exportDrawio}
+            onExportMermaid={handleExportMermaid}
             canvasBackground={canvasBg}
             diagramTitle={diagramTitle.title}
           />

@@ -155,6 +155,7 @@ export const DiagramCanvasHeader = ({
   onExportSvg,
   onExportPng,
   onExportDrawio,
+  onExportMermaid,
   onFullscreen,
   onPublish,
   onUnpublish,
@@ -269,6 +270,7 @@ export const DiagramCanvasHeader = ({
                     onExportSvg={onExportSvg}
                     onExportPng={onExportPng}
                     onExportDrawio={onExportDrawio}
+                    onExportMermaid={onExportMermaid}
                   />
                   {onFullscreen && (
                     <Tooltip>
@@ -352,6 +354,7 @@ export const DiagramCanvasHeader = ({
                     onExportSvg={onExportSvg}
                     onExportPng={onExportPng}
                     onExportDrawio={onExportDrawio}
+                    onExportMermaid={onExportMermaid}
                   />
                   {onFullscreen && (
                     <Tooltip>

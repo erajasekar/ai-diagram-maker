@@ -68,6 +68,8 @@ interface UseChatInterfaceReturn {
   removeFile: (index: number) => void;
   triggerFileInput: () => void;
   append: (message: { role: "user"; content: string }) => Promise<void>;
+  appendUserMessage: (content: string) => void;
+  appendAssistantMessageStreaming: (content: string, options?: { intervalMs?: number; linesPerTick?: number }) => void;
   clearMessages: () => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   sendMessage: any;
@@ -101,7 +103,17 @@ export const useChatInterface = ({
   const [files, setFiles] = useState<FileList | undefined>(undefined);
   const [streamingMessageText, setStreamingMessageText] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null!);
-  
+
+  const localStreamTimersRef = useRef<Map<string, number>>(new Map());
+  useEffect(() => {
+    return () => {
+      for (const timerId of localStreamTimersRef.current.values()) {
+        clearInterval(timerId);
+      }
+      localStreamTimersRef.current.clear();
+    };
+  }, []);
+
   // Task progress state for multi-stage operations
   const [taskProgress, setTaskProgress] = useState<TaskProgressState>({
     isActive: false,
@@ -240,14 +252,14 @@ export const useChatInterface = ({
           if (iconsEnabledRef.current && !hasEnrichedCode) {
             // Mark icon enrichment as in progress
             updateTaskStatus('icons', 'in-progress');
-            
+
             const { enrichedCode, iconCount } = await enrichD2WithIcons(d2Code);
             if (iconCount > 0) {
               finalD2Code = enrichedCode;
               iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode };
               onD2CodeProcessed(enrichedCode, D2CodeSource.STREAMED_D2_CODE);
             }
-            
+
             // Mark icon enrichment as complete
             updateTaskStatus('icons', 'completed');
           }
@@ -519,6 +531,62 @@ export const useChatInterface = ({
     });
   }, [sendMessage, startTaskProgress]);
 
+  const appendAssistantMessageStreaming = useCallback((content: string, options?: { intervalMs?: number; linesPerTick?: number }) => {
+    const id = globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const intervalMs = Math.max(5, options?.intervalMs ?? 25);
+    const linesPerTick = Math.max(1, options?.linesPerTick ?? 1);
+
+    // Add a placeholder assistant message, then update it over time.
+    setMessages(prev => ([
+      ...prev,
+      {
+        id,
+        role: 'assistant',
+        parts: [{ type: 'text', text: '' }],
+      } as CustomUIMessage,
+    ]));
+
+    const lines = content.split('\n');
+    let cursor = 0;
+
+    const tick = () => {
+      cursor = Math.min(lines.length, cursor + linesPerTick);
+      const partial = lines.slice(0, cursor).join('\n');
+
+      setMessages(prev => prev.map((m) => {
+        if (m.id !== id) return m;
+        return {
+          ...m,
+          parts: [{ type: 'text', text: partial }],
+        } as CustomUIMessage;
+      }));
+
+      if (cursor >= lines.length) {
+        const timerId = localStreamTimersRef.current.get(id);
+        if (timerId !== undefined) clearInterval(timerId);
+        localStreamTimersRef.current.delete(id);
+      }
+    };
+
+    // Start immediately so the user sees progress right away.
+    tick();
+    const timerId = setInterval(tick, intervalMs) as unknown as number;
+    localStreamTimersRef.current.set(id, timerId);
+  }, [setMessages]);
+
+  const appendUserMessage = useCallback((content: string) => {
+    const id = globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+    setMessages(prev => ([
+      ...prev,
+      {
+        id,
+        role: 'user',
+        parts: [{ type: 'text', text: content }],
+      } as CustomUIMessage,
+    ]));
+  }, [setMessages]);
+
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const oversizedFiles = Array.from(e.target.files).filter(
@@ -555,6 +623,11 @@ export const useChatInterface = ({
   }, []);
 
   const clearMessages = useCallback(() => {
+    for (const timerId of localStreamTimersRef.current.values()) {
+      clearInterval(timerId);
+    }
+    localStreamTimersRef.current.clear();
+
     setMessages([]);
     setInput("");
     setFiles(undefined);
@@ -587,6 +660,8 @@ export const useChatInterface = ({
     removeFile,
     triggerFileInput,
     append,
+    appendUserMessage,
+    appendAssistantMessageStreaming,
     clearMessages,
     sendMessage,
     status,

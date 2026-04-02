@@ -106,21 +106,38 @@ export const ChatInterface = ({
                   );
                 })}
 
-              {/* Display text content */}
-              <CollapsibleText
-                text={cleanMarkdownArtifacts(getTextWithoutD2Code(extractTextFromMessageParts(message.parts)))}
-                maxLength={hasClarificationQuestions(extractTextFromMessageParts(message.parts)) ? 10000 : 200}
-                className="text-sm"
-                variant={message.role === "user" ? "user" : "assistant"}
-                renderContent={(text) => (
-                  <Streamdown
-                    parseIncompleteMarkdown={true}
-                    components={chatMessageComponents}
-                  >
-                    {text}
-                  </Streamdown>
-                )}
-              />
+              {(() => {
+                const rawText = cleanMarkdownArtifacts(
+                  getTextWithoutD2Code(extractTextFromMessageParts(message.parts))
+                );
+
+                // If the message contains a code fence (e.g. ```mermaid), do not truncate.
+                // This prevents a premature "Show more" button while streaming line-by-line.
+                const containsCodeFence = rawText.includes('```');
+
+                const defaultMaxLength = hasClarificationQuestions(
+                  extractTextFromMessageParts(message.parts)
+                )
+                  ? 10000
+                  : 200;
+
+                return (
+                  <CollapsibleText
+                    text={rawText}
+                    maxLength={containsCodeFence ? 1_000_000 : defaultMaxLength}
+                    className="text-sm"
+                    variant={message.role === "user" ? "user" : "assistant"}
+                    renderContent={(text) => (
+                      <Streamdown
+                        parseIncompleteMarkdown={true}
+                        components={chatMessageComponents}
+                      >
+                        {text}
+                      </Streamdown>
+                    )}
+                  />
+                );
+              })()}
 
               {/* Display metadata for assistant messages */}
               {message.role === 'assistant' && <MessageMetadata message={message} />}

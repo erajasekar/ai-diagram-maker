@@ -86,6 +86,32 @@ export const exportSvg = (svgContent: string, filename?: string): void => {
   URL.revokeObjectURL(url);
 };
 
+/**
+ * Exports plain text content as a downloadable file.
+ * Useful for non-binary exports like Mermaid.
+ */
+export const exportText = (
+  textContent: string,
+  filename: string,
+  mimeType: string = 'text/plain;charset=utf-8'
+): void => {
+  if (!textContent) {
+    throw new Error('No text content provided for export');
+  }
+
+  const blob = new Blob([textContent], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+};
+
 /** Options for the shared SVG-to-PNG renderer */
 interface RenderSvgToPngOptions {
   aspectRatio: AspectRatio;

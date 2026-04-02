@@ -102,6 +102,7 @@ export interface DiagramCanvasHeaderProps {
     onExportSvg: () => void;
     onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
     onExportDrawio?: () => void;
+    onExportMermaid?: () => void | Promise<void>;
     onFullscreen?: () => void;
     /** Publish diagram as public PNG URL (embed link). Only show when diagram is saved. */
     onPublish?: () => Promise<void>;

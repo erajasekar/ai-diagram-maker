@@ -11,7 +11,23 @@ const NESTED_NODE_DECLARATION = /^\s+([A-Za-z_][\w.-]*)\s*:/;
 /** Matches minimal nested node id-only line (e.g. "    child_1" or "    child_1 {") */
 const NESTED_MINIMAL_ID = /^\s+([A-Za-z_][\w.-]*)\s*(?:\s*:|$|\s*\{|[#\/])/;
 /** D2 property keys that are not nested nodes — exclude these when counting direct children */
-const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link']);
+const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link', 'near', 'direction', 'style']);
+
+function isD2PropertyKeyId(id: string): boolean {
+  const key = id.trim().toLowerCase();
+  if (!key) return false;
+  if (key === 'direction') return true;
+  if (key === 'style' || key.startsWith('style.')) return true;
+  if (key === 'tooltip' || key.startsWith('tooltip.')) return true;
+  if (key === 'link' || key.startsWith('link.')) return true;
+  if (key === 'near') return true;
+  // Dotted property keys like "style.fill" end up as nodes if not excluded.
+  if (key.includes('.')) {
+    const prefix = key.split('.')[0];
+    if (prefix && ['style', 'tooltip', 'link'].includes(prefix)) return true;
+  }
+  return false;
+}
 
 /**
  * Returns top-level node IDs (and optional labels) from D2 code.
@@ -34,6 +50,7 @@ export function getTopLevelNodeIds(d2Code: string): { id: string; label?: string
     const match = trimmed.match(NODE_DECLARATION);
     if (!match) continue;
     const id = match[1].trim();
+    if (isD2PropertyKeyId(id)) continue;
     if (seen.has(id)) continue;
     seen.add(id);
     // Optional label: "id: My Label" or "id: My Label {"
@@ -111,22 +128,57 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
   if (!range || range.endLine <= range.startLine) return [];
   if (!lines[range.startLine]?.includes('{')) return [];
   const childIds: string[] = [];
-  for (let i = range.startLine + 1; i < range.endLine; i++) {
-    const line = lines[i];
-    const match = line?.match(NESTED_NODE_DECLARATION);
-    if (match) {
-      const localId = match[1].trim();
-      // Skip property lines (style.fill, shape, label, etc.) — only count nested nodes
-      if (localId.includes('.') || NESTED_PROPERTY_KEYS.has(localId)) continue;
-      childIds.push(parentId + '.' + localId);
-      continue;
+  // Brace depth within this node's block. Only declarations at depth 1 are direct
+  // children; deeper lines belong to nested containers.
+  let braceDepth = 0;
+  let inPipeBlock = false;
+  const PIPE_BLOCK_START = /^([A-Za-z_][\w.-]*):\s*\|\s*[A-Za-z][\w-]*\s*$/;
+  for (let i = range.startLine; i <= range.endLine; i++) {
+    const line = lines[i] ?? '';
+    if (i > range.startLine && i < range.endLine && braceDepth === 1) {
+      const trimmed = line.trim();
+
+      // Skip any D2 pipe blocks (label: |md, astContent: |json, tooltip: |md, etc.).
+      // Without this, content lines like "Auth: ..." or "voice: {...}" are mis-detected
+      // as child nodes, which breaks container detection and Mermaid output.
+      const pipeStart = !inPipeBlock ? trimmed.match(PIPE_BLOCK_START) : null;
+      if (pipeStart) {
+        // Pipe blocks (e.g. `label: |md ... |`, `tooltip: |md ... |`) are properties, not child nodes.
+        inPipeBlock = true;
+        continue;
+      } else if (inPipeBlock) {
+        if (trimmed === '|') inPipeBlock = false;
+        continue;
+      }
+
+      const match = line.match(NESTED_NODE_DECLARATION);
+      if (match) {
+        const localId = match[1].trim();
+        if (localId.includes('.')) {
+          continue;
+        }
+        if (NESTED_PROPERTY_KEYS.has(localId) || isD2PropertyKeyId(localId)) {
+          continue;
+        }
+
+        // Treat `childId:` lines as nested nodes only when they look like node declarations,
+        // not simple key/value properties.
+        const afterColon = line.slice(line.indexOf(':') + 1).trim();
+        const looksLikeNodeBlock = afterColon.startsWith('{') || afterColon.endsWith('{') || afterColon === '';
+        if (!looksLikeNodeBlock) continue;
+
+        childIds.push(parentId + '.' + localId);
+      } else {
+        const minimalMatch = line.match(NESTED_MINIMAL_ID);
+        if (minimalMatch) {
+          const localId = minimalMatch[1].trim();
+          if (localId.includes('.')) continue;
+          if (NESTED_PROPERTY_KEYS.has(localId) || isD2PropertyKeyId(localId)) continue;
+          childIds.push(parentId + '.' + localId);
+        }
+      }
     }
-    const minimalMatch = line?.match(NESTED_MINIMAL_ID);
-    if (minimalMatch) {
-      const localId = minimalMatch[1].trim();
-      if (localId.includes('.') || NESTED_PROPERTY_KEYS.has(localId)) continue;
-      childIds.push(parentId + '.' + localId);
-    }
+    braceDepth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
   }
   return childIds;
 }
