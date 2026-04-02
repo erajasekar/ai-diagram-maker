@@ -1,5 +1,33 @@
 import { normalizeLabel, stripOuterQuotes } from './string-utils';
 
+function stripSimpleMarkdown(normalized: string): string {
+    // `normalized` may contain Mermaid newlines (`\n`). Treat each line separately.
+    const lines = normalized.split('\\n');
+    const cleaned = lines.map((line) => {
+        let s = line;
+        // Headings: "# Title" -> "Title"
+        s = s.replace(/^\s{0,3}#+\s+/, '');
+        // Bold/italic: **foo** -> foo, *foo* -> foo, _foo_ -> foo
+        s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+        s = s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1$2');
+        s = s.replace(/(^|[^_])_([^_]+)_(?!_)/g, '$1$2');
+        // Inline code: `foo` -> foo
+        s = s.replace(/`([^`]+)`/g, '$1');
+        // Tighten common "Key :" spacing
+        s = s.replace(/\s+:\s*/g, ': ');
+        return s.trimEnd();
+    });
+    return cleaned.join('\\n');
+}
+
+function stripQuotesAroundSimpleTokens(normalized: string): string {
+    // Remove quotes around simple tokens like "schema" or "aiFunctionOutput".
+    // Keep quotes for multi-word values.
+    return normalized
+        .replace(/"([A-Za-z0-9_.:-]+)"/g, '$1')
+        .replace(/'([A-Za-z0-9_.:-]+)'/g, '$1');
+}
+
 function beautifySingleNewlineLabel(normalized: string): string {
     // `normalized` uses Mermaid line breaks like `\n`.
     // Only tweak labels that have exactly one `\n` (avoid breaking bullet lists).
@@ -44,7 +72,10 @@ export function escapeTitleForComment(title: string): string {
 /** Escape for text inside Mermaid "...". Do not double `\`; `\n` from normalizeLabel must stay a single backslash for line breaks. */
 export function escapeLabelForMermaid(label: string): string {
     let normalized = beautifySingleNewlineLabel(normalizeLabel(label));
+    normalized = stripSimpleMarkdown(normalized);
+    normalized = stripQuotesAroundSimpleTokens(normalized);
     normalized = beautifyInlineJsonish(normalized);
+    normalized = normalized.trim();
     return normalized.replace(/"/g, '\\"');
 }
 

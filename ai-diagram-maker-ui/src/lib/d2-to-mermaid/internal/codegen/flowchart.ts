@@ -1,9 +1,32 @@
 import type { IRContainer, IRNode } from '../types';
 import { mermaidEdgeOp } from '../utils/direction-utils';
-import { escapeContainerLabelForMermaid, escapeEdgeLabelForMermaid, escapeTitleForComment } from '../utils/escape-utils';
+import {
+    escapeContainerLabelForMermaid,
+    escapeEdgeLabelForMermaid,
+    escapeLabelForMermaid,
+    escapeTitleForComment,
+} from '../utils/escape-utils';
 import { pickReadableTextColor } from '../utils/color-utils';
 import { emitNodeLine } from '../utils/shape-utils';
 import type { MermaidIrGraph } from '../graph/build-mermaid-ir-graph';
+
+function splitAiStyleTitle(title: string): { commentTitle: string; titleNodeLabel: string } {
+    const t = title.trim();
+    // Prefer em dash split when available: "A — B" -> comment "A", node label "A\nB".
+    const parts = t.split('—').map((x) => x.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+        const main = parts[0]!;
+        const sub = parts.slice(1).join(' — ');
+        return { commentTitle: main, titleNodeLabel: `${main}\n${sub}` };
+    }
+    return { commentTitle: t, titleNodeLabel: t };
+}
+
+function isBareMermaidEdgeLabel(label: string): boolean {
+    // Safe subset for unquoted Mermaid edge labels.
+    // Examples: 1, 1:N, ok, v2, HTTP, GET:/foo
+    return /^[A-Za-z0-9_.:/:-]+$/.test(label);
+}
 
 export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: string; warnings: string[] } {
     const { direction, title, nodes, containers, edges, topLevelDiagramIds } = graph;
@@ -12,7 +35,8 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const declared = new Set<string>();
     const lines: string[] = [];
 
-    if (title) lines.push(`%% ${escapeTitleForComment(title)}`);
+    const titleFmt = title ? splitAiStyleTitle(title) : null;
+    if (titleFmt) lines.push(`%% ${escapeTitleForComment(titleFmt.commentTitle)}`);
     lines.push(`flowchart ${direction}`);
     lines.push('');
 
@@ -24,8 +48,61 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     // Keep nested containers and node IDs unchanged.
     const containerAlias = new Map<string, string>();
     const takenIds = new Set<string>([...containerIdSet, ...nodesById.keys(), 'Title']);
+
+    const GENERIC_TAIL_WORDS = new Set(
+        [
+            'definition',
+            'body',
+            'layer',
+            'core',
+            'service',
+            'server',
+            'client',
+            'clients',
+            'type',
+            'function',
+            'module',
+            'system',
+            'architecture',
+        ].map((s) => s.toLowerCase()),
+    );
+
+    const suggestRootAliasFromLabel = (label: string): string | null => {
+        const clean = label
+            .replace(/\r?\n/g, ' ')
+            .replace(/[`*"]+/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (!clean) return null;
+
+        const tokens = clean
+            .split(/\s+/)
+            .map((t) => t.replace(/[^A-Za-z0-9]/g, ''))
+            .filter(Boolean);
+        if (tokens.length === 0) return null;
+
+        // Pick a meaningful tail token, skipping generic suffix words.
+        for (let i = tokens.length - 1; i >= 0; i--) {
+            const tok = tokens[i]!;
+            if (!tok) continue;
+            if (GENERIC_TAIL_WORDS.has(tok.toLowerCase())) continue;
+            if (tok.length >= 3) return tok.toUpperCase();
+        }
+
+        // Fallback to first token.
+        return tokens[0]!.toUpperCase();
+    };
+
     for (const c of containers) {
         if (c.parent !== null) continue;
+
+        const fromLabel = suggestRootAliasFromLabel(c.label);
+        if (fromLabel && fromLabel !== c.id && !takenIds.has(fromLabel)) {
+            containerAlias.set(c.id, fromLabel);
+            takenIds.add(fromLabel);
+            continue;
+        }
+
         const upper = c.id.toUpperCase();
         if (upper !== c.id && !takenIds.has(upper)) {
             containerAlias.set(c.id, upper);
@@ -38,11 +115,11 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     const edgeKey = (e: (typeof edges)[number]): string => `${e.from}|${e.direction}|${e.to}|${e.label ?? ''}`;
     const emittedEdges = new Set<string>();
 
-    if (title) {
+    if (titleFmt) {
         // Match common AI-generated Mermaid style by including an explicit Title node.
         // Keep it disconnected; it's purely for display.
         lines.push(`${indent}%% Title`);
-        lines.push(`${indent}Title["${escapeContainerLabelForMermaid(title)}"]`);
+        lines.push(`${indent}Title["${escapeLabelForMermaid(titleFmt.titleNodeLabel)}"]`);
         lines.push('');
         declared.add('Title');
     }
@@ -101,7 +178,12 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
             const from = aliasId(e.from);
             const to = aliasId(e.to);
             if (e.label) {
-                lines.push(`${inner}${from} ${op}|"${escapeEdgeLabelForMermaid(e.label)}"| ${to}`);
+                const lbl = escapeEdgeLabelForMermaid(e.label);
+                if (isBareMermaidEdgeLabel(lbl)) {
+                    lines.push(`${inner}${from} ${op}|${lbl}| ${to}`);
+                } else {
+                    lines.push(`${inner}${from} ${op}|"${lbl}"| ${to}`);
+                }
             } else {
                 lines.push(`${inner}${from} ${op} ${to}`);
             }
@@ -166,7 +248,12 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
         const from = aliasId(e.from);
         const to = aliasId(e.to);
         if (e.label) {
-            lines.push(`${indent}${from} ${op}|"${escapeEdgeLabelForMermaid(e.label)}"| ${to}`);
+            const lbl = escapeEdgeLabelForMermaid(e.label);
+            if (isBareMermaidEdgeLabel(lbl)) {
+                lines.push(`${indent}${from} ${op}|${lbl}| ${to}`);
+            } else {
+                lines.push(`${indent}${from} ${op}|"${lbl}"| ${to}`);
+            }
         } else {
             lines.push(`${indent}${from} ${op} ${to}`);
         }

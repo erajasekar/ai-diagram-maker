@@ -43,6 +43,16 @@ export function scanD2EdgesScoped(
     const edges: Pick<import('../types').IREdge, 'fromFull' | 'toFull' | 'label' | 'direction'>[] = [];
     const warnings: string[] = [];
 
+    const emitted = new Set<string>();
+    const remember = (fromFull: string, toFull: string, direction: IRDirection, label: string | null) => {
+        emitted.add(`${fromFull}|${direction}|${toFull}|${label ?? ''}`);
+    };
+    const seen = (fromFull: string, toFull: string, direction: IRDirection, label: string | null) =>
+        emitted.has(`${fromFull}|${direction}|${toFull}|${label ?? ''}`);
+
+    const allowReferenceEdges =
+        diagramType !== 'sequence' && diagramType !== 'erd' && diagramType !== 'class' && diagramType !== 'class_diagram';
+
     // D2 supports multiline string blocks like:
     //   label: |md
     //     ...
@@ -69,7 +79,27 @@ export function scanD2EdgesScoped(
             continue;
         }
 
-        if (!containsArrow(trimmed)) continue;
+        if (!containsArrow(trimmed)) {
+            // Support D2 “reference” lines used for layout/grouping, e.g.
+            //   content_type_body.schema_definition
+            // These are not true edges in D2, but many AI Mermaid exports add a
+            // visual-only parent→child connector to show grouping.
+            if (allowReferenceEdges && /^[A-Za-z_][\w.-]*$/.test(trimmed) && trimmed.includes('.')) {
+                const full = trimmed;
+                if (opts.knownFullIds.has(full)) {
+                    const parentFull = full.split('.').slice(0, -1).join('.');
+                    if (parentFull && opts.knownFullIds.has(parentFull)) {
+                        const direction: IRDirection = '->';
+                        const label: string | null = null;
+                        if (!seen(parentFull, full, direction, label)) {
+                            edges.push({ fromFull: parentFull, toFull: full, label, direction });
+                            remember(parentFull, full, direction, label);
+                        }
+                    }
+                }
+            }
+            continue;
+        }
         if (trimmed.startsWith('style.') || trimmed.startsWith('shape:') || trimmed.startsWith('label:')) continue;
 
         const blockRange = findBlockRange(lines, i);
@@ -93,12 +123,11 @@ export function scanD2EdgesScoped(
         const rawLabel = (parsed.data as any).label;
         const label = typeof rawLabel === 'string' ? stripOuterQuotes(rawLabel) : null;
 
-        edges.push({
-            fromFull,
-            toFull,
-            label,
-            direction: normalizeEdgeDirection((parsed.data as any).connectionType as D2ConnectionType),
-        });
+        const direction = normalizeEdgeDirection((parsed.data as any).connectionType as D2ConnectionType);
+        if (!seen(fromFull, toFull, direction, label)) {
+            edges.push({ fromFull, toFull, label, direction });
+            remember(fromFull, toFull, direction, label);
+        }
 
         i = blockRange.endLine;
     }
