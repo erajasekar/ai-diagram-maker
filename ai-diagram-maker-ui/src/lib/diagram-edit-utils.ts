@@ -11,7 +11,7 @@ const NESTED_NODE_DECLARATION = /^\s+([A-Za-z_][\w.-]*)\s*:/;
 /** Matches minimal nested node id-only line (e.g. "    child_1" or "    child_1 {") */
 const NESTED_MINIMAL_ID = /^\s+([A-Za-z_][\w.-]*)\s*(?:\s*:|$|\s*\{|[#\/])/;
 /** D2 property keys that are not nested nodes — exclude these when counting direct children */
-const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link']);
+const NESTED_PROPERTY_KEYS = new Set(['shape', 'label', 'icon', 'tooltip', 'link', 'near', 'direction', 'style']);
 
 function isD2PropertyKeyId(id: string): boolean {
   const key = id.trim().toLowerCase();
@@ -143,10 +143,7 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
       // as child nodes, which breaks container detection and Mermaid output.
       const pipeStart = !inPipeBlock ? trimmed.match(PIPE_BLOCK_START) : null;
       if (pipeStart) {
-        const localId = pipeStart[1]?.trim();
-        if (localId && !localId.includes('.') && !NESTED_PROPERTY_KEYS.has(localId)) {
-          childIds.push(parentId + '.' + localId);
-        }
+        // Pipe blocks (e.g. `label: |md ... |`, `tooltip: |md ... |`) are properties, not child nodes.
         inPipeBlock = true;
         continue;
       } else if (inPipeBlock) {
@@ -157,16 +154,27 @@ export function getDirectChildNodeIds(d2Code: string, parentId: string): string[
       const match = line.match(NESTED_NODE_DECLARATION);
       if (match) {
         const localId = match[1].trim();
-        if (!localId.includes('.') && !NESTED_PROPERTY_KEYS.has(localId)) {
-          childIds.push(parentId + '.' + localId);
+        if (localId.includes('.')) {
+          continue;
         }
+        if (NESTED_PROPERTY_KEYS.has(localId) || isD2PropertyKeyId(localId)) {
+          continue;
+        }
+
+        // Treat `childId:` lines as nested nodes only when they look like node declarations,
+        // not simple key/value properties.
+        const afterColon = line.slice(line.indexOf(':') + 1).trim();
+        const looksLikeNodeBlock = afterColon.startsWith('{') || afterColon.endsWith('{') || afterColon === '';
+        if (!looksLikeNodeBlock) continue;
+
+        childIds.push(parentId + '.' + localId);
       } else {
         const minimalMatch = line.match(NESTED_MINIMAL_ID);
         if (minimalMatch) {
           const localId = minimalMatch[1].trim();
-          if (!localId.includes('.') && !NESTED_PROPERTY_KEYS.has(localId)) {
-            childIds.push(parentId + '.' + localId);
-          }
+          if (localId.includes('.')) continue;
+          if (NESTED_PROPERTY_KEYS.has(localId) || isD2PropertyKeyId(localId)) continue;
+          childIds.push(parentId + '.' + localId);
         }
       }
     }

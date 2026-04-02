@@ -124,7 +124,7 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
         declared.add('Title');
     }
 
-    const EMIT_COLOR_STYLES = false;
+    const EMIT_COLOR_STYLES = true;
 
     const shouldEmitNodeShape = (node: IRNode): boolean => !node.isContainer;
 
@@ -212,30 +212,34 @@ export function codegenMermaidFlowchart(graph: MermaidIrGraph): { mermaid: strin
     }
 
     if (EMIT_COLOR_STYLES) {
-        const colorClassDefLines: string[] = [];
-        const colorClassAssignmentLines: string[] = [];
+        const norm = (v: string | undefined): string | undefined => {
+            if (!v) return undefined;
+            const t = v.trim();
+            if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
+            return t;
+        };
 
+        const styleLines: string[] = [];
         for (const node of nodes) {
             if (!declared.has(node.id)) continue;
-            const fill = node.style?.fill;
-            const stroke = node.style?.stroke;
-            const color = node.style?.fontColor ?? stroke ?? (fill ? pickReadableTextColor(fill) : undefined);
+            if (node.isContainer) continue;
+            const fill = norm(node.style?.fill);
+            const stroke = norm(node.style?.stroke);
+            const color = norm(node.style?.fontColor) ?? (fill ? pickReadableTextColor(fill) : undefined);
 
-            if (!fill && !stroke && !color) continue;
             const parts: string[] = [];
             if (fill) parts.push(`fill:${fill}`);
             if (stroke) parts.push(`stroke:${stroke}`);
             if (color) parts.push(`color:${color}`);
+            if (parts.length === 0) continue;
 
-            const className = `cls_${node.id}`;
-            colorClassDefLines.push(`classDef ${className} ${parts.join(',')}`);
-            colorClassAssignmentLines.push(`class ${node.id} ${className}`);
+            styleLines.push(`${indent}style ${aliasId(node.id)} ${parts.join(',')}`);
         }
 
-        if (colorClassDefLines.length > 0) {
+        if (styleLines.length > 0) {
             lines.push('');
-            lines.push(...colorClassDefLines);
-            lines.push(...colorClassAssignmentLines);
+            lines.push(`${indent}%% Styling`);
+            lines.push(...styleLines);
         }
     }
 

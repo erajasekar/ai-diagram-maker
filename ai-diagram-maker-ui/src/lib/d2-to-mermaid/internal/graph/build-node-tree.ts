@@ -3,6 +3,35 @@ import { parseNode } from '@/lib/d2-parser/parser';
 import { findNodeRange } from '@/lib/d2-document/line-scanner';
 import { leafId } from '../utils/id-utils';
 
+function escapeHtmlText(s: string): string {
+    return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function stripOuterQuotesLoose(s: string): string {
+    const t = s.trim();
+    if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
+    return t;
+}
+
+function buildSqlTableHtmlLabel(tableName: string, fields: Array<{ name?: string; type?: string }>): string {
+    const title = `<b>${escapeHtmlText(tableName)}</b>`;
+    const rows: string[] = [];
+
+    for (const f of fields) {
+        const k = (f.name ?? '').trim();
+        if (!k) continue;
+        const vRaw = f.type ?? '';
+        const v = escapeHtmlText(stripOuterQuotesLoose(vRaw));
+        rows.push(`${escapeHtmlText(k)}: ${v}`);
+    }
+
+    if (rows.length === 0) return title;
+    return `${title}<br/>──────────────<br/>${rows.join('<br/>')}`;
+}
+
 function extractPipeBlockContentFromDocument(allLines: string[], startLineIndex: number): { lang: string; content: string } | null {
     const startLine = allLines[startLineIndex] ?? '';
     const m = startLine.trim().match(/:\s*\|\s*([A-Za-z][\w-]*)\s*$/);
@@ -73,6 +102,7 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
         let label = fallbackLeaf;
         let shape = 'rectangle';
         let style: { fill?: string; stroke?: string; fontColor?: string } = {};
+        let sqlFields: Array<{ name?: string; type?: string }> = [];
 
         const range = findNodeRange(lines, fullId);
         if (range) {
@@ -92,6 +122,9 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
                             stroke: typeof node.style.stroke === 'string' ? node.style.stroke : undefined,
                             fontColor: typeof node.style['font-color'] === 'string' ? node.style['font-color'] : undefined,
                         };
+                    }
+                    if (Array.isArray(node.fields)) {
+                        sqlFields = node.fields as Array<{ name?: string; type?: string }>;
                     }
                 }
             }
@@ -114,9 +147,10 @@ export function buildNodeTree(d2Code: string, diagramType: string | undefined, l
         const isContainer = !isSqlTable && rawChildren.length > 0;
         if (isContainer) containersFull.add(fullId);
 
-        if (isSqlTable && rawChildren.length > 0) {
-            const colNames = rawChildren.map((c) => leafId(c));
-            label = `${fallbackLeaf} DB\n${colNames.join(' · ')}`;
+        if (isSqlTable) {
+            // Render `sql_table` nodes as square/rectangular “tables” (not Mermaid cylinders).
+            // Use HTML labels to preserve underscores (Mermaid markdown can eat `_`).
+            label = buildSqlTableHtmlLabel(fallbackLeaf, sqlFields);
         }
 
         nodeTree.set(fullId, { fullId, label, shape, parentFullId, depth, isContainer, style });

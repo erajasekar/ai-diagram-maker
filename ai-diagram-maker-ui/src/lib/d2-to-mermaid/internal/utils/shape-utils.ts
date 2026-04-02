@@ -10,7 +10,9 @@ const SUPPORTED_SHAPES: Partial<Record<string, IRNodeShape>> = {
     diamond: 'diamond',
     hexagon: 'hexagon',
     parallelogram: 'parallelogram',
-    sql_table: 'cylinder',
+    // `sql_table` is a D2 convenience for ER/table blocks; in flowcharts we want a plain box,
+    // not Mermaid's database/cylinder node.
+    sql_table: 'rectangle',
 };
 
 export function mapD2ShapeToIR(shape: string | undefined): IRNodeShape {

@@ -10,7 +10,11 @@ function stripSimpleMarkdown(normalized: string): string {
         // Bold/italic: **foo** -> foo, *foo* -> foo, _foo_ -> foo
         s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
         s = s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1$2');
-        s = s.replace(/(^|[^_])_([^_]+)_(?!_)/g, '$1$2');
+        // Avoid applying underscore-italic stripping to HTML labels; it can
+        // accidentally consume underscores across `<br/>` segments.
+        if (!s.includes('<')) {
+            s = s.replace(/(^|[^_])_([^_]+)_(?!_)/g, '$1$2');
+        }
         // Inline code: `foo` -> foo
         s = s.replace(/`([^`]+)`/g, '$1');
         // Tighten common "Key :" spacing
