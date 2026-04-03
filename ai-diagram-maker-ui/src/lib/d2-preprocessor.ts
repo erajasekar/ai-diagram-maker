@@ -237,6 +237,63 @@ function renameReservedStyleShapeNodeIds(code: string): string {
     .join('\n');
 }
 
+// Matches `class` (any capitalisation) at the start of a line (possibly indented) as a node ID.
+// `shape: class` is safe — starts with `shape:`, not `class:`.
+// `class_id: ...` is safe — `_` follows `class`, failing the `(\s*):` portion.
+const CLASS_KEYWORD_NODE_ID_RE = /^(\s*)(class)(\s*):/i;
+
+// Word-boundary regex for renaming `class` references on connection lines (case-insensitive).
+const CLASS_REF_RE = /(?<![a-zA-Z0-9_])class(?![a-zA-Z0-9_])/gi;
+
+/**
+ * Rule 1c — Rename `class` / `CLASS` (any capitalisation) when used as a node/container ID.
+ *
+ * `class` is a reserved D2 shape name. The LLM sometimes generates it in ALL-CAPS
+ * (e.g. `CLASS: { shape: sql_table ... }`), treating it as a regular container ID.
+ * This causes compilation errors because D2 interprets `class` case-insensitively
+ * as its built-in shape keyword.
+ *
+ * Detection: a line that starts (after optional indentation) with `class` in any
+ * capitalisation followed immediately by `:` is a node/container declaration.
+ *
+ * Examples:
+ *   CLASS: {            →  class_container: {
+ *   CLASS: "My Class" { →  class_container: "My Class" {
+ *   class: {            →  class_container: {
+ *   shape: class        →  unchanged  (value position, not ID)
+ *   class_id: "INT [PK]"→  unchanged  (`_` breaks the match)
+ *   Student -> CLASS    →  Student -> class_container  (connection reference)
+ */
+function renameClassKeywordNodeId(code: string): string {
+  const lines = code.split('\n');
+
+  // First pass: check if any line uses `class` (any case) as a node ID.
+  const hasClassNodeId = lines.some(
+    (line) => !line.trimStart().startsWith('#') && CLASS_KEYWORD_NODE_ID_RE.test(line),
+  );
+
+  if (!hasClassNodeId) return code;
+
+  return lines
+    .map((line) => {
+      if (line.trimStart().startsWith('#')) return line;
+
+      // Rename the declaration (e.g. `CLASS: ...` → `class_container: ...`)
+      let result = line.replace(CLASS_KEYWORD_NODE_ID_RE, (_, indent, _kw, space) => {
+        return `${indent}class_container${space}:`;
+      });
+
+      // On connection lines, also rename bare `class`/`CLASS` references.
+      if (/->|<->|<-/.test(result)) {
+        CLASS_REF_RE.lastIndex = 0;
+        result = result.replace(CLASS_REF_RE, 'class_container');
+      }
+
+      return result;
+    })
+    .join('\n');
+}
+
 /**
  * Rule 2 — Escape unescaped double quotes inside double-quoted label strings.
  *
@@ -640,6 +697,7 @@ export function preprocessD2Code(d2Code: string, isStreaming = false): string {
   let processed = d2Code;
   processed = renameStructuralKeywordContainers(processed);
   processed = renameReservedStyleShapeNodeIds(processed);
+  processed = renameClassKeywordNodeId(processed);
   processed = escapeUnescapedInnerQuotes(processed);
   processed = sanitizeDollarSigns(processed);
   processed = escapeSquareBracketsInMethodParams(processed);

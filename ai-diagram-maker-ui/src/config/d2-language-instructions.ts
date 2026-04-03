@@ -155,6 +155,8 @@ Use \`style.fill\` at the root level or on individual nodes instead.
 
 **Also reserved shape names** (cannot be used as standalone node IDs): \`class\`, \`step\` — use a different ID and set \`shape: step\` when you need the step shape.
 
+**CRITICAL — \`class\` is reserved case-insensitively**: Never use \`class\`, \`CLASS\`, \`Class\`, or any other capitalisation as a node or container ID. This applies regardless of the shape type (sql_table, rectangle, etc.). Always use a descriptive ID like \`entity_class\`, \`uml_class\`, or \`class_container\` instead.
+
 #### Naming Strategy for Conflicting Names
 
 When a concept name matches a reserved keyword, prepend a domain noun or append a descriptive suffix:
@@ -170,7 +172,7 @@ When a concept name matches a reserved keyword, prepend a domain noun or append 
 | \`fill\` | \`fill_color\`, \`bg_color\` |
 | \`stroke\` | \`border_stroke\`, \`outline_stroke\`, \`node_outline\` |
 | \`step\` | \`process_step\`, \`workflow_step\`, \`phase_step\` |
-| \`class\` | \`entity_class\`, \`java_class\`, \`uml_class\` |
+| \`class\` / \`CLASS\` / \`Class\` | \`entity_class\`, \`java_class\`, \`uml_class\`, \`class_container\` |
 
 \`\`\`d2
 # ❌ WRONG — using reserved keywords as container/node IDs
@@ -224,6 +226,20 @@ outline_node: "Border / outline" {
 }
 setup_phase: "Setup phase" {
   shape: step
+}
+
+# ❌ WRONG — \`CLASS\` / \`class\` in any capitalisation cannot be a node/container ID
+CLASS: {
+  shape: sql_table
+  class_id: "INT [PK]"
+  grade: "VARCHAR(10) NOT NULL"
+}
+
+# ✅ CORRECT — use a descriptive ID; \`shape: class\` (the UML shape) is still valid as a value
+grade_class: {
+  shape: sql_table
+  class_id: "INT [PK]"
+  grade: "VARCHAR(10) NOT NULL"
 }
 \`\`\`
 
