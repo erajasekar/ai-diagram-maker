@@ -124,6 +124,41 @@ action_block -> result: "Process data" {
 }
 \`\`\`
 
+### Label Field — Plain Strings Only
+
+**CRITICAL**: The \`label\` field (and its shorthand \`node_id: value\`) must ALWAYS be a plain quoted string. Never assign a \`|md\` block, code block, or any other block string to a \`label:\` field. Markdown block strings in labels cause rendering issues and inconsistent output. Use a concise quoted string. For multi-line text, use \`\\n\` inside the quoted string.
+
+\`\`\`d2
+# ❌ WRONG — label with markdown block string
+documentation: {
+  label: |md
+    # Project Overview
+    - Main components
+    - Data flow
+  |
+  style.fill: "${palette.canvasBg}"
+}
+
+# ❌ WRONG — label with code block string
+api_node: {
+  label: |python
+    def handler(): pass
+  |
+}
+
+# ✅ CORRECT — label is always a plain quoted string
+documentation: {
+  label: "Project Overview"
+  style.fill: "${palette.canvasBg}"
+}
+
+# ✅ CORRECT — use \\n for multiple lines in a label
+api_node: {
+  label: "API Service\\nREST / GraphQL"
+  shape: hexagon
+}
+\`\`\`
+
 ### Reserved Keywords — Never Use as Node or Container IDs
 
 **CRITICAL**: D2 has reserved keywords that have special meaning as attributes and directives. These keywords **CANNOT** be used as node IDs, container IDs, or class field names. D2 will misinterpret them as built-in constructs, causing compilation errors or silently broken diagrams.
@@ -750,7 +785,7 @@ q1_group: {
 \`\`\`d2
 # Add a title at the top-center of your diagram
 title: {
-  label: Payment Processing Architecture
+  label: "Payment Processing Architecture"
   near: top-center
   style.fill: "${palette.warningFill}"
   style.stroke: "${palette.borderSubtle}"
@@ -759,12 +794,7 @@ title: {
 
 # Add notes or annotations
 notes: {
-  label: |md
-    **Important Notes:**
-    - All connections are encrypted
-    - System handles 10K+ TPS
-    - 99.99% uptime SLA
-  |
+  label: "All connections encrypted; 10K+ TPS; 99.99% uptime SLA"
   near: bottom-right
   style.fill: "${palette.canvasBg}"
   style.stroke: "${palette.borderSubtle}"
@@ -1032,60 +1062,60 @@ API_Service -> Client: "4. Send response"
 
 D2 provides powerful capabilities for incorporating rich text content including Markdown formatting and syntax-highlighted code blocks within diagrams.
 
-### Standalone Text as Markdown
+### Labels Are Always Plain Strings
 
-In D2, you can use Markdown formatting for text blocks by specifying \`|md\` followed by your Markdown content and terminating with \`|\`. This allows for headers, lists, and other Markdown elements directly within diagrams.
+**CRITICAL**: The \`label\` field must ALWAYS be a plain quoted string. Never use \`|md\` blocks, code blocks, or any other block string syntax as a label value — this causes rendering issues and inconsistent output.
 
 \`\`\`d2
+# ❌ WRONG — label with |md block string
 documentation: {
   shape: rectangle
   style.fill: "${palette.canvasBg}"
   style.stroke: "${palette.borderSubtle}"
   label: |md
     # Project Overview
-    This diagram shows:
     - Main components
     - Data flow
-    - Integration points
-    
-    **Important**: All connections are authenticated.
   |
 }
-\`\`\`
 
-### Markdown Labels on Shapes
-
-To assign Markdown-formatted labels to specific shapes, explicitly declare the shape and use \`|md\` with proper termination \`|\` for the label:
-
-\`\`\`d2
+# ❌ WRONG — label with markdown on a shape
 api_docs: {
   shape: rectangle
   style.fill: "${palette.secondaryFill}"
   style.stroke: "${palette.secondaryStroke}"
   label: |md
     # API Documentation
-    
-    ## Endpoints:
-    - \`/users\` - User management
-    - \`/orders\` - Order processing
-    - \`/payments\` - Payment handling
-    
-    **Status**: Production Ready
+    - /users - User management
+    - /orders - Order processing
   |
+}
+
+# ✅ CORRECT — label is always a plain quoted string
+documentation: {
+  shape: rectangle
+  label: "Project Overview"
+  style.fill: "${palette.canvasBg}"
+  style.stroke: "${palette.borderSubtle}"
+}
+
+# ✅ CORRECT — use \\n for multiple lines; keep labels concise
+api_docs: {
+  shape: rectangle
+  label: "API Documentation\\n/users · /orders · /payments"
+  style.fill: "${palette.secondaryFill}"
+  style.stroke: "${palette.secondaryStroke}"
 }
 \`\`\`
 
 #### Markdown Syntax Requirements
 
-**Important Markdown Notes:**
-- Markdown blocks must use \`|md\` to specify the language
-- Markdown content must be terminated with a closing \`|\`
-- **CRITICAL — pipe characters in content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters in the source — even \`|\` characters embedded in a line of prose (e.g. \`1.0 | 1.5 | 2.0\`). **Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead.** If the content also contains \`||\`, use \`|||md … |||\`, and so on. This applies to ALL inline pipe usage: pipe-separated values, UML cardinality notation \`( | )\`, bitwise-OR examples, etc.
-- Use proper indentation for the content within the block
-- Mixed content (Markdown with embedded code/LaTeX) also requires \`|md\` format
+**Note on \`|md\` blocks in D2**: \`|md\` syntax is valid as a standalone node value (for text/annotation nodes), but NEVER inside the \`label:\` field. The \`label:\` field must always be a plain quoted string.
+
+**CRITICAL — pipe characters in \`|md\` content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters. Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead. If the content also contains \`||\`, use \`|||md … |||\`. This applies to all inline pipe usage: pipe-separated values, UML cardinality notation \`( | )\`, bitwise-OR examples, etc.
 
 \`\`\`d2
-❌ WRONG — inline pipes in content terminate the |md block prematurely:
+❌ WRONG — label with |md block string (label must be a plain quoted string):
 rubric_levels: {
   label: |md
     **Valid Rubric Levels**
@@ -1094,27 +1124,22 @@ rubric_levels: {
   style.fill: "#FFF8E1"
 }
 
-✅ CORRECT — use ||md when content contains any | character:
+✅ CORRECT — label is a plain quoted string:
 rubric_levels: {
-  label: ||md
-    **Valid Rubric Levels**
-    1.0 | 1.5 | 2.0 | 2.5 | 3.0
-  ||
+  label: "Valid Rubric Levels: 1.0, 1.5, 2.0, 2.5, 3.0"
   style.fill: "#FFF8E1"
 }
 
-❌ WRONG — even a single inline | breaks a |md block:
+❌ WRONG — label with |md block string:
 note: {
   label: |md
     Cardinality: zero or one (0 | 1)
   |
 }
 
-✅ CORRECT — upgrade to ||md because content has | :
+✅ CORRECT — label is a plain quoted string:
 note: {
-  label: ||md
-    Cardinality: zero or one (0 | 1)
-  ||
+  label: "Cardinality: zero or one (0 or 1)"
 }
 \`\`\`
 
@@ -1123,7 +1148,7 @@ note: {
 Markdown tables use \`|\` characters to separate columns and rows. D2 also uses \`|\` as the block terminator. **Table-shaped** content (every row a \`| ... |\` line, including \`|---|---|\`) cannot be made valid with extra-pipe escaping — the issue is structural: the parser cannot distinguish row pipes from block terminators. **Non-table** markdown that merely contains a literal \`|\` in prose (e.g. cardinality legends with \`( | )\`) is different: use \`||md ... ||\` per **Handling Pipe Characters in Code** below. There is no valid syntax for a markdown table inside a D2 \`|md\` block.
 
 \`\`\`d2
-❌ WRONG — pipe table causes compilation error (every | terminates the block):
+❌ WRONG — label with |md block (label must always be a plain quoted string):
 summary: {
   label: |md
     **Cashflow Summary**
@@ -1135,31 +1160,26 @@ summary: {
   |
 }
 
-✅ CORRECT — use bold key-value pairs:
+❌ WRONG — label with |md block even without tables:
 summary: {
   label: |md
     **Cashflow Summary**
-
     **Platform fee**: 2.5 SAR
     **Net payout**: 67.5 SAR
   |
 }
 
-✅ CORRECT — use an unordered list:
+✅ CORRECT — label is a plain quoted string:
 summary: {
-  label: |md
-    **Cashflow Summary**
-    - Platform fee: 2.5 SAR
-    - Net payout: 67.5 SAR
-  |
+  label: "Cashflow Summary: Platform fee 2.5 SAR; Net payout 67.5 SAR"
 }
 \`\`\`
 
-For true tabular data requiring rows and columns, use a separate \`sql_table\` shape node instead of an \`|md\` label block.
+For true tabular data requiring rows and columns, use a separate \`sql_table\` shape node instead of trying to embed a table in a label.
 
-### Styling Nodes with Block String Labels
+### Styling Nodes — Always Use Plain String Labels
 
-**CRITICAL**: A block string (\`|md ... |\`) is a terminal value. Never follow it with \`{\` to add styling — this causes "unexpected text after md block string". Use \`label: |md ... |\` inside a node map instead.
+**CRITICAL**: The \`label:\` field must always be a plain quoted string — never a block string. Use dot-notation or an inline map for style properties on the same node.
 
 \`\`\`d2
 # ❌ WRONG — block string then map causes compilation error
@@ -1169,7 +1189,7 @@ step_detail: |md
   style.fill: "#FFFFFF"
 }
 
-# ✅ CORRECT — label and style inside the same node map
+# ❌ WRONG — label with |md block string (label must be plain quoted string)
 step_detail: {
   label: |md
     **Details here**
@@ -1177,9 +1197,14 @@ step_detail: {
   style.fill: "#FFFFFF"
   style.stroke: "#BEE3F8"
 }
-\`\`\`
 
-Alternatively, use dot-notation for styling on separate lines after the block.
+# ✅ CORRECT — label is a plain quoted string with style inside the map
+step_detail: {
+  label: "Details here"
+  style.fill: "#FFFFFF"
+  style.stroke: "#BEE3F8"
+}
+\`\`\`
 
 ### Code Blocks with Syntax Highlighting
 
@@ -1271,18 +1296,12 @@ note: ||md
 ||
 \`\`\`
 
-Same escaping applies when markdown text (not a table) includes \`|\` as notation — e.g. a cardinality legend:
+For legend or annotation nodes, use a plain quoted string label. The \`label:\` field must always be a plain quoted string:
 
 \`\`\`d2
 legend: {
   near: bottom-left
-  label: ||md
-    **Cardinality Legend**
-    - Single bar ( | ) = exactly one
-    - Crow's foot = zero or many (0..*)
-    - Single bar + crow's foot = one or many (1..*)
-    - Dashed line = optional / derived relationship
-  ||
+  label: "Cardinality: | = one; crow's foot = many; dashed = optional"
   style.fill: "#FFFFFF"
   style.stroke: "#B0BEC5"
   style.font-color: "#212121"
@@ -1292,18 +1311,14 @@ legend: {
 
 ### Non-Markdown Text (Plain Text)
 
-To render plain text without Markdown interpretation, set the shape to \`text\`:
+To render plain text without Markdown interpretation, set the shape to \`text\` and use a plain quoted string label:
 
 \`\`\`d2
 plain_note: {
   shape: text
+  label: "This is a plain text annotation"
   style.fill: "${palette.canvasBg}"
   style.stroke: "${palette.borderSubtle}"
-  label: |
-    This text will not be interpreted as Markdown.
-    * This will appear as literal asterisk
-    # This will appear as literal hash
-    **This will not be bold**
 }
 \`\`\`
 
@@ -1313,18 +1328,9 @@ plain_note: {
 \`\`\`d2
 system_overview: {
   shape: rectangle
+  label: "Payment Processing System"
   style.fill: "${palette.canvasBg}"
   style.stroke: "${palette.borderSubtle}"
-  label: |md
-    # Payment Processing System
-    
-    ## Key Features:
-    - Multi-currency support
-    - Real-time fraud detection
-    - PCI DSS compliant
-    
-    **SLA**: 99.9% uptime
-  |
 }
 \`\`\`
 
@@ -1349,29 +1355,15 @@ quicksort_algorithm: |python
 |
 \`\`\`
 
-For mixed documentation with code, use Markdown format and embed code appropriately within the documentation.
+For nodes that show code, use the language-specific block string as the node value (not as a \`label:\` field). The node label should remain a plain quoted string.
 
 #### API Documentation
 \`\`\`d2
 api_endpoint: {
   shape: hexagon
+  label: "POST /api/payments"
   style.fill: "${palette.secondaryFill}"
   style.stroke: "${palette.secondaryStroke}"
-  label: |md
-    # POST /api/payments
-    
-    **Request Body:**
-    \`\`\`json
-    {
-      "amount": 100.00,
-      "currency": "USD",
-      "payment_method": "card",
-      "customer_id": "cust_123"
-    }
-    \`\`\`
-    
-    **Response:** HTTP 201 Created
-  |
 }
 \`\`\`
 
@@ -1474,7 +1466,7 @@ When generating D2 code, follow this structure (styling is MANDATORY):
 \`\`\`d2
 # 1. Add title and annotations with positioning
 title: {
-  label: System Architecture Overview
+  label: "System Architecture Overview"
   near: top-center
   style.fill: "${palette.warningFill}"
   style.stroke: "${palette.borderSubtle}"
@@ -1542,16 +1534,14 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
 - [ ] **MANDATORY**: Connection targets are node IDs only — no \`.style.stroke\` or other properties chained to the target; use \`source -> target: "label" { style.stroke: x }\` for edge styling
 - [ ] Layout direction supports readability
-- [ ] **MANDATORY**: No \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — use plain words; use \`|md ... |\` for multi-line labels
-- [ ] **MANDATORY**: Block string labels use \`{ label: |md ... | style... }\` — never \`|md ... | { }\` (Section 7)
+- [ ] **MANDATORY**: No \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — use plain words; use \`\\n\` for multi-line labels (e.g. \`label: "Line 1\\nLine 2"\`)
+- [ ] **MANDATORY**: The \`label:\` field is ALWAYS a plain quoted string — never \`label: |md ... |\`, \`label: |python ... |\`, or any other block string (Section 1 and Section 7)
 - [ ] No syntax errors (colons, arrows, spacing)
 - [ ] Comments explain complex sections
 - [ ] Edge/stroke styling uses \`${palette.edgeColor}\` for consistency where applicable
-- [ ] Text content uses appropriate formatting (Markdown or plain text)
-- [ ] Markdown blocks use correct \`|md\` syntax with proper \`|\` termination — **if content has any \`|\` character (pipe-separated values, cardinality, bitwise OR, etc.) use \`||md … ||\` instead of \`|md … |\`; if content has \`||\`, use \`|||md … |||\`** (see **Handling Pipe Characters in Code**)
-- [ ] **STRICT / NO EXCEPTIONS**: Zero markdown tables anywhere inside \`|md\` blocks — markdown table syntax (\`| col | col |\`, \`|---|---|\`) is completely forbidden; always use bold key-value pairs or unordered lists instead
-- [ ] Code blocks and other block strings (\`|language|\`, \`|md|\`) use extra leading/trailing pipes when content contains \`|\` (||, |||, etc. — **Handling Pipe Characters in Code**)
-- [ ] Markdown headers and lists are used effectively for documentation
+- [ ] Text content uses appropriate formatting — node labels are plain quoted strings; code blocks use language-specific block string syntax (\`|python\`, \`|js\`, etc.) as the node VALUE (never as \`label:\`)
+- [ ] Code block nodes (\`|language … |\`) use extra leading/trailing pipes when content contains \`|\` (||, |||, etc. — **Handling Pipe Characters in Code**)
+- [ ] **STRICT / NO EXCEPTIONS**: Zero \`|md\` block strings assigned to any \`label:\` field — use a plain quoted string with \`\\n\` for line breaks instead
 - [ ] Text shape is used when plain text is needed (no Markdown interpretation)
 - [ ] **Positioning**: Titles and annotations are positioned appropriately using \`near\` attribute — only on **root-level shapes**, never inside a container or group
 - [ ] **Element placement**: Critical labels use \`outside-\` positioning when needed for clarity
