@@ -880,13 +880,19 @@ MyClass: {
   shape: class
   +method(a uint64[]): void
   +method(a "uint64[]"): void
+  +train(X "string[]", y "string[]"): void    # WRONG — string[] in param position still needs escaping
+  +predict(input "string[]"): string          # WRONG — same rule applies to ALL types in param position
 }
 
-✅ CORRECT — array parameter type quoted with escaped brackets:
+✅ CORRECT — array parameter type quoted with escaped brackets (ALL types, including string[]):
 MyClass: {
   shape: class
   +method(a "uint64\\[\\]"): void
+  +train(X "string\\[\\]", y "string\\[\\]"): void    # CORRECT — string[] in param position MUST escape brackets
+  +predict(input "string\\[\\]"): string              # CORRECT — applies to int[], float[], string[], Item[], etc.
 }
+
+**The rule applies to ALL array types in parameter position — not just uint64[]. string[], float[], int[], Item[], and every other array type MUST have brackets escaped when used as a parameter type, even though those same types do NOT need escaping in field values or return types.**
 
 ✅ CORRECT — field uses quoted array type only (no bracket escaping):
 MyClass: {
