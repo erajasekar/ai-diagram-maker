@@ -972,20 +972,28 @@ Client: {
 Client -> Strategy: uses
 
 **Common Mistakes to Avoid:**
-❌ WRONG - Using markdown labels with HTML-like tags:
+❌ WRONG - Unescaped angle brackets inside a |md block are silently eaten by the markdown renderer:
 Strategy: {
   shape: class
   label: |md
     **Strategy**
-    *<<interface>>*  # This causes compilation errors!
+    *<<interface>>*
   |
 }
 
-✅ CORRECT - Use comments and native D2 syntax:
+✅ CORRECT (preferred) - Use comments and native D2 syntax; no |md needed:
 # Interface: Strategy
 Strategy: {
   shape: class
   +execute(input string): Result
+}
+
+✅ CORRECT (if |md is required, e.g. in a legend/annotation) - Escape every < as \\< and > as \\>:
+strategy_note: {
+  label: ||md
+    **Strategy** \\<\\<interface\\>\\>
+    Defines the execution contract
+  ||
 }
 
 **Example:**
@@ -1099,6 +1107,37 @@ api_docs: {
 - **CRITICAL — pipe characters in content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters in the source — even \`|\` characters embedded in a line of prose (e.g. \`1.0 | 1.5 | 2.0\`). **Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead.** If the content also contains \`||\`, use \`|||md … |||\`, and so on. This applies to ALL inline pipe usage: pipe-separated values, UML cardinality notation \`( | )\`, bitwise-OR examples, etc.
 - Use proper indentation for the content within the block
 - Mixed content (Markdown with embedded code/LaTeX) also requires \`|md\` format
+- **CRITICAL — angle brackets in content**: Inside any \`|md\` block, \`<\` and \`>\` are interpreted as HTML tags and must be escaped as \`\\<\` and \`\\>\`. This applies to all angle-bracket content: UML stereotypes (\`<<include>>\`, \`<<extend>>\`, \`<<interface>>\`), generics, and any other \`<\` / \`>\` usage. Failing to escape them causes the markdown renderer to silently eat the text or produce malformed output.
+
+\`\`\`d2
+❌ WRONG — unescaped angle brackets in |md content are eaten by the markdown renderer:
+legend: {
+  near: bottom-left
+  label: ||md
+    **Legend**
+    - Dashed + <<include>>: Mandatory dependency
+    - Dashed + <<extend>>: Optional extension
+  ||
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
+  style.font-color: "#212121"
+  style.font-size: 12
+}
+
+✅ CORRECT — escape every < as \\< and every > as \\>:
+legend: {
+  near: bottom-left
+  label: ||md
+    **Legend**
+    - Dashed + \\<\\<include\\>\\>: Mandatory dependency
+    - Dashed + \\<\\<extend\\>\\>: Optional extension
+  ||
+  style.fill: "#FFFFFF"
+  style.stroke: "#B0BEC5"
+  style.font-color: "#212121"
+  style.font-size: 12
+}
+\`\`\`
 
 \`\`\`d2
 ❌ WRONG — inline pipes in content terminate the |md block prematurely:
@@ -1565,6 +1604,7 @@ Before finalizing D2 code, verify:
 - [ ] Edge/stroke styling uses \`${palette.edgeColor}\` for consistency where applicable
 - [ ] Text content uses appropriate formatting (Markdown or plain text)
 - [ ] Markdown blocks use correct \`|md\` syntax with proper \`|\` termination — **if content has any \`|\` character (pipe-separated values, cardinality, bitwise OR, etc.) use \`||md … ||\` instead of \`|md … |\`; if content has \`||\`, use \`|||md … |||\`** (see **Handling Pipe Characters in Code**)
+- [ ] **MANDATORY**: Angle brackets inside \`|md\` blocks are escaped as \`\\<\` and \`\\>\` — e.g. \`\\<\\<include\\>\\>\` not \`<<include>>\`, \`\\<\\<extend\\>\\>\` not \`<<extend>>\`; applies to all UML stereotypes, generics, and any other \`<\` / \`>\` in markdown content
 - [ ] **STRICT / NO EXCEPTIONS**: Zero markdown tables anywhere inside \`|md\` blocks — markdown table syntax (\`| col | col |\`, \`|---|---|\`) is completely forbidden; always use bold key-value pairs or unordered lists instead
 - [ ] Code blocks and other block strings (\`|language|\`, \`|md|\`) use extra leading/trailing pipes when content contains \`|\` (||, |||, etc. — **Handling Pipe Characters in Code**)
 - [ ] Markdown headers and lists are used effectively for documentation
