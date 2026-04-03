@@ -57,10 +57,10 @@ export default function LoginPage() {
         return
       }
 
-      setEmailMessage('Magic link sent. Please check your inbox.')
+      setEmailMessage('Link sent. Please check your inbox.')
     } catch (error) {
-      console.error('Unexpected error sending magic link:', error)
-      setEmailError('Unable to send magic link. Please try again.')
+      console.error('Unexpected error sending link:', error)
+      setEmailError('Unable to send link. Please try again.')
     } finally {
       setIsEmailLoading(false)
     }
@@ -95,7 +95,7 @@ export default function LoginPage() {
               ) : (
                 <Mail className="h-5 w-5 mr-3" />
               )}
-              {isEmailLoading ? 'Sending magic link...' : 'Continue with Email'}
+              {isEmailLoading ? 'Sending link...' : 'Continue with Email'}
             </button>
           </form>
 
