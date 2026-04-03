@@ -1080,6 +1080,94 @@ D2 provides powerful capabilities for incorporating rich text content including 
 
 **CRITICAL — Labels are plain strings only**: The \`label\` field must ALWAYS be a plain quoted string. Never use \`|md\` blocks, code blocks, or any other block string as a label value. See Section 1 — "Label Field — Plain Strings Only" for the rule and examples.
 
+### Standalone Text as Markdown
+
+In D2, \`|md\` blocks are used as **standalone node values** — assigned directly to a node ID, not to a \`label:\` field. This lets you embed rich Markdown (headers, lists, bold, etc.) as diagram annotations or documentation nodes.
+
+\`\`\`d2
+explanation: |md
+  # I can do headers
+  - lists
+  - lists
+
+  And other normal markdown stuff
+|
+# Explicitly declare, even though the default shape is rectangle
+explanation.shape: rectangle
+\`\`\`
+
+With styling applied via dot-notation after the block:
+
+\`\`\`d2
+documentation: |md
+  # Project Overview
+  This diagram shows:
+  - Main components
+  - Data flow
+  - Integration points
+
+  **Important**: All connections are authenticated.
+|
+documentation.shape: rectangle
+documentation.style.fill: "${palette.canvasBg}"
+documentation.style.stroke: "${palette.borderSubtle}"
+\`\`\`
+
+### Markdown on Shapes
+
+To assign Markdown-formatted content to a specific shape, assign the \`|md\` block directly to the node ID, then declare the shape and style separately using dot-notation:
+
+\`\`\`d2
+api_docs: |md
+  # API Documentation
+
+  ## Endpoints:
+  - \`/users\` - User management
+  - \`/orders\` - Order processing
+  - \`/payments\` - Payment handling
+
+  **Status**: Production Ready
+|
+api_docs.shape: rectangle
+api_docs.style.fill: "${palette.secondaryFill}"
+api_docs.style.stroke: "${palette.secondaryStroke}"
+\`\`\`
+
+#### Markdown Syntax Requirements
+
+**Important Markdown Notes:**
+- Markdown blocks must use \`|md\` to specify the language
+- Markdown content must be terminated with a closing \`|\`
+- **CRITICAL — pipe characters in content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters — even \`|\` characters embedded in a line of prose (e.g. \`1.0 | 1.5 | 2.0\`). **Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead.** If the content also contains \`||\`, use \`|||md … |||\`, and so on.
+- Use proper indentation for the content within the block
+- Set shape and styles using dot-notation after the block (never follow a block string with \`{ }\`)
+
+\`\`\`d2
+❌ WRONG — inline pipes in content terminate the |md block prematurely:
+rubric_levels: |md
+  **Valid Rubric Levels**
+  1.0 | 1.5 | 2.0 | 2.5 | 3.0
+|
+rubric_levels.style.fill: "#FFF8E1"
+
+✅ CORRECT — use ||md when content contains any | character:
+rubric_levels: ||md
+  **Valid Rubric Levels**
+  1.0 | 1.5 | 2.0 | 2.5 | 3.0
+||
+rubric_levels.style.fill: "#FFF8E1"
+
+❌ WRONG — even a single inline | breaks a |md block:
+note: |md
+  Cardinality: zero or one (0 | 1)
+|
+
+✅ CORRECT — upgrade to ||md because content has | :
+note: ||md
+  Cardinality: zero or one (0 | 1)
+||
+\`\`\`
+
 #### Pipe Characters in Block String Content
 
 **CRITICAL — pipe characters in \`|md\` content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters. Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead. If the content also contains \`||\`, use \`|||md … |||\`.
@@ -1092,7 +1180,7 @@ For tabular data, use a separate \`sql_table\` shape node. Never embed tables or
 
 ### Styling Nodes with Block String Labels
 
-**CRITICAL**: A block string is a terminal value — never follow it with \`{\` to add styling. Put both \`label\` (as a plain quoted string) and style inside the node map.
+**CRITICAL**: A block string is a terminal value — never follow it with \`{\` to add styling. Use dot-notation on separate lines after the block to apply shape and style properties.
 
 \`\`\`d2
 # ❌ WRONG — block string then map causes compilation error
@@ -1102,12 +1190,13 @@ step_detail: |md
   style.fill: "#FFFFFF"
 }
 
-# ✅ CORRECT — label as plain string, style inside the same map
-step_detail: {
-  label: "Details here"
-  style.fill: "#FFFFFF"
-  style.stroke: "#BEE3F8"
-}
+# ✅ CORRECT — use dot-notation after the block string
+step_detail: |md
+  **Details here**
+|
+step_detail.shape: rectangle
+step_detail.style.fill: "#FFFFFF"
+step_detail.style.stroke: "#BEE3F8"
 \`\`\`
 
 ### Code Blocks with Syntax Highlighting
@@ -1200,17 +1289,21 @@ note: ||md
 ||
 \`\`\`
 
-For legend or annotation nodes, use a plain quoted string label. The \`label:\` field must always be a plain quoted string:
+For legend or annotation nodes that contain pipe characters, use \`||md\` as the standalone node value and set shape/style via dot-notation:
 
 \`\`\`d2
-legend: {
-  near: bottom-left
-  label: "Cardinality: | = one; crow's foot = many; dashed = optional"
-  style.fill: "#FFFFFF"
-  style.stroke: "#B0BEC5"
-  style.font-color: "#212121"
-  style.font-size: 12
-}
+legend: ||md
+  **Cardinality Legend**
+  - Single bar ( | ) = exactly one
+  - Crow's foot = zero or many (0..*)
+  - Single bar + crow's foot = one or many (1..*)
+  - Dashed line = optional / derived relationship
+||
+legend.near: bottom-left
+legend.style.fill: "#FFFFFF"
+legend.style.stroke: "#B0BEC5"
+legend.style.font-color: "#212121"
+legend.style.font-size: 12
 \`\`\`
 
 ### Non-Markdown Text (Plain Text)
@@ -1230,12 +1323,19 @@ plain_note: {
 
 #### Documentation Nodes
 \`\`\`d2
-system_overview: {
-  shape: rectangle
-  label: "Payment Processing System"
-  style.fill: "${palette.canvasBg}"
-  style.stroke: "${palette.borderSubtle}"
-}
+system_overview: |md
+  # Payment Processing System
+
+  ## Key Features:
+  - Multi-currency support
+  - Real-time fraud detection
+  - PCI DSS compliant
+
+  **SLA**: 99.9% uptime
+|
+system_overview.shape: rectangle
+system_overview.style.fill: "${palette.canvasBg}"
+system_overview.style.stroke: "${palette.borderSubtle}"
 \`\`\`
 
 #### Algorithm Descriptions
@@ -1263,12 +1363,24 @@ For nodes that show code, use the language-specific block string as the node val
 
 #### API Documentation
 \`\`\`d2
-api_endpoint: {
-  shape: hexagon
-  label: "POST /api/payments"
-  style.fill: "${palette.secondaryFill}"
-  style.stroke: "${palette.secondaryStroke}"
-}
+api_endpoint: |md
+  # POST /api/payments
+
+  **Request Body:**
+  \`\`\`json
+  {
+    "amount": 100.00,
+    "currency": "USD",
+    "payment_method": "card",
+    "customer_id": "cust_123"
+  }
+  \`\`\`
+
+  **Response:** HTTP 201 Created
+|
+api_endpoint.shape: hexagon
+api_endpoint.style.fill: "${palette.secondaryFill}"
+api_endpoint.style.stroke: "${palette.secondaryStroke}"
 \`\`\`
 
 ### Sequence Diagram Styling Rules
