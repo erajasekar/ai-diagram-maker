@@ -110,7 +110,7 @@ database: "Database"
 
 ### Label Safety Rules
 
-**CRITICAL**: Never use \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — they conflict with D2 block/text-block syntax and cause compilation errors. For multi-line content use a \`|md ... |\` block instead of a quoted string.
+**CRITICAL**: Never use \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — they conflict with D2 block/text-block syntax and cause compilation errors. Use \`\\n\` for multi-line labels.
 
 \`\`\`d2
 # ❌ WRONG
@@ -1062,124 +1062,21 @@ API_Service -> Client: "4. Send response"
 
 D2 provides powerful capabilities for incorporating rich text content including Markdown formatting and syntax-highlighted code blocks within diagrams.
 
-### Labels Are Always Plain Strings
+**CRITICAL — Labels are plain strings only**: The \`label\` field must ALWAYS be a plain quoted string. Never use \`|md\` blocks, code blocks, or any other block string as a label value. See Section 1 — "Label Field — Plain Strings Only" for the rule and examples.
 
-**CRITICAL**: The \`label\` field must ALWAYS be a plain quoted string. Never use \`|md\` blocks, code blocks, or any other block string syntax as a label value — this causes rendering issues and inconsistent output.
+#### Pipe Characters in Block String Content
 
-\`\`\`d2
-# ❌ WRONG — label with |md block string
-documentation: {
-  shape: rectangle
-  style.fill: "${palette.canvasBg}"
-  style.stroke: "${palette.borderSubtle}"
-  label: |md
-    # Project Overview
-    - Main components
-    - Data flow
-  |
-}
-
-# ❌ WRONG — label with markdown on a shape
-api_docs: {
-  shape: rectangle
-  style.fill: "${palette.secondaryFill}"
-  style.stroke: "${palette.secondaryStroke}"
-  label: |md
-    # API Documentation
-    - /users - User management
-    - /orders - Order processing
-  |
-}
-
-# ✅ CORRECT — label is always a plain quoted string
-documentation: {
-  shape: rectangle
-  label: "Project Overview"
-  style.fill: "${palette.canvasBg}"
-  style.stroke: "${palette.borderSubtle}"
-}
-
-# ✅ CORRECT — use \\n for multiple lines; keep labels concise
-api_docs: {
-  shape: rectangle
-  label: "API Documentation\\n/users · /orders · /payments"
-  style.fill: "${palette.secondaryFill}"
-  style.stroke: "${palette.secondaryStroke}"
-}
-\`\`\`
-
-#### Markdown Syntax Requirements
-
-**Note on \`|md\` blocks in D2**: \`|md\` syntax is valid as a standalone node value (for text/annotation nodes), but NEVER inside the \`label:\` field. The \`label:\` field must always be a plain quoted string.
-
-**CRITICAL — pipe characters in \`|md\` content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters. Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead. If the content also contains \`||\`, use \`|||md … |||\`. This applies to all inline pipe usage: pipe-separated values, UML cardinality notation \`( | )\`, bitwise-OR examples, etc.
-
-\`\`\`d2
-❌ WRONG — label with |md block string (label must be a plain quoted string):
-rubric_levels: {
-  label: |md
-    **Valid Rubric Levels**
-    1.0 | 1.5 | 2.0 | 2.5 | 3.0
-  |
-  style.fill: "#FFF8E1"
-}
-
-✅ CORRECT — label is a plain quoted string:
-rubric_levels: {
-  label: "Valid Rubric Levels: 1.0, 1.5, 2.0, 2.5, 3.0"
-  style.fill: "#FFF8E1"
-}
-
-❌ WRONG — label with |md block string:
-note: {
-  label: |md
-    Cardinality: zero or one (0 | 1)
-  |
-}
-
-✅ CORRECT — label is a plain quoted string:
-note: {
-  label: "Cardinality: zero or one (0 or 1)"
-}
-\`\`\`
+**CRITICAL — pipe characters in \`|md\` content**: D2 terminates a \`|md\` block at the FIRST \`|\` it encounters. Any \`|md\` block whose content contains one or more \`|\` characters MUST use \`||md … ||\` instead. If the content also contains \`||\`, use \`|||md … |||\`.
 
 **STRICT — NEVER use any markdown table format inside \`|md\` blocks. No exceptions.**
 
 Markdown tables use \`|\` characters to separate columns and rows. D2 also uses \`|\` as the block terminator. **Table-shaped** content (every row a \`| ... |\` line, including \`|---|---|\`) cannot be made valid with extra-pipe escaping — the issue is structural: the parser cannot distinguish row pipes from block terminators. **Non-table** markdown that merely contains a literal \`|\` in prose (e.g. cardinality legends with \`( | )\`) is different: use \`||md ... ||\` per **Handling Pipe Characters in Code** below. There is no valid syntax for a markdown table inside a D2 \`|md\` block.
 
-\`\`\`d2
-❌ WRONG — label with |md block (label must always be a plain quoted string):
-summary: {
-  label: |md
-    **Cashflow Summary**
+For tabular data, use a separate \`sql_table\` shape node. Never embed tables or markdown in a label — use a plain quoted string (e.g. \`label: "Cashflow: fee 2.5 SAR; payout 67.5 SAR"\`).
 
-    | Flow | Amount |
-    |---|---|
-    | Platform fee | 2.5 SAR |
-    | Net payout | 67.5 SAR |
-  |
-}
+### Styling Nodes with Block String Labels
 
-❌ WRONG — label with |md block even without tables:
-summary: {
-  label: |md
-    **Cashflow Summary**
-    **Platform fee**: 2.5 SAR
-    **Net payout**: 67.5 SAR
-  |
-}
-
-✅ CORRECT — label is a plain quoted string:
-summary: {
-  label: "Cashflow Summary: Platform fee 2.5 SAR; Net payout 67.5 SAR"
-}
-\`\`\`
-
-For true tabular data requiring rows and columns, use a separate \`sql_table\` shape node instead of trying to embed a table in a label.
-
-### Styling Nodes — Always Use Plain String Labels
-
-**CRITICAL**: The \`label:\` field must always be a plain quoted string — never a block string. Use dot-notation or an inline map for style properties on the same node.
+**CRITICAL**: A block string is a terminal value — never follow it with \`{\` to add styling. Put both \`label\` (as a plain quoted string) and style inside the node map.
 
 \`\`\`d2
 # ❌ WRONG — block string then map causes compilation error
@@ -1189,16 +1086,7 @@ step_detail: |md
   style.fill: "#FFFFFF"
 }
 
-# ❌ WRONG — label with |md block string (label must be plain quoted string)
-step_detail: {
-  label: |md
-    **Details here**
-  |
-  style.fill: "#FFFFFF"
-  style.stroke: "#BEE3F8"
-}
-
-# ✅ CORRECT — label is a plain quoted string with style inside the map
+# ✅ CORRECT — label as plain string, style inside the same map
 step_detail: {
   label: "Details here"
   style.fill: "#FFFFFF"
