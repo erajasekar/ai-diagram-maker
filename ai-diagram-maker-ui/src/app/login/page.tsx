@@ -75,6 +75,25 @@ export default function LoginPage() {
             <p className="mt-2 text-gray-600">Sign in to start creating amazing diagrams</p>
           </div>
 
+          <button
+            onClick={handleGoogleSignIn}
+            disabled={isGoogleLoading}
+            className="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+          >
+            {isGoogleLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-3" />
+            ) : (
+              <Mail className="h-5 w-5 mr-3 text-red-500" />
+            )}
+            {isGoogleLoading ? 'Signing in...' : 'Login with Gmail'}
+          </button>
+
+          <div className="my-4 flex items-center" aria-hidden="true">
+            <div className="h-px flex-1 bg-gray-200" />
+            <span className="px-3 text-xs font-medium uppercase tracking-wide text-gray-400">or</span>
+            <div className="h-px flex-1 bg-gray-200" />
+          </div>
+
           <form onSubmit={handleEmailSignIn} className="space-y-3 mb-4">
             <input
               type="email"
@@ -95,7 +114,7 @@ export default function LoginPage() {
               ) : (
                 <Mail className="h-5 w-5 mr-3" />
               )}
-              {isEmailLoading ? 'Sending link...' : 'Continue with Email'}
+              {isEmailLoading ? 'Sending link...' : 'Login with Email'}
             </button>
           </form>
 
@@ -105,25 +124,6 @@ export default function LoginPage() {
           {emailError && (
             <p className="mb-4 text-sm text-red-600">{emailError}</p>
           )}
-
-          <div className="mb-4 flex items-center" aria-hidden="true">
-            <div className="h-px flex-1 bg-gray-200" />
-            <span className="px-3 text-xs font-medium uppercase tracking-wide text-gray-400">or</span>
-            <div className="h-px flex-1 bg-gray-200" />
-          </div>
-
-          <button
-            onClick={handleGoogleSignIn}
-            disabled={isGoogleLoading}
-            className="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-          >
-            {isGoogleLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin mr-3" />
-            ) : (
-              <Mail className="h-5 w-5 mr-3 text-red-500" />
-            )}
-            {isGoogleLoading ? 'Signing in...' : 'Continue with Google'}
-          </button>
 
           <div className="mt-6 text-center">
             <p className="text-xs text-gray-500">
