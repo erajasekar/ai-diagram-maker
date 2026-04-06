@@ -57,7 +57,7 @@ export default function LoginPage() {
         return
       }
 
-      setEmailMessage('Link sent. Please check your inbox.')
+      setEmailMessage('Link sent. Please check your inbox (and spam folder).')
     } catch (error) {
       console.error('Unexpected error sending link:', error)
       setEmailError('Unable to send link. Please try again.')
