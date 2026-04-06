@@ -963,6 +963,21 @@ BaseHandler: {
 }
 
 **Class Relationships:**
+
+**CRITICAL — NEVER use Mermaid arrow syntax in D2.** D2 and Mermaid are different languages. Mermaid-style arrows (\`<|--\`, \`--|>\`, \`o--\`, \`*--\`, \`..>\`) are invalid D2 and will cause compilation errors. Always use D2's \`->\` arrow with a plain label.
+
+❌ WRONG — Mermaid syntax, invalid in D2:
+DecisionTree <|-- MLModel: "extends"
+RandomForest <|-- MLModel: "extends"
+List <|.. ArrayList: "implements"
+Car *-- Engine: "composition"
+
+✅ CORRECT — D2 syntax for all relationship types:
+DecisionTree -> MLModel: "extends"
+RandomForest -> MLModel: "extends"
+ArrayList -> List: "implements"
+Car -> Engine: "composition"
+
 # Inheritance (implements/extends)
 ConcreteStrategy: {
   shape: class
