@@ -91,6 +91,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
   const [lastPublishedRevisionVersion, setLastPublishedRevisionVersion] = useState<number | null>(null);
   /** Content fingerprint at last publish (length + prefix of D2 code) so Republish shows when diagram elements change (e.g. via chat) even before revision list refreshes. */
   const [lastPublishedContentFingerprint, setLastPublishedContentFingerprint] = useState<string | null>(null);
+  const historicalD2CodeSnapshotRef = useRef<string>('');
 
   // D2 -> Mermaid conversion (emits a chat message)
   const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
@@ -326,12 +327,20 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     diagramId: d2Processor.currentDiagramId || null,
     currentWorkspaceId: workspaceSelector.currentWorkspace?.id || '',
     onRevisionCompiled: (svg, d2Code) => {
-      // When a revision is compiled, show it in the canvas
-      // but don't update the current D2 code (which is used for chat)
-      console.log('Revision compiled, code length:', d2Code.length);
+      // Preserve the live/latest code so we can restore it when the user exits
+      // version history and returns to the latest diagram state.
+      if (!historicalD2CodeSnapshotRef.current) {
+        historicalD2CodeSnapshotRef.current = d2Processor.currentD2Code;
+      }
+
+      // Keep the editor/header state aligned with the historical revision.
+      d2Processor.setCurrentD2Code(d2Code);
+      d2Processor.setEditableD2Code(d2Code);
+      d2Processor.setHasUnsavedChanges(false);
     },
     onRevertComplete: (d2Code) => {
       // When revert completes, update the current D2 code and recompile
+      historicalD2CodeSnapshotRef.current = '';
       d2Processor.setCurrentD2Code(d2Code);
       d2Processor.setEditableD2Code(d2Code);
       d2Processor.compileD2Code(d2Code, false);
@@ -343,6 +352,17 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
       setShowRevertConfirmation(false);
     }
   });
+
+  useEffect(() => {
+    if (revisionViewer.isViewingLatest && historicalD2CodeSnapshotRef.current) {
+      const latestCode = historicalD2CodeSnapshotRef.current;
+      historicalD2CodeSnapshotRef.current = '';
+
+      d2Processor.setCurrentD2Code(latestCode);
+      d2Processor.setEditableD2Code(latestCode);
+      d2Processor.setHasUnsavedChanges(false);
+    }
+  }, [revisionViewer.isViewingLatest, d2Processor]);
 
   // Initialize chat interface hook
   const chat = useChatInterface({
@@ -508,6 +528,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     // Clear any cached D2 snapshot / conversions from the previous diagram
     latestD2CodeRef.current = '';
     setMermaidCache(null);
+    historicalD2CodeSnapshotRef.current = '';
 
     // Reset D2 processor state
     d2Processor.setCurrentDiagramId("");
@@ -651,6 +672,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     setLastPublishedContentFingerprint(null);
     setPublishAspectRatio(null);
     setPublishedUrl(null);
+    historicalD2CodeSnapshotRef.current = '';
   }, [diagramId]);
 
   // Fetch published status when viewing a saved diagram
@@ -1504,6 +1526,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                   streamingD2Code={d2Processor.streamingD2Code}
                   isStreamingD2={d2Processor.isStreamingD2}
                   onCodeChange={handleEditorCodeChange}
+                  readOnly={!revisionViewer.isViewingLatest}
                   selectedDiagramId={d2Processor.selectedDiagramId}
                   isTextSelection={d2Processor.isTextSelection}
                 />
@@ -1539,15 +1562,15 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onNextRevision={revisionViewer.goToNextRevision}
                 onRevertRevision={handleRevertRevision}
                 isReverting={revisionViewer.isReverting}
-                onFontSizeChange={d2Processor.currentD2Code ? handleFontSizeChange : undefined}
+                onFontSizeChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleFontSizeChange : undefined}
                 colorTheme={diagramColorThemeId}
                 diagramColorMode={diagramColorMode}
-                onColorThemeApply={d2Processor.currentD2Code ? handleColorThemeApply : undefined}
-                onDirectionChange={d2Processor.currentD2Code ? handleDirectionChange : undefined}
+                onColorThemeApply={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleColorThemeApply : undefined}
+                onDirectionChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleDirectionChange : undefined}
                 selectedLayoutEngine={selectedLayoutEngine}
-                onLayoutEngineChange={d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
+                onLayoutEngineChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
                 selectedLook={selectedLook}
-                onLookChange={d2Processor.currentD2Code ? handleLookChange : undefined}
+                onLookChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleLookChange : undefined}
               />
 
               <DiagramCanvas
@@ -1628,6 +1651,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
               {/* Diagram Edit Toolbar — floating icon/context actions for selected node or edge */}
               {viewMode === 'code'
                 && d2Processor.selectedDiagramId
+                && revisionViewer.isViewingLatest
                 && (d2Processor.selectedDiagramId !== lastIconUpdatedNodeId || isSelectedNode === false)
                 && (canShowIconActions || isSelectedNode || isSelectedEdge || isSelectedMarkdown)
                 && (
