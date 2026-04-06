@@ -862,6 +862,7 @@ ClassName: {
 **CRITICAL - Array types: class fields vs method parameter types:**
 - **Class fields** (and field-like lines with \`name: type\`): array or special-character types MUST be double-quoted; **do not** escape \`[\` or \`]\` inside those quotes (e.g. \`field: "string[]"\`, \`+items: "Item[]"\`).
 - **Method parameter types** that contain \`[]\` (or other raw brackets): the type must be **double-quoted**, and **square brackets must be escaped** inside that string as backslash–bracket pairs (write \`\\[\` and \`\\]\` in the D2 source, e.g. \`"uint64\\[\\]"\`).
+- **Ampersand (\`&\`) in quoted strings**: The \`&\` character must always be escaped as \`\\&\` inside any double-quoted D2 string — this applies to parameter types, field types, and anywhere else a \`&\` appears in a quoted value (e.g. a C++ reference type \`"Show\\&"\`, not \`"Show&"\`).
 
 ❌ WRONG — colon between parameter name and type:
 MyClass: {
@@ -893,6 +894,22 @@ MyClass: {
 }
 
 **The rule applies to ALL array types in parameter position — not just uint64[]. string[], float[], int[], Item[], and every other array type MUST have brackets escaped when used as a parameter type, even though those same types do NOT need escaping in field values or return types.**
+
+❌ WRONG — unescaped ampersand in a quoted parameter type:
+\`\`\`d2
+Show: {
+  shape: class
+  +Show(other "Show&"): void
+}
+\`\`\`
+
+✅ CORRECT — ampersand escaped as \\& inside the quoted string:
+\`\`\`d2
+Show: {
+  shape: class
+  +Show(other "Show\\&"): void
+}
+\`\`\`
 
 ✅ CORRECT — field uses quoted array type only (no bracket escaping):
 MyClass: {
@@ -1609,6 +1626,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: \`sql_table\` shapes use \`style.fill: "${palette.entityFill}"\` only — never style.stroke
 - [ ] **MANDATORY**: \`class\` shapes use \`style.fill: "${palette.entityFill}"\` only — no stroke, no semantic fills
 - [ ] **MANDATORY**: UML \`shape: class\` methods use \`paramName type\` (space, not colon) for each parameter; array or bracketed **parameter** types use a quoted string with \`\\[\` and \`\\]\` escapes — field types stay quoted without those escapes
+- [ ] **MANDATORY**: Ampersand (\`&\`) characters inside any quoted D2 string are escaped as \`\\&\` — e.g. \`"Show\\&"\` not \`"Show&"\`
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error/Entity)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
