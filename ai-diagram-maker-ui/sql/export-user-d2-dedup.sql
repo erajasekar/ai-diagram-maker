@@ -99,10 +99,10 @@ with_title_sig as (
           ''
         ),
         (
-          select coalesce(string_agg(regexp_replace(btrim(l), E'\\s+', ' ', 'g'), E'\n' order by ord), '')
+          select coalesce(string_agg(regexp_replace(btrim(l), E'\\s+', ' ', 'g'), E'\\n' order by ord), '')
           from (
             select l, ord
-            from regexp_split_to_table(code, E'\n') with ordinality as t(l, ord)
+            from regexp_split_to_table(code, E'\\n') with ordinality as t(l, ord)
             where btrim(l) <> ''
               and left(btrim(l), 1) <> '#'
             order by ord
@@ -129,7 +129,7 @@ with_structure_sig as (
       from (
         select distinct
           (regexp_match(line, E'^\\s*([A-Za-z_][\\w.-]*)\\s*:\\s*\\{'))[1] as obj_id
-        from regexp_split_to_table(code, E'\n') as line
+        from regexp_split_to_table(code, E'\\n') as line
         where line ~ E'^\\s*[A-Za-z_][\\w.-]*\\s*:\\s*\\{'
           and line !~ E'^\\s*title\\s*:'
         limit p_max_top_level_ids

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Download, ChevronDown, FileCode, FileText, Network } from "lucide-react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { Download, ChevronDown, FileCode, Network } from "lucide-react";
 import { ASPECT_RATIOS, type AspectRatio } from "@/lib/diagram-export";
 import {
   DropdownMenu,
@@ -42,6 +43,20 @@ export const ExportMenu = ({
   size = "sm"
 }: ExportMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    const compute = () => setIsDarkTheme(root.classList.contains("dark"));
+    compute();
+
+    const observer = new MutationObserver(compute);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  const mermaidIconSrc = isDarkTheme ? "/mermaid-icon-dark.png" : "/mermaid-icon-white.png";
 
   const handleExportPng = (ratio: AspectRatio) => {
     onExportPng(ratio);
@@ -102,6 +117,26 @@ export const ExportMenu = ({
           ))}
         </div>
 
+        {/* ── Mermaid ── */}
+        {onExportMermaid && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => void onExportMermaid()}
+              className="cursor-pointer"
+            >
+              <Image
+                src={mermaidIconSrc}
+                alt="Mermaid"
+                width={16}
+                height={16}
+                className="w-4 h-4 mr-2"
+              />
+              Export as Mermaid
+            </DropdownMenuItem>
+          </>
+        )}
+
         {/* ── Draw.io ── */}
         {onExportDrawio && (
           <>
@@ -112,20 +147,6 @@ export const ExportMenu = ({
             >
               <Network className="w-4 h-4 mr-2" />
               Export as Draw.io
-            </DropdownMenuItem>
-          </>
-        )}
-
-        {/* ── Mermaid ── */}
-        {onExportMermaid && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => void onExportMermaid()}
-              className="cursor-pointer"
-            >
-              <FileText className="w-4 h-4 mr-2" />
-              Export as Mermaid
             </DropdownMenuItem>
           </>
         )}
