@@ -1,16 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Mail, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 
 export default function LoginPage() {
-  const [isLoading, setIsLoading] = useState(false)
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+  const [isEmailLoading, setIsEmailLoading] = useState(false)
+  const [email, setEmail] = useState('')
+  const [emailMessage, setEmailMessage] = useState('')
+  const [emailError, setEmailError] = useState('')
   const supabase = createClient()
 
   const handleGoogleSignIn = async () => {
-    setIsLoading(true)
+    setIsGoogleLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -18,14 +22,47 @@ export default function LoginPage() {
           redirectTo: `${window.location.origin}/api/auth/callback`,
         },
       })
-      
+
       if (error) {
         console.error('Error signing in:', error.message)
       }
     } catch (error) {
       console.error('Unexpected error:', error)
     } finally {
-      setIsLoading(false)
+      setIsGoogleLoading(false)
+    }
+  }
+
+  const handleEmailSignIn = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setEmailMessage('')
+    setEmailError('')
+
+    if (!email.trim()) {
+      setEmailError('Please enter your email address.')
+      return
+    }
+
+    setIsEmailLoading(true)
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/api/auth/callback`,
+        },
+      })
+
+      if (error) {
+        setEmailError(error.message)
+        return
+      }
+
+      setEmailMessage('Link sent. Please check your inbox (and spam folder).')
+    } catch (error) {
+      console.error('Unexpected error sending link:', error)
+      setEmailError('Unable to send link. Please try again.')
+    } finally {
+      setIsEmailLoading(false)
     }
   }
 
@@ -40,16 +77,53 @@ export default function LoginPage() {
 
           <button
             onClick={handleGoogleSignIn}
-            disabled={isLoading}
+            disabled={isGoogleLoading}
             className="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
           >
-            {isLoading ? (
+            {isGoogleLoading ? (
               <Loader2 className="h-5 w-5 animate-spin mr-3" />
             ) : (
               <Mail className="h-5 w-5 mr-3 text-red-500" />
             )}
-            {isLoading ? 'Signing in...' : 'Continue with Google'}
+            {isGoogleLoading ? 'Signing in...' : 'Login with Gmail'}
           </button>
+
+          <div className="my-4 flex items-center" aria-hidden="true">
+            <div className="h-px flex-1 bg-gray-200" />
+            <span className="px-3 text-xs font-medium uppercase tracking-wide text-gray-400">or</span>
+            <div className="h-px flex-1 bg-gray-200" />
+          </div>
+
+          <form onSubmit={handleEmailSignIn} className="space-y-3 mb-4">
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Enter your email"
+              autoComplete="email"
+              disabled={isEmailLoading}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            />
+            <button
+              type="submit"
+              disabled={isEmailLoading}
+              className="w-full flex items-center justify-center px-4 py-3 border border-indigo-500 rounded-lg shadow-sm bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            >
+              {isEmailLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin mr-3" />
+              ) : (
+                <Mail className="h-5 w-5 mr-3" />
+              )}
+              {isEmailLoading ? 'Sending link...' : 'Login with Email'}
+            </button>
+          </form>
+
+          {emailMessage && (
+            <p className="mb-4 text-sm text-green-600">{emailMessage}</p>
+          )}
+          {emailError && (
+            <p className="mb-4 text-sm text-red-600">{emailError}</p>
+          )}
 
           <div className="mt-6 text-center">
             <p className="text-xs text-gray-500">

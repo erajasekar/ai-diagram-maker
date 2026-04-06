@@ -6,21 +6,38 @@ import { createDefaultWorkspace } from '@/prisma/workspaceFunctions'
 import { createLoopsContact } from '@/lib/loops'
 import { getTrackingCookie } from '@/lib/tracking'
 import { addTrackingData } from '@/prisma/userTrackingFunctions'
+import type { EmailOtpType, User } from '@supabase/supabase-js'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
+  const tokenHash = searchParams.get('token_hash')
+  const otpType = searchParams.get('type')
   // if "next" is in param, use it as the redirect URL
   const next = searchParams.get('next') ?? '/diagram/new'
 
-  if (code) {
+  if (code || (tokenHash && otpType)) {
     const supabase = await createClient()
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+    let authError: string | null = null
+    let authenticatedUser: User | null = null
 
-    if (!error && data.user) {
+    if (code) {
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+      authError = error?.message ?? null
+      authenticatedUser = data.user ?? null
+    } else if (tokenHash && otpType) {
+      const { data, error } = await supabase.auth.verifyOtp({
+        type: otpType as EmailOtpType,
+        token_hash: tokenHash,
+      })
+      authError = error?.message ?? null
+      authenticatedUser = data.user ?? null
+    }
+
+    if (!authError && authenticatedUser) {
       // Check if user exists in our database, if not create them
       try {
-        const { user, isNewUser } = await findOrCreateUser(data.user)
+        const { user, isNewUser } = await findOrCreateUser(authenticatedUser)
 
         // If this is a new user, create a default workspace
         if (isNewUser) {
@@ -44,8 +61,8 @@ export async function GET(request: Request) {
 
           // Send new user signup event to Loops
           try {
-            const firstName = data.user.user_metadata?.first_name || data.user.user_metadata?.full_name?.split(' ')[0] || 'User'
-            const lastName = data.user.user_metadata?.last_name || data.user.user_metadata?.full_name?.split(' ').slice(1).join(' ') || ''
+            const firstName = authenticatedUser.user_metadata?.first_name || authenticatedUser.user_metadata?.full_name?.split(' ')[0] || 'User'
+            const lastName = authenticatedUser.user_metadata?.last_name || authenticatedUser.user_metadata?.full_name?.split(' ').slice(1).join(' ') || ''
 
             await createLoopsContact({
               email: user.email,
@@ -64,7 +81,7 @@ export async function GET(request: Request) {
       }
     }
 
-    if (!error) {
+    if (!authError) {
       const forwardedHost = request.headers.get('x-forwarded-host') // original origin before load balancer
       const isLocalEnv = config.env.isDevelopment
       if (isLocalEnv) {
