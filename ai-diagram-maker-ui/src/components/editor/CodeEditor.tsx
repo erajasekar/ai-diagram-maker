@@ -26,6 +26,7 @@ interface CodeEditorProps {
   streamingD2Code: string;
   isStreamingD2: boolean;
   onCodeChange: (newCode: string) => void;
+  readOnly?: boolean;
   // Optional: when set, the editor will highlight the corresponding
   // D2 code line for the selected diagram element when in code mode
   selectedDiagramId?: string | null;
@@ -41,6 +42,7 @@ export const CodeEditor = ({
   streamingD2Code,
   isStreamingD2,
   onCodeChange,
+  readOnly = false,
   selectedDiagramId,
   isTextSelection = false
 }: CodeEditorProps) => {
@@ -255,6 +257,7 @@ export const CodeEditor = ({
               onChange={(value) => onCodeChange(value || '')}
               onMount={handleEditorDidMount}
               options={{
+                readOnly,
                 fontSize: EDITOR_OPTIONS.fontSize,
                 fontFamily: EDITOR_OPTIONS.fontFamily,
                 lineHeight: EDITOR_OPTIONS.lineHeight,
