@@ -284,9 +284,6 @@ export const useD2CodeProcessor = ({
           }
         }
 
-        // Get current iconsEnabled value from ref
-        const iconsEnabled = iconsEnabledRef?.current || false;
-
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,

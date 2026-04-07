@@ -11,8 +11,6 @@ import {
 } from "@/lib/constants/welcome-prompt-cards.catalog";
 import type { ChatEmptyStateProps, PromptCardDefinition } from "@/types/welcome-prompt-cards";
 
-export type { ChatEmptyStateProps } from "@/types/welcome-prompt-cards";
-
 function useIsNarrowMobile(): boolean {
   const [narrow, setNarrow] = useState(false);
 

@@ -26,7 +26,7 @@ interface ChatInterfaceProps {
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
-  /** Prompt cards empty state: submit prompt (optional icons) and open code upload */
+  /** Prompt cards empty state: parent enables icons and appends the prompt (see onboarding-ui.mdc) */
   onPromptSelect: (prompt: string) => void;
   /** First-time onboarding only; false once user has any diagram-linked conversation (see countUserDiagramLinkedConversations) */
   showWelcomePromptCards?: boolean;
