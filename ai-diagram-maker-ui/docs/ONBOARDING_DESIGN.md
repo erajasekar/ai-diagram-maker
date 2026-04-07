@@ -74,12 +74,12 @@ The cards live in the scrollable messages area (`flex-1 min-h-0 overflow-y-auto 
 
 | # | Title | Icon (lucide) | Prompt text (auto-submitted on click) | Notes |
 |---|-------|--------------|--------------------------------------|-------|
-| 1 | System Architecture | `Server` | `Create a microservices system architecture diagram with an API gateway, user service, order service, Redis cache, and PostgreSQL database` | — |
-| 2 | OAuth Sequence | `GitBranch` | `Draw a sequence diagram showing the OAuth 2.0 authorization code flow between a user, browser, application server, and authorization server` | — |
-| 3 | Login Flowchart | `GitMerge` | `Create a flowchart for a simple user login flow including input validation, authentication check, error handling for wrong password and locked account, and success redirect` | — |
-| 4 | ER Diagram | `Database` | `Generate an ER diagram for a blogging platform with users, posts, comments, tags, and categories` | — |
-| 5 | UML Class Diagram | `Layers` | `Create a UML class diagram for a social media platform with User, Post, Comment, Like, Follow, and Notification classes with their attributes and relationships` | — |
-| 6 | Upload Code | `Upload` | *(opens `CodeUploadDialog` — does NOT auto-submit text)* | Dashed border, distinct visual treatment |
+| 1 | System Architecture | `Server` | `Create diagram for React Frontend talks to Node API. API uses Redis and Postgres. Everything runs in Docker` | we should automatically enable icons |
+| 2 | OAuth Sequence | `GitBranch` | `Draw a sequence diagram showing how a user logs in using OAuth` | — |
+| 3 | Login Flowchart | `GitMerge` | `Create a flowchart for Simple login flow: User enters credentials (username and password) in Login Form. Submit to Validate Credentials step. If credentials are valid, route to Success -> Redirect to Dashboard. If invalid, route to Failure -> Show Error Message, then back to Login Form to retry.` | — |
+| 4 | ER Diagram | `Database` | `Generate an ER diagram for a blogging platform with users, posts, comments, tags` | — |
+| 5 | UML Class Diagram | `Layers` | `Create a UML class diagram for a social media platform with User, Post, Comment, Like Follow classes with their attributes and relationships` | — |
+
 
 ### Card anatomy
 
@@ -187,9 +187,9 @@ localStorage.setItem('onboarding_coach_marks_v1', 'done');
 
 **Fallback for users who never create a diagram in session 1:** The trigger fires on `firstDiagramEver === true` — determined by checking if `messages` went from 0 to >0 and a valid SVG was produced. If the user closes the tab before that happens, the localStorage key is never written, so the tour fires on their next diagram creation.
 
-### The 3 Coach Mark steps
+### The 6 Coach Mark steps
 
-Only 3 steps. More than 3 creates fatigue. These are the features with the highest wow-factor that are invisible without guidance.
+These are the features with the highest wow-factor that are invisible without guidance. Steps are kept concise to minimise fatigue.
 
 **Step 1 — Icon Toggle (in `ModernChatInput`)**
 
@@ -204,17 +204,17 @@ Body:  "Enable this before sending a prompt to automatically add
 Placement: top
 ```
 
-**Step 2 — Diagram Style (canvas toolbar)**
+**Step 2 — Attach Image or Document (in `ModernChatInput`)**
 
-Target: The `Pencil` / `Square` look picker button in `DiagramCanvasToolbar`.
+Target: The file attachment / image upload button in `ModernChatInput`'s bottom controls bar.
 
-Add `id="onboarding-style-picker"` to that `PopoverTrigger` button.
+Add `id="onboarding-attach-file"` to that button element.
 
 ```
-Title: "Switch between Classic and Sketch style"
-Body:  "Make your diagram look hand-drawn with Sketch mode,
-        or keep it sharp with Classic."
-Placement: bottom
+Title: "Attach an image or document"
+Body:  "Upload a screenshot, whiteboard photo, or document and the AI
+        will generate a diagram from it automatically."
+Placement: top
 ```
 
 **Step 3 — Export (canvas header)**
@@ -230,6 +230,45 @@ Body:  "Download as PNG for presentations, or export as Mermaid
 Placement: bottom
 ```
 
+**Step 4 — Increase Font Size (canvas toolbar)**
+
+Target: The font size control in `DiagramCanvasToolbar`.
+
+Add `id="onboarding-font-size"` to that control element.
+
+```
+Title: "Adjust the font size"
+Body:  "Make text larger or smaller across the entire diagram —
+        useful when preparing slides or sharing screenshots."
+Placement: bottom
+```
+
+**Step 5 — Change Color Theme (canvas toolbar)**
+
+Target: The color theme / palette picker button in `DiagramCanvasToolbar`.
+
+Add `id="onboarding-color-theme"` to that button.
+
+```
+Title: "Change the color theme"
+Body:  "Pick from a range of built-in color themes to match your
+        brand or presentation style — no manual styling required."
+Placement: bottom
+```
+
+**Step 6 — Convert to Mermaid (canvas header or export menu)**
+
+Target: The "Convert to Mermaid" button or menu item in `DiagramCanvasHeader`.
+
+Add `id="onboarding-convert-mermaid"` to that element.
+
+```
+Title: "Convert to Mermaid"
+Body:  "Export your diagram as Mermaid syntax to embed it directly
+        in GitHub READMEs, Confluence pages, or Notion docs."
+Placement: bottom
+```
+
 ### Joyride configuration
 
 ```tsx
@@ -242,16 +281,37 @@ const steps: Step[] = [
     disableBeacon: true,
   },
   {
-    target: '#onboarding-style-picker',
-    title: 'Switch between Classic and Sketch style',
-    content: 'Make your diagram look hand-drawn with Sketch mode, or keep it sharp with Classic.',
-    placement: 'bottom',
+    target: '#onboarding-attach-file',
+    title: 'Attach an image or document',
+    content: 'Upload a screenshot, whiteboard photo, or document and the AI will generate a diagram from it automatically.',
+    placement: 'top',
     disableBeacon: true,
   },
   {
     target: '#onboarding-export',
     title: 'Export your diagram',
     content: 'Download as PNG for presentations, or export as Mermaid code to use in GitHub, Confluence, or Notion.',
+    placement: 'bottom',
+    disableBeacon: true,
+  },
+  {
+    target: '#onboarding-font-size',
+    title: 'Adjust the font size',
+    content: 'Make text larger or smaller across the entire diagram — useful when preparing slides or sharing screenshots.',
+    placement: 'bottom',
+    disableBeacon: true,
+  },
+  {
+    target: '#onboarding-color-theme',
+    title: 'Change the color theme',
+    content: 'Pick from a range of built-in color themes to match your brand or presentation style — no manual styling required.',
+    placement: 'bottom',
+    disableBeacon: true,
+  },
+  {
+    target: '#onboarding-convert-mermaid',
+    title: 'Convert to Mermaid',
+    content: 'Export your diagram as Mermaid syntax to embed it directly in GitHub READMEs, Confluence pages, or Notion docs.',
     placement: 'bottom',
     disableBeacon: true,
   },
@@ -357,8 +417,11 @@ These `id` attributes need to be added to existing components so Joyride can tar
 | Component | Element | ID to add |
 |-----------|---------|-----------|
 | `src/components/chat/ModernChatInput.tsx` | `ImagePlus` toggle button (~line 211) | `id="onboarding-icons-toggle"` |
-| `src/components/canvas/DiagramCanvasToolbar.tsx` | Look picker `PopoverTrigger` button (~line 260) | `id="onboarding-style-picker"` |
+| `src/components/chat/ModernChatInput.tsx` | File/image attachment button | `id="onboarding-attach-file"` |
 | `src/components/canvas/DiagramCanvasHeader.tsx` or equivalent export button | Export button | `id="onboarding-export"` |
+| `src/components/canvas/DiagramCanvasToolbar.tsx` | Font size control | `id="onboarding-font-size"` |
+| `src/components/canvas/DiagramCanvasToolbar.tsx` | Color theme / palette picker button | `id="onboarding-color-theme"` |
+| `src/components/canvas/DiagramCanvasHeader.tsx` or export menu | Convert to Mermaid button/item | `id="onboarding-convert-mermaid"` |
 
 ---
 
@@ -374,9 +437,9 @@ These `id` attributes need to be added to existing components so Joyride can tar
 |------|--------|
 | `src/components/chat/ChatInterface.tsx` | Add `onPromptSelect` prop; render `<ChatEmptyState>` when `messages.length === 0` |
 | `src/components/DiagramChatPage.tsx` | Pass `onPromptSelect` to `ChatInterface`; add `Joyride` component; add `runCoachMarks` state and trigger logic |
-| `src/components/chat/ModernChatInput.tsx` | Add `id="onboarding-icons-toggle"` to icons toggle button |
-| `src/components/canvas/DiagramCanvasToolbar.tsx` | Add `id="onboarding-style-picker"` to look picker trigger |
-| `src/components/canvas/DiagramCanvasHeader.tsx` | Add `id="onboarding-export"` to export button |
+| `src/components/chat/ModernChatInput.tsx` | Add `id="onboarding-icons-toggle"` to icons toggle button; `id="onboarding-attach-file"` to file attachment button |
+| `src/components/canvas/DiagramCanvasToolbar.tsx` | Add `id="onboarding-font-size"` to font size control; `id="onboarding-color-theme"` to color theme picker |
+| `src/components/canvas/DiagramCanvasHeader.tsx` | Add `id="onboarding-export"` to export button; `id="onboarding-convert-mermaid"` to Convert to Mermaid button/item |
 
 ---
 
@@ -419,12 +482,27 @@ Check localStorage('onboarding_coach_marks_v1')
                               User clicks Next
                                      │
                                      ▼
-                    Joyride spotlight Step 2: Style picker
+                    Joyride spotlight Step 2: Attach image/document
                                      │
                               User clicks Next
                                      │
                                      ▼
                     Joyride spotlight Step 3: Export button
+                                     │
+                              User clicks Next
+                                     │
+                                     ▼
+                    Joyride spotlight Step 4: Font size control
+                                     │
+                              User clicks Next
+                                     │
+                                     ▼
+                    Joyride spotlight Step 5: Color theme picker
+                                     │
+                              User clicks Next
+                                     │
+                                     ▼
+                    Joyride spotlight Step 6: Convert to Mermaid
                                      │
                        User clicks Done or Skip
                                      │
@@ -468,8 +546,8 @@ Check localStorage('onboarding_coach_marks_v1')
 **Why localStorage and not DB**  
 The coach marks are a one-time UI hint. Persisting in the DB adds a migration, a new column, and an API call for something that provides zero business value in the data warehouse. If a user clears their storage and sees it again once, that's acceptable.
 
-**Why 3 coach mark steps and not more**  
-User testing across multiple SaaS products consistently shows completion rates drop sharply after step 3 in non-blocking tours. Color theme picker, layout engine, and direction picker are advanced enough that power users find them naturally. The 3 chosen (icons, style, export) are the ones with highest "wow factor per discoverability ratio."
+**Why 6 coach mark steps**  
+The 6 steps cover features that span both the input side (icons toggle, attach file) and the output side (export, font size, color theme, Mermaid conversion). Each feature is invisible or easy to overlook in the current UI, making the coach marks high-value. Steps are kept focused and the tour is non-blocking, so users can dismiss at any point — keeping the perceived burden low even with 6 steps. Layout engine and direction picker are advanced enough that power users discover them organically; they are intentionally omitted.
 
 **Why `react-joyride` over a custom solution**  
 Joyride handles: scroll-into-view for off-screen targets, portal rendering to avoid z-index issues, spotlight clipping with border-radius, keyboard navigation (Esc to skip), and ARIA compliance. Building this from scratch would take 3–5x longer for the same result.
