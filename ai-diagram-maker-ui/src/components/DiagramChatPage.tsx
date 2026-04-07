@@ -77,7 +77,7 @@ import { Separator } from '@/components/ui/separator';
 export default function DiagramChatPage({
   diagramId,
   initialDiagram,
-  welcomePromptCardsCompleted,
+  showWelcomePromptCards: showWelcomePromptCardsProp,
 }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   const [showRevertConfirmation, setShowRevertConfirmation] = useState(false);
@@ -370,12 +370,12 @@ export default function DiagramChatPage({
   }, [revisionViewer.isViewingLatest, d2Processor]);
 
   const [welcomePromptsEnabled, setWelcomePromptsEnabled] = useState(
-    () => !welcomePromptCardsCompleted
+    () => showWelcomePromptCardsProp
   );
 
   useEffect(() => {
-    setWelcomePromptsEnabled(!welcomePromptCardsCompleted);
-  }, [welcomePromptCardsCompleted]);
+    setWelcomePromptsEnabled(showWelcomePromptCardsProp);
+  }, [showWelcomePromptCardsProp]);
 
   const saveDiagramWithWelcomeTracking = useCallback(
     async (
@@ -399,7 +399,7 @@ export default function DiagramChatPage({
         uploadedFiles
       );
 
-      if (outcome?.welcomePromptCardsJustCompleted) {
+      if (outcome?.savedDiagramChatConversation) {
         setWelcomePromptsEnabled(false);
       }
     },

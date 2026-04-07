@@ -27,36 +27,6 @@ export async function findUserById(userId: string) {
 }
 
 /**
- * Whether the user has finished the welcome prompt-cards flow (first chat diagram saved).
- */
-export async function isWelcomePromptCardsCompletedForUser(
-  userId: string
-): Promise<boolean> {
-  const row = await prismaClient.users.findUnique({
-    where: { id: userId },
-    select: { welcomePromptCardsCompletedAt: true },
-  })
-  return row?.welcomePromptCardsCompletedAt != null
-}
-
-/**
- * Idempotent: sets welcomePromptCardsCompletedAt if still null.
- * @returns true if this call performed the update (first completion).
- */
-export async function markWelcomePromptCardsCompletedIfNeeded(
-  userId: string
-): Promise<boolean> {
-  const result = await prismaClient.users.updateMany({
-    where: { id: userId, welcomePromptCardsCompletedAt: null },
-    data: {
-      welcomePromptCardsCompletedAt: new Date(),
-      updatedAt: new Date(),
-    },
-  })
-  return result.count > 0
-}
-
-/**
  * Create a new user in the database
  */
 export async function createUser(userData: {

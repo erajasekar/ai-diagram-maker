@@ -67,7 +67,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
     revisionOnly?: boolean,
     compilationError?: string | null,
     uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
-  ) => Promise<{ welcomePromptCardsJustCompleted?: boolean } | undefined>;
+  ) => Promise<{ savedDiagramChatConversation?: boolean } | undefined>;
   // Diagram management
   currentDiagramId: string;
   currentDiagramRevisionId: string;
@@ -188,7 +188,7 @@ export const useD2CodeProcessor = ({
     revisionOnly: boolean = false,
     compilationError?: string | null,
     uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
-  ): Promise<{ welcomePromptCardsJustCompleted?: boolean } | undefined> => {
+  ): Promise<{ savedDiagramChatConversation?: boolean } | undefined> => {
     // Get current iconsEnabled value from ref
     const iconsEnabled = iconsEnabledRef?.current || false;
 
@@ -344,10 +344,7 @@ export const useD2CodeProcessor = ({
             }
           }
 
-          return {
-            welcomePromptCardsJustCompleted:
-              result.data.welcomePromptCardsJustCompleted === true,
-          };
+          return { savedDiagramChatConversation: true };
         }
         return undefined;
       }

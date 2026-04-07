@@ -504,6 +504,19 @@ export async function createDiagramConversation(data: CreateDiagramConversationD
 }
 
 /**
+ * Count diagram conversation rows linked to a diagram (excludes clarify-only chat where diagramId is null).
+ * Used to decide whether to show welcome prompt cards (show only when count is 0).
+ */
+export async function countUserDiagramLinkedConversations(userId: string): Promise<number> {
+  return prismaClient.diagramConversation.count({
+    where: {
+      userId,
+      diagramId: { not: null },
+    },
+  })
+}
+
+/**
  * Get conversation history for a diagram
  */
 export async function getDiagramConversations(diagramId: string, userId: string) {

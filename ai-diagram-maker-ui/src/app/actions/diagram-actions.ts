@@ -19,7 +19,6 @@ import {
   type DiagramWithRevisions,
   type DiagramWithLatestRevision
 } from '@/prisma/diagramFunctions'
-import { markWelcomePromptCardsCompletedIfNeeded } from '@/prisma/userFunctions'
 import { DiagramRevision } from '@prisma/client'
 
 // Minimal client-friendly types - only send what the client actually needs
@@ -520,7 +519,6 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
 }): Promise<DiagramActionResult<{
   diagram: DiagramWithRevisions
   conversation: ConversationSummaryWithCredits
-  welcomePromptCardsJustCompleted: boolean
 }>> {
   try {
     const userId = await getUserId()
@@ -581,9 +579,6 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
       errorMessage: input.errorMessage
     })
 
-    const welcomePromptCardsJustCompleted =
-      await markWelcomePromptCardsCompletedIfNeeded(userId)
-
     // Signal that credits were consumed (for client-side cache sync)
     // Note: Actual credit consumption happens in createDiagramConversation
 
@@ -596,7 +591,6 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
           id: conversation.id,
           creditsConsumed: Number(conversation.creditsUsed) // Let client know credits were used
         },
-        welcomePromptCardsJustCompleted,
       }
     }
   } catch (error) {

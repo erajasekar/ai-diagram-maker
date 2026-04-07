@@ -28,7 +28,7 @@ interface ChatInterfaceProps {
   onTriggerCodeUpload: () => void;
   /** Prompt cards empty state: submit prompt (optional icons) and open code upload */
   onPromptSelect: (prompt: string, options?: { enableIcons?: boolean }) => void;
-  /** First-time onboarding only; false after user completes first LLM diagram (Users.welcomePromptCardsCompletedAt) */
+  /** First-time onboarding only; false once user has any diagram-linked conversation (see countUserDiagramLinkedConversations) */
   showWelcomePromptCards?: boolean;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams
   // Diagram type for prompt enhancement (default "auto" = no enhancement)
