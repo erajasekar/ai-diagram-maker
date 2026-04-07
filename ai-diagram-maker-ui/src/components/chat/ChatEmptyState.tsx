@@ -1,82 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Server,
-  GitBranch,
-  GitMerge,
-  Database,
-  Layers,
-  Upload,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BREAKPOINTS } from "@/lib/breakpoints";
+import {
+  CHAT_EMPTY_STATE_STRINGS,
+  CHAT_EMPTY_STATE_UI,
+  PROMPT_CARD_DEFINITIONS,
+  PROMPT_CARD_ICON_MAP,
+} from "@/lib/constants/welcome-prompt-cards.catalog";
+import type { ChatEmptyStateProps, PromptCardDefinition } from "@/types/welcome-prompt-cards";
 
-export interface PromptCardConfig {
-  id: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  prompt: string;
-  /** When true, parent should enable diagram icons before sending */
-  enableIcons?: boolean;
-  /** When true, card is shown on narrow viewports (under 768px); desktop shows all cards */
-  includeOnNarrowViewport?: boolean;
-}
-
-const PROMPT_CARDS: PromptCardConfig[] = [
-  {
-    id: "system-arch",
-    title: "System Architecture",
-    description: "Microservices with Redis, PostgreSQL & an API gateway in Docker",
-    icon: Server,
-    prompt:
-      "Create diagram for React Frontend talks to Node API. API uses Redis and Postgres. Everything runs in Docker",
-    enableIcons: true,
-    includeOnNarrowViewport: true,
-  },
-  {
-    id: "oauth-sequence",
-    title: "OAuth Sequence",
-    description: "Step-by-step OAuth 2.0 login sequence",
-    icon: GitBranch,
-    prompt: "Draw a sequence diagram showing how a user logs in using OAuth",
-  },
-  {
-    id: "login-flow",
-    title: "Login Flowchart",
-    description: "Login, validation, success and error paths",
-    icon: GitMerge,
-    prompt:
-      "Create a flowchart for Simple login flow: User enters credentials (username and password) in Login Form. Submit to Validate Credentials step. If credentials are valid, route to Success -> Redirect to Dashboard. If invalid, route to Failure -> Show Error Message, then back to Login Form to retry.",
-    includeOnNarrowViewport: true,
-  },
-  {
-    id: "er-blog",
-    title: "ER Diagram",
-    description: "Blogging platform: users, posts, comments, tags",
-    icon: Database,
-    prompt:
-      "Generate an ER diagram for a blogging platform with users, posts, comments, tags",
-    includeOnNarrowViewport: true,
-  },
-  {
-    id: "uml-class",
-    title: "UML Class Diagram",
-    description: "Social platform: User, Post, Comment, Like, Follow",
-    icon: Layers,
-    prompt:
-      "Create a UML class diagram for a social media platform with User, Post, Comment, Like Follow classes with their attributes and relationships",
-  },
-];
-
-export interface ChatEmptyStateProps {
-  onPromptSelect: (prompt: string, options?: { enableIcons?: boolean }) => void;
-  onCodeUpload: () => void;
-  showCodeUpload?: boolean;
-}
+export type { ChatEmptyStateProps } from "@/types/welcome-prompt-cards";
 
 function useIsNarrowMobile(): boolean {
   const [narrow, setNarrow] = useState(false);
@@ -100,12 +35,15 @@ export function ChatEmptyState({
 }: ChatEmptyStateProps) {
   const isNarrow = useIsNarrowMobile();
 
-  const visiblePromptCards = useMemo(() => {
+  const visiblePromptCards = useMemo((): PromptCardDefinition[] => {
     if (isNarrow) {
-      return PROMPT_CARDS.filter((c) => c.includeOnNarrowViewport);
+      return PROMPT_CARD_DEFINITIONS.filter((c) => c.includeOnNarrowViewport);
     }
-    return PROMPT_CARDS;
+    return PROMPT_CARD_DEFINITIONS;
   }, [isNarrow]);
+
+  const HeaderIcon = PROMPT_CARD_ICON_MAP[CHAT_EMPTY_STATE_UI.headerIconId];
+  const UploadIcon = PROMPT_CARD_ICON_MAP.upload;
 
   return (
     <div className="flex flex-col items-center py-6 px-1">
@@ -114,19 +52,19 @@ export function ChatEmptyState({
           className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10"
           aria-hidden
         >
-          <Sparkles className="h-6 w-6 text-primary" />
+          <HeaderIcon className="h-6 w-6 text-primary" />
         </div>
         <h2 className="text-xl font-semibold text-foreground">
-          What would you like to diagram?
+          {CHAT_EMPTY_STATE_STRINGS.heading}
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Choose a starting point or describe your own below.
+          {CHAT_EMPTY_STATE_STRINGS.subtitle}
         </p>
       </div>
 
       <div className="grid w-full max-w-xl grid-cols-2 gap-2 sm:gap-3">
         {visiblePromptCards.map((card) => {
-          const Icon = card.icon;
+          const Icon = PROMPT_CARD_ICON_MAP[card.iconId];
           return (
             <button
               key={card.id}
@@ -163,12 +101,12 @@ export function ChatEmptyState({
               "active:scale-[0.98]"
             )}
           >
-            <Upload className="w-5 h-5 text-primary/70 mb-2" aria-hidden />
+            <UploadIcon className="w-5 h-5 text-primary/70 mb-2" aria-hidden />
             <div className="text-sm font-semibold text-foreground">
-              Upload Code
+              {CHAT_EMPTY_STATE_STRINGS.uploadTitle}
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed mt-1 break-words">
-              Generate architecture from your repo
+              {CHAT_EMPTY_STATE_STRINGS.uploadDescription}
             </p>
           </button>
         )}
