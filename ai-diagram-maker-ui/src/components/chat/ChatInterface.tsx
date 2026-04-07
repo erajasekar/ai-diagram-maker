@@ -10,6 +10,7 @@ import { ChatBubble } from './ChatBubble';
 import { ModernChatInput } from './ModernChatInput';
 import { CollapsibleText } from '@/components/ui/collapsible-text';
 import { TaskProgressIndicator } from './TaskProgressIndicator';
+import { ChatEmptyState } from './ChatEmptyState';
 import { FileText } from "lucide-react";
 import type { TaskProgressState } from '@/types/task-progress';
 
@@ -25,6 +26,8 @@ interface ChatInterfaceProps {
   onRemoveFile: (index: number) => void;
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
+  /** Prompt cards empty state: submit prompt (optional icons) and open code upload */
+  onPromptSelect: (prompt: string, options?: { enableIcons?: boolean }) => void;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams
   // Diagram type for prompt enhancement (default "auto" = no enhancement)
   diagramType?: string;
@@ -49,6 +52,7 @@ export const ChatInterface = ({
   onRemoveFile,
   onTriggerFileInput,
   onTriggerCodeUpload,
+  onPromptSelect,
   showCodeUpload = true,
   diagramType = "auto",
   onDiagramTypeChange,
@@ -61,6 +65,13 @@ export const ChatInterface = ({
     <div className="flex flex-col h-full">
       {/* Messages Area - Scrollable */}
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
+        {messages.length === 0 && (
+          <ChatEmptyState
+            onPromptSelect={onPromptSelect}
+            onCodeUpload={onTriggerCodeUpload}
+            showCodeUpload={showCodeUpload}
+          />
+        )}
         {messages.map((message) => (
           <div
             key={message.id}

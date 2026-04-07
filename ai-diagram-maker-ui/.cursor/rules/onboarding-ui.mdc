@@ -1,0 +1,26 @@
+---
+description: Onboarding UX — prompt cards (Phase 1) and coach marks (Phase 2) patterns
+globs: src/components/chat/**/*.tsx,src/components/DiagramChatPage.tsx
+alwaysApply: false
+---
+
+# Onboarding (see `docs/ONBOARDING_DESIGN.md`)
+
+## Phase 1 — Prompt cards
+
+- Render **only** when `messages.length === 0` inside the chat messages scroll area (`ChatInterface`), above `messages.map`.
+- Component: `ChatEmptyState` (`src/components/chat/ChatEmptyState.tsx`). Props: `onPromptSelect(prompt, { enableIcons? })`, `onCodeUpload`, `showCodeUpload` (mirror `ModernChatInput` code-upload visibility).
+- **Submit path:** use `chat.append({ role: 'user', content: prompt })` from `useChatInterface`, not `setInput` + form submit. Parent must also call `handleUserPromptTracking(prompt)` and, if needed, `revisionViewer.resetToLatest()` (same as `handleSubmit`).
+- **System Architecture** card sets `enableIcons: true`; parent calls `handleIconsToggle(true)` before `append` so `iconsEnabledRef` is correct synchronously.
+- **Narrow (viewport under 768px):** show only System Architecture, Login Flowchart, ER Diagram, plus Upload (use `matchMedia` with `BREAKPOINTS.MD`). Wider: all five prompt cards + Upload.
+- Upload card: `border-dashed`, calls `onCodeUpload` only (no text prompt).
+- Cards never return after first message — no localStorage for Phase 1.
+
+## Phase 2 — Coach marks (when implemented)
+
+- Library: `react-joyride`, client-only. Trigger once after first diagram SVG exists; persist `localStorage` key `onboarding_coach_marks_v1 === 'done'`.
+- Add stable `id="onboarding-*"` targets only when specified in the design doc.
+
+## Styling
+
+- Match existing shadcn/Tailwind tokens (`border-border`, `text-muted-foreground`, `hover:border-primary/40`, `active:scale-[0.98]`).

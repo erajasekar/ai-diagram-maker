@@ -1234,6 +1234,25 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     chat.handleSubmit(e);
   }, [chat, handleUserPromptTracking, revisionViewer]);
 
+  const handlePromptCardSelect = useCallback(
+    (prompt: string, options?: { enableIcons?: boolean }) => {
+      if (options?.enableIcons) {
+        handleIconsToggle(true);
+      }
+      if (!revisionViewer.isViewingLatest) {
+        revisionViewer.resetToLatest();
+      }
+      handleUserPromptTracking(prompt);
+      void chat.append({ role: "user", content: prompt });
+    },
+    [
+      chat.append,
+      handleIconsToggle,
+      handleUserPromptTracking,
+      revisionViewer,
+    ]
+  );
+
   // Focus management refs
   const isUserInteractingWithCanvas = useRef(false);
   const focusTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -1508,6 +1527,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                       onRemoveFile={chat.removeFile}
                       onTriggerFileInput={chat.triggerFileInput}
                       onTriggerCodeUpload={handleTriggerCodeUpload}
+                      onPromptSelect={handlePromptCardSelect}
                       showCodeUpload={!d2Processor.currentDiagramId}
                       iconsEnabled={iconsEnabled}
                       onIconsToggle={handleIconsToggle}
