@@ -590,7 +590,7 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
         conversation: {
           id: conversation.id,
           creditsConsumed: Number(conversation.creditsUsed) // Let client know credits were used
-        },
+        }
       }
     }
   } catch (error) {
