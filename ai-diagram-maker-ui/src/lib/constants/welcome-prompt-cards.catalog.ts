@@ -69,7 +69,7 @@ export const PROMPT_CARD_DEFINITIONS: PromptCardDefinition[] = [
     description: "Blogging platform: users, posts, comments, tags",
     iconId: "database",
     prompt:
-      "Generate an ER diagram for a blogging platform with users, posts, comments, tags",
+      "Generate an ER diagram for a blogging platform with users, posts, comments, tags. Do not ask follow up questions.",
     includeOnNarrowViewport: true,
   },
   {
@@ -78,6 +78,6 @@ export const PROMPT_CARD_DEFINITIONS: PromptCardDefinition[] = [
     description: "Social platform: User, Post, Comment, Like, Follow",
     iconId: "layers",
     prompt:
-      "Create a UML class diagram for a social media platform with User, Post, Comment, Like Follow classes with their attributes and relationships",
+      "Create a UML class diagram for a social media platform with User, Post, Comment, Like Follow classes with their attributes and relationships. Do not ask follow up questions.",
   },
 ];
