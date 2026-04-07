@@ -124,12 +124,7 @@ export function ChatEmptyState({
         </p>
       </div>
 
-      <div
-        className={cn(
-          "grid w-full max-w-xl gap-3",
-          isNarrow ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
-        )}
-      >
+      <div className="grid w-full max-w-xl grid-cols-2 gap-2 sm:gap-3">
         {visiblePromptCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -142,7 +137,7 @@ export function ChatEmptyState({
                 })
               }
               className={cn(
-                "rounded-lg border border-border bg-card p-4 text-left transition-all",
+                "min-w-0 rounded-lg border border-border bg-card p-3 sm:p-4 text-left transition-all",
                 "hover:border-primary/40 hover:bg-primary/5 cursor-pointer",
                 "active:scale-[0.98]"
               )}
@@ -151,7 +146,7 @@ export function ChatEmptyState({
               <div className="text-sm font-semibold text-foreground">
                 {card.title}
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+              <p className="text-xs text-muted-foreground leading-relaxed mt-1 break-words">
                 {card.description}
               </p>
             </button>
@@ -163,7 +158,7 @@ export function ChatEmptyState({
             type="button"
             onClick={onCodeUpload}
             className={cn(
-              "rounded-lg border border-dashed border-border bg-card/50 p-4 text-left transition-all",
+              "min-w-0 rounded-lg border border-dashed border-border bg-card/50 p-3 sm:p-4 text-left transition-all",
               "hover:border-primary/40 hover:bg-primary/5 cursor-pointer",
               "active:scale-[0.98]"
             )}
@@ -172,7 +167,7 @@ export function ChatEmptyState({
             <div className="text-sm font-semibold text-foreground">
               Upload Code
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+            <p className="text-xs text-muted-foreground leading-relaxed mt-1 break-words">
               Generate architecture from your repo
             </p>
           </button>
