@@ -5,29 +5,28 @@ import type {
   PromptCardIconId,
 } from "@/types/welcome-prompt-cards";
 import {
-  Server,
-  GitBranch,
-  GitMerge,
-  Database,
   Layers,
+  ArrowLeftRight,
+  Workflow,
+  Database,
+  Box,
   Upload,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
 export const PROMPT_CARD_ICON_MAP: Record<PromptCardIconId, LucideIcon> = {
-  server: Server,
-  "git-branch": GitBranch,
-  "git-merge": GitMerge,
+  server: Layers,
+  "git-branch": ArrowLeftRight,
+  "git-merge": Workflow,
   database: Database,
-  layers: Layers,
+  layers: Box,
   upload: Upload,
-  sparkles: Sparkles,
+  sparkles: Layers,
 };
 
 export const CHAT_EMPTY_STATE_STRINGS: ChatEmptyStateStrings = {
   heading: "What would you like to diagram?",
-  subtitle: "Choose a starting point or describe your own below.",
+  subtitle: "Try one of these examples or describe your own below.",
   uploadTitle: "Upload Code",
   uploadDescription: "Generate architecture from your repo",
 };
