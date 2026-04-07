@@ -27,7 +27,7 @@ interface ChatInterfaceProps {
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
   /** Prompt cards empty state: submit prompt (optional icons) and open code upload */
-  onPromptSelect: (prompt: string, options?: { enableIcons?: boolean }) => void;
+  onPromptSelect: (prompt: string) => void;
   /** First-time onboarding only; false once user has any diagram-linked conversation (see countUserDiagramLinkedConversations) */
   showWelcomePromptCards?: boolean;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams

@@ -18,8 +18,6 @@ export interface PromptCardDefinition {
   description: string;
   prompt: string;
   iconId: PromptCardIconId;
-  /** When true, parent should enable diagram icons before sending */
-  enableIcons?: boolean;
   /** When true, card is shown on narrow viewports (under 768px); desktop shows all cards */
   includeOnNarrowViewport?: boolean;
 }
@@ -37,7 +35,7 @@ export interface ChatEmptyStateUiConfig {
 }
 
 export interface ChatEmptyStateProps {
-  onPromptSelect: (prompt: string, options?: { enableIcons?: boolean }) => void;
+  onPromptSelect: (prompt: string) => void;
   onCodeUpload: () => void;
   showCodeUpload?: boolean;
 }

@@ -45,7 +45,6 @@ export const PROMPT_CARD_DEFINITIONS: PromptCardDefinition[] = [
     iconId: "server",
     prompt:
       "Create diagram for React Frontend talks to Node API. API uses Redis and Postgres. Everything runs in Docker",
-    enableIcons: true,
     includeOnNarrowViewport: true,
   },
   {

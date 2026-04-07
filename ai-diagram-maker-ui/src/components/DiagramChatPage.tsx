@@ -1277,10 +1277,8 @@ export default function DiagramChatPage({
   }, [chat, handleUserPromptTracking, revisionViewer]);
 
   const handlePromptCardSelect = useCallback(
-    (prompt: string, options?: { enableIcons?: boolean }) => {
-      if (options?.enableIcons) {
-        handleIconsToggle(true);
-      }
+    (prompt: string) => {
+      handleIconsToggle(true);
       if (!revisionViewer.isViewingLatest) {
         revisionViewer.resetToLatest();
       }
