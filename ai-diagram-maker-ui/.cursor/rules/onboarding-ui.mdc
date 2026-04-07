@@ -8,13 +8,14 @@ alwaysApply: false
 
 ## Phase 1 — Prompt cards
 
-- Render **only** when `messages.length === 0` inside the chat messages scroll area (`ChatInterface`), above `messages.map`.
+- Render **only** when `messages.length === 0` **and** `showWelcomePromptCards` is true inside the chat messages scroll area (`ChatInterface`), above `messages.map`.
+- **First diagram only (per user):** `Users.welcomePromptCardsCompletedAt` in Postgres (set in `saveDiagramAndRevisionAndConversationAction` via `markWelcomePromptCardsCompletedIfNeeded` in [`src/prisma/userFunctions.ts`](src/prisma/userFunctions.ts)). [`src/app/diagram/[id]/page.tsx`](src/app/diagram/[id]/page.tsx) loads `isWelcomePromptCardsCompletedForUser` and passes `welcomePromptCardsCompleted` → `DiagramChatPage` → `showWelcomePromptCards`. After save, `welcomePromptCardsJustCompleted` from the action toggles local state off without full reload. Survives cleared site data (unlike `localStorage`).
 - Component: `ChatEmptyState` (`src/components/chat/ChatEmptyState.tsx`). Types: `src/types/welcome-prompt-cards.ts`. Copy + definitions + icon map: `src/lib/constants/welcome-prompt-cards.catalog.ts`. Props: `onPromptSelect(prompt, { enableIcons? })`, `onCodeUpload`, `showCodeUpload` (mirror `ModernChatInput` code-upload visibility).
 - **Submit path:** use `chat.append({ role: 'user', content: prompt })` from `useChatInterface`, not `setInput` + form submit. Parent must also call `handleUserPromptTracking(prompt)` and, if needed, `revisionViewer.resetToLatest()` (same as `handleSubmit`).
 - **System Architecture** card sets `enableIcons: true`; parent calls `handleIconsToggle(true)` before `append` so `iconsEnabledRef` is correct synchronously.
 - **Narrow (viewport under 768px):** show only System Architecture, Login Flowchart, ER Diagram, plus Upload (use `matchMedia` with `BREAKPOINTS.MD`). Wider: all five prompt cards + Upload. Card grid is **two columns** at all breakpoints (`grid-cols-2`, tighter `gap`/`p` on small screens).
 - Upload card: `border-dashed`, calls `onCodeUpload` only (no text prompt).
-- Cards never return after first message — no localStorage for Phase 1.
+- Cards stay off for that user after the first successful `saveDiagramAndRevisionAndConversationAction` (chat + conversation row), not only “after first message in this diagram.”
 
 ## Phase 2 — Coach marks (when implemented)
 

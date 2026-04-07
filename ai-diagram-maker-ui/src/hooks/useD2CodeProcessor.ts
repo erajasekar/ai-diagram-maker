@@ -67,7 +67,7 @@ interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
     revisionOnly?: boolean,
     compilationError?: string | null,
     uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
-  ) => Promise<void>;
+  ) => Promise<{ welcomePromptCardsJustCompleted?: boolean } | undefined>;
   // Diagram management
   currentDiagramId: string;
   currentDiagramRevisionId: string;
@@ -188,7 +188,7 @@ export const useD2CodeProcessor = ({
     revisionOnly: boolean = false,
     compilationError?: string | null,
     uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
-  ) => {
+  ): Promise<{ welcomePromptCardsJustCompleted?: boolean } | undefined> => {
     // Get current iconsEnabled value from ref
     const iconsEnabled = iconsEnabledRef?.current || false;
 
@@ -198,8 +198,7 @@ export const useD2CodeProcessor = ({
 
       // Ensure workspaceId is provided - this should never happen with proper UI flow
       if (!currentWorkspaceId) {
-
-        return;
+        return undefined;
       }
 
       // Extract metadata from the message if available
@@ -250,6 +249,7 @@ export const useD2CodeProcessor = ({
           latestSavedRevisionIdRef.current = latestRevision.id; // Track latest saved revision
 
         }
+        return undefined;
       } else {
 
         const code2PromptMetadata = code2PromptMetadataRef?.current;
@@ -343,11 +343,18 @@ export const useD2CodeProcessor = ({
               await CreditSyncService.syncAfterCreditConsumption(result.data.conversation.creditsConsumed);
             }
           }
+
+          return {
+            welcomePromptCardsJustCompleted:
+              result.data.welcomePromptCardsJustCompleted === true,
+          };
         }
+        return undefined;
       }
     } catch {
       // Error saving diagram
     }
+    return undefined;
   }, [currentWorkspaceIdRef, code2PromptMetadataRef, iconsEnabledRef, colorThemeIdForSaveRef, colorThemeRef]);
 
   // Function to render D2 code using client-side terrastruct/d2 (optimized for streaming)

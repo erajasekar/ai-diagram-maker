@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
 import { getDiagramAction } from '@/app/actions/diagram-actions'
+import { isWelcomePromptCardsCompletedForUser } from '@/prisma/userFunctions'
 import DiagramChatPage from '@/components/DiagramChatPage'
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
 
@@ -16,6 +17,8 @@ export default async function DiagramPage(props: DiagramPageProps) {
     redirect('/login')
   }
 
+  const welcomePromptCardsCompleted = await isWelcomePromptCardsCompletedForUser(user.id)
+
   // Handle "new" diagram case
   if (params.id === 'new') {
     return (
@@ -23,7 +26,10 @@ export default async function DiagramPage(props: DiagramPageProps) {
         showBackButton={true}
         backHref="/dashboard"
       >
-        <DiagramChatPage diagramId="new" />
+        <DiagramChatPage
+          diagramId="new"
+          welcomePromptCardsCompleted={welcomePromptCardsCompleted}
+        />
       </AuthenticatedLayout>
     )
   }
@@ -44,6 +50,7 @@ export default async function DiagramPage(props: DiagramPageProps) {
       <DiagramChatPage 
         diagramId={params.id}
         initialDiagram={result.data}
+        welcomePromptCardsCompleted={welcomePromptCardsCompleted}
       />
     </AuthenticatedLayout>
   )

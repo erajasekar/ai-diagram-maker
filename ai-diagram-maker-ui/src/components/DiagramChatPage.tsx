@@ -29,7 +29,7 @@ import { extractNodeIcon } from '@/lib/d2-parser/icon-replacer';
 import { hasChildren } from '@/lib/services/icon-shape-optimizer';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
-import { type ViewMode } from '@/lib/diagram-types';
+import { D2CodeSource, type ViewMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
@@ -61,6 +61,7 @@ import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, get
 import { config } from '@/lib/config';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
+import type { CustomUIMessage } from '@/types/message-metadata';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -73,7 +74,11 @@ import {
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 
-export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramChatPageProps) {
+export default function DiagramChatPage({
+  diagramId,
+  initialDiagram,
+  welcomePromptCardsCompleted,
+}: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   const [showRevertConfirmation, setShowRevertConfirmation] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -364,6 +369,43 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     }
   }, [revisionViewer.isViewingLatest, d2Processor]);
 
+  const [welcomePromptsEnabled, setWelcomePromptsEnabled] = useState(
+    () => !welcomePromptCardsCompleted
+  );
+
+  useEffect(() => {
+    setWelcomePromptsEnabled(!welcomePromptCardsCompleted);
+  }, [welcomePromptCardsCompleted]);
+
+  const saveDiagramWithWelcomeTracking = useCallback(
+    async (
+      d2Code: string,
+      message: CustomUIMessage,
+      userPrompt: string,
+      source: D2CodeSource,
+      workspaceId?: string,
+      revisionOnly?: boolean,
+      compilationError?: string | null,
+      uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null
+    ) => {
+      const outcome = await d2Processor.saveDiagramToDatabase(
+        d2Code,
+        message,
+        userPrompt,
+        source,
+        workspaceId,
+        revisionOnly,
+        compilationError,
+        uploadedFiles
+      );
+
+      if (outcome?.welcomePromptCardsJustCompleted) {
+        setWelcomePromptsEnabled(false);
+      }
+    },
+    [d2Processor.saveDiagramToDatabase]
+  );
+
   // Initialize chat interface hook
   const chat = useChatInterface({
     currentD2CodeRef,
@@ -375,7 +417,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     },
     onRenderD2: d2Processor.renderD2WithTerrastruct,
     onCompileD2: d2Processor.compileD2Code,
-    onSaveDiagram: d2Processor.saveDiagramToDatabase,
+    onSaveDiagram: saveDiagramWithWelcomeTracking,
     onSetStreamingState: (state) => {
       if (state.streamingD2Code !== undefined) d2Processor.setStreamingD2Code(state.streamingD2Code);
       if (state.isStreamingD2 !== undefined) d2Processor.setIsStreamingD2(state.isStreamingD2);
@@ -1528,6 +1570,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                       onTriggerFileInput={chat.triggerFileInput}
                       onTriggerCodeUpload={handleTriggerCodeUpload}
                       onPromptSelect={handlePromptCardSelect}
+                      showWelcomePromptCards={welcomePromptsEnabled}
                       showCodeUpload={!d2Processor.currentDiagramId}
                       iconsEnabled={iconsEnabled}
                       onIconsToggle={handleIconsToggle}

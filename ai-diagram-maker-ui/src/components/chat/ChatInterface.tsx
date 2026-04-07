@@ -28,6 +28,8 @@ interface ChatInterfaceProps {
   onTriggerCodeUpload: () => void;
   /** Prompt cards empty state: submit prompt (optional icons) and open code upload */
   onPromptSelect: (prompt: string, options?: { enableIcons?: boolean }) => void;
+  /** First-time onboarding only; false after user completes first LLM diagram (Users.welcomePromptCardsCompletedAt) */
+  showWelcomePromptCards?: boolean;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams
   // Diagram type for prompt enhancement (default "auto" = no enhancement)
   diagramType?: string;
@@ -53,6 +55,7 @@ export const ChatInterface = ({
   onTriggerFileInput,
   onTriggerCodeUpload,
   onPromptSelect,
+  showWelcomePromptCards = true,
   showCodeUpload = true,
   diagramType = "auto",
   onDiagramTypeChange,
@@ -65,7 +68,7 @@ export const ChatInterface = ({
     <div className="flex flex-col h-full">
       {/* Messages Area - Scrollable */}
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-        {messages.length === 0 && (
+        {messages.length === 0 && showWelcomePromptCards && (
           <ChatEmptyState
             onPromptSelect={onPromptSelect}
             onCodeUpload={onTriggerCodeUpload}

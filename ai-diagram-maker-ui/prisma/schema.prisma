@@ -19,6 +19,8 @@ model Users {
   createdAt           DateTime              @default(now()) @db.Timestamptz(6)
   updatedAt           DateTime              @default(now()) @db.Timestamptz(6)
   emailVerified       DateTime?
+  /// Set once when the user completes their first chat-originated diagram save (welcome prompt cards).
+  welcomePromptCardsCompletedAt DateTime? @db.Timestamptz(6)
   userPlan            UserPlan?
   UserOnboarding      UserOnboarding[]
   workspaces          Workspace[]

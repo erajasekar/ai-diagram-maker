@@ -30,7 +30,7 @@ interface UseChatInterfaceProps {
   onStreamingD2Code: (d2Code: string) => void;
   onRenderD2: (d2Code: string) => Promise<void>;
   onCompileD2: (d2Code: string, isFromLLM: boolean) => Promise<string | null>;
-  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null, uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null) => Promise<void>;
+  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null, uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null) => Promise<void | { welcomePromptCardsJustCompleted?: boolean } | undefined>;
   onSetStreamingState: (state: {
     streamingD2Code?: string;
     isStreamingD2?: boolean;
