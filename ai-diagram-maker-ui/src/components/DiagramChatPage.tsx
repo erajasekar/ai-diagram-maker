@@ -1284,7 +1284,10 @@ export default function DiagramChatPage({
         revisionViewer.resetToLatest();
       }
       handleUserPromptTracking(prompt);
-      void chat.append({ role: "user", content: prompt });
+      void chat.append(
+        { role: "user", content: prompt },
+        { usePredefinedWelcomePrompt: true }
+      );
     },
     [
       chat.append,

@@ -69,7 +69,10 @@ interface UseChatInterfaceReturn {
   handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   removeFile: (index: number) => void;
   triggerFileInput: () => void;
-  append: (message: { role: "user"; content: string }) => Promise<void>;
+  append: (
+    message: { role: "user"; content: string },
+    options?: { usePredefinedWelcomePrompt?: boolean }
+  ) => Promise<void>;
   appendUserMessage: (content: string) => void;
   appendAssistantMessageStreaming: (content: string, options?: { intervalMs?: number; linesPerTick?: number }) => void;
   clearMessages: () => void;
@@ -193,7 +196,8 @@ export const useChatInterface = ({
         workspaceId: currentWorkspaceIdRef?.current,
         colorTheme: effectiveColorThemeRef.current,
         colorMode: colorModeRef.current,
-        diagramType: diagramTypeRef.current === 'auto' ? undefined : diagramTypeRef.current,
+        diagramType:
+          diagramTypeRef.current === "auto" ? undefined : diagramTypeRef.current,
       }),
     }),
     onFinish: async ({ message }) => {
@@ -509,10 +513,13 @@ export const useChatInterface = ({
 
     startTaskProgress(tasks);
 
-    sendMessage({
-      text: input,
-      files: files
-    });
+    sendMessage(
+      {
+        text: input,
+        files: files,
+      },
+      { body: { usePredefinedWelcomePrompt: false } }
+    );
 
     setInput("");
     setFiles(undefined);
@@ -521,23 +528,37 @@ export const useChatInterface = ({
     }
   }, [input, files, sendMessage, startTaskProgress]);
 
-  const append = useCallback(async (message: { role: "user"; content: string }) => {
-    // Initialize task progress tracking
-    const tasks: TaskStage[] = [
-      { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
-    ];
+  const append = useCallback(
+    async (
+      message: { role: "user"; content: string },
+      options?: { usePredefinedWelcomePrompt?: boolean }
+    ) => {
+      // Initialize task progress tracking
+      const tasks: TaskStage[] = [
+        { id: "generate", label: "Generating diagram...", status: "in-progress" },
+      ];
 
-    if (readIconsEnabled()) {
-      tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
-    }
+      if (readIconsEnabled()) {
+        tasks.push({ id: "icons", label: "Adding icons...", status: "pending" });
+      }
 
-    startTaskProgress(tasks);
+      startTaskProgress(tasks);
 
-    sendMessage({
-      role: "user",
-      parts: [{ type: "text", text: message.content }]
-    });
-  }, [sendMessage, startTaskProgress]);
+      sendMessage(
+        {
+          role: "user",
+          parts: [{ type: "text", text: message.content }],
+        },
+        {
+          body: {
+            usePredefinedWelcomePrompt:
+              options?.usePredefinedWelcomePrompt === true,
+          },
+        }
+      );
+    },
+    [sendMessage, startTaskProgress]
+  );
 
   const appendAssistantMessageStreaming = useCallback((content: string, options?: { intervalMs?: number; linesPerTick?: number }) => {
     const id = globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
