@@ -3,6 +3,7 @@ import { getUser } from '@/lib/auth'
 import { getDiagramAction } from '@/app/actions/diagram-actions'
 import DiagramChatPage from '@/components/DiagramChatPage'
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
+import { getUserSavedDiagramCount } from '@/prisma/userFunctions'
 
 interface DiagramPageProps {
   params: Promise<{ id: string }>
@@ -16,6 +17,8 @@ export default async function DiagramPage(props: DiagramPageProps) {
     redirect('/login')
   }
 
+  const savedDiagramCount = await getUserSavedDiagramCount(user.id)
+
   // Handle "new" diagram case
   if (params.id === 'new') {
     return (
@@ -23,7 +26,7 @@ export default async function DiagramPage(props: DiagramPageProps) {
         showBackButton={true}
         backHref="/dashboard"
       >
-        <DiagramChatPage diagramId="new" />
+        <DiagramChatPage diagramId="new" savedDiagramCount={savedDiagramCount} />
       </AuthenticatedLayout>
     )
   }
@@ -44,6 +47,7 @@ export default async function DiagramPage(props: DiagramPageProps) {
       <DiagramChatPage 
         diagramId={params.id}
         initialDiagram={result.data}
+        savedDiagramCount={savedDiagramCount}
       />
     </AuthenticatedLayout>
   )

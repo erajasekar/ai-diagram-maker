@@ -92,6 +92,7 @@ export function DiagramEditorSidebar({
           <Tooltip>
             <TooltipTrigger asChild>
               <ToolbarButton
+                id="onboarding-sidebar-convert-mermaid"
                 onClick={() => void onConvertMermaid?.()}
                 aria-label="Convert to Mermaid"
                 className={cn(

@@ -38,6 +38,8 @@ export interface PublishControlProps {
   onUnpublish?: () => Promise<void>;
   buttonClassName?: string;
   iconClassName?: string;
+  /** Coach marks: header has two instances; suffixed ids avoid duplicates. */
+  onboardingLayout?: "mobile" | "desktop";
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -61,6 +63,7 @@ export function PublishControl({
   onUnpublish,
   buttonClassName,
   iconClassName,
+  onboardingLayout,
 }: PublishControlProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -124,6 +127,11 @@ export function PublishControl({
             <Button
               variant="ghost"
               size="icon"
+              id={
+                onboardingLayout
+                  ? `onboarding-publish-${onboardingLayout}`
+                  : undefined
+              }
               className={cn(
                 buttonClassName,
                 isPublished && "text-primary"

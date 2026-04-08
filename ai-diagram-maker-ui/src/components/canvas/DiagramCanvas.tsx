@@ -194,7 +194,11 @@ export const DiagramCanvasHeader = ({
     !!onFontSizeChange
   );
 
-  const renderPublishControl = (opts: { buttonClassName?: string; iconClassName?: string }) => (
+  const renderPublishControl = (opts: {
+    buttonClassName?: string;
+    iconClassName?: string;
+    onboardingLayout?: "mobile" | "desktop";
+  }) => (
     <PublishControl
       compiledSvg={compiledSvg}
       isPublished={isPublished}
@@ -206,6 +210,7 @@ export const DiagramCanvasHeader = ({
       onUnpublish={onUnpublish}
       buttonClassName={opts.buttonClassName}
       iconClassName={opts.iconClassName}
+      onboardingLayout={opts.onboardingLayout}
     />
   );
 
@@ -230,6 +235,7 @@ export const DiagramCanvasHeader = ({
               selectedLook={selectedLook}
               onLookChange={onLookChange}
               onFontSizeChange={onFontSizeChange}
+              onboardingLayout="mobile"
             />
           )}
 
@@ -263,7 +269,11 @@ export const DiagramCanvasHeader = ({
                 </TooltipTrigger>
                 <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
               </Tooltip>
-              {renderPublishControl({ buttonClassName: "h-8 w-8", iconClassName: "w-3.5 h-3.5" })}
+              {renderPublishControl({
+                buttonClassName: "h-8 w-8",
+                iconClassName: "w-3.5 h-3.5",
+                onboardingLayout: "mobile",
+              })}
               {compiledSvg && (
                 <>
                   <ExportMenu
@@ -271,6 +281,7 @@ export const DiagramCanvasHeader = ({
                     onExportPng={onExportPng}
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
+                    onboardingLayout="mobile"
                   />
                   {onFullscreen && (
                     <Tooltip>
@@ -314,6 +325,7 @@ export const DiagramCanvasHeader = ({
               selectedLook={selectedLook}
               onLookChange={onLookChange}
               onFontSizeChange={onFontSizeChange}
+              onboardingLayout="desktop"
             />
           )}
         </div>
@@ -347,7 +359,10 @@ export const DiagramCanvasHeader = ({
                 </TooltipTrigger>
                 <TooltipContent side="bottom"><p>Copy D2 code</p></TooltipContent>
               </Tooltip>
-              {renderPublishControl({ iconClassName: "w-4 h-4" })}
+              {renderPublishControl({
+                iconClassName: "w-4 h-4",
+                onboardingLayout: "desktop",
+              })}
               {compiledSvg && (
                 <>
                   <ExportMenu
@@ -355,6 +370,7 @@ export const DiagramCanvasHeader = ({
                     onExportPng={onExportPng}
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
+                    onboardingLayout="desktop"
                   />
                   {onFullscreen && (
                     <Tooltip>

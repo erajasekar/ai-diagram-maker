@@ -31,4 +31,6 @@ export interface DiagramTypeSelectorProps {
   onChange: (value: string) => void;
   disabled?: boolean;
   className?: string;
+  /** DOM id for onboarding coach marks */
+  triggerId?: string;
 }

@@ -39,6 +39,8 @@ const DEFAULT_CONNECTION_FONT_SIZE = "14";
 interface FontSizeToolbarPickerProps {
     currentD2Code: string;
     onFontSizeChange: (nodeFontSize: string | null, connectionFontSize: string | null) => void;
+    /** DOM id for onboarding coach marks (scoped per responsive toolbar instance). */
+    fontSizeTriggerId?: string;
 }
 
 function PresetRow({
@@ -101,6 +103,7 @@ function PresetRow({
 export function FontSizeToolbarPicker({
     currentD2Code,
     onFontSizeChange,
+    fontSizeTriggerId,
 }: FontSizeToolbarPickerProps) {
     const [nodeFontSize, setNodeFontSize] = useState(DEFAULT_NODE_FONT_SIZE);
     const [connectionFontSize, setConnectionFontSize] = useState(DEFAULT_CONNECTION_FONT_SIZE);
@@ -186,7 +189,7 @@ export function FontSizeToolbarPicker({
             <Tooltip>
                 <TooltipTrigger asChild>
                     <PopoverTrigger asChild>
-                        <ToolbarButton aria-label="Font size">
+                        <ToolbarButton aria-label="Font size" id={fontSizeTriggerId}>
                             <ALargeSmall className="size-4" />
                         </ToolbarButton>
                     </PopoverTrigger>

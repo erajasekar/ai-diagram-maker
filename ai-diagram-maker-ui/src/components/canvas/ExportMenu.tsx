@@ -27,6 +27,8 @@ interface ExportMenuProps {
   onExportMermaid?: () => void | Promise<void>;
   variant?: "ghost" | "default" | "outline";
   size?: "sm" | "default" | "icon";
+  /** Header renders two menus (mobile/desktop); scoped ids avoid duplicate DOM ids. Omit for secondary instances (e.g. fullscreen). */
+  onboardingLayout?: "mobile" | "desktop";
 }
 
 /**
@@ -40,7 +42,8 @@ export const ExportMenu = ({
   onExportDrawio,
   onExportMermaid,
   variant = "ghost",
-  size = "sm"
+  size = "sm",
+  onboardingLayout,
 }: ExportMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -68,7 +71,15 @@ export const ExportMenu = ({
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button variant={variant} size={size}>
+            <Button
+              variant={variant}
+              size={size}
+              id={
+                onboardingLayout
+                  ? `onboarding-export-${onboardingLayout}`
+                  : undefined
+              }
+            >
               <Download className="w-4 h-4 mr-1" />
               <ChevronDown className="w-3 h-3" />
             </Button>

@@ -23,6 +23,7 @@ export function DiagramTypeSelector({
   onChange,
   disabled = false,
   className,
+  triggerId,
 }: DiagramTypeSelectorProps) {
   const selectedLabel =
     CHAT_DIAGRAM_TYPE_OPTIONS.find((opt) => opt.value === value)?.label ?? "Auto";
@@ -37,6 +38,7 @@ export function DiagramTypeSelector({
               type="button"
               variant="ghost"
               size="sm"
+              id={triggerId}
               disabled={disabled}
               className={cn(
                 "h-8 w-8 p-0 rounded-full transition-all duration-200",

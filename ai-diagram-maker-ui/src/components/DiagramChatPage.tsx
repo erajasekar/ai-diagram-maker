@@ -61,6 +61,7 @@ import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, get
 import { config } from '@/lib/config';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
+import { OnboardingCoachMarks } from '@/components/onboarding/OnboardingCoachMarks';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -73,7 +74,11 @@ import {
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 
-export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramChatPageProps) {
+export default function DiagramChatPage({
+  diagramId,
+  initialDiagram,
+  savedDiagramCount,
+}: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
   const [showRevertConfirmation, setShowRevertConfirmation] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -305,6 +310,41 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     svgWrapperRef
   });
 
+  const coachMarkDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasLaunchedCoachMarksRef = useRef(false);
+  const [runCoachMarks, setRunCoachMarks] = useState(false);
+
+  const endCoachMarks = useCallback(() => setRunCoachMarks(false), []);
+
+  const releaseCoachMarkLaunch = useCallback(() => {
+    hasLaunchedCoachMarksRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (coachMarkDelayRef.current) clearTimeout(coachMarkDelayRef.current);
+    };
+  }, []);
+
+  const onDiagramRenderedForChat = useCallback(() => {
+    zoomControls.fitToPage();
+    if (hasLaunchedCoachMarksRef.current) return;
+    // No extra DB column: show tour only for users who have never saved a diagram yet.
+    if (savedDiagramCount > 0) return;
+    if (typeof window === 'undefined') return;
+    hasLaunchedCoachMarksRef.current = true;
+    coachMarkDelayRef.current = setTimeout(() => {
+      coachMarkDelayRef.current = null;
+      // After generation, chat hook switches to code view — that unmounts ModernChatInput (icons/attach).
+      // Coach steps 1–2 target chat; restore chat + (on small screens) the chat panel before Joyride runs.
+      setViewMode('chat');
+      if (isMobileViewport()) {
+        setMobileView('chat');
+      }
+      setRunCoachMarks(true);
+    }, 800);
+  }, [zoomControls.fitToPage, savedDiagramCount]);
+
   // Track the node id for which the icon was most recently updated.
   // When a node's icon is updated we hide the "Change icon" button for that
   // node. It will re-appear when the user selects/clicks another node.
@@ -386,10 +426,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
     lastUserPromptRef,
     viewMode,
     onViewModeChange: setViewMode,
-    onDiagramRendered: () => {
-      // Automatically fit diagram to screen after LLM response completes
-      zoomControls.fitToPage();
-    },
+    onDiagramRendered: onDiagramRenderedForChat,
     iconsEnabled,
     // DB-tracked theme id — null for new/legacy diagrams; onColorThemeSet sets it after first save
     colorTheme: diagramColorThemeId,
@@ -1563,7 +1600,7 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
                 onRevertRevision={handleRevertRevision}
                 isReverting={revisionViewer.isReverting}
                 onFontSizeChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleFontSizeChange : undefined}
-                colorTheme={diagramColorThemeId}
+                colorTheme={diagramColorThemeId ?? selectedColorTheme}
                 diagramColorMode={diagramColorMode}
                 onColorThemeApply={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleColorThemeApply : undefined}
                 onDirectionChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleDirectionChange : undefined}
@@ -1794,6 +1831,12 @@ export default function DiagramChatPage({ diagramId, initialDiagram }: DiagramCh
         <OpenDiagramDialog
           open={openDiagramDialogOpen}
           onOpenChange={setOpenDiagramDialogOpen}
+        />
+
+        <OnboardingCoachMarks
+          run={runCoachMarks}
+          onRunEnd={endCoachMarks}
+          onTargetsUnavailable={releaseCoachMarkLaunch}
         />
       </>
     </DiagramThemeProvider>

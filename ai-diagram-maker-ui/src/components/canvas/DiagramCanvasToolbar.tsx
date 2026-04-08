@@ -79,6 +79,7 @@ export function DiagramCanvasToolbar({
     selectedLook = DEFAULT_LOOK_MODE,
     onLookChange,
     onFontSizeChange,
+    onboardingLayout,
 }: DiagramCanvasToolbarProps) {
     const showColorThemePicker = !!colorTheme && colorTheme !== "none" && !!onColorThemeApply;
     const currentDirection = parseD2Direction(currentD2Code);
@@ -114,6 +115,11 @@ export function DiagramCanvasToolbar({
                                         onChange={(themeId) => onColorThemeApply!(themeId, diagramColorMode)}
                                         diagramColorMode={diagramColorMode}
                                         onDiagramColorModeChange={(mode) => onColorThemeApply!(colorTheme!, mode)}
+                                        paletteTriggerId={
+                                            onboardingLayout
+                                                ? `onboarding-color-theme-${onboardingLayout}`
+                                                : undefined
+                                        }
                                     />
                                 </div>
                             </TooltipTrigger>
@@ -132,6 +138,11 @@ export function DiagramCanvasToolbar({
                                     <PopoverTrigger asChild>
                                         <ToolbarButton
                                             aria-label={`Layout direction: ${D2_DIRECTION_LABELS[currentDirection]}`}
+                                            id={
+                                                onboardingLayout
+                                                    ? `onboarding-direction-${onboardingLayout}`
+                                                    : undefined
+                                            }
                                         >
                                             <CurrentDirectionIcon className="size-4" />
                                         </ToolbarButton>
@@ -195,6 +206,11 @@ export function DiagramCanvasToolbar({
                                     <PopoverTrigger asChild>
                                         <ToolbarButton
                                             aria-label={`Layout engine: ${D2_LAYOUT_LABELS[selectedLayoutEngine]}`}
+                                            id={
+                                                onboardingLayout
+                                                    ? `onboarding-layout-engine-${onboardingLayout}`
+                                                    : undefined
+                                            }
                                         >
                                             <CurrentLayoutIcon className="size-4" />
                                         </ToolbarButton>
@@ -260,6 +276,11 @@ export function DiagramCanvasToolbar({
                                     <PopoverTrigger asChild>
                                         <ToolbarButton
                                             aria-label={`Look: ${D2_LOOK_LABELS[selectedLook]}`}
+                                            id={
+                                                onboardingLayout
+                                                    ? `onboarding-look-${onboardingLayout}`
+                                                    : undefined
+                                            }
                                         >
                                             <CurrentLookIcon className="size-4" />
                                         </ToolbarButton>
@@ -324,6 +345,11 @@ export function DiagramCanvasToolbar({
                         <FontSizeToolbarPicker
                             currentD2Code={currentD2Code}
                             onFontSizeChange={onFontSizeChange}
+                            fontSizeTriggerId={
+                                onboardingLayout
+                                    ? `onboarding-font-size-${onboardingLayout}`
+                                    : undefined
+                            }
                         />
                     </>
                 )}

@@ -92,6 +92,8 @@ export interface DiagramCanvasToolbarProps {
     selectedLook?: D2LookMode;
     /** Called when the user picks a different look mode */
     onLookChange?: (look: D2LookMode) => void;
+    /** When set, coach-mark targets use suffixed ids so mobile/desktop duplicate toolbars stay unique. */
+    onboardingLayout?: 'mobile' | 'desktop';
 }
 
 export interface DiagramCanvasHeaderProps {

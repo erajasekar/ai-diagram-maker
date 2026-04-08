@@ -168,203 +168,51 @@ npm install react-joyride
 
 ### Trigger condition
 
-Coach marks fire **once**, after the first diagram the user has ever created finishes rendering (i.e., SVG is non-null for the first time).
+Coach marks fire after the diagram **SVG first renders** on the diagram chat page (`onDiagramRendered`), with a short delay (~800ms) so the layout settles.
 
-Persistence: store completion in `localStorage` with key `onboarding_coach_marks_v1`. Check on mount — if key exists and value is `"done"`, skip entirely.
+**Eligibility (server, no `localStorage`, no extra user column):** The diagram page loads **`getUserSavedDiagramCount(userId)`** — count of `Diagram` rows in workspaces owned by that user. The tour is **not** armed when **`savedDiagramCount > 0`**. Only users who have **never saved a diagram** (`count === 0`) may see the tour when the first SVG renders on that visit.
 
-```ts
-// On DiagramChatPage mount
-const hasSeenCoachMarks = localStorage.getItem('onboarding_coach_marks_v1') === 'done';
+**Note:** Finishing or skipping the tour is **not** persisted, but once the user saves a diagram the count is no longer zero, so the tour does not run on later visits.
 
-// After first diagram renders
-if (!hasSeenCoachMarks) {
-  setRunCoachMarks(true);
-}
+**Fallback:** If the user closes the tab before any SVG renders, nothing runs until the next session when a diagram compiles successfully.
 
-// On tour complete/skip
-localStorage.setItem('onboarding_coach_marks_v1', 'done');
-```
+### DOM / layout (why some steps were missing)
 
-**Fallback for users who never create a diagram in session 1:** The trigger fires on `firstDiagramEver === true` — determined by checking if `messages` went from 0 to >0 and a valid SVG was produced. If the user closes the tab before that happens, the localStorage key is never written, so the tour fires on their next diagram creation.
+- **Chat targets (icons, attach):** After a successful generation, `useChatInterface` switches the middle panel to **code** view, which **unmounts** `ChatInterface` / `ModernChatInput`. Those buttons have no `id` in the tree until the user is back in **chat** view. Before starting Joyride, `DiagramChatPage` sets **`viewMode` to `chat`**. On viewports **&lt; lg**, it also sets **`mobileView` to `chat`** so the chat column is not `hidden` (otherwise the spotlight can target nodes that are not visible).
+- **Color theme:** The toolbar hides the palette when `colorTheme` is null (new diagram before DB theme id). The header passes **`diagramColorThemeId ?? selectedColorTheme`** so the picker matches the user’s effective theme and the coach step can target `#onboarding-color-theme-*`.
+- **Convert to Mermaid:** The **export** menu step mentions Mermaid (and Draw.io) among formats; the **last** step (`#onboarding-sidebar-convert-mermaid`, desktop only) highlights converting to Mermaid via the sidebar — hidden on &lt; `lg`, so that sidebar step is skipped on small screens.
+- **Toolbar targets** use `-mobile` / `-desktop` suffixes where the header renders two toolbars (see `buildCoachMarkSteps`).
 
-### The 6 Coach Mark steps
+### Coach mark steps (canonical list)
 
-These are the features with the highest wow-factor that are invisible without guidance. Steps are kept concise to minimise fatigue.
+Source of truth for titles, body copy, order, and selectors: **`src/lib/constants/onboarding-coach-marks.ts`** (`buildCoachMarkSteps`).
 
-**Step 1 — Icon Toggle (in `ModernChatInput`)**
+| # | Area | Target id (pattern) |
+|---|------|---------------------|
+| 1 | Chat input | `#onboarding-icons-toggle` |
+| 2 | Chat input | `#onboarding-code-upload` (repo / code upload) |
+| 3 | Chat input | `#onboarding-diagram-type` (`DiagramTypeSelector`) |
+| 4 | Chat input | `#onboarding-attach-file` |
+| 5 | Toolbar | `#onboarding-color-theme-mobile` / `…-desktop` |
+| 6 | Toolbar | `#onboarding-direction-mobile` / `…-desktop` |
+| 7 | Toolbar | `#onboarding-layout-engine-mobile` / `…-desktop` |
+| 8 | Toolbar | `#onboarding-look-mobile` / `…-desktop` |
+| 9 | Toolbar | `#onboarding-font-size-mobile` / `…-desktop` |
+| 10 | Canvas header | `#onboarding-publish-mobile` / `…-desktop` (`PublishControl`) |
+| 11 | Canvas header | `#onboarding-export-mobile` / `…-desktop` (`ExportMenu`) — copy mentions SVG, PNG, Draw.io, Mermaid |
+| 12 | Left sidebar | `#onboarding-sidebar-convert-mermaid` (desktop; skipped if not in DOM) |
 
-Target: The `ImagePlus` button in `ModernChatInput`'s bottom controls bar.
-
-Add `id="onboarding-icons-toggle"` to that button element.
-
-```
-Title: "Add icons to your diagram"
-Body:  "Enable this before sending a prompt to automatically add
-        visual icons to shapes — great for cloud and system diagrams."
-Placement: top
-```
-
-**Step 2 — Attach Image or Document (in `ModernChatInput`)**
-
-Target: The file attachment / image upload button in `ModernChatInput`'s bottom controls bar.
-
-Add `id="onboarding-attach-file"` to that button element.
-
-```
-Title: "Attach an image or document"
-Body:  "Upload a screenshot, whiteboard photo, or document and the AI
-        will generate a diagram from it automatically."
-Placement: top
-```
-
-**Step 3 — Export (canvas header)**
-
-Target: The export button in `DiagramCanvasHeader` (PNG/Mermaid export).
-
-Add `id="onboarding-export"` to that button.
-
-```
-Title: "Export your diagram"
-Body:  "Download as PNG for presentations, or export as Mermaid
-        code to use in GitHub, Confluence, or Notion."
-Placement: bottom
-```
-
-**Step 4 — Increase Font Size (canvas toolbar)**
-
-Target: The font size control in `DiagramCanvasToolbar`.
-
-Add `id="onboarding-font-size"` to that control element.
-
-```
-Title: "Adjust the font size"
-Body:  "Make text larger or smaller across the entire diagram —
-        useful when preparing slides or sharing screenshots."
-Placement: bottom
-```
-
-**Step 5 — Change Color Theme (canvas toolbar)**
-
-Target: The color theme / palette picker button in `DiagramCanvasToolbar`.
-
-Add `id="onboarding-color-theme"` to that button.
-
-```
-Title: "Change the color theme"
-Body:  "Pick from a range of built-in color themes to match your
-        brand or presentation style — no manual styling required."
-Placement: bottom
-```
-
-**Step 6 — Convert to Mermaid (canvas header or export menu)**
-
-Target: The "Convert to Mermaid" button or menu item in `DiagramCanvasHeader`.
-
-Add `id="onboarding-convert-mermaid"` to that element.
-
-```
-Title: "Convert to Mermaid"
-Body:  "Export your diagram as Mermaid syntax to embed it directly
-        in GitHub READMEs, Confluence pages, or Notion docs."
-Placement: bottom
-```
+Steps whose targets are missing (e.g. sidebar on mobile, or controls hidden until code exists) are **filtered out** before the tour runs.
 
 ### Joyride configuration
 
-```tsx
-const steps: Step[] = [
-  {
-    target: '#onboarding-icons-toggle',
-    title: 'Add icons to your diagram',
-    content: 'Enable this before sending a prompt to automatically add visual icons to shapes — great for cloud and system diagrams.',
-    placement: 'top',
-    disableBeacon: true,
-  },
-  {
-    target: '#onboarding-attach-file',
-    title: 'Attach an image or document',
-    content: 'Upload a screenshot, whiteboard photo, or document and the AI will generate a diagram from it automatically.',
-    placement: 'top',
-    disableBeacon: true,
-  },
-  {
-    target: '#onboarding-export',
-    title: 'Export your diagram',
-    content: 'Download as PNG for presentations, or export as Mermaid code to use in GitHub, Confluence, or Notion.',
-    placement: 'bottom',
-    disableBeacon: true,
-  },
-  {
-    target: '#onboarding-font-size',
-    title: 'Adjust the font size',
-    content: 'Make text larger or smaller across the entire diagram — useful when preparing slides or sharing screenshots.',
-    placement: 'bottom',
-    disableBeacon: true,
-  },
-  {
-    target: '#onboarding-color-theme',
-    title: 'Change the color theme',
-    content: 'Pick from a range of built-in color themes to match your brand or presentation style — no manual styling required.',
-    placement: 'bottom',
-    disableBeacon: true,
-  },
-  {
-    target: '#onboarding-convert-mermaid',
-    title: 'Convert to Mermaid',
-    content: 'Export your diagram as Mermaid syntax to embed it directly in GitHub READMEs, Confluence pages, or Notion docs.',
-    placement: 'bottom',
-    disableBeacon: true,
-  },
-];
-
-<Joyride
-  steps={steps}
-  run={runCoachMarks}
-  continuous={true}
-  showProgress={true}
-  showSkipButton={true}
-  disableOverlayClose={false}
-  spotlightClicks={false}           // Don't let spotlight clicks bleed through — user should interact after the tour
-  callback={handleJoyrideCallback}
-  styles={{
-    options: {
-      primaryColor: 'var(--primary)',   // matches app theme
-      zIndex: 10000,
-    },
-    tooltip: {
-      borderRadius: '12px',
-      fontSize: '14px',
-    },
-    tooltipTitle: {
-      fontSize: '15px',
-      fontWeight: 600,
-    },
-    buttonNext: {
-      borderRadius: '8px',
-      padding: '8px 16px',
-    },
-    buttonSkip: {
-      color: 'var(--muted-foreground)',
-    },
-    spotlight: {
-      borderRadius: '8px',
-    },
-  }}
-/>
-```
+Implemented in **`src/components/onboarding/OnboardingCoachMarks.tsx`**: dynamic `import('react-joyride')` with `ssr: false`, `continuous`, `onEvent` for finish/skip, `skipBeacon: true` per step in `buildCoachMarkSteps`, and a short delay before resolving targets so chat/toolbar nodes are mounted.
 
 ### Callback handler
 
 ```tsx
-const handleJoyrideCallback = (data: CallBackProps) => {
-  const { status, type } = data;
-  const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
-
-  if (finishedStatuses.includes(status)) {
-    setRunCoachMarks(false);
-    localStorage.setItem('onboarding_coach_marks_v1', 'done');
-  }
-};
+// react-joyride v3: use `onEvent`; on FINISHED / SKIPPED call `setRunCoachMarks(false)`.
+// No persistence — eligibility next time is still driven by `savedDiagramCount` from the server.
 ```
 
 ### SSR safety (Next.js App Router)
@@ -394,34 +242,28 @@ const [runCoachMarks, setRunCoachMarks] = useState(false);
 const hasLaunchedCoachMarksRef = useRef(false);
 ```
 
-Trigger location — in the existing `onDiagramRendered` callback (or wherever SVG is first set to non-null):
+Trigger location — in the existing `onDiagramRendered` callback (or wherever SVG is first set to non-null). The diagram page passes **`savedDiagramCount`** from **`getUserSavedDiagramCount(userId)`** (see `src/prisma/userFunctions.ts`).
 
 ```tsx
-// Inside the effect/callback that fires when diagram SVG becomes available
+// Inside onDiagramRendered (after fitToPage)
 if (!hasLaunchedCoachMarksRef.current) {
-  const hasSeen = localStorage.getItem('onboarding_coach_marks_v1') === 'done';
-  if (!hasSeen) {
-    // Small delay so the canvas animation settles before spotlight appears
-    setTimeout(() => setRunCoachMarks(true), 800);
-    hasLaunchedCoachMarksRef.current = true;
-  }
+  if (savedDiagramCount > 0) return; // suppress tour once user has any saved diagram
+  hasLaunchedCoachMarksRef.current = true;
+  setTimeout(() => setRunCoachMarks(true), 800);
 }
 ```
 
 ---
 
-## ID attributes to add (summary)
+## ID attributes (summary)
 
-These `id` attributes need to be added to existing components so Joyride can target them. They are the only changes required to existing components for Phase 2.
-
-| Component | Element | ID to add |
-|-----------|---------|-----------|
-| `src/components/chat/ModernChatInput.tsx` | `ImagePlus` toggle button (~line 211) | `id="onboarding-icons-toggle"` |
-| `src/components/chat/ModernChatInput.tsx` | File/image attachment button | `id="onboarding-attach-file"` |
-| `src/components/canvas/DiagramCanvasHeader.tsx` or equivalent export button | Export button | `id="onboarding-export"` |
-| `src/components/canvas/DiagramCanvasToolbar.tsx` | Font size control | `id="onboarding-font-size"` |
-| `src/components/canvas/DiagramCanvasToolbar.tsx` | Color theme / palette picker button | `id="onboarding-color-theme"` |
-| `src/components/canvas/DiagramCanvasHeader.tsx` or export menu | Convert to Mermaid button/item | `id="onboarding-convert-mermaid"` |
+| Location | ID pattern |
+|----------|------------|
+| `ModernChatInput` | `onboarding-icons-toggle`, `onboarding-attach-file`, `onboarding-code-upload` |
+| `DiagramTypeSelector` (via prop) | `onboarding-diagram-type` |
+| `ExportMenu` trigger | `onboarding-export-mobile` / `onboarding-export-desktop` |
+| `DiagramCanvasToolbar` | `onboarding-font-size-*`, `onboarding-color-theme-*`, `onboarding-direction-*`, `onboarding-layout-engine-*`, `onboarding-look-*` |
+| `DiagramEditorSidebar` Mermaid control | `onboarding-sidebar-convert-mermaid` |
 
 ---
 
@@ -436,10 +278,14 @@ These `id` attributes need to be added to existing components so Joyride can tar
 | File | Change |
 |------|--------|
 | `src/components/chat/ChatInterface.tsx` | Add `onPromptSelect` prop; render `<ChatEmptyState>` when `messages.length === 0` |
-| `src/components/DiagramChatPage.tsx` | Pass `onPromptSelect` to `ChatInterface`; add `Joyride` component; add `runCoachMarks` state and trigger logic |
-| `src/components/chat/ModernChatInput.tsx` | Add `id="onboarding-icons-toggle"` to icons toggle button; `id="onboarding-attach-file"` to file attachment button |
-| `src/components/canvas/DiagramCanvasToolbar.tsx` | Add `id="onboarding-font-size"` to font size control; `id="onboarding-color-theme"` to color theme picker |
-| `src/components/canvas/DiagramCanvasHeader.tsx` | Add `id="onboarding-export"` to export button; `id="onboarding-convert-mermaid"` to Convert to Mermaid button/item |
+| `src/components/DiagramChatPage.tsx` | Pass `onPromptSelect` to `ChatInterface`; add `OnboardingCoachMarks` / Joyride; pass `savedDiagramCount` from diagram page; trigger from `onDiagramRendered` |
+| `src/app/diagram/[id]/page.tsx` | Load `getUserSavedDiagramCount` and pass `savedDiagramCount` into `DiagramChatPage` |
+| `src/components/chat/ModernChatInput.tsx` | Onboarding ids on icons, attach, code upload; pass `triggerId` to `DiagramTypeSelector` |
+| `src/components/chat/DiagramTypeSelector.tsx` | Optional `triggerId` prop on trigger button |
+| `src/components/canvas/DiagramCanvasToolbar.tsx` | Suffixed ids on font, color, direction, layout engine, look controls |
+| `src/components/canvas/ExportMenu.tsx` | Suffixed id on export trigger |
+| `src/components/diagram-editor/DiagramEditorSidebar.tsx` | `onboarding-sidebar-convert-mermaid` on Mermaid toolbar button |
+| `src/lib/constants/onboarding-coach-marks.ts` | `buildCoachMarkSteps` order and copy |
 
 ---
 
@@ -468,13 +314,10 @@ AI streams response → D2 code extracted → SVG compiled
 onDiagramRendered() fires (first time)
         │
         ▼
-Check localStorage('onboarding_coach_marks_v1')
+savedDiagramCount from server (arm tour only if count === 0; implemented as skip when count > 0)
         │
-    ┌───┴──────────────────┐
-    │ 'done' → skip        │ not set → setTimeout(800ms)
-    └──────────────────────┘         │
-                                     ▼
-                              setRunCoachMarks(true)
+        ▼
+setTimeout(800ms) → setRunCoachMarks(true)
                                      │
                                      ▼
                     Joyride spotlight Step 1: Icons toggle
@@ -507,8 +350,7 @@ Check localStorage('onboarding_coach_marks_v1')
                        User clicks Done or Skip
                                      │
                                      ▼
-                    localStorage.setItem('onboarding_coach_marks_v1', 'done')
-                    setRunCoachMarks(false)
+                    setRunCoachMarks(false)  (no DB / localStorage write)
 ```
 
 ---
@@ -518,9 +360,9 @@ Check localStorage('onboarding_coach_marks_v1')
 | Scenario | Behaviour |
 |----------|-----------|
 | User skips cards, types own prompt | `onDiagramRendered` still fires → coach marks still show |
-| User closes tab after cards but before diagram | localStorage key not written → coach marks fire on next diagram |
-| User creates second diagram (not first session) | localStorage already set → coach marks skipped |
-| User clears localStorage | Coach marks run again (acceptable — no server-side tracking needed) |
+| User closes tab after cards but before diagram | Tour not started; next successful SVG render may arm tour if `savedDiagramCount` is still 0 |
+| User has any saved diagram(s) | `savedDiagramCount > 0` → tour not armed |
+| User finishes tour before first save (`count` still 0) | No persistence for “completed”; reload may show tour again until they save once |
 | Mobile viewport | Prompt cards: 1 column, 4 cards. Coach marks: Joyride handles mobile placement automatically |
 | Target element not in DOM (e.g. canvas not mounted) | Joyride skips to next step if target not found. Acceptable for the export button which only exists after diagram renders |
 
@@ -534,7 +376,7 @@ Check localStorage('onboarding_coach_marks_v1')
 4. Wire `onPromptSelect` in `DiagramChatPage` using `chatInterface.append()`
 5. Add the 3 `id` attributes to their respective buttons
 6. Add `Joyride` to `DiagramChatPage` with the trigger logic
-7. Test: new diagram flow, own-prompt flow, returning user flow (set localStorage manually to test skip)
+7. Test: brand-new user (`savedDiagramCount` 0 → tour after first SVG), returning user (`savedDiagramCount > 0` → no tour)
 
 ---
 
@@ -543,11 +385,11 @@ Check localStorage('onboarding_coach_marks_v1')
 **Why `append()` and not `setInput() + handleSubmit()`**  
 `append` (from `useChatInterface`) submits directly to the AI SDK without needing a synthetic form event. It's the correct programmatic API for this use case. `setInput` only updates the textarea — you'd still need to simulate form submission which is fragile.
 
-**Why localStorage and not DB**  
-The coach marks are a one-time UI hint. Persisting in the DB adds a migration, a new column, and an API call for something that provides zero business value in the data warehouse. If a user clears their storage and sees it again once, that's acceptable.
+**Why diagram count and not a dedicated “tour completed” column**  
+Eligibility is derived from **`getUserSavedDiagramCount`**: no extra `Users` field, no `localStorage`. Users who have saved at least one diagram do not get the tour. Trade-off: a user who completes or skips the tour but has not saved yet (`count` still 0) may see it again on reload until their first save.
 
-**Why 6 coach mark steps**  
-The 6 steps cover features that span both the input side (icons toggle, attach file) and the output side (export, font size, color theme, Mermaid conversion). Each feature is invisible or easy to overlook in the current UI, making the coach marks high-value. Steps are kept focused and the tour is non-blocking, so users can dismiss at any point — keeping the perceived burden low even with 6 steps. Layout engine and direction picker are advanced enough that power users discover them organically; they are intentionally omitted.
+**Why ~12 coach mark steps**  
+The tour walks chat controls (icons, repo upload, diagram type, attach), canvas toolbar (color, direction, layout engine, look, font), header (publish, export), then sidebar Mermaid on desktop. Many of these are easy to miss in the UI; the tour is non-blocking so users can skip anytime. Steps whose targets are absent (e.g. sidebar on small screens) are dropped automatically.
 
 **Why `react-joyride` over a custom solution**  
 Joyride handles: scroll-into-view for off-screen targets, portal rendering to avoid z-index issues, spotlight clipping with border-radius, keyboard navigation (Esc to skip), and ARIA compliance. Building this from scratch would take 3–5x longer for the same result.

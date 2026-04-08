@@ -1,0 +1,27 @@
+---
+description: Onboarding UI — empty-state prompts (phase 1) and coach marks (phase 2)
+globs: "**/DiagramChatPage.tsx,**/onboarding/**,**/onboarding-coach-marks.ts,**/ModernChatInput.tsx,**/DiagramTypeSelector.tsx,**/ExportMenu.tsx,**/DiagramCanvas.tsx,**/DiagramCanvasToolbar.tsx,**/DiagramEditorSidebar.tsx,**/ColorThemePicker.tsx,**/FontSizeToolbarPicker.tsx,**/ChatInterface.tsx,**/ChatEmptyState.tsx"
+alwaysApply: false
+---
+
+# Onboarding UI
+
+Authoritative product spec: `docs/ONBOARDING_DESIGN.md`.
+
+## Phase 1 (empty chat)
+
+- When there are no messages, the chat panel shows welcome prompt cards / upload entry (see `ChatInterface` and related components).
+- Phase 1 behavior and copy should stay aligned with that doc and with landing pricing sources where relevant.
+
+## Phase 2 (coach marks)
+
+- Library: `react-joyride` (v3). Wrapper: `src/components/onboarding/OnboardingCoachMarks.tsx` (dynamic import, `ssr: false`).
+- **No extra user column / no localStorage:** Completion is **not** stored. Whether the tour may run is derived only from **`getUserSavedDiagramCount(userId)`** — count of `Diagram` rows in that user’s workspaces (`src/prisma/userFunctions.ts`).
+- **Eligibility:** The tour does **not** run when **`savedDiagramCount > 0`** (user has saved at least one diagram). It may run only when the count is **0**. No “completed tour” column—only diagram count from `getUserSavedDiagramCount`.
+- **Trigger:** First successful diagram render on the diagram chat page: `onDiagramRendered` in `DiagramChatPage` calls `fitToPage`, then after **800ms** starts the tour when eligible. A ref avoids stacking multiple delayed launches; if **no** step targets exist after filtering, `OnboardingCoachMarks` calls `onTargetsUnavailable` so the parent clears that ref and a later render (e.g. after the color theme control appears) can try again.
+- **Steps / copy:** `buildCoachMarkSteps` in `onboarding-coach-marks.ts` — chat (icons, repo upload, diagram type, attach), toolbar (color, direction, layout engine, look, font), header (**publish** then **export** — export copy lists SVG, PNG, Draw.io, Mermaid), then **sidebar** `#onboarding-sidebar-convert-mermaid` (desktop only; skipped on &lt; lg).
+- **Targets:** Toolbar + export ids use `-mobile` / `-desktop` suffixes; selector set from `matchMedia('(min-width: 1024px)')`. Missing nodes are **filtered out** before the tour runs.
+- **Export menu:** Coach copy lists SVG, PNG, Draw.io, and Mermaid; the sidebar step explains Mermaid via the sidebar control.
+- **Before the tour:** `DiagramChatPage` forces **`viewMode === 'chat'`** and **`mobileView === 'chat'`** on small screens so icons/attach targets exist and are visible. Header uses **`diagramColorThemeId ?? selectedColorTheme`** so the color theme control exists for new diagrams.
+
+When changing layout or removing controls, update ids and `buildCoachMarkSteps` together so the tour does not break.

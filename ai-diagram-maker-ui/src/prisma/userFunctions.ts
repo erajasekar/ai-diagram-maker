@@ -27,6 +27,16 @@ export async function findUserById(userId: string) {
 }
 
 /**
+ * Count of diagrams in workspaces owned by this user.
+ * Used for coach marks: parent hides the tour when this count is greater than zero.
+ */
+export async function getUserSavedDiagramCount(userId: string): Promise<number> {
+  return prismaClient.diagram.count({
+    where: { workspace: { userId } },
+  });
+}
+
+/**
  * Create a new user in the database
  */
 export async function createUser(userData: {

@@ -174,6 +174,7 @@ export const ModernChatInput = ({
                 type="button"
                 variant="ghost"
                 size="sm"
+                id="onboarding-attach-file"
                 onClick={onTriggerFileInput}
                 disabled={!hasCredits}
                 className={cn(
@@ -190,12 +191,14 @@ export const ModernChatInput = ({
                   value={diagramType}
                   onChange={onDiagramTypeChange}
                   disabled={!hasCredits}
+                  triggerId="onboarding-diagram-type"
                 />
               )}
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
+                id="onboarding-code-upload"
                 onClick={onTriggerCodeUpload}
                 disabled={!hasCredits || !showCodeUpload}
                 className={cn(
@@ -212,6 +215,7 @@ export const ModernChatInput = ({
                   type="button"
                   variant={iconsEnabled ? "default" : "ghost"}
                   size="sm"
+                  id="onboarding-icons-toggle"
                   onClick={() => onIconsToggle(!iconsEnabled)}
                   disabled={!hasCredits}
                   className={cn(

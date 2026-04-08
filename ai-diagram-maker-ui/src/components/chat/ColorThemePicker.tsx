@@ -10,6 +10,8 @@ interface ColorThemePickerProps {
   onChange: (id: string) => void;
   diagramColorMode: "light" | "dark";
   onDiagramColorModeChange: (mode: "light" | "dark") => void;
+  /** DOM id for onboarding coach marks (scoped per responsive toolbar instance). */
+  paletteTriggerId?: string;
 }
 
 export function ColorThemePicker({
@@ -17,11 +19,14 @@ export function ColorThemePicker({
   onChange,
   diagramColorMode,
   onDiagramColorModeChange,
+  paletteTriggerId,
 }: ColorThemePickerProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
+          type="button"
+          id={paletteTriggerId}
           className={cn(
             "h-8 w-8 p-0 rounded-full border-0 bg-transparent flex items-center justify-center",
             "hover:bg-muted/80 focus:outline-none transition-all duration-200 hover:scale-105"

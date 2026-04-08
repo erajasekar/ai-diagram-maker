@@ -462,3 +462,11 @@ html.light {
     list-style-position: outside;
   }
 }
+
+/* react-joyride Skip uses inline color only — no hover from `styles.buttonSkip` */
+#react-joyride-portal button[data-testid="button-skip"] {
+  transition: color 0.15s ease;
+}
+#react-joyride-portal button[data-testid="button-skip"]:hover {
+  color: var(--foreground) !important;
+}
