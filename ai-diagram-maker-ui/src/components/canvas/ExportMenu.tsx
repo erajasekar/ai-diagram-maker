@@ -29,6 +29,8 @@ interface ExportMenuProps {
   size?: "sm" | "default" | "icon";
   /** Header renders two menus (mobile/desktop); scoped ids avoid duplicate DOM ids. Omit for secondary instances (e.g. fullscreen). */
   onboardingLayout?: "mobile" | "desktop";
+  /** Disabled trigger (e.g. product tour on an empty diagram — keep coach-mark target in DOM). */
+  triggerDisabled?: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export const ExportMenu = ({
   variant = "ghost",
   size = "sm",
   onboardingLayout,
+  triggerDisabled = false,
 }: ExportMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -74,6 +77,7 @@ export const ExportMenu = ({
             <Button
               variant={variant}
               size={size}
+              disabled={triggerDisabled}
               id={
                 onboardingLayout
                   ? `onboarding-export-${onboardingLayout}`

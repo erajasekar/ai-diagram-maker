@@ -146,6 +146,13 @@ export interface DiagramCanvasHeaderProps {
     onNextRevision?: () => void;
     onRevertRevision?: () => void;
     isReverting?: boolean;
+    /** Help menu: run the in-app coach-mark tour again. */
+    onStartProductTour?: () => void;
+    /**
+     * While the product tour runs on an empty diagram, render toolbar + publish/export
+     * targets so all coach-mark steps can resolve (otherwise only chat targets exist).
+     */
+    onboardingTourAnchors?: boolean;
 }
 
 export interface DiagramEditToolbarProps {

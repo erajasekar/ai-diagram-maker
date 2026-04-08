@@ -320,6 +320,21 @@ export default function DiagramChatPage({
     hasLaunchedCoachMarksRef.current = false;
   }, []);
 
+  const handleStartProductTour = useCallback(() => {
+    setViewMode("chat");
+    if (isMobileViewport()) {
+      setMobileView("chat");
+    }
+    setRunCoachMarks(false);
+    queueMicrotask(() => setRunCoachMarks(true));
+  }, []);
+
+  const coachTourNoTargetsToast = useCallback(() => {
+    toast.error(
+      "Could not start the tour. Switch to chat view and try again, or refresh the page."
+    );
+  }, []);
+
   useEffect(() => {
     return () => {
       if (coachMarkDelayRef.current) clearTimeout(coachMarkDelayRef.current);
@@ -1385,6 +1400,12 @@ export default function DiagramChatPage({
       !hasChildren(d2Processor.editableD2Code, d2Processor.selectedDiagramId))
   );
 
+  const emptyDiagramTourAnchors =
+    runCoachMarks && !d2Processor.currentD2Code.trim();
+  const canvasHeaderToolbarHandlers =
+    revisionViewer.isViewingLatest &&
+    (!!d2Processor.currentD2Code.trim() || emptyDiagramTourAnchors);
+
   return (
     <DiagramThemeProvider palette={colorThemePalette}>
       <>
@@ -1599,15 +1620,27 @@ export default function DiagramChatPage({
                 onNextRevision={revisionViewer.goToNextRevision}
                 onRevertRevision={handleRevertRevision}
                 isReverting={revisionViewer.isReverting}
-                onFontSizeChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleFontSizeChange : undefined}
+                onFontSizeChange={
+                  canvasHeaderToolbarHandlers ? handleFontSizeChange : undefined
+                }
                 colorTheme={diagramColorThemeId ?? selectedColorTheme}
                 diagramColorMode={diagramColorMode}
-                onColorThemeApply={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleColorThemeApply : undefined}
-                onDirectionChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleDirectionChange : undefined}
+                onColorThemeApply={
+                  canvasHeaderToolbarHandlers ? handleColorThemeApply : undefined
+                }
+                onDirectionChange={
+                  canvasHeaderToolbarHandlers ? handleDirectionChange : undefined
+                }
                 selectedLayoutEngine={selectedLayoutEngine}
-                onLayoutEngineChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleLayoutEngineChange : undefined}
+                onLayoutEngineChange={
+                  canvasHeaderToolbarHandlers ? handleLayoutEngineChange : undefined
+                }
                 selectedLook={selectedLook}
-                onLookChange={revisionViewer.isViewingLatest && d2Processor.currentD2Code ? handleLookChange : undefined}
+                onLookChange={
+                  canvasHeaderToolbarHandlers ? handleLookChange : undefined
+                }
+                onStartProductTour={handleStartProductTour}
+                onboardingTourAnchors={emptyDiagramTourAnchors}
               />
 
               <DiagramCanvas
@@ -1837,6 +1870,7 @@ export default function DiagramChatPage({
           run={runCoachMarks}
           onRunEnd={endCoachMarks}
           onTargetsUnavailable={releaseCoachMarkLaunch}
+          onNoStepTargets={coachTourNoTargetsToast}
         />
       </>
     </DiagramThemeProvider>

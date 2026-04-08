@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Eye } from "lucide-react";
+import { CircleHelp, Copy, Eye } from "lucide-react";
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
@@ -14,8 +14,69 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
+
+const LANDING_USER_GUIDE_URL = "https://www.aidiagrammaker.com/user-guide";
+
+function CanvasHeaderHelpMenu({
+  onStartProductTour,
+  iconClassName,
+  buttonClassName,
+}: {
+  onStartProductTour?: () => void;
+  iconClassName: string;
+  buttonClassName?: string;
+}) {
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="inline-flex">
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={buttonClassName}
+                aria-label="Help menu"
+              >
+                <CircleHelp className={iconClassName} />
+              </Button>
+            </DropdownMenuTrigger>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          <p>Help</p>
+        </TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-56" sideOffset={5}>
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onSelect={() =>
+            window.open(LANDING_USER_GUIDE_URL, "_blank", "noopener,noreferrer")
+          }
+        >
+          User guide
+        </DropdownMenuItem>
+        {onStartProductTour && (
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onSelect={() => onStartProductTour()}
+          >
+            Tips
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export const DiagramCanvas = ({
   compiledSvg,
@@ -174,6 +235,8 @@ export const DiagramCanvasHeader = ({
   onNextRevision,
   onRevertRevision,
   isReverting = false,
+  onStartProductTour,
+  onboardingTourAnchors = false,
   onFontSizeChange,
   colorTheme,
   diagramColorMode = 'light',
@@ -185,14 +248,18 @@ export const DiagramCanvasHeader = ({
   onLookChange,
 }: DiagramCanvasHeaderProps) => {
   const showLookPicker = !!onLookChange;
-  // Show the canvas toolbar when there is D2 code and at least one tool is available
-  const showToolbar = !!currentD2Code && (
-    (!!colorTheme && colorTheme !== 'none' && !!onColorThemeApply) ||
-    !!onDirectionChange ||
-    !!onLayoutEngineChange ||
-    showLookPicker ||
-    !!onFontSizeChange
-  );
+  // Toolbar: normal when there is code; during empty-diagram tour, mount anchors for coach marks.
+  const showToolbar =
+    (!!currentD2Code || onboardingTourAnchors) &&
+    ((!!colorTheme && colorTheme !== "none" && !!onColorThemeApply) ||
+      !!onDirectionChange ||
+      !!onLayoutEngineChange ||
+      showLookPicker ||
+      !!onFontSizeChange);
+
+  const showCanvasHeaderActions = !!currentD2Code || onboardingTourAnchors;
+  const exportTourTriggerDisabled = onboardingTourAnchors && !compiledSvg;
+  const publishOnboardingPlaceholder = onboardingTourAnchors && !compiledSvg;
 
   const renderPublishControl = (opts: {
     buttonClassName?: string;
@@ -211,6 +278,7 @@ export const DiagramCanvasHeader = ({
       buttonClassName={opts.buttonClassName}
       iconClassName={opts.iconClassName}
       onboardingLayout={opts.onboardingLayout}
+      onboardingPlaceholder={publishOnboardingPlaceholder}
     />
   );
 
@@ -253,9 +321,15 @@ export const DiagramCanvasHeader = ({
             />
           )}
 
+          <div className="flex items-center space-x-1 ml-auto shrink-0">
+            <CanvasHeaderHelpMenu
+              onStartProductTour={onStartProductTour}
+              iconClassName="w-3.5 h-3.5"
+              buttonClassName="h-8 w-8"
+            />
           {/* Action Buttons */}
-          {currentD2Code && (
-            <div className="flex items-center space-x-1">
+          {showCanvasHeaderActions && (
+            <>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -263,6 +337,7 @@ export const DiagramCanvasHeader = ({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
+                    disabled={!currentD2Code}
                   >
                     <Copy className={`w-3.5 h-3.5 ${copySuccess ? 'text-green-600' : ''}`} />
                   </Button>
@@ -274,7 +349,7 @@ export const DiagramCanvasHeader = ({
                 iconClassName: "w-3.5 h-3.5",
                 onboardingLayout: "mobile",
               })}
-              {compiledSvg && (
+              {(compiledSvg || onboardingTourAnchors) && (
                 <>
                   <ExportMenu
                     onExportSvg={onExportSvg}
@@ -282,8 +357,9 @@ export const DiagramCanvasHeader = ({
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
                     onboardingLayout="mobile"
+                    triggerDisabled={exportTourTriggerDisabled}
                   />
-                  {onFullscreen && (
+                  {onFullscreen && compiledSvg && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
@@ -300,8 +376,9 @@ export const DiagramCanvasHeader = ({
                   )}
                 </>
               )}
-            </div>
+            </>
           )}
+          </div>
         </div>
       </div>
 
@@ -344,8 +421,13 @@ export const DiagramCanvasHeader = ({
             />
           )}
 
+          <CanvasHeaderHelpMenu
+            onStartProductTour={onStartProductTour}
+            iconClassName="w-4 h-4"
+          />
+
           {/* Action Buttons */}
-          {currentD2Code && (
+          {showCanvasHeaderActions && (
             <>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -353,6 +435,7 @@ export const DiagramCanvasHeader = ({
                     onClick={onCopy}
                     variant="ghost"
                     size="icon"
+                    disabled={!currentD2Code}
                   >
                     <Copy className={`w-4 h-4 ${copySuccess ? 'text-green-600' : ''}`} />
                   </Button>
@@ -363,7 +446,7 @@ export const DiagramCanvasHeader = ({
                 iconClassName: "w-4 h-4",
                 onboardingLayout: "desktop",
               })}
-              {compiledSvg && (
+              {(compiledSvg || onboardingTourAnchors) && (
                 <>
                   <ExportMenu
                     onExportSvg={onExportSvg}
@@ -371,8 +454,9 @@ export const DiagramCanvasHeader = ({
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
                     onboardingLayout="desktop"
+                    triggerDisabled={exportTourTriggerDisabled}
                   />
-                  {onFullscreen && (
+                  {onFullscreen && compiledSvg && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button

@@ -40,6 +40,8 @@ export interface PublishControlProps {
   iconClassName?: string;
   /** Coach marks: header has two instances; suffixed ids avoid duplicates. */
   onboardingLayout?: "mobile" | "desktop";
+  /** Show a disabled publish control with coach-mark id when there is no SVG yet (empty-diagram tour). */
+  onboardingPlaceholder?: boolean;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -64,6 +66,7 @@ export function PublishControl({
   buttonClassName,
   iconClassName,
   onboardingLayout,
+  onboardingPlaceholder = false,
 }: PublishControlProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -111,7 +114,37 @@ export function PublishControl({
     }
   }, [publishedUrl, showCopiedFeedback]);
 
-  if (!compiledSvg) return null;
+  if (!compiledSvg) {
+    if (!onboardingPlaceholder) return null;
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="inline-flex">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              disabled
+              id={
+                onboardingLayout
+                  ? `onboarding-publish-${onboardingLayout}`
+                  : undefined
+              }
+              className={cn(buttonClassName)}
+              aria-label="Publish image"
+            >
+              <SquareArrowOutUpRight
+                className={cn(iconClassName ?? "w-4 h-4")}
+              />
+            </Button>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          <p>Publish after you save and generate a diagram</p>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
 
   const canPublish = !!onPublish;
   const publishEnabled = !!publishAspectRatio;
