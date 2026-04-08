@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { BREAKPOINTS } from "@/lib/breakpoints";
 import {
   CHAT_EMPTY_STATE_STRINGS,
-  CHAT_EMPTY_STATE_UI,
   PROMPT_CARD_DEFINITIONS,
   PROMPT_CARD_ICON_MAP,
 } from "@/lib/constants/welcome-prompt-cards.catalog";
@@ -40,18 +39,11 @@ export function ChatEmptyState({
     return PROMPT_CARD_DEFINITIONS;
   }, [isNarrow]);
 
-  const HeaderIcon = PROMPT_CARD_ICON_MAP[CHAT_EMPTY_STATE_UI.headerIconId];
   const UploadIcon = PROMPT_CARD_ICON_MAP.upload;
 
   return (
     <div className="flex flex-col items-center py-6 px-1">
       <div className="mb-6 flex flex-col items-center text-center max-w-md">
-        <div
-          className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10"
-          aria-hidden
-        >
-          <HeaderIcon className="h-6 w-6 text-primary" />
-        </div>
         <h2 className="text-xl font-semibold text-foreground">
           {CHAT_EMPTY_STATE_STRINGS.heading}
         </h2>
