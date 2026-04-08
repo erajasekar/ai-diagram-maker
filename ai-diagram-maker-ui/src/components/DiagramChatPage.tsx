@@ -433,6 +433,7 @@ export default function DiagramChatPage({
       zoomControls.fitToPage();
     },
     iconsEnabled,
+    iconsEnabledSyncRef: iconsEnabledRef,
     // DB-tracked theme id — null for new/legacy diagrams; onColorThemeSet sets it after first save
     colorTheme: diagramColorThemeId,
     // User's last-applied theme; used as fallback for new diagrams when colorTheme is null

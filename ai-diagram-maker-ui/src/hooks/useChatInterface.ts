@@ -43,6 +43,8 @@ interface UseChatInterfaceProps {
   onViewModeChange: (mode: "chat" | "code") => void;
   onDiagramRendered?: () => void;
   iconsEnabled: boolean;
+  /** Same value as `iconsEnabled`, updated synchronously (e.g. before `append`) so task progress matches toggle + prompt cards */
+  iconsEnabledSyncRef?: React.MutableRefObject<boolean>;
   // null = legacy diagram with unknown theme; hook substitutes selectedColorTheme / DEFAULT_COLOR_THEME for the API request
   colorTheme: string | null;
   // The currently active rendering theme (persisted in localStorage); used as fallback when colorTheme is null
@@ -93,6 +95,7 @@ export const useChatInterface = ({
   onViewModeChange,
   onDiagramRendered,
   iconsEnabled,
+  iconsEnabledSyncRef,
   colorTheme,
   selectedColorTheme,
   colorMode,
@@ -162,6 +165,9 @@ export const useChatInterface = ({
   useEffect(() => {
     iconsEnabledRef.current = iconsEnabled;
   }, [iconsEnabled]);
+
+  const readIconsEnabled = () =>
+    iconsEnabledSyncRef?.current ?? iconsEnabledRef.current;
 
   // Track colorTheme and colorMode as refs to avoid stale closures.
   // colorTheme may be null for legacy/new diagrams — use selectedColorTheme (user's last-applied theme)
@@ -240,7 +246,6 @@ export const useChatInterface = ({
         if (!hasEnrichedCode) {
           onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         }
-        onViewModeChange("code");
 
         // Compile first to get any errors, then save to database
         if (lastUserPromptRef.current) {
@@ -249,7 +254,7 @@ export const useChatInterface = ({
           // Enrich with icons BEFORE compilation (only if not already enriched)
           let finalD2Code = d2Code;
 
-          if (iconsEnabledRef.current && !hasEnrichedCode) {
+          if (readIconsEnabled() && !hasEnrichedCode) {
             // Mark icon enrichment as in progress
             updateTaskStatus('icons', 'in-progress');
 
@@ -303,6 +308,9 @@ export const useChatInterface = ({
 
         // Clear icon enrichment status after saving
         iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
+
+        // Stay in chat until optional icon enrichment finishes so the task indicator is visible
+        onViewModeChange("code");
       } else {
         // ✅ NEW: Track conversation even if there's NO diagram/D2 code
         // This ensures all chat interactions are tracked for token accounting
@@ -360,7 +368,7 @@ export const useChatInterface = ({
 
   // Icon enrichment callback
   const enrichAndRenderWithIcons = useCallback(async (d2Code: string) => {
-    if (!iconsEnabledRef.current) {
+    if (!readIconsEnabled()) {
       iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
       return;
     }
@@ -495,7 +503,7 @@ export const useChatInterface = ({
       { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
     ];
 
-    if (iconsEnabledRef.current) {
+    if (readIconsEnabled()) {
       tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
     }
 
@@ -519,7 +527,7 @@ export const useChatInterface = ({
       { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
     ];
 
-    if (iconsEnabledRef.current) {
+    if (readIconsEnabled()) {
       tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
     }
 
