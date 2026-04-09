@@ -313,6 +313,7 @@ export default function DiagramChatPage({
 
   const coachMarkDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasLaunchedCoachMarksRef = useRef(false);
+  const tipsDeepLinkConsumedRef = useRef(false);
   const [runCoachMarks, setRunCoachMarks] = useState(false);
 
   const endCoachMarks = useCallback(() => setRunCoachMarks(false), []);
@@ -323,7 +324,6 @@ export default function DiagramChatPage({
 
   const handleStartProductTour = useCallback(() => {
     if (savedDiagramCount > 0 || d2Processor.currentDiagramId) {
-      toast.info("Tips tour is only shown for brand-new accounts before your first saved diagram.");
       return;
     }
     setViewMode("chat");
@@ -336,26 +336,31 @@ export default function DiagramChatPage({
 
   const { setOnStartProductTour } = useHeaderHelpTour();
   useEffect(() => {
-    const allowTips =
-      savedDiagramCount === 0 && !d2Processor.currentDiagramId;
-    if (allowTips) {
-      setOnStartProductTour(handleStartProductTour);
-    } else {
-      setOnStartProductTour(undefined);
-    }
+    // Always register the tour handler so Tips menu item appears.
+    // The handler itself checks eligibility and shows a toast if not eligible.
+    setOnStartProductTour(handleStartProductTour);
     return () => setOnStartProductTour(undefined);
   }, [
     setOnStartProductTour,
     handleStartProductTour,
-    savedDiagramCount,
-    d2Processor.currentDiagramId,
   ]);
 
-  const coachTourNoTargetsToast = useCallback(() => {
-    toast.error(
-      "Could not start the tour. Switch to chat view and try again, or refresh the page."
-    );
-  }, []);
+  /** Help → Tips from dashboard/home lands on /diagram/new?tips=1 */
+  useEffect(() => {
+    if (diagramId !== "new" || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tips") !== "1") return;
+    if (tipsDeepLinkConsumedRef.current) return;
+    tipsDeepLinkConsumedRef.current = true;
+
+    params.delete("tips");
+    const qs = params.toString();
+    const path = `/diagram/new${qs ? `?${qs}` : ""}`;
+    window.history.replaceState(null, "", path);
+    router.replace(path, { scroll: false });
+
+    queueMicrotask(() => handleStartProductTour());
+  }, [diagramId, router, handleStartProductTour]);
 
   useEffect(() => {
     return () => {
@@ -1893,7 +1898,6 @@ export default function DiagramChatPage({
           run={runCoachMarks}
           onRunEnd={endCoachMarks}
           onTargetsUnavailable={releaseCoachMarkLaunch}
-          onNoStepTargets={coachTourNoTargetsToast}
         />
       </>
     </DiagramThemeProvider>

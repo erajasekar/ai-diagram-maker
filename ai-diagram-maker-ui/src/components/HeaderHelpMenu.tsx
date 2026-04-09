@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useContext } from "react";
+import { useRouter } from "next/navigation";
 import { HeaderHelpTourContext } from "@/components/HeaderHelpTourContext";
 
 const USER_GUIDE_URL = "https://www.aidiagrammaker.com/user-guide";
@@ -26,8 +27,17 @@ interface HeaderHelpMenuProps {
 }
 
 export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
+  const router = useRouter();
   const tourCtx = useContext(HeaderHelpTourContext);
   const onStartProductTour = tourCtx?.onStartProductTour;
+
+  const handleTipsSelect = () => {
+    if (onStartProductTour) {
+      onStartProductTour();
+      return;
+    }
+    router.push("/diagram/new?tips=1");
+  };
 
   const triggerClass =
     variant === "gradient"
@@ -67,15 +77,13 @@ export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
           <BookOpen className="w-4 h-4 mr-2" />
           User guide
         </DropdownMenuItem>
-        {onStartProductTour ? (
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={() => onStartProductTour()}
-          >
-            <Lightbulb className="w-4 h-4 mr-2" />
-            Tips
-          </DropdownMenuItem>
-        ) : null}
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onSelect={handleTipsSelect}
+        >
+          <Lightbulb className="w-4 h-4 mr-2" />
+          Tips
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
