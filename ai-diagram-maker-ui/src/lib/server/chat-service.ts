@@ -11,6 +11,12 @@ import { ChatRequestProcessor, type ChatRequest } from "./chat-request-processor
 import { ChatResponseService } from "./chat-response-service";
 import { MockResponseService } from "./mock-response-service";
 import { ChatErrorHandler } from "./chat-error-handler";
+import { extractUserPrompt } from "@/lib/mocks/mock-responses";
+import {
+  createStreamingResponseFromAssistantMarkdown,
+  ZERO_STREAM_USAGE,
+} from "@/lib/mocks/mock-stream-generator";
+import { getPredefinedWelcomeAssistantMarkdown } from "@/lib/server/welcome-prompt-predefined";
 // Simple credit validation - just check if credits exist
 import { SimpleCreditValidationService } from "./credit-validation-simple";
 
@@ -36,10 +42,23 @@ export class ChatService {
         return mockResult.response;
       }
 
-      // Authenticate user
+      // Authenticate user (required for both canned welcome responses and LLM)
       const userId = await getUserId();
       console.log("User ID:", userId);
-      
+
+      const predefinedMarkdown = getPredefinedWelcomeAssistantMarkdown(
+        extractUserPrompt(request.messages),
+        request.usePredefinedWelcomePrompt === true
+      );
+      if (predefinedMarkdown) {
+        console.log("[chat] Predefined welcome prompt card — streaming without LLM (zero usage)");
+        return createStreamingResponseFromAssistantMarkdown(predefinedMarkdown, {
+          delayMs: 90,
+          initialDelayInMs: 200,
+          usage: { ...ZERO_STREAM_USAGE },
+        });
+      }
+
       // Simple credit check - just verify user has any credits remaining
       const hasCredits = await SimpleCreditValidationService.hasCreditsRemaining(userId);
       
@@ -85,6 +104,10 @@ export class ChatService {
     console.log("Diagram ID:", request.diagramId || "None");
     console.log("D2 Code length:", request.d2Code ? request.d2Code.length : 0);
     console.log("Workspace ID:", request.workspaceId || "None");
+    console.log(
+      "Predefined welcome prompt:",
+      request.usePredefinedWelcomePrompt === true
+    );
   }
 
   /**

@@ -1,6 +1,6 @@
 /**
- * Centralized Pricing Plans Configuration
- * Single source of truth for all pricing information across the app
+ * Centralized pricing for in-app UI (e.g. PricingModal).
+ * Display amounts should match the public pricing page (`ai-diagram-maker-landing-page` → `src/pages/pricing.astro`).
  */
 
 import {
@@ -27,8 +27,8 @@ export const PRICING_PLANS: PricingPlan[] = [
     {
         name: 'Plus',
         price: {
-            monthly: 5,
-            yearly: 48,
+            monthly: 10,
+            yearly: 96,
         },
         description: 'Advanced features for power users',
         features: [
@@ -47,8 +47,8 @@ export const PRICING_PLANS: PricingPlan[] = [
     {
         name: 'Max',
         price: {
-            monthly: 10,
-            yearly: 96,
+            monthly: 20,
+            yearly: 192,
         },
         description: 'Maximum power and features',
         features: [

@@ -30,7 +30,7 @@ interface UseChatInterfaceProps {
   onStreamingD2Code: (d2Code: string) => void;
   onRenderD2: (d2Code: string) => Promise<void>;
   onCompileD2: (d2Code: string, isFromLLM: boolean) => Promise<string | null>;
-  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null, uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null) => Promise<void>;
+  onSaveDiagram: (d2Code: string, message: CustomUIMessage, userPrompt: string, source: D2CodeSource, workspaceId?: string, revisionOnly?: boolean, compilationError?: string | null, uploadedFiles?: { hasImages: boolean; hasDocuments: boolean; fileTypes: string[] } | null) => Promise<void | { savedDiagramChatConversation?: boolean } | undefined>;
   onSetStreamingState: (state: {
     streamingD2Code?: string;
     isStreamingD2?: boolean;
@@ -43,6 +43,8 @@ interface UseChatInterfaceProps {
   onViewModeChange: (mode: "chat" | "code") => void;
   onDiagramRendered?: () => void;
   iconsEnabled: boolean;
+  /** Same value as `iconsEnabled`, updated synchronously (e.g. before `append`) so task progress matches toggle + prompt cards */
+  iconsEnabledSyncRef?: React.MutableRefObject<boolean>;
   // null = legacy diagram with unknown theme; hook substitutes selectedColorTheme / DEFAULT_COLOR_THEME for the API request
   colorTheme: string | null;
   // The currently active rendering theme (persisted in localStorage); used as fallback when colorTheme is null
@@ -67,7 +69,10 @@ interface UseChatInterfaceReturn {
   handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   removeFile: (index: number) => void;
   triggerFileInput: () => void;
-  append: (message: { role: "user"; content: string }) => Promise<void>;
+  append: (
+    message: { role: "user"; content: string },
+    options?: { usePredefinedWelcomePrompt?: boolean }
+  ) => Promise<void>;
   appendUserMessage: (content: string) => void;
   appendAssistantMessageStreaming: (content: string, options?: { intervalMs?: number; linesPerTick?: number }) => void;
   clearMessages: () => void;
@@ -93,6 +98,7 @@ export const useChatInterface = ({
   onViewModeChange,
   onDiagramRendered,
   iconsEnabled,
+  iconsEnabledSyncRef,
   colorTheme,
   selectedColorTheme,
   colorMode,
@@ -163,6 +169,9 @@ export const useChatInterface = ({
     iconsEnabledRef.current = iconsEnabled;
   }, [iconsEnabled]);
 
+  const readIconsEnabled = () =>
+    iconsEnabledSyncRef?.current ?? iconsEnabledRef.current;
+
   // Track colorTheme and colorMode as refs to avoid stale closures.
   // colorTheme may be null for legacy/new diagrams — use selectedColorTheme (user's last-applied theme)
   // as first fallback, then env default as last resort.
@@ -187,7 +196,8 @@ export const useChatInterface = ({
         workspaceId: currentWorkspaceIdRef?.current,
         colorTheme: effectiveColorThemeRef.current,
         colorMode: colorModeRef.current,
-        diagramType: diagramTypeRef.current === 'auto' ? undefined : diagramTypeRef.current,
+        diagramType:
+          diagramTypeRef.current === "auto" ? undefined : diagramTypeRef.current,
       }),
     }),
     onFinish: async ({ message }) => {
@@ -240,7 +250,6 @@ export const useChatInterface = ({
         if (!hasEnrichedCode) {
           onD2CodeProcessed(d2Code, D2CodeSource.STREAMED_D2_CODE);
         }
-        onViewModeChange("code");
 
         // Compile first to get any errors, then save to database
         if (lastUserPromptRef.current) {
@@ -249,7 +258,7 @@ export const useChatInterface = ({
           // Enrich with icons BEFORE compilation (only if not already enriched)
           let finalD2Code = d2Code;
 
-          if (iconsEnabledRef.current && !hasEnrichedCode) {
+          if (readIconsEnabled() && !hasEnrichedCode) {
             // Mark icon enrichment as in progress
             updateTaskStatus('icons', 'in-progress');
 
@@ -303,6 +312,9 @@ export const useChatInterface = ({
 
         // Clear icon enrichment status after saving
         iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
+
+        // Stay in chat until optional icon enrichment finishes so the task indicator is visible
+        onViewModeChange("code");
       } else {
         // ✅ NEW: Track conversation even if there's NO diagram/D2 code
         // This ensures all chat interactions are tracked for token accounting
@@ -360,7 +372,7 @@ export const useChatInterface = ({
 
   // Icon enrichment callback
   const enrichAndRenderWithIcons = useCallback(async (d2Code: string) => {
-    if (!iconsEnabledRef.current) {
+    if (!readIconsEnabled()) {
       iconEnrichmentStatusRef.current = { isEnriching: false, enrichedCode: null };
       return;
     }
@@ -495,16 +507,19 @@ export const useChatInterface = ({
       { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
     ];
 
-    if (iconsEnabledRef.current) {
+    if (readIconsEnabled()) {
       tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
     }
 
     startTaskProgress(tasks);
 
-    sendMessage({
-      text: input,
-      files: files
-    });
+    sendMessage(
+      {
+        text: input,
+        files: files,
+      },
+      { body: { usePredefinedWelcomePrompt: false } }
+    );
 
     setInput("");
     setFiles(undefined);
@@ -513,23 +528,37 @@ export const useChatInterface = ({
     }
   }, [input, files, sendMessage, startTaskProgress]);
 
-  const append = useCallback(async (message: { role: "user"; content: string }) => {
-    // Initialize task progress tracking
-    const tasks: TaskStage[] = [
-      { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
-    ];
+  const append = useCallback(
+    async (
+      message: { role: "user"; content: string },
+      options?: { usePredefinedWelcomePrompt?: boolean }
+    ) => {
+      // Initialize task progress tracking
+      const tasks: TaskStage[] = [
+        { id: "generate", label: "Generating diagram...", status: "in-progress" },
+      ];
 
-    if (iconsEnabledRef.current) {
-      tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
-    }
+      if (readIconsEnabled()) {
+        tasks.push({ id: "icons", label: "Adding icons...", status: "pending" });
+      }
 
-    startTaskProgress(tasks);
+      startTaskProgress(tasks);
 
-    sendMessage({
-      role: "user",
-      parts: [{ type: "text", text: message.content }]
-    });
-  }, [sendMessage, startTaskProgress]);
+      sendMessage(
+        {
+          role: "user",
+          parts: [{ type: "text", text: message.content }],
+        },
+        {
+          body: {
+            usePredefinedWelcomePrompt:
+              options?.usePredefinedWelcomePrompt === true,
+          },
+        }
+      );
+    },
+    [sendMessage, startTaskProgress]
+  );
 
   const appendAssistantMessageStreaming = useCallback((content: string, options?: { intervalMs?: number; linesPerTick?: number }) => {
     const id = globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;

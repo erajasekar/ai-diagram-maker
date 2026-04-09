@@ -1,6 +1,6 @@
 ---
-description: Onboarding UI — empty-state prompts (phase 1) and coach marks (phase 2)
-globs: "**/DiagramChatPage.tsx,**/onboarding/**,**/onboarding-coach-marks.ts,**/ModernChatInput.tsx,**/DiagramTypeSelector.tsx,**/ExportMenu.tsx,**/DiagramCanvas.tsx,**/DiagramCanvasToolbar.tsx,**/DiagramEditorSidebar.tsx,**/ColorThemePicker.tsx,**/FontSizeToolbarPicker.tsx,**/ChatInterface.tsx,**/ChatEmptyState.tsx"
+description: Onboarding UI — welcome prompt cards (phase 1) and coach marks (phase 2)
+globs: "**/DiagramChatPage.tsx,**/onboarding/**,**/onboarding-coach-marks.ts,**/ModernChatInput.tsx,**/DiagramTypeSelector.tsx,**/ExportMenu.tsx,**/DiagramCanvas.tsx,**/DiagramCanvasToolbar.tsx,**/DiagramEditorSidebar.tsx,**/ColorThemePicker.tsx,**/FontSizeToolbarPicker.tsx,**/ChatInterface.tsx,**/ChatEmptyState.tsx,src/components/chat/**/*.tsx"
 alwaysApply: false
 ---
 
@@ -8,12 +8,18 @@ alwaysApply: false
 
 Authoritative product spec: `docs/ONBOARDING_DESIGN.md`.
 
-## Phase 1 (empty chat)
+## Phase 1 — Prompt cards
 
-- When there are no messages, the chat panel shows welcome prompt cards / upload entry (see `ChatInterface` and related components).
-- Phase 1 behavior and copy should stay aligned with that doc and with landing pricing sources where relevant.
+- Render **only** when `messages.length === 0` **and** `showWelcomePromptCards` is true inside the chat messages scroll area (`ChatInterface`), above `messages.map`.
+- **First diagram-linked conversation (per user):** `countUserDiagramLinkedConversations(userId)` in `src/prisma/diagramFunctions.ts` (`DiagramConversation` where `diagramId` is not null — excludes clarify-only rows). `src/app/diagram/[id]/page.tsx` passes `showWelcomePromptCards` when count is 0. After a successful `saveDiagramAndRevisionAndConversationAction` path, `savedDiagramChatConversation` from `saveDiagramToDatabase` turns local state off without full reload.
+- Component: `ChatEmptyState` (`src/components/chat/ChatEmptyState.tsx`). Types: `src/types/welcome-prompt-cards.ts`. Copy + definitions + icon map: `src/lib/constants/welcome-prompt-cards.catalog.ts`. Props: `onPromptSelect(prompt)`, `onCodeUpload`, `showCodeUpload` (mirror `ModernChatInput` code-upload visibility).
+- **Submit path:** use `chat.append({ role: 'user', content: prompt })` from `useChatInterface`, not `setInput` + form submit. Parent must also call `handleUserPromptTracking(prompt)` and, if needed, `revisionViewer.resetToLatest()` (same as `handleSubmit`).
+- **Any prompt card:** parent always calls `handleIconsToggle(true)` before `append` so diagram icons are on for starter prompts.
+- **Narrow (viewport under 768px):** show only System Architecture, Login Flowchart, ER Diagram, plus Upload (use `matchMedia` with `BREAKPOINTS.MD`). Wider: all five prompt cards + Upload. Card grid is **two columns** at all breakpoints (`grid-cols-2`, tighter `gap`/`p` on small screens).
+- Upload card: `border-dashed`, calls `onCodeUpload` only (no text prompt).
+- Cards stay off for that user after the first successful diagram-linked conversation save, not only “after first message in this diagram.”
 
-## Phase 2 (coach marks)
+## Phase 2 — Coach marks
 
 - Library: `react-joyride` (v3). Wrapper: `src/components/onboarding/OnboardingCoachMarks.tsx` (dynamic import, `ssr: false`).
 - **No extra user column / no localStorage:** Completion is **not** stored. Whether the tour may run is derived only from **`getUserSavedDiagramCount(userId)`** — count of `Diagram` rows in that user’s workspaces (`src/prisma/userFunctions.ts`).
@@ -25,3 +31,7 @@ Authoritative product spec: `docs/ONBOARDING_DESIGN.md`.
 - **Before the tour:** `DiagramChatPage` forces **`viewMode === 'chat'`** and **`mobileView === 'chat'`** on small screens so icons/attach targets exist and are visible. Header uses **`diagramColorThemeId ?? selectedColorTheme`** so the color theme control exists for new diagrams.
 
 When changing layout or removing controls, update ids and `buildCoachMarkSteps` together so the tour does not break.
+
+## Styling (prompt cards)
+
+- Match existing shadcn/Tailwind tokens (`border-border`, `text-muted-foreground`, `hover:border-primary/40`, `active:scale-[0.98]`).

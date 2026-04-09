@@ -3,11 +3,19 @@
  * Creates realistic streaming responses with tool calls
  */
 
-import { simulateReadableStream } from 'ai';
-import { MockResponse } from './mock-responses';
+import { simulateReadableStream } from "ai";
+import { MockResponse } from "./mock-responses";
 
 export interface MockStreamChunk {
-  type: 'text-start' | 'text-delta' | 'text-end' | 'tool-call-start' | 'tool-call-delta' | 'tool-call-end' | 'tool-result' | 'finish';
+  type:
+    | "text-start"
+    | "text-delta"
+    | "text-end"
+    | "tool-call-start"
+    | "tool-call-delta"
+    | "tool-call-end"
+    | "tool-result"
+    | "finish";
   id?: string;
   delta?: string;
   toolCallId?: string;
@@ -22,6 +30,77 @@ export interface MockStreamChunk {
   };
 }
 
+/** Stream usage reported when no LLM ran (welcome prompt cards, etc.) */
+export const ZERO_STREAM_USAGE = {
+  inputTokens: 0,
+  outputTokens: 0,
+  totalTokens: 0,
+} as const;
+
+/**
+ * Append UI message stream events for assistant markdown (same wire format as real chat).
+ */
+export function appendAssistantMarkdownStreamChunks(
+  chunks: string[],
+  messageId: string,
+  textId: string,
+  fullText: string
+): void {
+  chunks.push(
+    `data: ${JSON.stringify({
+      type: "start",
+      messageId,
+    })}\n\n`
+  );
+
+  chunks.push(
+    `data: ${JSON.stringify({
+      type: "text-start",
+      id: textId,
+    })}\n\n`
+  );
+
+  const words = fullText.split(" ");
+  let currentChunk = "";
+
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    currentChunk += (i === 0 ? "" : " ") + word;
+
+    if (i % 4 === 0 || word.includes("```") || i === words.length - 1) {
+      chunks.push(
+        `data: ${JSON.stringify({
+          type: "text-delta",
+          id: textId,
+          delta: currentChunk,
+        })}\n\n`
+      );
+      currentChunk = "";
+    }
+  }
+
+  chunks.push(
+    `data: ${JSON.stringify({
+      type: "text-end",
+      id: textId,
+    })}\n\n`
+  );
+}
+
+export function appendStreamFinishStop(
+  chunks: string[],
+  usage: { inputTokens: number; outputTokens: number; totalTokens: number }
+): void {
+  chunks.push(
+    `data: ${JSON.stringify({
+      type: "finish",
+      finishReason: "stop",
+      usage,
+    })}\n\n`
+  );
+  chunks.push(`data: [DONE]\n\n`);
+}
+
 /**
  * Generate streaming chunks from a mock response
  */
@@ -29,93 +108,117 @@ export function generateMockStreamChunks(mockResponse: MockResponse): string[] {
   const chunks: string[] = [];
   const messageId = `msg-${Date.now()}`;
   const textId = `text-${Date.now()}`;
-  
-  // Start message
-  chunks.push(`data: ${JSON.stringify({
-    type: 'start',
-    messageId
-  })}\n\n`);
 
-  // Text streaming
-  chunks.push(`data: ${JSON.stringify({
-    type: 'text-start',
-    id: textId
-  })}\n\n`);
+  appendAssistantMarkdownStreamChunks(
+    chunks,
+    messageId,
+    textId,
+    mockResponse.response
+  );
 
-  // Split response into words for realistic streaming
-  const words = mockResponse.response.split(' ');
-  let currentChunk = '';
-  
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i];
-    currentChunk += (i === 0 ? '' : ' ') + word;
-    
-    // Send chunk every 3-5 words or at code block boundaries
-    if (i % 4 === 0 || word.includes('```') || i === words.length - 1) {
-      chunks.push(`data: ${JSON.stringify({
-        type: 'text-delta',
-        id: textId,
-        delta: currentChunk
-      })}\n\n`);
-      currentChunk = '';
-    }
-  }
-
-  // End text
-  chunks.push(`data: ${JSON.stringify({
-    type: 'text-end',
-    id: textId
-  })}\n\n`);
-
-  // Add tool calls if present
   if (mockResponse.toolCalls) {
     for (const toolCall of mockResponse.toolCalls) {
       const toolCallId = `tool-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      
-      // Tool call start
-      chunks.push(`data: ${JSON.stringify({
-        type: 'tool-call-start',
-        toolCallId,
-        toolName: toolCall.toolName
-      })}\n\n`);
 
-      // Tool call arguments (streamed)
+      chunks.push(
+        `data: ${JSON.stringify({
+          type: "tool-call-start",
+          toolCallId,
+          toolName: toolCall.toolName,
+        })}\n\n`
+      );
+
       const argsString = JSON.stringify(toolCall.args);
-      chunks.push(`data: ${JSON.stringify({
-        type: 'tool-call-delta',
-        toolCallId,
-        delta: argsString
-      })}\n\n`);
+      chunks.push(
+        `data: ${JSON.stringify({
+          type: "tool-call-delta",
+          toolCallId,
+          delta: argsString,
+        })}\n\n`
+      );
 
-      // Tool call end
-      chunks.push(`data: ${JSON.stringify({
-        type: 'tool-call-end',
-        toolCallId
-      })}\n\n`);
+      chunks.push(
+        `data: ${JSON.stringify({
+          type: "tool-call-end",
+          toolCallId,
+        })}\n\n`
+      );
 
-      // Tool result
-      chunks.push(`data: ${JSON.stringify({
-        type: 'tool-result',
-        toolCallId,
-        result: toolCall.result || { success: true }
-      })}\n\n`);
+      chunks.push(
+        `data: ${JSON.stringify({
+          type: "tool-result",
+          toolCallId,
+          result: toolCall.result || { success: true },
+        })}\n\n`
+      );
     }
   }
 
-  // Finish with usage stats
-  chunks.push(`data: ${JSON.stringify({
-    type: 'finish',
-    finishReason: 'stop',
-    usage: {
-      inputTokens: Math.floor(Math.random() * 100) + 50,
-      outputTokens: Math.floor(mockResponse.response.length / 4),
-      totalTokens: Math.floor(Math.random() * 100) + 50 + Math.floor(mockResponse.response.length / 4)
-    }
-  })}\n\n`);
-
-  chunks.push(`data: [DONE]\n\n`);
+  appendStreamFinishStop(chunks, {
+    inputTokens: Math.floor(Math.random() * 100) + 50,
+    outputTokens: Math.floor(mockResponse.response.length / 4),
+    totalTokens:
+      Math.floor(Math.random() * 100) +
+      50 +
+      Math.floor(mockResponse.response.length / 4),
+  });
 
   return chunks;
+}
+
+export interface StreamAssistantTextOptions {
+  delayMs?: number;
+  initialDelayInMs?: number;
+  usage?: { inputTokens: number; outputTokens: number; totalTokens: number };
+}
+
+/**
+ * Same streaming shape as {@link createMockStreamResponse}, for arbitrary assistant markdown (no tool calls).
+ * Used for welcome prompt cards and any other non-LLM path that should still stream like the model.
+ */
+export function createStreamingResponseFromAssistantMarkdown(
+  assistantMarkdown: string,
+  options: StreamAssistantTextOptions = {}
+): Response {
+  const chunks: string[] = [];
+  const messageId = `msg-${Date.now()}`;
+  const textId = `text-${Date.now()}`;
+
+  appendAssistantMarkdownStreamChunks(
+    chunks,
+    messageId,
+    textId,
+    assistantMarkdown
+  );
+
+  appendStreamFinishStop(
+    chunks,
+    options.usage ?? {
+      inputTokens: Math.floor(Math.random() * 100) + 50,
+      outputTokens: Math.floor(assistantMarkdown.length / 4),
+      totalTokens:
+        Math.floor(Math.random() * 100) +
+        50 +
+        Math.floor(assistantMarkdown.length / 4),
+    }
+  );
+
+  return new Response(
+    simulateReadableStream({
+      initialDelayInMs: options.initialDelayInMs ?? 200,
+      chunkDelayInMs: options.delayMs ?? 100,
+      chunks,
+    }).pipeThrough(new TextEncoderStream()),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+        "x-vercel-ai-ui-message-stream": "v1",
+      },
+    }
+  );
 }
 
 /**
@@ -123,20 +226,20 @@ export function generateMockStreamChunks(mockResponse: MockResponse): string[] {
  */
 export function createMockStreamResponse(mockResponse: MockResponse): Response {
   const chunks = generateMockStreamChunks(mockResponse);
-  
+
   return new Response(
     simulateReadableStream({
       initialDelayInMs: 200,
       chunkDelayInMs: mockResponse.delayMs || 100,
-      chunks
+      chunks,
     }).pipeThrough(new TextEncoderStream()),
     {
       status: 200,
       headers: {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive',
-        'x-vercel-ai-ui-message-stream': 'v1',
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+        "x-vercel-ai-ui-message-stream": "v1",
       },
     }
   );
