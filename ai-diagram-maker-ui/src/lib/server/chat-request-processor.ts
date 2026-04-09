@@ -27,7 +27,7 @@ export interface ChatRequest {
    * When true, the server may return a streamed canned D2 response for an exact welcome-card prompt (no LLM, no credits).
    * Must only be set from trusted UI for catalog prompt strings; unknown prompts fall through to the normal LLM path.
    */
-  usePredefinedWelcomePrompt?: boolean;
+  returnPredefinedDiagramCode?: boolean;
 }
 
 export interface ProcessedChatRequest {

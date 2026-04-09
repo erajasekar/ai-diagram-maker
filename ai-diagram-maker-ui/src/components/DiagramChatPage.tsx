@@ -1380,7 +1380,7 @@ export default function DiagramChatPage({
       handleUserPromptTracking(prompt);
       void chat.append(
         { role: "user", content: prompt },
-        { usePredefinedWelcomePrompt: true }
+        { returnPredefinedDiagramCode: true }
       );
     },
     [

@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     colorTheme,
     colorMode,
     diagramType,
-    usePredefinedWelcomePrompt,
+    returnPredefinedDiagramCode,
   }: {
     messages: CustomUIMessage[];
     diagramId?: string;
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     colorTheme?: string;
     colorMode?: "light" | "dark";
     diagramType?: string;
-    usePredefinedWelcomePrompt?: boolean;
+    returnPredefinedDiagramCode?: boolean;
   } = await req.json();
 
   return processChatRequest({
@@ -30,6 +30,6 @@ export async function POST(req: Request) {
     colorTheme,
     colorMode,
     diagramType,
-    usePredefinedWelcomePrompt: usePredefinedWelcomePrompt === true,
+    returnPredefinedDiagramCode: returnPredefinedDiagramCode === true,
   });
 }

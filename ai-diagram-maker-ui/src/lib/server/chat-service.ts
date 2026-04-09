@@ -48,7 +48,7 @@ export class ChatService {
 
       const predefinedMarkdown = getPredefinedWelcomeAssistantMarkdown(
         extractUserPrompt(request.messages),
-        request.usePredefinedWelcomePrompt === true
+        request.returnPredefinedDiagramCode === true
       );
       if (predefinedMarkdown) {
         console.log("[chat] Predefined welcome prompt card — streaming without LLM (zero usage)");
@@ -105,8 +105,8 @@ export class ChatService {
     console.log("D2 Code length:", request.d2Code ? request.d2Code.length : 0);
     console.log("Workspace ID:", request.workspaceId || "None");
     console.log(
-      "Predefined welcome prompt:",
-      request.usePredefinedWelcomePrompt === true
+      "Return predefined diagram code:",
+      request.returnPredefinedDiagramCode === true
     );
   }
 

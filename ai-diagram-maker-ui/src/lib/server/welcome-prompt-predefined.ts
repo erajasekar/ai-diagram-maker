@@ -51,8 +51,8 @@ const EXACT_PROMPT_TO_MARKDOWN: ReadonlyMap<string, string> = (() => {
  */
 export function getPredefinedWelcomeAssistantMarkdown(
   userPrompt: string,
-  usePredefinedWelcomePrompt: boolean
+  returnPredefinedDiagramCode: boolean
 ): string | null {
-  if (!usePredefinedWelcomePrompt) return null;
+  if (!returnPredefinedDiagramCode) return null;
   return EXACT_PROMPT_TO_MARKDOWN.get(userPrompt) ?? null;
 }

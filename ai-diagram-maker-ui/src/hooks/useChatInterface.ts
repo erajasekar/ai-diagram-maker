@@ -71,7 +71,7 @@ interface UseChatInterfaceReturn {
   triggerFileInput: () => void;
   append: (
     message: { role: "user"; content: string },
-    options?: { usePredefinedWelcomePrompt?: boolean }
+    options?: { returnPredefinedDiagramCode?: boolean }
   ) => Promise<void>;
   appendUserMessage: (content: string) => void;
   appendAssistantMessageStreaming: (content: string, options?: { intervalMs?: number; linesPerTick?: number }) => void;
@@ -518,7 +518,7 @@ export const useChatInterface = ({
         text: input,
         files: files,
       },
-      { body: { usePredefinedWelcomePrompt: false } }
+      { body: { returnPredefinedDiagramCode: false } }
     );
 
     setInput("");
@@ -531,7 +531,7 @@ export const useChatInterface = ({
   const append = useCallback(
     async (
       message: { role: "user"; content: string },
-      options?: { usePredefinedWelcomePrompt?: boolean }
+      options?: { returnPredefinedDiagramCode?: boolean }
     ) => {
       // Initialize task progress tracking
       const tasks: TaskStage[] = [
@@ -551,8 +551,8 @@ export const useChatInterface = ({
         },
         {
           body: {
-            usePredefinedWelcomePrompt:
-              options?.usePredefinedWelcomePrompt === true,
+            returnPredefinedDiagramCode:
+              options?.returnPredefinedDiagramCode === true,
           },
         }
       );
