@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { HeaderHelpTourProvider } from "@/components/HeaderHelpTourContext";
 import { config } from "@/lib/config";
 
 const inter = Inter({
@@ -78,7 +79,7 @@ export default function RootLayout({
             <ReactQueryProvider>
               <SWRProvider>
                 <TooltipProvider delayDuration={0}>
-                  {children}
+                  <HeaderHelpTourProvider>{children}</HeaderHelpTourProvider>
                 </TooltipProvider>
               </SWRProvider>
             </ReactQueryProvider>

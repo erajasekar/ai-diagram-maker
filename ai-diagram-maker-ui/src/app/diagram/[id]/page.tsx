@@ -5,6 +5,9 @@ import DiagramChatPage from '@/components/DiagramChatPage'
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
 import { getUserSavedDiagramCount } from '@/prisma/userFunctions'
 
+// Per-user diagram count must be fresh so onboarding tour eligibility is correct.
+export const dynamic = 'force-dynamic'
+
 interface DiagramPageProps {
   params: Promise<{ id: string }>
 }

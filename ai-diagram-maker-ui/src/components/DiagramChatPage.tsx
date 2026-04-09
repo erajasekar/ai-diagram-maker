@@ -39,6 +39,7 @@ import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
 import { exportPng as exportPngUtil, exportText, generateExportFilename, getPngBlobForPublish } from '@/lib/diagram-export';
 import type { AspectRatio } from '@/lib/diagram-export';
 import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
+import { useHeaderHelpTour } from '@/components/HeaderHelpTourContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
 import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
 import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
@@ -321,13 +322,34 @@ export default function DiagramChatPage({
   }, []);
 
   const handleStartProductTour = useCallback(() => {
+    if (savedDiagramCount > 0 || d2Processor.currentDiagramId) {
+      toast.info("Tips tour is only shown for brand-new accounts before your first saved diagram.");
+      return;
+    }
     setViewMode("chat");
     if (isMobileViewport()) {
       setMobileView("chat");
     }
     setRunCoachMarks(false);
     queueMicrotask(() => setRunCoachMarks(true));
-  }, []);
+  }, [savedDiagramCount, d2Processor.currentDiagramId]);
+
+  const { setOnStartProductTour } = useHeaderHelpTour();
+  useEffect(() => {
+    const allowTips =
+      savedDiagramCount === 0 && !d2Processor.currentDiagramId;
+    if (allowTips) {
+      setOnStartProductTour(handleStartProductTour);
+    } else {
+      setOnStartProductTour(undefined);
+    }
+    return () => setOnStartProductTour(undefined);
+  }, [
+    setOnStartProductTour,
+    handleStartProductTour,
+    savedDiagramCount,
+    d2Processor.currentDiagramId,
+  ]);
 
   const coachTourNoTargetsToast = useCallback(() => {
     toast.error(
@@ -344,7 +366,9 @@ export default function DiagramChatPage({
   const onDiagramRenderedForChat = useCallback(() => {
     zoomControls.fitToPage();
     if (hasLaunchedCoachMarksRef.current) return;
-    // No extra DB column: show tour only for users who have never saved a diagram yet.
+    // Auto-tour only on the "new diagram" route (not when editing an existing diagram id).
+    if (!isNewDiagram) return;
+    // Server: never auto-tour if the user already has saved diagrams.
     if (savedDiagramCount > 0) return;
     if (typeof window === 'undefined') return;
     hasLaunchedCoachMarksRef.current = true;
@@ -358,7 +382,7 @@ export default function DiagramChatPage({
       }
       setRunCoachMarks(true);
     }, 800);
-  }, [zoomControls.fitToPage, savedDiagramCount]);
+  }, [zoomControls.fitToPage, savedDiagramCount, isNewDiagram]);
 
   // Track the node id for which the icon was most recently updated.
   // When a node's icon is updated we hide the "Change icon" button for that
@@ -1639,7 +1663,6 @@ export default function DiagramChatPage({
                 onLookChange={
                   canvasHeaderToolbarHandlers ? handleLookChange : undefined
                 }
-                onStartProductTour={handleStartProductTour}
                 onboardingTourAnchors={emptyDiagramTourAnchors}
               />
 

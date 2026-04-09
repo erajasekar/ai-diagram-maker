@@ -27,13 +27,26 @@ export async function findUserById(userId: string) {
 }
 
 /**
- * Count of diagrams in workspaces owned by this user.
- * Used for coach marks: parent hides the tour when this count is greater than zero.
+ * Count of diagrams this user has ever persisted (workspace-owned and/or linked from
+ * their conversations). Used for coach marks: hide the tour when greater than zero.
  */
 export async function getUserSavedDiagramCount(userId: string): Promise<number> {
-  return prismaClient.diagram.count({
-    where: { workspace: { userId } },
-  });
+  const [workspaceRows, conversationRows] = await Promise.all([
+    prismaClient.diagram.findMany({
+      where: { workspace: { userId } },
+      select: { id: true },
+    }),
+    prismaClient.diagramConversation.findMany({
+      where: { userId, diagramId: { not: null } },
+      select: { diagramId: true },
+    }),
+  ]);
+  const ids = new Set<string>();
+  for (const row of workspaceRows) ids.add(row.id);
+  for (const row of conversationRows) {
+    if (row.diagramId) ids.add(row.diagramId);
+  }
+  return ids.size;
 }
 
 /**

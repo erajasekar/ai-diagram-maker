@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp, Copy, Eye } from "lucide-react";
+import { Copy, Eye } from "lucide-react";
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
@@ -14,69 +14,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
-
-const LANDING_USER_GUIDE_URL = "https://www.aidiagrammaker.com/user-guide";
-
-function CanvasHeaderHelpMenu({
-  onStartProductTour,
-  iconClassName,
-  buttonClassName,
-}: {
-  onStartProductTour?: () => void;
-  iconClassName: string;
-  buttonClassName?: string;
-}) {
-  return (
-    <DropdownMenu>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="inline-flex">
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className={buttonClassName}
-                aria-label="Help menu"
-              >
-                <CircleHelp className={iconClassName} />
-              </Button>
-            </DropdownMenuTrigger>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent side="bottom">
-          <p>Help</p>
-        </TooltipContent>
-      </Tooltip>
-      <DropdownMenuContent align="end" className="w-56" sideOffset={5}>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={() =>
-            window.open(LANDING_USER_GUIDE_URL, "_blank", "noopener,noreferrer")
-          }
-        >
-          User guide
-        </DropdownMenuItem>
-        {onStartProductTour && (
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={() => onStartProductTour()}
-          >
-            Tips
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 export const DiagramCanvas = ({
   compiledSvg,
@@ -235,7 +174,6 @@ export const DiagramCanvasHeader = ({
   onNextRevision,
   onRevertRevision,
   isReverting = false,
-  onStartProductTour,
   onboardingTourAnchors = false,
   onFontSizeChange,
   colorTheme,
@@ -322,11 +260,6 @@ export const DiagramCanvasHeader = ({
           )}
 
           <div className="flex items-center space-x-1 ml-auto shrink-0">
-            <CanvasHeaderHelpMenu
-              onStartProductTour={onStartProductTour}
-              iconClassName="w-3.5 h-3.5"
-              buttonClassName="h-8 w-8"
-            />
           {/* Action Buttons */}
           {showCanvasHeaderActions && (
             <>
@@ -420,11 +353,6 @@ export const DiagramCanvasHeader = ({
               isReverting={isReverting}
             />
           )}
-
-          <CanvasHeaderHelpMenu
-            onStartProductTour={onStartProductTour}
-            iconClassName="w-4 h-4"
-          />
 
           {/* Action Buttons */}
           {showCanvasHeaderActions && (
