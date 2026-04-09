@@ -1,6 +1,6 @@
 import type { Step } from "react-joyride";
 
-/** Auto-tour: `savedDiagramCount === 1` only (+ user intent + `/diagram/new`). Manual Tips ignores count. */
+/** Auto-tour: `savedDiagramCount === 1` only (+ user intent + `/diagram/new`). Manual Tips ignores count. Up to 15 steps when every DOM target is present (sidebar step omitted on narrow viewports). */
 
 export type OnboardingCoachLayout = "mobile" | "desktop";
 
@@ -9,97 +9,106 @@ export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
   return [
     {
       target: "#onboarding-icons-toggle",
-      title: "Add icons to your diagram",
-      content:
-        "Enable this before sending a prompt to automatically add visual icons to shapes — great for cloud and system diagrams.",
+      title: "Icons",
+      content: "Turn on before you prompt to add icons to shapes.",
       placement: "top",
       skipBeacon: true,
     },
     {
       target: "#onboarding-code-upload",
-      title: "Generate from a repository",
-      content:
-        "Connect a codebase and generate an architecture or dependency diagram from your repo (available when creating a new diagram).",
+      title: "Repo → diagram",
+      content: "Generate a diagram from a connected codebase (new diagrams).",
       placement: "top",
       skipBeacon: true,
     },
     {
       target: "#onboarding-diagram-type",
       title: "Diagram type",
-      content:
-        "Choose a diagram style (flowchart, sequence, class, and more) so the AI shapes the layout and notation to match.",
+      content: "Sets the diagram types which uses (flowchart, sequence, class, …).",
       placement: "top",
       skipBeacon: true,
     },
     {
       target: "#onboarding-attach-file",
-      title: "Attach an image or document",
-      content:
-        "Upload a screenshot, whiteboard photo, or document and the AI will generate a diagram from it automatically.",
+      title: "Upload",
+      content: "Drop an image or doc; the AI turns it into a diagram.",
       placement: "top",
       skipBeacon: true,
     },
     {
+      target: "#onboarding-chat-code-toggle",
+      title: "Chat / code",
+      content: "Switch between the chat and the code editor.",
+      placement: "bottom",
+      skipBeacon: true,
+    },
+    {
       target: `#onboarding-color-theme-${x}`,
-      title: "Change the color theme",
-      content:
-        "Pick from built-in color themes to match your brand or presentation style — no manual styling required.",
+      title: "Color theme",
+      content: "Pick a built-in palette—no manual styling.",
       placement: "bottom",
       skipBeacon: true,
     },
     {
       target: `#onboarding-direction-${x}`,
-      title: "Layout direction",
-      content:
-        "Control whether the graph flows up, down, left, or right — handy for wide vs tall diagrams.",
+      title: "Direction",
+      content: "Flow up, down, left, or right.",
       placement: "bottom",
       skipBeacon: true,
     },
     {
       target: `#onboarding-layout-engine-${x}`,
       title: "Layout engine",
-      content:
-        "Switch between layout engines to change how nodes and edges are arranged (e.g. ELK vs Dagre).",
+      content: "Change how nodes and edges are arranged (e.g. ELK vs Dagre).",
       placement: "bottom",
       skipBeacon: true,
     },
     {
       target: `#onboarding-look-${x}`,
-      title: "Look (Classic or Sketch)",
-      content:
-        "Toggle the diagram look — crisp classic lines or a hand-drawn sketch style for whiteboard-style visuals.",
+      title: "Look",
+      content: "Classic sharp lines or sketch style.",
       placement: "bottom",
       skipBeacon: true,
     },
     {
       target: `#onboarding-font-size-${x}`,
-      title: "Adjust the font size",
-      content:
-        "Make text larger or smaller across the entire diagram — useful when preparing slides or sharing screenshots.",
+      title: "Font size",
+      content: "Scale text for slides or screenshots.",
       placement: "bottom",
       skipBeacon: true,
     },
     {
       target: `#onboarding-publish-${x}`,
-      title: "Publish image",
-      content:
-        "Publish your diagram as a public image link: pick an aspect ratio, then publish — great for embedding in docs or sharing a stable URL.",
+      title: "Publish",
+      content: "Public image link—choose aspect ratio, then publish.",
       placement: "bottom",
       skipBeacon: true,
     },
     {
       target: `#onboarding-export-${x}`,
-      title: "Export your diagram",
-      content:
-        "Download SVG or PNG (including preset sizes for slides), export as Draw.io, or get Mermaid code — open this menu to pick the format you need.",
+      title: "Export",
+      content: "SVG, PNG, Draw.io, or Mermaid from this menu.",
+      placement: "bottom",
+      skipBeacon: true,
+    },
+    {
+      target: `#onboarding-fullscreen-${x}`,
+      title: "Fullscreen",
+      content: "Present or focus; zoom and export still work.",
+      placement: "bottom",
+      skipBeacon: true,
+    },
+    {
+      target: `#onboarding-revision-navigator-${x}`,
+      title: "Revisions",
+      content: "Browse versions and revert. Full history is paid; free keeps the latest only.",
       placement: "bottom",
       skipBeacon: true,
     },
     {
       target: "#onboarding-sidebar-convert-mermaid",
       title: "Convert to Mermaid",
-      content:
-        "Insert Mermaid into READMEs, Confluence, or Notion — your diagram is sent to the chat as Mermaid syntax.",
+      content: "Sends Mermaid to the chat for READMEs and docs tools.",
       placement: "right",
       skipBeacon: true,
     },

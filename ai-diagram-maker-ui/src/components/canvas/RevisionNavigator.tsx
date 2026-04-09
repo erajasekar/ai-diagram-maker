@@ -21,6 +21,8 @@ interface RevisionNavigatorProps {
   onRevert: () => void;
   isReverting?: boolean;
   className?: string;
+  /** Unique coach-mark target id per responsive header instance (mobile vs desktop). */
+  coachMarkId?: string;
 }
 
 export const RevisionNavigator = ({
@@ -32,7 +34,8 @@ export const RevisionNavigator = ({
   onNext,
   onRevert,
   isReverting = false,
-  className
+  className,
+  coachMarkId,
 }: RevisionNavigatorProps) => {
   const hasPrevious = currentVersion > 1;
   const hasNext = currentVersion < latestVersion;
@@ -40,7 +43,7 @@ export const RevisionNavigator = ({
 
   return (
     <TooltipProvider>
-      <div className={cn("flex items-center gap-2", className)}>
+      <div id={coachMarkId} className={cn("flex items-center gap-2", className)}>
         <Separator orientation="vertical" className="h-6" />
         
         {/* Version Info with History Icon */}

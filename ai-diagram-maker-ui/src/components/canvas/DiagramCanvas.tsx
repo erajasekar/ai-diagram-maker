@@ -198,6 +198,32 @@ export const DiagramCanvasHeader = ({
   const showCanvasHeaderActions = !!currentD2Code || onboardingTourAnchors;
   const exportTourTriggerDisabled = onboardingTourAnchors && !compiledSvg;
   const publishOnboardingPlaceholder = onboardingTourAnchors && !compiledSvg;
+  const revisionTourPlaceholder =
+    onboardingTourAnchors && !showRevisionNavigator;
+  const showRevisionNavUi = showRevisionNavigator || revisionTourPlaceholder;
+  const fullscreenTourDisabled = onboardingTourAnchors && !compiledSvg;
+
+  const revisionNavProps = revisionTourPlaceholder
+    ? {
+        currentVersion: 1,
+        latestVersion: 1,
+        totalRevisions: 1,
+        isViewingLatest: true as const,
+        onPrevious: () => {},
+        onNext: () => {},
+        onRevert: () => {},
+        isReverting: false,
+      }
+    : {
+        currentVersion: currentRevisionVersion ?? 1,
+        latestVersion: latestRevisionVersion ?? 1,
+        totalRevisions: totalRevisions ?? 0,
+        isViewingLatest: isViewingLatest ?? true,
+        onPrevious: () => onPreviousRevision?.(),
+        onNext: () => onNextRevision?.(),
+        onRevert: () => onRevertRevision?.(),
+        isReverting,
+      };
 
   const renderPublishControl = (opts: {
     buttonClassName?: string;
@@ -245,17 +271,11 @@ export const DiagramCanvasHeader = ({
             />
           )}
 
-          {/* Revision Navigator */}
-          {showRevisionNavigator && (
+          {/* Revision Navigator (placeholder during tour when diagram not saved yet) */}
+          {showRevisionNavUi && (
             <RevisionNavigator
-              currentVersion={currentRevisionVersion}
-              latestVersion={latestRevisionVersion}
-              totalRevisions={totalRevisions}
-              isViewingLatest={isViewingLatest}
-              onPrevious={() => onPreviousRevision?.()}
-              onNext={() => onNextRevision?.()}
-              onRevert={() => onRevertRevision?.()}
-              isReverting={isReverting}
+              coachMarkId="onboarding-revision-navigator-mobile"
+              {...revisionNavProps}
             />
           )}
 
@@ -292,14 +312,16 @@ export const DiagramCanvasHeader = ({
                     onboardingLayout="mobile"
                     triggerDisabled={exportTourTriggerDisabled}
                   />
-                  {onFullscreen && compiledSvg && (
+                  {onFullscreen && (compiledSvg || onboardingTourAnchors) && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
+                          id="onboarding-fullscreen-mobile"
                           onClick={onFullscreen}
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8"
+                          disabled={fullscreenTourDisabled}
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </Button>
@@ -340,17 +362,11 @@ export const DiagramCanvasHeader = ({
           )}
         </div>
         <div className="flex items-center space-x-2">
-          {/* Revision Navigator - Always show for saved diagrams */}
-          {showRevisionNavigator && (
+          {/* Revision Navigator - Always show for saved diagrams (or tour placeholder) */}
+          {showRevisionNavUi && (
             <RevisionNavigator
-              currentVersion={currentRevisionVersion}
-              latestVersion={latestRevisionVersion}
-              totalRevisions={totalRevisions}
-              isViewingLatest={isViewingLatest}
-              onPrevious={() => onPreviousRevision?.()}
-              onNext={() => onNextRevision?.()}
-              onRevert={() => onRevertRevision?.()}
-              isReverting={isReverting}
+              coachMarkId="onboarding-revision-navigator-desktop"
+              {...revisionNavProps}
             />
           )}
 
@@ -384,13 +400,15 @@ export const DiagramCanvasHeader = ({
                     onboardingLayout="desktop"
                     triggerDisabled={exportTourTriggerDisabled}
                   />
-                  {onFullscreen && compiledSvg && (
+                  {onFullscreen && (compiledSvg || onboardingTourAnchors) && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
+                          id="onboarding-fullscreen-desktop"
                           onClick={onFullscreen}
                           variant="ghost"
                           size="icon"
+                          disabled={fullscreenTourDisabled}
                         >
                           <Eye className="w-4 h-4" />
                         </Button>

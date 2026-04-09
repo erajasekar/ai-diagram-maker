@@ -148,7 +148,7 @@ export interface DiagramCanvasHeaderProps {
     isReverting?: boolean;
     /**
      * While the product tour runs on an empty diagram, render toolbar + publish/export
-     * targets so all coach-mark steps can resolve (otherwise only chat targets exist).
+     * (+ revision row + fullscreen button targets) so coach-mark steps can resolve.
      */
     onboardingTourAnchors?: boolean;
 }

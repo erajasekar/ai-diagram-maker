@@ -189,7 +189,7 @@ export function ChatPanelToolbar({
       </div>
 
       {/* Right: Chat / Code segmented toggle (icon-only) */}
-      <div className={TOGGLE_CONTAINER_CLASSES}>
+      <div id="onboarding-chat-code-toggle" className={TOGGLE_CONTAINER_CLASSES}>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
