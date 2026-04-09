@@ -1,6 +1,6 @@
 import type { Step } from "react-joyride";
 
-/** Eligibility: `savedDiagramCount` from `getUserSavedDiagramCount` (0 = no persisted diagrams); auto-run only on `/diagram/new`. */
+/** Auto-tour: `savedDiagramCount === 1` only (+ user intent + `/diagram/new`). Manual Tips ignores count. */
 
 export type OnboardingCoachLayout = "mobile" | "desktop";
 

@@ -28,7 +28,7 @@ export async function findUserById(userId: string) {
 
 /**
  * Count of diagrams this user has ever persisted (workspace-owned and/or linked from
- * their conversations). Used for coach marks: hide the tour when greater than zero.
+ * their conversations). Coach marks: auto-tour runs only when this count is exactly 1; manual Tips uses route (`/diagram/new`) instead.
  */
 export async function getUserSavedDiagramCount(userId: string): Promise<number> {
   const [workspaceRows, conversationRows] = await Promise.all([

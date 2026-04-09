@@ -315,6 +315,8 @@ export default function DiagramChatPage({
 
   const coachMarkDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasLaunchedCoachMarksRef = useRef(false);
+  /** Auto-tour only after the user sends a prompt (typed, welcome card, or code→diagram upload), not on initial page load. */
+  const coachMarkUserIntentRef = useRef(false);
   const tipsDeepLinkConsumedRef = useRef(false);
   const [runCoachMarks, setRunCoachMarks] = useState(false);
 
@@ -324,22 +326,21 @@ export default function DiagramChatPage({
     hasLaunchedCoachMarksRef.current = false;
   }, []);
 
+  /** Manual tour from Help → Tips on `/diagram/new` only after at least one saved diagram (`savedDiagramCount >= 1`). */
   const handleStartProductTour = useCallback(() => {
-    if (savedDiagramCount > 0 || d2Processor.currentDiagramId) {
-      return;
-    }
+    if (!isNewDiagram) return;
+    if (savedDiagramCount < 1) return;
     setViewMode("chat");
     if (isMobileViewport()) {
       setMobileView("chat");
     }
     setRunCoachMarks(false);
     queueMicrotask(() => setRunCoachMarks(true));
-  }, [savedDiagramCount, d2Processor.currentDiagramId]);
+  }, [isNewDiagram, savedDiagramCount]);
 
   const { setOnStartProductTour } = useHeaderHelpTour();
   useEffect(() => {
-    // Always register the tour handler so Tips menu item appears.
-    // The handler itself checks eligibility and shows a toast if not eligible.
+    // Always register the tour handler so Tips menu item appears (manual start on /diagram/new only).
     setOnStartProductTour(handleStartProductTour);
     return () => setOnStartProductTour(undefined);
   }, [
@@ -375,8 +376,9 @@ export default function DiagramChatPage({
     if (hasLaunchedCoachMarksRef.current) return;
     // Auto-tour only on the "new diagram" route (not when editing an existing diagram id).
     if (!isNewDiagram) return;
-    // Server: never auto-tour if the user already has saved diagrams.
-    if (savedDiagramCount > 0) return;
+    // Auto-tour only when the user has exactly one saved diagram (not 0, not 2+).
+    if (savedDiagramCount !== 1) return;
+    if (!coachMarkUserIntentRef.current) return;
     if (typeof window === 'undefined') return;
     hasLaunchedCoachMarksRef.current = true;
     coachMarkDelayRef.current = setTimeout(() => {
@@ -390,6 +392,11 @@ export default function DiagramChatPage({
       setRunCoachMarks(true);
     }, 800);
   }, [zoomControls.fitToPage, savedDiagramCount, isNewDiagram]);
+
+  useEffect(() => {
+    coachMarkUserIntentRef.current = false;
+    hasLaunchedCoachMarksRef.current = false;
+  }, [diagramId]);
 
   // Track the node id for which the icon was most recently updated.
   // When a node's icon is updated we hide the "Change icon" button for that
@@ -673,6 +680,10 @@ export default function DiagramChatPage({
 
     // Clear code2prompt metadata
     code2PromptMetadataRef.current = null;
+
+    coachMarkUserIntentRef.current = false;
+    hasLaunchedCoachMarksRef.current = false;
+    setRunCoachMarks(false);
 
     // Reset diagram title
     diagramTitle.setTitle("New Diagram");
@@ -1214,6 +1225,8 @@ export default function DiagramChatPage({
           processingTime: result.processingTime,
         };
 
+        coachMarkUserIntentRef.current = true;
+
         // Track the user prompt for database saving
         handleUserPromptTracking(result.diagramPrompt);
 
@@ -1343,6 +1356,8 @@ export default function DiagramChatPage({
     e.preventDefault();
     if (!chat.input.trim() && !chat.files?.length) return;
 
+    coachMarkUserIntentRef.current = true;
+
     // If user is viewing an old revision, automatically switch back to latest
     // so the chat continues on the current version
     if (!revisionViewer.isViewingLatest) {
@@ -1357,6 +1372,7 @@ export default function DiagramChatPage({
 
   const handlePromptCardSelect = useCallback(
     (prompt: string) => {
+      coachMarkUserIntentRef.current = true;
       handleIconsToggle(true);
       if (!revisionViewer.isViewingLatest) {
         revisionViewer.resetToLatest();
