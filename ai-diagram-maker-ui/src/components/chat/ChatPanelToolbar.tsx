@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Copy, Save, MessageSquare, Code, Folder, ChevronDown } from "lucide-react";
+import { BookOpen, Copy, Save, MessageSquare, Code, Folder, ChevronDown, ClipboardList, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InlineEditableTitle } from "@/components/ui/inline-editable-title";
-import type { ViewMode } from "@/lib/diagram-types";
+import type { ViewMode, InteractionMode } from "@/lib/diagram-types";
 import type { BasicWorkspace } from "@/types/dashboard";
 
 interface ChatPanelToolbarProps {
@@ -38,6 +38,9 @@ interface ChatPanelToolbarProps {
   copySuccess?: boolean;
   onSave?: () => void;
   onCopy?: () => void;
+  // Plan/Generate mode toggle
+  interactionMode?: InteractionMode;
+  onInteractionModeChange?: (mode: InteractionMode) => void;
 }
 
 const TOGGLE_CONTAINER_CLASSES =
@@ -61,6 +64,8 @@ export function ChatPanelToolbar({
   copySuccess = false,
   onSave,
   onCopy,
+  interactionMode = 'generate',
+  onInteractionModeChange,
 }: ChatPanelToolbarProps) {
   const isChat = viewMode === "chat";
   const isCode = viewMode === "code";
@@ -188,38 +193,78 @@ export function ChatPanelToolbar({
         )}
       </div>
 
-      {/* Right: Chat / Code segmented toggle (icon-only) */}
-      <div id="onboarding-chat-code-toggle" className={TOGGLE_CONTAINER_CLASSES}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              onClick={() => onViewModeChange("chat")}
-              variant={isChat ? "default" : "ghost"}
-              size="sm"
-              className={`h-7 w-7 p-0 transition-all ${isChat ? "" : INACTIVE_BUTTON_CLASSES}`}
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            <p>Chat</p>
-          </TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              onClick={() => onViewModeChange("code")}
-              variant={isCode ? "default" : "ghost"}
-              size="sm"
-              className={`h-7 w-7 p-0 transition-all ${isCode ? "" : INACTIVE_BUTTON_CLASSES}`}
-            >
-              <Code className="w-3.5 h-3.5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            <p>Code</p>
-          </TooltipContent>
-        </Tooltip>
+      <div className="flex items-center gap-2">
+        {/* Plan / Generate mode toggle */}
+        {onInteractionModeChange && (
+          <div className={TOGGLE_CONTAINER_CLASSES}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={() => onInteractionModeChange("plan")}
+                  variant={interactionMode === "plan" ? "default" : "ghost"}
+                  size="sm"
+                  className={`h-7 px-2 gap-1 text-xs transition-all ${interactionMode === "plan" ? "" : INACTIVE_BUTTON_CLASSES}`}
+                >
+                  <ClipboardList className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Plan</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                <p>Plan mode (review before generating)</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={() => onInteractionModeChange("generate")}
+                  variant={interactionMode === "generate" ? "default" : "ghost"}
+                  size="sm"
+                  className={`h-7 px-2 gap-1 text-xs transition-all ${interactionMode === "generate" ? "" : INACTIVE_BUTTON_CLASSES}`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Generate</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                <p>Generate mode (create diagram directly)</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
+
+        {/* Chat / Code segmented toggle (icon-only) */}
+        <div id="onboarding-chat-code-toggle" className={TOGGLE_CONTAINER_CLASSES}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onClick={() => onViewModeChange("chat")}
+                variant={isChat ? "default" : "ghost"}
+                size="sm"
+                className={`h-7 w-7 p-0 transition-all ${isChat ? "" : INACTIVE_BUTTON_CLASSES}`}
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <p>Chat</p>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onClick={() => onViewModeChange("code")}
+                variant={isCode ? "default" : "ghost"}
+                size="sm"
+                className={`h-7 w-7 p-0 transition-all ${isCode ? "" : INACTIVE_BUTTON_CLASSES}`}
+              >
+                <Code className="w-3.5 h-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <p>Code</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
       </div>
     </div>
   );

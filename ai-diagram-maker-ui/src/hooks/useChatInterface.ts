@@ -12,7 +12,7 @@ import {
   getTextWithoutD2Code
 } from '@/lib/diagram-utils';
 import { isD2CodeComplete } from '@/lib/d2-parser';
-import { D2CodeSource } from '@/lib/diagram-types';
+import { D2CodeSource, type InteractionMode } from '@/lib/diagram-types';
 import { createConversationAction } from '@/app/actions/diagram-actions';
 import { calculateAICredits } from '@/lib/pricing/model-pricing';
 import { config } from '@/lib/config';
@@ -54,6 +54,14 @@ interface UseChatInterfaceProps {
   onColorThemeSet?: (themeId: string) => void;
   /** Selected diagram type for prompt enhancement; "auto" = no enhancement. */
   diagramType?: string;
+  /** Current interaction mode (plan or generate). */
+  interactionMode?: InteractionMode;
+  /** Plan content to include when generating from a plan. */
+  planContentForGenerate?: string;
+  /** Callback when plan content is received from AI in plan mode. */
+  onPlanContentReceived?: (content: string) => void;
+  /** Callback when plan content is streaming from AI. */
+  onPlanContentStreaming?: (content: string) => void;
 }
 
 interface UseChatInterfaceReturn {
@@ -107,6 +115,10 @@ export const useChatInterface = ({
   colorMode,
   onColorThemeSet,
   diagramType = 'auto',
+  interactionMode,
+  planContentForGenerate,
+  onPlanContentReceived,
+  onPlanContentStreaming,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -190,6 +202,26 @@ export const useChatInterface = ({
     diagramTypeRef.current = diagramType;
   }, [diagramType]);
 
+  const interactionModeRef = useRef<InteractionMode | undefined>(interactionMode);
+  useEffect(() => {
+    interactionModeRef.current = interactionMode;
+  }, [interactionMode]);
+
+  const planContentForGenerateRef = useRef<string | undefined>(planContentForGenerate);
+  useEffect(() => {
+    planContentForGenerateRef.current = planContentForGenerate;
+  }, [planContentForGenerate]);
+
+  const onPlanContentReceivedRef = useRef(onPlanContentReceived);
+  useEffect(() => {
+    onPlanContentReceivedRef.current = onPlanContentReceived;
+  }, [onPlanContentReceived]);
+
+  const onPlanContentStreamingRef = useRef(onPlanContentStreaming);
+  useEffect(() => {
+    onPlanContentStreamingRef.current = onPlanContentStreaming;
+  }, [onPlanContentStreaming]);
+
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -201,9 +233,30 @@ export const useChatInterface = ({
         colorMode: colorModeRef.current,
         diagramType:
           diagramTypeRef.current === "auto" ? undefined : diagramTypeRef.current,
+        interactionMode: interactionModeRef.current,
+        planContent: planContentForGenerateRef.current,
       }),
     }),
     onFinish: async ({ message }) => {
+      // Check if we have streaming D2 code to process
+      const fullText = extractTextFromMessageParts(message.parts);
+
+      // Plan mode: forward the plan text to parent without D2 processing
+      if (interactionModeRef.current === 'plan') {
+        updateTaskStatus('generate', 'completed');
+        onSetStreamingState({
+          isStreamingD2: false,
+          streamingMessageText: "",
+          streamingD2Html: "",
+          isAutoFixingError: false,
+        });
+
+        if (fullText && onPlanContentReceivedRef.current) {
+          onPlanContentReceivedRef.current(fullText);
+        }
+        return;
+      }
+
       // Wait for icon enrichment to complete if in progress
       const maxWaitTime = 5000; // 5 seconds max wait
       const startWait = Date.now();
@@ -221,9 +274,6 @@ export const useChatInterface = ({
         streamingD2Html: "",
         isAutoFixingError: false
       });
-
-      // Check if we have streaming D2 code to process
-      const fullText = extractTextFromMessageParts(message.parts);
 
       // Extract base D2 code from message.
       // Primary: require a proper closing fence. Fallback: accept an incomplete block
@@ -431,6 +481,15 @@ export const useChatInterface = ({
     if (currentText !== streamingMessageText) {
       setStreamingMessageText(currentText);
 
+      // In plan mode, stream plan text to PlanViewer instead of extracting D2 code
+      if (interactionModeRef.current === 'plan') {
+        if (currentText && onPlanContentStreamingRef.current) {
+          onPlanContentStreamingRef.current(currentText);
+        }
+        onSetStreamingState({ streamingMessageText: currentText });
+        return;
+      }
+
       if (currentText) {
         const extractedD2Code = extractStreamingD2Code(currentText);
 
@@ -505,11 +564,12 @@ export const useChatInterface = ({
     }
 
     // Initialize task progress tracking
+    const isPlanMode = interactionModeRef.current === 'plan';
     const tasks: TaskStage[] = [
-      { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
+      { id: 'generate', label: isPlanMode ? 'Creating plan...' : 'Generating diagram...', status: 'in-progress' }
     ];
 
-    if (readIconsEnabled()) {
+    if (!isPlanMode && readIconsEnabled()) {
       tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
     }
 
@@ -539,11 +599,12 @@ export const useChatInterface = ({
       }
     ) => {
       // Initialize task progress tracking
+      const isPlanMode = interactionModeRef.current === 'plan';
       const tasks: TaskStage[] = [
-        { id: "generate", label: "Generating diagram...", status: "in-progress" },
+        { id: "generate", label: isPlanMode ? "Creating plan..." : "Generating diagram...", status: "in-progress" },
       ];
 
-      if (readIconsEnabled()) {
+      if (!isPlanMode && readIconsEnabled()) {
         tasks.push({ id: "icons", label: "Adding icons...", status: "pending" });
       }
 
