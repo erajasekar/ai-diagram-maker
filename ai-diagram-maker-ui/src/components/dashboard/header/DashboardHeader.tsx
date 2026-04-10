@@ -4,7 +4,6 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 import { SearchBar } from './SearchBar'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
-import { HeaderHelpMenu } from '@/components/HeaderHelpMenu'
 import Link from 'next/link'
 
 interface DashboardHeaderProps {
@@ -36,8 +35,6 @@ export function DashboardHeader({ searchTerm, onSearch }: DashboardHeaderProps) 
             className="flex-1 max-w-md"
           />
         </div>
-
-        <HeaderHelpMenu variant="subtle" />
       </header>
     </div>
   )
