@@ -16,6 +16,11 @@ import {
 } from '@/components/ui/tooltip';
 import { AutoFixAlert } from '@/components/ui/auto-fix-alert';
 import { parseCompilationError, createAutoFixContext } from '@/lib/error-parser';
+import {
+  DIAGRAM_CANVAS_CONTENT_AREA_HEIGHT_CLASS,
+  DIAGRAM_CANVAS_OUTER_SCROLL_HEIGHT_CLASS,
+} from '@/lib/constants/diagram-page-layout';
+import { cn } from '@/lib/utils';
 
 export const DiagramCanvas = ({
   compiledSvg,
@@ -73,17 +78,16 @@ export const DiagramCanvas = ({
 
     if (isStreamingD2) {
       return (
-        <div className="bg-background overflow-hidden" style={{ height: 'calc(100% - 2rem)' }}>
+        <div
+          className={cn(
+            "overflow-hidden bg-background",
+            DIAGRAM_CANVAS_CONTENT_AREA_HEIGHT_CLASS
+          )}
+        >
           <div className="w-full h-full overflow-auto p-4">
             {streamingD2Html && (
               <div
-                className="streaming-d2-content flex justify-center"
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  height: 'auto',
-                  overflow: 'visible'
-                }}
+                className="streaming-d2-content block w-full h-auto overflow-visible"
                 dangerouslySetInnerHTML={{ __html: typeof streamingD2Html === 'string' ? streamingD2Html : '' }}
               />
             )}
@@ -94,7 +98,15 @@ export const DiagramCanvas = ({
 
     if (compiledSvg) {
       return (
-        <div className="overflow-hidden relative" style={{ height: 'calc(100% - 2rem)', backgroundColor: canvasBackground }}>
+        <div
+          className={cn(
+            "relative overflow-hidden",
+            DIAGRAM_CANVAS_CONTENT_AREA_HEIGHT_CLASS
+          )}
+          style={
+            canvasBackground ? { backgroundColor: canvasBackground } : undefined
+          }
+        >
           {/* SVG Container */}
           <SvgRenderer
             compiledSvg={compiledSvg}
@@ -136,8 +148,10 @@ export const DiagramCanvas = ({
   return (
     <div
       ref={canvasRef}
-      className="flex-1 bg-muted/30 overflow-auto"
-      style={{ height: 'calc(100vh - 73px)' }}
+      className={cn(
+        "flex-1 overflow-auto bg-muted/30",
+        DIAGRAM_CANVAS_OUTER_SCROLL_HEIGHT_CLASS
+      )}
       tabIndex={0}
     >
       <div className="w-full h-full p-2 lg:p-4">

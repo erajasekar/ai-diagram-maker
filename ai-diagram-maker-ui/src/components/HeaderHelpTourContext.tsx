@@ -6,27 +6,29 @@ import {
   useContext,
   useMemo,
   useState,
-  type ReactNode,
 } from "react";
-
-type StartTourFn = () => void;
-
-type HeaderHelpTourContextValue = {
-  onStartProductTour: StartTourFn | undefined;
-  setOnStartProductTour: (fn: StartTourFn | undefined) => void;
-};
+import type {
+  HeaderHelpTourContextValue,
+  HeaderHelpTourProviderProps,
+  StartProductTourFn,
+} from "@/components/HeaderHelpTourContext.types";
 
 export const HeaderHelpTourContext =
   createContext<HeaderHelpTourContextValue | null>(null);
 
-export function HeaderHelpTourProvider({ children }: { children: ReactNode }) {
+export function HeaderHelpTourProvider({
+  children,
+}: HeaderHelpTourProviderProps) {
   const [onStartProductTour, setOnStartProductTourState] = useState<
-    StartTourFn | undefined
+    StartProductTourFn | undefined
   >();
 
-  const setOnStartProductTour = useCallback((fn: StartTourFn | undefined) => {
-    setOnStartProductTourState(fn);
-  }, []);
+  const setOnStartProductTour = useCallback(
+    (fn: StartProductTourFn | undefined) => {
+      setOnStartProductTourState(fn);
+    },
+    []
+  );
 
   const value = useMemo(
     () => ({ onStartProductTour, setOnStartProductTour }),
@@ -43,7 +45,9 @@ export function HeaderHelpTourProvider({ children }: { children: ReactNode }) {
 export function useHeaderHelpTour() {
   const ctx = useContext(HeaderHelpTourContext);
   if (!ctx) {
-    throw new Error("useHeaderHelpTour must be used within HeaderHelpTourProvider");
+    throw new Error(
+      "useHeaderHelpTour must be used within HeaderHelpTourProvider"
+    );
   }
   return ctx;
 }

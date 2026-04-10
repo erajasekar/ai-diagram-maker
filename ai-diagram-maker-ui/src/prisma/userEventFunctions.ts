@@ -1,7 +1,7 @@
 import { prismaClient } from './db'
 
 /** Written when the user finishes the product tour (last step) or skips it; suppresses auto-tour on future visits. */
-export const ONBOARDING_PRODUCT_TOUR_COMPLETED_EVENT = 'onboarding_product_tour_completed'
+export const ONBOARDING_PRODUCT_TOUR_COMPLETED_EVENT = 'onboarding_product_tour'
 
 export async function hasUserCompletedOnboardingProductTour(
   userId: string

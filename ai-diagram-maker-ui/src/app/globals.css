@@ -463,6 +463,11 @@ html.light {
   }
 }
 
+/* react-joyride: tooltip uses Tailwind shadow; drop default floater drop-shadow */
+#react-joyride-portal .react-joyride__floater {
+  filter: none;
+}
+
 /* react-joyride Skip uses inline color only — no hover from `styles.buttonSkip` */
 #react-joyride-portal button[data-testid="button-skip"] {
   transition: color 0.15s ease;

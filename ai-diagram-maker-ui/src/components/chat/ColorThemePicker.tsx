@@ -4,15 +4,7 @@ import { Check, Palette, Sun, Moon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ALL_THEMES } from "@/config/color-themes";
 import { cn } from "@/lib/utils";
-
-interface ColorThemePickerProps {
-  value: string;
-  onChange: (id: string) => void;
-  diagramColorMode: "light" | "dark";
-  onDiagramColorModeChange: (mode: "light" | "dark") => void;
-  /** DOM id for onboarding coach marks (scoped per responsive toolbar instance). */
-  paletteTriggerId?: string;
-}
+import type { ColorThemePickerProps } from "@/components/chat/ColorThemePicker.types";
 
 export function ColorThemePicker({
   value,

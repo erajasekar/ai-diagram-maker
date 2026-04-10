@@ -6,16 +6,21 @@ import {
   buildCoachMarkSteps,
   type OnboardingCoachLayout,
 } from "@/lib/constants/onboarding-coach-marks";
+import { BREAKPOINTS } from "@/lib/breakpoints";
+import {
+  TOUR_TARGET_INITIAL_DELAY_MS,
+  TOUR_TARGET_MAX_POLLS,
+  TOUR_TARGET_POLL_MS,
+} from "@/components/onboarding/onboarding-coach-marks.constants";
+import type { OnboardingCoachMarksProps } from "@/components/onboarding/onboarding-coach-marks.types";
+import { OnboardingJoyrideTooltip } from "@/components/onboarding/OnboardingJoyrideTooltip";
 
 function coachLayoutFromViewport(): OnboardingCoachLayout {
   if (typeof window === "undefined") return "desktop";
-  return window.matchMedia("(min-width: 1024px)").matches ? "desktop" : "mobile";
+  return window.matchMedia(`(min-width: ${BREAKPOINTS.DESKTOP_MIN}px)`).matches
+    ? "desktop"
+    : "mobile";
 }
-
-/** Chat + canvas header mount after view switches; a single short timeout drops toolbar/export targets. */
-const TOUR_TARGET_INITIAL_DELAY_MS = 50;
-const TOUR_TARGET_POLL_MS = 100;
-const TOUR_TARGET_MAX_POLLS = 28;
 
 function filterStepsForDom(stepList: Step[]): Step[] {
   return stepList.filter((s) => {
@@ -40,16 +45,7 @@ export function OnboardingCoachMarks({
   onFinishedOrSkipped,
   onTargetsUnavailable,
   onNoStepTargets,
-}: {
-  run: boolean;
-  onRunEnd: () => void;
-  /** User reached the last step or pressed Skip/Close — not called when the tour aborts because no DOM targets exist. */
-  onFinishedOrSkipped?: () => void;
-  /** When no step targets exist in the DOM, parent can clear its “already launched” guard and retry on a later render. */
-  onTargetsUnavailable?: () => void;
-  /** When the filtered step list is empty (e.g. manual tour while UI targets are missing). */
-  onNoStepTargets?: () => void;
-}) {
+}: OnboardingCoachMarksProps) {
   const [activeSteps, setActiveSteps] = useState<Step[]>([]);
   const [joyrideRun, setJoyrideRun] = useState(false);
 
@@ -115,9 +111,13 @@ export function OnboardingCoachMarks({
     run: tourActive,
     continuous: true,
     scrollToFirstStep: true,
+    tooltipComponent: OnboardingJoyrideTooltip,
     onEvent: handleEvent,
     options: {
       primaryColor: "var(--primary)",
+      backgroundColor: "var(--popover)",
+      textColor: "var(--popover-foreground)",
+      arrowColor: "var(--popover)",
       zIndex: 10000,
       showProgress: true,
       spotlightRadius: 8,
@@ -128,23 +128,6 @@ export function OnboardingCoachMarks({
       closeButtonAction: "skip",
       /** Escape was also mapped to "close" (advance); disable so only buttons drive flow. */
       dismissKeyAction: false,
-    },
-    styles: {
-      tooltip: {
-        borderRadius: "12px",
-        fontSize: "14px",
-      },
-      tooltipTitle: {
-        fontSize: "15px",
-        fontWeight: 600,
-      },
-      buttonPrimary: {
-        borderRadius: "8px",
-        padding: "8px 16px",
-      },
-      buttonSkip: {
-        color: "var(--muted-foreground)",
-      },
     },
   });
 

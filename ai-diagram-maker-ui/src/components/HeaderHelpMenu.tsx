@@ -5,16 +5,17 @@ import { BookOpen, ChevronDown, HelpCircle, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { HeaderHelpTourContext } from "@/components/HeaderHelpTourContext";
+import {
+  HEADER_HELP_DROPDOWN_CLASS,
+  HEADER_HELP_DROPDOWN_HEADER_CLASS,
+  HEADER_HELP_MENU_ROW_CLASS,
+  USER_GUIDE_URL,
+} from "@/components/HeaderHelpMenu.constants";
+import type { HeaderHelpMenuProps } from "@/components/HeaderHelpMenu.types";
 
-const USER_GUIDE_URL = "https://www.aidiagrammaker.com/user-guide";
+export type { HeaderHelpMenuVariant } from "@/components/HeaderHelpMenu.types";
 
-export type HeaderHelpMenuVariant = "gradient" | "subtle";
-
-interface HeaderHelpMenuProps {
-  variant: HeaderHelpMenuVariant;
-}
-
-/** Matches `UserProfile` dropdown: white panel, header strip, icon + label rows. */
+/** Matches `UserProfile` dropdown: panel, header strip, icon + label rows. */
 export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
@@ -57,17 +58,19 @@ export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
             onClick={() => setIsOpen(false)}
             aria-hidden
           />
-          <div className="absolute right-0 top-full mt-4 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20">
-            <div className="p-3 border-b border-gray-100">
-              <p className="text-sm font-medium text-gray-900">Help</p>
-              <p className="text-xs text-gray-500">User guide & product tour</p>
+          <div className={HEADER_HELP_DROPDOWN_CLASS}>
+            <div className={HEADER_HELP_DROPDOWN_HEADER_CLASS}>
+              <p className="text-sm font-medium text-foreground">Help</p>
+              <p className="text-xs text-muted-foreground">
+                User guide & product tour
+              </p>
             </div>
             <div className="p-1">
               <a
                 href={USER_GUIDE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                className={HEADER_HELP_MENU_ROW_CLASS}
                 onClick={() => setIsOpen(false)}
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
@@ -75,7 +78,7 @@ export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
               </a>
               <button
                 type="button"
-                className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors text-left"
+                className={HEADER_HELP_MENU_ROW_CLASS}
                 onClick={() => {
                   handleTipsSelect();
                   setIsOpen(false);

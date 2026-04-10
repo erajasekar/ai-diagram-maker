@@ -61,9 +61,12 @@ import { isEdgePattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
+import { cn } from '@/lib/utils';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { OnboardingCoachMarks } from '@/components/onboarding/OnboardingCoachMarks';
+import { ONBOARDING_AUTO_TOUR_DELAY_MS } from '@/components/onboarding/onboarding-coach-marks.constants';
+import { DIAGRAM_CHAT_PAGE_ROOT_HEIGHT_CLASS } from '@/lib/constants/diagram-page-layout';
 import type { CustomUIMessage } from '@/types/message-metadata';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import { Button } from './ui/button';
@@ -428,7 +431,7 @@ function DiagramChatPageInner({
         setMobileView('chat');
       }
       setRunCoachMarks(true);
-    }, 800);
+    }, ONBOARDING_AUTO_TOUR_DELAY_MS);
   }, [zoomControls.fitToPage, isNewDiagram]);
 
   useEffect(() => {
@@ -1569,7 +1572,12 @@ function DiagramChatPageInner({
           isLoading={revisionViewer.isReverting}
         />
 
-        <div className="flex bg-background flex-col h-full" style={{ height: 'calc(100vh - 64px)' }}>
+        <div
+          className={cn(
+            "flex flex-col bg-background",
+            DIAGRAM_CHAT_PAGE_ROOT_HEIGHT_CLASS
+          )}
+        >
           {/* Mobile View Toggle - Only visible on mobile/tablet */}
           <div className="lg:hidden flex border-b border-border bg-card mt-3">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
