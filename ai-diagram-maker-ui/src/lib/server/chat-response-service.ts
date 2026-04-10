@@ -9,6 +9,7 @@ import { type ModelInstance } from "./ai-model-service";
 import { type ProcessedChatRequest } from "./chat-request-processor";
 import { createMessageMetadataHandler, createMetadataHandlerConfig } from "./message-metadata-handler";
 import { getToolsForContext } from "./ai-tools";
+import { type InteractionMode } from "@/lib/diagram-types";
 
 export interface TokenUsage {
   cachedInputTokens?: number;
@@ -41,11 +42,13 @@ export class ChatResponseService {
     processedRequest: ProcessedChatRequest,
     d2Code?: string,
     options: StreamingOptions = {},
-    diagramId?: string
+    diagramId?: string,
+    interactionMode?: InteractionMode
   ) {
     console.log("=== LLM Response Started ===");
     console.log("Model:", this.modelInstance.config.provider);
     console.log("Diagram Revision ID:", d2Code ? "Present" : "None");
+    console.log("Interaction mode:", interactionMode || "default");
     console.log("Temperature:", this.modelInstance.config.temperature);
     // Default streaming options
     const defaultOptions: StreamingOptions = {
@@ -61,8 +64,8 @@ export class ChatResponseService {
 
     const streamingOptions = { ...defaultOptions, ...options };
 
-    // Get appropriate tools based on context (new diagram vs editing)
-    const tools = getToolsForContext(diagramId, d2Code);
+    // Get appropriate tools based on context and interaction mode
+    const tools = getToolsForContext(diagramId, d2Code, interactionMode);
     
     console.log("Tools enabled:", Object.keys(tools).length > 0 ? Object.keys(tools) : "None");
     

@@ -7,6 +7,7 @@
 
 import { tool } from 'ai';
 import { z } from 'zod';
+import { type InteractionMode } from '@/lib/diagram-types';
 
 /**
  * Schema for clarifying questions tool input
@@ -61,29 +62,35 @@ export type AskClarifyingQuestionParams = z.infer<typeof clarifyingQuestionInput
  * This helps determine whether clarifying questions should be enabled
  */
 export function isEditingExistingDiagram(diagramId?: string, d2Code?: string): boolean {
-  // If we have a diagram ID or existing D2 code, this is an editing operation
   return !!(diagramId || d2Code);
 }
 
 /**
- * Get tools configuration based on context
- * Returns different tool sets depending on whether this is new creation or editing
+ * Get tools configuration based on context and interaction mode
+ * Returns different tool sets depending on mode and whether this is new creation or editing
  */
-export function getToolsForContext(diagramId?: string, d2Code?: string) {
+export function getToolsForContext(diagramId?: string, d2Code?: string, interactionMode?: InteractionMode) {
   const isEditing = isEditingExistingDiagram(diagramId, d2Code);
   
   console.log("=== TOOLS CONTEXT EVALUATION ===");
   console.log("Diagram ID:", diagramId);
   console.log("D2 Code present:", !!d2Code);
+  console.log("Interaction mode:", interactionMode || "default");
   console.log("Is editing existing diagram:", isEditing);
   
-  // For editing existing diagrams, don't provide clarifying question tools
+  // Generate mode: never provide tools — always generate, no questions
+  if (interactionMode === 'generate') {
+    console.log("Tools for context: {} (generate mode — no tools)");
+    return {};
+  }
+
+  // Edit mode: no tools
   if (isEditing) {
     console.log("Tools for context: {} (editing mode)");
     return {};
   }
   
-  // For new diagram creation, provide all interactive tools
+  // Plan mode or default new diagram: provide clarifying question tool
   console.log("Tools for context:", Object.keys(aiTools));
   return aiTools;
 }
