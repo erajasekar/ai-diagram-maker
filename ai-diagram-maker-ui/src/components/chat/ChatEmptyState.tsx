@@ -59,7 +59,9 @@ export function ChatEmptyState({
             <button
               key={card.id}
               type="button"
-              onClick={() => onPromptSelect(card.prompt)}
+              onClick={() =>
+                onPromptSelect({ prompt: card.prompt, cardId: card.id })
+              }
               className={cn(
                 "min-w-0 rounded-lg border border-border bg-card p-3 sm:p-4 text-left transition-all",
                 "hover:border-primary/40 hover:bg-primary/5 cursor-pointer",

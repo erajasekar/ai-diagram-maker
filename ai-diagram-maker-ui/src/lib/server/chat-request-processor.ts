@@ -28,6 +28,8 @@ export interface ChatRequest {
    * Must only be set from trusted UI for catalog prompt strings; unknown prompts fall through to the normal LLM path.
    */
   returnPredefinedDiagramCode?: boolean;
+  /** When set with `returnPredefinedDiagramCode`, resolves canned D2 by catalog card id (avoids fragile exact prompt matching). */
+  welcomePromptCardId?: string;
 }
 
 export interface ProcessedChatRequest {

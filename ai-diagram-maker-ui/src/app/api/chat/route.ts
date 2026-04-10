@@ -11,6 +11,7 @@ export async function POST(req: Request) {
     colorMode,
     diagramType,
     returnPredefinedDiagramCode,
+    welcomePromptCardId,
   }: {
     messages: CustomUIMessage[];
     diagramId?: string;
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
     colorMode?: "light" | "dark";
     diagramType?: string;
     returnPredefinedDiagramCode?: boolean;
+    welcomePromptCardId?: string;
   } = await req.json();
 
   return processChatRequest({
@@ -31,5 +33,9 @@ export async function POST(req: Request) {
     colorMode,
     diagramType,
     returnPredefinedDiagramCode: returnPredefinedDiagramCode === true,
+    welcomePromptCardId:
+      typeof welcomePromptCardId === "string" && welcomePromptCardId.trim()
+        ? welcomePromptCardId.trim()
+        : undefined,
   });
 }

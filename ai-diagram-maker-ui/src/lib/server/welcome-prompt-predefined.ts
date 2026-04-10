@@ -45,14 +45,36 @@ const EXACT_PROMPT_TO_MARKDOWN: ReadonlyMap<string, string> = (() => {
   return m;
 })();
 
+type CatalogCardId = (typeof PROMPT_CARD_DEFINITIONS)[number]["id"];
+
+function markdownForCardId(cardId: string): string | null {
+  const def = PROMPT_CARD_DEFINITIONS.find((d) => d.id === cardId);
+  if (!def) return null;
+  return assistantMessage(
+    INTRO[def.id as CatalogCardId],
+    D2_BY_ID[def.id as CatalogCardId]
+  );
+}
+
 /**
- * When the client requests a canned welcome-card response, return assistant markdown
- * only if `userPrompt` matches a catalog card prompt exactly (same string as UI sends).
+ * When the client requests a canned welcome-card response, prefer `welcomePromptCardId`
+ * (stable catalog id from the UI). Otherwise fall back to exact prompt match (and trimmed prompt).
  */
 export function getPredefinedWelcomeAssistantMarkdown(
   userPrompt: string,
-  returnPredefinedDiagramCode: boolean
+  returnPredefinedDiagramCode: boolean,
+  welcomePromptCardId?: string
 ): string | null {
   if (!returnPredefinedDiagramCode) return null;
-  return EXACT_PROMPT_TO_MARKDOWN.get(userPrompt) ?? null;
+
+  if (welcomePromptCardId) {
+    const fromId = markdownForCardId(welcomePromptCardId);
+    if (fromId) return fromId;
+  }
+
+  return (
+    EXACT_PROMPT_TO_MARKDOWN.get(userPrompt) ??
+    EXACT_PROMPT_TO_MARKDOWN.get(userPrompt.trim()) ??
+    null
+  );
 }

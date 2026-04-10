@@ -65,6 +65,7 @@ import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { OnboardingCoachMarks } from '@/components/onboarding/OnboardingCoachMarks';
 import type { CustomUIMessage } from '@/types/message-metadata';
+import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -1409,16 +1410,19 @@ function DiagramChatPageInner({
   }, [chat, handleUserPromptTracking, revisionViewer]);
 
   const handlePromptCardSelect = useCallback(
-    (prompt: string) => {
+    (selection: WelcomePromptCardSelection) => {
       coachMarkUserIntentRef.current = true;
       handleIconsToggle(true);
       if (!revisionViewer.isViewingLatest) {
         revisionViewer.resetToLatest();
       }
-      handleUserPromptTracking(prompt);
+      handleUserPromptTracking(selection.prompt);
       void chat.append(
-        { role: "user", content: prompt },
-        { returnPredefinedDiagramCode: true }
+        { role: "user", content: selection.prompt },
+        {
+          returnPredefinedDiagramCode: true,
+          welcomePromptCardId: selection.cardId,
+        }
       );
     },
     [

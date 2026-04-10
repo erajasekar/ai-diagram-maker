@@ -13,6 +13,7 @@ import { TaskProgressIndicator } from './TaskProgressIndicator';
 import { ChatEmptyState } from './ChatEmptyState';
 import { FileText } from "lucide-react";
 import type { TaskProgressState } from '@/types/task-progress';
+import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -27,7 +28,7 @@ interface ChatInterfaceProps {
   onTriggerFileInput: () => void;
   onTriggerCodeUpload: () => void;
   /** Prompt cards empty state: parent enables icons and appends the prompt (see onboarding-ui.mdc) */
-  onPromptSelect: (prompt: string) => void;
+  onPromptSelect: (selection: WelcomePromptCardSelection) => void;
   /** First-time onboarding only; false once user has any diagram-linked conversation (see countUserDiagramLinkedConversations) */
   showWelcomePromptCards?: boolean;
   showCodeUpload?: boolean; // Enable code upload button only for new diagrams

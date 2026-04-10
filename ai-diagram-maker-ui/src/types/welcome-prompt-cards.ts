@@ -34,8 +34,14 @@ export interface ChatEmptyStateUiConfig {
   headerIconId: PromptCardIconId;
 }
 
+/** Sent with the chat request so predefined welcome D2 resolves by stable id (exact prompt match is a fallback). */
+export interface WelcomePromptCardSelection {
+  prompt: string;
+  cardId: string;
+}
+
 export interface ChatEmptyStateProps {
-  onPromptSelect: (prompt: string) => void;
+  onPromptSelect: (selection: WelcomePromptCardSelection) => void;
   onCodeUpload: () => void;
   showCodeUpload?: boolean;
 }

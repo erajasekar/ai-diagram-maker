@@ -35,22 +35,16 @@ export class ChatService {
    */
   public async processRequest(request: ChatRequest): Promise<Response> {
     try {
-      // Check if mock mode is enabled first
-      if (MockResponseService.isMockModeEnabled()) {
-        const mockResult = await MockResponseService.generateMockResponse(request.messages);
-        MockResponseService.logMockUsage(mockResult.mockId, JSON.stringify(request.messages));
-        return mockResult.response;
-      }
-
-      // Authenticate user (required for both canned welcome responses and LLM)
-      const userId = await getUserId();
-      console.log("User ID:", userId);
-
+      // Canned welcome cards must win over mock mode — otherwise dev mock returns a generic
+      // flowchart clarify message for any unmatched prompt and hides catalog D2.
       const predefinedMarkdown = getPredefinedWelcomeAssistantMarkdown(
         extractUserPrompt(request.messages),
-        request.returnPredefinedDiagramCode === true
+        request.returnPredefinedDiagramCode === true,
+        request.welcomePromptCardId
       );
       if (predefinedMarkdown) {
+        const userId = await getUserId();
+        console.log("User ID:", userId);
         console.log("[chat] Predefined welcome prompt card — streaming without LLM (zero usage)");
         return createStreamingResponseFromAssistantMarkdown(predefinedMarkdown, {
           delayMs: 90,
@@ -58,6 +52,16 @@ export class ChatService {
           usage: { ...ZERO_STREAM_USAGE },
         });
       }
+
+      if (MockResponseService.isMockModeEnabled()) {
+        const mockResult = await MockResponseService.generateMockResponse(request.messages);
+        MockResponseService.logMockUsage(mockResult.mockId, JSON.stringify(request.messages));
+        return mockResult.response;
+      }
+
+      // Authenticate user (required for LLM path)
+      const userId = await getUserId();
+      console.log("User ID:", userId);
 
       // Simple credit check - just verify user has any credits remaining
       const hasCredits = await SimpleCreditValidationService.hasCreditsRemaining(userId);
