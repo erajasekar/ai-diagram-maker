@@ -82,6 +82,7 @@ interface UseChatInterfaceReturn {
     options?: {
       returnPredefinedDiagramCode?: boolean;
       welcomePromptCardId?: string;
+      bodyOverrides?: Record<string, unknown>;
     }
   ) => Promise<void>;
   appendUserMessage: (content: string) => void;
@@ -222,6 +223,10 @@ export const useChatInterface = ({
     onPlanContentStreamingRef.current = onPlanContentStreaming;
   }, [onPlanContentStreaming]);
 
+  // Tracks the interaction mode actually used for the most recent request,
+  // which may differ from interactionModeRef if body overrides were used.
+  const lastSentModeRef = useRef<InteractionMode | undefined>(undefined);
+
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -242,7 +247,7 @@ export const useChatInterface = ({
       const fullText = extractTextFromMessageParts(message.parts);
 
       // Plan mode: forward the plan text to parent without D2 processing
-      if (interactionModeRef.current === 'plan') {
+      if (lastSentModeRef.current === 'plan') {
         updateTaskStatus('generate', 'completed');
         onSetStreamingState({
           isStreamingD2: false,
@@ -482,7 +487,7 @@ export const useChatInterface = ({
       setStreamingMessageText(currentText);
 
       // In plan mode, stream plan text to PlanViewer instead of extracting D2 code
-      if (interactionModeRef.current === 'plan') {
+      if (lastSentModeRef.current === 'plan') {
         if (currentText && onPlanContentStreamingRef.current) {
           onPlanContentStreamingRef.current(currentText);
         }
@@ -563,8 +568,10 @@ export const useChatInterface = ({
       uploadedFilesRef.current = { hasImages, hasDocuments, fileTypes };
     }
 
-    // Initialize task progress tracking
-    const isPlanMode = interactionModeRef.current === 'plan';
+    // Record the mode for this request so onFinish/streaming use the correct one
+    lastSentModeRef.current = interactionModeRef.current;
+
+    const isPlanMode = lastSentModeRef.current === 'plan';
     const tasks: TaskStage[] = [
       { id: 'generate', label: isPlanMode ? 'Creating plan...' : 'Generating diagram...', status: 'in-progress' }
     ];
@@ -596,10 +603,15 @@ export const useChatInterface = ({
       options?: {
         returnPredefinedDiagramCode?: boolean;
         welcomePromptCardId?: string;
+        bodyOverrides?: Record<string, unknown>;
       }
     ) => {
-      // Initialize task progress tracking
-      const isPlanMode = interactionModeRef.current === 'plan';
+      // Body overrides take precedence over refs (avoids stale-state issues
+      // when the caller sets React state and calls append in the same tick).
+      const effectiveMode = (options?.bodyOverrides?.interactionMode as InteractionMode | undefined) ?? interactionModeRef.current;
+      lastSentModeRef.current = effectiveMode;
+      const isPlanMode = effectiveMode === 'plan';
+
       const tasks: TaskStage[] = [
         { id: "generate", label: isPlanMode ? "Creating plan..." : "Generating diagram...", status: "in-progress" },
       ];
@@ -622,6 +634,7 @@ export const useChatInterface = ({
             ...(options?.welcomePromptCardId
               ? { welcomePromptCardId: options.welcomePromptCardId }
               : {}),
+            ...options?.bodyOverrides,
           },
         }
       );
