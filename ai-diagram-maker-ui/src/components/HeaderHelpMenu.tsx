@@ -46,8 +46,8 @@ export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
         aria-label="Help menu"
         aria-expanded={isOpen}
       >
-        <HelpCircle className="w-4 h-4 shrink-0" />
-        <ChevronDown className="w-4 h-4 shrink-0" />
+        <HelpCircle className="w-5 h-5 shrink-0" strokeWidth={2} />
+        <ChevronDown className="w-4 h-4 shrink-0" strokeWidth={2} />
       </button>
 
       {isOpen && (
