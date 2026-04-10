@@ -652,16 +652,26 @@ export default function DiagramChatPage({
     const content = planManager.editablePlanContent || planManager.planContent;
     if (!content) return;
 
-    // Switch to generate mode and send the plan content to the AI
+    // Switch UI to generate mode
     setInteractionMode('generate');
     planManager.setPlanStatus('generating');
 
     handleUserPromptTracking('Generate diagram from plan');
 
-    await chat.append({
-      role: 'user',
-      content: `Generate a diagram based on the following plan:\n\n${content}`,
-    });
+    // Pass interactionMode and planContent as body overrides so they take
+    // effect immediately (React state from setInteractionMode hasn't flushed yet).
+    await chat.append(
+      {
+        role: 'user',
+        content: `Generate a diagram based on the following plan:\n\n${content}`,
+      },
+      {
+        bodyOverrides: {
+          interactionMode: 'generate' as const,
+          planContent: content,
+        },
+      }
+    );
 
     planManager.setPlanStatus('completed');
   }, [planManager, chat, handleUserPromptTracking]);
