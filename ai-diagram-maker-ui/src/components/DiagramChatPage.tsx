@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { useRouter } from 'next/navigation';
+import { useState, useRef, useEffect, useCallback, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from "sonner";
 import type { DiagramChatPageProps } from './types';
 import { ChatInterface } from './chat/ChatInterface';
@@ -41,6 +41,7 @@ import type { AspectRatio } from '@/lib/diagram-export';
 import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
 import { useHeaderHelpTour } from '@/components/HeaderHelpTourContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
+import { recordOnboardingProductTourCompletedAction } from '@/app/actions/onboarding-actions';
 import { type D2Direction, applyD2Direction } from '@/lib/d2-direction-utils';
 import { applyFontSizeToD2Code } from '@/lib/d2-font-size-utils';
 import { type D2LayoutEngine, DEFAULT_LAYOUT_ENGINE } from '@/lib/d2-layout-utils';
@@ -76,10 +77,11 @@ import {
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 
-export default function DiagramChatPage({
+function DiagramChatPageInner({
   diagramId,
   initialDiagram,
-  savedDiagramCount,
+  savedDiagramCount: _savedDiagramCount,
+  hasCompletedOnboardingProductTour,
   showWelcomePromptCards: showWelcomePromptCardsProp,
 }: DiagramChatPageProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("chat");
@@ -142,6 +144,8 @@ export default function DiagramChatPage({
   const colorThemePalette = getThemeById(selectedColorTheme)[diagramColorMode];
   const canvasBg = colorThemePalette.canvasBg;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tipsQueryKey = searchParams.toString();
 
   // Ref holding the current color theme — updated synchronously on every render
   // so compileD2Code always picks up the latest palette without needing it in deps
@@ -319,6 +323,12 @@ export default function DiagramChatPage({
   const coachMarkUserIntentRef = useRef(false);
   const tipsDeepLinkConsumedRef = useRef(false);
   const [runCoachMarks, setRunCoachMarks] = useState(false);
+  /** Server says tour was completed before, or we recorded FINISHED/SKIPPED this session — blocks auto-tour only. */
+  const suppressAutoProductTourRef = useRef(hasCompletedOnboardingProductTour);
+
+  useEffect(() => {
+    suppressAutoProductTourRef.current = hasCompletedOnboardingProductTour;
+  }, [hasCompletedOnboardingProductTour]);
 
   const endCoachMarks = useCallback(() => setRunCoachMarks(false), []);
 
@@ -326,17 +336,36 @@ export default function DiagramChatPage({
     hasLaunchedCoachMarksRef.current = false;
   }, []);
 
-  /** Manual tour from Help → Tips on `/diagram/new` only after at least one saved diagram (`savedDiagramCount >= 1`). */
-  const handleStartProductTour = useCallback(() => {
+  const handleTourFinishedOrSkipped = useCallback(() => {
+    void recordOnboardingProductTourCompletedAction().then((r) => {
+      if (r.ok) {
+        suppressAutoProductTourRef.current = true;
+      }
+    });
+  }, []);
+
+  /**
+   * Manual tour from Help → Tips on `/diagram/new`.
+   * In-page Tips requires D2 (avoids tour over empty welcome). `?tips=1` deep link passes `bypassD2Gate` so dashboard → Tips works on a blank new diagram.
+   */
+  const handleStartProductTour = useCallback(
+    (options?: { bypassD2Gate?: boolean }) => {
     if (!isNewDiagram) return;
-    if (savedDiagramCount < 1) return;
+    if (
+      !options?.bypassD2Gate &&
+      !currentD2CodeRef.current.trim()
+    ) {
+      return;
+    }
     setViewMode("chat");
     if (isMobileViewport()) {
       setMobileView("chat");
     }
     setRunCoachMarks(false);
     queueMicrotask(() => setRunCoachMarks(true));
-  }, [isNewDiagram, savedDiagramCount]);
+  },
+  [isNewDiagram]
+);
 
   const { setOnStartProductTour } = useHeaderHelpTour();
   useEffect(() => {
@@ -348,22 +377,31 @@ export default function DiagramChatPage({
     handleStartProductTour,
   ]);
 
-  /** Help → Tips from dashboard/home lands on /diagram/new?tips=1 */
+  /**
+   * Help → Tips from dashboard uses `/diagram/new?tips=1`.
+   * Depends on `tipsQueryKey` so client navigations that only change the query (diagramId stays `new`) still run.
+   */
   useEffect(() => {
     if (diagramId !== "new" || typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("tips") !== "1") return;
+    const paramsForTips = new URLSearchParams(tipsQueryKey);
+    if (paramsForTips.get("tips") !== "1") {
+      tipsDeepLinkConsumedRef.current = false;
+      return;
+    }
     if (tipsDeepLinkConsumedRef.current) return;
     tipsDeepLinkConsumedRef.current = true;
 
+    const params = new URLSearchParams(tipsQueryKey);
     params.delete("tips");
     const qs = params.toString();
     const path = `/diagram/new${qs ? `?${qs}` : ""}`;
     window.history.replaceState(null, "", path);
     router.replace(path, { scroll: false });
 
-    queueMicrotask(() => handleStartProductTour());
-  }, [diagramId, router, handleStartProductTour]);
+    queueMicrotask(() =>
+      handleStartProductTour({ bypassD2Gate: true })
+    );
+  }, [diagramId, router, handleStartProductTour, tipsQueryKey]);
 
   useEffect(() => {
     return () => {
@@ -376,8 +414,8 @@ export default function DiagramChatPage({
     if (hasLaunchedCoachMarksRef.current) return;
     // Auto-tour only on the "new diagram" route (not when editing an existing diagram id).
     if (!isNewDiagram) return;
-    // Auto-tour only when the user has exactly one saved diagram (not 0, not 2+).
-    if (savedDiagramCount !== 1) return;
+    if (!currentD2CodeRef.current.trim()) return;
+    if (suppressAutoProductTourRef.current) return;
     if (!coachMarkUserIntentRef.current) return;
     if (typeof window === 'undefined') return;
     hasLaunchedCoachMarksRef.current = true;
@@ -391,7 +429,7 @@ export default function DiagramChatPage({
       }
       setRunCoachMarks(true);
     }, 800);
-  }, [zoomControls.fitToPage, savedDiagramCount, isNewDiagram]);
+  }, [zoomControls.fitToPage, isNewDiagram]);
 
   useEffect(() => {
     coachMarkUserIntentRef.current = false;
@@ -1975,9 +2013,18 @@ export default function DiagramChatPage({
         <OnboardingCoachMarks
           run={runCoachMarks}
           onRunEnd={endCoachMarks}
+          onFinishedOrSkipped={handleTourFinishedOrSkipped}
           onTargetsUnavailable={releaseCoachMarkLaunch}
         />
       </>
     </DiagramThemeProvider>
+  );
+}
+
+export default function DiagramChatPage(props: DiagramChatPageProps) {
+  return (
+    <Suspense fallback={null}>
+      <DiagramChatPageInner {...props} />
+    </Suspense>
   );
 }

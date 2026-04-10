@@ -5,8 +5,9 @@ import { countUserDiagramLinkedConversations } from '@/prisma/diagramFunctions'
 import DiagramChatPage from '@/components/DiagramChatPage'
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
 import { getUserSavedDiagramCount } from '@/prisma/userFunctions'
+import { hasUserCompletedOnboardingProductTour } from '@/prisma/userEventFunctions'
 
-// Per-user diagram count must be fresh so onboarding tour eligibility is correct.
+// Per-user onboarding flags must be fresh (welcome cards, tour completion).
 export const dynamic = 'force-dynamic'
 
 interface DiagramPageProps {
@@ -22,6 +23,8 @@ export default async function DiagramPage(props: DiagramPageProps) {
   }
 
   const savedDiagramCount = await getUserSavedDiagramCount(user.id)
+  const hasCompletedOnboardingProductTour =
+    await hasUserCompletedOnboardingProductTour(user.id)
   const diagramLinkedConversationCount = await countUserDiagramLinkedConversations(user.id)
   const showWelcomePromptCards = diagramLinkedConversationCount === 0
 
@@ -35,6 +38,7 @@ export default async function DiagramPage(props: DiagramPageProps) {
         <DiagramChatPage
           diagramId="new"
           savedDiagramCount={savedDiagramCount}
+          hasCompletedOnboardingProductTour={hasCompletedOnboardingProductTour}
           showWelcomePromptCards={showWelcomePromptCards}
         />
       </AuthenticatedLayout>
@@ -58,6 +62,7 @@ export default async function DiagramPage(props: DiagramPageProps) {
         diagramId={params.id}
         initialDiagram={result.data}
         savedDiagramCount={savedDiagramCount}
+        hasCompletedOnboardingProductTour={hasCompletedOnboardingProductTour}
         showWelcomePromptCards={showWelcomePromptCards}
       />
     </AuthenticatedLayout>

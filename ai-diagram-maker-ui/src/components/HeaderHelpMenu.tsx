@@ -1,20 +1,8 @@
 "use client";
 
+import { useContext, useState } from "react";
 import { BookOpen, ChevronDown, HelpCircle, Lightbulb } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { useContext } from "react";
 import { useRouter } from "next/navigation";
 import { HeaderHelpTourContext } from "@/components/HeaderHelpTourContext";
 
@@ -26,7 +14,9 @@ interface HeaderHelpMenuProps {
   variant: HeaderHelpMenuVariant;
 }
 
+/** Matches `UserProfile` dropdown: white panel, header strip, icon + label rows. */
 export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
+  const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
   const tourCtx = useContext(HeaderHelpTourContext);
   const onStartProductTour = tourCtx?.onStartProductTour;
@@ -41,50 +31,63 @@ export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
 
   const triggerClass =
     variant === "gradient"
-      ? "text-white/80 hover:text-white hover:bg-white/10 border-transparent"
+      ? "text-white/80 hover:text-white hover:bg-white/10"
       : "text-foreground/70 hover:text-foreground hover:bg-accent";
 
   return (
-    <DropdownMenu>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="inline-flex">
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className={cn("transition-all duration-200", triggerClass)}
-                aria-label="Help menu"
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className={cn(
+          "flex items-center space-x-2 p-2 rounded-lg transition-colors",
+          triggerClass
+        )}
+        aria-label="Help menu"
+        aria-expanded={isOpen}
+      >
+        <HelpCircle className="w-4 h-4 shrink-0" />
+        <ChevronDown className="w-4 h-4 shrink-0" />
+      </button>
+
+      {isOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-10"
+            onClick={() => setIsOpen(false)}
+            aria-hidden
+          />
+          <div className="absolute right-0 top-full mt-4 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20">
+            <div className="p-3 border-b border-gray-100">
+              <p className="text-sm font-medium text-gray-900">Help</p>
+              <p className="text-xs text-gray-500">User guide & product tour</p>
+            </div>
+            <div className="p-1">
+              <a
+                href={USER_GUIDE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                onClick={() => setIsOpen(false)}
               >
-                <HelpCircle className="w-4 h-4 mr-1 shrink-0" />
-                <ChevronDown className="w-3 h-3" />
-              </Button>
-            </DropdownMenuTrigger>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent side="bottom">
-          <p>Help</p>
-        </TooltipContent>
-      </Tooltip>
-      <DropdownMenuContent align="end" className="w-52" sideOffset={5}>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={() =>
-            window.open(USER_GUIDE_URL, "_blank", "noopener,noreferrer")
-          }
-        >
-          <BookOpen className="w-4 h-4 mr-2" />
-          User guide
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={handleTipsSelect}
-        >
-          <Lightbulb className="w-4 h-4 mr-2" />
-          Tips
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>User guide</span>
+              </a>
+              <button
+                type="button"
+                className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors text-left"
+                onClick={() => {
+                  handleTipsSelect();
+                  setIsOpen(false);
+                }}
+              >
+                <Lightbulb className="w-4 h-4 shrink-0" />
+                <span>Tips</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

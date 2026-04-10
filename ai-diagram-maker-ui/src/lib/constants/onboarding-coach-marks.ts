@@ -1,6 +1,6 @@
 import type { Step } from "react-joyride";
 
-/** Auto-tour: `savedDiagramCount === 1` only (+ user intent + `/diagram/new`). Manual Tips ignores count. Up to 15 steps when every DOM target is present (sidebar step omitted on narrow viewports). */
+/** Auto-tour: first diagram render on `/diagram/new` after user prompt intent, if no `UserEvent` onboarding completion yet. In-page Help → Tips needs D2; `/diagram/new?tips=1` bypasses that. Up to 15 steps when every DOM target is present (sidebar step omitted on narrow viewports). */
 
 export type OnboardingCoachLayout = "mobile" | "desktop";
 
