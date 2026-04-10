@@ -236,7 +236,6 @@ export const useChatInterface = ({
       const baseD2Code = completeD2Code ?? (() => {
         const fallback = extractStreamingD2Code(fullText);
         if (fallback.trim()) {
-          console.log('RAJA [onFinish] D2 code found via incomplete-block fallback — closing fence was missing from AI response');
           return fallback;
         }
         return null;

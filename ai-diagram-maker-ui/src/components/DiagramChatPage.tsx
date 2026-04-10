@@ -81,7 +81,6 @@ import { Separator } from '@/components/ui/separator';
 function DiagramChatPageInner({
   diagramId,
   initialDiagram,
-  savedDiagramCount: _savedDiagramCount,
   hasCompletedOnboardingProductTour,
   showWelcomePromptCards: showWelcomePromptCardsProp,
 }: DiagramChatPageProps) {

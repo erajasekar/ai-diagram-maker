@@ -1,6 +1,6 @@
 # Onboarding Design: Prompt Cards + Coach Marks
 
-**Status:** Design approved, pending implementation  
+**Status:** Implemented in app (this doc may lag code — verify behavior in `DiagramChatPage`, `OnboardingCoachMarks`, `diagram/[id]/page.tsx`).  
 **Goal:** Educate first-time users about key features, accelerate their first aha moment, and increase conversion to paid.
 
 ---
