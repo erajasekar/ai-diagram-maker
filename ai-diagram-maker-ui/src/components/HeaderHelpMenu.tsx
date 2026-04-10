@@ -61,9 +61,6 @@ export function HeaderHelpMenu({ variant }: HeaderHelpMenuProps) {
           <div className={HEADER_HELP_DROPDOWN_CLASS}>
             <div className={HEADER_HELP_DROPDOWN_HEADER_CLASS}>
               <p className="text-sm font-medium text-foreground">Help</p>
-              <p className="text-xs text-muted-foreground">
-                User guide & product tour
-              </p>
             </div>
             <div className="p-1">
               <a

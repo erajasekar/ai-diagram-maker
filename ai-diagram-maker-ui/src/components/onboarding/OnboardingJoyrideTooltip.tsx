@@ -28,6 +28,7 @@ export function OnboardingJoyrideTooltip({
   tooltipProps,
 }: TooltipRenderProps) {
   const { buttons, content, title } = step;
+  const primaryButtonLabel = isLastStep ? "All set" : primaryProps.title;
 
   const widthStyle = useMemo((): CSSProperties | undefined => {
     let w = step.width;
@@ -123,7 +124,14 @@ export function OnboardingJoyrideTooltip({
             <Button variant="outline" size="sm" data-testid="button-back" {...backProps} />
           ) : null}
           {buttons.includes("primary") ? (
-            <Button variant="default" size="sm" data-testid="button-primary" {...primaryProps} />
+            <Button
+              variant="default"
+              size="sm"
+              data-testid="button-primary"
+              {...primaryProps}
+            >
+              {primaryButtonLabel}
+            </Button>
           ) : null}
         </div>
       ) : null}
