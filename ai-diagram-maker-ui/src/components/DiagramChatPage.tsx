@@ -29,7 +29,7 @@ import { extractNodeIcon } from '@/lib/d2-parser/icon-replacer';
 import { hasChildren } from '@/lib/services/icon-shape-optimizer';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
-import { D2CodeSource, type ViewMode } from '@/lib/diagram-types';
+import { D2CodeSource, type ViewMode, type InteractionMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
 import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions';
@@ -64,6 +64,9 @@ import { flushPendingPropertySaves } from '@/components/properties-panel/propert
 import type { CustomUIMessage } from '@/types/message-metadata';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
+import { usePlanManager } from '@/hooks/usePlanManager';
+import { PlanViewer } from './canvas/PlanViewer';
+import { PlanViewerToolbar } from './canvas/PlanViewerToolbar';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -97,6 +100,11 @@ export default function DiagramChatPage({
   /** Content fingerprint at last publish (length + prefix of D2 code) so Republish shows when diagram elements change (e.g. via chat) even before revision list refreshes. */
   const [lastPublishedContentFingerprint, setLastPublishedContentFingerprint] = useState<string | null>(null);
   const historicalD2CodeSnapshotRef = useRef<string>('');
+
+  // Plan/Generate interaction mode — default to 'plan' for new diagrams, 'generate' for existing
+  const [interactionMode, setInteractionMode] = useState<InteractionMode>(
+    (diagramId === 'new' || !diagramId) ? 'plan' : 'generate'
+  );
 
   // D2 -> Mermaid conversion (emits a chat message)
   const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
@@ -279,6 +287,11 @@ export default function DiagramChatPage({
     initialDiagram
   });
 
+  // Initialize plan manager hook
+  const planManager = usePlanManager({
+    workspaceId: workspaceSelector.currentWorkspace?.id || '',
+  });
+
   // Initialize D2 processor hook with a stable ref-based onAppendMessage
   const d2Processor = useD2CodeProcessor({
     onAppendMessage: useCallback(async (message) => {
@@ -443,6 +456,15 @@ export default function DiagramChatPage({
       setDiagramColorThemeId(themeId);
     }, []),
     diagramType: chatDiagramType,
+    interactionMode,
+    planContentForGenerate: interactionMode === 'generate' ? planManager.planContent : undefined,
+    onPlanContentReceived: useCallback((content: string) => {
+      planManager.setPlanFromAIResponse(content);
+    }, [planManager.setPlanFromAIResponse]),
+    onPlanContentStreaming: useCallback((content: string) => {
+      planManager.setStreamingPlanContent(content);
+      planManager.setIsPlanStreaming(true);
+    }, [planManager.setStreamingPlanContent, planManager.setIsPlanStreaming]),
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -605,6 +627,10 @@ export default function DiagramChatPage({
     // Reset diagram type to auto for new diagram
     setChatDiagramType("auto");
 
+    // Reset plan state and default to plan mode for new diagrams
+    planManager.resetPlan();
+    setInteractionMode('plan');
+
     // Reset layout engine and look to defaults for new diagram
     setSelectedLayoutEngine(DEFAULT_LAYOUT_ENGINE);
     setSelectedLook(DEFAULT_LOOK_MODE);
@@ -620,6 +646,25 @@ export default function DiagramChatPage({
       d2Processor.setLastUserPrompt(prompt);
     }
   }, [d2Processor]);
+
+  // Handle "Generate Diagram" from plan
+  const handleGenerateFromPlan = useCallback(async () => {
+    const content = planManager.editablePlanContent || planManager.planContent;
+    if (!content) return;
+
+    // Switch to generate mode and send the plan content to the AI
+    setInteractionMode('generate');
+    planManager.setPlanStatus('generating');
+
+    handleUserPromptTracking('Generate diagram from plan');
+
+    await chat.append({
+      role: 'user',
+      content: `Generate a diagram based on the following plan:\n\n${content}`,
+    });
+
+    planManager.setPlanStatus('completed');
+  }, [planManager, chat, handleUserPromptTracking]);
 
   // Handle code upload dialog
   const handleTriggerCodeUpload = useCallback(() => {
@@ -1553,6 +1598,8 @@ export default function DiagramChatPage({
                 copySuccess={d2Processor.copySuccess}
                 onSave={handleSaveCode}
                 onCopy={() => d2Processor.copyD2Code(viewMode)}
+                interactionMode={interactionMode}
+                onInteractionModeChange={setInteractionMode}
               />
 
               {/* Chat Messages or Code View */}
@@ -1598,8 +1645,34 @@ export default function DiagramChatPage({
               )}
             </div>
 
-            {/* Right Panel - Canvas View */}
+            {/* Right Panel - Canvas View or Plan View */}
             <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'} relative`}>
+              {/* Show PlanViewer when in plan mode (unless diagram is already generated) */}
+              {interactionMode === 'plan' && !d2Processor.compiledSvg ? (
+                <>
+                  <PlanViewerToolbar
+                    planStatus={planManager.planStatus}
+                    isEditing={planManager.isEditingPlan}
+                    isDirty={planManager.isPlanDirty}
+                    isSaving={planManager.isPlanSaving}
+                    hasPlanContent={!!planManager.planContent}
+                    isStreaming={planManager.isPlanStreaming}
+                    onStartEditing={planManager.startEditing}
+                    onSaveEditing={planManager.saveEditing}
+                    onCancelEditing={planManager.cancelEditing}
+                    onGenerate={handleGenerateFromPlan}
+                  />
+                  <PlanViewer
+                    planContent={planManager.planContent}
+                    editablePlanContent={planManager.editablePlanContent}
+                    streamingPlanContent={planManager.streamingPlanContent}
+                    isStreaming={planManager.isPlanStreaming}
+                    isEditing={planManager.isEditingPlan}
+                    onContentChange={planManager.updatePlanLocally}
+                  />
+                </>
+              ) : (
+              <>
               <DiagramCanvasHeader
                 currentD2Code={d2Processor.currentD2Code}
                 compiledSvg={d2Processor.compiledSvg}
@@ -1824,6 +1897,8 @@ export default function DiagramChatPage({
                     }
                   />
                 )}
+              </>
+              )}
             </div>
 
           </div>
