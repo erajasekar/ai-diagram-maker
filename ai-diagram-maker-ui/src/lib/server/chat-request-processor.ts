@@ -11,8 +11,11 @@ import { getDiagramTypeInstructions } from "@/lib/server/diagram-type-instructio
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { getD2LanguageInstructions } from "@/config/d2-language-instructions";
 import { DIAGRAM_SYSTEM_PROMPT } from "@/config/diagram-system-prompt";
+import { PLAN_SYSTEM_PROMPT } from "@/config/plan-system-prompt";
+import { GENERATE_SYSTEM_PROMPT } from "@/config/generate-system-prompt";
 import { config } from "@/lib/config";
 import { getThemeById } from "@/config/color-themes";
+import { type InteractionMode } from "@/lib/diagram-types";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -28,6 +31,10 @@ export interface ChatRequest {
    * Must only be set from trusted UI for catalog prompt strings; unknown prompts fall through to the normal LLM path.
    */
   usePredefinedWelcomePrompt?: boolean;
+  /** Interaction mode: 'plan' uses lightweight prompt (no D2 instructions), 'generate' uses full D2 instructions. */
+  interactionMode?: InteractionMode;
+  /** Plan content to include as context when generating a diagram from a plan. */
+  planContent?: string;
 }
 
 export interface ProcessedChatRequest {
@@ -91,50 +98,111 @@ export class ChatRequestProcessor {
   }
 
   /**
-   * Generate system messages based on request context
+   * Generate system messages based on request context and interaction mode
    */
   public static generateSystemMessages(
     diagramId?: string,
     d2Code?: string,
     colorTheme?: string,
-    colorMode?: 'light' | 'dark'
+    colorMode?: 'light' | 'dark',
+    interactionMode?: InteractionMode,
+    planContent?: string
   ): SystemMessage[] {
     const cachingEnabled = this.isCachingEnabled();
     const cacheOptions = cachingEnabled ? this.ANTHROPIC_CACHE_CONTROL : undefined;
 
-    const theme = getThemeById(colorTheme ?? config.features.defaultColorTheme);
-    const palette = theme[colorMode ?? 'light'];
-    const instructions = getD2LanguageInstructions(palette);
+    // Plan mode: lightweight prompt only, no D2 language instructions
+    if (interactionMode === 'plan') {
+      console.log("=== Plan Mode: Using lightweight system prompt (no D2 instructions) ===");
+      return [
+        {
+          role: 'system' as const,
+          content: PLAN_SYSTEM_PROMPT,
+          providerOptions: cacheOptions,
+        }
+      ];
+    }
 
-    const systemMessages: SystemMessage[] = [
-      {
-        role: 'system' as const,
-        content: DIAGRAM_SYSTEM_PROMPT,
-        providerOptions: cacheOptions,
-      },
-      {
-        role: 'system' as const,
-        content: instructions,
-        providerOptions: cacheOptions,
-      }
-    ];
-
-    // Add diagram modification instructions if working with existing diagram
+    // Edit mode (existing diagram): use original prompt + D2 instructions + modification context
     if (diagramId) {
+      console.log("=== Edit Mode: Using diagram system prompt with modification instructions ===");
+      const theme = getThemeById(colorTheme ?? config.features.defaultColorTheme);
+      const palette = theme[colorMode ?? 'light'];
+      const d2Instructions = getD2LanguageInstructions(palette);
+
+      const systemMessages: SystemMessage[] = [
+        {
+          role: 'system' as const,
+          content: DIAGRAM_SYSTEM_PROMPT,
+          providerOptions: cacheOptions,
+        },
+        {
+          role: 'system' as const,
+          content: d2Instructions,
+          providerOptions: cacheOptions,
+        }
+      ];
+
       console.log("Diagram ID:", diagramId);
       console.log("D2 Code length:", d2Code?.length || 0);
       console.log("Adding modification instructions to system messages");
       
-      const diagramModificationInstructions = this.generateDiagramModificationInstructions(d2Code);
-      
       systemMessages.push({
         role: 'system' as const,
-        content: diagramModificationInstructions,
-        // No caching for modification instructions
+        content: this.generateDiagramModificationInstructions(d2Code),
       });
-      
-    } 
+
+      return systemMessages;
+    }
+
+    // Generate mode (new diagram or generate-from-plan): no clarifying questions
+    console.log("=== Generate Mode: Using generate system prompt with D2 instructions ===");
+    const theme = getThemeById(colorTheme ?? config.features.defaultColorTheme);
+    const palette = theme[colorMode ?? 'light'];
+    const d2Instructions = getD2LanguageInstructions(palette);
+
+    const systemMessages: SystemMessage[] = [
+      {
+        role: 'system' as const,
+        content: GENERATE_SYSTEM_PROMPT,
+        providerOptions: cacheOptions,
+      },
+      {
+        role: 'system' as const,
+        content: d2Instructions,
+        providerOptions: cacheOptions,
+      }
+    ];
+
+    // Include plan content as context when generating from a plan
+    if (planContent) {
+      console.log("Plan content provided as context, length:", planContent.length);
+      systemMessages.push({
+        role: 'system' as const,
+        content: this.generatePlanContextInstructions(planContent),
+      });
+    }
+
     return systemMessages;
+  }
+
+  /**
+   * Generate plan context instructions for generate-from-plan mode
+   */
+  private static generatePlanContextInstructions(planContent: string): string {
+    return `## DIAGRAM PLAN CONTEXT
+
+The user has created and approved the following plan. Generate a D2 diagram that follows this plan closely.
+
+### Plan:
+${planContent}
+
+### Instructions:
+- Include ALL components listed in the plan
+- Represent ALL relationships described in the plan
+- Follow the layout guidance from the plan
+- Use the plan's title as the diagram title
+- Apply appropriate D2 styling and colors as specified in the D2 language instructions`;
   }
 
   /**
@@ -217,7 +285,9 @@ The changes I made:
       request.diagramId,
       request.d2Code,
       request.colorTheme,
-      request.colorMode
+      request.colorMode,
+      request.interactionMode,
+      request.planContent
     );
 
     return {

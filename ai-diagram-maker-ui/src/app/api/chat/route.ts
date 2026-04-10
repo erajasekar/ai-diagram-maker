@@ -1,5 +1,6 @@
 import { processChatRequest } from "@/lib/server/chat-service";
 import { type CustomUIMessage } from "@/types/message-metadata";
+import { type InteractionMode } from "@/lib/diagram-types";
 
 export async function POST(req: Request) {
   const {
@@ -11,6 +12,8 @@ export async function POST(req: Request) {
     colorMode,
     diagramType,
     usePredefinedWelcomePrompt,
+    interactionMode,
+    planContent,
   }: {
     messages: CustomUIMessage[];
     diagramId?: string;
@@ -20,6 +23,8 @@ export async function POST(req: Request) {
     colorMode?: "light" | "dark";
     diagramType?: string;
     usePredefinedWelcomePrompt?: boolean;
+    interactionMode?: InteractionMode;
+    planContent?: string;
   } = await req.json();
 
   return processChatRequest({
@@ -31,5 +36,7 @@ export async function POST(req: Request) {
     colorMode,
     diagramType,
     usePredefinedWelcomePrompt: usePredefinedWelcomePrompt === true,
+    interactionMode,
+    planContent,
   });
 }

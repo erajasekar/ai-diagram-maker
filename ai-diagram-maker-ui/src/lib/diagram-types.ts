@@ -18,6 +18,11 @@ export enum D2CodeSource {
 // View modes for the chat interface
 export type ViewMode = "chat" | "code";
 
+// Interaction modes for diagram creation workflow
+// 'plan' = lightweight planning phase (no D2 instructions, cheaper)
+// 'generate' = full diagram generation (includes D2 language instructions)
+export type InteractionMode = "plan" | "generate";
+
 // Zoom control constants
 export const ZOOM_CONFIG = {
   MIN_SCALE: 0.01,

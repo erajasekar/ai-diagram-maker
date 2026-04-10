@@ -85,7 +85,8 @@ export class ChatService {
         processedRequest,
         request.d2Code,
         {}, // default streaming options
-        request.diagramId
+        request.diagramId,
+        request.interactionMode
       );
 
       return response;
