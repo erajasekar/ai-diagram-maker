@@ -36,18 +36,26 @@ export function parsePlanSections(planContent: string): ParsedPlan {
 }
 
 /**
- * Build a human-readable user message from a parsed plan for use in
- * the "Generate from Plan" chat message.
+ * Build a user message from a parsed plan for use in the "Generate from Plan"
+ * chat message. All three sections are included so they appear in chat history.
  */
 export function buildGenerateFromPlanMessage(planContent: string): string {
-  const { content, systemInstructions } = parsePlanSections(planContent);
+  const { diagramType, content, systemInstructions } = parsePlanSections(planContent);
 
   if (content) {
-    const parts = [`Generate a diagram based on the following description:\n\n${content}`];
-    if (systemInstructions) {
-      parts.push(`\nAdditional instructions: ${systemInstructions}`);
+    const lines: string[] = [];
+
+    if (diagramType) {
+      lines.push(`Diagram type: ${diagramType}`, '');
     }
-    return parts.join('');
+
+    lines.push('Generate a diagram based on the following description:', '', content);
+
+    if (systemInstructions) {
+      lines.push('', `System instructions: ${systemInstructions}`);
+    }
+
+    return lines.join('\n');
   }
 
   // Fallback for legacy plan format
