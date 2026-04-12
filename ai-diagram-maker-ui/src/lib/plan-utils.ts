@@ -9,7 +9,7 @@
  *   ## Content
  *   <rich description>
  *
- *   ## System Instructions
+ *   ## Diagramming Instructions
  *   <layout / style guidance>
  */
 
@@ -26,7 +26,8 @@ export interface ParsedPlan {
 export function parsePlanSections(planContent: string): ParsedPlan {
   const diagramTypeMatch = planContent.match(/##\s+Diagram Type\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
   const contentMatch = planContent.match(/##\s+Content\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
-  const instructionsMatch = planContent.match(/##\s+System Instructions\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
+  // Match both "Diagramming Instructions" (new) and "System Instructions" (legacy saved plans)
+  const instructionsMatch = planContent.match(/##\s+(?:Diagramming Instructions|System Instructions)\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
 
   return {
     diagramType: diagramTypeMatch ? diagramTypeMatch[1].trim() : null,
@@ -52,7 +53,7 @@ export function buildGenerateFromPlanMessage(planContent: string): string {
     lines.push('Generate a diagram based on the following description:', '', content);
 
     if (systemInstructions) {
-      lines.push('', `System instructions: ${systemInstructions}`);
+      lines.push('', `Diagramming instructions: ${systemInstructions}`);
     }
 
     return lines.join('\n');

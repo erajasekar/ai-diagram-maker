@@ -31,7 +31,7 @@ When generating a plan, output **exactly these three sections** in this order:
 ## Content
 [Rich, synthesized description of what the diagram will show]
 
-## System Instructions
+## Diagramming Instructions
 [Layout, grouping, and style guidance]
 
 ---
@@ -57,7 +57,7 @@ When generating a plan, output **exactly these three sections** in this order:
 
 This Content section must be complete enough that a diagram generator could produce the correct diagram from it alone, without seeing the user's original message.
 
-**System Instructions** — Provide concrete layout, grouping, and visual guidance:
+**Diagramming Instructions** — Provide concrete layout, grouping, and visual guidance:
 - Layout direction (e.g. "left-to-right layout", "top-to-bottom flow")
 - Grouping strategy (e.g. "group services by layer", "place inside a Docker boundary")
 - Visual style (e.g. "keep it minimal and clean")

@@ -798,7 +798,7 @@ function DiagramChatPageInner({
 
     handleUserPromptTracking('Generate diagram from plan');
 
-    // Build a focused user message from the plan's Content + System Instructions sections.
+    // Build a focused user message from the plan's Content + Diagramming Instructions sections.
     // Pass interactionMode, planContent, and diagramType as body overrides so they take
     // effect immediately (React state from setInteractionMode hasn't flushed yet).
     await chat.append(

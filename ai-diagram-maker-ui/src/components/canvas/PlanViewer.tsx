@@ -135,7 +135,7 @@ export function PlanViewer({
             <div className="flex items-center gap-1.5 mb-1.5">
               <Settings2 className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                System Instructions
+                Diagramming Instructions
               </span>
             </div>
             <div className="prose prose-sm dark:prose-invert max-w-none [&_p]:text-muted-foreground [&_li]:text-muted-foreground [&_strong]:text-muted-foreground">

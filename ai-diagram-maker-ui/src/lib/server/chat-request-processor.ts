@@ -191,7 +191,7 @@ export class ChatRequestProcessor {
 
   /**
    * Generate plan context instructions for generate-from-plan mode.
-   * Parses the synthesized plan format (Diagram Type / Content / System Instructions)
+   * Parses the synthesized plan format (Diagram Type / Content / Diagramming Instructions)
    * and structures each section clearly for the generation prompt.
    */
   private static generatePlanContextInstructions(planContent: string): string {
@@ -212,14 +212,14 @@ export class ChatRequestProcessor {
       parts.push(``, `### Content`, content);
 
       if (systemInstructions) {
-        parts.push(``, `### System Instructions`, systemInstructions);
+        parts.push(``, `### Diagramming Instructions`, systemInstructions);
       }
 
       parts.push(
         ``,
         `### Generation Rules`,
         `- Use the Content description as the single source of truth for what to include`,
-        `- Follow the System Instructions for layout direction, grouping, and visual style`,
+        `- Follow the Diagramming Instructions for layout direction, grouping, and visual style`,
         `- Include ALL components and relationships described in the Content`,
         `- Apply appropriate D2 styling as specified in the D2 language instructions`
       );
