@@ -259,6 +259,48 @@ export const useChatInterface = ({
         if (fullText && onPlanContentReceivedRef.current) {
           onPlanContentReceivedRef.current(fullText);
         }
+
+        // Track plan conversation for token usage and credit accounting
+        const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
+        if (metadata && metadata.totalTokens && metadata.totalTokens > 0 && lastUserPromptRef.current) {
+          try {
+            const inputTokens = metadata.inputTokens || 0;
+            const outputTokens = metadata.outputTokens || 0;
+            const cachedInputTokens = metadata.cachedInputTokens || 0;
+            const cacheWriteInputTokens = metadata.cacheWriteInputTokens || 0;
+
+            const creditCalculation = calculateAICredits(
+              metadata.model || 'claude-sonnet-4.5',
+              inputTokens,
+              outputTokens,
+              cachedInputTokens,
+              cacheWriteInputTokens
+            );
+
+            const llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
+
+            await createConversationAction({
+              diagramId: undefined,
+              workspaceId: currentWorkspaceIdRef?.current,
+              prompt: lastUserPromptRef.current,
+              llmResponse: llmResponseText,
+              conversationType: 'plan',
+              inputTokens,
+              outputTokens,
+              cachedInputTokens,
+              cacheWriteInputTokens,
+              totalTokens: metadata.totalTokens,
+              creditsUsed: creditCalculation.credits,
+              costUsd: metadata.totalCost,
+              modelUsed: metadata.model,
+              processingTime: metadata.executionTime,
+              errorMessage: undefined,
+            });
+          } catch (error) {
+            console.error('Failed to track plan conversation:', error);
+          }
+        }
+
         return;
       }
 
