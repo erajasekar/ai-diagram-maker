@@ -68,6 +68,7 @@ import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants'
 import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
 import { cn } from '@/lib/utils';
+import { parsePlanSections, buildGenerateFromPlanMessage } from '@/lib/plan-utils';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { OnboardingCoachMarks } from '@/components/onboarding/OnboardingCoachMarks';
@@ -788,23 +789,28 @@ function DiagramChatPageInner({
     const content = planManager.editablePlanContent || planManager.planContent;
     if (!content) return;
 
+    // Extract diagram type from the synthesized plan (null for legacy plans)
+    const { diagramType } = parsePlanSections(content);
+
     // Switch UI to generate mode
     setInteractionMode('generate');
     planManager.setPlanStatus('generating');
 
     handleUserPromptTracking('Generate diagram from plan');
 
-    // Pass interactionMode and planContent as body overrides so they take
+    // Build a focused user message from the plan's Content + System Instructions sections.
+    // Pass interactionMode, planContent, and diagramType as body overrides so they take
     // effect immediately (React state from setInteractionMode hasn't flushed yet).
     await chat.append(
       {
         role: 'user',
-        content: `Generate a diagram based on the following plan:\n\n${content}`,
+        content: buildGenerateFromPlanMessage(content),
       },
       {
         bodyOverrides: {
           interactionMode: 'generate' as const,
           planContent: content,
+          ...(diagramType ? { diagramType } : {}),
         },
       }
     );

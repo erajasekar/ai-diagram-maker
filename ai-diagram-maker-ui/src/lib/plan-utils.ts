@@ -1,0 +1,55 @@
+/**
+ * Utilities for parsing and working with the synthesized plan format
+ * produced by PLAN_SYSTEM_PROMPT.
+ *
+ * Plan format:
+ *   ## Diagram Type
+ *   <type value>
+ *
+ *   ## Content
+ *   <rich description>
+ *
+ *   ## System Instructions
+ *   <layout / style guidance>
+ */
+
+export interface ParsedPlan {
+  diagramType: string | null;
+  content: string | null;
+  systemInstructions: string | null;
+}
+
+/**
+ * Parse the three sections from a synthesized plan string.
+ * Returns null values for any section that is missing (e.g. legacy plan format).
+ */
+export function parsePlanSections(planContent: string): ParsedPlan {
+  const diagramTypeMatch = planContent.match(/##\s+Diagram Type\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
+  const contentMatch = planContent.match(/##\s+Content\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
+  const instructionsMatch = planContent.match(/##\s+System Instructions\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
+
+  return {
+    diagramType: diagramTypeMatch ? diagramTypeMatch[1].trim() : null,
+    content: contentMatch ? contentMatch[1].trim() : null,
+    systemInstructions: instructionsMatch ? instructionsMatch[1].trim() : null,
+  };
+}
+
+/**
+ * Build a human-readable user message from a parsed plan for use in
+ * the "Generate from Plan" chat message.
+ */
+export function buildGenerateFromPlanMessage(planContent: string): string {
+  const { content, systemInstructions } = parsePlanSections(planContent);
+
+  if (content) {
+    const parts = [`Generate a diagram based on the following description:\n\n${content}`];
+    if (systemInstructions) {
+      parts.push(`\nAdditional instructions: ${systemInstructions}`);
+    }
+    return parts.join('');
+  }
+
+  // Fallback for legacy plan format
+  return `Generate a diagram based on the following plan:\n\n${planContent}`;
+}

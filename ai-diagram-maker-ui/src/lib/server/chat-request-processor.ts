@@ -16,6 +16,7 @@ import { GENERATE_SYSTEM_PROMPT } from "@/config/generate-system-prompt";
 import { config } from "@/lib/config";
 import { getThemeById } from "@/config/color-themes";
 import { type InteractionMode } from "@/lib/diagram-types";
+import { parsePlanSections } from "@/lib/plan-utils";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -189,9 +190,44 @@ export class ChatRequestProcessor {
   }
 
   /**
-   * Generate plan context instructions for generate-from-plan mode
+   * Generate plan context instructions for generate-from-plan mode.
+   * Parses the synthesized plan format (Diagram Type / Content / System Instructions)
+   * and structures each section clearly for the generation prompt.
    */
   private static generatePlanContextInstructions(planContent: string): string {
+    const { diagramType, content, systemInstructions } = parsePlanSections(planContent);
+
+    // New three-section format
+    if (content) {
+      const parts: string[] = [
+        `## DIAGRAM PLAN CONTEXT`,
+        ``,
+        `The user has reviewed and approved the following plan. Generate a D2 diagram that follows it closely.`,
+      ];
+
+      if (diagramType) {
+        parts.push(``, `### Diagram Type`, diagramType);
+      }
+
+      parts.push(``, `### Content`, content);
+
+      if (systemInstructions) {
+        parts.push(``, `### System Instructions`, systemInstructions);
+      }
+
+      parts.push(
+        ``,
+        `### Generation Rules`,
+        `- Use the Content description as the single source of truth for what to include`,
+        `- Follow the System Instructions for layout direction, grouping, and visual style`,
+        `- Include ALL components and relationships described in the Content`,
+        `- Apply appropriate D2 styling as specified in the D2 language instructions`
+      );
+
+      return parts.join(`\n`);
+    }
+
+    // Fallback: legacy plan format — pass as-is
     return `## DIAGRAM PLAN CONTEXT
 
 The user has created and approved the following plan. Generate a D2 diagram that follows this plan closely.
@@ -203,7 +239,6 @@ ${planContent}
 - Include ALL components listed in the plan
 - Represent ALL relationships described in the plan
 - Follow the layout guidance from the plan
-- Use the plan's title as the diagram title
 - Apply appropriate D2 styling and colors as specified in the D2 language instructions`;
   }
 
