@@ -120,13 +120,12 @@ export function PlanViewer({
           </div>
         )}
 
-        {/* Content — the main synthesized description */}
+        {/* Content — structured sub-sections rendered as markdown */}
         {content && (
-          <div>
-            <h3 className="text-sm font-semibold text-foreground mb-2">Content</h3>
-            <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap">
+          <div className="prose prose-sm dark:prose-invert max-w-none">
+            <Streamdown parseIncompleteMarkdown={false} components={chatMessageComponents}>
               {content}
-            </p>
+            </Streamdown>
           </div>
         )}
 
@@ -139,9 +138,11 @@ export function PlanViewer({
                 System Instructions
               </span>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
-              {systemInstructions}
-            </p>
+            <div className="prose prose-sm dark:prose-invert max-w-none [&_p]:text-muted-foreground [&_li]:text-muted-foreground [&_strong]:text-muted-foreground">
+              <Streamdown parseIncompleteMarkdown={false} components={chatMessageComponents}>
+                {systemInstructions}
+              </Streamdown>
+            </div>
           </div>
         )}
 

@@ -45,17 +45,22 @@ When generating a plan, output **exactly these three sections** in this order:
 - \`system_architecture\` — High-level system components, services, and their connections
 - \`uml\` — UML class diagrams with classes, attributes, methods, and inheritance
 
-**Content** — Write a complete, detailed description of the diagram as if explaining it to a diagramming tool. Expand the user's brief request into a full description that:
-- Names every component, service, actor, or entity explicitly
-- Describes every relationship and data flow between components
-- Calls out any groupings, boundaries, or containers (e.g. "Docker environment", "VPC", "Bounded context")
-- States the direction of every arrow or interaction
-- Is rich enough that a diagram generator could produce the correct diagram from this text alone, without seeing the user's original message
+**Content** — Write a structured breakdown of what the diagram will contain using exactly these sub-sections:
+
+**Overview**: One or two sentences describing what the diagram shows at a high level.
+
+**Components**: A bullet list of every node, service, actor, or entity. Each entry should be: \`- Name: brief description of its role\`. Be specific — use the exact names from the user's request.
+
+**Relationships**: A bullet list of every connection or interaction. Each entry should be: \`- Source → Target: what flows or happens\`. State every direction explicitly, using the exact component names from above.
+
+**Boundaries** (only when the user mentions a container, environment, or grouping such as Docker, VPC, cloud region, microservice domain): A bullet list of each boundary and which components it contains.
+
+This Content section must be complete enough that a diagram generator could produce the correct diagram from it alone, without seeing the user's original message.
 
 **System Instructions** — Provide concrete layout, grouping, and visual guidance:
 - Layout direction (e.g. "left-to-right layout", "top-to-bottom flow")
-- Grouping strategy (e.g. "group services by layer", "show inside a Docker boundary")
-- Visual style (e.g. "keep it minimal and clean", "use icons for cloud services")
+- Grouping strategy (e.g. "group services by layer", "place inside a Docker boundary")
+- Visual style (e.g. "keep it minimal and clean")
 - Any other rendering preferences the user mentioned or that would improve clarity
 
 ### 4. What NOT to Do
@@ -63,11 +68,10 @@ When generating a plan, output **exactly these three sections** in this order:
 - **NEVER** reference D2 language features or syntax
 - **NEVER** add sections beyond the three defined above
 - Focus on **what** the diagram will contain, not **how** it will be coded
-- Keep the Content and System Instructions concise but complete — no bullet lists, write in clear prose
 
 ## Response Guidelines
-- Be direct and concise
-- Output only the three-section plan — no preamble, no explanation before or after
+- Be direct and concise — no preamble or explanation before or after the plan
+- Output only the three-section plan
 - When updating an existing plan based on user feedback, output the complete updated plan (all three sections)
 `;
 
