@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, Pencil, Save, X, Loader2 } from "lucide-react";
+import { Workflow, Pencil, Save, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,6 +16,7 @@ interface PlanViewerToolbarProps {
   isSaving: boolean;
   hasPlanContent: boolean;
   isStreaming: boolean;
+  isClarifyingQuestions: boolean;
   onStartEditing: () => void;
   onSaveEditing: () => void;
   onCancelEditing: () => void;
@@ -36,6 +37,7 @@ export function PlanViewerToolbar({
   isSaving,
   hasPlanContent,
   isStreaming,
+  isClarifyingQuestions,
   onStartEditing,
   onSaveEditing,
   onCancelEditing,
@@ -58,73 +60,77 @@ export function PlanViewerToolbar({
         </div>
 
         <div className="flex items-center gap-2">
-          {isEditing ? (
+          {!isClarifyingQuestions && (
             <>
-              <Tooltip>
-                <TooltipTrigger asChild>
+              {isEditing ? (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onCancelEditing}
+                        className="h-8"
+                      >
+                        <X className="w-3.5 h-3.5 mr-1.5" />
+                        Cancel
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom"><p>Discard changes</p></TooltipContent>
+                  </Tooltip>
+
                   <Button
-                    variant="ghost"
+                    variant={isDirty ? "default" : "ghost"}
                     size="sm"
-                    onClick={onCancelEditing}
+                    onClick={onSaveEditing}
+                    disabled={!isDirty || isSaving}
                     className="h-8"
                   >
-                    <X className="w-3.5 h-3.5 mr-1.5" />
-                    Cancel
+                    {isSaving ? (
+                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                    ) : (
+                      <Save className="w-3.5 h-3.5 mr-1.5" />
+                    )}
+                    Save
                   </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom"><p>Discard changes</p></TooltipContent>
-              </Tooltip>
+                </>
+              ) : (
+                hasPlanContent && !isStreaming && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onStartEditing}
+                        className="h-8"
+                      >
+                        <Pencil className="w-3.5 h-3.5 mr-1.5" />
+                        Edit
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom"><p>Edit plan directly</p></TooltipContent>
+                  </Tooltip>
+                )
+              )}
 
-              <Button
-                variant={isDirty ? "default" : "ghost"}
-                size="sm"
-                onClick={onSaveEditing}
-                disabled={!isDirty || isSaving}
-                className="h-8"
-              >
-                {isSaving ? (
+              {hasPlanContent && !isEditing && !isStreaming && planStatus !== 'generating' && (
+                <Button
+                  size="sm"
+                  onClick={onGenerate}
+                  className="h-8 bg-primary hover:bg-primary/90"
+                >
+                  <Workflow className="w-3.5 h-3.5 mr-1.5" />
+                  Generate Diagram
+                </Button>
+              )}
+
+              {planStatus === 'generating' && (
+                <Button size="sm" disabled className="h-8">
                   <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5 mr-1.5" />
-                )}
-                Save
-              </Button>
+                  Generating...
+                </Button>
+              )}
             </>
-          ) : (
-            hasPlanContent && !isStreaming && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={onStartEditing}
-                    className="h-8"
-                  >
-                    <Pencil className="w-3.5 h-3.5 mr-1.5" />
-                    Edit
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom"><p>Edit plan directly</p></TooltipContent>
-              </Tooltip>
-            )
-          )}
-
-          {hasPlanContent && !isEditing && !isStreaming && planStatus !== 'generating' && (
-            <Button
-              size="sm"
-              onClick={onGenerate}
-              className="h-8 bg-primary hover:bg-primary/90"
-            >
-              <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-              Generate Diagram
-            </Button>
-          )}
-
-          {planStatus === 'generating' && (
-            <Button size="sm" disabled className="h-8">
-              <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-              Generating...
-            </Button>
           )}
         </div>
       </div>

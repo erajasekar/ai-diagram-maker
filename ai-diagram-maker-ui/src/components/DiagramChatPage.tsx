@@ -782,6 +782,16 @@ function DiagramChatPageInner({
     }
   }, [d2Processor]);
 
+  // Detect if the last assistant message in plan mode is asking clarifying questions
+  const isClarifyingQuestions = useMemo(() => {
+    if (interactionMode !== 'plan') return false;
+    const lastAssistantMessage = [...chat.messages].reverse().find(m => m.role === 'assistant');
+    if (!lastAssistantMessage?.parts) return false;
+    return lastAssistantMessage.parts.some(
+      (part: Record<string, unknown>) => part.type === 'tool-ask_clarifying_question'
+    );
+  }, [chat.messages, interactionMode]);
+
   // Handle "Generate Diagram" from plan
   const handleGenerateFromPlan = useCallback(async () => {
     const content = planManager.editablePlanContent || planManager.planContent;
@@ -1839,6 +1849,7 @@ function DiagramChatPageInner({
                     isSaving={planManager.isPlanSaving}
                     hasPlanContent={!!planManager.planContent}
                     isStreaming={planManager.isPlanStreaming}
+                    isClarifyingQuestions={isClarifyingQuestions}
                     onStartEditing={planManager.startEditing}
                     onSaveEditing={planManager.saveEditing}
                     onCancelEditing={planManager.cancelEditing}
