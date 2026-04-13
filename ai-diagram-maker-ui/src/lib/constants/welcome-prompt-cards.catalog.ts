@@ -29,6 +29,7 @@ export const CHAT_EMPTY_STATE_STRINGS: ChatEmptyStateStrings = {
   subtitle: "Try one of these examples or describe your own below.",
   uploadTitle: "Upload Code",
   uploadDescription: "Generate architecture from your repo",
+  planModeTip: "For complex diagrams, switch to Plan mode in the toolbar below for better results.",
 };
 
 export const CHAT_EMPTY_STATE_UI: ChatEmptyStateUiConfig = {

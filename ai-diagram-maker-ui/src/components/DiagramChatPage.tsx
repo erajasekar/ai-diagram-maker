@@ -116,10 +116,8 @@ function DiagramChatPageInner({
   const [lastPublishedContentFingerprint, setLastPublishedContentFingerprint] = useState<string | null>(null);
   const historicalD2CodeSnapshotRef = useRef<string>('');
 
-  // Plan/Generate interaction mode — default to 'plan' for new diagrams, 'generate' for existing
-  const [interactionMode, setInteractionMode] = useState<InteractionMode>(
-    (diagramId === 'new' || !diagramId) ? 'plan' : 'generate'
-  );
+  // Plan/Generate interaction mode — defaults to 'generate'; users can switch to Plan for complex diagrams
+  const [interactionMode, setInteractionMode] = useState<InteractionMode>('generate');
 
   // D2 -> Mermaid conversion (emits a chat message)
   const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
@@ -1782,8 +1780,6 @@ function DiagramChatPageInner({
                 copySuccess={d2Processor.copySuccess}
                 onSave={handleSaveCode}
                 onCopy={() => d2Processor.copyD2Code(viewMode)}
-                interactionMode={interactionMode}
-                onInteractionModeChange={setInteractionMode}
               />
 
               {/* Chat Messages or Code View */}
@@ -1811,6 +1807,8 @@ function DiagramChatPageInner({
                       onDiagramTypeChange={setChatDiagramType}
                       taskProgress={chat.taskProgress}
                       onClearTaskProgress={chat.clearTaskProgress}
+                      interactionMode={interactionMode}
+                      onInteractionModeChange={setInteractionMode}
                     />
                   </div>
                   <div ref={chatEndRef} />

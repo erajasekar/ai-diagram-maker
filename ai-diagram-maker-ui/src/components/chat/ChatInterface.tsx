@@ -14,6 +14,7 @@ import { ChatEmptyState } from './ChatEmptyState';
 import { FileText } from "lucide-react";
 import type { TaskProgressState } from '@/types/task-progress';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
+import type { InteractionMode } from '@/lib/diagram-types';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -41,6 +42,9 @@ interface ChatInterfaceProps {
   // Task progress
   taskProgress: TaskProgressState;
   onClearTaskProgress: () => void;
+  // Interaction mode (plan vs generate)
+  interactionMode?: InteractionMode;
+  onInteractionModeChange?: (mode: InteractionMode) => void;
 }
 
 export const ChatInterface = ({
@@ -63,7 +67,9 @@ export const ChatInterface = ({
   iconsEnabled,
   onIconsToggle,
   taskProgress,
-  onClearTaskProgress
+  onClearTaskProgress,
+  interactionMode,
+  onInteractionModeChange,
 }: ChatInterfaceProps) => {
   return (
     <div className="flex flex-col h-full">
@@ -188,6 +194,8 @@ export const ChatInterface = ({
           onIconsToggle={onIconsToggle}
           diagramType={diagramType}
           onDiagramTypeChange={onDiagramTypeChange}
+          interactionMode={interactionMode}
+          onInteractionModeChange={onInteractionModeChange}
         />
       </div>
     </div>

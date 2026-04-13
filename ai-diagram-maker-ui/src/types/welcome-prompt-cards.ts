@@ -27,6 +27,7 @@ export interface ChatEmptyStateStrings {
   subtitle: string;
   uploadTitle: string;
   uploadDescription: string;
+  planModeTip: string;
 }
 
 /** Static UI choices for the empty state shell (icons referenced in `PROMPT_CARD_ICON_MAP`) */

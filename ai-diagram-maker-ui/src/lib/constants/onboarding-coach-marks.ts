@@ -8,6 +8,13 @@ export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
   const x = layout;
   return [
     {
+      target: "#onboarding-mode-toggle",
+      title: "Plan vs Generate",
+      content: "Switch to Plan mode for complex diagrams — the AI analyses your request first so you can review and refine before any diagram is drawn.",
+      placement: "top",
+      skipBeacon: true,
+    },
+    {
       target: "#onboarding-icons-toggle",
       title: "Icons",
       content: "Turn this on to add icons to the diagram you generate.",
