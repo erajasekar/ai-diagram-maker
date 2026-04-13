@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Download, ChevronDown, FileCode, FileText, Network } from "lucide-react";
+import { Download, ChevronDown, FileCode, Network } from "lucide-react";
 import {
   ASPECT_RATIOS,
   type AspectRatio,
@@ -153,14 +153,22 @@ export const ExportMenu = ({
           onClick={() => handleExportPdf("portrait")}
           className="cursor-pointer"
         >
-          <FileText className="w-4 h-4 mr-2 shrink-0" />
+          <span className="mr-2 flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+            <span className="inline-flex origin-center scale-[0.72]">
+              <AspectRatioVisualIcon value="a4-portrait" />
+            </span>
+          </span>
           A4 portrait
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => handleExportPdf("landscape")}
           className="cursor-pointer"
         >
-          <FileText className="w-4 h-4 mr-2 shrink-0" />
+          <span className="mr-2 flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+            <span className="inline-flex origin-center scale-[0.72]">
+              <AspectRatioVisualIcon value="a4-landscape" />
+            </span>
+          </span>
           A4 landscape
         </DropdownMenuItem>
 
