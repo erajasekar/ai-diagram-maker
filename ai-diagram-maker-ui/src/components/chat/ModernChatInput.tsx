@@ -260,7 +260,7 @@ export const ModernChatInput = ({
                   <div id="onboarding-mode-toggle" className={cn(TOGGLE_CONTAINER_CLASSES, "relative")}>
                     {/* Pulsing dot: shown for new users who have never used plan mode */}
                     {!hasUsedPlanMode && interactionMode === "generate" && (
-                      <span className="absolute -top-1.5 -right-1.5 flex h-2.5 w-2.5 z-10">
+                      <span className="absolute -top-1.5 -left-1.5 flex h-2.5 w-2.5 z-10">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
                       </span>
