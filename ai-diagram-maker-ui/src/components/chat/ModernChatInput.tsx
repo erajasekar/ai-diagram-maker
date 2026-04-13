@@ -9,8 +9,7 @@ import {
   Code2,
   Zap,
   ImagePlus,
-  ClipboardList,
-  Sparkles,
+  Workflow,
   Lightbulb,
 } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
@@ -278,7 +277,7 @@ export const ModernChatInput = ({
                             interactionMode !== "plan" && INACTIVE_BUTTON_CLASSES
                           )}
                         >
-                          <ClipboardList className="w-3.5 h-3.5" />
+                          <Lightbulb className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Plan</span>
                         </Button>
                       </TooltipTrigger>
@@ -298,7 +297,7 @@ export const ModernChatInput = ({
                             interactionMode !== "generate" && INACTIVE_BUTTON_CLASSES
                           )}
                         >
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <Workflow className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Generate</span>
                         </Button>
                       </TooltipTrigger>
