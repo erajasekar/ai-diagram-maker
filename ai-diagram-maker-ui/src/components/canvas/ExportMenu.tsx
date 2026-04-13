@@ -145,32 +145,44 @@ export const ExportMenu = ({
 
         <DropdownMenuSeparator />
 
-        {/* ── PDF ── */}
+        {/* ── PDF (icon grid + tooltips, same pattern as PNG) ── */}
         <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">
           Export as PDF
         </div>
-        <DropdownMenuItem
-          onClick={() => handleExportPdf("portrait")}
-          className="cursor-pointer"
-        >
-          <span className="mr-2 flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-            <span className="inline-flex origin-center scale-[0.72]">
-              <AspectRatioVisualIcon value="a4-portrait" />
-            </span>
-          </span>
-          A4 portrait
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => handleExportPdf("landscape")}
-          className="cursor-pointer"
-        >
-          <span className="mr-2 flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-            <span className="inline-flex origin-center scale-[0.72]">
-              <AspectRatioVisualIcon value="a4-landscape" />
-            </span>
-          </span>
-          A4 landscape
-        </DropdownMenuItem>
+        <div className="px-2 pb-2 flex flex-wrap gap-1.5">
+          {(
+            [
+              { orientation: "portrait" as const, aspect: "a4-portrait" as const },
+              { orientation: "landscape" as const, aspect: "a4-landscape" as const },
+            ] as const
+          ).map(({ orientation, aspect }) => {
+            const label =
+              ASPECT_RATIOS.find((r) => r.value === aspect)?.label ?? orientation;
+            return (
+              <Tooltip key={orientation}>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => handleExportPdf(orientation)}
+                    className={cn(
+                      "inline-flex items-center justify-center rounded-md transition-colors",
+                      "w-8 h-8 shrink-0",
+                      "hover:bg-accent hover:text-accent-foreground",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "text-muted-foreground"
+                    )}
+                    aria-label={label}
+                  >
+                    <AspectRatioVisualIcon value={aspect} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="text-xs">
+                  {label}
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
 
         {/* ── Mermaid ── */}
         {onExportMermaid && (
