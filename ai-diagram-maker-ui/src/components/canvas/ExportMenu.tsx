@@ -2,8 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Download, ChevronDown, FileCode, Network } from "lucide-react";
-import { ASPECT_RATIOS, type AspectRatio } from "@/lib/diagram-export";
+import { Download, ChevronDown, FileCode, FileText, Network } from "lucide-react";
+import {
+  ASPECT_RATIOS,
+  type AspectRatio,
+  type PdfPageOrientation,
+} from "@/lib/diagram-export";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +27,7 @@ import { AspectRatioVisualIcon } from "./AspectRatioVisualIcon";
 interface ExportMenuProps {
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+  onExportPdf: (orientation: PdfPageOrientation) => Promise<void>;
   onExportDrawio?: () => void;
   onExportMermaid?: () => void | Promise<void>;
   variant?: "ghost" | "default" | "outline";
@@ -35,12 +40,13 @@ interface ExportMenuProps {
 
 /**
  * Reusable export menu component for diagram export functionality.
- * Provides SVG, PNG, and Draw.io export with inline size icons for PNG
+ * Provides SVG, PNG, PDF, and Draw.io export with inline size icons for PNG
  * (matching the publish image dropdown UX).
  */
 export const ExportMenu = ({
   onExportSvg,
   onExportPng,
+  onExportPdf,
   onExportDrawio,
   onExportMermaid,
   variant = "ghost",
@@ -65,7 +71,12 @@ export const ExportMenu = ({
   const mermaidIconSrc = isDarkTheme ? "/mermaid-icon-dark.png" : "/mermaid-icon-white.png";
 
   const handleExportPng = (ratio: AspectRatio) => {
-    onExportPng(ratio);
+    void onExportPng(ratio);
+    setIsOpen(false);
+  };
+
+  const handleExportPdf = (orientation: PdfPageOrientation) => {
+    void onExportPdf(orientation);
     setIsOpen(false);
   };
 
@@ -131,6 +142,27 @@ export const ExportMenu = ({
             </Tooltip>
           ))}
         </div>
+
+        <DropdownMenuSeparator />
+
+        {/* ── PDF ── */}
+        <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          Export as PDF
+        </div>
+        <DropdownMenuItem
+          onClick={() => handleExportPdf("portrait")}
+          className="cursor-pointer"
+        >
+          <FileText className="w-4 h-4 mr-2 shrink-0" />
+          A4 portrait
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => handleExportPdf("landscape")}
+          className="cursor-pointer"
+        >
+          <FileText className="w-4 h-4 mr-2 shrink-0" />
+          A4 landscape
+        </DropdownMenuItem>
 
         {/* ── Mermaid ── */}
         {onExportMermaid && (

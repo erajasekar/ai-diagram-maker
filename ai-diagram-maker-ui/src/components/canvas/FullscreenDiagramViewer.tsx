@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react';
 import { X } from "lucide-react";
-import { type AspectRatio } from '@/lib/diagram-export';
+import { type AspectRatio, type PdfPageOrientation } from '@/lib/diagram-export';
 import { Button } from '@/components/ui/button';
 import { ZoomControls } from './ZoomControls';
 import { SvgRenderer } from './SvgRenderer';
@@ -14,6 +14,7 @@ interface FullscreenDiagramViewerProps {
   onClose: () => void;
   onExportSvg: () => void;
   onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+  onExportPdf: (orientation: PdfPageOrientation) => Promise<void>;
   onExportDrawio?: () => void;
   onExportMermaid?: () => void | Promise<void>;
   canvasBackground?: string;
@@ -29,6 +30,7 @@ export const FullscreenDiagramViewer = ({
   onClose,
   onExportSvg,
   onExportPng,
+  onExportPdf,
   onExportDrawio,
   onExportMermaid,
   canvasBackground,
@@ -98,6 +100,7 @@ export const FullscreenDiagramViewer = ({
             <ExportMenu
               onExportSvg={onExportSvg}
               onExportPng={onExportPng}
+              onExportPdf={onExportPdf}
               onExportDrawio={onExportDrawio}
               onExportMermaid={onExportMermaid}
             />

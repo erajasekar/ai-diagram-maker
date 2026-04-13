@@ -87,7 +87,7 @@ export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
     {
       target: `#onboarding-export-${x}`,
       title: "Export",
-      content: "Download or convert your diagram as SVG, PNG, Draw.io, or Mermaid.",
+      content: "Download or convert your diagram as SVG, PNG, PDF, Draw.io, or Mermaid.",
       placement: "bottom",
       skipBeacon: true,
     },

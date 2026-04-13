@@ -3,7 +3,7 @@
  */
 
 import type { DiagramType } from '@/lib/d2-parser/constants/diagram-edit-info';
-import type { AspectRatio } from '@/lib/diagram-export';
+import type { AspectRatio, PdfPageOrientation } from '@/lib/diagram-export';
 import type { D2Direction } from '@/lib/d2-direction-utils';
 import type { D2LayoutEngine } from '@/lib/d2-layout-utils';
 import type { D2LookMode } from '@/lib/d2-look-utils';
@@ -103,6 +103,7 @@ export interface DiagramCanvasHeaderProps {
     onCopy: () => void;
     onExportSvg: () => void;
     onExportPng: (aspectRatio?: AspectRatio) => Promise<void>;
+    onExportPdf: (orientation: PdfPageOrientation) => Promise<void>;
     onExportDrawio?: () => void;
     onExportMermaid?: () => void | Promise<void>;
     onFullscreen?: () => void;

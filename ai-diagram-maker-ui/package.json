@@ -81,6 +81,7 @@
     "date-fns": "^4.1.0",
     "framer-motion": "^11.11.9",
     "jsonwebtoken": "^9.0.2",
+    "jspdf": "^4.2.1",
     "loops": "^6.0.0",
     "lucide-react": "^0.460.0",
     "marked": "^17.0.1",

@@ -36,8 +36,14 @@ import { generateDiagramPromptFromCode } from '@/app/actions/code2prompt-actions
 import { ICONS_ENABLED_STORAGE_KEY, COLOR_THEME_STORAGE_KEY, DIAGRAM_COLOR_MODE_STORAGE_KEY } from '@/lib/constants/icons';
 import { getThemeById } from '@/config/color-themes';
 import { reapplyColorTheme } from '@/lib/d2-theme-applicator';
-import { exportPng as exportPngUtil, exportText, generateExportFilename, getPngBlobForPublish } from '@/lib/diagram-export';
-import type { AspectRatio } from '@/lib/diagram-export';
+import {
+  exportPdf as exportPdfUtil,
+  exportPng as exportPngUtil,
+  exportText,
+  generateExportFilename,
+  getPngBlobForPublish,
+} from '@/lib/diagram-export';
+import type { AspectRatio, PdfPageOrientation } from '@/lib/diagram-export';
 import { DiagramThemeProvider } from '@/context/DiagramThemeContext';
 import { useHeaderHelpTour } from '@/components/HeaderHelpTourContext';
 import { updateDiagramColorThemeAction } from '@/app/actions/diagram-actions';
@@ -811,6 +817,19 @@ function DiagramChatPageInner({
       console.error("Failed to export PNG:", error);
     }
   }, [d2Processor.compiledSvg, diagramTitle.title, canvasBg]);
+
+  const handleExportPdf = useCallback(
+    async (orientation: PdfPageOrientation) => {
+      if (!d2Processor.compiledSvg) return;
+      const filename = generateExportFilename(diagramTitle.title, 'pdf');
+      try {
+        await exportPdfUtil(d2Processor.compiledSvg, filename, orientation, canvasBg);
+      } catch (error) {
+        console.error('Failed to export PDF:', error);
+      }
+    },
+    [d2Processor.compiledSvg, diagramTitle.title, canvasBg]
+  );
 
   // Unpublish diagram (remove public image URL)
   const handleUnpublish = useCallback(async () => {
@@ -1756,6 +1775,7 @@ function DiagramChatPageInner({
                 onCopy={() => d2Processor.copyD2Code(viewMode)}
                 onExportSvg={d2Processor.exportSvg}
                 onExportPng={handleExportPng}
+                onExportPdf={handleExportPdf}
                 onExportDrawio={d2Processor.exportDrawio}
                 onExportMermaid={handleExportMermaid}
                 onPublish={d2Processor.currentDiagramId ? handlePublish : undefined}
@@ -1996,6 +2016,7 @@ function DiagramChatPageInner({
             onClose={() => setIsFullscreen(false)}
             onExportSvg={d2Processor.exportSvg}
             onExportPng={handleExportPng}
+            onExportPdf={handleExportPdf}
             onExportDrawio={d2Processor.exportDrawio}
             onExportMermaid={handleExportMermaid}
             canvasBackground={canvasBg}

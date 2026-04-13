@@ -168,6 +168,7 @@ export const DiagramCanvasHeader = ({
   onCopy,
   onExportSvg,
   onExportPng,
+  onExportPdf,
   onExportDrawio,
   onExportMermaid,
   onFullscreen,
@@ -321,6 +322,7 @@ export const DiagramCanvasHeader = ({
                   <ExportMenu
                     onExportSvg={onExportSvg}
                     onExportPng={onExportPng}
+                    onExportPdf={onExportPdf}
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
                     onboardingLayout="mobile"
@@ -409,6 +411,7 @@ export const DiagramCanvasHeader = ({
                   <ExportMenu
                     onExportSvg={onExportSvg}
                     onExportPng={onExportPng}
+                    onExportPdf={onExportPdf}
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
                     onboardingLayout="desktop"

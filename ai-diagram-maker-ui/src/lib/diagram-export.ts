@@ -14,6 +14,9 @@ import { inlineExternalImagesInSvg } from '@/lib/export/svg-image-inlining';
  */
 export type AspectRatio = 'original' | '1:1' | '4:3' | '16:9' | 'a4-landscape' | 'a4-portrait';
 
+/** PDF page orientation (A4) */
+export type PdfPageOrientation = 'portrait' | 'landscape';
+
 /**
  * Aspect ratio configuration
  */
@@ -351,6 +354,60 @@ export const exportPng = async (
   console.log('🖼️ Exporting PNG client-side...');
   await exportPngClientSide(svgContent, finalFilename, aspectRatio, backgroundColor);
   console.log('✅ PNG export successful');
+};
+
+function readBlobAsDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result;
+      if (typeof result === 'string') resolve(result);
+      else reject(new Error('Failed to read image blob'));
+    };
+    reader.onerror = () => reject(new Error('Failed to read image blob'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * Exports the diagram as a single-page A4 PDF. Renders the SVG to a PNG at the
+ * same aspect ratio as the page, then embeds it edge-to-edge on the PDF.
+ * Uses a dynamic import of jsPDF so API routes that only import constants stay lean.
+ */
+export const exportPdf = async (
+  svgContent: string,
+  filename: string,
+  orientation: PdfPageOrientation,
+  backgroundColor?: string
+): Promise<void> => {
+  if (!svgContent) {
+    throw new Error('SVG content is required for PDF export');
+  }
+
+  const aspectRatio: AspectRatio =
+    orientation === 'portrait' ? 'a4-portrait' : 'a4-landscape';
+  const scaleFactor = Math.max(window.devicePixelRatio || 1, 2);
+
+  const blob = await renderSvgToPngBlob(svgContent, {
+    aspectRatio,
+    scaleFactor,
+    minDimension: 400,
+    backgroundColor,
+  });
+
+  const { jsPDF } = await import('jspdf');
+  const dataUrl = await readBlobAsDataUrl(blob);
+
+  const pdf = new jsPDF({
+    orientation,
+    unit: 'mm',
+    format: 'a4',
+  });
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+
+  pdf.addImage(dataUrl, 'PNG', 0, 0, pageW, pageH);
+  pdf.save(filename);
 };
 
 /**
