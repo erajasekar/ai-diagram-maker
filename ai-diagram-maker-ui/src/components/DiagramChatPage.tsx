@@ -591,7 +591,8 @@ function DiagramChatPageInner({
     planContentForGenerate: interactionMode === 'generate' ? planManager.planContent : undefined,
     onPlanContentReceived: useCallback((content: string) => {
       planManager.setPlanFromAIResponse(content);
-    }, [planManager.setPlanFromAIResponse]),
+      setInteractionMode('plan');
+    }, [planManager.setPlanFromAIResponse, setInteractionMode]),
     onPlanContentStreaming: useCallback((content: string) => {
       planManager.setStreamingPlanContent(content);
       planManager.setIsPlanStreaming(true);
@@ -1839,8 +1840,8 @@ function DiagramChatPageInner({
 
             {/* Right Panel - Canvas View or Plan View */}
             <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'} relative`}>
-              {/* Show PlanViewer when in plan mode (unless diagram is already generated) */}
-              {interactionMode === 'plan' && !d2Processor.compiledSvg ? (
+              {/* Show PlanViewer when in plan mode */}
+              {interactionMode === 'plan' ? (
                 <>
                   <PlanViewerToolbar
                     planStatus={planManager.planStatus}
