@@ -258,13 +258,6 @@ export const ModernChatInput = ({
               {onInteractionModeChange && (
                 <>
                   <div id="onboarding-mode-toggle" className={cn(TOGGLE_CONTAINER_CLASSES, "relative")}>
-                    {/* Pulsing dot: shown for new users who have never used plan mode */}
-                    {!hasUsedPlanMode && interactionMode === "generate" && (
-                      <span className="absolute -top-1.5 -left-1.5 flex h-2.5 w-2.5 z-10">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
-                      </span>
-                    )}
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
@@ -273,10 +266,17 @@ export const ModernChatInput = ({
                           variant={interactionMode === "plan" ? "default" : "ghost"}
                           size="sm"
                           className={cn(
-                            "h-7 px-2 gap-1 text-xs transition-all",
+                            "h-7 px-2 gap-1 text-xs transition-all relative",
                             interactionMode !== "plan" && INACTIVE_BUTTON_CLASSES
                           )}
                         >
+                          {/* Pulsing dot: shown for new users who have never used plan mode */}
+                          {!hasUsedPlanMode && interactionMode === "generate" && (
+                            <span className="absolute -top-1.5 -right-1.5 flex h-2.5 w-2.5 z-10">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+                            </span>
+                          )}
                           <Lightbulb className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Plan</span>
                         </Button>
