@@ -153,9 +153,11 @@ Use \`style.fill\` at the root level or on individual nodes instead.
 **Style Properties** — never use as a node ID or class field name:
 \`style\`, \`source-arrowhead\`, \`target-arrowhead\`, \`opacity\`, \`stroke\`, \`fill\`, \`fill-pattern\`, \`stroke-width\`, \`stroke-dash\`, \`border-radius\`, \`font\`, \`font-size\`, \`font-color\`, \`bold\`, \`italic\`, \`underline\`, \`text-transform\`, \`shadow\`, \`multiple\`, \`double-border\`, \`3d\`, \`animated\`, \`filled\`
 
-**Also reserved shape names** (cannot be used as standalone node IDs): \`class\`, \`step\` — use a different ID and set \`shape: step\` when you need the step shape.
+**Also reserved shape names** (cannot be used as standalone node IDs): \`class\`, \`step\`, \`shape\` — use a different ID and set \`shape: step\` / \`shape: class\` when you need those shapes.
 
 **CRITICAL — \`class\` is reserved case-insensitively**: Never use \`class\`, \`CLASS\`, \`Class\`, or any other capitalisation as a node or container ID. This applies regardless of the shape type (sql_table, rectangle, etc.). Always use a descriptive ID like \`entity_class\`, \`uml_class\`, or \`class_container\` instead.
+
+**CRITICAL — \`shape\` is reserved case-insensitively**: Never use \`shape\`, \`SHAPE\`, \`Shape\`, or any other capitalisation as a node or container ID. D2 interprets \`shape:\` as its built-in attribute for setting node shapes (e.g., \`shape: class\`, \`shape: rectangle\`). This is an extremely common LLM mistake when generating UML class diagrams with a base class literally named "Shape". Always use a descriptive ID like \`shape_node\`, \`uml_shape\`, or \`geometry_shape\` instead.
 
 #### Naming Strategy for Conflicting Names
 
@@ -173,6 +175,7 @@ When a concept name matches a reserved keyword, prepend a domain noun or append 
 | \`stroke\` | \`border_stroke\`, \`outline_stroke\`, \`node_outline\` |
 | \`step\` | \`process_step\`, \`workflow_step\`, \`phase_step\` |
 | \`class\` / \`CLASS\` / \`Class\` | \`entity_class\`, \`java_class\`, \`uml_class\`, \`class_container\` |
+| \`shape\` / \`Shape\` / \`SHAPE\` | \`shape_node\`, \`uml_shape\`, \`geometry_shape\`, \`base_shape\` |
 
 \`\`\`d2
 # ❌ WRONG — using reserved keywords as container/node IDs
@@ -241,6 +244,24 @@ grade_class: {
   class_id: "INT [PK]"
   grade: "VARCHAR(10) NOT NULL"
 }
+
+# ❌ WRONG — \`Shape\` / \`shape\` in any capitalisation cannot be a node/container ID
+Shape: {
+  shape: class
+  +x: float
+  +y: float
+  +draw(context string): void
+}
+Circle -> Shape: extends
+
+# ✅ CORRECT — rename the node to avoid the reserved keyword; \`shape: class\` as an attribute is still valid
+shape_node: "Shape" {
+  shape: class
+  +x: float
+  +y: float
+  +draw(context string): void
+}
+Circle -> shape_node: extends
 \`\`\`
 
 **Special case — class field names**: Inside \`shape: class\` blocks, do not use reserved style/attribute keywords as field names. Rename the field to include a domain qualifier:
