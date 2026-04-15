@@ -5,9 +5,18 @@ import { setupNewUserSubscription } from './subscriptionFunctions'
 interface UserMetadata {
   full_name?: string
   name?: string
+  user_name?: string
+  preferred_username?: string
   avatar_url?: string
   picture?: string
   [key: string]: unknown
+}
+
+/** GitHub OAuth may omit public email; Prisma requires a unique non-empty email. */
+function resolveUniqueAuthEmail(supabaseUser: { id: string; email?: string | null }): string {
+  const trimmed = supabaseUser.email?.trim()
+  if (trimmed) return trimmed.toLowerCase()
+  return `${supabaseUser.id}@github-oauth.noreply.local`.toLowerCase()
 }
 
 /**
@@ -99,14 +108,18 @@ export async function findOrCreateUser(supabaseUser: {
 
   if (!existingUser) {
     // Create new user with subscription setup
-    // Normalize email to lowercase for consistency
-    const email = (supabaseUser.email || '').toLowerCase()
-    
+    const email = resolveUniqueAuthEmail(supabaseUser)
+    const displayName =
+      supabaseUser.user_metadata?.full_name ||
+      supabaseUser.user_metadata?.name ||
+      supabaseUser.user_metadata?.user_name ||
+      supabaseUser.user_metadata?.preferred_username
+
     const newUser = await prismaClient.users.create({
       data: {
         id: supabaseUser.id,
         email,
-        fullName: supabaseUser.user_metadata?.full_name || supabaseUser.user_metadata?.name,
+        fullName: displayName,
         image: supabaseUser.user_metadata?.avatar_url || supabaseUser.user_metadata?.picture,
         emailVerified: supabaseUser.email_confirmed_at ? new Date(supabaseUser.email_confirmed_at) : null,
       }
@@ -126,7 +139,12 @@ export async function findOrCreateUser(supabaseUser: {
     const updatedUser = await prismaClient.users.update({
       where: { id: supabaseUser.id },
       data: {
-        fullName: supabaseUser.user_metadata?.full_name || supabaseUser.user_metadata?.name || existingUser.fullName,
+        fullName:
+          supabaseUser.user_metadata?.full_name ||
+          supabaseUser.user_metadata?.name ||
+          supabaseUser.user_metadata?.user_name ||
+          supabaseUser.user_metadata?.preferred_username ||
+          existingUser.fullName,
         image: supabaseUser.user_metadata?.avatar_url || supabaseUser.user_metadata?.picture || existingUser.image,
       }
     })

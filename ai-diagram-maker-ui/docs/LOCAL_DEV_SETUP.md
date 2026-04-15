@@ -13,7 +13,7 @@ This guide will help you set up the AI Diagram Maker application on your local m
 
 This setup involves:
 1. **Database Setup** with Supabase (free tier)
-2. **Google OAuth** configuration
+2. **Google OAuth** configuration (and optionally **GitHub** for “Sign in with GitHub”)
 3. **Environment Variables** configuration
 4. **Database Schema** creation via Prisma migrations
 5. **Seed Data** import for subscription plans
@@ -129,6 +129,25 @@ Once your project is ready:
    - **Client ID**: Paste the Client ID from Google
    - **Client Secret**: Paste the Client Secret from Google
 6. Click **"Save"**
+
+### 2.5 GitHub OAuth (optional — “Sign in with GitHub”)
+
+Use this if you want the GitHub button on the login page. It uses **Supabase’s GitHub provider** and a **GitHub OAuth App**. This is separate from **`GITHUB_APP_*`** environment variables, which power the GitHub **App** installation flow for private repositories and webhooks (see server code under `GITHUB_APP_ID` / `GITHUB_APP_PRIVATE_KEY`).
+
+1. In GitHub, go to **Settings** → **Developer settings** → **OAuth Apps** → **New OAuth App**.
+2. Fill in:
+   - **Application name**: e.g. `AI Diagram Maker (Dev)`
+   - **Homepage URL**: `http://localhost:3000` (or your deployed site URL)
+   - **Authorization callback URL**: exactly  
+     `https://[YOUR-PROJECT-REF].supabase.co/auth/v1/callback`  
+     (use your Supabase project ref from **Settings** → **API** → Project URL — this is **not** your Next.js `/api/auth/callback` URL.)
+3. After creating the app, copy the **Client ID** and generate a **Client secret**.
+4. In Supabase: **Authentication** → **Providers** → **GitHub** → enable and paste **Client ID** and **Client Secret** → **Save**.
+5. In Supabase: **Authentication** → **URL configuration**:
+   - Add to **Redirect URLs** (allow list) every origin you use with OAuth, including:  
+     `http://localhost:3000/api/auth/callback`  
+     and your production URL, e.g. `https://yourdomain.com/api/auth/callback`  
+     (This must match the `redirectTo` value the app passes to `signInWithOAuth`.)
 
 ---
 

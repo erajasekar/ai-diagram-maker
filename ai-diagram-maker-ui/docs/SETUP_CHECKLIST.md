@@ -25,6 +25,14 @@ Use this checklist to track your progress. For detailed instructions, see [LOCAL
 - [ ] Copied **Client Secret**
 - [ ] Configured Google provider in Supabase (Authentication → Providers → Google)
 
+## ☐ Part 2b: GitHub OAuth (optional — ~5 minutes)
+
+Skip unless you need “Sign in with GitHub.” This is **not** the same as `GITHUB_APP_*` (those are for repo installation / private GitHub App access). Details: [LOCAL_DEV_SETUP.md](./LOCAL_DEV_SETUP.md) §2.5.
+
+- [ ] Created a **GitHub OAuth App** (Developer settings → OAuth Apps) with callback `https://[YOUR-PROJECT].supabase.co/auth/v1/callback`
+- [ ] Enabled **GitHub** in Supabase (Authentication → Providers → GitHub) with Client ID and secret
+- [ ] Added **Redirect URLs** in Supabase URL configuration: `http://localhost:3000/api/auth/callback` (and production callback if applicable)
+
 ## ☐ Part 3: Environment Configuration (5 minutes)
 
 - [ ] Created `.env.local` file in project root

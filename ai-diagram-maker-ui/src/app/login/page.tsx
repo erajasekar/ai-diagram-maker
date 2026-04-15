@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Mail, Loader2 } from 'lucide-react'
+import { Mail, Loader2, Github } from 'lucide-react'
 import Link from 'next/link'
 
 export default function LoginPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+  const [isGitHubLoading, setIsGitHubLoading] = useState(false)
   const [isEmailLoading, setIsEmailLoading] = useState(false)
   const [email, setEmail] = useState('')
   const [emailMessage, setEmailMessage] = useState('')
@@ -30,6 +31,26 @@ export default function LoginPage() {
       console.error('Unexpected error:', error)
     } finally {
       setIsGoogleLoading(false)
+    }
+  }
+
+  const handleGitHubSignIn = async () => {
+    setIsGitHubLoading(true)
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'github',
+        options: {
+          redirectTo: `${window.location.origin}/api/auth/callback`,
+        },
+      })
+
+      if (error) {
+        console.error('Error signing in with GitHub:', error.message)
+      }
+    } catch (error) {
+      console.error('Unexpected error signing in with GitHub:', error)
+    } finally {
+      setIsGitHubLoading(false)
     }
   }
 
@@ -75,18 +96,35 @@ export default function LoginPage() {
             <p className="mt-2 text-gray-600">Sign in to start creating amazing diagrams</p>
           </div>
 
-          <button
-            onClick={handleGoogleSignIn}
-            disabled={isGoogleLoading}
-            className="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-          >
-            {isGoogleLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin mr-3" />
-            ) : (
-              <Mail className="h-5 w-5 mr-3 text-red-500" />
-            )}
-            {isGoogleLoading ? 'Signing in...' : 'Login with Gmail'}
-          </button>
+          <div className="space-y-3 ">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isGoogleLoading || isGitHubLoading}
+              className="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            >
+              {isGoogleLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin mr-3" />
+              ) : (
+                <Mail className="h-5 w-5 mr-3 text-red-500" />
+              )}
+              {isGoogleLoading ? 'Signing in...' : 'Login with Gmail'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGitHubSignIn}
+              disabled={isGoogleLoading || isGitHubLoading}
+              className="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            >
+              {isGitHubLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin mr-3" />
+              ) : (
+                <Github className="h-5 w-5 mr-3 text-gray-900" />
+              )}
+              {isGitHubLoading ? 'Signing in...' : 'Login with GitHub'}
+            </button>
+          </div>
 
           <div className="my-4 flex items-center" aria-hidden="true">
             <div className="h-px flex-1 bg-gray-200" />
