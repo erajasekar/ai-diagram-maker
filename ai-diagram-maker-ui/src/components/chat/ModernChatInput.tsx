@@ -266,7 +266,7 @@ export const ModernChatInput = ({
                           variant={interactionMode === "plan" ? "default" : "ghost"}
                           size="sm"
                           className={cn(
-                            "h-7 px-2 gap-1 text-xs transition-all relative",
+                            "h-7 px-2 text-xs transition-all relative",
                             interactionMode !== "plan" && INACTIVE_BUTTON_CLASSES
                           )}
                         >
@@ -278,11 +278,10 @@ export const ModernChatInput = ({
                             </span>
                           )}
                           <Lightbulb className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Plan</span>
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="top">
-                        <p>Plan mode — review before generating</p>
+                        <p>Plan — think before drawing</p>
                       </TooltipContent>
                     </Tooltip>
                     <Tooltip>
@@ -293,16 +292,15 @@ export const ModernChatInput = ({
                           variant={interactionMode === "generate" ? "default" : "ghost"}
                           size="sm"
                           className={cn(
-                            "h-7 px-2 gap-1 text-xs transition-all",
+                            "h-7 px-2 text-xs transition-all",
                             interactionMode !== "generate" && INACTIVE_BUTTON_CLASSES
                           )}
                         >
                           <Workflow className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Generate</span>
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="top">
-                        <p>Generate mode — create diagram directly</p>
+                        <p>Generate — create diagram instantly</p>
                       </TooltipContent>
                     </Tooltip>
                   </div>
