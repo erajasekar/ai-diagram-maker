@@ -366,6 +366,80 @@ frontend -> api.style.stroke: "#718096"
 api -> data_layer.redis.style.stroke: "#718096"
 \`\`\`
 
+### Arrowhead Customization
+
+Use \`source-arrowhead\` and \`target-arrowhead\` blocks inside an edge definition to control the shape and fill of arrowheads. Both blocks follow the same rules.
+
+**CRITICAL — Use \`style.filled\`, NOT bare \`filled\`**: Inside an arrowhead block, \`filled\` is a style property and must be written as \`style.filled\`. Writing bare \`filled: false\` is a syntax error.
+
+\`\`\`d2
+# ❌ WRONG — bare \`filled\` is invalid inside an arrowhead block
+Inventory -> Medicine: "contains" {
+  style.stroke: "${palette.edgeColor}"
+  source-arrowhead: {
+    shape: diamond
+    filled: false
+  }
+}
+
+# ✅ CORRECT — \`style.filled\` is the valid syntax
+Inventory -> Medicine: "contains" {
+  style.stroke: "${palette.edgeColor}"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: false
+  }
+}
+\`\`\`
+
+**Valid arrowhead shapes:**
+- \`arrow\` — default pointed arrow
+- \`triangle\` — filled triangle
+- \`diamond\` — diamond shape (use \`style.filled: true\` for composition, \`style.filled: false\` for aggregation)
+- \`circle\` — circle shape
+- \`cf-one\` — crow's foot: exactly one (ERD)
+- \`cf-many\` — crow's foot: zero or many (ERD)
+- \`cf-one-required\` — crow's foot: one or more (ERD)
+- \`cf-many-required\` — crow's foot: many, required (ERD)
+
+**Arrowhead label** (optional): Add a \`label\` key inside the arrowhead block for cardinality text:
+
+\`\`\`d2
+# UML composition (filled diamond at source)
+Container -> Component: "has" {
+  style.stroke: "${palette.edgeColor}"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+    label: "1"
+  }
+  target-arrowhead: {
+    shape: arrow
+    label: "*"
+  }
+}
+
+# UML aggregation (open diamond at source)
+Team -> Player: "contains" {
+  style.stroke: "${palette.edgeColor}"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: false
+  }
+}
+
+# ERD crow's foot notation
+Customer -> Order: "places" {
+  style.stroke: "${palette.edgeColor}"
+  source-arrowhead: {
+    shape: cf-one
+  }
+  target-arrowhead: {
+    shape: cf-many
+  }
+}
+\`\`\`
+
 ### Avoiding Redundant Parallel Edges
 
 **CRITICAL**: Never generate multiple separate connections between the same pair of nodes. Parallel edges create visual clutter, cause layout ambiguity, and make diagrams harder to read.
@@ -1651,6 +1725,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error/Entity)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
+- [ ] **MANDATORY**: Arrowhead blocks (\`source-arrowhead\` / \`target-arrowhead\`) use \`style.filled\` (not bare \`filled\`) — e.g. \`style.filled: false\` not \`filled: false\` (see "Arrowhead Customization" in Section 3)
 - [ ] **MANDATORY**: \`style.double-border\` appears **only** on nodes whose shape is \`square\`, \`rectangle\`, \`circle\`, or \`oval\` — **never** on \`diamond\`, \`cylinder\`, \`stored_data\`, or any other shape (Section 4, double-border whitelist)
 - [ ] **MANDATORY**: No hex values outside of the Active Color Palette are used
 - [ ] **MANDATORY**: All primary connections between domain entities have non-empty, descriptive labels — no empty strings or whitespace labels
