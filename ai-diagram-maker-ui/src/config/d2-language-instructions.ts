@@ -809,10 +809,10 @@ Common container categories by diagram type:
 
 ### Direction Control
 
-**CRITICAL — Valid direction values**: \`direction\` only accepts \`up\`, \`down\`, \`left\`, or \`right\`.
+**CRITICAL — Valid direction values**: \`direction\` only accepts \`up\`, \`down\`, \`left\`, or \`right\`. Never use Mermaid-style abbreviations — translate them: \`TB\`/\`TD\` → \`down\`, \`BT\` → \`up\`, \`LR\` → \`right\`, \`RL\` → \`left\`.
 
 \`\`\`d2
-direction: right  # or up, down, left
+direction: right  # or up, down, left — never TB, TD, LR, RL, BT
 
 # For specific containers
 container.direction: down
@@ -1731,6 +1731,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: All primary connections between domain entities have non-empty, descriptive labels — no empty strings or whitespace labels
 - [ ] **MANDATORY**: No redundant parallel edges between the same node pair — consolidate into a single edge with a combined label or use an intermediate routing node
 - [ ] **MANDATORY**: Connection targets are node IDs only — no \`.style.stroke\` or other properties chained to the target; use \`source -> target: "label" { style.stroke: x }\` for edge styling
+- [ ] **MANDATORY**: \`direction\` uses only \`up\`, \`down\`, \`left\`, \`right\` — never Mermaid values (\`TB\`, \`TD\`, \`LR\`, \`RL\`, \`BT\`) — see Direction Control in Section 5
 - [ ] Layout direction supports readability
 - [ ] **MANDATORY**: No \`{\`, \`}\`, \`|\`, or backticks inside quoted label strings — use plain words; use \`|md ... |\` for multi-line labels
 - [ ] **MANDATORY**: Block string labels use \`{ label: |md ... | style... }\` — never \`|md ... | { }\` (Section 7)

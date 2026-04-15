@@ -36,7 +36,7 @@ export const INPUT_TYPE_INSTRUCTIONS: Record<string, {
   },
   mermaid: {
     preamble:
-      "Convert the following Mermaid diagram into an equivalent D2 diagram. Preserve all nodes, edges, labels, subgraphs, and directional flow exactly as described in the source.",
+      "Convert the following Mermaid diagram into an equivalent D2 diagram. Preserve all nodes, edges, labels, and subgraphs exactly as described in the source. IMPORTANT: Mermaid and D2 use different direction values — translate them: TB/TD → down, BT → up, LR → right, RL → left. Never carry over Mermaid direction abbreviations (TB, TD, LR, RL, BT) literally into D2.",
     fenceLanguage: "mermaid",
   },
 };
