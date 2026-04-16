@@ -7,6 +7,7 @@ import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
 import { config } from '@/lib/config'
 import { getUserPlanAction, getCustomerPortalUrlAction } from '@/app/actions/dashboard-actions'
+import { recordUpgradeClickAction } from '@/app/actions/user-event-actions'
 import { getSubscriptionStatusMessage } from '@/lib/subscription-utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -142,7 +143,15 @@ export default function AccountContent() {
                 {/* Plan Management Button */}
                 {planName === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME ? (
                   <Button asChild variant="secondary">
-                    <a href={config.pricing.pricingPageUrl}>
+                    <a
+                      href={config.pricing.pricingPageUrl}
+                      onClick={() => {
+                        void recordUpgradeClickAction({
+                          location: 'account_page_upgrade_plan_link',
+                          action: 'open_external_pricing_page',
+                        })
+                      }}
+                    >
                       Upgrade Plan
                       <ExternalLink className="w-4 h-4 ml-2" />
                     </a>

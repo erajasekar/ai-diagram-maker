@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { PRICING_PLANS, calculateYearlySavings } from "@/lib/pricing/pricing-plans";
 import { FEEDBACK_FORM_URL, FEEDBACK_DISCOUNT_PERCENTAGE } from "@/lib/pricing/pricing-constants";
+import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
 
 interface PricingModalProps {
     open: boolean;
@@ -26,8 +27,14 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
     const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
     const [selectedPlan, setSelectedPlan] = useState<string>('Plus');
 
-    const handleUpgrade = (checkoutUrl: string) => {
-        window.open(checkoutUrl, '_blank');
+    const handlePlanCheckoutClick = (planName: string, checkoutUrl: string) => {
+        void recordUpgradeClickAction({
+            location: "pricing_modal",
+            action: "plan_checkout_click",
+            planName,
+            billingCycle,
+        });
+        window.open(checkoutUrl, "_blank");
     };
 
     return (
@@ -128,7 +135,12 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
 
                                         {/* CTA Button */}
                                         <Button
-                                            onClick={() => handleUpgrade(plan.checkoutUrl[billingCycle])}
+                                            onClick={() =>
+                                                handlePlanCheckoutClick(
+                                                    plan.name,
+                                                    plan.checkoutUrl[billingCycle]
+                                                )
+                                            }
                                             className="w-full bg-gradient-to-r from-primary to-primary-600 hover:from-primary-600 hover:to-primary-700 text-primary-foreground shadow-sm transition-all duration-200 hover:shadow-md text-sm sm:text-base"
                                         >
                                             Get {plan.name}

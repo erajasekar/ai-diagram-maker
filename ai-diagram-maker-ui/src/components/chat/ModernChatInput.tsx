@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useHasCredits } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
+import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
 import { ChatCreditDisplay } from "./ChatCreditDisplay";
 import { DiagramTypeSelector } from "./DiagramTypeSelector";
 import {
@@ -80,6 +81,14 @@ export const ModernChatInput = ({
   const { hasCredits, isLoading: creditsLoading } = useHasCredits();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
+
+  const openPricingModal = (location: string) => {
+    void recordUpgradeClickAction({
+      location,
+      action: "open_pricing_modal",
+    });
+    setShowPricingModal(true);
+  };
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [nudgeDismissed, setNudgeDismissed] = useState(false);
   // Default true to avoid flash; corrected on mount from localStorage
@@ -308,7 +317,7 @@ export const ModernChatInput = ({
                 </>
               )}
               <ChatCreditDisplay
-                onBuyCredits={() => setShowPricingModal(true)}
+                onBuyCredits={() => openPricingModal("chat_credit_tooltip_buy_credits")}
               />
               <div className="w-px h-5 bg-border/60" aria-hidden />
               <Button
@@ -381,7 +390,7 @@ export const ModernChatInput = ({
                 // Show Upgrade button when no credits
                 <Button
                   type="button"
-                  onClick={() => setShowPricingModal(true)}
+                  onClick={() => openPricingModal("chat_input_upgrade_button")}
                   size="sm"
                   className={cn(
                     "h-8 px-4 rounded-full",

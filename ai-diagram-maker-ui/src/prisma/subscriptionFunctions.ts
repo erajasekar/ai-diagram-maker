@@ -5,6 +5,7 @@ import {
   USER_PLAN_STATUS,
   PLAN_PROPERTY_NAMES 
 } from './constants'
+import { recordCreditLimitHitForBasicUserIfApplicable } from './userEventFunctions'
 
 // Re-export constants for backward compatibility
 export const BASIC_PLAN_NAME = SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME
@@ -311,11 +312,39 @@ export async function updateUserCreditBalance(
       needsBillingCycleReset,
       carryOverTopupCredits
     )
-    
+
+    let preRemaining: number
+    let postRemaining: number
+    if (needsBillingCycleReset) {
+      const newLimit = Number(updateData.totalCreditsLimit)
+      const newUsed = Number(updateData.totalCreditsUsed)
+      preRemaining = newLimit
+      postRemaining = newLimit - newUsed
+    } else {
+      const limit = Number(currentBalance.totalCreditsLimit)
+      const usedBefore = Number(currentBalance.totalCreditsUsed)
+      preRemaining = limit - usedBefore
+      postRemaining = limit - (usedBefore + creditsUsed)
+    }
+
+    const crossedToNoCredits = preRemaining > 0 && postRemaining <= 0
+
     // Single database update combining billing cycle reset (if needed) and credit consumption
-    return await tx.userCreditBalance.update({
+    const updated = await tx.userCreditBalance.update({
       where: { userId },
       data: updateData
     })
+
+    if (crossedToNoCredits) {
+      await recordCreditLimitHitForBasicUserIfApplicable(tx, userId, {
+        reason: 'free_tier_credits_exhausted',
+        creditsUsedThisRequest: creditsUsed,
+        billingCycleReset: needsBillingCycleReset,
+        remainingCreditsAfter: postRemaining,
+        billingCycleEndDate: updated.billingCycleEndDate.toISOString(),
+      })
+    }
+
+    return updated
   })
 }
