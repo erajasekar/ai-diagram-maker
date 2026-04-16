@@ -214,8 +214,8 @@ export class ChatRequestProcessor {
       if (structurePreview) {
         parts.push(
           ``,
-          `### Structure Preview (Authoritative Layout)`,
-          `The following ASCII diagram defines the exact node structure and layout. Your generated diagram MUST match this structure:`,
+          `### Structure Preview (Node Inventory)`,
+          `The following ASCII diagram defines what nodes exist and how they connect:`,
           `\`\`\``,
           structurePreview,
           `\`\`\``
@@ -229,12 +229,10 @@ export class ChatRequestProcessor {
       parts.push(
         ``,
         `### Generation Rules`,
-        `- The Structure Preview above is the authoritative visual blueprint — match its node structure precisely`,
-        `- Use the Overview and Key Flows in the Content section for semantic context on what nodes mean and how paths work`,
-        `- Use the Structure Preview as the definitive source for node names, count, and layout`,
-        `- Do NOT create more nodes than shown in the Structure Preview`,
-        `- Only include relationships between nodes that appear in the Structure Preview`,
-        `- Follow the Diagramming Instructions for layout direction, grouping, and visual style`,
+        `- Use the Structure Preview as the definitive source for node names, count, and connections — do NOT add nodes beyond what it shows`,
+        `- Use the Diagramming Instructions for visual organization — implement the Visual Groups as D2 containers; this is what makes diagrams readable and is separate from the topology shown in the Structure Preview`,
+        `- Use the Overview and Key Flows for semantic context on what nodes mean and how paths work`,
+        `- IMPORTANT: A flat diagram with no containers is almost always worse than a grouped one. Always use D2 containers to implement the Visual Groups from the Diagramming Instructions.`,
         `- Apply appropriate D2 styling as specified in the D2 language instructions`
       );
 

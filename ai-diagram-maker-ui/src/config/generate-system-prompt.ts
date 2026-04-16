@@ -44,11 +44,11 @@ Every diagram MUST include:
 ## Plan Context Handling
 
 When a diagram plan is provided as context:
-- The **Structure Preview** (ASCII diagram) is the authoritative layout blueprint — match its node structure precisely; do NOT add nodes beyond what it shows
-- Use the **Overview and Key Flows & Decisions** sections for semantic context — they explain what each part of the diagram means, why the structure is shaped that way, and how the key paths work
-- Derive node labels and descriptions from the Overview and Key Flows context
-- Only include relationships between nodes that appear in the Structure Preview
-- Apply the layout guidance from the Diagramming Instructions section
+- The **Structure Preview** defines what nodes exist and how they connect — use it as the node inventory; do NOT add nodes beyond what it shows
+- The **Diagramming Instructions** define how to visually organize the diagram — implement the Visual Groups listed there as D2 containers; this is critical for readability and is what separates a great diagram from a flat one
+- Use the **Overview and Key Flows & Decisions** for semantic context — they explain what each part means and why the structure is shaped that way
+- Derive node labels from the Structure Preview; use Key Flows for descriptive context on what each node represents
+- **IMPORTANT**: Always use D2 containers/groups to implement the Visual Groups from the Diagramming Instructions. A flat diagram with no containers is almost always worse than a grouped one, even if the Structure Preview shows a flat tree — the Structure Preview defines topology, the Diagramming Instructions define visual organization.
 
 ## Critical Guidelines
 

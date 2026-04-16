@@ -70,8 +70,9 @@ When generating a plan, output **exactly these three sections** in this order:
 
 **Boundaries** (only when the user mentions a container such as Docker, VPC, cloud region, or microservice domain): Which components belong inside each boundary.
 
-**Structure Preview** (required for flowcharts, architecture, and any non-trivial diagram) — A compact ASCII diagram showing the exact node structure and layout:
-- **This is the primary structural deliverable** — the generated diagram must match it
+**Structure Preview** (required for flowcharts, architecture, and any non-trivial diagram) — A compact ASCII diagram showing the node inventory and connections:
+- This defines the **node inventory and connections** — what nodes exist and how they connect
+- Visual organization (containers, grouping) is defined separately in Diagramming Instructions
 - Use short names (≤12 chars per node, abbreviate if needed)
 - Keep lines under ~60 characters
 - Use \`[Node]\` for regular nodes, \`<Decision>\` for decision diamonds
@@ -80,13 +81,17 @@ When generating a plan, output **exactly these three sections** in this order:
 - Keep it under 15 lines
 - Wrap it in a plain code fence (\`\`\`)
 
-The Overview and Key Flows explain *intent and semantics*; the Structure Preview defines *topology and node count*. Together they give a diagram generator everything it needs without redundancy.
+The Overview and Key Flows explain *intent and semantics*; the Structure Preview defines *topology and node count*; the Diagramming Instructions define *visual organization*. Together they give a diagram generator everything it needs.
 
-**Diagramming Instructions** — Provide concrete layout, grouping, and visual guidance:
-- Layout direction (e.g. "left-to-right layout", "top-to-bottom flow")
-- Grouping strategy (e.g. "group services by layer", "place inside a Docker boundary")
-- Visual style (e.g. "keep it minimal and clean")
-- Any other rendering preferences the user mentioned or that would improve clarity
+**Diagramming Instructions** — Provide concrete layout and visual organization guidance using these sub-sections:
+
+**Visual Groups** (critical for readability — always include when the user's description has named sections, numbered options, or distinct logical phases): Identify logical groups of nodes that should be visually contained together. For each group, state its name and which nodes from the Structure Preview it contains.
+- Look for natural groupings in the user's description: named sections, numbered options, sub-flows, or any set of steps that belong to a distinct logical phase
+- Example: \`- "Open New Account": contains [Enter Details], [Generate Number], [Show Success]\`
+
+**Layout**: Direction (top-to-bottom, left-to-right), which node or group should be most prominent, how groups should be arranged relative to each other.
+
+**Style**: Keep it minimal and clean unless the user specifies otherwise. Note any shapes for decision nodes, terminal nodes, or other semantic distinctions.
 
 ### 5. What NOT to Do
 - **NEVER** output D2 code or reference D2 language features or syntax

@@ -71,7 +71,7 @@ export function buildGenerateFromPlanMessage(planContent: string): string {
     if (structurePreview) {
       lines.push(
         '',
-        'Structure preview (match this layout exactly):',
+        'Structure preview (node inventory and connections):',
         '```',
         structurePreview,
         '```'
