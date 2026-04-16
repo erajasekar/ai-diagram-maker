@@ -17,11 +17,14 @@ export interface ParsedPlan {
   diagramType: string | null;
   content: string | null;
   systemInstructions: string | null;
+  /** The ASCII/Structure Preview extracted from within the Content section, if present. */
+  structurePreview: string | null;
 }
 
 /**
  * Parse the three sections from a synthesized plan string.
  * Returns null values for any section that is missing (e.g. legacy plan format).
+ * Also extracts the Structure Preview code fence from inside the Content section.
  */
 export function parsePlanSections(planContent: string): ParsedPlan {
   const diagramTypeMatch = planContent.match(/##\s+Diagram Type\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
@@ -29,10 +32,23 @@ export function parsePlanSections(planContent: string): ParsedPlan {
   // Match both "Diagramming Instructions" (new) and "System Instructions" (legacy saved plans)
   const instructionsMatch = planContent.match(/##\s+(?:Diagramming Instructions|System Instructions)\s*\n+([\s\S]*?)(?=\n##|\s*$)/i);
 
+  const contentText = contentMatch ? contentMatch[1].trim() : null;
+
+  // Extract the Structure Preview / ASCII Preview code fence from inside Content
+  let structurePreview: string | null = null;
+  if (contentText) {
+    const previewMatch = contentText.match(/```[\s\S]*?```/);
+    if (previewMatch) {
+      // Strip the backtick fences to get the raw ASCII
+      structurePreview = previewMatch[0].replace(/^```[^\n]*\n?/, '').replace(/\n?```$/, '').trim();
+    }
+  }
+
   return {
     diagramType: diagramTypeMatch ? diagramTypeMatch[1].trim() : null,
-    content: contentMatch ? contentMatch[1].trim() : null,
+    content: contentText,
     systemInstructions: instructionsMatch ? instructionsMatch[1].trim() : null,
+    structurePreview,
   };
 }
 
@@ -41,7 +57,7 @@ export function parsePlanSections(planContent: string): ParsedPlan {
  * chat message. All three sections are included so they appear in chat history.
  */
 export function buildGenerateFromPlanMessage(planContent: string): string {
-  const { diagramType, content, systemInstructions } = parsePlanSections(planContent);
+  const { diagramType, content, systemInstructions, structurePreview } = parsePlanSections(planContent);
 
   if (content) {
     const lines: string[] = [];
@@ -51,6 +67,16 @@ export function buildGenerateFromPlanMessage(planContent: string): string {
     }
 
     lines.push('Generate a diagram based on the following description:', '', content);
+
+    if (structurePreview) {
+      lines.push(
+        '',
+        'Structure preview (match this layout exactly):',
+        '```',
+        structurePreview,
+        '```'
+      );
+    }
 
     if (systemInstructions) {
       lines.push('', `Diagramming instructions: ${systemInstructions}`);

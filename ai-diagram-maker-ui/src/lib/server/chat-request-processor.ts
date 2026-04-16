@@ -195,7 +195,7 @@ export class ChatRequestProcessor {
    * and structures each section clearly for the generation prompt.
    */
   private static generatePlanContextInstructions(planContent: string): string {
-    const { diagramType, content, systemInstructions } = parsePlanSections(planContent);
+    const { diagramType, content, systemInstructions, structurePreview } = parsePlanSections(planContent);
 
     // New three-section format
     if (content) {
@@ -211,6 +211,17 @@ export class ChatRequestProcessor {
 
       parts.push(``, `### Content`, content);
 
+      if (structurePreview) {
+        parts.push(
+          ``,
+          `### Structure Preview (Authoritative Layout)`,
+          `The following ASCII diagram defines the exact node structure and layout. Your generated diagram MUST match this structure:`,
+          `\`\`\``,
+          structurePreview,
+          `\`\`\``
+        );
+      }
+
       if (systemInstructions) {
         parts.push(``, `### Diagramming Instructions`, systemInstructions);
       }
@@ -218,9 +229,11 @@ export class ChatRequestProcessor {
       parts.push(
         ``,
         `### Generation Rules`,
-        `- Use the Content description as the single source of truth for what to include`,
+        `- The Structure Preview above is the authoritative visual blueprint — match its node structure precisely`,
+        `- Use the Components list for node names and descriptions, but follow the Structure Preview's node count and layout`,
+        `- Do NOT create more nodes than shown in the Structure Preview`,
+        `- Only include relationships between nodes that appear in the Structure Preview`,
         `- Follow the Diagramming Instructions for layout direction, grouping, and visual style`,
-        `- Include ALL components and relationships described in the Content`,
         `- Apply appropriate D2 styling as specified in the D2 language instructions`
       );
 

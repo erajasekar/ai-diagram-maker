@@ -4,7 +4,7 @@ import { Streamdown } from "streamdown";
 import { chatMessageComponents } from "@/lib/streamdown-components";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardList, Settings2 } from "lucide-react";
+import { ClipboardList, Settings2, LayoutTemplate } from "lucide-react";
 import { parsePlanSections } from "@/lib/plan-utils";
 
 interface PlanViewerProps {
@@ -85,7 +85,7 @@ export function PlanViewer({
   }
 
   // View mode: parse synthesized sections for structured rendering
-  const { diagramType, content, systemInstructions } = parsePlanSections(displayContent);
+  const { diagramType, content, systemInstructions, structurePreview } = parsePlanSections(displayContent);
   const isSynthesizedFormat = content !== null;
 
   if (!isSynthesizedFormat) {
@@ -120,6 +120,21 @@ export function PlanViewer({
           </div>
         )}
 
+        {/* Structure Preview — shown prominently at top so user can verify layout at a glance */}
+        {structurePreview && (
+          <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
+            <div className="flex items-center gap-1.5 mb-2">
+              <LayoutTemplate className="w-3.5 h-3.5 text-primary" />
+              <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                Structure Preview
+              </span>
+            </div>
+            <pre className="text-xs font-mono text-foreground/80 leading-relaxed overflow-x-auto whitespace-pre">
+              {structurePreview}
+            </pre>
+          </div>
+        )}
+
         {/* Content — structured sub-sections rendered as markdown */}
         {content && (
           <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -129,7 +144,7 @@ export function PlanViewer({
           </div>
         )}
 
-        {/* System Instructions — styled callout */}
+        {/* Diagramming Instructions — styled callout */}
         {systemInstructions && (
           <div className="rounded-lg border border-border bg-muted/40 px-4 py-3">
             <div className="flex items-center gap-1.5 mb-1.5">
