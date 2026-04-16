@@ -53,38 +53,21 @@ export function parsePlanSections(planContent: string): ParsedPlan {
 }
 
 /**
- * Build a user message from a parsed plan for use in the "Generate from Plan"
- * chat message. All three sections are included so they appear in chat history.
+ * Build a minimal user message to trigger diagram generation from an approved plan.
+ *
+ * The plan content is NOT repeated here — it is already present in the conversation
+ * history (as the previous assistant message) and is injected as a structured system
+ * message via generatePlanContextInstructions. Repeating it in the user message
+ * would triple the token cost of the plan.
  */
 export function buildGenerateFromPlanMessage(planContent: string): string {
-  const { diagramType, content, systemInstructions, structurePreview } = parsePlanSections(planContent);
+  const { diagramType } = parsePlanSections(planContent);
 
-  if (content) {
-    const lines: string[] = [];
+  const lines = ['Generate the diagram from the approved plan.'];
 
-    if (diagramType) {
-      lines.push(`Diagram type: ${diagramType}`, '');
-    }
-
-    lines.push('Generate a diagram based on the following description:', '', content);
-
-    if (structurePreview) {
-      lines.push(
-        '',
-        'Structure preview (node inventory and connections):',
-        '```',
-        structurePreview,
-        '```'
-      );
-    }
-
-    if (systemInstructions) {
-      lines.push('', `Diagramming instructions: ${systemInstructions}`);
-    }
-
-    return lines.join('\n');
+  if (diagramType && diagramType !== 'auto') {
+    lines.push('', `Diagram type: ${diagramType}`);
   }
 
-  // Fallback for legacy plan format
-  return `Generate a diagram based on the following plan:\n\n${planContent}`;
+  return lines.join('\n');
 }

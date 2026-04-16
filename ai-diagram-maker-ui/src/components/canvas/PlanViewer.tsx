@@ -24,9 +24,15 @@ function formatDiagramTypeLabel(value: string): string {
     .join(' ');
 }
 
-/** Remove code fence blocks from content before rendering — Structure Preview is shown separately. */
-function stripCodeFences(text: string): string {
-  return text.replace(/```[\s\S]*?```/g, '').replace(/\n{3,}/g, '\n\n').trim();
+/** Remove "Structure Preview" label + code fence from content before rendering — shown in dedicated callout. */
+function stripStructurePreview(text: string): string {
+  return text
+    // Strip "**Structure Preview**:" label together with its code fence block
+    .replace(/\*\*?Structure Preview\*\*?:?\s*\n+```[\s\S]*?```/gi, '')
+    // Strip any remaining orphan code fences
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 export function PlanViewer({
@@ -140,11 +146,11 @@ export function PlanViewer({
           </div>
         )}
 
-        {/* Content — strip code fences before rendering since Structure Preview is shown separately */}
+        {/* Content — strip Structure Preview label + code fence since it's rendered in the callout above */}
         {content && (
           <div className="prose prose-sm dark:prose-invert max-w-none">
             <Streamdown parseIncompleteMarkdown={false} components={chatMessageComponents}>
-              {stripCodeFences(content)}
+              {stripStructurePreview(content)}
             </Streamdown>
           </div>
         )}
