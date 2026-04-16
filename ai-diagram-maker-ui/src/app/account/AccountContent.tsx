@@ -148,7 +148,7 @@ export default function AccountContent() {
                       onClick={() => {
                         void recordUpgradeClickAction({
                           location: 'account_page_upgrade_plan_link',
-                          action: 'open_external_pricing_page',
+                          action: 'open_pricing_landing_page',
                         })
                       }}
                     >
