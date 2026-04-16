@@ -24,6 +24,11 @@ function formatDiagramTypeLabel(value: string): string {
     .join(' ');
 }
 
+/** Remove code fence blocks from content before rendering — Structure Preview is shown separately. */
+function stripCodeFences(text: string): string {
+  return text.replace(/```[\s\S]*?```/g, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 export function PlanViewer({
   planContent,
   editablePlanContent,
@@ -135,11 +140,11 @@ export function PlanViewer({
           </div>
         )}
 
-        {/* Content — structured sub-sections rendered as markdown */}
+        {/* Content — strip code fences before rendering since Structure Preview is shown separately */}
         {content && (
           <div className="prose prose-sm dark:prose-invert max-w-none">
             <Streamdown parseIncompleteMarkdown={false} components={chatMessageComponents}>
-              {content}
+              {stripCodeFences(content)}
             </Streamdown>
           </div>
         )}

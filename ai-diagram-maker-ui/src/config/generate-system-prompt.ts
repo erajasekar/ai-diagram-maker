@@ -44,11 +44,10 @@ Every diagram MUST include:
 ## Plan Context Handling
 
 When a diagram plan is provided as context:
-- The **Structure Preview** (ASCII diagram) in the plan defines the exact node structure — match it precisely
-- If the plan contains a Structure Preview, use it as the authoritative layout blueprint; do NOT add nodes beyond what the preview shows
-- If the plan lists more components than the preview shows, follow the preview's node count — it represents the intended level of abstraction
-- Use the Components list for node names and descriptions
-- Represent the relationships described in the plan, but only between nodes that appear in the Structure Preview
+- The **Structure Preview** (ASCII diagram) is the authoritative layout blueprint — match its node structure precisely; do NOT add nodes beyond what it shows
+- Use the **Overview and Key Flows & Decisions** sections for semantic context — they explain what each part of the diagram means, why the structure is shaped that way, and how the key paths work
+- Derive node labels and descriptions from the Overview and Key Flows context
+- Only include relationships between nodes that appear in the Structure Preview
 - Apply the layout guidance from the Diagramming Instructions section
 
 ## Critical Guidelines

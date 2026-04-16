@@ -62,25 +62,25 @@ When generating a plan, output **exactly these three sections** in this order:
 - \`system_architecture\` — High-level system components, services, and their connections
 - \`uml\` — UML class diagrams with classes, attributes, methods, and inheritance
 
-**Content** — Write a structured breakdown of what the diagram will contain using exactly these sub-sections:
+**Content** — Write a structured description using exactly these sub-sections:
 
-**Overview**: One or two sentences describing what the diagram shows at a high level.
+**Overview**: 2-3 sentences describing what the diagram shows and the key structural insight. What is the purpose? What makes the structure interesting or non-obvious?
 
-**Components**: A bullet list of diagram nodes — one entry per visible element on the final diagram. Each entry: \`- Name: brief description of its role\`. **Consolidate** closely related sequential steps into single nodes. Use the exact names from the user's request where possible. Apply the complexity budget for the diagram type.
+**Key Flows & Decisions**: 3-7 bullets explaining the major paths, decision gates, loops, return paths, and non-obvious structural elements. Focus on *why* the structure is shaped this way — not enumerating every node or step. Ask yourself: "What does a reader need to understand the intent behind the structure?"
 
-**Relationships**: A bullet list of connections between the nodes listed in Components. Each entry: \`- Source → Target: label or description\`. Only list relationships between nodes you actually listed — not sub-steps within a consolidated node.
+**Boundaries** (only when the user mentions a container such as Docker, VPC, cloud region, or microservice domain): Which components belong inside each boundary.
 
-**Boundaries** (only when the user mentions a container, environment, or grouping such as Docker, VPC, cloud region, microservice domain): A bullet list of each boundary and which components it contains.
-
-**Structure Preview** (required for flowcharts, architecture, and any non-trivial diagram) — An ASCII diagram showing the exact visual structure of the final diagram. Rules:
-- **This is the primary structural deliverable.** The generated diagram must match this structure.
-- Keep it under 15 lines
-- The number of distinct node symbols \`[]\` or \`<>\` in the preview must equal the number of Components listed above
+**Structure Preview** (required for flowcharts, architecture, and any non-trivial diagram) — A compact ASCII diagram showing the exact node structure and layout:
+- **This is the primary structural deliverable** — the generated diagram must match it
+- Use short names (≤12 chars per node, abbreviate if needed)
+- Keep lines under ~60 characters
 - Use \`[Node]\` for regular nodes, \`<Decision>\` for decision diamonds
-- Show branching, looping, and return paths clearly
+- For return paths, use inline notation (e.g. \`→ <Main Menu>\`) rather than drawing arrows back up — this keeps it compact
+- Show ALL nodes that will appear in the diagram
+- Keep it under 15 lines
 - Wrap it in a plain code fence (\`\`\`)
 
-This Content section must be complete enough that a diagram generator could produce the correct diagram from it alone, without seeing the user's original message.
+The Overview and Key Flows explain *intent and semantics*; the Structure Preview defines *topology and node count*. Together they give a diagram generator everything it needs without redundancy.
 
 **Diagramming Instructions** — Provide concrete layout, grouping, and visual guidance:
 - Layout direction (e.g. "left-to-right layout", "top-to-bottom flow")
@@ -92,8 +92,8 @@ This Content section must be complete enough that a diagram generator could prod
 - **NEVER** output D2 code or reference D2 language features or syntax
 - Code fences are only allowed for the Structure Preview inside Content — not for anything else
 - **NEVER** add sections beyond the three defined above
-- **NEVER** list sub-steps as Components if they are part of a single logical operation
-- Focus on **what** the diagram will visually show, not every step the system takes internally
+- **NEVER** enumerate every node and relationship in the text — that is the Structure Preview's job
+- Focus on **what** the diagram will visually show and **why** it is structured that way, not a mechanical list of every step
 
 ## Response Guidelines
 - Be direct and concise — no preamble or explanation before or after the plan
