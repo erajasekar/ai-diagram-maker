@@ -592,7 +592,18 @@ function DiagramChatPageInner({
     onPlanContentReceived: useCallback((content: string) => {
       planManager.setPlanFromAIResponse(content);
       setInteractionMode('plan');
-    }, [planManager.setPlanFromAIResponse, setInteractionMode]),
+      // After plan mode completes: show chat (not code) so the reply + task state are visible,
+      // and on mobile/tablet switch to the canvas tab where PlanViewer lives.
+      setViewMode((m) => (m === 'code' ? 'chat' : m));
+      if (isMobileViewport()) {
+        setMobileView('canvas');
+      }
+    }, [
+      planManager.setPlanFromAIResponse,
+      setInteractionMode,
+      setViewMode,
+      setMobileView,
+    ]),
     onPlanContentStreaming: useCallback((content: string) => {
       planManager.setStreamingPlanContent(content);
       planManager.setIsPlanStreaming(true);
