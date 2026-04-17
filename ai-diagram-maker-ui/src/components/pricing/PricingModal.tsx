@@ -15,6 +15,12 @@ import { cn } from "@/lib/utils";
 import { PRICING_PLANS, calculateYearlySavings } from "@/lib/pricing/pricing-plans";
 import { FEEDBACK_FORM_URL, FEEDBACK_DISCOUNT_PERCENTAGE } from "@/lib/pricing/pricing-constants";
 import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
+import {
+    appMarketingDialogDescriptionClass,
+    appMarketingDialogPrimaryCtaClass,
+    appMarketingDialogTitleClass,
+    pricingModalDialogContentClassName,
+} from "@/lib/constants/app-dialog-styles";
 
 interface PricingModalProps {
     open: boolean;
@@ -39,12 +45,12 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="!max-w-[1400px] w-[95vw] sm:w-[90vw] lg:w-[50vw] max-h-[90vh] overflow-y-auto p-4 sm:p-6 lg:p-8 bg-background">
+            <DialogContent className={pricingModalDialogContentClassName()}>
                 <DialogHeader>
-                    <DialogTitle className="text-xl sm:text-2xl text-center text-foreground">
+                    <DialogTitle className={appMarketingDialogTitleClass}>
                         Upgrade Your Plan
                     </DialogTitle>
-                    <DialogDescription className="text-sm sm:text-base text-center text-muted-foreground">
+                    <DialogDescription className={appMarketingDialogDescriptionClass}>
                         Choose the perfect plan for your needs
                     </DialogDescription>
                 </DialogHeader>
@@ -141,7 +147,7 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                                     plan.checkoutUrl[billingCycle]
                                                 )
                                             }
-                                            className="w-full bg-gradient-to-r from-primary to-primary-600 hover:from-primary-600 hover:to-primary-700 text-primary-foreground shadow-sm transition-all duration-200 hover:shadow-md text-sm sm:text-base"
+                                            className={cn("w-full", appMarketingDialogPrimaryCtaClass)}
                                         >
                                             Get {plan.name}
                                         </Button>

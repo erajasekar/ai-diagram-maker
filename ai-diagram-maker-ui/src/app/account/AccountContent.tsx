@@ -7,12 +7,34 @@ import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
 import { config } from '@/lib/config'
 import { getUserPlanAction, getCustomerPortalUrlAction } from '@/app/actions/dashboard-actions'
-import { recordUpgradeClickAction } from '@/app/actions/user-event-actions'
+import {
+  recordSubscriptionCancelReasonAction,
+  recordUpgradeClickAction,
+} from '@/app/actions/user-event-actions'
 import { getSubscriptionStatusMessage } from '@/lib/subscription-utils'
+import { SUBSCRIPTION_CANCEL_REASON_OPTIONS } from '@/lib/constants/subscription-cancel-reasons'
+import type { SubscriptionCancelReasonKey } from '@/lib/constants/subscription-cancel-reasons'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
+import {
+  appMarketingDialogDescriptionClass,
+  appMarketingDialogPrimaryCtaClass,
+  appMarketingDialogTitleClass,
+  subscriptionPortalDialogContentClassName,
+} from '@/lib/constants/app-dialog-styles'
 
 export default function AccountContent() {
   const { hasCredits, remainingCredits, isLoading, error } = useCreditDetails()
@@ -23,6 +45,12 @@ export default function AccountContent() {
   const [status, setStatus] = useState<string | null>(null)
   const [validUntil, setValidUntil] = useState<Date | null>(null)
   const [isLoadingPortal, setIsLoadingPortal] = useState(false)
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+  const [updateDialogOpen, setUpdateDialogOpen] = useState(false)
+  const [cancelReasonKey, setCancelReasonKey] = useState<SubscriptionCancelReasonKey | ''>('')
+  const [cancelOtherDetail, setCancelOtherDetail] = useState('')
+  const [cancelDialogError, setCancelDialogError] = useState<string | null>(null)
+  const [updateDialogError, setUpdateDialogError] = useState<string | null>(null)
 
   // Refresh credit cache when account page loads
   useEffect(() => {
@@ -50,19 +78,77 @@ export default function AccountContent() {
     fetchUserData()
   }, [])
 
-  // Handler to fetch and open customer portal URL
-  const handleManageSubscription = async () => {
+  const openCustomerPortal = async () => {
     if (!subscriptionId) return
-
     setIsLoadingPortal(true)
     try {
       const portalUrl = await getCustomerPortalUrlAction(subscriptionId)
       window.open(portalUrl, '_blank', 'noopener,noreferrer')
     } catch (error) {
       console.error('Error opening customer portal:', error)
-      // Optionally show a toast or error message to the user
+      throw error
     } finally {
       setIsLoadingPortal(false)
+    }
+  }
+
+  const resetCancelDialogForm = () => {
+    setCancelReasonKey('')
+    setCancelOtherDetail('')
+    setCancelDialogError(null)
+  }
+
+  const handleCancelDialogOpenChange = (open: boolean) => {
+    setCancelDialogOpen(open)
+    if (!open) {
+      resetCancelDialogForm()
+    }
+  }
+
+  const handleCancelContinueToPortal = async () => {
+    if (!subscriptionId) return
+    setCancelDialogError(null)
+
+    if (!cancelReasonKey) {
+      setCancelDialogError('Please select a reason for cancelling.')
+      return
+    }
+    if (cancelReasonKey === 'other' && !cancelOtherDetail.trim()) {
+      setCancelDialogError('Please describe your reason when selecting Other.')
+      return
+    }
+
+    setIsLoadingPortal(true)
+    try {
+      const recorded = await recordSubscriptionCancelReasonAction({
+        reasonKey: cancelReasonKey,
+        otherDetail: cancelReasonKey === 'other' ? cancelOtherDetail : undefined,
+        planName,
+      })
+      if (!recorded.ok) {
+        setCancelDialogError(recorded.error ?? 'Could not save your response. Please try again.')
+        return
+      }
+      const portalUrl = await getCustomerPortalUrlAction(subscriptionId)
+      window.open(portalUrl, '_blank', 'noopener,noreferrer')
+      setCancelDialogOpen(false)
+      resetCancelDialogForm()
+    } catch (error) {
+      console.error('Error opening customer portal after cancel reason:', error)
+      setCancelDialogError('Could not open the billing portal. Please try again.')
+    } finally {
+      setIsLoadingPortal(false)
+    }
+  }
+
+  const handleUpdateOpenPortal = async () => {
+    if (!subscriptionId) return
+    setUpdateDialogError(null)
+    try {
+      await openCustomerPortal()
+      setUpdateDialogOpen(false)
+    } catch {
+      setUpdateDialogError('Could not open the billing portal. Please try again.')
     }
   }
 
@@ -157,19 +243,200 @@ export default function AccountContent() {
                     </a>
                   </Button>
                 ) : subscriptionId ? (
-                  <Button 
-                    variant="secondary" 
-                    onClick={handleManageSubscription}
-                    disabled={isLoadingPortal}
-                  >
-                    {isLoadingPortal ? 'Loading...' : 'Manage Subscription'}
-                    <ExternalLink className="w-4 h-4 ml-2" />
-                  </Button>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setCancelDialogOpen(true)}
+                      disabled={isLoadingPortal}
+                    >
+                      Cancel Plan
+                      <ExternalLink className="w-4 h-4 ml-2 opacity-70" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setUpdateDialogOpen(true)}
+                      disabled={isLoadingPortal}
+                    >
+                      Update Plan
+                      <ExternalLink className="w-4 h-4 ml-2 opacity-70" />
+                    </Button>
+                  </div>
                 ) : null}
               </CardContent>
             </Card>
           </div>
         </div>
+
+        <Dialog open={cancelDialogOpen} onOpenChange={handleCancelDialogOpenChange}>
+          <DialogContent className={subscriptionPortalDialogContentClassName()}>
+            <DialogHeader className="text-center sm:text-center">
+              <DialogTitle className={appMarketingDialogTitleClass}>
+                Cancel subscription
+              </DialogTitle>
+              <DialogDescription className={appMarketingDialogDescriptionClass}>
+                Tell us why you are leaving. We will then open your billing portal so you can
+                complete cancellation with Lemon Squeezy.
+              </DialogDescription>
+            </DialogHeader>
+
+            <Alert className="border-border bg-muted/40">
+              <AlertDescription className="text-sm text-foreground space-y-2">
+                <p>
+                  <span className="font-medium">Step 1:</span> We will open your billing portal in a
+                  new tab.
+                </p>
+                <p>
+                  <span className="font-medium">Step 2:</span> Find your active subscription. If you
+                  see your order first, click <span className="font-medium">Manage subscription</span>{' '}
+                  to reach the subscription list.
+                </p>
+                <p>
+                  <span className="font-medium">Step 3:</span> On your subscription row, click the{' '}
+                  <span className="font-medium">three dots (⋯)</span> on the right.
+                </p>
+                <p>
+                  <span className="font-medium">Step 4:</span> Choose <span className="font-medium">Cancel</span>{' '}
+                  and follow the prompts to finish.
+                </p>
+              </AlertDescription>
+            </Alert>
+
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Cancellation reason</Label>
+              <div
+                className="grid gap-2"
+                role="radiogroup"
+                aria-label="Cancellation reason"
+              >
+                {SUBSCRIPTION_CANCEL_REASON_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={cancelReasonKey === opt.key}
+                    className={cn(
+                      'rounded-md border px-3 py-2.5 text-left text-sm transition-colors',
+                      cancelReasonKey === opt.key
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border hover:bg-muted/50'
+                    )}
+                    onClick={() => setCancelReasonKey(opt.key)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {cancelReasonKey === 'other' && (
+                <div className="space-y-2 pt-1">
+                  <Label htmlFor="cancel-other-detail" className="text-sm">
+                    Please describe
+                  </Label>
+                  <Textarea
+                    id="cancel-other-detail"
+                    value={cancelOtherDetail}
+                    onChange={(e) => setCancelOtherDetail(e.target.value)}
+                    placeholder="What could we improve?"
+                    rows={3}
+                    className="resize-none"
+                  />
+                </div>
+              )}
+              {cancelDialogError && (
+                <p className="text-sm text-destructive" role="alert">
+                  {cancelDialogError}
+                </p>
+              )}
+            </div>
+
+            <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-center sm:gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleCancelDialogOpenChange(false)}
+                disabled={isLoadingPortal}
+                className="w-full border-border hover:bg-muted sm:w-auto min-w-[120px]"
+              >
+                Close
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void handleCancelContinueToPortal()}
+                disabled={isLoadingPortal}
+                className={cn('w-full sm:w-auto min-w-[200px]', appMarketingDialogPrimaryCtaClass)}
+              >
+                {isLoadingPortal ? 'Opening…' : 'Open billing portal'}
+                <ExternalLink className="w-4 h-4 ml-2 opacity-90" />
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog
+          open={updateDialogOpen}
+          onOpenChange={(open) => {
+            setUpdateDialogOpen(open)
+            if (!open) setUpdateDialogError(null)
+          }}
+        >
+          <DialogContent className={subscriptionPortalDialogContentClassName()}>
+            <DialogHeader className="text-center sm:text-center">
+              <DialogTitle className={appMarketingDialogTitleClass}>Update your plan</DialogTitle>
+              <DialogDescription className={appMarketingDialogDescriptionClass}>
+                Change your subscription (for example upgrade to Max or switch billing period) in
+                the Lemon Squeezy customer portal.
+              </DialogDescription>
+            </DialogHeader>
+
+            <Alert className="border-border bg-muted/40">
+              <AlertDescription className="text-sm text-foreground space-y-2">
+                <p>
+                  <span className="font-medium">Step 1:</span> We will open your billing portal in a
+                  new tab.
+                </p>
+                <p>
+                  <span className="font-medium">Step 2:</span> Find your subscription and click the{' '}
+                  <span className="font-medium">three dots (⋯)</span> on the right.
+                </p>
+                <p>
+                  <span className="font-medium">Step 3:</span> Choose <span className="font-medium">Update</span>.
+                </p>
+                <p>
+                  <span className="font-medium">Step 4:</span> Under <span className="font-medium">Product</span>, pick
+                  your new plan from the dropdown, then click <span className="font-medium">Save</span>.
+                </p>
+              </AlertDescription>
+            </Alert>
+
+            {updateDialogError && (
+              <p className="text-sm text-destructive" role="alert">
+                {updateDialogError}
+              </p>
+            )}
+
+            <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-center sm:gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setUpdateDialogOpen(false)}
+                disabled={isLoadingPortal}
+                className="w-full border-border hover:bg-muted sm:w-auto min-w-[120px]"
+              >
+                Close
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void handleUpdateOpenPortal()}
+                disabled={isLoadingPortal}
+                className={cn('w-full sm:w-auto min-w-[200px]', appMarketingDialogPrimaryCtaClass)}
+              >
+                {isLoadingPortal ? 'Opening…' : 'Open billing portal'}
+                <ExternalLink className="w-4 h-4 ml-2 opacity-90" />
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Usage Section */}
         <div className="space-y-6">

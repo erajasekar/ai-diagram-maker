@@ -11,6 +11,9 @@ export const USER_EVENT_CREDIT_LIMIT_HIT = 'credit_limit_hit'
 /** Upgrade intent: pricing modal entry points, checkout CTAs (metadata carries `location`, `action`, etc.). */
 export const USER_EVENT_UPGRADE_CLICK = 'upgrade_click'
 
+/** Logged when a paid user submits a cancellation reason before opening the billing portal. */
+export const USER_EVENT_SUBSCRIPTION_CANCEL_REASON = 'subscription_cancel_reason'
+
 export type PrismaTransactionClient = Parameters<
   Parameters<typeof prismaClient.$transaction>[0]
 >[0]
@@ -82,6 +85,19 @@ export async function recordUserUpgradeClickEvent(
     data: {
       userId,
       eventType: USER_EVENT_UPGRADE_CLICK,
+      metadata,
+    },
+  })
+}
+
+export async function recordSubscriptionCancellationReasonEvent(
+  userId: string,
+  metadata: Prisma.InputJsonValue
+): Promise<void> {
+  await prismaClient.userEvent.create({
+    data: {
+      userId,
+      eventType: USER_EVENT_SUBSCRIPTION_CANCEL_REASON,
       metadata,
     },
   })
