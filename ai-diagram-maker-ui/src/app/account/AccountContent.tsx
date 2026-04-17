@@ -50,6 +50,7 @@ export default function AccountContent() {
   const [cancelReasonKey, setCancelReasonKey] = useState<SubscriptionCancelReasonKey | ''>('')
   const [cancelOtherDetail, setCancelOtherDetail] = useState('')
   const [cancelDialogError, setCancelDialogError] = useState<string | null>(null)
+  const [cancelDialogStep, setCancelDialogStep] = useState<1 | 2>(1)
   const [updateDialogError, setUpdateDialogError] = useState<string | null>(null)
 
   // Refresh credit cache when account page loads
@@ -96,6 +97,25 @@ export default function AccountContent() {
     setCancelReasonKey('')
     setCancelOtherDetail('')
     setCancelDialogError(null)
+    setCancelDialogStep(1)
+  }
+
+  const handleCancelStep1Next = () => {
+    setCancelDialogError(null)
+    if (!cancelReasonKey) {
+      setCancelDialogError('Please select a reason for cancelling.')
+      return
+    }
+    if (cancelReasonKey === 'other' && !cancelOtherDetail.trim()) {
+      setCancelDialogError('Please describe your reason when selecting Other.')
+      return
+    }
+    setCancelDialogStep(2)
+  }
+
+  const handleCancelBackToStep1 = () => {
+    setCancelDialogError(null)
+    setCancelDialogStep(1)
   }
 
   const handleCancelDialogOpenChange = (open: boolean) => {
@@ -276,99 +296,139 @@ export default function AccountContent() {
                 Cancel subscription
               </DialogTitle>
               <DialogDescription className={appMarketingDialogDescriptionClass}>
-                Tell us why you are leaving. We will then open your billing portal so you can
-                complete cancellation with Lemon Squeezy.
+                {cancelDialogStep === 1 ? (
+                  <>
+                    Tell us why you are leaving. On the next screen we will show how to finish
+                    cancellation in your Lemon Squeezy billing portal.
+                  </>
+                ) : (
+                  <>
+                    Open your billing portal and follow the steps below to complete cancellation with
+                    Lemon Squeezy.
+                  </>
+                )}
               </DialogDescription>
             </DialogHeader>
 
-            <Alert className="border-border bg-muted/40">
-              <AlertDescription className="text-sm text-foreground space-y-2">
-                <p>
-                  <span className="font-medium">Step 1:</span> We will open your billing portal in a
-                  new tab.
-                </p>
-                <p>
-                  <span className="font-medium">Step 2:</span> Find your active subscription. If you
-                  see your order first, click <span className="font-medium">Manage subscription</span>{' '}
-                  to reach the subscription list.
-                </p>
-                <p>
-                  <span className="font-medium">Step 3:</span> On your subscription row, click the{' '}
-                  <span className="font-medium">three dots (⋯)</span> on the right.
-                </p>
-                <p>
-                  <span className="font-medium">Step 4:</span> Choose <span className="font-medium">Cancel</span>{' '}
-                  and follow the prompts to finish.
-                </p>
-              </AlertDescription>
-            </Alert>
-
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Cancellation reason</Label>
-              <div
-                className="grid gap-2"
-                role="radiogroup"
-                aria-label="Cancellation reason"
-              >
-                {SUBSCRIPTION_CANCEL_REASON_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={cancelReasonKey === opt.key}
-                    className={cn(
-                      'rounded-md border px-3 py-2.5 text-left text-sm transition-colors',
-                      cancelReasonKey === opt.key
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border hover:bg-muted/50'
-                    )}
-                    onClick={() => setCancelReasonKey(opt.key)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {cancelReasonKey === 'other' && (
-                <div className="space-y-2 pt-1">
-                  <Label htmlFor="cancel-other-detail" className="text-sm">
-                    Please describe
-                  </Label>
-                  <Textarea
-                    id="cancel-other-detail"
-                    value={cancelOtherDetail}
-                    onChange={(e) => setCancelOtherDetail(e.target.value)}
-                    placeholder="What could we improve?"
-                    rows={3}
-                    className="resize-none"
-                  />
+            {cancelDialogStep === 1 ? (
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Cancellation reason</Label>
+                <div
+                  className="grid gap-2"
+                  role="radiogroup"
+                  aria-label="Cancellation reason"
+                >
+                  {SUBSCRIPTION_CANCEL_REASON_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={cancelReasonKey === opt.key}
+                      className={cn(
+                        'rounded-md border px-3 py-2.5 text-left text-sm transition-colors',
+                        cancelReasonKey === opt.key
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border hover:bg-muted/50'
+                      )}
+                      onClick={() => setCancelReasonKey(opt.key)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
-              )}
-              {cancelDialogError && (
-                <p className="text-sm text-destructive" role="alert">
-                  {cancelDialogError}
-                </p>
-              )}
-            </div>
+                {cancelReasonKey === 'other' && (
+                  <div className="space-y-2 pt-1">
+                    <Label htmlFor="cancel-other-detail" className="text-sm">
+                      Please describe
+                    </Label>
+                    <Textarea
+                      id="cancel-other-detail"
+                      value={cancelOtherDetail}
+                      onChange={(e) => setCancelOtherDetail(e.target.value)}
+                      placeholder="What could we improve?"
+                      rows={3}
+                      className="resize-none"
+                    />
+                  </div>
+                )}
+                {cancelDialogError && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {cancelDialogError}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <>
+                <Alert className="border-border bg-muted/40">
+                  <AlertDescription className="text-sm text-foreground space-y-2">
+                    <p>
+                      <span className="font-medium">Step 1:</span> We will open your billing portal in a
+                      new tab.
+                    </p>
+                    <p>
+                      <span className="font-medium">Step 2:</span> Find your active subscription. If you
+                      see your order first, click <span className="font-medium">Manage subscription</span>{' '}
+                      to reach the subscription list.
+                    </p>
+                    <p>
+                      <span className="font-medium">Step 3:</span> On your subscription row, click the{' '}
+                      <span className="font-medium">three dots (⋯)</span> on the right.
+                    </p>
+                    <p>
+                      <span className="font-medium">Step 4:</span> Choose <span className="font-medium">Cancel</span>{' '}
+                      and follow the prompts to finish.
+                    </p>
+                  </AlertDescription>
+                </Alert>
+                {cancelDialogError && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {cancelDialogError}
+                  </p>
+                )}
+              </>
+            )}
 
             <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-center sm:gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleCancelDialogOpenChange(false)}
-                disabled={isLoadingPortal}
-                className="w-full border-border hover:bg-muted sm:w-auto min-w-[120px]"
-              >
-                Close
-              </Button>
-              <Button
-                type="button"
-                onClick={() => void handleCancelContinueToPortal()}
-                disabled={isLoadingPortal}
-                className={cn('w-full sm:w-auto min-w-[200px]', appMarketingDialogPrimaryCtaClass)}
-              >
-                {isLoadingPortal ? 'Opening…' : 'Open billing portal'}
-                <ExternalLink className="w-4 h-4 ml-2 opacity-90" />
-              </Button>
+              {cancelDialogStep === 1 ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleCancelDialogOpenChange(false)}
+                    className="w-full border-border hover:bg-muted sm:w-auto min-w-[120px]"
+                  >
+                    Close
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleCancelStep1Next}
+                    className={cn('w-full sm:w-auto min-w-[120px]', appMarketingDialogPrimaryCtaClass)}
+                  >
+                    Next
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCancelBackToStep1}
+                    disabled={isLoadingPortal}
+                    className="w-full border-border hover:bg-muted sm:w-auto min-w-[120px]"
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => void handleCancelContinueToPortal()}
+                    disabled={isLoadingPortal}
+                    className={cn('w-full sm:w-auto min-w-[200px]', appMarketingDialogPrimaryCtaClass)}
+                  >
+                    {isLoadingPortal ? 'Opening…' : 'Open billing portal'}
+                    <ExternalLink className="w-4 h-4 ml-2 opacity-90" />
+                  </Button>
+                </>
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
