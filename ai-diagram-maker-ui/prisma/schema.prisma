@@ -492,7 +492,7 @@ model PublishedDiagram {
 model UserEvent {
   id        String   @id @default(cuid())
   userId    String
-  eventType String // 'plan_view', 'credit_limit_hit', 'upgrade_click'
+  eventType String // e.g. 'credit_limit_hit', 'upgrade_click', 'subscription_cancel_reason', 'onboarding_product_tour'
   metadata  Json?
   createdAt DateTime @default(now()) @db.Timestamptz(6)
 
