@@ -474,41 +474,41 @@ const SQL_TABLE_RESERVED_KEYS = new Set([
   'constraint',
 ]);
 
-// Detects unquoted sql_table field values that will cause D2 compilation errors.
-// Triggers when the value contains brackets, parens, pipes, or multi-word SQL
-// type annotations. Single-word values (e.g. `int`, `text`) are safe and left alone.
-const SQL_FIELD_NEEDS_QUOTING_RE = /[\[\]()|]|[A-Za-z][\w]*\s+[A-Za-z]/;
+// Matches an unquoted square-bracket annotation in a sql_table field value,
+// e.g. the `[PK]` in `id: INT [PK]`. Only brackets that are NOT already inside
+// a quoted string (i.e. not preceded by `"`) are targeted.
+const UNQUOTED_BRACKET_RE = /\[([^\]]*)\]/g;
 
 /**
- * Rule 4b — Auto-quote unquoted field values inside `sql_table` blocks.
+ * Rule 4b — Escape unquoted square-bracket annotations inside `sql_table` field values.
  *
- * LLMs frequently generate SQL DDL notation like `id: INT [PK]` or
- * `brand_name: VARCHAR NOT NULL` inside D2 `sql_table` blocks. These produce
- * "unexpected text after unquoted string" compilation errors because D2
- * requires the entire value to be double-quoted when it contains brackets,
- * parentheses, pipes, or whitespace-separated words.
+ * LLMs frequently generate `id: INT [PK]` or `supplier_id: INT [FK]` inside D2
+ * `sql_table` blocks. The bare `[...]` causes "unexpected text after unquoted
+ * string" compilation errors. The correct D2 form keeps the type unquoted and
+ * wraps only the bracket annotation in an escaped quoted string:
+ *   `id: INT "\[PK\]"`
+ *
+ * Only square brackets are targeted — other characters (parens, pipes, etc.)
+ * are left untouched.
  *
  * Algorithm:
  *  1. Two-pass: first pass identifies which line ranges are inside an
- *     `sql_table` block (depth-tracked).
- *  2. Second pass rewrites only those lines whose key is a plain field name
- *     (not a reserved attribute key or a style.* key) and whose unquoted RHS
- *     contains trigger characters.
+ *     `sql_table` block (depth-tracked via brace counting).
+ *  2. Second pass rewrites only field lines in those ranges: any bare `[...]`
+ *     in the unquoted portion of the RHS is replaced with `"\[...\]"`.
  *
  * Safety properties:
  *  - Only touches lines inside detected sql_table blocks.
- *  - Already-quoted values (`id: "INT [PK]"`) are left unchanged.
- *  - Nested block values (lines ending with `{`) are left unchanged.
+ *  - Brackets already inside a quoted string are left unchanged.
  *  - Map-value constraint syntax (`id: int {constraint: primary_key}`) is left unchanged.
  *  - Reserved D2 attribute keys (shape, label, near, style.*, etc.) are skipped.
  *  - Streaming-safe: idempotent on correct input.
  *
  * Examples:
- *   id: INT [PK]            →  id: "INT [PK]"
- *   brand_name: VARCHAR NOT NULL  →  brand_name: "VARCHAR NOT NULL"
- *   current_stock: DECIMAL(10,2)  →  current_stock: "DECIMAL(10,2)"
- *   id: "INT [PK]"          →  unchanged (already quoted)
+ *   id: INT [PK]            →  id: INT "\[PK\]"
+ *   supplier_id: INT [FK]   →  supplier_id: INT "\[FK\]"
  *   id: int {constraint: primary_key}  →  unchanged (map-value form)
+ *   id: INT "\[PK\]"        →  unchanged (already escaped)
  *   shape: sql_table        →  unchanged (reserved key)
  *   style.fill: "#0A0F25"   →  unchanged (style key)
  */
@@ -592,30 +592,76 @@ function quoteSqlTableBracketFields(code: string): string {
       const afterColon = line.slice(colonIdx + 1);
       const rhs = afterColon.trim();
 
-      // Skip reserved D2 attribute keys and style.* keys
-      if (SQL_TABLE_RESERVED_KEYS.has(key) || key.startsWith('style.')) return line;
-
-      // Skip if key contains a dot (e.g. style.fill) — shouldn't hit here but be safe
-      if (key.includes('.')) return line;
-
-      // Skip if already quoted
-      if (rhs.startsWith('"')) return line;
-
-      // Skip nested block openers
-      if (rhs.endsWith('{')) return line;
+      // Skip reserved D2 attribute keys and style.* / dot-path keys
+      if (SQL_TABLE_RESERVED_KEYS.has(key) || key.includes('.')) return line;
 
       // Skip map-value form: value contains { (constraint block)
       if (rhs.includes('{')) return line;
 
-      // Only quote if the value needs it (has trigger characters or multi-word SQL annotation)
-      if (!SQL_FIELD_NEEDS_QUOTING_RE.test(rhs)) return line;
+      // Only act when the RHS contains at least one `[` (quoted or unquoted)
+      if (!rhs.includes('[')) return line;
 
-      // Escape any bare double-quotes in the value before wrapping
-      const escaped = rhs.replace(/(?<!\\)"/g, '\\"');
+      // Walk the RHS character-by-character and fix brackets in two scenarios:
+      //  • Unquoted [content]  →  wrap as  "\[content\]"
+      //  • "[content]" (quoted but unescaped brackets)  →  escape to  "\[content\]"
+      // Already-escaped sequences (\[ \]) inside quoted strings are passed through.
+      let result = '';
+      let inQ = false;
+      let i = 0;
+      while (i < rhs.length) {
+        const ch = rhs[i];
+
+        // Inside a quoted string, pass through already-escaped chars unchanged
+        if (ch === '\\' && inQ) {
+          result += ch + (rhs[i + 1] ?? '');
+          i += 2;
+          continue;
+        }
+
+        if (ch === '"') {
+          inQ = !inQ;
+          result += ch;
+          i++;
+          continue;
+        }
+
+        if (!inQ && ch === '[') {
+          // Unquoted [ — wrap the whole [content] as "\[content\]"
+          const closeIdx = rhs.indexOf(']', i + 1);
+          if (closeIdx === -1) {
+            result += rhs.slice(i);
+            i = rhs.length;
+            continue;
+          }
+          const content = rhs.slice(i + 1, closeIdx);
+          result += `"\\[${content}\\]"`;
+          i = closeIdx + 1;
+          continue;
+        }
+
+        if (inQ && ch === '[') {
+          // Unescaped [ inside a quoted string — escape it in-place
+          result += '\\[';
+          i++;
+          continue;
+        }
+
+        if (inQ && ch === ']') {
+          // Unescaped ] inside a quoted string — escape it in-place
+          result += '\\]';
+          i++;
+          continue;
+        }
+
+        result += ch;
+        i++;
+      }
+
+      if (result === rhs) return line; // nothing changed
 
       // Reconstruct line preserving original indentation
       const indent = line.slice(0, line.length - line.trimStart().length);
-      return `${indent}${key}: "${escaped}"`;
+      return `${indent}${key}: ${result}`;
     })
     .join('\n');
 }
