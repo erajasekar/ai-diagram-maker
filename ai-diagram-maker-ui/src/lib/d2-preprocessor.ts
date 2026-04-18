@@ -459,6 +459,167 @@ function escapeSquareBracketsInMethodParams(code: string): string {
     .join('\n');
 }
 
+// D2 attribute keys that may appear inside sql_table blocks but are NOT field
+// declarations. We must never quote their values.
+const SQL_TABLE_RESERVED_KEYS = new Set([
+  'shape',
+  'label',
+  'near',
+  'tooltip',
+  'icon',
+  'direction',
+  'width',
+  'height',
+  'link',
+  'constraint',
+]);
+
+// Detects unquoted sql_table field values that will cause D2 compilation errors.
+// Triggers when the value contains brackets, parens, pipes, or multi-word SQL
+// type annotations. Single-word values (e.g. `int`, `text`) are safe and left alone.
+const SQL_FIELD_NEEDS_QUOTING_RE = /[\[\]()|]|[A-Za-z][\w]*\s+[A-Za-z]/;
+
+/**
+ * Rule 4b — Auto-quote unquoted field values inside `sql_table` blocks.
+ *
+ * LLMs frequently generate SQL DDL notation like `id: INT [PK]` or
+ * `brand_name: VARCHAR NOT NULL` inside D2 `sql_table` blocks. These produce
+ * "unexpected text after unquoted string" compilation errors because D2
+ * requires the entire value to be double-quoted when it contains brackets,
+ * parentheses, pipes, or whitespace-separated words.
+ *
+ * Algorithm:
+ *  1. Two-pass: first pass identifies which line ranges are inside an
+ *     `sql_table` block (depth-tracked).
+ *  2. Second pass rewrites only those lines whose key is a plain field name
+ *     (not a reserved attribute key or a style.* key) and whose unquoted RHS
+ *     contains trigger characters.
+ *
+ * Safety properties:
+ *  - Only touches lines inside detected sql_table blocks.
+ *  - Already-quoted values (`id: "INT [PK]"`) are left unchanged.
+ *  - Nested block values (lines ending with `{`) are left unchanged.
+ *  - Map-value constraint syntax (`id: int {constraint: primary_key}`) is left unchanged.
+ *  - Reserved D2 attribute keys (shape, label, near, style.*, etc.) are skipped.
+ *  - Streaming-safe: idempotent on correct input.
+ *
+ * Examples:
+ *   id: INT [PK]            →  id: "INT [PK]"
+ *   brand_name: VARCHAR NOT NULL  →  brand_name: "VARCHAR NOT NULL"
+ *   current_stock: DECIMAL(10,2)  →  current_stock: "DECIMAL(10,2)"
+ *   id: "INT [PK]"          →  unchanged (already quoted)
+ *   id: int {constraint: primary_key}  →  unchanged (map-value form)
+ *   shape: sql_table        →  unchanged (reserved key)
+ *   style.fill: "#0A0F25"   →  unchanged (style key)
+ */
+function quoteSqlTableBracketFields(code: string): string {
+  const lines = code.split('\n');
+
+  // --- Pass 1: find line index ranges that are inside an sql_table block ---
+  // We track depth with a stack; when we see `shape: sql_table` inside a block
+  // we mark the block's line range as needing field-quote treatment.
+
+  // Each entry: { startLine, depth } — the depth at which the block opened.
+  interface BlockFrame {
+    startLine: number;
+    depth: number;
+    isSqlTable: boolean;
+  }
+
+  // Collect [startLine, endLine] ranges that belong to sql_table blocks.
+  const sqlTableRanges: Array<[number, number]> = [];
+
+  const stack: BlockFrame[] = [];
+  let depth = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trimStart();
+
+    // Skip comment lines
+    if (trimmed.startsWith('#')) continue;
+
+    // Count brace opens/closes on this line (outside of quoted strings)
+    let inStr = false;
+    for (let ci = 0; ci < line.length; ci++) {
+      const ch = line[ci];
+      if (ch === '\\' && inStr) { ci++; continue; }
+      if (ch === '"') { inStr = !inStr; continue; }
+      if (inStr) continue;
+      if (ch === '{') {
+        depth++;
+        stack.push({ startLine: i, depth, isSqlTable: false });
+      } else if (ch === '}') {
+        if (stack.length > 0) {
+          const frame = stack.pop()!;
+          if (frame.isSqlTable) {
+            sqlTableRanges.push([frame.startLine, i]);
+          }
+        }
+        depth--;
+      }
+    }
+
+    // Mark the current top-of-stack frame as sql_table when we see `shape: sql_table`
+    if (stack.length > 0 && /^\s*shape\s*:\s*sql_table\s*$/.test(line)) {
+      stack[stack.length - 1].isSqlTable = true;
+    }
+  }
+
+  if (sqlTableRanges.length === 0) return code; // no sql_table blocks found
+
+  // Build a fast Set<number> of lines that are inside at least one sql_table block
+  const sqlTableLines = new Set<number>();
+  for (const [start, end] of sqlTableRanges) {
+    for (let li = start + 1; li < end; li++) {
+      sqlTableLines.add(li);
+    }
+  }
+
+  // --- Pass 2: rewrite field lines inside sql_table blocks ---
+  return lines
+    .map((line, idx) => {
+      if (!sqlTableLines.has(idx)) return line;
+
+      const trimmed = line.trimStart();
+      if (trimmed.startsWith('#')) return line;
+
+      // Must be a key: value line (not a bare `}` or empty line)
+      const colonIdx = line.indexOf(':');
+      if (colonIdx === -1) return line;
+
+      const key = line.slice(0, colonIdx).trim();
+      const afterColon = line.slice(colonIdx + 1);
+      const rhs = afterColon.trim();
+
+      // Skip reserved D2 attribute keys and style.* keys
+      if (SQL_TABLE_RESERVED_KEYS.has(key) || key.startsWith('style.')) return line;
+
+      // Skip if key contains a dot (e.g. style.fill) — shouldn't hit here but be safe
+      if (key.includes('.')) return line;
+
+      // Skip if already quoted
+      if (rhs.startsWith('"')) return line;
+
+      // Skip nested block openers
+      if (rhs.endsWith('{')) return line;
+
+      // Skip map-value form: value contains { (constraint block)
+      if (rhs.includes('{')) return line;
+
+      // Only quote if the value needs it (has trigger characters or multi-word SQL annotation)
+      if (!SQL_FIELD_NEEDS_QUOTING_RE.test(rhs)) return line;
+
+      // Escape any bare double-quotes in the value before wrapping
+      const escaped = rhs.replace(/(?<!\\)"/g, '\\"');
+
+      // Reconstruct line preserving original indentation
+      const indent = line.slice(0, line.length - line.trimStart().length);
+      return `${indent}${key}: "${escaped}"`;
+    })
+    .join('\n');
+}
+
 /**
  * Rule 5 — Auto-upgrade `|md` block string pipe delimiters when content contains pipes.
  *
@@ -701,6 +862,7 @@ export function preprocessD2Code(d2Code: string, isStreaming = false): string {
   processed = escapeUnescapedInnerQuotes(processed);
   processed = sanitizeDollarSigns(processed);
   processed = escapeSquareBracketsInMethodParams(processed);
+  processed = quoteSqlTableBracketFields(processed);
   processed = upgradeBlockStringDelimiters(processed);
   processed = fixInvalidDirectionValues(processed);
   if (!isStreaming) {

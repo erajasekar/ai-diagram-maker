@@ -915,6 +915,28 @@ database: {
 **CRITICAL**: All \`sql_table\` field values containing brackets \`[]\`, arrows \`->\` or \`→\`, parentheses, pipes \`|\`, or CHECK/UNIQUE expressions MUST be double-quoted. Unquoted values cause "unexpected text after unquoted string" compilation errors.
 
 \`\`\`d2
+# ❌ WRONG — unquoted field values containing [], parens, NOT NULL, etc. cause
+#           "unexpected text after unquoted string" compilation errors
+vitamins: {
+  shape: sql_table
+  id: INT [PK]
+  brand_name: VARCHAR NOT NULL
+  current_stock: DECIMAL(10,2)
+  supplier_id: INT [FK]
+}
+
+# ✅ CORRECT — wrap the ENTIRE field value in double quotes
+#            (no backslash escaping needed inside sql_table field strings)
+vitamins: {
+  shape: sql_table
+  id: "INT [PK]"
+  brand_name: "VARCHAR NOT NULL"
+  current_stock: "DECIMAL(10,2)"
+  supplier_id: "INT [FK]"
+}
+\`\`\`
+
+\`\`\`d2
 users: {
   shape: sql_table
   style.fill: "${palette.entityFill}"
