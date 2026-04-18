@@ -912,7 +912,7 @@ database: {
 
 **IMPORTANT**: For \`sql_table\` shapes, never use \`style.stroke\` as it can cause rendering issues. Use \`style.fill\` with the entity fill color to make the table header visible.
 
-**CRITICAL**: Square brackets \`[]\` in \`sql_table\` field values cause "unexpected text after unquoted string" compilation errors when left bare. Always quote and backslash-escape bracket annotations: write \`"\[PK\]"\`, \`"\[FK\]"\`, etc. The type before the bracket stays unquoted.
+**CRITICAL**: Square brackets \`[]\` in \`sql_table\` field values cause "unexpected text after unquoted string" compilation errors when left bare. Always quote and backslash-escape bracket annotations: write \`"\\[PK\\]"\`, \`"\\[FK\\]"\`, etc. The type before the bracket stays unquoted.
 
 \`\`\`d2
 # ❌ WRONG — bare [PK] / [FK] brackets cause compilation errors
@@ -925,8 +925,8 @@ vitamins: {
 # ✅ CORRECT — quote and escape the bracket annotation; leave the type unquoted
 vitamins: {
   shape: sql_table
-  id: INT "\[PK\]"
-  supplier_id: INT "\[FK\]"
+  id: INT "\\[PK\\]"
+  supplier_id: INT "\\[FK\\]"
 }
 \`\`\`
 
