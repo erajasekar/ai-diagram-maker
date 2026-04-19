@@ -1,5 +1,6 @@
 import * as dotenv from 'dotenv';
 import { join } from 'path';
+import { execFileSync } from 'child_process';
 import { PrismaClient } from '@prisma/client';
 
 dotenv.config({ path: join(__dirname, '..', '..', '.env') });
@@ -26,6 +27,29 @@ function createPrismaClient(): PrismaClient {
 
 const prisma = createPrismaClient();
 
+// ---------------------------------------------------------------------------
+// D2 → SVG via CLI
+// ---------------------------------------------------------------------------
+
+/**
+ * Compile D2 code to an SVG string using the `d2` CLI binary.
+ * Returns null if compilation fails (error is swallowed — callers handle it gracefully).
+ */
+export function compileD2ToSvg(d2Code: string): string | null {
+  if (!d2Code?.trim()) return null;
+  try {
+    const svg = execFileSync('d2', ['--layout', 'dagre', '--theme', '0', '-', '-'], {
+      input: d2Code,
+      encoding: 'utf-8',
+      timeout: 15_000,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    return svg || null;
+  } catch {
+    return null;
+  }
+}
+
 export { prisma };
 
 // ---------------------------------------------------------------------------
@@ -51,6 +75,7 @@ export interface RevisionData {
   id: string;
   version: number;
   diagramCode: string | null;
+  svg: string | null;
   changeComment: string | null;
   compilationError: string | null;
   createdAt: Date;
@@ -93,7 +118,7 @@ export interface DayData {
 // Fetch for a single day
 // ---------------------------------------------------------------------------
 
-export async function fetchDayData(startUtc: Date, endUtc: Date, dateStr: string): Promise<DayData> {
+export async function fetchDayData(startUtc: Date, endUtc: Date, dateStr: string, compileSvg = true): Promise<DayData> {
   // 1. Conversations
   const conversations = await prisma.diagramConversation.findMany({
     where: { createdAt: { gte: startUtc, lte: endUtc } },
@@ -160,6 +185,7 @@ export async function fetchDayData(startUtc: Date, endUtc: Date, dateStr: string
       id: rev.id,
       version: rev.version,
       diagramCode: rev.diagramCode,
+      svg: compileSvg && rev.diagramCode ? compileD2ToSvg(rev.diagramCode) : null,
       changeComment: rev.changeComment,
       compilationError: rev.compilationError,
       createdAt: rev.createdAt,

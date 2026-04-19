@@ -11,6 +11,7 @@
  *   npm run db:export-diagrams -- --date 2026-04-15        # single day
  *   npm run db:export-diagrams -- --from 2026-04-01 --to 2026-04-15   # date range
  *   npm run db:export-diagrams -- --date 2026-04-15 --open # open index.html after
+ *   npm run db:export-diagrams -- --date 2026-04-15 --no-svg # skip SVG compilation
  *
  * Prerequisites:
  *   DATABASE_URL (or SUPABASE_DIRECT_URL) in .env / .env.local
@@ -72,6 +73,7 @@ function dateRange(fromStr: string, toStr: string): string[] {
 interface Options {
   dates: string[];
   open: boolean;
+  compileSvg: boolean;
 }
 
 function parseArgs(argv: string[]): Options {
@@ -79,6 +81,7 @@ function parseArgs(argv: string[]): Options {
   let to: string | null = null;
   let date: string | null = null;
   let open = false;
+  let compileSvg = true;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -86,6 +89,7 @@ function parseArgs(argv: string[]): Options {
     else if (arg === '--to' && argv[i + 1]) to = argv[++i];
     else if (arg === '--date' && argv[i + 1]) date = argv[++i];
     else if (arg === '--open') open = true;
+    else if (arg === '--no-svg') compileSvg = false;
     // Back-compat: positional date as first non-flag argument
     else if (!arg.startsWith('--') && !date) date = arg;
   }
@@ -99,7 +103,7 @@ function parseArgs(argv: string[]): Options {
     dates = [date ?? yesterdayStr()];
   }
 
-  return { dates, open };
+  return { dates, open, compileSvg };
 }
 
 // ---------------------------------------------------------------------------
@@ -157,6 +161,7 @@ async function main() {
   console.log('Diagram Export');
   console.log('='.repeat(50));
   console.log(`Dates : ${opts.dates[0]}${opts.dates.length > 1 ? ` → ${opts.dates[opts.dates.length - 1]} (${opts.dates.length} days)` : ''}`);
+  console.log(`SVG   : ${opts.compileSvg ? 'enabled (use --no-svg to skip)' : 'disabled'}`);
   console.log(`Output: ${OUTPUT_DIR}`);
   console.log('');
 
@@ -170,7 +175,7 @@ async function main() {
       const end = endOfDayUtc(start);
 
       process.stdout.write(`  Fetching ${dateStr}...`);
-      const data = await fetchDayData(start, end, dateStr);
+      const data = await fetchDayData(start, end, dateStr, opts.compileSvg);
 
       if (data.users.length === 0 && data.totalPlans === 0) {
         process.stdout.write(` (no data)\n`);
