@@ -15,7 +15,7 @@
     "db:import-plans": "tsx scripts/import-subscription-plans.ts",
     "db:cleanup-diagrams": "tsx scripts/cleanup-diagrams.ts",
     "db:export-user-d2": "tsx scripts/extract-d2-from-db/export-user-d2-dedup.ts",
-    "db:export-report": "tsx scripts/export-diagram-report.ts",
+    "db:export-diagrams": "tsx scripts/diagram-export/run.ts",
     "export:conversation-errors": "tsx scripts/export-conversation-errors/run.ts",
     "db:export-expired-credits": "tsx scripts/export-expired-credits-users.ts",
     "validate-config": "tsx scripts/validate-config.ts",

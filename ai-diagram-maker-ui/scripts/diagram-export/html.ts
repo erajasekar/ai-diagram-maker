@@ -1,0 +1,456 @@
+import type { DayData, DiagramData, PlanData, UserData, ConversationData, RevisionData } from './fetch-data';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function esc(s: string | null | undefined): string {
+  return (s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmt(n: number): string {
+  return n.toLocaleString('en-US');
+}
+
+function fmtDateTime(d: Date): string {
+  return d.toLocaleString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short',
+  });
+}
+
+// ---------------------------------------------------------------------------
+// CSS — identical color palette to combined-report/html.ts
+// ---------------------------------------------------------------------------
+
+const CSS = `
+:root {
+  --primary: #4F46E5;
+  --primary-light: #EEF2FF;
+  --success: #10B981;
+  --success-light: #ECFDF5;
+  --warning: #F59E0B;
+  --warning-light: #FFFBEB;
+  --danger: #EF4444;
+  --danger-light: #FEF2F2;
+  --neutral: #6B7280;
+  --bg: #F3F4F6;
+  --card: #FFFFFF;
+  --border: #E5E7EB;
+  --text: #111827;
+  --text-muted: #6B7280;
+  --text-light: #9CA3AF;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+.container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+/* Header */
+.report-header { background: var(--primary); color: white; padding: 28px 32px; border-radius: 12px; margin-bottom: 28px; }
+.report-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+.report-header .meta { opacity: 0.75; font-size: 13px; margin-bottom: 20px; }
+.hero-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.hero-card { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 14px 16px; }
+.hero-card .value { font-size: 28px; font-weight: 700; }
+.hero-card .label { font-size: 11px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+
+/* Sections */
+.section { margin-bottom: 20px; }
+.section-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.section-title::before { content: ''; display: block; width: 4px; height: 18px; background: var(--primary); border-radius: 2px; }
+
+/* User card */
+.user-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
+.user-card summary { padding: 14px 18px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; user-select: none; }
+.user-card summary:hover { background: var(--bg); }
+.user-card summary .user-email { color: var(--text-muted); font-size: 13px; font-weight: 400; margin-left: 4px; }
+.user-card summary .user-stats { margin-left: auto; display: flex; gap: 10px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.user-card summary .user-stats span { background: var(--bg); border: 1px solid var(--border); border-radius: 9999px; padding: 2px 8px; }
+.user-body { padding: 0 18px 18px; }
+
+/* Diagram block */
+.diagram-block { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+.diagram-header { background: var(--bg); padding: 10px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+.diagram-title { font-weight: 600; font-size: 14px; }
+.diagram-id { font-size: 11px; color: var(--text-light); font-family: monospace; }
+.diagram-body { padding: 14px; }
+
+/* Sub-section inside diagram */
+.sub-section { margin-bottom: 14px; }
+.sub-section:last-child { margin-bottom: 0; }
+.sub-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+
+/* Conversation item */
+.conv-item { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; overflow: hidden; }
+.conv-item:last-child { margin-bottom: 0; }
+.conv-meta { background: var(--bg); padding: 6px 10px; font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); }
+.conv-meta strong { color: var(--text); }
+.conv-body { padding: 10px; }
+.conv-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 4px; margin-top: 10px; }
+.conv-label:first-child { margin-top: 0; }
+
+/* Code/text blocks */
+pre { background: #1E1E2E; color: #CDD6F4; border-radius: 6px; padding: 10px 12px; font-size: 12px; line-height: 1.6; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+.error-pre { background: var(--danger-light); color: #7F1D1D; border: 1px solid #FCA5A5; }
+.plan-content { background: var(--primary-light); border: 1px solid #C7D2FE; border-radius: 6px; padding: 10px 12px; font-size: 13px; line-height: 1.7; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
+
+/* Revision */
+.revision-item { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; overflow: hidden; }
+.revision-item:last-child { margin-bottom: 0; }
+.revision-header { background: var(--bg); padding: 6px 10px; font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+.revision-header strong { color: var(--text); }
+.revision-body { padding: 10px; }
+
+/* Plan block */
+.plan-block { border: 1px solid #C7D2FE; border-radius: 6px; background: var(--primary-light); padding: 12px 14px; margin-bottom: 8px; }
+.plan-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plan-title-text { font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 4px; }
+
+/* Standalone plans section */
+.standalone-plans { border: 1px dashed var(--border); border-radius: 8px; padding: 14px; margin-top: 4px; }
+.standalone-plans-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 10px; }
+
+/* Badges */
+.badge { display: inline-block; padding: 2px 7px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+.badge-draft     { background: var(--bg); color: var(--neutral); border: 1px solid var(--border); }
+.badge-approved  { background: var(--success-light); color: var(--success); }
+.badge-generating { background: var(--warning-light); color: var(--warning); }
+.badge-completed { background: #EFF6FF; color: #1D4ED8; }
+
+/* Empty states */
+.empty { text-align: center; padding: 20px; color: var(--text-light); font-size: 13px; }
+
+/* Footer */
+footer { text-align: center; padding: 20px; font-size: 11px; color: var(--text-light); border-top: 1px solid var(--border); margin-top: 32px; }
+
+/* Index page */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 10px 14px; background: #F9FAFB; color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #F9FAFB; }
+a { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+
+@media (max-width: 700px) {
+  .hero-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media print {
+  body { background: white; }
+  .container { padding: 16px; }
+  details { open: true; }
+}
+`;
+
+// ---------------------------------------------------------------------------
+// Status badge
+// ---------------------------------------------------------------------------
+
+function planStatusBadge(status: string): string {
+  const cls =
+    status === 'approved' ? 'badge-approved' :
+    status === 'generating' ? 'badge-generating' :
+    status === 'completed' ? 'badge-completed' :
+    'badge-draft';
+  return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+
+// ---------------------------------------------------------------------------
+// Conversation block
+// ---------------------------------------------------------------------------
+
+function renderConversation(conv: ConversationData, index: number): string {
+  const tokens = `${fmt(conv.totalTokens)} tokens (in: ${fmt(conv.inputTokens)} / out: ${fmt(conv.outputTokens)})`;
+  const cost = conv.costUsd ? ` · $${conv.costUsd}` : '';
+  const convType = conv.conversationType ? ` · ${conv.conversationType}` : '';
+
+  const llmResponseHtml = conv.llmResponse
+    ? `<div class="conv-label">LLM Response</div><pre>${esc(conv.llmResponse)}</pre>`
+    : '';
+
+  const errorHtml = conv.errorMessage
+    ? `<div class="conv-label">Error</div><pre class="error-pre">${esc(conv.errorMessage)}</pre>`
+    : '';
+
+  return `
+<div class="conv-item">
+  <div class="conv-meta">
+    <span><strong>#${index + 1}</strong> ${esc(fmtDateTime(conv.createdAt))}</span>
+    <span>Model: <strong>${esc(conv.modelUsed)}</strong>${convType}</span>
+    <span>${tokens}${cost}</span>
+    <span>Credits: <strong>${conv.creditsUsed}</strong></span>
+  </div>
+  <div class="conv-body">
+    <div class="conv-label">User Prompt</div>
+    <pre>${esc(conv.prompt)}</pre>
+    ${llmResponseHtml}
+    ${errorHtml}
+  </div>
+</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Revision block
+// ---------------------------------------------------------------------------
+
+function renderRevision(rev: RevisionData): string {
+  const comment = rev.changeComment ? ` · ${esc(rev.changeComment)}` : '';
+  const errorHtml = rev.compilationError
+    ? `<div class="conv-label" style="margin-top:8px">Compilation Error</div><pre class="error-pre">${esc(rev.compilationError)}</pre>`
+    : '';
+
+  return `
+<div class="revision-item">
+  <div class="revision-header">
+    <strong>v${rev.version}</strong>
+    <span>${esc(fmtDateTime(rev.createdAt))}${comment}</span>
+  </div>
+  <div class="revision-body">
+    <pre>${esc(rev.diagramCode ?? '(no code)')}</pre>
+    ${errorHtml}
+  </div>
+</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Plan block (linked to a diagram)
+// ---------------------------------------------------------------------------
+
+function renderLinkedPlan(plan: PlanData): string {
+  return `
+<div class="plan-block">
+  <div class="plan-meta">
+    ${planStatusBadge(plan.status)}
+    <span>Created ${esc(fmtDateTime(plan.createdAt))}</span>
+    ${plan.updatedAt.getTime() !== plan.createdAt.getTime()
+      ? `<span>Updated ${esc(fmtDateTime(plan.updatedAt))}</span>` : ''}
+  </div>
+  ${plan.title ? `<div class="plan-title-text">${esc(plan.title)}</div>` : ''}
+  <div class="plan-content">${esc(plan.content)}</div>
+</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Standalone plan block
+// ---------------------------------------------------------------------------
+
+function renderStandalonePlan(plan: PlanData, index: number): string {
+  return `
+<div class="plan-block" style="margin-bottom:8px">
+  <div class="plan-meta">
+    <strong>#${index + 1}</strong>
+    ${planStatusBadge(plan.status)}
+    <span>Created ${esc(fmtDateTime(plan.createdAt))}</span>
+    ${plan.updatedAt.getTime() !== plan.createdAt.getTime()
+      ? `<span>Updated ${esc(fmtDateTime(plan.updatedAt))}</span>` : ''}
+  </div>
+  ${plan.title ? `<div class="plan-title-text">${esc(plan.title)}</div>` : ''}
+  <div class="plan-content">${esc(plan.content)}</div>
+</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Diagram block
+// ---------------------------------------------------------------------------
+
+function renderDiagram(diagram: DiagramData): string {
+  const planSection = diagram.plan
+    ? `<div class="sub-section">
+        <div class="sub-title">Plan</div>
+        ${renderLinkedPlan(diagram.plan)}
+       </div>`
+    : '';
+
+  const convSection = diagram.conversations.length > 0
+    ? `<div class="sub-section">
+        <div class="sub-title">Conversations (${diagram.conversations.length})</div>
+        ${diagram.conversations.map((c, i) => renderConversation(c, i)).join('')}
+       </div>`
+    : `<div class="sub-section"><div class="empty" style="padding:10px">No conversations</div></div>`;
+
+  const revSection = diagram.revisions.length > 0
+    ? `<div class="sub-section">
+        <div class="sub-title">Revisions (${diagram.revisions.length})</div>
+        ${diagram.revisions.map(renderRevision).join('')}
+       </div>`
+    : `<div class="sub-section"><div class="empty" style="padding:10px">No revisions</div></div>`;
+
+  return `
+<div class="diagram-block">
+  <div class="diagram-header">
+    <span class="diagram-title">${esc(diagram.diagramTitle)}</span>
+    <span class="diagram-id">${esc(diagram.diagramId)}</span>
+    ${diagram.plan ? planStatusBadge(diagram.plan.status) : ''}
+  </div>
+  <div class="diagram-body">
+    ${planSection}
+    ${convSection}
+    ${revSection}
+  </div>
+</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// User card
+// ---------------------------------------------------------------------------
+
+function renderUser(user: UserData): string {
+  const totalConvs = user.diagrams.reduce((s, d) => s + d.conversations.length, 0);
+  const totalRevs = user.diagrams.reduce((s, d) => s + d.revisions.length, 0);
+  const totalPlans = user.diagrams.filter((d) => d.plan).length + user.standalonePlans.length;
+
+  const diagramsHtml = user.diagrams.length > 0
+    ? user.diagrams.map(renderDiagram).join('')
+    : '<div class="empty">No diagrams with conversations on this day</div>';
+
+  const standaloneHtml = user.standalonePlans.length > 0
+    ? `<div class="standalone-plans">
+        <div class="standalone-plans-title">Standalone Plans (not yet linked to a diagram)</div>
+        ${user.standalonePlans.map((p, i) => renderStandalonePlan(p, i)).join('')}
+       </div>`
+    : '';
+
+  const displayName = user.fullName || user.email.split('@')[0];
+
+  return `
+<div class="user-card">
+  <details open>
+    <summary>
+      ${esc(displayName)}
+      <span class="user-email">${esc(user.email)}</span>
+      <div class="user-stats">
+        <span>${user.diagrams.length} diagram${user.diagrams.length !== 1 ? 's' : ''}</span>
+        <span>${totalConvs} conv${totalConvs !== 1 ? 's' : ''}</span>
+        <span>${totalRevs} rev${totalRevs !== 1 ? 's' : ''}</span>
+        ${totalPlans > 0 ? `<span>${totalPlans} plan${totalPlans !== 1 ? 's' : ''}</span>` : ''}
+      </div>
+    </summary>
+    <div class="user-body">
+      ${diagramsHtml}
+      ${standaloneHtml}
+    </div>
+  </details>
+</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Per-day report
+// ---------------------------------------------------------------------------
+
+export function generateDayHtml(data: DayData): string {
+  const totalUsers = data.users.length;
+  const totalDiagrams = data.users.reduce((s, u) => s + u.diagrams.length, 0);
+
+  const heroHtml = `
+<div class="report-header">
+  <h1>Diagram Export — ${esc(data.date)}</h1>
+  <div class="meta">Generated ${new Date().toLocaleString('en-US', { timeZone: 'UTC' })} UTC</div>
+  <div class="hero-grid">
+    <div class="hero-card"><div class="value">${totalUsers}</div><div class="label">Users</div></div>
+    <div class="hero-card"><div class="value">${totalDiagrams}</div><div class="label">Diagrams</div></div>
+    <div class="hero-card"><div class="value">${data.totalConversations}</div><div class="label">Conversations</div></div>
+    <div class="hero-card"><div class="value">${data.totalRevisions}</div><div class="label">Revisions</div></div>
+    <div class="hero-card"><div class="value">${data.totalPlans}</div><div class="label">Plans</div></div>
+  </div>
+</div>`;
+
+  const usersHtml = data.users.length > 0
+    ? `<div class="section">
+        <div class="section-title">Users &amp; Diagrams</div>
+        ${data.users.map(renderUser).join('')}
+       </div>`
+    : `<div class="section"><div class="user-card"><div class="empty">No activity found for this date.</div></div></div>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagram Export — ${esc(data.date)}</title>
+<style>${CSS}</style>
+</head>
+<body>
+<div class="container">
+${heroHtml}
+${usersHtml}
+</div>
+<footer>Generated ${new Date().toLocaleString('en-US', { timeZone: 'UTC' })} UTC · Diagram Export Report</footer>
+</body>
+</html>`;
+}
+
+// ---------------------------------------------------------------------------
+// Index page
+// ---------------------------------------------------------------------------
+
+export interface IndexRow {
+  date: string;
+  fileName: string;
+  users: number;
+  diagrams: number;
+  conversations: number;
+  revisions: number;
+  plans: number;
+}
+
+export function generateIndexHtml(rows: IndexRow[]): string {
+  const tableRows = rows
+    .map(
+      (r) => `
+    <tr>
+      <td><a href="${esc(r.fileName)}">${esc(r.date)}</a></td>
+      <td>${r.users}</td>
+      <td>${r.diagrams}</td>
+      <td>${r.conversations}</td>
+      <td>${r.revisions}</td>
+      <td>${r.plans}</td>
+    </tr>`,
+    )
+    .join('');
+
+  const tableHtml =
+    rows.length === 0
+      ? '<div class="empty">No exports yet. Run <code>npm run db:export-diagrams</code> first.</div>'
+      : `<table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Users</th>
+              <th>Diagrams</th>
+              <th>Conversations</th>
+              <th>Revisions</th>
+              <th>Plans</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagram Exports</title>
+<style>${CSS}</style>
+</head>
+<body>
+<div class="container">
+  <div class="report-header">
+    <h1>Diagram Exports</h1>
+    <div class="meta">Generated ${new Date().toLocaleString('en-US', { timeZone: 'UTC' })} UTC · ${rows.length} export${rows.length !== 1 ? 's' : ''}</div>
+  </div>
+  <div class="user-card" style="overflow:hidden">${tableHtml}</div>
+</div>
+<footer>Generated ${new Date().toLocaleString('en-US', { timeZone: 'UTC' })} UTC</footer>
+</body>
+</html>`;
+}
