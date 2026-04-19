@@ -612,10 +612,14 @@ function DiagramChatPageInner({
       planManager.setStreamingPlanContent(content);
       planManager.setIsPlanStreaming(true);
     }, [planManager.setStreamingPlanContent, planManager.setIsPlanStreaming]),
-    // Stable wrapper so this never causes useChatInterface to re-create its ref
+    // Stable wrapper so this never causes useChatInterface to re-create its ref.
+    // Also clears any stale streaming state so PlanViewer doesn't show the tool-call
+    // response text if the user later switches back to plan view.
     onGenerateFromPlanRequested: useCallback(() => {
+      planManager.setIsPlanStreaming(false);
+      planManager.setStreamingPlanContent('');
       generateFromPlanRef.current();
-    }, []),
+    }, [planManager.setIsPlanStreaming, planManager.setStreamingPlanContent]),
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
