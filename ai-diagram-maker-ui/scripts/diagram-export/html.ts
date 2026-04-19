@@ -475,6 +475,13 @@ export function generateDayHtml(data: DayData): string {
   const totalUsers = data.users.length;
   const totalDiagrams = data.users.reduce((s, u) => s + u.diagrams.length, 0);
 
+  const { plansByStatus } = data;
+  const planStatusSub: string[] = [];
+  if (plansByStatus.completed > 0)  planStatusSub.push(`${plansByStatus.completed} completed`);
+  if (plansByStatus.generating > 0) planStatusSub.push(`${plansByStatus.generating} generating`);
+  if (plansByStatus.approved > 0)   planStatusSub.push(`${plansByStatus.approved} approved`);
+  if (plansByStatus.draft > 0)      planStatusSub.push(`${plansByStatus.draft} draft`);
+
   const heroHtml = `
 <div class="report-header">
   <h1>Diagram Export — ${esc(data.date)}</h1>
@@ -484,7 +491,14 @@ export function generateDayHtml(data: DayData): string {
     <div class="hero-card"><div class="value">${totalDiagrams}</div><div class="label">Diagrams</div></div>
     <div class="hero-card"><div class="value">${data.totalConversations}</div><div class="label">Conversations</div></div>
     <div class="hero-card"><div class="value">${data.totalRevisions}</div><div class="label">Revisions</div></div>
-    <div class="hero-card"><div class="value">${data.totalPlans}</div><div class="label">Plans</div></div>
+    <div class="hero-card">
+      <div class="value">${data.totalPlans}</div>
+      <div class="label">Plans</div>
+      <div style="font-size:11px;opacity:0.75;margin-top:4px">
+        ${data.linkedPlans > 0 ? `${data.linkedPlans} linked · ` : ''}${data.standalonePlans} standalone
+      </div>
+      ${planStatusSub.length > 0 ? `<div style="font-size:10px;opacity:0.65;margin-top:2px">${planStatusSub.join(' · ')}</div>` : ''}
+    </div>
   </div>
 </div>`;
 
@@ -525,22 +539,48 @@ export interface IndexRow {
   diagrams: number;
   conversations: number;
   revisions: number;
-  plans: number;
+  linkedPlans: number;
+  standalonePlans: number;
+  planDraft: number;
+  planApproved: number;
+  planGenerating: number;
+  planCompleted: number;
 }
 
 export function generateIndexHtml(rows: IndexRow[]): string {
   const tableRows = rows
-    .map(
-      (r) => `
+    .map((r) => {
+      const totalPlans = r.linkedPlans + r.standalonePlans;
+
+      // Build status pill badges — only show non-zero statuses
+      const statusParts: string[] = [];
+      if (r.planCompleted > 0)  statusParts.push(`<span class="badge badge-completed">${r.planCompleted} completed</span>`);
+      if (r.planGenerating > 0) statusParts.push(`<span class="badge badge-generating">${r.planGenerating} generating</span>`);
+      if (r.planApproved > 0)   statusParts.push(`<span class="badge badge-approved">${r.planApproved} approved</span>`);
+      if (r.planDraft > 0)      statusParts.push(`<span class="badge badge-draft">${r.planDraft} draft</span>`);
+
+      const plansCell = totalPlans === 0
+        ? '<span style="color:var(--text-light)">—</span>'
+        : `<div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-weight:600">${totalPlans}</span>
+            <div style="font-size:11px;color:var(--text-muted)">
+              ${r.linkedPlans > 0 ? `<span style="color:var(--primary);font-weight:600">↗ ${r.linkedPlans} linked</span>` : ''}
+              ${r.linkedPlans > 0 && r.standalonePlans > 0 ? ' · ' : ''}
+              ${r.standalonePlans > 0 ? `${r.standalonePlans} standalone` : ''}
+            </div>
+            ${statusParts.length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:3px">${statusParts.join('')}</div>` : ''}
+          </div>`;
+
+      return `
     <tr>
       <td><a href="${esc(r.fileName)}">${esc(r.date)}</a></td>
       <td>${r.users}</td>
       <td>${r.diagrams}</td>
       <td>${r.conversations}</td>
       <td>${r.revisions}</td>
-      <td>${r.plans}</td>
-    </tr>`,
-    )
+      <td>${plansCell}</td>
+    </tr>`;
+    })
     .join('');
 
   const tableHtml =

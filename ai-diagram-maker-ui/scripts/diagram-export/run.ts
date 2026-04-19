@@ -134,13 +134,18 @@ function readExistingIndexRows(outputDir: string, freshDates: Set<string>): Inde
             diagrams: meta.diagrams ?? 0,
             conversations: meta.conversations ?? 0,
             revisions: meta.revisions ?? 0,
-            plans: meta.plans ?? 0,
+            linkedPlans: meta.linkedPlans ?? 0,
+            standalonePlans: meta.standalonePlans ?? 0,
+            planDraft: meta.planDraft ?? 0,
+            planApproved: meta.planApproved ?? 0,
+            planGenerating: meta.planGenerating ?? 0,
+            planCompleted: meta.planCompleted ?? 0,
           };
         }
       } catch {
         // fall through to defaults
       }
-      return { date: d, fileName: `${d}.html`, users: 0, diagrams: 0, conversations: 0, revisions: 0, plans: 0 };
+      return { date: d, fileName: `${d}.html`, users: 0, diagrams: 0, conversations: 0, revisions: 0, linkedPlans: 0, standalonePlans: 0, planDraft: 0, planApproved: 0, planGenerating: 0, planCompleted: 0 };
     });
 }
 
@@ -193,7 +198,12 @@ async function main() {
         diagrams: totalDiagrams,
         conversations: data.totalConversations,
         revisions: data.totalRevisions,
-        plans: data.totalPlans,
+        linkedPlans: data.linkedPlans,
+        standalonePlans: data.standalonePlans,
+        planDraft: data.plansByStatus.draft,
+        planApproved: data.plansByStatus.approved,
+        planGenerating: data.plansByStatus.generating,
+        planCompleted: data.plansByStatus.completed,
       };
 
       // Embed metadata in the HTML as a comment so the index can be rebuilt later
@@ -216,12 +226,13 @@ async function main() {
 
   const totalConversations = freshRows.reduce((s, r) => s + r.conversations, 0);
   const totalRevisions = freshRows.reduce((s, r) => s + r.revisions, 0);
-  const totalPlans = freshRows.reduce((s, r) => s + r.plans, 0);
+  const totalLinkedPlans = freshRows.reduce((s, r) => s + r.linkedPlans, 0);
+  const totalStandalonePlans = freshRows.reduce((s, r) => s + r.standalonePlans, 0);
   console.log('');
   console.log(`Summary (${freshRows.length} day${freshRows.length !== 1 ? 's' : ''} exported):`);
   console.log(`  Conversations : ${totalConversations}`);
   console.log(`  Revisions     : ${totalRevisions}`);
-  console.log(`  Plans         : ${totalPlans}`);
+  console.log(`  Plans         : ${totalLinkedPlans + totalStandalonePlans} (${totalLinkedPlans} linked, ${totalStandalonePlans} standalone)`);
 
   if (opts.open) {
     const indexPath = join(OUTPUT_DIR, 'index.html');

@@ -106,12 +106,26 @@ export interface UserData {
   standalonePlans: PlanData[];
 }
 
+export interface PlanStatusCounts {
+  draft: number;
+  approved: number;
+  generating: number;
+  completed: number;
+}
+
 export interface DayData {
   date: string; // YYYY-MM-DD
   users: UserData[];
   totalConversations: number;
   totalRevisions: number;
+  /** Plans linked to a diagram (diagramId is set) */
+  linkedPlans: number;
+  /** Plans not yet linked to any diagram */
+  standalonePlans: number;
+  /** Combined linked + standalone */
   totalPlans: number;
+  /** Breakdown of all plans by status */
+  plansByStatus: PlanStatusCounts;
 }
 
 // ---------------------------------------------------------------------------
@@ -287,9 +301,35 @@ export async function fetchDayData(startUtc: Date, endUtc: Date, dateStr: string
 
   const totalConversations = users.reduce((s, u) => s + u.diagrams.reduce((ss, d) => ss + d.conversations.length, 0), 0);
   const totalRevisions = users.reduce((s, u) => s + u.diagrams.reduce((ss, d) => ss + d.revisions.length, 0), 0);
-  const totalPlans =
-    users.reduce((s, u) => s + u.diagrams.filter((d) => d.plan).length, 0) +
-    users.reduce((s, u) => s + u.standalonePlans.length, 0);
 
-  return { date: dateStr, users, totalConversations, totalRevisions, totalPlans };
+  // Linked plans = plans attached to a diagram in today's conversations
+  const linkedPlansCount = users.reduce((s, u) => s + u.diagrams.filter((d) => d.plan).length, 0);
+  // Standalone plans = plans with no diagram link
+  const standalonePlansCount = users.reduce((s, u) => s + u.standalonePlans.length, 0);
+
+  // Status breakdown across all plans (linked + standalone)
+  const plansByStatus: PlanStatusCounts = { draft: 0, approved: 0, generating: 0, completed: 0 };
+  for (const u of users) {
+    for (const d of u.diagrams) {
+      if (d.plan) {
+        const s = d.plan.status as keyof PlanStatusCounts;
+        if (s in plansByStatus) plansByStatus[s]++;
+      }
+    }
+    for (const p of u.standalonePlans) {
+      const s = p.status as keyof PlanStatusCounts;
+      if (s in plansByStatus) plansByStatus[s]++;
+    }
+  }
+
+  return {
+    date: dateStr,
+    users,
+    totalConversations,
+    totalRevisions,
+    linkedPlans: linkedPlansCount,
+    standalonePlans: standalonePlansCount,
+    totalPlans: linkedPlansCount + standalonePlansCount,
+    plansByStatus,
+  };
 }
