@@ -19,6 +19,7 @@ import {
   type DiagramWithRevisions,
   type DiagramWithLatestRevision
 } from '@/prisma/diagramFunctions'
+import { linkPlanToDiagram, updatePlan } from '@/prisma/planFunctions'
 import { DiagramRevision } from '@prisma/client'
 
 // Minimal client-friendly types - only send what the client actually needs
@@ -501,6 +502,10 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
   colorThemeId?: string
   colorMode?: string
 
+  // Plan linkage: when a brand-new diagram is created from a plan,
+  // we need to link the plan to it and mark the plan as completed.
+  planId?: string
+
   // Conversation data
   prompt: string
   llmResponse?: string // Text content without D2 code
@@ -556,6 +561,20 @@ export async function saveDiagramAndRevisionAndConversationAction(input: {
         colorThemeId: input.colorThemeId,
         colorMode: input.colorMode,
       })
+
+      // Link the plan to the newly created diagram and mark it as completed.
+      // Only happens for the first save (new diagram creation), not subsequent
+      // edits/revisions to the same diagram.
+      if (input.planId) {
+        try {
+          await linkPlanToDiagram(input.planId, diagram.id)
+          await updatePlan(input.planId, { status: 'completed' })
+        } catch (linkError) {
+          console.error('Failed to link plan to diagram:', linkError)
+          // Don't fail the whole save if plan linking fails — the diagram
+          // and conversation should still be persisted.
+        }
+      }
     }
 
     // Create conversation record

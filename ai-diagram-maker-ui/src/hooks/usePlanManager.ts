@@ -195,5 +195,6 @@ export function usePlanManager({ workspaceId }: UsePlanManagerProps) {
     loadPlan,
 
     planContentRef,
+    currentPlanIdRef,
   };
 }

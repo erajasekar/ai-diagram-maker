@@ -79,6 +79,7 @@ import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { usePlanManager } from '@/hooks/usePlanManager';
+import { updatePlanAction } from '@/app/actions/plan-actions';
 import { PlanViewer } from './canvas/PlanViewer';
 import { PlanViewerToolbar } from './canvas/PlanViewerToolbar';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -331,6 +332,7 @@ function DiagramChatPageInner({
     colorThemeIdForSaveRef: colorThemeIdForSaveRef,
     layoutEngineRef: layoutEngineRef,
     lookRef: lookRef,
+    planIdRef: planManager.currentPlanIdRef,
   });
 
   const zoomControls = useZoomControls({
@@ -815,6 +817,17 @@ function DiagramChatPageInner({
     // Switch UI to generate mode
     setInteractionMode('generate');
     planManager.setPlanStatus('generating');
+
+    // Persist 'generating' status to DB so a page refresh during generation
+    // reflects the correct state. The 'completed' transition + diagram linking
+    // happen server-side inside the diagram save action (atomic with diagram
+    // creation) — see saveDiagramAndRevisionAndConversationAction.
+    const planIdToPersist = planManager.currentPlanIdRef.current;
+    if (planIdToPersist) {
+      updatePlanAction({ planId: planIdToPersist, status: 'generating' }).catch((err) => {
+        console.error('Failed to persist plan generating status:', err);
+      });
+    }
 
     handleUserPromptTracking('Generate diagram from plan');
 

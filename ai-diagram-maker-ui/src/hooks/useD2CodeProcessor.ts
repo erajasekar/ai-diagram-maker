@@ -46,6 +46,10 @@ interface UseD2CodeProcessorProps {
   layoutEngineRef?: React.RefObject<D2LayoutEngine>;
   /** Ref holding the user-selected look mode (Classic/Sketch) for render options */
   lookRef?: React.RefObject<D2LookMode>;
+  /** Ref holding the current plan ID — used to link a newly created diagram back to the plan
+   * that produced it (and mark the plan as completed). Only consumed when a brand-new diagram
+   * is created (not when updating an existing diagram). */
+  planIdRef?: React.RefObject<string>;
 }
 
 interface UseD2CodeProcessorReturn extends DiagramState, StreamingState {
@@ -112,6 +116,7 @@ export const useD2CodeProcessor = ({
   colorThemeIdForSaveRef,
   layoutEngineRef,
   lookRef,
+  planIdRef,
 }: UseD2CodeProcessorProps): UseD2CodeProcessorReturn => {
   // Diagram state
   const [currentD2Code, setCurrentD2Code] = useState<string>("");
@@ -284,6 +289,11 @@ export const useD2CodeProcessor = ({
           }
         }
 
+        // Only link the plan when we're creating a brand-new diagram (first save).
+        // For subsequent edits/revisions to the same diagram we skip linking so the
+        // plan retains its original linkage.
+        const planIdToLink = !shouldUpdateExisting ? planIdRef?.current : undefined;
+
         const actionData = {
           diagramId: shouldUpdateExisting ? diagramIdRef.current : undefined,
           title: shouldUpdateExisting ? undefined : title,
@@ -293,6 +303,7 @@ export const useD2CodeProcessor = ({
           compilationError: compilationError || undefined,
           colorThemeId: colorThemeIdForSaveRef?.current,
           colorMode: colorThemeRef?.current?.mode,
+          planId: planIdToLink || undefined,
 
           // Conversation data - ONLY diagram generation (code2prompt tracked separately)
           prompt: userPrompt,
