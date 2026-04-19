@@ -79,7 +79,6 @@ import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
 import { usePlanManager } from '@/hooks/usePlanManager';
-import { updatePlanAction } from '@/app/actions/plan-actions';
 import { PlanViewer } from './canvas/PlanViewer';
 import { PlanViewerToolbar } from './canvas/PlanViewerToolbar';
 import { isMobileViewport } from '@/lib/breakpoints';
@@ -290,6 +289,9 @@ function DiagramChatPageInner({
   const currentWorkspaceIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
   const appendMessageRef = useRef<((message: { role: "user"; content: string }) => Promise<void>) | null>(null);
+  // Stable ref so useChatInterface can call handleGenerateFromPlan even though the
+  // function is defined later (avoids forward-reference / circular dependency issues).
+  const generateFromPlanRef = useRef<() => void>(() => {});
   const code2PromptMetadataRef = useRef<{
     tokensUsed?: { inputTokens: number; outputTokens: number; totalTokens: number };
     creditsUsed?: number;
@@ -610,6 +612,10 @@ function DiagramChatPageInner({
       planManager.setStreamingPlanContent(content);
       planManager.setIsPlanStreaming(true);
     }, [planManager.setStreamingPlanContent, planManager.setIsPlanStreaming]),
+    // Stable wrapper so this never causes useChatInterface to re-create its ref
+    onGenerateFromPlanRequested: useCallback(() => {
+      generateFromPlanRef.current();
+    }, []),
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -814,20 +820,10 @@ function DiagramChatPageInner({
     // Extract diagram type from the synthesized plan (null for legacy plans)
     const { diagramType } = parsePlanSections(content);
 
-    // Switch UI to generate mode
+    // Switch UI to generate mode (local state only — DB stays 'draft' until the diagram
+    // save action atomically sets it to 'completed' alongside diagramId)
     setInteractionMode('generate');
     planManager.setPlanStatus('generating');
-
-    // Persist 'generating' status to DB so a page refresh during generation
-    // reflects the correct state. The 'completed' transition + diagram linking
-    // happen server-side inside the diagram save action (atomic with diagram
-    // creation) — see saveDiagramAndRevisionAndConversationAction.
-    const planIdToPersist = planManager.currentPlanIdRef.current;
-    if (planIdToPersist) {
-      updatePlanAction({ planId: planIdToPersist, status: 'generating' }).catch((err) => {
-        console.error('Failed to persist plan generating status:', err);
-      });
-    }
 
     handleUserPromptTracking('Generate diagram from plan');
 
@@ -850,6 +846,12 @@ function DiagramChatPageInner({
 
     planManager.setPlanStatus('completed');
   }, [planManager, chat, handleUserPromptTracking]);
+
+  // Keep the stable ref in sync so useChatInterface can call handleGenerateFromPlan
+  // via onGenerateFromPlanRequested without a circular dependency.
+  useEffect(() => {
+    generateFromPlanRef.current = handleGenerateFromPlan;
+  }, [handleGenerateFromPlan]);
 
   // Handle code upload dialog
   const handleTriggerCodeUpload = useCallback(() => {

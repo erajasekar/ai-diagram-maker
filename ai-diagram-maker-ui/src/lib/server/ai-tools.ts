@@ -42,11 +42,45 @@ export const askClarifyingQuestionTool = tool({
 });
 
 /**
+ * Schema for the generate-from-plan signal tool.
+ * The tool has no real payload — it's a signal to the client to kick off generation.
+ */
+const generateFromPlanInputSchema = z.object({
+  acknowledgement: z.string().describe('Short confirmation that the plan is ready to generate, e.g. "Generating diagram from the approved plan."'),
+});
+
+/**
+ * Tool that signals the client to start diagram generation from the current plan.
+ * The LLM calls this in plan mode when the user expresses intent to generate
+ * (e.g. "generate it", "create the diagram", "build it now").
+ */
+export const generateDiagramFromPlanTool = tool({
+  description:
+    'Signal that the user wants to generate the diagram from the approved plan. ' +
+    'Only call this in plan mode AFTER a complete plan has already been produced earlier in this conversation ' +
+    'and the user explicitly asks to generate, create, build, draw, or make the diagram. ' +
+    'Do NOT call this when no plan exists yet — produce the plan first.',
+  inputSchema: generateFromPlanInputSchema,
+  execute: async ({ acknowledgement }) => ({
+    acknowledgement,
+    action: 'generate_from_plan' as const,
+  }),
+});
+
+/**
  * Tool definitions for AI function calling
  * These tools enable interactive diagram generation workflows
  */
 export const aiTools = {
   ask_clarifying_question: askClarifyingQuestionTool,
+} as const;
+
+/**
+ * Tools available only in plan mode (clarify + generate trigger)
+ */
+export const planModeTools = {
+  ask_clarifying_question: askClarifyingQuestionTool,
+  generate_diagram_from_plan: generateDiagramFromPlanTool,
 } as const;
 
 /**
@@ -89,8 +123,14 @@ export function getToolsForContext(diagramId?: string, d2Code?: string, interact
     console.log("Tools for context: {} (editing mode)");
     return {};
   }
+
+  // Plan mode: both clarifying-question and generate-from-plan tools
+  if (interactionMode === 'plan') {
+    console.log("Tools for context:", Object.keys(planModeTools), "(plan mode)");
+    return planModeTools;
+  }
   
-  // Plan mode or default new diagram: provide clarifying question tool
+  // Default new-diagram mode: clarifying question tool only
   console.log("Tools for context:", Object.keys(aiTools));
   return aiTools;
 }

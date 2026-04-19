@@ -62,6 +62,8 @@ interface UseChatInterfaceProps {
   onPlanContentReceived?: (content: string) => void;
   /** Callback when plan content is streaming from AI. */
   onPlanContentStreaming?: (content: string) => void;
+  /** Callback when the LLM signals it wants to generate the diagram from the current plan. */
+  onGenerateFromPlanRequested?: () => void;
 }
 
 interface UseChatInterfaceReturn {
@@ -120,6 +122,7 @@ export const useChatInterface = ({
   planContentForGenerate,
   onPlanContentReceived,
   onPlanContentStreaming,
+  onGenerateFromPlanRequested,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -223,6 +226,11 @@ export const useChatInterface = ({
     onPlanContentStreamingRef.current = onPlanContentStreaming;
   }, [onPlanContentStreaming]);
 
+  const onGenerateFromPlanRequestedRef = useRef(onGenerateFromPlanRequested);
+  useEffect(() => {
+    onGenerateFromPlanRequestedRef.current = onGenerateFromPlanRequested;
+  }, [onGenerateFromPlanRequested]);
+
   // Tracks the interaction mode actually used for the most recent request,
   // which may differ from interactionModeRef if body overrides were used.
   const lastSentModeRef = useRef<InteractionMode | undefined>(undefined);
@@ -256,11 +264,15 @@ export const useChatInterface = ({
           isAutoFixingError: false,
         });
 
-        if (fullText && onPlanContentReceivedRef.current) {
-          onPlanContentReceivedRef.current(fullText);
-        }
+        // Check whether the LLM called the generate_diagram_from_plan tool.
+        // If so, fire the generation callback and skip plan-content forwarding —
+        // we are pivoting out of plan mode into generate mode.
+        const generateRequested = message.parts?.some(
+          (p: Record<string, unknown>) => p.type === 'tool-generate_diagram_from_plan'
+        );
 
-        // Track plan conversation for token usage and credit accounting
+        // Track plan conversation for token usage and credit accounting (always — even if
+        // we're pivoting to generate mode, the plan-round LLM call consumed credits).
         const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
         if (metadata && metadata.totalTokens && metadata.totalTokens > 0 && lastUserPromptRef.current) {
           try {
@@ -299,6 +311,18 @@ export const useChatInterface = ({
           } catch (error) {
             console.error('Failed to track plan conversation:', error);
           }
+        }
+
+        if (generateRequested && onGenerateFromPlanRequestedRef.current) {
+          // LLM decided to generate — hand off to the generate flow.
+          // Do NOT forward plan content; the existing planContent state is already
+          // populated from the previous AI response.
+          onGenerateFromPlanRequestedRef.current();
+          return;
+        }
+
+        if (fullText && onPlanContentReceivedRef.current) {
+          onPlanContentReceivedRef.current(fullText);
         }
 
         return;
