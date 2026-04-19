@@ -110,6 +110,15 @@ pre { background: #1E1E2E; color: #CDD6F4; border-radius: 6px; padding: 10px 12p
 .revision-header strong { color: var(--text); }
 .revision-body { padding: 10px; }
 
+/* Collapsible section (LLM response, plan content) */
+.collapsible-section { margin-top: 8px; }
+.collapsible-section:first-child { margin-top: 0; }
+.collapsible-summary { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); list-style: none; }
+.collapsible-summary::-webkit-details-marker { display: none; }
+.collapsible-summary::before { content: '▸'; font-size: 10px; transition: transform 0.15s; display: inline-block; }
+details[open] > .collapsible-summary::before { transform: rotate(90deg); }
+.collapsible-summary:hover { background: var(--border); color: var(--text); }
+
 /* Plan block */
 .plan-block { border: 1px solid #C7D2FE; border-radius: 6px; background: var(--primary-light); padding: 12px 14px; margin-bottom: 8px; }
 .plan-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -196,7 +205,7 @@ function renderConversation(conv: ConversationData, index: number): string {
   const convType = conv.conversationType ? ` · ${conv.conversationType}` : '';
 
   const llmResponseHtml = conv.llmResponse
-    ? `<div class="conv-label">LLM Response</div><pre>${esc(conv.llmResponse)}</pre>`
+    ? `<details class="collapsible-section"><summary class="conv-label collapsible-summary">LLM Response</summary><pre>${esc(conv.llmResponse)}</pre></details>`
     : '';
 
   const errorHtml = conv.errorMessage
@@ -260,11 +269,11 @@ function renderRevision(rev: RevisionData): string {
   <div class="revision-header"><strong>v${rev.version}</strong><span>${esc(fmtDateTime(rev.createdAt))}${comment}</span></div>
   <div class="revision-body">
     <div class="toggle-tabs">
-      <button class="toggle-tab active" onclick="toggleRevPane('${id}','code',this)">D2 Code</button>
-      <button class="toggle-tab" onclick="toggleRevPane('${id}','diagram',this)">Diagram</button>
+      <button class="toggle-tab" onclick="toggleRevPane('${id}','code',this)">D2 Code</button>
+      <button class="toggle-tab active" onclick="toggleRevPane('${id}','diagram',this)">Diagram</button>
     </div>
-    <div id="${id}-code" class="toggle-pane active"><pre>${esc(rev.diagramCode!)}</pre></div>
-    <div id="${id}-diagram" class="toggle-pane">
+    <div id="${id}-code" class="toggle-pane"><pre>${esc(rev.diagramCode!)}</pre></div>
+    <div id="${id}-diagram" class="toggle-pane active">
       <div class="svg-wrap">
         <button class="fullscreen-btn" onclick="openFullscreen('${id}',this)" title="View fullscreen">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -310,7 +319,7 @@ function renderLinkedPlan(plan: PlanData): string {
       ? `<span>Updated ${esc(fmtDateTime(plan.updatedAt))}</span>` : ''}
   </div>
   ${plan.title ? `<div class="plan-title-text">${esc(plan.title)}</div>` : ''}
-  <div class="plan-content">${esc(plan.content)}</div>
+  <details class="collapsible-section"><summary class="collapsible-summary">View plan content</summary><div class="plan-content" style="margin-top:6px">${esc(plan.content)}</div></details>
 </div>`;
 }
 
@@ -329,7 +338,7 @@ function renderStandalonePlan(plan: PlanData, index: number): string {
       ? `<span>Updated ${esc(fmtDateTime(plan.updatedAt))}</span>` : ''}
   </div>
   ${plan.title ? `<div class="plan-title-text">${esc(plan.title)}</div>` : ''}
-  <div class="plan-content">${esc(plan.content)}</div>
+  <details class="collapsible-section"><summary class="collapsible-summary">View plan content</summary><div class="plan-content" style="margin-top:6px">${esc(plan.content)}</div></details>
 </div>`;
 }
 
@@ -563,11 +572,6 @@ export function generateIndexHtml(rows: IndexRow[]): string {
         ? '<span style="color:var(--text-light)">—</span>'
         : `<div style="display:flex;flex-direction:column;gap:4px">
             <span style="font-weight:600">${totalPlans}</span>
-            <div style="font-size:11px;color:var(--text-muted)">
-              ${r.linkedPlans > 0 ? `<span style="color:var(--primary);font-weight:600">↗ ${r.linkedPlans} linked</span>` : ''}
-              ${r.linkedPlans > 0 && r.standalonePlans > 0 ? ' · ' : ''}
-              ${r.standalonePlans > 0 ? `${r.standalonePlans} standalone` : ''}
-            </div>
             ${statusParts.length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:3px">${statusParts.join('')}</div>` : ''}
           </div>`;
 
