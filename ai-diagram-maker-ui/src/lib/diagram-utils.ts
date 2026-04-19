@@ -186,3 +186,30 @@ export const hasClarificationQuestions = (text: string): boolean => {
   // - Has 3+ question marks
   return (questionMarkCount >= 2 && (hasNumberedList || hasClarificationPhrases)) || questionMarkCount >= 3;
 };
+
+/**
+ * Returns true when a message should be hidden from the chat UI.
+ *
+ * Two cases:
+ * 1. Assistant message that contains a `tool-generate_diagram_from_plan` part.
+ *    This is the plan-mode LLM response that signals "go generate" — it should not
+ *    appear in chat (even if the LLM adds stray text alongside the tool call).
+ * 2. Programmatic user message appended by handleGenerateFromPlan.
+ *    These start with the well-known sentinel prefix from buildGenerateFromPlanMessage.
+ */
+export const isPlanGenerationInternalMessage = (message: { role: string; parts?: Array<Record<string, unknown>> }): boolean => {
+  const SENTINEL = 'Generate the diagram from the approved plan.';
+
+  if (message.role === 'assistant') {
+    return (message.parts ?? []).some(
+      (p) => p.type === 'tool-generate_diagram_from_plan'
+    );
+  }
+
+  if (message.role === 'user') {
+    const text = extractTextFromMessageParts((message.parts ?? []) as Array<Record<string, unknown>>);
+    return text.startsWith(SENTINEL);
+  }
+
+  return false;
+};

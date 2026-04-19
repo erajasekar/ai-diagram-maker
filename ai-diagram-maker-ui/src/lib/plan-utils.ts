@@ -53,6 +53,12 @@ export function parsePlanSections(planContent: string): ParsedPlan {
 }
 
 /**
+ * Sentinel prefix used to identify the programmatic "generate from plan" user message
+ * so it can be hidden in the chat UI without relying on brittle full-text matching.
+ */
+export const GENERATE_FROM_PLAN_MESSAGE_PREFIX = 'Generate the diagram from the approved plan.';
+
+/**
  * Build a minimal user message to trigger diagram generation from an approved plan.
  *
  * The plan content is NOT repeated here — it is already present in the conversation
@@ -63,7 +69,7 @@ export function parsePlanSections(planContent: string): ParsedPlan {
 export function buildGenerateFromPlanMessage(planContent: string): string {
   const { diagramType } = parsePlanSections(planContent);
 
-  const lines = ['Generate the diagram from the approved plan.'];
+  const lines = [GENERATE_FROM_PLAN_MESSAGE_PREFIX];
 
   if (diagramType && diagramType !== 'auto') {
     lines.push('', `Diagram type: ${diagramType}`);

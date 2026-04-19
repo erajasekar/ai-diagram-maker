@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { Streamdown } from "streamdown";
-import { getTextWithoutD2Code, extractTextFromMessageParts, cleanMarkdownArtifacts, hasClarificationQuestions } from '@/lib/diagram-utils';
+import { getTextWithoutD2Code, extractTextFromMessageParts, cleanMarkdownArtifacts, hasClarificationQuestions, isPlanGenerationInternalMessage } from '@/lib/diagram-utils';
 import { chatMessageComponents } from '@/lib/streamdown-components';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
@@ -82,7 +82,7 @@ export const ChatInterface = ({
             showCodeUpload={showCodeUpload}
           />
         )}
-        {messages.map((message) => (
+        {messages.filter((message) => !isPlanGenerationInternalMessage(message)).map((message) => (
           <div
             key={message.id}
             className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
