@@ -224,3 +224,62 @@ export async function updateCreditBalanceForBasicPlan(
     throw error
   }
 }
+
+const LEMON_PAYG_PROVIDER = 'lemonsqueezy'
+
+/**
+ * Idempotent PAYG fulfillment: adds top-up credits and records CreditTopup. Safe to retry on webhook replay.
+ */
+export async function addPaygTopupCreditsFromOrder(params: {
+  userId: string
+  creditsAmount: number
+  priceUsd: number
+  externalOrderId: string
+}): Promise<void> {
+  await prismaClient.$transaction(async (tx) => {
+    const existing = await tx.creditTopup.findFirst({
+      where: {
+        paymentProvider: LEMON_PAYG_PROVIDER,
+        externalOrderId: params.externalOrderId,
+      },
+    })
+    if (existing) {
+      console.log('RAJA payg: duplicate Lemon order skipped', params.externalOrderId)
+      return
+    }
+
+    const balance = await tx.userCreditBalance.findUnique({
+      where: { userId: params.userId },
+    })
+    if (!balance) {
+      throw new Error(`UserCreditBalance not found for user ${params.userId}`)
+    }
+
+    await tx.creditTopup.create({
+      data: {
+        userId: params.userId,
+        creditsAmount: params.creditsAmount,
+        priceUsd: params.priceUsd,
+        paymentProvider: LEMON_PAYG_PROVIDER,
+        externalOrderId: params.externalOrderId,
+        status: 'completed',
+      },
+    })
+
+    const newTopupAvail = Number(balance.topupCreditsAvailable) + params.creditsAmount
+    const newTotalLimit = Number(balance.totalCreditsLimit) + params.creditsAmount
+    const newTopupCost = Number(balance.topupCostUsd) + params.priceUsd
+    const newTotalCost = Number(balance.totalCostUsd) + params.priceUsd
+
+    await tx.userCreditBalance.update({
+      where: { userId: params.userId },
+      data: {
+        topupCreditsAvailable: newTopupAvail,
+        totalCreditsLimit: newTotalLimit,
+        topupCostUsd: newTopupCost,
+        totalCostUsd: newTotalCost,
+        updatedAt: new Date(),
+      },
+    })
+  })
+}

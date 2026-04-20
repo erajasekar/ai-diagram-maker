@@ -10,8 +10,10 @@ import {
 } from '@/prisma/lemonsqueezyFunctions';
 import { 
   LemonSqueezyWebhookPayload, 
-  LemonSqueezyEventName 
+  LemonSqueezyEventName,
+  type LemonSqueezyOrderAttributes,
 } from '@/types/lemonsqueezy';
+import { handlePaygOrderCreated } from '@/prisma/lemonsqueezyPaygFunctions';
 import { sendTransactionalEmail, LOOPS_CONSTANTS } from '@/lib/loops';
 import { LEMON_SQUEEZY_STATUS_MAPPING } from '@/prisma/constants';
 
@@ -110,6 +112,48 @@ export async function POST(request: Request) {
     console.log('✅ LemonSqueezy webhook received:', {
       event_name: eventName
     });
+
+    // Pay-as-you-go: one-time credit packs (order_created)
+    if (eventName === 'order_created' && payload.data?.type === 'orders') {
+      try {
+        const orderId = String(payload.data.id ?? '');
+        const orderAttrs = payload.data.attributes as LemonSqueezyOrderAttributes;
+        await handlePaygOrderCreated(orderId, orderAttrs);
+        console.log('✅ Processed order_created for PAYG');
+      } catch (error) {
+        const attrs = payload.data?.attributes as LemonSqueezyOrderAttributes | undefined;
+        if (
+          error instanceof Error &&
+          /User not found/i.test(error.message) &&
+          attrs?.user_email
+        ) {
+          try {
+            await sendMissingUserGuidanceEmail(attrs.user_email);
+          } catch (loopsErr) {
+            console.error('Failed to send Loops guidance email for missing user:', loopsErr);
+          }
+          return NextResponse.json(
+            {
+              message: 'No user found; sent guidance email to payment address.',
+              error: error instanceof Error ? error.message : 'User not found',
+            },
+            { status: 200 }
+          );
+        }
+        console.error('❌ Error processing order_created (PAYG):', error);
+        return NextResponse.json(
+          {
+            message: 'Error processing order event',
+            error: error instanceof Error ? error.message : 'Unknown error',
+          },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json(
+        { message: 'Webhook received successfully' },
+        { status: 200 }
+      );
+    }
 
     // Process subscription-related events
     if (eventName && isSubscriptionEvent(eventName)) {
