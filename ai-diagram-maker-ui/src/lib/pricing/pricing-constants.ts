@@ -21,3 +21,29 @@ export const FEEDBACK_FORM_URL =
 // Discount percentage for feedback survey
 export const FEEDBACK_DISCOUNT_PERCENTAGE = 40;
 
+/**
+ * Single "Pay as you go" product checkout — lists $5 / $10 / $15 as variants on one page.
+ * All in-app PAYG buttons use this URL; do not use numeric dashboard ids (1551594, …) in paths — those 404.
+ * Webhooks still use per-variant numeric ids in PAYG_VARIANT_CREDITS below.
+ */
+export const LEMONSQUEEZY_PAYG_SHARED_CHECKOUT_URL = `${LEMONSQUEEZY_CHECKOUT_BASE_URL}/40a14848-764f-414f-b36f-362e4cb1f796`;
+
+/**
+ * Maps variant id from order webhooks (`first_order_item.variant_id`) → credits.
+ * Dashboard-style numeric ids; not valid as `/checkout/buy/<id>` path segments on hosted checkout.
+ */
+const PAYG_VARIANT_CREDITS: Record<string, { credits: number; priceUsd: number }> = {
+    '1555057': { credits: 100, priceUsd: 5 },
+    '1555070': { credits: 200, priceUsd: 10 },
+    '1555071': { credits: 300, priceUsd: 15 },
+};
+
+/** Maps Lemon Squeezy variant id (as string) → credits and price for PAYG webhook fulfillment */
+export function getPaygPackByVariantId(
+    variantId: string | number | null | undefined
+): { credits: number; priceUsd: number } | null {
+    if (variantId === null || variantId === undefined) return null;
+    const key = String(variantId).trim();
+    return PAYG_VARIANT_CREDITS[key] ?? null;
+}
+
