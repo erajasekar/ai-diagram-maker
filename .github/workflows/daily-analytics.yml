@@ -114,6 +114,19 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       # -----------------------------------------------------------------------
+      # Step 4: Export diagram conversations to HTML
+      # -----------------------------------------------------------------------
+      - name: Export diagram data
+        run: |
+          ARGS="--no-svg"
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          npm run db:export-diagrams -- $ARGS
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      # -----------------------------------------------------------------------
       # Upload HTML + JSON as downloadable artifact (retained 90 days)
       # -----------------------------------------------------------------------
       - name: Upload report artifacts
