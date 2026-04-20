@@ -42,7 +42,7 @@ const prisma = createPrismaClient();
 export function compileD2ToSvg(d2Code: string): string | null {
   if (!d2Code?.trim()) return null;
   try {
-    const svg = execFileSync('d2', ['--layout', 'dagre', '--theme', '0', '-', '-'], {
+    const svg = execFileSync('d2', ['--layout', 'elk', '--theme', '0', '-', '-'], {
       input: d2Code,
       encoding: 'utf-8',
       timeout: 15_000,
