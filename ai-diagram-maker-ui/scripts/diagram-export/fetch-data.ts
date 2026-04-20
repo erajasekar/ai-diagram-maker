@@ -3,6 +3,10 @@ import { join } from 'path';
 import { execFileSync } from 'child_process';
 import { PrismaClient } from '@prisma/client';
 
+// The literal prompt text used in DiagramChatPage.tsx when the user triggers "generate from plan".
+// If that string ever changes, update it here too.
+const GENERATE_FROM_PLAN_PROMPT = 'Generate diagram from plan';
+
 dotenv.config({ path: join(__dirname, '..', '..', '.env') });
 dotenv.config({ path: join(__dirname, '..', '..', '.env.local'), override: true });
 
@@ -175,7 +179,79 @@ export async function fetchDayData(startUtc: Date, endUtc: Date, dateStr: string
       })
     : [];
 
-  // 4. Standalone plans (no diagram) touched on this day
+  // 4. Resolve original user prompts for linked plans.
+  //
+  //    When a diagram is generated from a plan, the saved DiagramConversation has
+  //    prompt = GENERATE_FROM_PLAN_PROMPT.  The real user intent was captured earlier
+  //    in a separate DiagramConversation with conversationType='plan' and
+  //    llmResponse = the plan content.  We join on that equality to recover the prompt.
+  //
+  //    Strategy:
+  //      a) Exact match: find a 'plan' conversation whose llmResponse equals plan.content.
+  //      b) Time-proximity fallback: for plans that were edited after creation (so the
+  //         llmResponse no longer matches), pick the most-recent 'plan' conversation by
+  //         the same user with createdAt <= plan.createdAt + 60 s.
+  //
+  //    No date filter — the originating conversation is often from a different day.
+
+  const originalPromptByDiagramId = new Map<string, string>();
+
+  if (linkedPlanRows.length > 0) {
+    const planUserIds = [...new Set(linkedPlanRows.map((p) => p.userId))];
+    const planContents = [...new Set(linkedPlanRows.map((p) => p.content))];
+
+    // (a) Exact match batch
+    const exactMatchRows = await prisma.diagramConversation.findMany({
+      where: {
+        conversationType: 'plan',
+        userId: { in: planUserIds },
+        llmResponse: { in: planContents },
+      },
+      select: { userId: true, llmResponse: true, prompt: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // Build a map: (userId + llmResponse) → most-recent prompt
+    const exactByKey = new Map<string, string>();
+    for (const row of exactMatchRows) {
+      if (row.llmResponse == null) continue;
+      const key = `${row.userId}::${row.llmResponse}`;
+      if (!exactByKey.has(key)) exactByKey.set(key, row.prompt); // already desc-ordered
+    }
+
+    // Assign exact matches; collect plans that still need the fallback
+    const plansNeedingFallback: typeof linkedPlanRows = [];
+    for (const plan of linkedPlanRows) {
+      if (!plan.diagramId) continue;
+      const key = `${plan.userId}::${plan.content}`;
+      if (exactByKey.has(key)) {
+        originalPromptByDiagramId.set(plan.diagramId, exactByKey.get(key)!);
+      } else {
+        plansNeedingFallback.push(plan);
+      }
+    }
+
+    // (b) Time-proximity fallback — one query per unresolved plan to stay safe
+    for (const plan of plansNeedingFallback) {
+      if (!plan.diagramId) continue;
+      const windowEnd = new Date(plan.createdAt.getTime() + 60_000);
+      const fallback = await prisma.diagramConversation.findFirst({
+        where: {
+          conversationType: 'plan',
+          userId: plan.userId,
+          diagramId: null,
+          createdAt: { lte: windowEnd },
+        },
+        select: { prompt: true },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (fallback) {
+        originalPromptByDiagramId.set(plan.diagramId, fallback.prompt);
+      }
+    }
+  }
+
+  // 5. Standalone plans (no diagram) touched on this day
   const standalonePlanRows = await prisma.diagramPlan.findMany({
     where: {
       diagramId: null,
@@ -255,9 +331,16 @@ export async function fetchDayData(startUtc: Date, endUtc: Date, dateStr: string
       user.diagrams.push(diagram);
     }
 
+    // If the conversation is a "generate from plan" synthetic message, swap in the
+    // original user prompt recovered via the plan → conversation join above.
+    const displayPrompt =
+      conv.prompt === GENERATE_FROM_PLAN_PROMPT && conv.diagramId && originalPromptByDiagramId.has(conv.diagramId)
+        ? originalPromptByDiagramId.get(conv.diagramId)!
+        : conv.prompt;
+
     diagram.conversations.push({
       id: conv.id,
-      prompt: conv.prompt,
+      prompt: displayPrompt,
       llmResponse: conv.llmResponse,
       createdAt: conv.createdAt,
       inputTokens: conv.inputTokens,
