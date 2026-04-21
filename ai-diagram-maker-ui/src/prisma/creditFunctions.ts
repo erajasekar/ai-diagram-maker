@@ -98,16 +98,28 @@ export async function getRemainingCreditsCount(userId: string): Promise<number> 
 
     if (!result) return 0
 
-    // Check if billing cycle expired
+    const limit = Number(result.totalCreditsLimit)
+    const used = Number(result.totalCreditsUsed)
+    const storedRemaining = Math.max(0, limit - used)
+
     const now = new Date()
-    if (now > result.billingCycleEndDate) {
-      // Cycle expired — user gets planCreditsLimit fresh credits on next consumption.
-      // Return planCreditsLimit so the UI shows what they'll have after the reset.
-      return Number(result.planCreditsLimit)
+    const cycleExpired = now > result.billingCycleEndDate
+
+    // While the billing window is active, remaining always matches Total − Used (same row as the UI).
+    if (!cycleExpired) {
+      return storedRemaining
     }
 
-    const remainingCredits = Number(result.totalCreditsLimit) - Number(result.totalCreditsUsed)
-    return Math.max(0, remainingCredits)
+    // Cycle end timestamp has passed, but the row may not reset until the next consumption
+    // (see updateUserCreditBalance / needsBillingCycleReset). If the stored balance still shows
+    // headroom, use it — returning only planCreditsLimit here caused "always 50" while Total/Used
+    // still reflected the previous billing period (e.g. 1300 / 1066 vs remaining 50).
+    if (storedRemaining > 0) {
+      return storedRemaining
+    }
+
+    // Stored balance is exhausted; next consumption applies a fresh plan allocation.
+    return Number(result.planCreditsLimit)
 
   } catch (error) {
     console.error("Error getting remaining credits:", error)
