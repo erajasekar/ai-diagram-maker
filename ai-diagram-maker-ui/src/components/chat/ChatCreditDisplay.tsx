@@ -1,12 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { CreditCard } from "lucide-react";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { useCreditDetails } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +19,7 @@ export function ChatCreditDisplay({
   onBuyCredits,
   className,
 }: ChatCreditDisplayProps) {
+  const [open, setOpen] = useState(false);
   const { remainingCredits, totalCredits, usedCredits, isLoading, error } =
     useCreditDetails();
 
@@ -44,53 +45,77 @@ export function ChatCreditDisplay({
     n === undefined ? "—" : n;
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            className={cn(
-              "flex items-center gap-1.5 px-2 py-1 rounded-md",
-              "text-muted-foreground hover:text-foreground hover:bg-muted/60",
-              "transition-colors cursor-default outline-none",
-              className
-            )}
-            tabIndex={-1}
-          >
-            <CreditCard className="w-3.5 h-3.5" />
-            <span className="text-xs font-medium tabular-nums">
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          className={cn(
+            "flex items-center gap-1.5 px-2 py-1 rounded-md",
+            "text-muted-foreground hover:text-foreground hover:bg-muted/60",
+            "transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background",
+            open && "bg-muted/60 text-foreground",
+            className
+          )}
+        >
+          <CreditCard className="w-3.5 h-3.5 shrink-0" />
+          <span className="text-xs font-medium tabular-nums">
+            {display(remainingCredits)}
+          </span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        sideOffset={8}
+        collisionPadding={16}
+        className={cn(
+          "w-[min(calc(100vw-2rem),260px)] p-0 overflow-hidden",
+          "border-border bg-card text-card-foreground shadow-lg"
+        )}
+      >
+        <div className="px-4 pt-3 pb-2 border-b border-border/80">
+          <p className="text-sm font-semibold text-foreground">Credits</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Your balance for AI diagram generation
+          </p>
+        </div>
+        <div className="px-4 py-3 space-y-2">
+          <div className="flex justify-between gap-6 text-sm">
+            <span className="text-muted-foreground">Total</span>
+            <span className="font-medium tabular-nums text-foreground">
+              {display(totalCredits)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-6 text-sm">
+            <span className="text-muted-foreground">Used</span>
+            <span className="font-medium tabular-nums text-foreground">
+              {display(usedCredits)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-6 text-sm">
+            <span className="text-muted-foreground">Remaining</span>
+            <span className="font-semibold tabular-nums text-foreground">
               {display(remainingCredits)}
             </span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="top" className="max-w-[200px]">
-          <div className="space-y-1.5 py-0.5">
-            <div className="flex justify-between gap-4 text-xs">
-              <span className="text-primary-foreground/80">Total</span>
-              <span className="font-medium tabular-nums">{display(totalCredits)}</span>
-            </div>
-            <div className="flex justify-between gap-4 text-xs">
-              <span className="text-primary-foreground/80">Used</span>
-              <span className="font-medium tabular-nums">{display(usedCredits)}</span>
-            </div>
-            <div className="flex justify-between gap-4 text-xs">
-              <span className="text-primary-foreground/80">Remaining</span>
-              <span className="font-medium tabular-nums">{display(remainingCredits)}</span>
-            </div>
-            {onBuyCredits && (
-              <div className="pt-2 mt-2 border-t border-primary-foreground/20">
-                <button
-                  type="button"
-                  onClick={onBuyCredits}
-                  className="text-xs font-medium underline underline-offset-2 hover:no-underline"
-                >
-                  Buy credits
-                </button>
-              </div>
-            )}
           </div>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+        </div>
+        {onBuyCredits && (
+          <div className="px-4 pb-3 pt-1 border-t border-border/80">
+            <button
+              type="button"
+              onClick={() => {
+                onBuyCredits();
+                setOpen(false);
+              }}
+              className="text-sm font-medium text-primary underline underline-offset-4 hover:no-underline w-full text-left"
+            >
+              Buy credits
+            </button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }

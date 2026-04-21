@@ -220,6 +220,12 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                         Works with any plan, including Basic.
                                     </span>
                                 </li>
+                                <li className="flex items-start gap-2">
+                                    <Check className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                                    <span className="text-xs sm:text-sm text-foreground">
+                                        Pay-as-you-go credit carries forward when your billing cycle resets.
+                                    </span>
+                                </li>
                             </ul>
                             <Button
                                 type="button"
