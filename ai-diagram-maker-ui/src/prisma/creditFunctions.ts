@@ -92,34 +92,28 @@ export async function getRemainingCreditsCount(userId: string): Promise<number> 
         totalCreditsLimit: true,
         totalCreditsUsed: true,
         planCreditsLimit: true,
+        topupCreditsAvailable: true,
+        topupCreditsUsed: true,
         billingCycleEndDate: true
       }
     })
 
     if (!result) return 0
 
-    const limit = Number(result.totalCreditsLimit)
-    const used = Number(result.totalCreditsUsed)
-    const storedRemaining = Math.max(0, limit - used)
-
     const now = new Date()
     const cycleExpired = now > result.billingCycleEndDate
 
-    // While the billing window is active, remaining always matches Total − Used (same row as the UI).
     if (!cycleExpired) {
-      return storedRemaining
+      // Active cycle: remaining is simply what hasn't been consumed yet.
+      return Math.max(0, Number(result.totalCreditsLimit) - Number(result.totalCreditsUsed))
     }
 
-    // Cycle end timestamp has passed, but the row may not reset until the next consumption
-    // (see updateUserCreditBalance / needsBillingCycleReset). If the stored balance still shows
-    // headroom, use it — returning only planCreditsLimit here caused "always 50" while Total/Used
-    // still reflected the previous billing period (e.g. 1300 / 1066 vs remaining 50).
-    if (storedRemaining > 0) {
-      return storedRemaining
-    }
-
-    // Stored balance is exhausted; next consumption applies a fresh plan allocation.
-    return Number(result.planCreditsLimit)
+    // Cycle has expired but the row hasn't been lazily reset yet (reset happens on next
+    // consumption via updateUserCreditBalance). Show what the user will actually have after
+    // the reset: a fresh plan allocation plus any unused topup credits carried forward.
+    const freshPlanCredits = Number(result.planCreditsLimit)
+    const unusedTopupCredits = Math.max(0, Number(result.topupCreditsAvailable) - Number(result.topupCreditsUsed))
+    return freshPlanCredits + unusedTopupCredits
 
   } catch (error) {
     console.error("Error getting remaining credits:", error)
