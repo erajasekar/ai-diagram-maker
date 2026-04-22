@@ -134,10 +134,10 @@ export const FinalAnalysisSchema = z.object({
   executiveSummary: z.string().describe('2–4 sentence plain-English summary of the overall findings'),
 
   overallSentiment: z.object({
-    positivePct: z.number().describe('Percentage of conversations with positive tone (0–100)'),
-    neutralPct: z.number().describe('Percentage of conversations with neutral tone (0–100)'),
-    negativePct: z.number().describe('Percentage of conversations with negative/frustrated tone (0–100)'),
-    interpretation: z.string().describe('What this sentiment distribution means for the product'),
+    positivePct: z.number().default(0).describe('Percentage of conversations with positive tone (0–100)'),
+    neutralPct: z.number().default(0).describe('Percentage of conversations with neutral tone (0–100)'),
+    negativePct: z.number().default(0).describe('Percentage of conversations with negative/frustrated tone (0–100)'),
+    interpretation: z.string().default('').describe('What this sentiment distribution means for the product'),
   }).default({ positivePct: 0, neutralPct: 0, negativePct: 0, interpretation: '' }),
 
   topBugs: jsonCoerce(z.array(

@@ -119,6 +119,82 @@ function recoverBatchAnalysisFromValidationError(err: unknown): BatchAnalysis | 
   }
 }
 
+/**
+ * Same coercion logic as recoverBatchAnalysisFromValidationError but for the
+ * FinalAnalysis synthesis pass.  Claude occasionally serialises top-level array
+ * fields (topBugs, topFeatureRequests, conversionBarriers) and nested arrays
+ * (actionItems.*, satisfactionDistribution.top*) as JSON-encoded strings instead
+ * of inline JSON arrays.  The AI SDK throws AI_TypeValidationError before Zod's
+ * z.preprocess wrappers can run, so we must coerce the raw value manually here.
+ */
+function recoverFinalAnalysisFromValidationError(err: unknown): FinalAnalysis | null {
+  if (!err || typeof err !== 'object') return null;
+
+  const candidates = [err, (err as Record<string, unknown>).cause];
+  let rawValue: unknown = null;
+  for (const candidate of candidates) {
+    if (candidate && typeof candidate === 'object' && 'value' in (candidate as object)) {
+      rawValue = (candidate as Record<string, unknown>).value;
+      break;
+    }
+  }
+
+  if (!rawValue || typeof rawValue !== 'object') return null;
+
+  const obj = { ...(rawValue as Record<string, unknown>) };
+
+  // Coerce top-level array fields
+  const topLevelArrayFields = ['topBugs', 'topFeatureRequests', 'conversionBarriers'] as const;
+  for (const field of topLevelArrayFields) {
+    if (typeof obj[field] === 'string') {
+      try {
+        const parsed = JSON.parse(obj[field] as string);
+        if (Array.isArray(parsed)) obj[field] = parsed;
+      } catch {
+        obj[field] = [];
+      }
+    }
+  }
+
+  // Coerce nested actionItems array fields
+  if (obj.actionItems && typeof obj.actionItems === 'object') {
+    const ai = { ...(obj.actionItems as Record<string, unknown>) };
+    for (const field of ['immediate', 'shortTerm', 'longTerm'] as const) {
+      if (typeof ai[field] === 'string') {
+        try {
+          const parsed = JSON.parse(ai[field] as string);
+          if (Array.isArray(parsed)) ai[field] = parsed;
+        } catch {
+          ai[field] = [];
+        }
+      }
+    }
+    obj.actionItems = ai;
+  }
+
+  // Coerce nested satisfactionDistribution array fields
+  if (obj.satisfactionDistribution && typeof obj.satisfactionDistribution === 'object') {
+    const sd = { ...(obj.satisfactionDistribution as Record<string, unknown>) };
+    for (const field of ['topDrivers', 'topDetractors'] as const) {
+      if (typeof sd[field] === 'string') {
+        try {
+          const parsed = JSON.parse(sd[field] as string);
+          if (Array.isArray(parsed)) sd[field] = parsed;
+        } catch {
+          sd[field] = [];
+        }
+      }
+    }
+    obj.satisfactionDistribution = sd;
+  }
+
+  try {
+    return FinalAnalysisSchema.parse(obj);
+  } catch {
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Pass 1 — Batch analysis
 // ---------------------------------------------------------------------------
@@ -315,10 +391,18 @@ Be concise. Each field should be 1–2 sentences max. Focus on what will move th
     });
     object = result.object;
   } catch (err) {
-    const cause = err instanceof Error && (err as NodeJS.ErrnoException).cause
-      ? ` (cause: ${String((err as NodeJS.ErrnoException).cause)})`
-      : '';
-    throw new Error(`Anthropic API call failed for synthesis: ${err instanceof Error ? err.message : String(err)}${cause}`);
+    // Claude occasionally serialises array fields as JSON strings instead of
+    // inline arrays. Try to recover by coercing those fields before re-throwing.
+    const recovered = recoverFinalAnalysisFromValidationError(err);
+    if (recovered) {
+      console.log('  Synthesis: Recovered from string-array coercion error');
+      object = recovered;
+    } else {
+      const cause = err instanceof Error && (err as NodeJS.ErrnoException).cause
+        ? ` (cause: ${String((err as NodeJS.ErrnoException).cause)})`
+        : '';
+      throw new Error(`Anthropic API call failed for synthesis: ${err instanceof Error ? err.message : String(err)}${cause}`);
+    }
   }
 
   return object;
