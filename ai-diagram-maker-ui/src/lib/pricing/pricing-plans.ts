@@ -5,7 +5,7 @@
 
 import {
     LEMONSQUEEZY_VARIANT_IDS,
-    LEMONSQUEEZY_CHECKOUT_BASE_URL
+    LEMONSQUEEZY_CHECKOUT_BASE_URL,
 } from '@/lib/pricing/pricing-constants';
 
 export interface PricingPlan {
@@ -64,6 +64,13 @@ export const PRICING_PLANS: PricingPlan[] = [
         },
     },
 ];
+
+/** Display rows for Pay-as-you-go card (checkout URL is shared; user selects tier in Lemon Squeezy). */
+export const PAY_AS_YOU_GO_TIERS = [
+    { priceUsd: 5, credits: 100 },
+    { priceUsd: 10, credits: 200 },
+    { priceUsd: 15, credits: 300 },
+] as const;
 
 /**
  * Get checkout URL for a specific plan and billing cycle

@@ -12,8 +12,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { PRICING_PLANS, calculateYearlySavings } from "@/lib/pricing/pricing-plans";
-import { FEEDBACK_FORM_URL, FEEDBACK_DISCOUNT_PERCENTAGE } from "@/lib/pricing/pricing-constants";
+import {
+    PRICING_PLANS,
+    calculateYearlySavings,
+    PAY_AS_YOU_GO_TIERS,
+} from "@/lib/pricing/pricing-plans";
+import {
+    FEEDBACK_FORM_URL,
+    FEEDBACK_DISCOUNT_PERCENTAGE,
+    LEMONSQUEEZY_PAYG_SHARED_CHECKOUT_URL,
+} from "@/lib/pricing/pricing-constants";
 import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
 import {
     appMarketingDialogDescriptionClass,
@@ -27,10 +35,10 @@ interface PricingModalProps {
     onOpenChange: (open: boolean) => void;
 }
 
-type BillingCycle = 'monthly' | 'yearly';
+type BillingTab = 'monthly' | 'yearly' | 'pay_as_you_go';
 
 export function PricingModal({ open, onOpenChange }: PricingModalProps) {
-    const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+    const [billingTab, setBillingTab] = useState<BillingTab>('monthly');
     const [selectedPlan, setSelectedPlan] = useState<string>('Plus');
 
     const handlePlanCheckoutClick = (planName: string, checkoutUrl: string) => {
@@ -38,9 +46,17 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
             location: "pricing_modal",
             action: "plan_checkout_click",
             planName,
-            billingCycle,
+            billingCycle: billingTab === 'yearly' ? 'yearly' : 'monthly',
         });
         window.open(checkoutUrl, "_blank");
+    };
+
+    const handlePaygCheckoutClick = () => {
+        void recordUpgradeClickAction({
+            location: "pricing_modal",
+            action: "payg_checkout_click",
+        });
+        window.open(LEMONSQUEEZY_PAYG_SHARED_CHECKOUT_URL, "_blank");
     };
 
     return (
@@ -56,13 +72,14 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                 </DialogHeader>
 
                 <div className="space-y-4 sm:space-y-6 mt-2 sm:mt-4">
-                    {/* Billing Cycle Toggle */}
-                    <div className="flex items-center justify-center gap-2 sm:gap-3">
+                    {/* Billing: subscriptions or pay-as-you-go */}
+                    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                         <button
-                            onClick={() => setBillingCycle('monthly')}
+                            type="button"
+                            onClick={() => setBillingTab('monthly')}
                             className={cn(
-                                "px-4 sm:px-6 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base",
-                                billingCycle === 'monthly'
+                                "px-3 sm:px-5 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base",
+                                billingTab === 'monthly'
                                     ? "bg-primary text-primary-foreground shadow-md"
                                     : "bg-muted text-muted-foreground hover:bg-muted/80"
                             )}
@@ -70,10 +87,11 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                             Monthly
                         </button>
                         <button
-                            onClick={() => setBillingCycle('yearly')}
+                            type="button"
+                            onClick={() => setBillingTab('yearly')}
                             className={cn(
-                                "px-4 sm:px-6 py-2 rounded-lg font-medium transition-all duration-200 relative text-sm sm:text-base",
-                                billingCycle === 'yearly'
+                                "px-3 sm:px-5 py-2 rounded-lg font-medium transition-all duration-200 relative text-sm sm:text-base",
+                                billingTab === 'yearly'
                                     ? "bg-primary text-primary-foreground shadow-md"
                                     : "bg-muted text-muted-foreground hover:bg-muted/80"
                             )}
@@ -83,12 +101,25 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                 Save
                             </span>
                         </button>
+                        <button
+                            type="button"
+                            onClick={() => setBillingTab('pay_as_you_go')}
+                            className={cn(
+                                "px-3 sm:px-5 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base",
+                                billingTab === 'pay_as_you_go'
+                                    ? "bg-primary text-primary-foreground shadow-md"
+                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                            )}
+                        >
+                            Pay as you go
+                        </button>
                     </div>
 
-                    {/* Pricing Cards */}
+                    {/* Subscription plans */}
+                    {billingTab !== 'pay_as_you_go' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                         {PRICING_PLANS.map((plan) => {
-                            const price = billingCycle === 'monthly' ? plan.price.monthly : plan.price.yearly;
+                            const price = billingTab === 'monthly' ? plan.price.monthly : plan.price.yearly;
                             const savings = calculateYearlySavings(plan);
                             const isSelected = selectedPlan === plan.name;
 
@@ -117,10 +148,10 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                             <div className="flex items-baseline justify-center gap-1">
                                                 <span className="text-3xl sm:text-4xl font-bold text-foreground">${price}</span>
                                                 <span className="text-sm sm:text-base text-muted-foreground">
-                                                    /{billingCycle === 'monthly' ? 'month' : 'year'}
+                                                    /{billingTab === 'monthly' ? 'month' : 'year'}
                                                 </span>
                                             </div>
-                                            {billingCycle === 'yearly' && (
+                                            {billingTab === 'yearly' && (
                                                 <p className="text-xs sm:text-sm text-green-600 dark:text-green-400 mt-1 font-medium">
                                                     Save ${savings}/year
                                                 </p>
@@ -129,7 +160,6 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                     </CardHeader>
 
                                     <CardContent className="space-y-3 sm:space-y-4">
-                                        {/* Features List */}
                                         <ul className="space-y-2 sm:space-y-3">
                                             {plan.features.map((feature, index) => (
                                                 <li key={index} className="flex items-start gap-2">
@@ -139,12 +169,11 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                                             ))}
                                         </ul>
 
-                                        {/* CTA Button */}
                                         <Button
                                             onClick={() =>
                                                 handlePlanCheckoutClick(
                                                     plan.name,
-                                                    plan.checkoutUrl[billingCycle]
+                                                    plan.checkoutUrl[billingTab]
                                                 )
                                             }
                                             className={cn("w-full", appMarketingDialogPrimaryCtaClass)}
@@ -156,6 +185,58 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                             );
                         })}
                     </div>
+                    )}
+
+                    {billingTab === 'pay_as_you_go' && (
+                    <Card className="relative bg-card border-border">
+                        <CardHeader className="text-center pb-2 pt-4 sm:pt-5">
+                            <h3 className="text-lg sm:text-xl font-bold text-foreground">Pay as you go</h3>
+                            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-md mx-auto">
+                                One-time AI credits. Choose $5, $10, or $15 on the secure Lemon Squeezy checkout.
+                            </p>
+                        </CardHeader>
+                        <CardContent className="space-y-4 pb-5 sm:pb-6">
+                            <div className="rounded-lg border border-border divide-y divide-border overflow-hidden">
+                                {PAY_AS_YOU_GO_TIERS.map((tier) => (
+                                    <div
+                                        key={tier.priceUsd}
+                                        className="flex justify-between items-center gap-4 px-4 py-3 sm:py-3.5 text-sm sm:text-base"
+                                    >
+                                        <span className="font-semibold text-foreground">${tier.priceUsd}</span>
+                                        <span className="text-muted-foreground tabular-nums">{tier.credits} credits</span>
+                                    </div>
+                                ))}
+                            </div>
+                            <ul className="space-y-2 text-left">
+                                <li className="flex items-start gap-2">
+                                    <Check className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                                    <span className="text-xs sm:text-sm text-foreground">
+                                        Credits are added to your balance after payment.
+                                    </span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <Check className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                                    <span className="text-xs sm:text-sm text-foreground">
+                                        Works with any plan, including Basic.
+                                    </span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <Check className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                                    <span className="text-xs sm:text-sm text-foreground">
+                                        Pay-as-you-go credit carries forward when your billing cycle resets.
+                                    </span>
+                                </li>
+                            </ul>
+                            <Button
+                                type="button"
+                                onClick={handlePaygCheckoutClick}
+                                className={cn("w-full", appMarketingDialogPrimaryCtaClass)}
+                            >
+                                Buy now
+                            </Button>
+                        </CardContent>
+                    </Card>
+                    )}
 
                     {/* Feedback Form Section */}
                     <div className="border-t border-border pt-4 sm:pt-6">

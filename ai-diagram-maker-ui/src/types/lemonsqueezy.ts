@@ -15,6 +15,7 @@ export type LemonSqueezySubscriptionStatus =
 
 // Webhook event names
 export type LemonSqueezyEventName = 
+  | 'order_created'
   | 'subscription_created'
   | 'subscription_updated'
   | 'subscription_cancelled'
@@ -92,6 +93,28 @@ export interface LemonSqueezyWebhookData {
 export interface LemonSqueezyWebhookPayload {
   meta: LemonSqueezyWebhookMeta;
   data: LemonSqueezyWebhookData;
+}
+
+/** first_order_item on order webhooks (see Lemon Squeezy example payloads) */
+export interface LemonSqueezyFirstOrderItem {
+  order_id?: number;
+  product_id: number;
+  variant_id: number;
+  product_name?: string;
+  variant_name?: string;
+  price?: number;
+}
+
+/** Order object attributes on order_created webhooks */
+export interface LemonSqueezyOrderAttributes {
+  store_id: number;
+  customer_id: number;
+  user_email: string;
+  user_name?: string;
+  status: string;
+  first_order_item: LemonSqueezyFirstOrderItem;
+  total_usd?: number;
+  test_mode?: boolean;
 }
 
 // Simplified payload for logging (matches the format in your terminal output)

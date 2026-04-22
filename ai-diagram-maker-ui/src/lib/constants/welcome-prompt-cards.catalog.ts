@@ -44,7 +44,7 @@ export const PROMPT_CARD_DEFINITIONS: PromptCardDefinition[] = [
       "Microservices with Redis, PostgreSQL & an API gateway in Docker",
     iconId: "server",
     prompt:
-      "Create diagram for React as Frontend talks to Node API. API uses Redis and Postgres. Everything runs in Docker. Do not ask follow up questions.",
+      "Create diagram for React as Frontend talks to Node API. API uses Redis and Postgres. Everything runs in Docker.",
     includeOnNarrowViewport: true,
   },
   {
@@ -53,7 +53,7 @@ export const PROMPT_CARD_DEFINITIONS: PromptCardDefinition[] = [
     description: "Step-by-step OAuth 2.0 login sequence",
     iconId: "git-branch",
     prompt:
-      "Draw a sequence diagram showing how a user logs in using OAuth. Do not ask follow up questions.",
+      "Draw a sequence diagram showing how a user logs in using OAuth.",
   },
   {
     id: "login-flow",
@@ -70,7 +70,7 @@ export const PROMPT_CARD_DEFINITIONS: PromptCardDefinition[] = [
     description: "Blogging platform: users, posts, comments, tags",
     iconId: "database",
     prompt:
-      "Generate an ER diagram for a blogging platform with users, posts, comments, tags. Just use absolutely minimal number of fields. Do not ask follow up questions.",
+      "Generate an ER diagram for a blogging platform with users, posts, comments, tags. Just use absolutely minimal number of fields.",
     includeOnNarrowViewport: true,
   },
   {
@@ -79,6 +79,6 @@ export const PROMPT_CARD_DEFINITIONS: PromptCardDefinition[] = [
     description: "Social platform: User, Post, Comment, Like, Follow",
     iconId: "layers",
     prompt:
-      "Create a UML class diagram for a social media platform with User, Post, Comment, Like Follow classes with their attributes and relationships. Just use absolutely minimal number of fields and methods. Do not ask follow up questions.",
+      "Create a UML class diagram for a social media platform with User, Post, Comment, Like Follow classes with their attributes and relationships. Just use absolutely minimal number of fields and methods.",
   },
 ];

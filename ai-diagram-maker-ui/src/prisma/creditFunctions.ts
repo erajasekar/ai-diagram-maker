@@ -92,22 +92,28 @@ export async function getRemainingCreditsCount(userId: string): Promise<number> 
         totalCreditsLimit: true,
         totalCreditsUsed: true,
         planCreditsLimit: true,
+        topupCreditsAvailable: true,
+        topupCreditsUsed: true,
         billingCycleEndDate: true
       }
     })
 
     if (!result) return 0
 
-    // Check if billing cycle expired
     const now = new Date()
-    if (now > result.billingCycleEndDate) {
-      // Cycle expired — user gets planCreditsLimit fresh credits on next consumption.
-      // Return planCreditsLimit so the UI shows what they'll have after the reset.
-      return Number(result.planCreditsLimit)
+    const cycleExpired = now > result.billingCycleEndDate
+
+    if (!cycleExpired) {
+      // Active cycle: remaining is simply what hasn't been consumed yet.
+      return Math.max(0, Number(result.totalCreditsLimit) - Number(result.totalCreditsUsed))
     }
 
-    const remainingCredits = Number(result.totalCreditsLimit) - Number(result.totalCreditsUsed)
-    return Math.max(0, remainingCredits)
+    // Cycle has expired but the row hasn't been lazily reset yet (reset happens on next
+    // consumption via updateUserCreditBalance). Show what the user will actually have after
+    // the reset: a fresh plan allocation plus any unused topup credits carried forward.
+    const freshPlanCredits = Number(result.planCreditsLimit)
+    const unusedTopupCredits = Math.max(0, Number(result.topupCreditsAvailable) - Number(result.topupCreditsUsed))
+    return freshPlanCredits + unusedTopupCredits
 
   } catch (error) {
     console.error("Error getting remaining credits:", error)
@@ -223,4 +229,63 @@ export async function updateCreditBalanceForBasicPlan(
     console.error('Error updating credit balance for Basic plan:', error)
     throw error
   }
+}
+
+const LEMON_PAYG_PROVIDER = 'lemonsqueezy'
+
+/**
+ * Idempotent PAYG fulfillment: adds top-up credits and records CreditTopup. Safe to retry on webhook replay.
+ */
+export async function addPaygTopupCreditsFromOrder(params: {
+  userId: string
+  creditsAmount: number
+  priceUsd: number
+  externalOrderId: string
+}): Promise<void> {
+  await prismaClient.$transaction(async (tx) => {
+    const existing = await tx.creditTopup.findFirst({
+      where: {
+        paymentProvider: LEMON_PAYG_PROVIDER,
+        externalOrderId: params.externalOrderId,
+      },
+    })
+    if (existing) {
+      console.log('RAJA payg: duplicate Lemon order skipped', params.externalOrderId)
+      return
+    }
+
+    const balance = await tx.userCreditBalance.findUnique({
+      where: { userId: params.userId },
+    })
+    if (!balance) {
+      throw new Error(`UserCreditBalance not found for user ${params.userId}`)
+    }
+
+    await tx.creditTopup.create({
+      data: {
+        userId: params.userId,
+        creditsAmount: params.creditsAmount,
+        priceUsd: params.priceUsd,
+        paymentProvider: LEMON_PAYG_PROVIDER,
+        externalOrderId: params.externalOrderId,
+        status: 'completed',
+      },
+    })
+
+    const newTopupAvail = Number(balance.topupCreditsAvailable) + params.creditsAmount
+    const newTotalLimit = Number(balance.totalCreditsLimit) + params.creditsAmount
+    const newTopupCost = Number(balance.topupCostUsd) + params.priceUsd
+    const newTotalCost = Number(balance.totalCostUsd) + params.priceUsd
+
+    await tx.userCreditBalance.update({
+      where: { userId: params.userId },
+      data: {
+        topupCreditsAvailable: newTopupAvail,
+        totalCreditsLimit: newTotalLimit,
+        topupCostUsd: newTopupCost,
+        totalCostUsd: newTotalCost,
+        updatedAt: new Date(),
+      },
+    })
+  })
 }
