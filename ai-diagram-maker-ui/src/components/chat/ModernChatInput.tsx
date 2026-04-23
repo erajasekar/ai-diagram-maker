@@ -11,10 +11,11 @@ import {
   ImagePlus,
   Workflow,
   Lightbulb,
+  Info,
 } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useHasCredits } from "@/hooks/useCredits";
+import { useCreditDetails } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
 import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
@@ -78,7 +79,44 @@ export const ModernChatInput = ({
   interactionMode = "generate",
   onInteractionModeChange,
 }: ModernChatInputProps) => {
-  const { hasCredits, isLoading: creditsLoading } = useHasCredits();
+  const {
+    hasCredits,
+    remainingCredits,
+    totalCredits,
+    usedCredits,
+    isBasicPlanForCreditWarning,
+    isLoading: creditsSwrLoading,
+    error: creditsError,
+  } = useCreditDetails();
+  const creditsLoading =
+    creditsSwrLoading ||
+    (remainingCredits === undefined && !creditsError);
+
+  let showCreditUsageWarning = false;
+  let creditUsagePercentUsed: number | undefined;
+  if (!creditsError && !creditsLoading) {
+    if (
+      remainingCredits !== undefined &&
+      totalCredits !== undefined &&
+      usedCredits !== undefined &&
+      isBasicPlanForCreditWarning === true
+    ) {
+      const total = totalCredits;
+      const used = usedCredits;
+      const remaining = remainingCredits;
+      if (
+        Number.isFinite(total) &&
+        total > 0 &&
+        hasCredits &&
+        remaining > 0 &&
+        used * 100 >= total * 80
+      ) {
+        showCreditUsageWarning = true;
+        creditUsagePercentUsed = Math.min(100, Math.round((used / total) * 100));
+      }
+    }
+  }
+
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPricingModal, setShowPricingModal] = useState(false);
 
@@ -237,6 +275,32 @@ export const ModernChatInput = ({
           >
             <X className="w-3 h-3" />
           </Button>
+        </div>
+      )}
+
+      {/* Basic plan: high credit usage (≥80% used, still has remaining) */}
+      {showCreditUsageWarning && (
+        <div
+          className={cn(
+            "mx-4 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs",
+            "animate-in slide-in-from-top-2 duration-200"
+          )}
+        >
+          <Info className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+          <p className="min-w-0 flex-1 text-muted-foreground leading-snug">
+            <span className="tabular-nums font-medium text-foreground">
+              {creditUsagePercentUsed ?? 0}%
+            </span>{" "}
+            of credit used.{" "}
+            <button
+              type="button"
+              className="font-medium text-primary underline underline-offset-2 decoration-primary/60 hover:decoration-primary"
+              onClick={() => openPricingModal("chat_credit_usage_warning_buy_credits")}
+            >
+              Buy credit
+            </button>{" "}
+            to continue creating diagrams.
+          </p>
         </div>
       )}
 

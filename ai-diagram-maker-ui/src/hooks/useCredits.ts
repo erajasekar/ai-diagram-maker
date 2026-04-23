@@ -9,6 +9,7 @@
  */
 
 import useSWR from 'swr';
+import { subscriptionPlanQualifiesForBasicCreditWarnings } from '@/lib/credit-warning-plan';
 
 interface CreditStatus {
   hasCredits: boolean;
@@ -16,6 +17,13 @@ interface CreditStatus {
   remainingCredits: number | undefined;
   totalCredits: number | undefined;
   usedCredits: number | undefined;
+  /** Subscription plan display name (e.g. Basic, Plus); undefined until first successful fetch */
+  planName: string | undefined;
+  /**
+   * True when this user should see Basic-style credit warnings (server `isBasicPlan`, or
+   * client fallback from `planName` for older API responses without `isBasicPlan`).
+   */
+  isBasicPlanForCreditWarning: boolean | undefined;
   isLoading: boolean;
   error?: Error;
 }
@@ -65,11 +73,21 @@ export function useCreditDetails(): CreditStatus {
     // No fallbackData with 0 — so we don't show "0 credits" before the first successful fetch (e.g. before session is ready)
   });
 
+  const planName = typeof data?.planName === 'string' ? data.planName : undefined;
+  const isBasicPlanForCreditWarning =
+    typeof data?.isBasicPlan === 'boolean'
+      ? data.isBasicPlan
+      : planName !== undefined
+        ? subscriptionPlanQualifiesForBasicCreditWarnings(planName)
+        : undefined;
+
   return {
     hasCredits: data?.hasCredits ?? true,
     remainingCredits: data?.remainingCredits,
     totalCredits: data?.totalCredits,
     usedCredits: data?.usedCredits,
+    planName,
+    isBasicPlanForCreditWarning,
     isLoading,
     error
   };
