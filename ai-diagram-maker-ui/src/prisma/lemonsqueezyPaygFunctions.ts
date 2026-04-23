@@ -10,6 +10,11 @@ export async function handlePaygOrderCreated(
   orderId: string,
   attributes: LemonSqueezyOrderAttributes
 ): Promise<void> {
+  if (!orderId) {
+    console.warn('RAJA payg: missing order id, skipping')
+    return
+  }
+
   const status = (attributes.status || '').toLowerCase()
   if (status !== 'paid') {
     console.log('RAJA payg: order not paid, skipping', { orderId, status: attributes.status })
@@ -45,6 +50,6 @@ export async function handlePaygOrderCreated(
     userId: user.id,
     creditsAmount: pack.credits,
     priceUsd: pack.priceUsd,
-    externalOrderId: `lemonsqueezy_order_${orderId}`,
+    externalOrderId: orderId,
   })
 }
