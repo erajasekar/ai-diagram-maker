@@ -99,7 +99,7 @@ export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
       skipBeacon: true,
     },
     {
-      target: `#onboarding-fullscreen-${x}`,
+      target: "#onboarding-fullscreen",
       title: "Fullscreen",
       content: "Focus on the diagram for presenting, reviewing, or exporting.",
       placement: "bottom",

@@ -1914,7 +1914,6 @@ function DiagramChatPageInner({
                 publishAspectRatio={publishAspectRatio}
                 onPublishAspectRatioChange={setPublishAspectRatio}
                 publishedUrl={publishedUrl}
-                onFullscreen={() => setIsFullscreen(true)}
                 diagramTitle={diagramTitle.title}
                 showRevisionNavigator={d2Processor.currentDiagramId !== ''}
                 currentRevisionVersion={revisionViewer.currentViewingVersion}
@@ -1984,6 +1983,8 @@ function DiagramChatPageInner({
                 onElementHover={setHoveredDiagramId}
                 onAddChildNode={isSelectedNode && !!activeD2Code ? handleAddChildNode : undefined}
                 onConnectToNode={isSelectedNode && !!activeD2Code ? handleConnectToNodeFromPlus : undefined}
+                onFullscreen={() => setIsFullscreen(true)}
+                onboardingTourAnchors={emptyDiagramTourAnchors}
                 onElementClick={(id, isTextClick) => {
                   // Set the selected diagram element ID
                   d2Processor.setSelectedDiagramId(id, isTextClick);
