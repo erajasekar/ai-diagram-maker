@@ -41,6 +41,12 @@ export interface ZoomControlsProps {
     onFitToPage: () => void;
     onResetZoom?: () => void;
     className?: string;
+    /** When set, renders a fullscreen control in the same floating panel as zoom. */
+    onFullscreen?: () => void;
+    fullscreenDisabled?: boolean;
+    fullscreenButtonId?: string;
+    /** Hide zoom in/out/fit/reset (e.g. tour anchors before first compile). Fullscreen still shows when `onFullscreen` is set. */
+    hideZoomButtons?: boolean;
 }
 
 
@@ -71,6 +77,9 @@ export interface DiagramCanvasProps {
     onElementHover?: (id: string | null) => void;
     onAddChildNode?: () => void;
     onConnectToNode?: (sourceNodeId: string, targetNodeId: string) => void;
+    onFullscreen?: () => void;
+    /** Tour anchors: show disabled fullscreen when diagram not compiled yet */
+    onboardingTourAnchors?: boolean;
 }
 
 export interface DiagramCanvasToolbarProps {
@@ -106,7 +115,6 @@ export interface DiagramCanvasHeaderProps {
     onExportPdf: (orientation: PdfPageOrientation) => Promise<void>;
     onExportDrawio?: () => void;
     onExportMermaid?: () => void | Promise<void>;
-    onFullscreen?: () => void;
     /** Publish diagram as public PNG URL (embed link). Only show when diagram is saved. */
     onPublish?: () => Promise<void>;
     /** Unpublish diagram (remove public link). Shown when diagram is published. */
@@ -149,7 +157,7 @@ export interface DiagramCanvasHeaderProps {
     isReverting?: boolean;
     /**
      * While the product tour runs on an empty diagram, render toolbar + publish/export
-     * (+ revision row + fullscreen button targets) so coach-mark steps can resolve.
+     * (+ revision row) so coach-mark steps can resolve. Fullscreen target lives on the canvas zoom panel.
      */
     onboardingTourAnchors?: boolean;
 }

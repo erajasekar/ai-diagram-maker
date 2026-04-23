@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Eye } from "lucide-react";
+import { Copy } from "lucide-react";
 import type { DiagramCanvasProps, DiagramCanvasHeaderProps } from './types';
 import { ZoomControls } from './ZoomControls';
 import { RevisionNavigator } from './RevisionNavigator';
@@ -47,6 +47,8 @@ export const DiagramCanvas = ({
   onElementHover,
   onAddChildNode,
   onConnectToNode,
+  onFullscreen,
+  onboardingTourAnchors = false,
 }: DiagramCanvasProps) => {
   const renderCanvasContent = () => {
     if (isAutoFixingError) {
@@ -96,7 +98,10 @@ export const DiagramCanvas = ({
       );
     }
 
-    if (compiledSvg) {
+    const showDiagramSurface =
+      !!compiledSvg || (!!onFullscreen && onboardingTourAnchors);
+
+    if (showDiagramSurface) {
       return (
         <div
           className={cn(
@@ -107,32 +112,46 @@ export const DiagramCanvas = ({
             canvasBackground ? { backgroundColor: canvasBackground } : undefined
           }
         >
-          {/* SVG Container */}
-          <SvgRenderer
-            compiledSvg={compiledSvg}
-            diagramContainerRef={diagramContainerRef}
-            svgWrapperRef={svgWrapperRef}
-            onDoubleClick={onFitToPage}
-            onElementClick={onElementClick}
-            onIconClick={onIconClick}
-            canvasBackground={canvasBackground}
-            diagramType={diagramType}
-            selectedDiagramId={selectedDiagramId}
-            highlightTrigger={highlightTrigger}
-            hoveredDiagramId={hoveredDiagramId}
-            onElementHover={onElementHover}
-            onAddChildNode={onAddChildNode}
-            onConnectToNode={onConnectToNode}
-            zoomScale={zoomScale}
-          />
+          {compiledSvg ? (
+            <SvgRenderer
+              compiledSvg={compiledSvg}
+              diagramContainerRef={diagramContainerRef}
+              svgWrapperRef={svgWrapperRef}
+              onDoubleClick={onFitToPage}
+              onElementClick={onElementClick}
+              onIconClick={onIconClick}
+              canvasBackground={canvasBackground}
+              diagramType={diagramType}
+              selectedDiagramId={selectedDiagramId}
+              highlightTrigger={highlightTrigger}
+              hoveredDiagramId={hoveredDiagramId}
+              onElementHover={onElementHover}
+              onAddChildNode={onAddChildNode}
+              onConnectToNode={onConnectToNode}
+              zoomScale={zoomScale}
+            />
+          ) : (
+            <div
+              className="h-full w-full min-h-[12rem] bg-muted/30"
+              aria-hidden
+            />
+          )}
 
-          {/* Zoom Controls positioned at bottom-right of canvas */}
+          {/* Zoom + fullscreen controls — bottom-left of canvas */}
           <ZoomControls
             zoomScale={zoomScale}
             onZoomIn={onZoomIn}
             onZoomOut={onZoomOut}
             onFitToPage={onFitToPage}
             onResetZoom={onResetZoom}
+            hideZoomButtons={!compiledSvg}
+            onFullscreen={
+              onFullscreen && (!!compiledSvg || onboardingTourAnchors)
+                ? onFullscreen
+                : undefined
+            }
+            fullscreenDisabled={onboardingTourAnchors && !compiledSvg}
+            fullscreenButtonId="onboarding-fullscreen"
           />
         </div>
       );
@@ -171,7 +190,6 @@ export const DiagramCanvasHeader = ({
   onExportPdf,
   onExportDrawio,
   onExportMermaid,
-  onFullscreen,
   onPublish,
   onUnpublish,
   isPublished = false,
@@ -216,7 +234,6 @@ export const DiagramCanvasHeader = ({
   const revisionTourPlaceholder =
     onboardingTourAnchors && !showRevisionNavigator;
   const showRevisionNavUi = showRevisionNavigator || revisionTourPlaceholder;
-  const fullscreenTourDisabled = onboardingTourAnchors && !compiledSvg;
 
   const revisionNavProps = revisionTourPlaceholder
     ? {
@@ -328,23 +345,6 @@ export const DiagramCanvasHeader = ({
                     onboardingLayout="mobile"
                     triggerDisabled={exportTourTriggerDisabled}
                   />
-                  {onFullscreen && (compiledSvg || onboardingTourAnchors) && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          id="onboarding-fullscreen-mobile"
-                          onClick={onFullscreen}
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          disabled={fullscreenTourDisabled}
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom"><p>View fullscreen</p></TooltipContent>
-                    </Tooltip>
-                  )}
                 </>
               )}
             </>
@@ -417,22 +417,6 @@ export const DiagramCanvasHeader = ({
                     onboardingLayout="desktop"
                     triggerDisabled={exportTourTriggerDisabled}
                   />
-                  {onFullscreen && (compiledSvg || onboardingTourAnchors) && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          id="onboarding-fullscreen-desktop"
-                          onClick={onFullscreen}
-                          variant="ghost"
-                          size="icon"
-                          disabled={fullscreenTourDisabled}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom"><p>View fullscreen</p></TooltipContent>
-                    </Tooltip>
-                  )}
                 </>
               )}
             </>
