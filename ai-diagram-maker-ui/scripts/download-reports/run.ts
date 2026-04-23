@@ -13,7 +13,7 @@
  */
 
 import * as dotenv from 'dotenv';
-import { existsSync, mkdirSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { execSync } from 'child_process';
 import { PrismaClient } from '@prisma/client';
@@ -128,6 +128,30 @@ a:hover { text-decoration: underline; }
 }
 
 // ---------------------------------------------------------------------------
+// Existing report discovery — picks up previously downloaded *-daily.html files
+// ---------------------------------------------------------------------------
+
+function readExistingReportRows(reportsDir: string, freshDates: Set<string>): ReportRow[] {
+  if (!existsSync(reportsDir)) return [];
+  return readdirSync(reportsDir)
+    .filter((f) => /^\d{4}-\d{2}-\d{2}-daily\.html$/.test(f))
+    .map((f) => f.replace('-daily.html', ''))
+    .filter((d) => !freshDates.has(d))
+    .sort()
+    .reverse()
+    .map((d) => ({
+      date: d,
+      fileName: `${d}-daily.html`,
+      dau: '—',
+      newUsers: '—',
+      conversionRate: '—',
+      churnCandidates: '—',
+      atLimitCount: '—',
+      diagramsCreated: '—',
+    }));
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -165,7 +189,8 @@ async function main() {
 
   if (!existsSync(REPORTS_DIR)) mkdirSync(REPORTS_DIR, { recursive: true });
 
-  const indexRows: ReportRow[] = [];
+  const freshRows: ReportRow[] = [];
+  const freshDates = new Set<string>();
 
   for (const rec of records) {
     const date = rec.reportDate.toISOString().split('T')[0];
@@ -180,7 +205,7 @@ async function main() {
     }
 
     const m = rec.metricsJson as Record<string, unknown> | null;
-    indexRows.push({
+    freshRows.push({
       date,
       fileName,
       dau: metricVal(m, 'userActivity', 'dau'),
@@ -192,11 +217,15 @@ async function main() {
         : '—',
       diagramsCreated: metricVal(m, 'diagramActivity', 'diagramsCreated'),
     });
+    freshDates.add(date);
   }
 
-  // Write index
+  // Merge with existing downloaded reports so the index always reflects all local files
+  const existingRows = readExistingReportRows(REPORTS_DIR, freshDates);
+  const allRows = [...freshRows, ...existingRows].sort((a, b) => b.date.localeCompare(a.date));
+
   const indexPath = join(REPORTS_DIR, 'index.html');
-  writeFileSync(indexPath, generateIndexHtml(indexRows), 'utf-8');
+  writeFileSync(indexPath, generateIndexHtml(allRows), 'utf-8');
   console.log('');
   console.log(`Index  → ${indexPath}`);
 

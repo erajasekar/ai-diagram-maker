@@ -54,4 +54,5 @@ next-env.d.ts
 scripts/fixtures/png/
 /data/
 .prepare-analysis.sh
+run-download-scripts.sh
 
