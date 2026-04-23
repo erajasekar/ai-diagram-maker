@@ -233,6 +233,9 @@ export async function updateCreditBalanceForBasicPlan(
 
 const LEMON_PAYG_PROVIDER = 'lemonsqueezy'
 
+/** Legacy idempotency key (before we stored raw Lemon Squeezy `data.id`). */
+const legacyLemonPaygOrderKey = (orderId: string) => `lemonsqueezy_order_${orderId}`
+
 /**
  * Idempotent PAYG fulfillment: adds top-up credits and records CreditTopup. Safe to retry on webhook replay.
  */
@@ -246,7 +249,10 @@ export async function addPaygTopupCreditsFromOrder(params: {
     const existing = await tx.creditTopup.findFirst({
       where: {
         paymentProvider: LEMON_PAYG_PROVIDER,
-        externalOrderId: params.externalOrderId,
+        OR: [
+          { externalOrderId: params.externalOrderId },
+          { externalOrderId: legacyLemonPaygOrderKey(params.externalOrderId) },
+        ],
       },
     })
     if (existing) {

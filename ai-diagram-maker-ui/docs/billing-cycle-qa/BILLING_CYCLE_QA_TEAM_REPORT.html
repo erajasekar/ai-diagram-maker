@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Billing cycle credit display — QA report</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4d;
+      --text: #e7ecf3;
+      --muted: #9aa8bc;
+      --accent: #3d9cf0;
+      --pass: #34c759;
+      --warn: #ffb020;
+      --bad: #ff5c5c;
+      --code-bg: #121a24;
+      --font: system-ui, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    h2 {
+      font-size: 1.15rem;
+      margin: 2.25rem 0 1rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 { font-size: 1rem; margin: 1.5rem 0 0.65rem; color: #c5d4e8; }
+    p { margin: 0.65rem 0; }
+    a { color: var(--accent); }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pill-pass { background: rgba(52, 199, 89, 0.15); color: var(--pass); }
+    .pill-info { background: rgba(61, 156, 240, 0.15); color: var(--accent); }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.65rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .meta dt { color: var(--muted); font-size: 0.8rem; margin: 0; }
+    .meta dd { margin: 0.15rem 0 0; font-family: var(--mono); font-size: 0.85rem; word-break: break-all; }
+
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+    }
+    .diagram-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .card {
+      flex: 1 1 200px;
+      max-width: 100%;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .card strong { display: block; margin-bottom: 0.35rem; font-size: 0.95rem; }
+    .card small { color: var(--muted); font-size: 0.82rem; }
+
+    .arrow-down {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.25rem;
+      padding: 0.35rem 0;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+
+    .formula {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      background: #0d1218;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      border-left: 3px solid var(--accent);
+    }
+    .formula.bad { border-left-color: var(--bad); color: #f0b4b4; }
+    .formula.good { border-left-color: var(--pass); color: #b8f0c8; }
+
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.5rem;
+      margin: 1rem 0;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+      max-width: 160px;
+    }
+    .step .num { color: var(--accent); font-weight: 700; font-size: 0.75rem; }
+    .chev { color: var(--muted); user-select: none; }
+
+    .expected-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+    }
+    .expected-row span {
+      background: rgba(52, 199, 89, 0.12);
+      border: 1px solid rgba(52, 199, 89, 0.35);
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    pre {
+      margin: 0.75rem 0;
+      padding: 1rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+    }
+    th { background: var(--surface); color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:nth-child(even) td { background: rgba(26, 35, 50, 0.5); }
+
+    .test-block {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin: 1.25rem 0;
+      background: var(--surface);
+    }
+    .test-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .test-head h3 { margin: 0; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 640px) { .compare-grid { grid-template-columns: 1fr; } }
+    .box-wrong {
+      border: 1px solid rgba(255, 92, 92, 0.4);
+      border-radius: 10px;
+      padding: 1rem;
+      background: rgba(255, 92, 92, 0.06);
+    }
+    .box-right {
+      border: 1px solid rgba(52, 199, 89, 0.4);
+      border-radius: 10px;
+      padding: 1rem;
+      background: rgba(52, 199, 89, 0.06);
+    }
+    .box-wrong h4 { margin: 0 0 0.5rem; color: #ff8e8e; font-size: 0.9rem; }
+    .box-right h4 { margin: 0 0 0.5rem; color: #8ef0a8; font-size: 0.9rem; }
+
+    ul { margin: 0.5rem 0; padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    .footer-note { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Billing cycle credit display — QA report</h1>
+    <p class="subtitle">
+      Manual QA for lazy billing-cycle <strong>display</strong> when the cycle has expired but <code>UserCreditBalance</code> has not been reset yet.
+      <span class="pill pill-pass">All tests passed</span>
+    </p>
+
+    <dl class="meta">
+      <div><dt>Environment</dt><dd>Supabase + local <code>npm run dev</code></dd></div>
+      <div><dt>Test user ID</dt><dd>6122a653-bde0-4ef1-bae4-001f7c5b1232</dd></div>
+      <div><dt>Plan credits in tests</dt><dd>20 / month</dd></div>
+      <div><dt>Code</dt><dd><code>src/prisma/creditFunctions.ts</code></dd></div>
+      <div><dt>Spec</dt><dd><code>docs/BILLING_CYCLE_CREDIT_RESET_TEST_CASES.md</code></dd></div>
+    </dl>
+
+    <p><strong>UI note:</strong> The credits popover shows <strong>Total</strong> and <strong>Used</strong> from the raw DB row; <strong>Remaining</strong> follows the rules below. When the cycle is <strong>expired</strong>, <strong>Remaining</strong> may differ from <code>Total − Used</code> on purpose.</p>
+
+    <h2>1. Credit model (tested behaviour)</h2>
+    <div class="diagram">
+      <div class="diagram-title">Two buckets</div>
+      <div class="row-flex">
+        <div class="card">
+          <strong>Plan credits</strong>
+          <small><code>planCreditsLimit</code> / <code>planCreditsUsed</code> — resets each billing cycle; unused plan credits do not carry forward.</small>
+        </div>
+        <div class="card">
+          <strong>Topup credits</strong>
+          <small><code>topupCreditsAvailable</code> / <code>topupCreditsUsed</code> — carries forward until used.</small>
+        </div>
+      </div>
+      <div class="arrow-down">▼ how “Remaining” is computed</div>
+      <div class="split">
+        <div class="card">
+          <strong>Active cycle</strong>
+          <small><code>now ≤ billingCycleEndDate</code></small>
+          <div class="formula good">Remaining = totalCreditsLimit − totalCreditsUsed</div>
+        </div>
+        <div class="card">
+          <strong>Expired cycle</strong> <small>(row not lazily reset yet)</small>
+          <small><code>now &gt; billingCycleEndDate</code></small>
+          <div class="formula good">Remaining = planCreditsLimit + max(0, topupAvailable − topupUsed)</div>
+          <div class="formula bad" style="margin-top:0.5rem;">Do not use: totalLimit − totalUsed (stale)</div>
+          <div class="formula bad">Do not use: planCreditsLimit only (drops topup carry)</div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. QA sequence (order we ran)</h2>
+    <div class="diagram">
+      <div class="pipeline">
+        <div class="step"><span class="num">1</span> Baseline SELECT</div>
+        <span class="chev">→</span>
+        <div class="step"><span class="num">2</span> Expired, plan only (B2-style)</div>
+        <span class="chev">→</span>
+        <div class="step"><span class="num">3</span> SQL: cycle_expired</div>
+        <span class="chev">→</span>
+        <div class="step"><span class="num">4</span> Expired + topup (C5-style)</div>
+        <span class="chev">→</span>
+        <div class="step"><span class="num">5</span> Active cycle sanity</div>
+        <span class="chev">→</span>
+        <div class="step"><span class="num">6</span> Restore real row</div>
+      </div>
+      <div class="expected-row">
+        <span>After step 2 → UI Remaining <strong>20</strong></span>
+        <span>After step 4 → UI Remaining <strong>270</strong></span>
+        <span>After step 5 → UI Remaining <strong>10</strong></span>
+      </div>
+    </div>
+
+    <h2>3. SQL &amp; results</h2>
+
+    <div class="test-block">
+      <div class="test-head">
+        <h3>Inspect balance</h3>
+        <span class="pill pill-info">Read-only</span>
+      </div>
+<pre><code>SELECT
+  "userId",
+  "planCreditsLimit",
+  "planCreditsUsed",
+  "topupCreditsAvailable",
+  "topupCreditsUsed",
+  "totalCreditsLimit",
+  "totalCreditsUsed",
+  "billingCycleStartDate",
+  "billingCycleEndDate"
+FROM "public"."UserCreditBalance"
+WHERE "userId" = '6122a653-bde0-4ef1-bae4-001f7c5b1232';</code></pre>
+      <p><strong>Example baseline (before experiments)</strong></p>
+      <table>
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>planCreditsLimit</td><td>20</td></tr>
+          <tr><td>planCreditsUsed</td><td>0</td></tr>
+          <tr><td>topupCreditsAvailable / Used</td><td>0 / 0</td></tr>
+          <tr><td>totalCreditsLimit / Used</td><td>20 / 0</td></tr>
+          <tr><td>billingCycleEndDate</td><td>Future</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="test-block">
+      <div class="test-head">
+        <h3>Test A — Expired, plan only (B2-style)</h3>
+        <span class="pill pill-pass">Pass</span>
+      </div>
+      <p><strong>Goal:</strong> Full new plan (20), not <code>20 − 10 = 10</code> from stale totals.</p>
+<pre><code>UPDATE "public"."UserCreditBalance"
+SET
+  "planCreditsLimit"        = 20,
+  "planCreditsUsed"         = 10,
+  "topupCreditsAvailable"   = 0,
+  "topupCreditsUsed"        = 0,
+  "totalCreditsLimit"       = 20,
+  "totalCreditsUsed"        = 10,
+  "billingCycleStartDate"   = NOW() - INTERVAL '40 days',
+  "billingCycleEndDate"     = NOW() - INTERVAL '1 day',
+  "updatedAt"               = NOW()
+WHERE "userId" = '6122a653-bde0-4ef1-bae4-001f7c5b1232';</code></pre>
+      <p><strong>Expected UI:</strong> Total <strong>20</strong>, Used <strong>10</strong>, Remaining <strong>20</strong>.</p>
+    </div>
+
+    <div class="test-block">
+      <div class="test-head">
+        <h3>Test B — Prove <code>cycle_expired</code> in DB</h3>
+        <span class="pill pill-pass">Pass</span>
+      </div>
+<pre><code>SELECT
+  "billingCycleEndDate",
+  NOW() AS db_now,
+  NOW() > "billingCycleEndDate" AS cycle_expired
+FROM "public"."UserCreditBalance"
+WHERE "userId" = '6122a653-bde0-4ef1-bae4-001f7c5b1232';</code></pre>
+      <p><strong>Actual QA output</strong></p>
+      <table>
+        <thead><tr><th>billingCycleEndDate</th><th>db_now</th><th>cycle_expired</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>2026-04-21 07:10:04.214514+00</td>
+            <td>2026-04-22 07:13:38.893398+00</td>
+            <td><strong>true</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="test-block">
+      <div class="test-head">
+        <h3>Test C — Expired + topup (C5-style, plan 20)</h3>
+        <span class="pill pill-pass">Pass</span>
+      </div>
+      <p><strong>Goal:</strong> Remaining = <code>20 + (1300 − 1050) = 270</code>. Not <strong>20</strong> only; not <code>1320 − 1070 = 250</code>.</p>
+<pre><code>UPDATE "public"."UserCreditBalance"
+SET
+  "planCreditsLimit"        = 20,
+  "planCreditsUsed"         = 20,
+  "topupCreditsAvailable"   = 1300,
+  "topupCreditsUsed"        = 1050,
+  "totalCreditsLimit"       = 1320,
+  "totalCreditsUsed"        = 1070,
+  "billingCycleStartDate"   = NOW() - INTERVAL '40 days',
+  "billingCycleEndDate"     = NOW() - INTERVAL '1 day',
+  "updatedAt"               = NOW()
+WHERE "userId" = '6122a653-bde0-4ef1-bae4-001f7c5b1232';</code></pre>
+      <p><strong>Expected UI:</strong> Total <strong>1320</strong>, Used <strong>1070</strong>, Remaining <strong>270</strong>.</p>
+
+      <div class="compare-grid">
+        <div class="box-wrong">
+          <h4>Wrong interpretations</h4>
+          <ul>
+            <li><strong>250</strong> = total − used (old row only)</li>
+            <li><strong>20</strong> = plan limit only (ignores topup)</li>
+          </ul>
+        </div>
+        <div class="box-right">
+          <h4>Correct display</h4>
+          <p style="margin:0;font-family:var(--mono);font-size:0.95rem;"><strong>270</strong> = 20 (fresh plan) + (1300 − 1050) topup carry</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-block">
+      <div class="test-head">
+        <h3>Test D — Active cycle sanity</h3>
+        <span class="pill pill-pass">Pass</span>
+      </div>
+      <p><strong>Goal:</strong> Future <code>billingCycleEndDate</code> → Remaining = total − used.</p>
+<pre><code>UPDATE "public"."UserCreditBalance"
+SET
+  "planCreditsLimit"        = 20,
+  "planCreditsUsed"         = 10,
+  "topupCreditsAvailable"   = 0,
+  "topupCreditsUsed"        = 0,
+  "totalCreditsLimit"       = 20,
+  "totalCreditsUsed"        = 10,
+  "billingCycleStartDate"   = NOW(),
+  "billingCycleEndDate"     = NOW() + INTERVAL '30 days',
+  "updatedAt"               = NOW()
+WHERE "userId" = '6122a653-bde0-4ef1-bae4-001f7c5b1232';</code></pre>
+      <p><strong>Expected UI:</strong> Total <strong>20</strong>, Used <strong>10</strong>, Remaining <strong>10</strong>.</p>
+    </div>
+
+    <h2>4. Summary table</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Scenario</th><th>Expected</th><th>QA</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td><td>Expired, plan only</td><td>Remaining <strong>20</strong></td><td>Pass</td></tr>
+        <tr><td>B</td><td><code>cycle_expired</code></td><td><strong>true</strong></td><td>Pass</td></tr>
+        <tr><td>C</td><td>Expired + topup</td><td>Remaining <strong>270</strong></td><td>Pass</td></tr>
+        <tr><td>D</td><td>Active cycle</td><td>Remaining <strong>10</strong></td><td>Pass</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Follow-ups (optional)</h2>
+    <ul>
+      <li><strong>UX:</strong> Short note when expired that Total/Used are stored row vs Remaining = after reset.</li>
+      <li><strong>Edge D5:</strong> <code>hasCreditsRemaining</code> vs display when plan limit is 0 but topups exist — backlog if needed.</li>
+      <li><strong>Data:</strong> Restore real <code>UserCreditBalance</code> after QA on shared/production DB.</li>
+    </ul>
+
+    <p class="footer-note">
+      Open this file in a browser (double-click or drag into Chrome/Edge).
+      Markdown twin: <code>BILLING_CYCLE_QA_TEAM_REPORT.md</code>.
+    </p>
+  </div>
+</body>
+</html>
