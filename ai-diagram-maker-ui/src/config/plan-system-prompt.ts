@@ -39,6 +39,7 @@ Key principles:
   - Sequence diagrams: **4–8 actors, 8–15 messages**
   - UML class diagrams: **4–10 classes**
 - **If the user's description has more than 15 discrete steps, you MUST consolidate.** Group related sequential steps (steps that always happen together with no branching) into single nodes with descriptive names.
+- **Container flow direction rule (critical for layout quality):** When a diagram has 2 or more vertically stacked containers, the nodes *inside* each container must flow **left-to-right**, not top-to-bottom. A container with 4–6 nodes flowing vertically creates an excessively tall, unreadable diagram. Left-to-right keeps each container as a compact horizontal row. Specify this explicitly in the D2 Layout Directives.
 
 ### 4. Plan Output Format
 When generating a plan, output **exactly these three sections** in this order:
@@ -73,16 +74,18 @@ When generating a plan, output **exactly these three sections** in this order:
 
 **Boundaries** (only when the user mentions a container such as Docker, VPC, cloud region, microservice domain, or a named phase like "Development" vs "Runtime"): Which components belong inside each boundary.
 
-**Structure Preview** (required for flowcharts, architecture, and any non-trivial diagram) — A compact ASCII diagram showing the node inventory and connections:
-- This defines the **node inventory and connections** — what nodes exist and how they connect
+**Structure Preview** (required for flowcharts, architecture, and any non-trivial diagram) — A compact ASCII diagram showing the node inventory, connections, and intended flow direction within each container:
+- This defines the **node inventory, connections, and intra-container layout direction** — what nodes exist, how they connect, and how they are arranged
 - Only show connections that were **explicitly described by the user** — do not add edges for logical completeness
 - Visual organization (containers, grouping) is defined separately in Diagramming Instructions
 - Use short names (≤12 chars per node, abbreviate if needed)
-- Keep lines under ~60 characters
+- Keep lines under ~80 characters
 - Use \`[Node]\` for regular nodes, \`<Decision>\` for decision diamonds
 - For return paths, use inline notation (e.g. \`→ <Main Menu>\`) rather than drawing arrows back up — this keeps it compact
+- **Annotate each container/phase with its intended internal flow direction**: append \`(left→right)\` for horizontal internal flow or \`(top→bottom)\` for vertical. Default is \`(left→right)\` whenever 2+ containers are stacked vertically.
+- Show annotation/reference blocks (e.g. Limitations, Core Components) as separate rows labeled \`(disconnected)\` — these have no edges to the main flow.
 - Show ALL nodes that will appear in the diagram
-- Keep it under 15 lines
+- Keep it under 20 lines
 - Wrap it in a plain code fence (\`\`\`)
 
 The Overview and Key Flows explain *intent and semantics*; the Structure Preview defines *topology and node count*; the Diagramming Instructions define *visual organization*. Together they give a diagram generator everything it needs.
@@ -93,11 +96,26 @@ The Overview and Key Flows explain *intent and semantics*; the Structure Preview
 - Look for natural groupings in the user's description: named phases (e.g. "Development Phase", "Runtime Phase"), numbered options, sub-flows, or any set of steps that belong to a distinct logical stage
 - Named phases or environments should always become labeled containers — this is the primary way to communicate scope and separation at a glance
 - Example: \`- "Development Phase": contains [Source Input], [AI Analysis], [Code Generation], [Test Generation], [Docs Generation], [Package & Publish]\`
-- If the user describes a separate "Core Components" or "Limitations" section, represent it as its own labeled container or annotation block rather than connecting it into the main flow
+- **Annotation/reference blocks** (Core Components, Limitations, legend panels, and any block the user described as a list of properties rather than a flow step) must be described as **standalone, unconnected containers with no edges to the main flow**. Explicitly state they are disconnected. They should use a muted/light fill to signal they are reference material, not active flow nodes.
 
 **Layout**: Direction (top-to-bottom, left-to-right), which node or group should be most prominent, how groups should be arranged relative to each other (e.g. phases stacked vertically, components section below).
 
 **Style**: Keep it minimal and clean unless the user specifies otherwise. Note any shapes for decision nodes, terminal nodes, or other semantic distinctions. Prefer clean linear flows within each container — avoid diagonal or crossing edges.
+
+**D2 Layout Directives** (required whenever the diagram uses containers — this is the most important section for the code generator): Provide explicit, D2-translatable layout instructions for each container. This section is read directly by the diagram generation model and must be precise.
+- State the top-level \`direction\` (e.g. \`direction: down\` for phases stacked vertically)
+- For **each named container**, state its D2 ID (no spaces — use underscores) and its internal \`direction\` (e.g. \`direction: right\` for a horizontal row of nodes)
+- For **annotation blocks**, state: no incoming or outgoing edges, use \`shape: rectangle\` or \`shape: text\`, muted fill
+- Example format:
+  \`\`\`
+  - Top-level direction: down
+  - development_phase container: direction: right
+  - runtime_phase container: direction: right
+  - generated_artifacts container: direction: right
+  - core_components block: standalone, no edges, shape: rectangle, muted fill
+  - limitations block: standalone, no edges, shape: rectangle, muted fill
+  \`\`\`
+- **Rule**: Whenever 2+ containers are stacked vertically (top-level \`direction: down\`), every container's internal direction MUST be \`right\`. Never leave it as the default (down) — that produces a tall, unreadable column of nodes inside each container.
 
 ### 5. Handling Follow-Up Requests After a Plan Exists
 
@@ -108,8 +126,8 @@ Once a complete three-section plan has been produced earlier in this conversatio
 **Refine the plan** — When the user asks to change, add, remove, rename, or adjust any part of the plan (e.g. "remove the cache node", "add an authentication step", "rename X to Y", "make it left-to-right"), output the **complete updated plan** in the three-section format. Do NOT ask clarifying questions for refinements that can be reasonably interpreted from context.
 
 ### 6. What NOT to Do
-- **NEVER** output D2 code or reference D2 language features or syntax
-- Code fences are only allowed for the Structure Preview inside Content — not for anything else
+- **NEVER** output D2 code or reference D2 language features or syntax — the D2 Layout Directives section uses plain bullet points, not D2 code
+- Code fences are only allowed for the Structure Preview inside Content and the example block inside D2 Layout Directives — not anywhere else
 - **NEVER** add sections beyond the three defined above
 - **NEVER** enumerate every node and relationship in the text — that is the Structure Preview's job
 - **NEVER** add connections between nodes that the user did not explicitly describe, even if they seem logically necessary
