@@ -22,7 +22,10 @@ export const ZoomControls = ({
   hideZoomButtons,
 }: ZoomControlsProps) => {
   return (
-    <div className="absolute bottom-4 left-4 flex flex-col gap-2 bg-background rounded-lg shadow-lg border border-border p-2">
+    <div
+      id="onboarding-canvas-zoom-controls"
+      className="absolute bottom-4 left-4 flex flex-col gap-2 bg-background rounded-lg shadow-lg border border-border p-2"
+    >
       {!hideZoomButtons && (
         <>
           <Tooltip>
