@@ -7,32 +7,41 @@ import { PostHogProvider as PHProvider } from 'posthog-js/react';
 import { config } from '@/lib/config';
 import { createClient } from '@/lib/supabase/client';
 
+/** PostHog runs when key+host are set and (production build, or dev with explicit opt-in). */
+function posthogShouldTrack(): boolean {
+  const key = config.analytics.posthog.key;
+  const host = config.analytics.posthog.host;
+  if (!key || !host) return false;
+  return config.env.isProduction || config.analytics.posthog.enableInDev;
+}
+
 /**
  * PostHog Analytics Provider Wrapper
- * 
- * Wraps the official PostHog React provider with production-only logic.
- * Only initializes and sends events in production environment (not on local machine).
- * 
- * Environment Variables Required:
- * - NEXT_PUBLIC_POSTHOG_KEY: PostHog API key
- * - NEXT_PUBLIC_POSTHOG_HOST: PostHog host URL
+ *
+ * Wraps the official PostHog React provider. Tracking runs when key and host are set and either:
+ * - `NODE_ENV === 'production'` (e.g. `next start` / deployed), or
+ * - `NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV=true` (local `next dev` only — opt-in).
+ *
+ * Environment variables:
+ * - NEXT_PUBLIC_POSTHOG_KEY
+ * - NEXT_PUBLIC_POSTHOG_HOST
+ * - NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV (optional; default off)
  */
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
-  // Get PostHog configuration
   const posthogKey = config.analytics.posthog.key;
   const posthogHost = config.analytics.posthog.host;
-  const isProduction = config.env.isProduction;
-
-  // Only initialize PostHog if we have the required config and we're in production
-  const shouldTrack = isProduction && posthogKey && posthogHost;
+  const shouldTrack = posthogShouldTrack();
 
   useEffect(() => {
     if (!shouldTrack) {
-      console.log('[PostHog] Tracking disabled (not in production or missing config)');
+      console.log(
+        '[PostHog] Tracking disabled (missing key/host, or dev without NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV=true)',
+      );
       return;
     }
 
-    // Initialize PostHog for production
+    if (!posthogKey || !posthogHost) return;
+
     if (typeof window !== 'undefined' && !posthog.__loaded) {
       posthog.init(posthogKey, {
         api_host: posthogHost,
@@ -45,7 +54,11 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         },
       });
 
-      console.log('[PostHog] Initialized in production mode');
+      console.log(
+        config.env.isProduction
+          ? '[PostHog] Initialized in production mode'
+          : '[PostHog] Initialized in development (NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV)',
+      );
     }
   }, [shouldTrack, posthogKey, posthogHost]);
 
@@ -134,44 +147,40 @@ function PostHogPageview() {
  */
 
 /**
- * Track a custom event
- * Will only send events in production
+ * Track a custom event when PostHog is enabled (production or dev opt-in).
  */
 export function trackEvent(eventName: string, properties?: Record<string, unknown>) {
-  if (typeof window !== 'undefined' && posthog.__loaded && config.env.isProduction) {
+  if (typeof window !== 'undefined' && posthog.__loaded && posthogShouldTrack()) {
     posthog.capture(eventName, properties);
     console.log('[PostHog] Event tracked:', eventName, properties);
   }
 }
 
 /**
- * Identify a user
- * Will only send in production
+ * Identify a user when PostHog is enabled (production or dev opt-in).
  */
 export function identifyUser(userId: string, properties?: Record<string, unknown>) {
-  if (typeof window !== 'undefined' && posthog.__loaded && config.env.isProduction) {
+  if (typeof window !== 'undefined' && posthog.__loaded && posthogShouldTrack()) {
     posthog.identify(userId, properties);
     console.log('[PostHog] User identified:', userId);
   }
 }
 
 /**
- * Reset the user session (useful for logout)
- * Will only send in production
+ * Reset the user session (useful for logout) when PostHog is enabled.
  */
 export function resetUser() {
-  if (typeof window !== 'undefined' && posthog.__loaded && config.env.isProduction) {
+  if (typeof window !== 'undefined' && posthog.__loaded && posthogShouldTrack()) {
     posthog.reset();
     console.log('[PostHog] User session reset');
   }
 }
 
 /**
- * Set user properties
- * Will only send in production
+ * Set user properties when PostHog is enabled.
  */
 export function setUserProperties(properties: Record<string, unknown>) {
-  if (typeof window !== 'undefined' && posthog.__loaded && config.env.isProduction) {
+  if (typeof window !== 'undefined' && posthog.__loaded && posthogShouldTrack()) {
     posthog.setPersonProperties(properties);
     console.log('[PostHog] User properties set:', properties);
   }
@@ -179,12 +188,12 @@ export function setUserProperties(properties: Record<string, unknown>) {
 
 /**
  * Get the PostHog instance for advanced usage
- * Returns null if not loaded or not in production
- * 
+ * Returns null if not loaded or tracking is disabled (see posthogShouldTrack).
+ *
  * For React components, prefer using the usePostHog() hook from 'posthog-js/react'
  */
 export function getPostHog() {
-  if (typeof window !== 'undefined' && posthog.__loaded && config.env.isProduction) {
+  if (typeof window !== 'undefined' && posthog.__loaded && posthogShouldTrack()) {
     return posthog;
   }
   return null;
