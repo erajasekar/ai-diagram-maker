@@ -236,13 +236,13 @@ export default function EvalPage() {
           ))}
         </div>
 
-        <div className="p-3 border-t flex flex-col gap-2">
+        <div className="p-3 border-t flex flex-col gap-2 flex-shrink-0">
           <div className="flex gap-2">
             <Textarea
               placeholder="Add a test prompt..."
               value={newPrompt}
               onChange={(e) => setNewPrompt(e.target.value)}
-              className="text-xs min-h-[60px] resize-none"
+              className="text-xs min-h-[60px] max-h-[120px] overflow-y-auto resize-none"
               onKeyDown={(e) => { if (e.key === "Enter" && e.metaKey) addPrompt(); }}
             />
           </div>
