@@ -99,9 +99,10 @@ export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
       skipBeacon: true,
     },
     {
-      target: "#onboarding-fullscreen",
-      title: "Fullscreen",
-      content: "Focus on the diagram for presenting, reviewing, or exporting.",
+      target: "#onboarding-canvas-zoom-controls",
+      title: "Zoom & fullscreen",
+      content:
+        "These controls adjust the canvas: zoom in, zoom out, fit to page, and reset zoom. The eye icon opens fullscreen so you can focus on the diagram for presenting, reviewing, or exporting.",
       placement: "bottom",
       skipBeacon: true,
     },
