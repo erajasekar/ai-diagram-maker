@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import posthog from 'posthog-js';
 import { PostHogProvider as PHProvider } from 'posthog-js/react';
 import { config } from '@/lib/config';
+import { createClient } from '@/lib/supabase/client';
 
 /**
  * PostHog Analytics Provider Wrapper
@@ -47,6 +48,41 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       console.log('[PostHog] Initialized in production mode');
     }
   }, [shouldTrack, posthogKey, posthogHost]);
+
+  // Link PostHog person to Supabase auth user id (same as Users.id in the database)
+  useEffect(() => {
+    if (!shouldTrack) return;
+
+    const supabase = createClient();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        posthog.reset();
+        return;
+      }
+
+      const user = session?.user;
+      if (
+        !user ||
+        !posthog.__loaded ||
+        (event !== 'SIGNED_IN' &&
+          event !== 'INITIAL_SESSION' &&
+          event !== 'USER_UPDATED')
+      ) {
+        return;
+      }
+
+      const { id, email, user_metadata } = user;
+      posthog.identify(id, {
+        email,
+        name: user_metadata?.full_name ?? user_metadata?.name,
+      });
+      console.log('[PostHog] User identified from auth:', id);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [shouldTrack]);
 
   // If not tracking, just return children without PostHog provider
   if (!shouldTrack) {
