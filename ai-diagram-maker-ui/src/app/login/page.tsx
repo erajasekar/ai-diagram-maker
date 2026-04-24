@@ -126,6 +126,8 @@ export default function LoginPage() {
             </button>
           </div>
 
+          {/*
+            Email (magic link) sign-in — UI disabled for now; state + handleEmailSignIn kept below for easy restore.
           <div className="my-4 flex items-center" aria-hidden="true">
             <div className="h-px flex-1 bg-gray-200" />
             <span className="px-3 text-xs font-medium uppercase tracking-wide text-gray-400">or</span>
@@ -162,6 +164,7 @@ export default function LoginPage() {
           {emailError && (
             <p className="mb-4 text-sm text-red-600">{emailError}</p>
           )}
+          */}
 
           <div className="mt-6 text-center">
             <p className="text-xs text-gray-500">
