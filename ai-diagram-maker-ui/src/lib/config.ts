@@ -57,6 +57,8 @@ interface EnvironmentConfig {
   NEXT_PUBLIC_GTM_ID?: string;
   NEXT_PUBLIC_POSTHOG_KEY?: string;
   NEXT_PUBLIC_POSTHOG_HOST?: string;
+  /** When true, PostHog initializes under `next dev` if key and host are set (opt-in; default off). */
+  NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV: boolean;
 
   // Loops Configuration
   LOOPS_API_KEY?: string;
@@ -171,6 +173,7 @@ function loadConfig(): EnvironmentConfig {
       NEXT_PUBLIC_GTM_ID: undefined,
       NEXT_PUBLIC_POSTHOG_KEY: undefined,
       NEXT_PUBLIC_POSTHOG_HOST: undefined,
+      NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV: false,
 
       // Loops (build-time placeholders)
       LOOPS_API_KEY: undefined,
@@ -268,6 +271,10 @@ function loadConfig(): EnvironmentConfig {
     NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
     NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
     NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV: parseBoolean(
+      process.env.NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV,
+      false,
+    ),
 
     // Loops Configuration
     LOOPS_API_KEY: process.env.LOOPS_API_KEY,
@@ -514,6 +521,7 @@ class ConfigProxy {
       posthog: {
         key: cfg.NEXT_PUBLIC_POSTHOG_KEY,
         host: cfg.NEXT_PUBLIC_POSTHOG_HOST,
+        enableInDev: cfg.NEXT_PUBLIC_POSTHOG_ENABLE_IN_DEV,
       },
     };
   }
