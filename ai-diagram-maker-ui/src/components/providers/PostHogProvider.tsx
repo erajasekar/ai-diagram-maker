@@ -126,11 +126,11 @@ function PostHogPageview() {
       if (searchParams && searchParams.toString()) {
         url = url + `?${searchParams.toString()}`;
       }
-      
+
       posthog.capture('$pageview', {
         $current_url: url,
       });
-      
+
       console.log('[PostHog] Pageview tracked:', url);
     }
   }, [pathname, searchParams]);
