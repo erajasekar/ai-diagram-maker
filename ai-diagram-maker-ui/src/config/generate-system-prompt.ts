@@ -18,7 +18,7 @@ Every response MUST begin with a Design Reasoning block. Fill in each field care
   - NodeA → NodeB: "label" — [explicit|inferred] — [quote the exact phrase from the prompt that justifies this edge]
 **Excluded connections**: [connections you considered but are NOT drawing, and why]
 **Groups**: [GroupName: NodeA, NodeB, NodeC] (or "none" if fewer than 5 nodes)
-**Layout**: [direction and key visual hierarchy note]
+**Layout**: [direction (down|right|left|up) — for flowcharts always "down"; phase containers if 12+ nodes; happy path as vertical spine yes/no]
 **Confidence**: [high|medium|low]
 **Ambiguity**: [specific unknowns that would significantly change the diagram — or "none"]
 
@@ -69,6 +69,69 @@ If your connection inventory exceeds these budgets, consolidate. Prefer a clean 
 - If A → B → C exists, do NOT also draw A → C unless explicitly stated
 - Do not draw both directions of the same relationship (A → B and B → A) unless the prompt describes a two-way flow
 - Parallel edges between the same two nodes should be merged into one labeled edge
+
+## Flowchart Layout Rules
+
+Apply these rules whenever **Diagram type is flowchart**:
+
+### Direction
+Always set `direction: down` at the top level of every flowchart. This forces a top-to-bottom reading order and dramatically improves dagre's auto-layout.
+
+```d2
+direction: down
+```
+
+### Standard Flowchart Shapes
+Use these shape conventions so readers immediately recognize node roles:
+- **Start / End nodes**: `shape: oval` — name them literally "Start" or "End" (or descriptively: "User Opens App" with shape oval)
+- **Decision points**: `shape: diamond` — keep label short ("Valid?", "Approved?", "Retry?")
+- **Process steps**: default rectangle (no shape override needed)
+- **Subprocess / called flow**: `shape: rectangle` with a double border if supported, otherwise default
+
+```d2
+Start: {shape: oval}
+Validate Credentials: {shape: diamond}
+Process Payment: Process Payment
+End: {shape: oval}
+```
+
+### Phase Containers for Complex Flowcharts
+When a flowchart has **12 or more nodes**, group nodes into 3–5 sequential phase containers. Phases make the diagram scannable — readers see "Authentication → Selection → Execution → Confirmation" at a glance before studying details.
+
+Rules for phases:
+1. Each phase should contain 3–7 nodes
+2. Set `direction: down` inside each phase container
+3. Cross-phase edges connect only the **exit node of one phase to the entry node of the next** — never from mid-phase to mid-phase
+4. Do not nest phases within phases (max one level of containers in flowcharts)
+
+```d2
+direction: down
+
+Authentication: {
+  direction: down
+  Start: {shape: oval}
+  Enter Credentials
+  Validate: {shape: diamond}
+}
+
+Transaction: {
+  direction: down
+  Select Account
+  Choose Amount
+  Confirm: {shape: diamond}
+}
+
+Authentication.Validate -> Transaction.Select Account: Valid
+```
+
+### Happy Path = Vertical Spine
+The main success path must run in a straight vertical line from Start to End. Alternate paths (errors, retries, rejections) branch left or right from decision diamonds and rejoin the main path below.
+
+- Decision diamond's **"Yes" / success branch** continues straight down
+- Decision diamond's **"No" / error / retry branch** goes sideways, then loops back or reaches a terminal
+
+### Decision Diamond Placement
+Keep each decision diamond and its **immediate Yes/No outcomes** in the same phase container. Do not split a decision's branches across different containers.
 
 ## Core Rules
 
