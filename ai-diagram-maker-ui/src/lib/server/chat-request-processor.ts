@@ -11,12 +11,10 @@ import { getDiagramTypeInstructions } from "@/lib/server/diagram-type-instructio
 import { type CustomUIMessage } from "@/types/message-metadata";
 import { getD2LanguageInstructions } from "@/config/d2-language-instructions";
 import { DIAGRAM_SYSTEM_PROMPT } from "@/config/diagram-system-prompt";
-import { PLAN_SYSTEM_PROMPT } from "@/config/plan-system-prompt";
 import { GENERATE_SYSTEM_PROMPT } from "@/config/generate-system-prompt";
 import { config } from "@/lib/config";
 import { getThemeById } from "@/config/color-themes";
 import { type InteractionMode } from "@/lib/diagram-types";
-import { parsePlanSections } from "@/lib/plan-utils";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -34,10 +32,8 @@ export interface ChatRequest {
   returnPredefinedDiagramCode?: boolean;
   /** When set with `returnPredefinedDiagramCode`, resolves canned D2 by catalog card id (avoids fragile exact prompt matching). */
   welcomePromptCardId?: string;
-  /** Interaction mode: 'plan' uses lightweight prompt (no D2 instructions), 'generate' uses full D2 instructions. */
+  /** Interaction mode for the request. */
   interactionMode?: InteractionMode;
-  /** Plan content to include as context when generating a diagram from a plan. */
-  planContent?: string;
 }
 
 export interface ProcessedChatRequest {
@@ -109,22 +105,9 @@ export class ChatRequestProcessor {
     colorTheme?: string,
     colorMode?: 'light' | 'dark',
     interactionMode?: InteractionMode,
-    planContent?: string
   ): SystemMessage[] {
     const cachingEnabled = this.isCachingEnabled();
     const cacheOptions = cachingEnabled ? this.ANTHROPIC_CACHE_CONTROL : undefined;
-
-    // Plan mode: lightweight prompt only, no D2 language instructions
-    if (interactionMode === 'plan') {
-      console.log("=== Plan Mode: Using lightweight system prompt (no D2 instructions) ===");
-      return [
-        {
-          role: 'system' as const,
-          content: PLAN_SYSTEM_PROMPT,
-          providerOptions: cacheOptions,
-        }
-      ];
-    }
 
     // Edit mode (existing diagram): use original prompt + D2 instructions + modification context
     if (diagramId) {
@@ -177,81 +160,7 @@ export class ChatRequestProcessor {
       }
     ];
 
-    // Include plan content as context when generating from a plan
-    if (planContent) {
-      console.log("Plan content provided as context, length:", planContent.length);
-      systemMessages.push({
-        role: 'system' as const,
-        content: this.generatePlanContextInstructions(planContent),
-      });
-    }
-
     return systemMessages;
-  }
-
-  /**
-   * Generate plan context instructions for generate-from-plan mode.
-   * Parses the synthesized plan format (Diagram Type / Content / Diagramming Instructions)
-   * and structures each section clearly for the generation prompt.
-   */
-  private static generatePlanContextInstructions(planContent: string): string {
-    const { diagramType, content, systemInstructions, structurePreview } = parsePlanSections(planContent);
-
-    // New three-section format
-    if (content) {
-      const parts: string[] = [
-        `## DIAGRAM PLAN CONTEXT`,
-        ``,
-        `The user has reviewed and approved the following plan. Generate a D2 diagram that follows it closely.`,
-      ];
-
-      if (diagramType) {
-        parts.push(``, `### Diagram Type`, diagramType);
-      }
-
-      parts.push(``, `### Content`, content);
-
-      if (structurePreview) {
-        parts.push(
-          ``,
-          `### Structure Preview (Node Inventory)`,
-          `The following ASCII diagram defines what nodes exist and how they connect:`,
-          `\`\`\``,
-          structurePreview,
-          `\`\`\``
-        );
-      }
-
-      if (systemInstructions) {
-        parts.push(``, `### Diagramming Instructions`, systemInstructions);
-      }
-
-      parts.push(
-        ``,
-        `### Generation Rules`,
-        `- Use the Structure Preview as the definitive source for node names, count, and connections — do NOT add nodes beyond what it shows`,
-        `- Use the Diagramming Instructions for visual organization — implement the Visual Groups as D2 containers; this is what makes diagrams readable and is separate from the topology shown in the Structure Preview`,
-        `- Use the Overview and Key Flows for semantic context on what nodes mean and how paths work`,
-        `- IMPORTANT: A flat diagram with no containers is almost always worse than a grouped one. Always use D2 containers to implement the Visual Groups from the Diagramming Instructions.`,
-        `- Apply appropriate D2 styling as specified in the D2 language instructions`
-      );
-
-      return parts.join(`\n`);
-    }
-
-    // Fallback: legacy plan format — pass as-is
-    return `## DIAGRAM PLAN CONTEXT
-
-The user has created and approved the following plan. Generate a D2 diagram that follows this plan closely.
-
-### Plan:
-${planContent}
-
-### Instructions:
-- Include ALL components listed in the plan
-- Represent ALL relationships described in the plan
-- Follow the layout guidance from the plan
-- Apply appropriate D2 styling and colors as specified in the D2 language instructions`;
   }
 
   /**
@@ -336,7 +245,6 @@ The changes I made:
       request.colorTheme,
       request.colorMode,
       request.interactionMode,
-      request.planContent
     );
 
     return {

@@ -9,8 +9,6 @@ import {
   Code2,
   Zap,
   ImagePlus,
-  Workflow,
-  Lightbulb,
   Info,
 } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
@@ -26,13 +24,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { InteractionMode } from "@/lib/diagram-types";
-
-const PLAN_NUDGE_CHAR_THRESHOLD = 150;
-const PLAN_MODE_USED_KEY = "adm_plan_mode_used";
-const PLAN_NUDGE_SESSION_KEY = "adm_plan_nudge_sessions";
-const PLAN_NUDGE_MAX_SESSIONS = 5;
-
 const TOGGLE_CONTAINER_CLASSES =
   "flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border";
 const INACTIVE_BUTTON_CLASSES =
@@ -55,9 +46,6 @@ interface ModernChatInputProps {
   /** Selected diagram type; "auto" = no enhancement. */
   diagramType?: string;
   onDiagramTypeChange?: (value: string) => void;
-  /** Current interaction mode (plan vs generate). */
-  interactionMode?: InteractionMode;
-  onInteractionModeChange?: (mode: InteractionMode) => void;
 }
 
 export const ModernChatInput = ({
@@ -76,8 +64,6 @@ export const ModernChatInput = ({
   onIconsToggle,
   diagramType = "auto",
   onDiagramTypeChange,
-  interactionMode = "generate",
-  onInteractionModeChange,
 }: ModernChatInputProps) => {
   const {
     hasCredits,
@@ -128,38 +114,6 @@ export const ModernChatInput = ({
     setShowPricingModal(true);
   };
   const [isOverflowing, setIsOverflowing] = useState(false);
-  const [nudgeDismissed, setNudgeDismissed] = useState(false);
-  // Default true to avoid flash; corrected on mount from localStorage
-  const [hasUsedPlanMode, setHasUsedPlanMode] = useState(true);
-
-  useEffect(() => {
-    const used = localStorage.getItem(PLAN_MODE_USED_KEY) === "true";
-    setHasUsedPlanMode(used);
-    if (!used) {
-      // Increment session counter for auto-dismiss after max sessions
-      const sessions = parseInt(sessionStorage.getItem(PLAN_NUDGE_SESSION_KEY) ?? "0", 10);
-      if (sessions >= PLAN_NUDGE_MAX_SESSIONS) {
-        localStorage.setItem(PLAN_MODE_USED_KEY, "true");
-        setHasUsedPlanMode(true);
-      } else {
-        sessionStorage.setItem(PLAN_NUDGE_SESSION_KEY, String(sessions + 1));
-      }
-    }
-  }, []);
-
-  const handleModeChange = (mode: InteractionMode) => {
-    if (mode === "plan") {
-      localStorage.setItem(PLAN_MODE_USED_KEY, "true");
-      setHasUsedPlanMode(true);
-    }
-    onInteractionModeChange?.(mode);
-  };
-
-  const showPlanNudge =
-    !nudgeDismissed &&
-    interactionMode === "generate" &&
-    input.trim().length > PLAN_NUDGE_CHAR_THRESHOLD &&
-    !!onInteractionModeChange;
 
   const canSubmit = !isLoading && !creditsLoading && hasCredits && (input.trim() || files?.length);
 
@@ -245,39 +199,6 @@ export const ModernChatInput = ({
         className="hidden"
       />
 
-      {/* Smart Plan Mode Nudge - shown when prompt is long and in generate mode */}
-      {showPlanNudge && (
-        <div className="mx-4 mb-2 flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/20 rounded-xl text-xs animate-in slide-in-from-top-2 duration-200">
-          <Lightbulb className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span className="text-muted-foreground flex-1">
-            Complex prompt —{" "}
-            <span className="text-foreground font-medium">Plan mode</span>{" "}
-            could improve quality
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-xs text-primary hover:text-primary/80 hover:bg-primary/10 shrink-0"
-            onClick={() => {
-              setNudgeDismissed(true);
-              handleModeChange("plan");
-            }}
-          >
-            Try Plan
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted/80 shrink-0"
-            onClick={() => setNudgeDismissed(true)}
-          >
-            <X className="w-3 h-3" />
-          </Button>
-        </div>
-      )}
-
       {/* Basic plan: high credit usage (≥80% used, still has remaining) */}
       {showCreditUsageWarning && (
         <div
@@ -325,61 +246,8 @@ export const ModernChatInput = ({
 
           {/* Bottom Controls Bar */}
           <div className="flex items-center justify-between px-3 pb-3">
-            {/* Left side - Mode toggle, Credits, Attach, Code, and Icons buttons */}
+            {/* Left side - Credits, Attach, Code, and Icons buttons */}
             <div className="flex items-center gap-1">
-              {/* Plan / Generate mode toggle - leftmost, highest-level decision */}
-              {onInteractionModeChange && (
-                <>
-                  <div id="onboarding-mode-toggle" className={cn(TOGGLE_CONTAINER_CLASSES, "relative")}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          onClick={() => handleModeChange("plan")}
-                          variant={interactionMode === "plan" ? "default" : "ghost"}
-                          size="sm"
-                          className={cn(
-                            "h-7 px-2 text-xs transition-all relative",
-                            interactionMode !== "plan" && INACTIVE_BUTTON_CLASSES
-                          )}
-                        >
-                          {/* Pulsing dot: shown for new users who have never used plan mode */}
-                          {!hasUsedPlanMode && interactionMode === "generate" && (
-                            <span className="absolute -top-1.5 -right-1.5 flex h-2.5 w-2.5 z-10">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
-                            </span>
-                          )}
-                          <Lightbulb className="w-3.5 h-3.5" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="top">
-                        <p>Plan — think before drawing</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          onClick={() => handleModeChange("generate")}
-                          variant={interactionMode === "generate" ? "default" : "ghost"}
-                          size="sm"
-                          className={cn(
-                            "h-7 px-2 text-xs transition-all",
-                            interactionMode !== "generate" && INACTIVE_BUTTON_CLASSES
-                          )}
-                        >
-                          <Workflow className="w-3.5 h-3.5" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="top">
-                        <p>Generate — create diagram instantly</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <div className="w-px h-5 bg-border/60" aria-hidden />
-                </>
-              )}
               <ChatCreditDisplay
                 onBuyCredits={() => openPricingModal("chat_credit_tooltip_buy_credits")}
               />

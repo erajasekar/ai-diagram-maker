@@ -2,7 +2,9 @@
 
 import Image from 'next/image';
 import { Streamdown } from "streamdown";
-import { getTextWithoutD2Code, extractTextFromMessageParts, cleanMarkdownArtifacts, hasClarificationQuestions, isPlanGenerationInternalMessage } from '@/lib/diagram-utils';
+import { getTextWithoutD2Code, extractTextFromMessageParts, cleanMarkdownArtifacts, isPlanGenerationInternalMessage } from '@/lib/diagram-utils';
+import { ClarifyingQuestionCard } from './ClarifyingQuestionCard';
+import type { ClarifyingQuestion } from '@/lib/server/ai-tools';
 import { chatMessageComponents } from '@/lib/streamdown-components';
 import { type CustomUIMessage } from '@/types/message-metadata';
 import { MessageMetadata } from './MessageMetadata';
@@ -45,6 +47,8 @@ interface ChatInterfaceProps {
   // Interaction mode (plan vs generate)
   interactionMode?: InteractionMode;
   onInteractionModeChange?: (mode: InteractionMode) => void;
+  /** Called when the user submits answers to a clarifying question card */
+  onClarifyingAnswerSubmit?: (answer: string) => void;
 }
 
 export const ChatInterface = ({
@@ -70,7 +74,23 @@ export const ChatInterface = ({
   onClearTaskProgress,
   interactionMode,
   onInteractionModeChange,
+  onClarifyingAnswerSubmit,
 }: ChatInterfaceProps) => {
+  // Index of the last assistant message that contains a clarifying question tool part
+  const lastQuestionMessageIndex = (() => {
+    const filtered = messages.filter((m) => !isPlanGenerationInternalMessage(m));
+    for (let i = filtered.length - 1; i >= 0; i--) {
+      if (
+        filtered[i].role === 'assistant' &&
+        filtered[i].parts.some(
+          (p: Record<string, unknown>) => p.type === 'tool-ask_clarifying_question'
+        )
+      ) {
+        return i;
+      }
+    }
+    return -1;
+  })();
   return (
     <div className="flex flex-col h-full">
       {/* Messages Area - Scrollable */}
@@ -82,7 +102,7 @@ export const ChatInterface = ({
             showCodeUpload={showCodeUpload}
           />
         )}
-        {messages.filter((message) => !isPlanGenerationInternalMessage(message)).map((message) => (
+        {messages.filter((message) => !isPlanGenerationInternalMessage(message)).map((message, messageIndex) => (
           <div
             key={message.id}
             className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
@@ -136,16 +156,10 @@ export const ChatInterface = ({
                 // This prevents a premature "Show more" button while streaming line-by-line.
                 const containsCodeFence = rawText.includes('```');
 
-                const defaultMaxLength = hasClarificationQuestions(
-                  extractTextFromMessageParts(message.parts)
-                )
-                  ? 10000
-                  : 200;
-
                 return (
                   <CollapsibleText
                     text={rawText}
-                    maxLength={containsCodeFence ? 1_000_000 : defaultMaxLength}
+                    maxLength={containsCodeFence ? 1_000_000 : 200}
                     className="text-sm"
                     variant={message.role === "user" ? "user" : "assistant"}
                     renderContent={(text) => (
@@ -156,6 +170,33 @@ export const ChatInterface = ({
                         {text}
                       </Streamdown>
                     )}
+                  />
+                );
+              })()}
+
+              {/* Render clarifying question cards for assistant messages */}
+              {message.role === 'assistant' && (() => {
+                const toolPart = message.parts.find(
+                  (p: Record<string, unknown>) => p.type === 'tool-ask_clarifying_question'
+                ) as Record<string, unknown> | undefined;
+
+                if (!toolPart) return null;
+
+                const toolData = (toolPart.input ?? toolPart.output ?? toolPart) as {
+                  assessment?: string;
+                  questions?: ClarifyingQuestion[];
+                };
+
+                if (!toolData.assessment || !toolData.questions) return null;
+
+                const isInteractive = messageIndex === lastQuestionMessageIndex && !!onClarifyingAnswerSubmit && !isLoading;
+
+                return (
+                  <ClarifyingQuestionCard
+                    assessment={toolData.assessment}
+                    questions={toolData.questions}
+                    onSubmit={onClarifyingAnswerSubmit ?? (() => {})}
+                    disabled={!isInteractive}
                   />
                 );
               })()}
@@ -194,8 +235,6 @@ export const ChatInterface = ({
           onIconsToggle={onIconsToggle}
           diagramType={diagramType}
           onDiagramTypeChange={onDiagramTypeChange}
-          interactionMode={interactionMode}
-          onInteractionModeChange={onInteractionModeChange}
         />
       </div>
     </div>

@@ -54,16 +54,8 @@ interface UseChatInterfaceProps {
   onColorThemeSet?: (themeId: string) => void;
   /** Selected diagram type for prompt enhancement; "auto" = no enhancement. */
   diagramType?: string;
-  /** Current interaction mode (plan or generate). */
+  /** Current interaction mode. */
   interactionMode?: InteractionMode;
-  /** Plan content to include when generating from a plan. */
-  planContentForGenerate?: string;
-  /** Callback when plan content is received from AI in plan mode. */
-  onPlanContentReceived?: (content: string) => void;
-  /** Callback when plan content is streaming from AI. */
-  onPlanContentStreaming?: (content: string) => void;
-  /** Callback when the LLM signals it wants to generate the diagram from the current plan. */
-  onGenerateFromPlanRequested?: () => void;
 }
 
 interface UseChatInterfaceReturn {
@@ -119,10 +111,6 @@ export const useChatInterface = ({
   onColorThemeSet,
   diagramType = 'auto',
   interactionMode,
-  planContentForGenerate,
-  onPlanContentReceived,
-  onPlanContentStreaming,
-  onGenerateFromPlanRequested,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -211,26 +199,6 @@ export const useChatInterface = ({
     interactionModeRef.current = interactionMode;
   }, [interactionMode]);
 
-  const planContentForGenerateRef = useRef<string | undefined>(planContentForGenerate);
-  useEffect(() => {
-    planContentForGenerateRef.current = planContentForGenerate;
-  }, [planContentForGenerate]);
-
-  const onPlanContentReceivedRef = useRef(onPlanContentReceived);
-  useEffect(() => {
-    onPlanContentReceivedRef.current = onPlanContentReceived;
-  }, [onPlanContentReceived]);
-
-  const onPlanContentStreamingRef = useRef(onPlanContentStreaming);
-  useEffect(() => {
-    onPlanContentStreamingRef.current = onPlanContentStreaming;
-  }, [onPlanContentStreaming]);
-
-  const onGenerateFromPlanRequestedRef = useRef(onGenerateFromPlanRequested);
-  useEffect(() => {
-    onGenerateFromPlanRequestedRef.current = onGenerateFromPlanRequested;
-  }, [onGenerateFromPlanRequested]);
-
   // Tracks the interaction mode actually used for the most recent request,
   // which may differ from interactionModeRef if body overrides were used.
   const lastSentModeRef = useRef<InteractionMode | undefined>(undefined);
@@ -247,86 +215,11 @@ export const useChatInterface = ({
         diagramType:
           diagramTypeRef.current === "auto" ? undefined : diagramTypeRef.current,
         interactionMode: interactionModeRef.current,
-        planContent: planContentForGenerateRef.current,
       }),
     }),
     onFinish: async ({ message }) => {
       // Check if we have streaming D2 code to process
       const fullText = extractTextFromMessageParts(message.parts);
-
-      // Plan mode: forward the plan text to parent without D2 processing
-      if (lastSentModeRef.current === 'plan') {
-        updateTaskStatus('generate', 'completed');
-        onSetStreamingState({
-          isStreamingD2: false,
-          streamingMessageText: "",
-          streamingD2Html: "",
-          isAutoFixingError: false,
-        });
-
-        // Check whether the LLM called the generate_diagram_from_plan tool.
-        // If so, fire the generation callback and skip plan-content forwarding —
-        // we are pivoting out of plan mode into generate mode.
-        const generateRequested = message.parts?.some(
-          (p: Record<string, unknown>) => p.type === 'tool-generate_diagram_from_plan'
-        );
-
-        // Track plan conversation for token usage and credit accounting (always — even if
-        // we're pivoting to generate mode, the plan-round LLM call consumed credits).
-        const metadata = hasMessageMetadata(message) ? message.metadata : undefined;
-        if (metadata && metadata.totalTokens && metadata.totalTokens > 0 && lastUserPromptRef.current) {
-          try {
-            const inputTokens = metadata.inputTokens || 0;
-            const outputTokens = metadata.outputTokens || 0;
-            const cachedInputTokens = metadata.cachedInputTokens || 0;
-            const cacheWriteInputTokens = metadata.cacheWriteInputTokens || 0;
-
-            const creditCalculation = calculateAICredits(
-              metadata.model || 'claude-sonnet-4.5',
-              inputTokens,
-              outputTokens,
-              cachedInputTokens,
-              cacheWriteInputTokens
-            );
-
-            const llmResponseText = fullText ? getTextWithoutD2Code(fullText) : undefined;
-
-            await createConversationAction({
-              diagramId: undefined,
-              workspaceId: currentWorkspaceIdRef?.current,
-              prompt: lastUserPromptRef.current,
-              llmResponse: llmResponseText,
-              conversationType: 'plan',
-              inputTokens,
-              outputTokens,
-              cachedInputTokens,
-              cacheWriteInputTokens,
-              totalTokens: metadata.totalTokens,
-              creditsUsed: creditCalculation.credits,
-              costUsd: metadata.totalCost,
-              modelUsed: metadata.model,
-              processingTime: metadata.executionTime,
-              errorMessage: undefined,
-            });
-          } catch (error) {
-            console.error('Failed to track plan conversation:', error);
-          }
-        }
-
-        if (generateRequested && onGenerateFromPlanRequestedRef.current) {
-          // LLM decided to generate — hand off to the generate flow.
-          // Do NOT forward plan content; the existing planContent state is already
-          // populated from the previous AI response.
-          onGenerateFromPlanRequestedRef.current();
-          return;
-        }
-
-        if (fullText && onPlanContentReceivedRef.current) {
-          onPlanContentReceivedRef.current(fullText);
-        }
-
-        return;
-      }
 
       // Wait for icon enrichment to complete if in progress
       const maxWaitTime = 5000; // 5 seconds max wait
@@ -551,15 +444,6 @@ export const useChatInterface = ({
     // Check if this is different from our last processed text
     if (currentText !== streamingMessageText) {
       setStreamingMessageText(currentText);
-
-      // In plan mode, stream plan text to PlanViewer instead of extracting D2 code
-      if (lastSentModeRef.current === 'plan') {
-        if (currentText && onPlanContentStreamingRef.current) {
-          onPlanContentStreamingRef.current(currentText);
-        }
-        onSetStreamingState({ streamingMessageText: currentText });
-        return;
-      }
 
       if (currentText) {
         const extractedD2Code = extractStreamingD2Code(currentText);

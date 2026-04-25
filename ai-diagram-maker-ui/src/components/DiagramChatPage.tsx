@@ -68,7 +68,6 @@ import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants'
 import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
 import { cn } from '@/lib/utils';
-import { parsePlanSections, buildGenerateFromPlanMessage } from '@/lib/plan-utils';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { OnboardingCoachMarks } from '@/components/onboarding/OnboardingCoachMarks';
@@ -78,9 +77,6 @@ import type { CustomUIMessage } from '@/types/message-metadata';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import { Button } from './ui/button';
 import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
-import { usePlanManager } from '@/hooks/usePlanManager';
-import { PlanViewer } from './canvas/PlanViewer';
-import { PlanViewerToolbar } from './canvas/PlanViewerToolbar';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -289,9 +285,6 @@ function DiagramChatPageInner({
   const currentWorkspaceIdRef = useRef<string>("");
   const lastUserPromptRef = useRef<string>("");
   const appendMessageRef = useRef<((message: { role: "user"; content: string }) => Promise<void>) | null>(null);
-  // Stable ref so useChatInterface can call handleGenerateFromPlan even though the
-  // function is defined later (avoids forward-reference / circular dependency issues).
-  const generateFromPlanRef = useRef<() => void>(() => {});
   const code2PromptMetadataRef = useRef<{
     tokensUsed?: { inputTokens: number; outputTokens: number; totalTokens: number };
     creditsUsed?: number;
@@ -306,10 +299,6 @@ function DiagramChatPageInner({
   });
 
   // Initialize plan manager hook
-  const planManager = usePlanManager({
-    workspaceId: workspaceSelector.currentWorkspace?.id || '',
-  });
-
   // Initialize D2 processor hook with a stable ref-based onAppendMessage
   const d2Processor = useD2CodeProcessor({
     onAppendMessage: useCallback(async (message) => {
@@ -334,7 +323,6 @@ function DiagramChatPageInner({
     colorThemeIdForSaveRef: colorThemeIdForSaveRef,
     layoutEngineRef: layoutEngineRef,
     lookRef: lookRef,
-    planIdRef: planManager.currentPlanIdRef,
   });
 
   const zoomControls = useZoomControls({
@@ -592,34 +580,6 @@ function DiagramChatPageInner({
     }, []),
     diagramType: chatDiagramType,
     interactionMode,
-    planContentForGenerate: interactionMode === 'generate' ? planManager.planContent : undefined,
-    onPlanContentReceived: useCallback((content: string) => {
-      planManager.setPlanFromAIResponse(content);
-      setInteractionMode('plan');
-      // After plan mode completes: show chat (not code) so the reply + task state are visible,
-      // and on mobile/tablet switch to the canvas tab where PlanViewer lives.
-      setViewMode((m) => (m === 'code' ? 'chat' : m));
-      if (isMobileViewport()) {
-        setMobileView('canvas');
-      }
-    }, [
-      planManager.setPlanFromAIResponse,
-      setInteractionMode,
-      setViewMode,
-      setMobileView,
-    ]),
-    onPlanContentStreaming: useCallback((content: string) => {
-      planManager.setStreamingPlanContent(content);
-      planManager.setIsPlanStreaming(true);
-    }, [planManager.setStreamingPlanContent, planManager.setIsPlanStreaming]),
-    // Stable wrapper so this never causes useChatInterface to re-create its ref.
-    // Also clears any stale streaming state so PlanViewer doesn't show the tool-call
-    // response text if the user later switches back to plan view.
-    onGenerateFromPlanRequested: useCallback(() => {
-      planManager.setIsPlanStreaming(false);
-      planManager.setStreamingPlanContent('');
-      generateFromPlanRef.current();
-    }, [planManager.setIsPlanStreaming, planManager.setStreamingPlanContent]),
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -786,10 +746,6 @@ function DiagramChatPageInner({
     // Reset diagram type to auto for new diagram
     setChatDiagramType("auto");
 
-    // Reset plan state and default to plan mode for new diagrams
-    planManager.resetPlan();
-    setInteractionMode('plan');
-
     // Reset layout engine and look to defaults for new diagram
     setSelectedLayoutEngine(DEFAULT_LAYOUT_ENGINE);
     setSelectedLook(DEFAULT_LOOK_MODE);
@@ -805,57 +761,6 @@ function DiagramChatPageInner({
       d2Processor.setLastUserPrompt(prompt);
     }
   }, [d2Processor]);
-
-  // Detect if the last assistant message in plan mode is asking clarifying questions
-  const isClarifyingQuestions = useMemo(() => {
-    if (interactionMode !== 'plan') return false;
-    const lastAssistantMessage = [...chat.messages].reverse().find(m => m.role === 'assistant');
-    if (!lastAssistantMessage?.parts) return false;
-    return lastAssistantMessage.parts.some(
-      (part: Record<string, unknown>) => part.type === 'tool-ask_clarifying_question'
-    );
-  }, [chat.messages, interactionMode]);
-
-  // Handle "Generate Diagram" from plan
-  const handleGenerateFromPlan = useCallback(async () => {
-    const content = planManager.editablePlanContent || planManager.planContent;
-    if (!content) return;
-
-    // Extract diagram type from the synthesized plan (null for legacy plans)
-    const { diagramType } = parsePlanSections(content);
-
-    // Switch UI to generate mode (local state only — DB stays 'draft' until the diagram
-    // save action atomically sets it to 'completed' alongside diagramId)
-    setInteractionMode('generate');
-    planManager.setPlanStatus('generating');
-
-    handleUserPromptTracking('Generate diagram from plan');
-
-    // Build a focused user message from the plan's Content + Diagramming Instructions sections.
-    // Pass interactionMode, planContent, and diagramType as body overrides so they take
-    // effect immediately (React state from setInteractionMode hasn't flushed yet).
-    await chat.append(
-      {
-        role: 'user',
-        content: buildGenerateFromPlanMessage(content),
-      },
-      {
-        bodyOverrides: {
-          interactionMode: 'generate' as const,
-          planContent: content,
-          ...(diagramType ? { diagramType } : {}),
-        },
-      }
-    );
-
-    planManager.setPlanStatus('completed');
-  }, [planManager, chat, handleUserPromptTracking]);
-
-  // Keep the stable ref in sync so useChatInterface can call handleGenerateFromPlan
-  // via onGenerateFromPlanRequested without a circular dependency.
-  useEffect(() => {
-    generateFromPlanRef.current = handleGenerateFromPlan;
-  }, [handleGenerateFromPlan]);
 
   // Handle code upload dialog
   const handleTriggerCodeUpload = useCallback(() => {
@@ -1849,7 +1754,7 @@ function DiagramChatPageInner({
                       taskProgress={chat.taskProgress}
                       onClearTaskProgress={chat.clearTaskProgress}
                       interactionMode={interactionMode}
-                      onInteractionModeChange={setInteractionMode}
+                      onClarifyingAnswerSubmit={chat.appendUserMessage}
                     />
                   </div>
                   <div ref={chatEndRef} />
@@ -1868,34 +1773,8 @@ function DiagramChatPageInner({
               )}
             </div>
 
-            {/* Right Panel - Canvas View or Plan View */}
+            {/* Right Panel - Canvas View */}
             <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'} relative`}>
-              {/* Show PlanViewer when in plan mode */}
-              {interactionMode === 'plan' ? (
-                <>
-                  <PlanViewerToolbar
-                    planStatus={planManager.planStatus}
-                    isEditing={planManager.isEditingPlan}
-                    isDirty={planManager.isPlanDirty}
-                    isSaving={planManager.isPlanSaving}
-                    hasPlanContent={!!planManager.planContent}
-                    isStreaming={planManager.isPlanStreaming}
-                    isClarifyingQuestions={isClarifyingQuestions}
-                    onStartEditing={planManager.startEditing}
-                    onSaveEditing={planManager.saveEditing}
-                    onCancelEditing={planManager.cancelEditing}
-                    onGenerate={handleGenerateFromPlan}
-                  />
-                  <PlanViewer
-                    planContent={planManager.planContent}
-                    editablePlanContent={planManager.editablePlanContent}
-                    streamingPlanContent={planManager.streamingPlanContent}
-                    isStreaming={planManager.isPlanStreaming}
-                    isEditing={planManager.isEditingPlan}
-                    onContentChange={planManager.updatePlanLocally}
-                  />
-                </>
-              ) : (
               <>
               <DiagramCanvasHeader
                 currentD2Code={d2Processor.currentD2Code}
@@ -2135,7 +2014,6 @@ function DiagramChatPageInner({
                   />
                 )}
               </>
-              )}
             </div>
 
           </div>

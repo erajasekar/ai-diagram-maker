@@ -14,7 +14,6 @@ export async function POST(req: Request) {
     returnPredefinedDiagramCode,
     welcomePromptCardId,
     interactionMode,
-    planContent,
   }: {
     messages: CustomUIMessage[];
     diagramId?: string;
@@ -26,7 +25,6 @@ export async function POST(req: Request) {
     returnPredefinedDiagramCode?: boolean;
     welcomePromptCardId?: string;
     interactionMode?: InteractionMode;
-    planContent?: string;
   } = await req.json();
 
   return processChatRequest({
@@ -43,6 +41,5 @@ export async function POST(req: Request) {
         ? welcomePromptCardId.trim()
         : undefined,
     interactionMode,
-    planContent,
   });
 }
