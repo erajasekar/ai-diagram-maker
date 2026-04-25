@@ -199,10 +199,6 @@ export const useChatInterface = ({
     interactionModeRef.current = interactionMode;
   }, [interactionMode]);
 
-  // Tracks the interaction mode actually used for the most recent request,
-  // which may differ from interactionModeRef if body overrides were used.
-  const lastSentModeRef = useRef<InteractionMode | undefined>(undefined);
-
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -518,15 +514,11 @@ export const useChatInterface = ({
       uploadedFilesRef.current = { hasImages, hasDocuments, fileTypes };
     }
 
-    // Record the mode for this request so onFinish/streaming use the correct one
-    lastSentModeRef.current = interactionModeRef.current;
-
-    const isPlanMode = lastSentModeRef.current === 'plan';
     const tasks: TaskStage[] = [
-      { id: 'generate', label: isPlanMode ? 'Creating plan...' : 'Generating diagram...', status: 'in-progress' }
+      { id: 'generate', label: 'Generating diagram...', status: 'in-progress' }
     ];
 
-    if (!isPlanMode && readIconsEnabled()) {
+    if (readIconsEnabled()) {
       tasks.push({ id: 'icons', label: 'Adding icons...', status: 'pending' });
     }
 
@@ -558,15 +550,11 @@ export const useChatInterface = ({
     ) => {
       // Body overrides take precedence over refs (avoids stale-state issues
       // when the caller sets React state and calls append in the same tick).
-      const effectiveMode = (options?.bodyOverrides?.interactionMode as InteractionMode | undefined) ?? interactionModeRef.current;
-      lastSentModeRef.current = effectiveMode;
-      const isPlanMode = effectiveMode === 'plan';
-
       const tasks: TaskStage[] = [
-        { id: "generate", label: isPlanMode ? "Creating plan..." : "Generating diagram...", status: "in-progress" },
+        { id: "generate", label: "Generating diagram...", status: "in-progress" },
       ];
 
-      if (!isPlanMode && readIconsEnabled()) {
+      if (readIconsEnabled()) {
         tasks.push({ id: "icons", label: "Adding icons...", status: "pending" });
       }
 

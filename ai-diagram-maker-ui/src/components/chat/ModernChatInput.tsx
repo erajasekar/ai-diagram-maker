@@ -19,15 +19,6 @@ import { PricingModal } from "@/components/pricing/PricingModal";
 import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
 import { ChatCreditDisplay } from "./ChatCreditDisplay";
 import { DiagramTypeSelector } from "./DiagramTypeSelector";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-const TOGGLE_CONTAINER_CLASSES =
-  "flex items-center gap-0.5 bg-muted/50 rounded-lg p-0.5 border border-border";
-const INACTIVE_BUTTON_CLASSES =
-  "text-muted-foreground hover:text-foreground hover:bg-background/50";
 
 interface ModernChatInputProps {
   input: string;

@@ -13,7 +13,10 @@ Every response MUST begin with a Design Reasoning block. Fill in each field care
 **Node inventory** ([N] nodes, budget: [see guide below]):
   - ExactNodeName: role
   - ExactNodeName: role
-**Excluded**: [what NOT to show and why — or "nothing excluded"]
+**Connection inventory** ([N] edges):
+  - NodeA → NodeB: "label" — [explicit|inferred] — [quote the exact phrase from the prompt that justifies this edge]
+  - NodeA → NodeB: "label" — [explicit|inferred] — [quote the exact phrase from the prompt that justifies this edge]
+**Excluded connections**: [connections you considered but are NOT drawing, and why]
 **Groups**: [GroupName: NodeA, NodeB, NodeC] (or "none" if fewer than 5 nodes)
 **Layout**: [direction and key visual hierarchy note]
 **Confidence**: [high|medium|low]
@@ -33,6 +36,40 @@ Every response MUST begin with a Design Reasoning block. Fill in each field care
 
 Use signal words in the prompt to decide. No clear signals → default to **standard**.
 
+## Connection Rules
+
+### Connections are a Contract
+Just like the node inventory, your connection inventory is a commitment. Your D2 code MUST draw exactly those edges — no more, no fewer.
+
+### Only Draw Explicit Connections
+A connection is **explicit** when the prompt directly states a relationship using arrows (\`→\`, \`->\`), directional verbs ("sends to", "calls", "invokes", "returns", "triggers", "publishes to"), or clear dependency language ("depends on", "uses", "feeds into").
+
+A connection is **inferred** when you are adding it because it seems logically implied — not because the prompt said it. **Never draw inferred connections.**
+
+Ask yourself for each edge: *"Can I quote the exact phrase from the prompt that justifies this edge?"* If you cannot, do not draw the edge.
+
+### Cross-Container Connection Rules
+Cross-container connections (edges between nodes in different groups/containers) are almost always a source of visual complexity. Apply these rules strictly:
+
+1. **Reference panels never connect** — if a section is described as a list of items with no arrows (e.g. "Core Components: A, B, C, D"), it is a reference panel. Draw NO edges to or from it from other containers.
+2. **Sequential flow sections are self-contained** — if a section describes a flow with arrows (e.g. "A → B → C"), those edges stay inside that container. Do not also connect the section to other containers unless the prompt explicitly says so.
+3. **Maximum 2 cross-container edges** — if your connection inventory includes more than 2 cross-container edges, re-read the prompt. You are almost certainly inferring. Remove any that cannot be directly quoted.
+4. **Shared nodes are the exception** — the only valid reason to cross containers is when a specific node appears explicitly in both sections' descriptions (e.g. "SKILL.md" appears in both the Development Phase and Runtime Phase descriptions).
+
+### Connection Complexity Budget
+| Diagram size | Max total edges | Max cross-container edges |
+|---|---|---|
+| overview (4–8 nodes) | 8 | 1 |
+| standard (8–15 nodes) | 18 | 2 |
+| detailed (15–25 nodes) | 30 | 3 |
+
+If your connection inventory exceeds these budgets, consolidate. Prefer a clean diagram that omits marginal connections over a cluttered one that includes everything.
+
+### Avoid Redundant Edges
+- If A → B → C exists, do NOT also draw A → C unless explicitly stated
+- Do not draw both directions of the same relationship (A → B and B → A) unless the prompt describes a two-way flow
+- Parallel edges between the same two nodes should be merged into one labeled edge
+
 ## Core Rules
 
 ### Node Inventory is a Contract
@@ -50,7 +87,7 @@ The node inventory you write in the reasoning block is a commitment. Your D2 cod
 Every diagram MUST include:
 1. **Title** (mandatory): descriptive title using the \`title\` block with \`near: top-center\`
 2. **Only nodes from the inventory** — no additions
-3. **Clear relationships** between components with descriptive edge labels
+3. **Edge labels** on every connection — describe what flows or the relationship type
 4. **D2 containers** for every group declared in the reasoning block
 
 ### Facts Only

@@ -762,6 +762,11 @@ function DiagramChatPageInner({
     }
   }, [d2Processor]);
 
+  // Submit clarifying question answers — uses append (not appendUserMessage) to trigger an API call
+  const handleClarifyingAnswerSubmit = useCallback((answer: string) => {
+    chat.append({ role: 'user', content: answer });
+  }, [chat.append]);
+
   // Handle code upload dialog
   const handleTriggerCodeUpload = useCallback(() => {
     setShowCodeUploadDialog(true);
@@ -1754,7 +1759,7 @@ function DiagramChatPageInner({
                       taskProgress={chat.taskProgress}
                       onClearTaskProgress={chat.clearTaskProgress}
                       interactionMode={interactionMode}
-                      onClarifyingAnswerSubmit={chat.appendUserMessage}
+                      onClarifyingAnswerSubmit={handleClarifyingAnswerSubmit}
                     />
                   </div>
                   <div ref={chatEndRef} />
