@@ -41,7 +41,7 @@ export const ClarifyingQuestionCard = ({
             <p className="text-xs text-muted-foreground/80">{q.why}</p>
           )}
           <div className="flex flex-wrap gap-2">
-            {q.choices.map((choice) => {
+            {(q.choices ?? []).map((choice) => {
               const isSelected = selections[qi] === choice.id;
               return (
                 <button

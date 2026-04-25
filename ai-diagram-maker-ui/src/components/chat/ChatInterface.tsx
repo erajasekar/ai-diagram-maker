@@ -182,12 +182,13 @@ export const ChatInterface = ({
 
                 if (!toolPart) return null;
 
-                const toolData = (toolPart.input ?? toolPart.output ?? toolPart) as {
+                // AI SDK stores tool call args in 'args' and execute() result in 'result'
+                const toolData = (toolPart.args ?? toolPart.result ?? toolPart.input ?? toolPart.output ?? {}) as {
                   assessment?: string;
                   questions?: ClarifyingQuestion[];
                 };
 
-                if (!toolData.assessment || !toolData.questions) return null;
+                if (!toolData.assessment || !Array.isArray(toolData.questions) || toolData.questions.length === 0) return null;
 
                 const isInteractive = messageIndex === lastQuestionMessageIndex && !!onClarifyingAnswerSubmit && !isLoading;
 
