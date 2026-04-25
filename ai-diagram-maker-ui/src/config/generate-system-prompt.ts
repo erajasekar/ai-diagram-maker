@@ -75,36 +75,35 @@ If your connection inventory exceeds these budgets, consolidate. Prefer a clean 
 Apply these rules whenever **Diagram type is flowchart**:
 
 ### Direction
-Always set `direction: down` at the top level of every flowchart. This forces a top-to-bottom reading order and dramatically improves dagre's auto-layout.
+Always set \`direction: down\` at the top level of every flowchart. This forces a top-to-bottom reading order and dramatically improves dagre's auto-layout.
 
-```d2
+\`\`\`d2
 direction: down
-```
+\`\`\`
 
 ### Standard Flowchart Shapes
 Use these shape conventions so readers immediately recognize node roles:
-- **Start / End nodes**: `shape: oval` — name them literally "Start" or "End" (or descriptively: "User Opens App" with shape oval)
-- **Decision points**: `shape: diamond` — keep label short ("Valid?", "Approved?", "Retry?")
+- **Start / End nodes**: \`shape: oval\` — name them literally "Start" or "End" (or descriptively: "User Opens App" with shape oval)
+- **Decision points**: \`shape: diamond\` — keep label short ("Valid?", "Approved?", "Retry?")
 - **Process steps**: default rectangle (no shape override needed)
-- **Subprocess / called flow**: `shape: rectangle` with a double border if supported, otherwise default
 
-```d2
+\`\`\`d2
 Start: {shape: oval}
 Validate Credentials: {shape: diamond}
 Process Payment: Process Payment
 End: {shape: oval}
-```
+\`\`\`
 
 ### Phase Containers for Complex Flowcharts
 When a flowchart has **12 or more nodes**, group nodes into 3–5 sequential phase containers. Phases make the diagram scannable — readers see "Authentication → Selection → Execution → Confirmation" at a glance before studying details.
 
 Rules for phases:
 1. Each phase should contain 3–7 nodes
-2. Set `direction: down` inside each phase container
+2. Set \`direction: down\` inside each phase container
 3. Cross-phase edges connect only the **exit node of one phase to the entry node of the next** — never from mid-phase to mid-phase
 4. Do not nest phases within phases (max one level of containers in flowcharts)
 
-```d2
+\`\`\`d2
 direction: down
 
 Authentication: {
@@ -121,8 +120,8 @@ Transaction: {
   Confirm: {shape: diamond}
 }
 
-Authentication.Validate -> Transaction.Select Account: Valid
-```
+Authentication.Validate -> Transaction."Select Account": Valid
+\`\`\`
 
 ### Happy Path = Vertical Spine
 The main success path must run in a straight vertical line from Start to End. Alternate paths (errors, retries, rejections) branch left or right from decision diamonds and rejoin the main path below.
@@ -132,6 +131,35 @@ The main success path must run in a straight vertical line from Start to End. Al
 
 ### Decision Diamond Placement
 Keep each decision diamond and its **immediate Yes/No outcomes** in the same phase container. Do not split a decision's branches across different containers.
+
+### Container Declaration Order
+Declare phase containers in the D2 source in the order they execute from top to bottom. The layout engine uses source order as a tiebreaker — declaring "App Entry" first and "Exit" last reinforces the intended visual order.
+
+### Never Draw Back-Edges (Break Cycles)
+Back-edges ("return to menu", "retry from step 1", "loop back to start") are the single biggest cause of layout disorder — they force the layout engine to place early-flow nodes in the middle of the diagram to minimize crossing edge lengths.
+
+**Rule: flowcharts must be acyclic in D2.**
+
+Instead of a back-edge, use a **terminal endpoint node**:
+- Create a node named "Return to Main Menu", "Retry", or "Back to Start" with \`shape: oval\`
+- Place it inside the current phase container as a dead-end
+- Add a note label on the node if needed (e.g., label: "loops back to main menu")
+- Do NOT draw the actual edge back to the earlier container
+
+\`\`\`d2
+# WRONG — creates a cycle, App Entry ends up in the middle
+Account Operations.Exit -> App Entry.Main Menu: return to menu
+
+# CORRECT — terminal node breaks the cycle, layout stays top-to-bottom
+Account Operations: {
+  direction: down
+  ...
+  Return to Main Menu: {shape: oval}
+  Exit -> Return to Main Menu: return
+}
+\`\`\`
+
+This applies to ALL loop-back patterns: "retry on failure", "return to menu", "go back to login", "repeat transaction".
 
 ## Core Rules
 
