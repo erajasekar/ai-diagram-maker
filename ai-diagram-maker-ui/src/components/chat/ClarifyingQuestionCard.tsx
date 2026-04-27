@@ -82,18 +82,21 @@ export const ClarifyingQuestionCard = ({
       if (!choice) return;
 
       if (choiceNeedsFreeText(choice)) {
+        if (freeTextChoice?.id === choice.id) return;
         setFreeTextChoice(choice);
         setFreeTextValue("");
         return;
       }
 
+      setFreeTextChoice(null);
+      setFreeTextValue("");
       commitAndAdvance({
         questionIndex: step,
         choiceId: choice.id,
         choiceLabel: choice.label,
       });
     },
-    [commitAndAdvance, disabled, questions, step]
+    [commitAndAdvance, disabled, freeTextChoice?.id, questions, step]
   );
 
   const handleFreeTextContinue = useCallback(() => {
@@ -178,14 +181,48 @@ export const ClarifyingQuestionCard = ({
           ) : null}
         </div>
 
+        <div className="grid grid-cols-2 gap-2">
+          {(currentQ.choices ?? []).map((choice, ci) => {
+            const isCustomSelected =
+              freeTextChoice !== null && freeTextChoice.id === choice.id;
+            const dimOthers =
+              freeTextChoice !== null && freeTextChoice.id !== choice.id;
+            return (
+              <button
+                key={choice.id ?? ci}
+                type="button"
+                onClick={() => handlePick(choice.id)}
+                className={cn(
+                  "flex min-h-[4.5rem] flex-col items-stretch justify-center rounded-lg border px-3 py-2.5 text-left text-xs transition-all",
+                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  isCustomSelected
+                    ? "border-primary border-2 bg-primary text-primary-foreground shadow-md"
+                    : "border-border/60 bg-background hover:border-primary/40 hover:bg-muted/40 text-foreground",
+                  dimOthers && "opacity-65"
+                )}
+              >
+                <span className="font-medium leading-tight">{choice.label}</span>
+                {choice.description ? (
+                  <span
+                    className={cn(
+                      "mt-1 text-[11px] leading-snug",
+                      isCustomSelected
+                        ? "text-primary-foreground/80"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {choice.description}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
         {freeTextChoice ? (
-          <div className="space-y-3">
+          <div className="space-y-2 border-t border-border/60 pt-3 mt-1">
             <p className="text-xs text-muted-foreground">
-              You chose{" "}
-              <span className="font-medium text-foreground">
-                {freeTextChoice.label}
-              </span>
-              . Describe your domain, entities, and relationships below.
+              Add your domain, entities, and relationships below, then Continue.
             </p>
             <Textarea
               value={freeTextValue}
@@ -210,33 +247,11 @@ export const ClarifyingQuestionCard = ({
                 variant="outline"
                 onClick={cancelFreeText}
               >
-                Back
+                Cancel
               </Button>
             </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            {(currentQ.choices ?? []).map((choice, ci) => (
-              <button
-                key={choice.id ?? ci}
-                type="button"
-                onClick={() => handlePick(choice.id)}
-                className={cn(
-                  "flex min-h-[4.5rem] flex-col items-stretch justify-center rounded-lg border px-3 py-2.5 text-left text-xs transition-all",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  "border-border/60 bg-background hover:border-primary/40 hover:bg-muted/40 text-foreground"
-                )}
-              >
-                <span className="font-medium leading-tight">{choice.label}</span>
-                {choice.description ? (
-                  <span className="mt-1 text-[11px] leading-snug text-muted-foreground">
-                    {choice.description}
-                  </span>
-                ) : null}
-              </button>
-            ))}
-          </div>
-        )}
+        ) : null}
       </div>
 
       {step === total - 1 && !freeTextChoice ? (
@@ -249,6 +264,11 @@ export const ClarifyingQuestionCard = ({
         <p className="text-xs text-muted-foreground">
           Add your description and tap Continue — your diagram request continues
           automatically.
+        </p>
+      ) : null}
+      {step < total - 1 && freeTextChoice ? (
+        <p className="text-xs text-muted-foreground">
+          After Continue, you will see the next question.
         </p>
       ) : null}
     </div>
