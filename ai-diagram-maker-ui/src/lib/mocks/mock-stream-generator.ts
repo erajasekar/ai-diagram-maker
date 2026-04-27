@@ -11,17 +11,15 @@ export interface MockStreamChunk {
     | "text-start"
     | "text-delta"
     | "text-end"
-    | "tool-call-start"
-    | "tool-call-delta"
-    | "tool-call-end"
-    | "tool-result"
+    | "tool-input-available"
+    | "tool-output-available"
     | "finish";
   id?: string;
   delta?: string;
   toolCallId?: string;
   toolName?: string;
-  args?: Record<string, unknown>;
-  result?: Record<string, unknown>;
+  input?: unknown;
+  output?: unknown;
   finishReason?: string;
   usage?: {
     inputTokens: number;
@@ -107,60 +105,64 @@ export function appendStreamFinishStop(
 export function generateMockStreamChunks(mockResponse: MockResponse): string[] {
   const chunks: string[] = [];
   const messageId = `msg-${Date.now()}`;
-  const textId = `text-${Date.now()}`;
 
-  appendAssistantMarkdownStreamChunks(
-    chunks,
-    messageId,
-    textId,
-    mockResponse.response
-  );
+  if (mockResponse.omitAssistantMarkdown && mockResponse.toolCalls?.length) {
+    chunks.push(
+      `data: ${JSON.stringify({
+        type: "start",
+        messageId,
+      })}\n\n`
+    );
+  } else {
+    const textId = `text-${Date.now()}`;
+    appendAssistantMarkdownStreamChunks(
+      chunks,
+      messageId,
+      textId,
+      mockResponse.response
+    );
+  }
 
+  // AI SDK v5 UI message stream expects tool-input-available / tool-output-available
+  // (not legacy tool-call-* / tool-result). Otherwise useChat never builds tool-* parts.
   if (mockResponse.toolCalls) {
     for (const toolCall of mockResponse.toolCalls) {
-      const toolCallId = `tool-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const toolCallId = `tool-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+      const input = JSON.parse(JSON.stringify(toolCall.args)) as Record<string, unknown>;
+      const output =
+        toolCall.result !== undefined
+          ? (JSON.parse(JSON.stringify(toolCall.result)) as Record<string, unknown>)
+          : input;
 
       chunks.push(
         `data: ${JSON.stringify({
-          type: "tool-call-start",
+          type: "tool-input-available",
           toolCallId,
           toolName: toolCall.toolName,
-        })}\n\n`
-      );
-
-      const argsString = JSON.stringify(toolCall.args);
-      chunks.push(
-        `data: ${JSON.stringify({
-          type: "tool-call-delta",
-          toolCallId,
-          delta: argsString,
+          input,
         })}\n\n`
       );
 
       chunks.push(
         `data: ${JSON.stringify({
-          type: "tool-call-end",
+          type: "tool-output-available",
           toolCallId,
-        })}\n\n`
-      );
-
-      chunks.push(
-        `data: ${JSON.stringify({
-          type: "tool-result",
-          toolCallId,
-          result: toolCall.result || { success: true },
+          output,
         })}\n\n`
       );
     }
   }
 
+  const usageTextLen =
+    mockResponse.omitAssistantMarkdown && mockResponse.toolCalls?.length
+      ? JSON.stringify(mockResponse.toolCalls).length
+      : mockResponse.response.length;
+
   appendStreamFinishStop(chunks, {
     inputTokens: Math.floor(Math.random() * 100) + 50,
-    outputTokens: Math.floor(mockResponse.response.length / 4),
+    outputTokens: Math.max(1, Math.floor(usageTextLen / 4)),
     totalTokens:
-      Math.floor(Math.random() * 100) +
-      50 +
-      Math.floor(mockResponse.response.length / 4),
+      Math.floor(Math.random() * 100) + 50 + Math.max(1, Math.floor(usageTextLen / 4)),
   });
 
   return chunks;

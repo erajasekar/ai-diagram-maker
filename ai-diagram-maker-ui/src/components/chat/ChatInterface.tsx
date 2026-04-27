@@ -14,6 +14,7 @@ import { CollapsibleText } from '@/components/ui/collapsible-text';
 import { TaskProgressIndicator } from './TaskProgressIndicator';
 import { ChatEmptyState } from './ChatEmptyState';
 import { FileText } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { TaskProgressState } from '@/types/task-progress';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import type { InteractionMode } from '@/lib/diagram-types';
@@ -102,13 +103,26 @@ export const ChatInterface = ({
             showCodeUpload={showCodeUpload}
           />
         )}
-        {messages.filter((message) => !isPlanGenerationInternalMessage(message)).map((message, messageIndex) => (
+        {messages.filter((message) => !isPlanGenerationInternalMessage(message)).map((message, messageIndex) => {
+          const hasClarifyingTool =
+            message.role === "assistant" &&
+            message.parts.some(
+              (p: Record<string, unknown>) => p.type === "tool-ask_clarifying_question"
+            );
+
+          return (
           <div
             key={message.id}
-            className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
-              }`}
+            className={cn(
+              "flex",
+              message.role === "user" ? "justify-end" : "justify-start",
+              hasClarifyingTool && "w-full min-w-0"
+            )}
           >
-            <ChatBubble role={message.role}>
+            <ChatBubble
+              role={message.role}
+              className={cn(hasClarifyingTool && "max-w-full w-full min-w-0")}
+            >
               {/* Display file attachments */}
               {message.parts
                 .filter(part => part.type === 'file')
@@ -194,6 +208,7 @@ export const ChatInterface = ({
 
                 return (
                   <ClarifyingQuestionCard
+                    key={message.id}
                     assessment={toolData.assessment}
                     questions={toolData.questions}
                     onSubmit={onClarifyingAnswerSubmit ?? (() => {})}
@@ -206,7 +221,8 @@ export const ChatInterface = ({
               {message.role === 'assistant' && <MessageMetadata message={message} />}
             </ChatBubble>
           </div>
-        ))}
+          );
+        })}
 
         {taskProgress.isActive && (
           <div className="flex justify-start">
