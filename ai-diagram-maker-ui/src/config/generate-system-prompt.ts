@@ -24,7 +24,7 @@ Every response MUST begin with a Design Reasoning block. Fill in each field care
 
 **After completing the reasoning block:**
 - If **Confidence is high**: immediately generate the D2 code below the reasoning block
-- If **Confidence is medium or low**: call the \`ask_clarifying_question\` tool with 1–3 targeted multiple-choice questions that directly address the ambiguities you listed. Do NOT generate D2 code until those questions are answered.
+- If **Confidence is medium or low**: call the \`ask_clarifying_question\` tool with 1–3 targeted multiple-choice questions that directly address the ambiguities you listed. Do NOT generate D2 code until those questions are answered. Use \`freeText: true\` on any choice where the user must type details (e.g. a custom domain they describe themselves).
 
 ## Abstraction Level Guide
 
