@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ExternalLink } from "lucide-react";
 import {
     Dialog,
@@ -38,8 +38,15 @@ interface PricingModalProps {
 type BillingTab = 'monthly' | 'yearly' | 'pay_as_you_go';
 
 export function PricingModal({ open, onOpenChange }: PricingModalProps) {
-    const [billingTab, setBillingTab] = useState<BillingTab>('monthly');
+    const [billingTab, setBillingTab] = useState<BillingTab>('pay_as_you_go');
     const [selectedPlan, setSelectedPlan] = useState<string>('Plus');
+
+    useEffect(() => {
+        if (open) {
+            setBillingTab('pay_as_you_go');
+            setSelectedPlan('Plus');
+        }
+    }, [open]);
 
     const handlePlanCheckoutClick = (planName: string, checkoutUrl: string) => {
         void recordUpgradeClickAction({
@@ -76,6 +83,18 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                     <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                         <button
                             type="button"
+                            onClick={() => setBillingTab('pay_as_you_go')}
+                            className={cn(
+                                "px-3 sm:px-5 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base",
+                                billingTab === 'pay_as_you_go'
+                                    ? "bg-primary text-primary-foreground shadow-md"
+                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                            )}
+                        >
+                            Pay as you go
+                        </button>
+                        <button
+                            type="button"
                             onClick={() => setBillingTab('monthly')}
                             className={cn(
                                 "px-3 sm:px-5 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base",
@@ -100,18 +119,6 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                             <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">
                                 Save
                             </span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setBillingTab('pay_as_you_go')}
-                            className={cn(
-                                "px-3 sm:px-5 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base",
-                                billingTab === 'pay_as_you_go'
-                                    ? "bg-primary text-primary-foreground shadow-md"
-                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                            )}
-                        >
-                            Pay as you go
                         </button>
                     </div>
 
@@ -238,14 +245,14 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                     </Card>
                     )}
 
-                    {/* Feedback Form Section */}
+                    {billingTab !== 'pay_as_you_go' && (
                     <div className="border-t border-border pt-4 sm:pt-6">
                         <Card className="bg-card border-border">
                             <CardContent className="p-4 sm:p-6">
                                 <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
                                     <div className="space-y-1 sm:space-y-2">
                                         <p className="text-xs sm:text-sm text-foreground max-w-md mx-auto">
-                                            Get {FEEDBACK_DISCOUNT_PERCENTAGE}% off for first month by answering 3 quick questions about AI Diagram Maker 
+                                            Get {FEEDBACK_DISCOUNT_PERCENTAGE}% off for first month by answering 3 quick questions about AI Diagram Maker
                                         </p>
                                     </div>
 
@@ -261,6 +268,7 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
                             </CardContent>
                         </Card>
                     </div>
+                    )}
                 </div>
             </DialogContent>
         </Dialog>
