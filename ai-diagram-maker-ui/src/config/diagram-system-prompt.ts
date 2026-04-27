@@ -62,7 +62,7 @@ Every diagram MUST include:
 ## Response Format
 
 ### For Clarifying Questions
-1. Call ask_clarifying_question tool with assessment and specific questions
+1. Call ask_clarifying_question tool with assessment and specific questions. For any choice where the user must supply their own wording (e.g. custom domain), set \`freeText: true\` on that choice so the UI shows a text field after they select it.
 2. Present tool results to user in numbered format:
    - Brief explanation of why questions are needed
    - Numbered list of questions with bold formatting

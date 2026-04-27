@@ -29,7 +29,82 @@ export interface MockResponse {
     result?: ToolCallResult;
   }>;
   delayMs?: number;
+  /** Mock-only: stream `start` + tool parts only (no text-start/delta/end). Use when the tool UI replaces assistant markdown. */
+  omitAssistantMarkdown?: boolean;
 }
+
+/** Payload for mock `clarification-question` → interactive ER clarifying UI */
+const MOCK_ER_CLARIFICATION_TOOL_ARGS: ToolCallArgs = {
+  assessment:
+    "The user has requested an ER diagram but provided no domain, entities, or relationships. Without knowing the subject matter, I cannot generate any meaningful diagram.",
+  questions: [
+    {
+      question: "What domain or system is this ER diagram for?",
+      why: "The domain determines which entities and relationships to model.",
+      choices: [
+        {
+          id: "A",
+          label: "E-Commerce",
+          description: "Customers, Orders, Products, Payments, Cart, etc.",
+        },
+        {
+          id: "B",
+          label: "Hospital / Healthcare",
+          description: "Patients, Doctors, Appointments, Prescriptions, etc.",
+        },
+        {
+          id: "C",
+          label: "School / University",
+          description: "Students, Courses, Instructors, Enrollments, Grades, etc.",
+        },
+        {
+          id: "D",
+          label: "Custom — I'll describe it",
+          description: "I will provide my own entities and relationships",
+          freeText: true,
+        },
+      ],
+    },
+    {
+      question: "How detailed should the diagram be?",
+      why: "This determines how many entities and attributes to include.",
+      choices: [
+        {
+          id: "A",
+          label: "Overview (4-6 entities)",
+          description: "Key entities and relationships only, no detailed attributes",
+        },
+        {
+          id: "B",
+          label: "Standard (7-12 entities)",
+          description: "Main entities with primary keys and key attributes",
+        },
+        {
+          id: "C",
+          label: "Detailed (13+ entities)",
+          description: "Full schema with all attributes, FK references, and constraints",
+        },
+      ],
+    },
+    {
+      question: "What notation style do you prefer?",
+      why: "This affects how relationships and cardinality are shown on the diagram.",
+      choices: [
+        {
+          id: "A",
+          label: "Crow's Foot",
+          description:
+            "Uses crow's foot arrowheads for one/many cardinality (standard ERD)",
+        },
+        {
+          id: "B",
+          label: "UML Class Style",
+          description: "Uses UML-style boxes with attributes listed inside each entity",
+        },
+      ],
+    },
+  ],
+};
 
 /**
  * Mock responses configuration
@@ -974,6 +1049,20 @@ Once you provide these details, I'll generate a professional architecture diagra
 
 Please share as much detail as you can, and I'll create a diagram that perfectly matches your vision!`,
     delayMs: 200
+  },
+  {
+    id: "clarification-question-er",
+    prompt: "clarification-question",
+    response: "",
+    omitAssistantMarkdown: true,
+    toolCalls: [
+      {
+        toolName: "ask_clarifying_question",
+        args: MOCK_ER_CLARIFICATION_TOOL_ARGS,
+        result: { success: true, ...MOCK_ER_CLARIFICATION_TOOL_ARGS },
+      },
+    ],
+    delayMs: 100,
   },
   {
     id: "default",

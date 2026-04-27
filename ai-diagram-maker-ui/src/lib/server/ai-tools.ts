@@ -13,6 +13,12 @@ const choiceSchema = z.object({
   id: z.string().describe('Choice identifier (A, B, C, etc.)'),
   label: z.string().describe('Short label for the choice, e.g. "Overview (6–8 nodes)"'),
   description: z.string().describe('Brief description of what this choice implies for the diagram'),
+  freeText: z
+    .boolean()
+    .optional()
+    .describe(
+      'Set true when the user must type their own answer after picking this option (e.g. "Custom — I will describe it"). Omit or false for normal multiple-choice only.'
+    ),
 });
 
 const questionSchema = z.object({
