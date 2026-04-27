@@ -1,2 +1,2 @@
 # ai-diagram-maker
-Parent repo for AI Diagram Maker
+Parent repo for AI Diagram Maker.
