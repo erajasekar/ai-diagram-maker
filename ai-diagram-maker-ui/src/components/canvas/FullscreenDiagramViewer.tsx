@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { X } from "lucide-react";
 import { type AspectRatio, type PdfPageOrientation } from '@/lib/diagram-export';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ZoomControls } from './ZoomControls';
 import { SvgRenderer } from './SvgRenderer';
 import { ExportMenu } from './ExportMenu';
@@ -38,6 +39,7 @@ export const FullscreenDiagramViewer = ({
 }: FullscreenDiagramViewerProps) => {
   const diagramContainerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
+  const [showExitHint, setShowExitHint] = useState(true);
 
   const zoomControls = useZoomControls({
     diagramContainerRef,
@@ -86,6 +88,14 @@ export const FullscreenDiagramViewer = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Draw attention to the close button when entering fullscreen.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowExitHint(false);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="fixed inset-0 top-16 z-50 bg-background">
       {/* Header with controls */}
@@ -107,14 +117,27 @@ export const FullscreenDiagramViewer = ({
           )}
 
           {/* Close Button */}
-          <Button
-            onClick={onClose}
-            variant="ghost"
-            size="icon"
-            title="Exit fullscreen (ESC)"
-          >
-            <X className="w-5 h-5" />
-          </Button>
+          <TooltipProvider delayDuration={0}>
+            <Tooltip open={showExitHint}>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={() => {
+                    setShowExitHint(false);
+                    onClose();
+                  }}
+                  variant="ghost"
+                  size="icon"
+                  title="Exit fullscreen (ESC)"
+                  className={showExitHint ? "ring-2 ring-primary/60 ring-offset-2 ring-offset-background animate-pulse" : undefined}
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="end" sideOffset={8}>
+                Exit fullscreen to customize your diagram
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       </div>
 

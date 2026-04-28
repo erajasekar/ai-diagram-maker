@@ -80,8 +80,8 @@ import type { CustomUIMessage } from '@/types/message-metadata';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import { Button } from './ui/button';
 import {
-  ArrowLeft,
-  ArrowRight,
+  ChevronsLeft,
+  ChevronsRight,
   MessageSquare,
   Image as ImageIcon,
   Menu,
@@ -1818,7 +1818,7 @@ function DiagramChatPageInner({
                   title="Maximize diagram — hide chat and code"
                   aria-label="Maximize diagram"
                 >
-                  <ArrowLeft className="h-3 w-3 stroke-[2.5]" />
+                  <ChevronsLeft className="h-3.5 w-3.5" />
                 </Button>
               </div>
             )}
@@ -1837,14 +1837,14 @@ function DiagramChatPageInner({
                 <div className="hidden lg:flex w-px shrink-0 flex-col items-center justify-center border-r border-border">
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant="ghost"
                     size="icon"
-                    className="h-7 w-3.5 min-w-0 rounded-sm border px-0 shadow-sm"
+                    className="h-7 w-3.5 min-w-0 rounded-sm border border-border/80 bg-background/95 px-0 shadow-none hover:bg-muted/70"
                     onClick={() => setIsEditorPanelCollapsed(false)}
                     title="Show chat and code"
                     aria-label="Show chat and code"
                   >
-                    <ArrowRight className="h-3 w-3 stroke-[2.5]" />
+                    <ChevronsRight className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               )}
