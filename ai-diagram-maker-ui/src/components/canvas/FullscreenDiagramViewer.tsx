@@ -134,7 +134,7 @@ export const FullscreenDiagramViewer = ({
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" align="end" sideOffset={8}>
-                Exit fullscreen to customize your diagram
+                Exit fullscreen to edit diagram
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
