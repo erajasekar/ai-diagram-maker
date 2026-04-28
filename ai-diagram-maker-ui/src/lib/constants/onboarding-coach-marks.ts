@@ -50,6 +50,13 @@ export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
       skipBeacon: true,
     },
     {
+      target: "#onboarding-collapse-chat-panel",
+      title: "Collapse panel",
+      content: "Collapse chat and code to maximize canvas space while reviewing your diagram.",
+      placement: "left",
+      skipBeacon: true,
+    },
+    {
       target: `#onboarding-color-theme-${x}`,
       title: "Color theme",
       content: "Apply a color palette to match your style or brand.",

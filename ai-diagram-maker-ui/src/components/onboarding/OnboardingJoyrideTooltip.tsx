@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { TooltipRenderProps } from "react-joyride";
-import { X } from "lucide-react";
+import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { plainTextFromReactNode } from "@/lib/react-plain-text";
@@ -29,6 +29,11 @@ export function OnboardingJoyrideTooltip({
 }: TooltipRenderProps) {
   const { buttons, content, title } = step;
   const primaryButtonLabel = isLastStep ? "All set" : primaryProps.title;
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    setIsCollapsed(false);
+  }, [index]);
 
   const widthStyle = useMemo((): CSSProperties | undefined => {
     let w = step.width;
@@ -47,12 +52,16 @@ export function OnboardingJoyrideTooltip({
   const ariaProps = title
     ? {
         "aria-labelledby": "joyride-tooltip-title" as const,
-        "aria-describedby": "joyride-tooltip-content" as const,
+        ...(!isCollapsed
+          ? ({ "aria-describedby": "joyride-tooltip-content" as const } as const)
+          : {}),
       }
     : {
         "aria-label":
           plainTextFromReactNode(content) || ONBOARDING_TOUR_ARIA_LABEL_FALLBACK,
-        "aria-describedby": "joyride-tooltip-content" as const,
+        ...(!isCollapsed
+          ? ({ "aria-describedby": "joyride-tooltip-content" as const } as const)
+          : {}),
       };
 
   const showFooter = buttons.some(
@@ -73,24 +82,42 @@ export function OnboardingJoyrideTooltip({
       {...ariaProps}
     >
       {buttons.includes("close") && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="absolute right-1 top-1 size-8 text-muted-foreground hover:text-foreground"
-          data-testid="button-close"
-          {...closeProps}
-        >
-          <X className="size-4 shrink-0" aria-hidden />
-          <span className="sr-only">
-            {plainTextFromReactNode(
-              (closeProps as { children?: ReactNode }).children
+        <div className="absolute right-1 top-1 flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 text-muted-foreground hover:text-foreground"
+            data-testid="button-collapse"
+            aria-expanded={!isCollapsed}
+            aria-label={isCollapsed ? "Expand tour step details" : "Collapse tour step details"}
+            onClick={() => setIsCollapsed((prev) => !prev)}
+          >
+            {isCollapsed ? (
+              <ChevronDown className="size-4 shrink-0" aria-hidden />
+            ) : (
+              <ChevronUp className="size-4 shrink-0" aria-hidden />
             )}
-          </span>
-        </Button>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 text-muted-foreground hover:text-foreground"
+            data-testid="button-close"
+            {...closeProps}
+          >
+            <X className="size-4 shrink-0" aria-hidden />
+            <span className="sr-only">
+              {plainTextFromReactNode(
+                (closeProps as { children?: ReactNode }).children
+              )}
+            </span>
+          </Button>
+        </div>
       )}
 
-      <div className={cn("text-center leading-snug", buttons.includes("close") && "pr-7")}>
+      <div className={cn("text-center leading-snug", buttons.includes("close") && "pr-[4.5rem]")}>
         {title ? (
           <h4
             id="joyride-tooltip-title"
@@ -99,15 +126,17 @@ export function OnboardingJoyrideTooltip({
             {title}
           </h4>
         ) : null}
-        <div
-          id="joyride-tooltip-content"
-          className={cn("py-3", !title && "pt-1")}
-        >
-          {content}
-        </div>
+        {!isCollapsed ? (
+          <div
+            id="joyride-tooltip-content"
+            className={cn("py-3", !title && "pt-1")}
+          >
+            {content}
+          </div>
+        ) : null}
       </div>
 
-      {showFooter ? (
+      {!isCollapsed && showFooter ? (
         <div className="flex items-center justify-end gap-2">
           <div className="flex min-w-0 flex-1 justify-start">
             {buttons.includes("skip") && !isLastStep ? (

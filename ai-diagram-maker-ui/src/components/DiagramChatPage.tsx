@@ -1810,6 +1810,7 @@ function DiagramChatPageInner({
             {!isEditorPanelCollapsed && (
               <div className="hidden lg:flex w-px shrink-0 self-stretch flex-col items-center justify-center border-r border-border z-10">
                 <Button
+                  id="onboarding-collapse-chat-panel"
                   type="button"
                   variant="ghost"
                   size="icon"
