@@ -56,6 +56,8 @@ interface UseChatInterfaceProps {
   diagramType?: string;
   /** Current interaction mode. */
   interactionMode?: InteractionMode;
+  /** Selected chat model id from UI picker. */
+  selectedModel?: string;
 }
 
 interface UseChatInterfaceReturn {
@@ -111,6 +113,7 @@ export const useChatInterface = ({
   onColorThemeSet,
   diagramType = 'auto',
   interactionMode,
+  selectedModel,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -199,6 +202,11 @@ export const useChatInterface = ({
     interactionModeRef.current = interactionMode;
   }, [interactionMode]);
 
+  const selectedModelRef = useRef<string | undefined>(selectedModel);
+  useEffect(() => {
+    selectedModelRef.current = selectedModel;
+  }, [selectedModel]);
+
   const { messages, sendMessage, status, setMessages } = useChat<CustomUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -211,6 +219,7 @@ export const useChatInterface = ({
         diagramType:
           diagramTypeRef.current === "auto" ? undefined : diagramTypeRef.current,
         interactionMode: interactionModeRef.current,
+        selectedModel: selectedModelRef.current,
       }),
     }),
     onFinish: async ({ message }) => {

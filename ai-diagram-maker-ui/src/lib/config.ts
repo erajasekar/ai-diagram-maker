@@ -26,6 +26,8 @@ interface EnvironmentConfig {
   ANTHROPIC_MODEL: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
+  OPENAI_MODEL_PRICING_JSON?: string;
+  CHAT_MODEL_OPTIONS_JSON?: string;
   AI_TEMPERATURE: number;
 
   // Feature Flags
@@ -95,6 +97,22 @@ class ConfigValidationError extends Error {
   }
 }
 
+interface ConfigModelPricing {
+  baseInputTokens: number;
+  outputTokens: number;
+  cacheWrites5m?: number;
+  cacheWrites1h?: number;
+  cacheHits?: number;
+}
+
+interface ChatModelOption {
+  id: string;
+  provider: 'anthropic' | 'openai';
+  model: string;
+  label: string;
+  enabled?: boolean;
+}
+
 // Helper function to parse boolean environment variables
 function parseBoolean(value: string | undefined, defaultValue: boolean = false): boolean {
   if (value === undefined) return defaultValue;
@@ -126,6 +144,73 @@ function validateEnum<T extends string>(
   return value as T;
 }
 
+function parseOpenAIModelPricing(value: string | undefined): Record<string, ConfigModelPricing> {
+  if (!value?.trim()) return {};
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new ConfigValidationError('OPENAI_MODEL_PRICING_JSON must be a JSON object');
+    }
+    const out: Record<string, ConfigModelPricing> = {};
+    for (const [modelId, rawPricing] of Object.entries(parsed)) {
+      if (!rawPricing || typeof rawPricing !== 'object' || Array.isArray(rawPricing)) {
+        continue;
+      }
+      const candidate = rawPricing as Partial<ConfigModelPricing>;
+      if (typeof candidate.baseInputTokens !== 'number' || typeof candidate.outputTokens !== 'number') {
+        continue;
+      }
+      out[modelId.toLowerCase()] = {
+        baseInputTokens: candidate.baseInputTokens,
+        outputTokens: candidate.outputTokens,
+        cacheWrites5m: candidate.cacheWrites5m,
+        cacheWrites1h: candidate.cacheWrites1h,
+        cacheHits: candidate.cacheHits,
+      };
+    }
+    return out;
+  } catch (error) {
+    if (error instanceof ConfigValidationError) {
+      throw error;
+    }
+    throw new ConfigValidationError(`OPENAI_MODEL_PRICING_JSON is invalid JSON: ${String(error)}`);
+  }
+}
+
+function parseChatModelOptions(value: string | undefined): ChatModelOption[] {
+  if (!value?.trim()) {
+    return [
+      { id: 'claude-sonnet-4.6', provider: 'anthropic', model: 'claude-sonnet-4.6', label: 'Claude Sonnet 4.6', enabled: true },
+      { id: 'claude-haiku-4.5', provider: 'anthropic', model: 'claude-haiku-4.5', label: 'Claude Haiku 4.5', enabled: true },
+      { id: 'gpt-5.1-mini', provider: 'openai', model: 'gpt-5.1-mini', label: 'GPT 5.1 Mini', enabled: true },
+      { id: 'gpt-5.1', provider: 'openai', model: 'gpt-5.1', label: 'GPT 5.1', enabled: true },
+    ];
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!Array.isArray(parsed)) {
+      throw new ConfigValidationError('CHAT_MODEL_OPTIONS_JSON must be a JSON array');
+    }
+    return parsed
+      .filter((item): item is ChatModelOption =>
+        Boolean(
+          item &&
+          typeof item === 'object' &&
+          typeof (item as ChatModelOption).id === 'string' &&
+          ((item as ChatModelOption).provider === 'anthropic' || (item as ChatModelOption).provider === 'openai') &&
+          typeof (item as ChatModelOption).model === 'string' &&
+          typeof (item as ChatModelOption).label === 'string'
+        )
+      )
+      .map((item) => ({ ...item, enabled: item.enabled !== false }));
+  } catch (error) {
+    if (error instanceof ConfigValidationError) {
+      throw error;
+    }
+    throw new ConfigValidationError(`CHAT_MODEL_OPTIONS_JSON is invalid JSON: ${String(error)}`);
+  }
+}
+
 // Check if we're in a build/compile context where env vars might not be available
 function isBuildTime(): boolean {
   // Browser environment is never build time
@@ -150,6 +235,8 @@ function loadConfig(): EnvironmentConfig {
       ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
       OPENAI_API_KEY: undefined,
       OPENAI_MODEL: 'gpt-4o-mini',
+      OPENAI_MODEL_PRICING_JSON: undefined,
+      CHAT_MODEL_OPTIONS_JSON: undefined,
       AI_TEMPERATURE: 0.0,
       ENABLE_MOCK_RESPONSES: false,
       LLM_CACHING_ENABLED: false,
@@ -231,6 +318,8 @@ function loadConfig(): EnvironmentConfig {
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     OPENAI_MODEL: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    OPENAI_MODEL_PRICING_JSON: process.env.OPENAI_MODEL_PRICING_JSON,
+    CHAT_MODEL_OPTIONS_JSON: process.env.CHAT_MODEL_OPTIONS_JSON,
     AI_TEMPERATURE: parseFloat(process.env.AI_TEMPERATURE || '0.0'),
 
     // Feature Flags
@@ -431,6 +520,8 @@ class ConfigProxy {
         apiKey: cfg.OPENAI_API_KEY,
         model: cfg.OPENAI_MODEL,
       },
+      openaiModelPricing: parseOpenAIModelPricing(cfg.OPENAI_MODEL_PRICING_JSON),
+      chatModelOptions: parseChatModelOptions(cfg.CHAT_MODEL_OPTIONS_JSON),
     };
   }
 

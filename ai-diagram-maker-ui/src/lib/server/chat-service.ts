@@ -80,7 +80,7 @@ export class ChatService {
       const processedRequest = ChatRequestProcessor.processRequest(request);
       
       // Create model instance
-      const modelInstance = this.modelService.createModelInstance();
+      const modelInstance = this.modelService.createModelInstance(request.selectedModel);
       
       // Generate response
       // Note: Token tracking will be handled by client-side after response is processed

@@ -19,6 +19,7 @@ import { PricingModal } from "@/components/pricing/PricingModal";
 import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
 import { ChatCreditDisplay } from "./ChatCreditDisplay";
 import { DiagramTypeSelector } from "./DiagramTypeSelector";
+import type { ChatModelOption } from "@/lib/chat-model-options";
 
 interface ModernChatInputProps {
   input: string;
@@ -37,6 +38,9 @@ interface ModernChatInputProps {
   /** Selected diagram type; "auto" = no enhancement. */
   diagramType?: string;
   onDiagramTypeChange?: (value: string) => void;
+  selectedModel?: string;
+  modelOptions?: ChatModelOption[];
+  onSelectedModelChange?: (value: string) => void;
 }
 
 export const ModernChatInput = ({
@@ -55,6 +59,9 @@ export const ModernChatInput = ({
   onIconsToggle,
   diagramType = "auto",
   onDiagramTypeChange,
+  selectedModel,
+  modelOptions = [],
+  onSelectedModelChange,
 }: ModernChatInputProps) => {
   const {
     hasCredits,
@@ -266,6 +273,21 @@ export const ModernChatInput = ({
                   disabled={!hasCredits}
                   triggerId="onboarding-diagram-type"
                 />
+              )}
+              {onSelectedModelChange && modelOptions.length > 0 && (
+                <select
+                  className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground"
+                  value={selectedModel}
+                  disabled={!hasCredits || isLoading}
+                  onChange={(e) => onSelectedModelChange(e.target.value)}
+                  title="Select chat model"
+                >
+                  {modelOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               )}
               <Button
                 type="button"

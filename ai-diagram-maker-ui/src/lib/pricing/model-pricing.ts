@@ -32,6 +32,15 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
     cacheWrites1h: 6,
     cacheHits: 0.30
   },
+
+  // Claude Sonnet 4.6
+  'claude-sonnet-4.6': {
+    baseInputTokens: 3,
+    outputTokens: 15,
+    cacheWrites5m: 3.75,
+    cacheWrites1h: 6,
+    cacheHits: 0.30
+  },
   
   // Claude Sonnet 4
   'claude-sonnet-4': {
@@ -61,22 +70,57 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
   }
 };
 
+function loadOpenAIPricingFromEnv(): Record<string, ModelPricing> {
+  const raw =
+    process.env.OPENAI_MODEL_PRICING_JSON ||
+    process.env.NEXT_PUBLIC_OPENAI_MODEL_PRICING_JSON;
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {};
+    }
+    const out: Record<string, ModelPricing> = {};
+    for (const [modelId, value] of Object.entries(parsed)) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+      const pricing = value as Partial<ModelPricing>;
+      if (typeof pricing.baseInputTokens !== 'number' || typeof pricing.outputTokens !== 'number') continue;
+      out[modelId.toLowerCase()] = {
+        baseInputTokens: pricing.baseInputTokens,
+        outputTokens: pricing.outputTokens,
+        cacheWrites5m: pricing.cacheWrites5m,
+        cacheWrites1h: pricing.cacheWrites1h,
+        cacheHits: pricing.cacheHits,
+      };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+const DYNAMIC_OPENAI_MODEL_PRICING = loadOpenAIPricingFromEnv();
+
 /**
  * Get pricing information for a specific model
  * @param modelName - The model name to get pricing for
  * @returns ModelPricing object or null if model not found
  */
 export function getModelPricing(modelName: string): ModelPricing | null {
-  // Normalize model name by removing version suffixes and converting to lowercase
-  const normalizedName = modelName.toLowerCase();
+  // Normalize provider prefixes (e.g. "openai:gpt-5.1-mini")
+  const normalizedName = modelName.toLowerCase().replace(/^openai:/, '').replace(/^anthropic:/, '');
+  const mergedPricing: Record<string, ModelPricing> = {
+    ...MODEL_PRICING,
+    ...DYNAMIC_OPENAI_MODEL_PRICING,
+  };
   
   // Try exact match first
-  if (MODEL_PRICING[normalizedName]) {
-    return MODEL_PRICING[normalizedName];
+  if (mergedPricing[normalizedName]) {
+    return mergedPricing[normalizedName];
   }
   
   // Try to find a match with partial name matching
-  for (const [key, pricing] of Object.entries(MODEL_PRICING)) {
+  for (const [key, pricing] of Object.entries(mergedPricing)) {
     if (normalizedName.includes(key) || key.includes(normalizedName)) {
       return pricing;
     }

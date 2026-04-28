@@ -34,6 +34,8 @@ export interface ChatRequest {
   welcomePromptCardId?: string;
   /** Interaction mode for the request. */
   interactionMode?: InteractionMode;
+  /** Optional chat model id from client model picker. */
+  selectedModel?: string;
 }
 
 export interface ProcessedChatRequest {

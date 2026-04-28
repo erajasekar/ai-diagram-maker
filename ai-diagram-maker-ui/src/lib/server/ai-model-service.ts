@@ -8,6 +8,7 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { openai } from "@ai-sdk/openai";
 import { config } from "@/lib/config";
+import { parseChatModelOptions, type ChatModelOption } from "@/lib/chat-model-options";
 
 export type AIProvider = 'anthropic' | 'openai';
 
@@ -23,6 +24,12 @@ export interface ModelConfig {
 export interface ModelInstance {
   model: ReturnType<typeof anthropic> | ReturnType<typeof openai>;
   config: ModelConfig;
+  selectedModel: {
+    id: string;
+    provider: AIProvider;
+    model: string;
+    label: string;
+  };
 }
 
 /**
@@ -66,6 +73,32 @@ export class AIModelService {
     return this.modelConfig;
   }
 
+  public getChatModelOptions(): ChatModelOption[] {
+    const aiConfig = config.ai;
+    const configuredOptions = parseChatModelOptions(process.env.CHAT_MODEL_OPTIONS_JSON);
+    const fallbackModel = aiConfig.provider === 'openai' ? aiConfig.openai.model : aiConfig.anthropic.model;
+    const fallback: ChatModelOption = {
+      id: fallbackModel,
+      provider: aiConfig.provider,
+      model: fallbackModel,
+      label: fallbackModel,
+      enabled: true,
+    };
+
+    const filtered = configuredOptions.filter((option) => option.enabled !== false);
+    return filtered.length > 0 ? filtered : [fallback];
+  }
+
+  private resolveSelectedModel(selectedModelId?: string): ChatModelOption {
+    const options = this.getChatModelOptions();
+    if (!selectedModelId) return options[0];
+    const match = options.find((option) => option.id.toLowerCase() === selectedModelId.toLowerCase());
+    if (!match) {
+      throw new Error(`Unsupported chat model: ${selectedModelId}`);
+    }
+    return match;
+  }
+
   /**
    * Validate API keys based on the configured provider
    */
@@ -82,15 +115,22 @@ export class AIModelService {
   /**
    * Create model instance based on configuration
    */
-  public createModelInstance(): ModelInstance {
+  public createModelInstance(selectedModelId?: string): ModelInstance {
     const config = this.getModelConfig();
-    this.validateApiKeys(config);
-    
-    const model = config.provider === 'openai' 
-      ? openai(config.openaiModel)
-      : anthropic(config.anthropicModel);
+    const selectedModel = this.resolveSelectedModel(selectedModelId);
+    const effectiveConfig: ModelConfig = {
+      ...config,
+      provider: selectedModel.provider,
+      anthropicModel: selectedModel.provider === 'anthropic' ? selectedModel.model : config.anthropicModel,
+      openaiModel: selectedModel.provider === 'openai' ? selectedModel.model : config.openaiModel,
+    };
+    this.validateApiKeys(effectiveConfig);
 
-    return { model, config };
+    const model = selectedModel.provider === 'openai'
+      ? openai(selectedModel.model)
+      : anthropic(selectedModel.model);
+
+    return { model, config: effectiveConfig, selectedModel };
   }
 
   /**

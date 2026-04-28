@@ -69,6 +69,7 @@ import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, get
 import { config } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
+import { getClientChatModelOptions } from '@/lib/chat-model-options';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { OnboardingCoachMarks } from '@/components/onboarding/OnboardingCoachMarks';
 import { ONBOARDING_AUTO_TOUR_DELAY_MS } from '@/components/onboarding/onboarding-coach-marks.constants';
@@ -131,6 +132,14 @@ function DiagramChatPageInner({
 
   // Plan/Generate interaction mode — defaults to 'generate'; users can switch to Plan for complex diagrams
   const [interactionMode, setInteractionMode] = useState<InteractionMode>('generate');
+  const chatModelOptions = useMemo(() => getClientChatModelOptions(), []);
+  const [selectedModel, setSelectedModel] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('chat_selected_model');
+      if (stored) return stored;
+    }
+    return chatModelOptions[0]?.id ?? 'claude-sonnet-4.6';
+  });
 
   // D2 -> Mermaid conversion (emits a chat message)
   const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
@@ -221,6 +230,19 @@ function DiagramChatPageInner({
       localStorage.setItem(ICONS_ENABLED_STORAGE_KEY, String(iconsEnabled));
     }
   }, [iconsEnabled]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('chat_selected_model', selectedModel);
+    }
+  }, [selectedModel]);
+
+  useEffect(() => {
+    const isValid = chatModelOptions.some((option) => option.id === selectedModel);
+    if (!isValid && chatModelOptions.length > 0) {
+      setSelectedModel(chatModelOptions[0].id);
+    }
+  }, [chatModelOptions, selectedModel]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -602,6 +624,7 @@ function DiagramChatPageInner({
     }, []),
     diagramType: chatDiagramType,
     interactionMode,
+    selectedModel,
   });
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
@@ -1787,6 +1810,9 @@ function DiagramChatPageInner({
                       taskProgress={chat.taskProgress}
                       onClearTaskProgress={chat.clearTaskProgress}
                       interactionMode={interactionMode}
+                      selectedModel={selectedModel}
+                      modelOptions={chatModelOptions}
+                      onSelectedModelChange={setSelectedModel}
                       onClarifyingAnswerSubmit={handleClarifyingAnswerSubmit}
                     />
                   </div>

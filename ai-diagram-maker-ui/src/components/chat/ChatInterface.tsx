@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import type { TaskProgressState } from '@/types/task-progress';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import type { InteractionMode } from '@/lib/diagram-types';
+import type { ChatModelOption } from '@/lib/chat-model-options';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -48,6 +49,9 @@ interface ChatInterfaceProps {
   // Interaction mode (plan vs generate)
   interactionMode?: InteractionMode;
   onInteractionModeChange?: (mode: InteractionMode) => void;
+  selectedModel?: string;
+  modelOptions?: ChatModelOption[];
+  onSelectedModelChange?: (value: string) => void;
   /** Called when the user submits answers to a clarifying question card */
   onClarifyingAnswerSubmit?: (answer: string) => void;
 }
@@ -75,6 +79,9 @@ export const ChatInterface = ({
   onClearTaskProgress,
   interactionMode,
   onInteractionModeChange,
+  selectedModel,
+  modelOptions,
+  onSelectedModelChange,
   onClarifyingAnswerSubmit,
 }: ChatInterfaceProps) => {
   // Index of the last assistant message that contains a clarifying question tool part
@@ -252,6 +259,9 @@ export const ChatInterface = ({
           onIconsToggle={onIconsToggle}
           diagramType={diagramType}
           onDiagramTypeChange={onDiagramTypeChange}
+          selectedModel={selectedModel}
+          modelOptions={modelOptions}
+          onSelectedModelChange={onSelectedModelChange}
         />
       </div>
     </div>
