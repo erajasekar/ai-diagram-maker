@@ -72,11 +72,24 @@ import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
 import { OnboardingCoachMarks } from '@/components/onboarding/OnboardingCoachMarks';
 import { ONBOARDING_AUTO_TOUR_DELAY_MS } from '@/components/onboarding/onboarding-coach-marks.constants';
-import { DIAGRAM_CHAT_PAGE_ROOT_HEIGHT_CLASS } from '@/lib/constants/diagram-page-layout';
+import {
+  DIAGRAM_CHAT_PAGE_ROOT_HEIGHT_CLASS,
+  EDITOR_PANEL_COLLAPSED_STORAGE_KEY,
+} from '@/lib/constants/diagram-page-layout';
 import type { CustomUIMessage } from '@/types/message-metadata';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import { Button } from './ui/button';
-import { MessageSquare, Image as ImageIcon, Menu, Plus, FolderOpen, RotateCcw, Folder } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  MessageSquare,
+  Image as ImageIcon,
+  Menu,
+  Plus,
+  FolderOpen,
+  RotateCcw,
+  Folder,
+} from 'lucide-react';
 import { isMobileViewport } from '@/lib/breakpoints';
 import {
   Sheet,
@@ -100,6 +113,10 @@ function DiagramChatPageInner({
   const [isCodeGenerationLoading, setIsCodeGenerationLoading] = useState(false);
   const [mobileView, setMobileView] = useState<'chat' | 'canvas'>('chat'); // Mobile view toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
+  const [isEditorPanelCollapsed, setIsEditorPanelCollapsed] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(EDITOR_PANEL_COLLAPSED_STORAGE_KEY) === 'true';
+  });
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
   const [publishAspectRatio, setPublishAspectRatio] = useState<AspectRatio | null>(null);
@@ -204,6 +221,11 @@ function DiagramChatPageInner({
       localStorage.setItem(ICONS_ENABLED_STORAGE_KEY, String(iconsEnabled));
     }
   }, [iconsEnabled]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(EDITOR_PANEL_COLLAPSED_STORAGE_KEY, isEditorPanelCollapsed ? 'true' : 'false');
+  }, [isEditorPanelCollapsed]);
 
   // Sync color theme state when switching to a different diagram (initialDiagram changes)
   useEffect(() => {
@@ -1713,7 +1735,13 @@ function DiagramChatPageInner({
             </div>
 
             {/* Middle Panel - Chat Interface or Code Editor */}
-            <div className={`w-full lg:w-1/3 lg:min-w-[400px] bg-card border-r border-border flex flex-col h-full min-h-0 ${mobileView === 'canvas' ? 'hidden lg:flex' : 'flex'}`}>
+            <div
+              className={cn(
+                "w-full bg-card border-r border-border flex flex-col h-full min-h-0",
+                isEditorPanelCollapsed ? "lg:hidden" : "lg:w-1/3 lg:min-w-[400px]",
+                mobileView === "canvas" ? "hidden lg:flex" : "flex",
+              )}
+            >
               {/* Toolbar: Chat/Code toggle + code-mode actions */}
               <ChatPanelToolbar
                 viewMode={viewMode}
@@ -1778,9 +1806,49 @@ function DiagramChatPageInner({
               )}
             </div>
 
+            {/* Desktop splitter: collapse chat/code to maximize diagram */}
+            {!isEditorPanelCollapsed && (
+              <div className="hidden lg:flex w-px shrink-0 self-stretch flex-col items-center justify-center border-r border-border z-10">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-3.5 min-w-0 rounded-sm border border-border/80 bg-background/95 px-0 shadow-none hover:bg-muted/70"
+                  onClick={() => setIsEditorPanelCollapsed(true)}
+                  title="Maximize diagram — hide chat and code"
+                  aria-label="Maximize diagram"
+                >
+                  <ArrowLeft className="h-3 w-3 stroke-[2.5]" />
+                </Button>
+              </div>
+            )}
+
             {/* Right Panel - Canvas View */}
-            <div className={`flex-1 min-w-0 flex-col h-full w-full lg:w-auto ${mobileView === 'canvas' ? 'flex' : 'hidden lg:flex'} relative`}>
-              <>
+            <div
+              className={cn(
+                "flex-1 min-w-0 h-full w-full min-h-0 flex flex-col",
+                isEditorPanelCollapsed && "lg:flex-row",
+                !isEditorPanelCollapsed && "lg:w-auto",
+                mobileView === "canvas" ? "flex" : "hidden lg:flex",
+                "relative",
+              )}
+            >
+              {isEditorPanelCollapsed && (
+                <div className="hidden lg:flex w-px shrink-0 flex-col items-center justify-center border-r border-border">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon"
+                    className="h-7 w-3.5 min-w-0 rounded-sm border px-0 shadow-sm"
+                    onClick={() => setIsEditorPanelCollapsed(false)}
+                    title="Show chat and code"
+                    aria-label="Show chat and code"
+                  >
+                    <ArrowRight className="h-3 w-3 stroke-[2.5]" />
+                  </Button>
+                </div>
+              )}
+              <div className="flex-1 min-w-0 min-h-0 flex flex-col">
               <DiagramCanvasHeader
                 currentD2Code={d2Processor.currentD2Code}
                 compiledSvg={d2Processor.compiledSvg}
@@ -2018,7 +2086,7 @@ function DiagramChatPageInner({
                     }
                   />
                 )}
-              </>
+              </div>
             </div>
 
           </div>

@@ -7,6 +7,9 @@
 export const DIAGRAM_CHAT_PAGE_ROOT_HEIGHT_CLASS =
   "min-h-0 h-[calc(100vh-4rem)]";
 
+/** Persist chat/code panel visible vs. maximized canvas on the diagram page (desktop). */
+export const EDITOR_PANEL_COLLAPSED_STORAGE_KEY = "ai-diagram-maker-editor-panel-collapsed";
+
 /**
  * Main canvas scroll region under header + diagram chrome (breadcrumb row).
  * If that chrome height changes, update this literal and the comment.
