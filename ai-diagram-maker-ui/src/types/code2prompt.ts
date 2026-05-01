@@ -18,6 +18,7 @@ import type {
   ModelConfiguration as ApiModelConfiguration,
   PromptMetadata as ApiPromptMetadata
 } from '@/code2prompt-api-client';
+import type { DiagramLlmChoice } from '@/lib/llm-model-options';
 
 // Server action input type (simplified interface for client use)
 export interface GeneratePromptInput {
@@ -30,6 +31,8 @@ export interface GeneratePromptInput {
   branch?: string;
   instructions: string;
   config?: ApiModelConfiguration;
+  /** Same LLM selection as diagram chat; validated server-side. */
+  llmChoice?: DiagramLlmChoice | null;
 }
 
 // Server action result type

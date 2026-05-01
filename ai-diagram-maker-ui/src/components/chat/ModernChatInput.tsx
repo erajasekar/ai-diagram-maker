@@ -19,6 +19,8 @@ import { PricingModal } from "@/components/pricing/PricingModal";
 import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
 import { ChatCreditDisplay } from "./ChatCreditDisplay";
 import { DiagramTypeSelector } from "./DiagramTypeSelector";
+import { DiagramLlmModelSelect } from "./DiagramLlmModelSelect";
+import type { DiagramLlmOption } from "@/lib/llm-model-options";
 
 interface ModernChatInputProps {
   input: string;
@@ -37,6 +39,13 @@ interface ModernChatInputProps {
   /** Selected diagram type; "auto" = no enhancement. */
   diagramType?: string;
   onDiagramTypeChange?: (value: string) => void;
+  /** Diagram LLM picker (hidden when fewer than 2 options). */
+  diagramLlmOptions?: DiagramLlmOption[];
+  selectedDiagramLlmOptionId?: string | null;
+  onDiagramLlmModelChange?: (
+    optionId: string,
+    choice: { provider: DiagramLlmOption["provider"]; modelId: string }
+  ) => void;
 }
 
 export const ModernChatInput = ({
@@ -55,6 +64,9 @@ export const ModernChatInput = ({
   onIconsToggle,
   diagramType = "auto",
   onDiagramTypeChange,
+  diagramLlmOptions = [],
+  selectedDiagramLlmOptionId = null,
+  onDiagramLlmModelChange,
 }: ModernChatInputProps) => {
   const {
     hasCredits,
@@ -218,7 +230,7 @@ export const ModernChatInput = ({
 
       {/* Main Input Container */}
       <div className="relative mx-4 mb-4">
-        <div className="relative bg-card border border-border/60 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 focus-within:border-primary/50 focus-within:shadow-xl focus-within:shadow-primary/5">
+        <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-lg transition-all duration-300 hover:shadow-xl focus-within:border-primary/50 focus-within:shadow-xl focus-within:shadow-primary/5">
           {/* Textarea */}
           <textarea
             ref={textareaRef}
@@ -228,17 +240,16 @@ export const ModernChatInput = ({
             placeholder={getPlaceholderText()}
             disabled={isLoading || !hasCredits}
             className={cn(
-              "w-full resize-none bg-transparent px-4 py-3 pr-24 text-sm placeholder:text-muted-foreground focus:outline-none",
+              "w-full resize-none bg-transparent px-4 py-3 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none",
               "min-h-[48px] max-h-[120px]",
               isOverflowing ? "overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent" : "overflow-y-hidden"
             )}
             rows={1}
           />
 
-          {/* Bottom Controls Bar */}
-          <div className="flex items-center justify-between px-3 pb-3">
-            {/* Left side - Credits, Attach, Code, and Icons buttons */}
-            <div className="flex items-center gap-1">
+          {/* Bottom Controls Bar — left cluster must shrink (min-w-0) so Send stays inside the card */}
+          <div className="flex items-center gap-2 px-3 pb-3 pt-0">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-1">
               <ChatCreditDisplay
                 onBuyCredits={() => openPricingModal("chat_credit_tooltip_buy_credits")}
               />
@@ -265,6 +276,14 @@ export const ModernChatInput = ({
                   onChange={onDiagramTypeChange}
                   disabled={!hasCredits}
                   triggerId="onboarding-diagram-type"
+                />
+              )}
+              {diagramLlmOptions.length > 1 && onDiagramLlmModelChange && (
+                <DiagramLlmModelSelect
+                  options={diagramLlmOptions}
+                  value={selectedDiagramLlmOptionId}
+                  onValueChange={onDiagramLlmModelChange}
+                  disabled={!hasCredits}
                 />
               )}
               <Button
@@ -307,8 +326,7 @@ export const ModernChatInput = ({
               )}
             </div>
 
-            {/* Right side - Send/Upgrade button */}
-            <div className="flex items-center">
+            <div className="flex shrink-0 items-center">
               {!hasCredits && !creditsLoading ? (
                 // Show Upgrade button when no credits
                 <Button

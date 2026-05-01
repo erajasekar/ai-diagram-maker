@@ -67,6 +67,12 @@ import { isEdgePattern } from '@/lib/d2-parser/parser/arrow-detection-utils';
 import { OCCURRENCE_MARKER_REGEX } from '@/lib/d2-parser/parser/regex-constants';
 import { collectAllTopLevelNodeIds, generateUniqueNodeId, getContainerNodes, getParentNodeId, hasChildNodes, getDirectChildNodeIds, updateEdgeReferencesAfterReparent, updateEdgeReferencesAfterRemoveFromSubgraph } from '@/lib/diagram-edit-utils';
 import { config } from '@/lib/config';
+import {
+  DIAGRAM_LLM_CHOICE_STORAGE_KEY,
+  LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY,
+  type DiagramLlmChoice,
+  type DiagramLlmOption,
+} from '@/lib/llm-model-options';
 import { cn } from '@/lib/utils';
 import { d2ToMermaid } from '@/lib/d2-to-mermaid';
 import { flushPendingPropertySaves } from '@/components/properties-panel/property-save-registry';
@@ -143,6 +149,67 @@ function DiagramChatPageInner({
 
   const [iconsEnabled, setIconsEnabled] = useState(false); // Default to false for SSR
   const [chatDiagramType, setChatDiagramType] = useState<string>("auto");
+  const diagramLlmChoiceRef = useRef<DiagramLlmChoice | null>(null);
+  const [diagramLlmOptions, setDiagramLlmOptions] = useState<DiagramLlmOption[]>([]);
+  const [selectedDiagramLlmOptionId, setSelectedDiagramLlmOptionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/diagram-llm-models")
+      .then((res) => res.json())
+      .then(
+        (data: {
+          options?: DiagramLlmOption[];
+          defaultChoice?: DiagramLlmChoice;
+        }) => {
+          if (cancelled) return;
+          const options = data.options ?? [];
+          setDiagramLlmOptions(options);
+          const def = data.defaultChoice;
+          if (!options.length || !def) return;
+
+          const applyChoice = (choice: DiagramLlmChoice) => {
+            const opt = options.find(
+              (o) => o.provider === choice.provider && o.modelId === choice.modelId
+            );
+            if (opt) {
+              diagramLlmChoiceRef.current = {
+                provider: opt.provider,
+                modelId: opt.modelId,
+              };
+              setSelectedDiagramLlmOptionId(opt.id);
+            }
+          };
+
+          try {
+            const raw =
+              localStorage.getItem(DIAGRAM_LLM_CHOICE_STORAGE_KEY) ??
+              localStorage.getItem(LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw) as DiagramLlmChoice;
+              if (
+                parsed &&
+                (parsed.provider === "anthropic" || parsed.provider === "openai") &&
+                typeof parsed.modelId === "string"
+              ) {
+                applyChoice(parsed);
+                return;
+              }
+            }
+          } catch {
+            /* ignore */
+          }
+          applyChoice(def);
+        }
+      )
+      .catch(() => {
+        if (!cancelled) setDiagramLlmOptions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // colorThemeId tracks the DB-persisted theme for the current diagram.
   // null means "unknown" (legacy diagram) — picker is hidden; the value is set on first LLM save.
   const [diagramColorThemeId, setDiagramColorThemeId] = useState<string | null>(
@@ -602,7 +669,27 @@ function DiagramChatPageInner({
     }, []),
     diagramType: chatDiagramType,
     interactionMode,
+    diagramLlmChoiceRef,
   });
+
+  const handleDiagramLlmModelChange = useCallback(
+    (
+      optionId: string,
+      choice: { provider: DiagramLlmOption["provider"]; modelId: string }
+    ) => {
+      setSelectedDiagramLlmOptionId(optionId);
+      diagramLlmChoiceRef.current = choice;
+      try {
+        const serialized = JSON.stringify(choice);
+        localStorage.setItem(DIAGRAM_LLM_CHOICE_STORAGE_KEY, serialized);
+        // Keep legacy key in sync for users/tools still watching chat_selected_model.
+        localStorage.setItem(LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY, serialized);
+      } catch {
+        /* ignore */
+      }
+    },
+    []
+  );
 
   // Connect the chat's append function to the D2 processor's onAppendMessage
   useEffect(() => {
@@ -1306,6 +1393,7 @@ function DiagramChatPageInner({
         instructions: data.instructions,
         repositoryId: data.repositoryId, // For private repos: will regenerate fresh token
         accessToken: data.accessToken, // Initial token (may be expired, will be refreshed)
+        llmChoice: diagramLlmChoiceRef.current ?? undefined,
       });
 
       if (result.success && result.diagramPrompt) {
@@ -1784,6 +1872,9 @@ function DiagramChatPageInner({
                       onIconsToggle={handleIconsToggle}
                       diagramType={chatDiagramType}
                       onDiagramTypeChange={setChatDiagramType}
+                      diagramLlmOptions={diagramLlmOptions}
+                      selectedDiagramLlmOptionId={selectedDiagramLlmOptionId}
+                      onDiagramLlmModelChange={handleDiagramLlmModelChange}
                       taskProgress={chat.taskProgress}
                       onClearTaskProgress={chat.clearTaskProgress}
                       interactionMode={interactionMode}

@@ -439,6 +439,7 @@ export async function generateDiagramPromptFromCode(
     const diagramPromptResult = await generateDiagramPromptFromCodePrompt({
       prompt: promptResult.prompt,
       instructions: input.instructions,
+      llmChoice: input.llmChoice,
     })
 
     if (!diagramPromptResult.success) {

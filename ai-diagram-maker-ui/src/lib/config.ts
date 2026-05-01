@@ -11,6 +11,8 @@
  * - Graceful handling of missing environment variables during build/compile time
  */
 
+import { buildDiagramLlmOptionsFromEnv } from '@/lib/llm-model-options';
+
 // Environment variable schema with validation
 interface EnvironmentConfig {
   // Node.js Environment
@@ -24,8 +26,12 @@ interface EnvironmentConfig {
   AI_PROVIDER: 'anthropic' | 'openai';
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL: string;
+  /** Second Anthropic model ID for the diagram chat model picker (optional). */
+  ANTHROPIC_MODEL_ALT?: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
+  /** Second OpenAI model ID for the diagram chat model picker (optional). */
+  OPENAI_MODEL_ALT?: string;
   AI_TEMPERATURE: number;
 
   // Feature Flags
@@ -148,8 +154,10 @@ function loadConfig(): EnvironmentConfig {
       AI_PROVIDER: 'anthropic',
       ANTHROPIC_API_KEY: undefined,
       ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
+      ANTHROPIC_MODEL_ALT: undefined,
       OPENAI_API_KEY: undefined,
       OPENAI_MODEL: 'gpt-4o-mini',
+      OPENAI_MODEL_ALT: undefined,
       AI_TEMPERATURE: 0.0,
       ENABLE_MOCK_RESPONSES: false,
       LLM_CACHING_ENABLED: false,
@@ -229,8 +237,10 @@ function loadConfig(): EnvironmentConfig {
     AI_PROVIDER: aiProvider,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
+    ANTHROPIC_MODEL_ALT: process.env.ANTHROPIC_MODEL_ALT,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     OPENAI_MODEL: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    OPENAI_MODEL_ALT: process.env.OPENAI_MODEL_ALT,
     AI_TEMPERATURE: parseFloat(process.env.AI_TEMPERATURE || '0.0'),
 
     // Feature Flags
@@ -411,13 +421,23 @@ class ConfigProxy {
   get ai() {
     const cfg = getConfig();
 
-    // Validate API keys when AI config is accessed
-    if (cfg.AI_PROVIDER === 'anthropic' && !cfg.ANTHROPIC_API_KEY) {
-      throw new ConfigValidationError('ANTHROPIC_API_KEY is required when AI_PROVIDER is set to anthropic');
+    const diagramLlmOptions = buildDiagramLlmOptionsFromEnv(cfg);
+    const providersNeeded = new Set(diagramLlmOptions.map((o) => o.provider));
+    if (providersNeeded.size === 0) {
+      providersNeeded.add(cfg.AI_PROVIDER);
     }
 
-    if (cfg.AI_PROVIDER === 'openai' && !cfg.OPENAI_API_KEY) {
-      throw new ConfigValidationError('OPENAI_API_KEY is required when AI_PROVIDER is set to openai');
+    for (const p of providersNeeded) {
+      if (p === 'anthropic' && !cfg.ANTHROPIC_API_KEY) {
+        throw new ConfigValidationError(
+          'ANTHROPIC_API_KEY is required when Anthropic models are available for diagram chat'
+        );
+      }
+      if (p === 'openai' && !cfg.OPENAI_API_KEY) {
+        throw new ConfigValidationError(
+          'OPENAI_API_KEY is required when OpenAI models are available for diagram chat'
+        );
+      }
     }
 
     return {
@@ -426,11 +446,14 @@ class ConfigProxy {
       anthropic: {
         apiKey: cfg.ANTHROPIC_API_KEY,
         model: cfg.ANTHROPIC_MODEL,
+        modelAlt: cfg.ANTHROPIC_MODEL_ALT,
       },
       openai: {
         apiKey: cfg.OPENAI_API_KEY,
         model: cfg.OPENAI_MODEL,
+        modelAlt: cfg.OPENAI_MODEL_ALT,
       },
+      diagramLlmOptions,
     };
   }
 
