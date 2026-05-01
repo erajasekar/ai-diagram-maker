@@ -163,12 +163,6 @@ export function normalizeDiagramLlmChoiceInput(input: unknown): DiagramLlmChoice
   return { provider, modelId: modelId.trim() };
 }
 
-export function parseDiagramLlmChoiceFromBody(body: unknown): DiagramLlmChoice | null {
-  if (!body || typeof body !== 'object') return null;
-  const o = body as Record<string, unknown>;
-  return normalizeDiagramLlmChoiceInput(o.llmChoice);
-}
-
 export function resolveDiagramLlmChoice(
   cfg: DiagramLlmEnvSlice,
   fromClient: DiagramLlmChoice | null
