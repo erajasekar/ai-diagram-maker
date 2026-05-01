@@ -182,9 +182,9 @@ function DiagramChatPageInner({
           };
 
           try {
-            const raw =
-              localStorage.getItem(DIAGRAM_LLM_CHOICE_STORAGE_KEY) ??
-              localStorage.getItem(LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY);
+            const rawPrimary = localStorage.getItem(DIAGRAM_LLM_CHOICE_STORAGE_KEY);
+            const rawLegacy = localStorage.getItem(LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY);
+            const raw = rawPrimary ?? rawLegacy;
             if (raw) {
               const parsed = JSON.parse(raw) as DiagramLlmChoice;
               if (
@@ -192,6 +192,11 @@ function DiagramChatPageInner({
                 (parsed.provider === "anthropic" || parsed.provider === "openai") &&
                 typeof parsed.modelId === "string"
               ) {
+                // One-time migration from legacy key to the current key.
+                if (!rawPrimary && rawLegacy) {
+                  localStorage.setItem(DIAGRAM_LLM_CHOICE_STORAGE_KEY, rawLegacy);
+                  localStorage.removeItem(LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY);
+                }
                 applyChoice(parsed);
                 return;
               }
@@ -682,8 +687,7 @@ function DiagramChatPageInner({
       try {
         const serialized = JSON.stringify(choice);
         localStorage.setItem(DIAGRAM_LLM_CHOICE_STORAGE_KEY, serialized);
-        // Keep legacy key in sync for users/tools still watching chat_selected_model.
-        localStorage.setItem(LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY, serialized);
+        localStorage.removeItem(LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY);
       } catch {
         /* ignore */
       }

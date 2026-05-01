@@ -24,6 +24,8 @@ interface EnvironmentConfig {
 
   // AI Provider Configuration
   AI_PROVIDER: 'anthropic' | 'openai';
+  /** Comma-separated model IDs used to build picker options (provider inferred from prefix). */
+  AVAILABLE_MODELS?: string;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL: string;
   /** Second Anthropic model ID for the diagram chat model picker (optional). */
@@ -152,6 +154,7 @@ function loadConfig(): EnvironmentConfig {
       NEXT_PUBLIC_SUPABASE_URL: 'https://placeholder.supabase.co',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: 'placeholder-key',
       AI_PROVIDER: 'anthropic',
+      AVAILABLE_MODELS: undefined,
       ANTHROPIC_API_KEY: undefined,
       ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
       ANTHROPIC_MODEL_ALT: undefined,
@@ -235,6 +238,7 @@ function loadConfig(): EnvironmentConfig {
 
     // AI Configuration
     AI_PROVIDER: aiProvider,
+    AVAILABLE_MODELS: process.env.AVAILABLE_MODELS,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
     ANTHROPIC_MODEL_ALT: process.env.ANTHROPIC_MODEL_ALT,

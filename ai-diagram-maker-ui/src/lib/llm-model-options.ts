@@ -3,6 +3,7 @@
  */
 export interface DiagramLlmEnvSlice {
   AI_PROVIDER: 'anthropic' | 'openai';
+  AVAILABLE_MODELS?: string;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL: string;
   ANTHROPIC_MODEL_ALT?: string;
@@ -29,6 +30,30 @@ export interface DiagramLlmOption {
 export const DIAGRAM_LLM_CHOICE_STORAGE_KEY = 'adm_diagram_llm_choice_v1';
 /** Legacy key kept for backward compatibility and manual DevTools checks. */
 export const LEGACY_CHAT_SELECTED_MODEL_STORAGE_KEY = 'chat_selected_model';
+
+function parseAvailableModels(value: string | undefined): string[] {
+  if (!value) return [];
+  const normalized = value.trim();
+  const unwrapped =
+    normalized.startsWith('[') && normalized.endsWith(']')
+      ? normalized.slice(1, -1)
+      : normalized;
+  return Array.from(
+    new Set(
+      unwrapped
+        .split(',')
+        .map((v) => v.trim().replace(/^['"]|['"]$/g, ''))
+        .filter(Boolean)
+    )
+  );
+}
+
+function inferProviderFromModelId(modelId: string): DiagramLlmProvider | null {
+  const normalized = modelId.toLowerCase().trim();
+  if (normalized.startsWith('claude-')) return 'anthropic';
+  if (normalized.startsWith('gpt-')) return 'openai';
+  return null;
+}
 
 function labelForModelId(modelId: string, provider: DiagramLlmProvider): string {
   const m = modelId.toLowerCase();
@@ -68,16 +93,33 @@ export function buildDiagramLlmOptionsFromEnv(cfg: DiagramLlmEnvSlice): DiagramL
     });
   };
 
-  if (cfg.ANTHROPIC_API_KEY) {
-    push('anthropic', cfg.ANTHROPIC_MODEL);
-    if (cfg.ANTHROPIC_MODEL_ALT?.trim()) {
-      push('anthropic', cfg.ANTHROPIC_MODEL_ALT);
+  const availableModels = parseAvailableModels(cfg.AVAILABLE_MODELS);
+  if (availableModels.length > 0) {
+    for (const modelId of availableModels) {
+      const provider = inferProviderFromModelId(modelId);
+      if (!provider) {
+        console.warn(
+          `[llm-model-options] Ignoring model "${modelId}" because provider could not be inferred. Supported prefixes: claude-, gpt-.`
+        );
+        continue;
+      }
+      if (provider === 'anthropic' && !cfg.ANTHROPIC_API_KEY) continue;
+      if (provider === 'openai' && !cfg.OPENAI_API_KEY) continue;
+      push(provider, modelId);
     }
-  }
-  if (cfg.OPENAI_API_KEY) {
-    push('openai', cfg.OPENAI_MODEL);
-    if (cfg.OPENAI_MODEL_ALT?.trim()) {
-      push('openai', cfg.OPENAI_MODEL_ALT);
+  } else {
+    // Legacy fallback: provider-specific env vars
+    if (cfg.ANTHROPIC_API_KEY) {
+      push('anthropic', cfg.ANTHROPIC_MODEL);
+      if (cfg.ANTHROPIC_MODEL_ALT?.trim()) {
+        push('anthropic', cfg.ANTHROPIC_MODEL_ALT);
+      }
+    }
+    if (cfg.OPENAI_API_KEY) {
+      push('openai', cfg.OPENAI_MODEL);
+      if (cfg.OPENAI_MODEL_ALT?.trim()) {
+        push('openai', cfg.OPENAI_MODEL_ALT);
+      }
     }
   }
 
