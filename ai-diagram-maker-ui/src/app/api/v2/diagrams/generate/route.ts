@@ -279,12 +279,16 @@ export async function POST(req: Request) {
         }
       }
 
-      // d2Code and details are only exposed when debug mode is on
+      // d2Code is only exposed in debug mode. `details` is always included for
+      // Insufficient credits (safe, user-facing); other failures include details only when debug.
+      const exposeErrorDetails =
+        result.details !== undefined &&
+        (debug || result.error === "Insufficient credits");
       const errorResponse = {
         success: result.success,
         error: result.error,
         ...(result.rateLimitError ? { rateLimitError: result.rateLimitError } : {}),
-        ...(debug ? { details: result.details } : {}),
+        ...(exposeErrorDetails ? { details: result.details } : {}),
         ...(debug && result.d2Code ? { d2Code: result.d2Code } : {}),
       };
 
