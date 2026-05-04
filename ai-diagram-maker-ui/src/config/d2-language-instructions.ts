@@ -974,6 +974,7 @@ ClassName: {
 - **Class fields** (and field-like lines with \`name: type\`): array or special-character types MUST be double-quoted; **do not** escape \`[\` or \`]\` inside those quotes (e.g. \`field: "string[]"\`, \`+items: "Item[]"\`).
 - **Method parameter types** that contain \`[]\` (or other raw brackets): the type must be **double-quoted**, and **square brackets must be escaped** inside that string as backslash–bracket pairs (write \`\\[\` and \`\\]\` in the D2 source, e.g. \`"uint64\\[\\]"\`).
 - **Ampersand (\`&\`) in quoted strings**: The \`&\` character must always be escaped as \`\\&\` inside any double-quoted D2 string — this applies to parameter types, field types, and anywhere else a \`&\` appears in a quoted value (e.g. a C++ reference type \`"Show\\&"\`, not \`"Show&"\`).
+- **Angle brackets (\`<\`, \`>\`) in quoted strings**: The \`<\` and \`>\` characters must always be escaped as \`\\<\` and \`\\>\` inside any double-quoted D2 string — this applies to generic types like \`Map<String, Object>\`, \`List<T>\`, etc. used as parameter types, field types, or anywhere in a quoted class member value (e.g. \`"Map\\<String, Object\\>"\`, not \`"Map<String, Object>"\`).
 
 ❌ WRONG — colon between parameter name and type:
 MyClass: {
@@ -1019,6 +1020,26 @@ Show: {
 Show: {
   shape: class
   +Show(other "Show\\&"): void
+}
+\`\`\`
+
+❌ WRONG — unescaped angle brackets in a quoted parameter or field type:
+\`\`\`d2
+MyClass: {
+  shape: class
+  +atomicUpdate(data "Map<String, Object>"): void
+  +items: "List<String>"
+  +merge(other "Map<String, Object>"): void
+}
+\`\`\`
+
+✅ CORRECT — angle brackets escaped as \\< and \\> inside the quoted string:
+\`\`\`d2
+MyClass: {
+  shape: class
+  +atomicUpdate(data "Map\\<String, Object\\>"): void
+  +items: "List\\<String\\>"
+  +merge(other "Map\\<String, Object\\>"): void
 }
 \`\`\`
 
@@ -1737,7 +1758,7 @@ Before finalizing D2 code, verify:
 - [ ] **MANDATORY**: \`sql_table\` shapes use \`style.fill: "${palette.entityFill}"\` only — never style.stroke
 - [ ] **MANDATORY**: \`class\` shapes use \`style.fill: "${palette.entityFill}"\` only — no stroke, no semantic fills
 - [ ] **MANDATORY**: UML \`shape: class\` methods use \`paramName type\` (space, not colon) for each parameter; array or bracketed **parameter** types use a quoted string with \`\\[\` and \`\\]\` escapes — field types stay quoted without those escapes
-- [ ] **MANDATORY**: Ampersand (\`&\`) characters inside any quoted D2 string are escaped as \`\\&\` — e.g. \`"Show\\&"\` not \`"Show&"\`
+- [ ] **MANDATORY**: Ampersand (\`&\`) and angle brackets (\`<\`, \`>\`) characters inside any quoted D2 string are escaped as \`\\&\`, \`\\<\`, and \`\\>\` — e.g. \`"Show\\&"\` not \`"Show&"\`; \`"Map\\<String, Object\\>"\` not \`"Map<String, Object>"\`; applies to generic types, reference types, and any other \`&\`, \`<\`, or \`>\` in class field or parameter types
 - [ ] **MANDATORY**: All nodes have appropriate shapes based on context
 - [ ] **MANDATORY**: Colors reflect semantic role (Primary/Secondary/Success/Warning/Error/Entity)
 - [ ] **MANDATORY**: Only valid style keywords are used (see section 4)
