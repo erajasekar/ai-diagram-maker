@@ -2,7 +2,10 @@
  * Env fields needed for the diagram LLM picker (kept separate to avoid circular imports with config.ts).
  */
 export interface DiagramLlmEnvSlice {
-  AI_PROVIDER: 'anthropic' | 'openai';
+  /**
+   * @deprecated Legacy fallback only. Default selection now comes from AVAILABLE_MODELS order.
+   */
+  AI_PROVIDER?: 'anthropic' | 'openai';
   AVAILABLE_MODELS?: string;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL: string;
@@ -125,22 +128,29 @@ export function buildDiagramLlmOptionsFromEnv(cfg: DiagramLlmEnvSlice): DiagramL
 
   if (out.length > 0) return out;
 
-  const fallbackProvider = cfg.AI_PROVIDER;
-  const fallbackModel =
-    fallbackProvider === 'openai' ? cfg.OPENAI_MODEL : cfg.ANTHROPIC_MODEL;
-  push(fallbackProvider, fallbackModel);
+  // Last-resort fallback when AVAILABLE_MODELS is empty/misconfigured.
+  if (cfg.ANTHROPIC_API_KEY && cfg.ANTHROPIC_MODEL?.trim()) {
+    push('anthropic', cfg.ANTHROPIC_MODEL);
+  }
+  if (cfg.OPENAI_API_KEY && cfg.OPENAI_MODEL?.trim()) {
+    push('openai', cfg.OPENAI_MODEL);
+  }
   return out;
 }
 
 export function getDefaultDiagramLlmChoice(cfg: DiagramLlmEnvSlice): DiagramLlmChoice {
   const options = buildDiagramLlmOptionsFromEnv(cfg);
-  const prefer = cfg.AI_PROVIDER;
-  const firstOfPrefer = options.find((o) => o.provider === prefer);
-  if (firstOfPrefer) {
-    return { provider: firstOfPrefer.provider, modelId: firstOfPrefer.modelId };
-  }
   const first = options[0];
-  return { provider: first.provider, modelId: first.modelId };
+  if (first) {
+    return { provider: first.provider, modelId: first.modelId };
+  }
+
+  // Ultra-safe fallback if options cannot be built at all.
+  const fallbackProvider: DiagramLlmProvider =
+    cfg.AI_PROVIDER === 'openai' ? 'openai' : 'anthropic';
+  const fallbackModel =
+    fallbackProvider === 'openai' ? cfg.OPENAI_MODEL : cfg.ANTHROPIC_MODEL;
+  return { provider: fallbackProvider, modelId: fallbackModel };
 }
 
 export function isDiagramLlmChoiceAllowed(

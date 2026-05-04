@@ -238,9 +238,7 @@ export interface CreditCalculation {
  * Calculate AI credits based on actual cost
  * 
  * This function implements cost-based credit calculation where:
- * 1 AI Credit = Cost of 1,000 base input tokens
- * 
- * For Claude Sonnet 4.5: 1 credit = $0.003 USD
+ * 1 AI Credit = $0.003 USD (fixed across all models)
  * 
  * This approach is fairer to users because:
  * - Cache reads (90% cheaper) use fewer credits
@@ -280,14 +278,9 @@ export function calculateAICredits(
     cacheWriteInputTokens
   );
   
-  // Get pricing for base cost per credit calculation
-  const pricing = getModelPricing(modelName);
-  
-  // Base cost per credit = cost of 1,000 base input tokens
-  // For Claude Sonnet 4.5: (1000 / 1,000,000) * $3.00 = $0.003
-  const baseCostPerCredit = pricing 
-    ? (1000 / 1_000_000) * pricing.baseInputTokens
-    : DEFAULT_BASE_COST_PER_CREDIT_USD; // Fallback to $0.003 if pricing not found
+  // Credit-to-USD conversion is fixed globally so credits are always
+  // directly proportional to actual cost, regardless of model family.
+  const baseCostPerCredit = DEFAULT_BASE_COST_PER_CREDIT_USD;
   
   // Calculate credits based on actual cost
   // Round up to ensure we never undercharge

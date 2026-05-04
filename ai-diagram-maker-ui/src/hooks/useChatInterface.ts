@@ -373,7 +373,7 @@ export const useChatInterface = ({
               cacheWriteInputTokens,
               totalTokens: metadata.totalTokens,
               creditsUsed: creditCalculation.credits,
-              costUsd: metadata.totalCost,
+              costUsd: creditCalculation.costUsd,
               modelUsed: metadata.model,
               processingTime: metadata.executionTime,
               errorMessage: undefined

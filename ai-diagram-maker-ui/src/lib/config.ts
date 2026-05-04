@@ -11,7 +11,7 @@
  * - Graceful handling of missing environment variables during build/compile time
  */
 
-import { buildDiagramLlmOptionsFromEnv } from '@/lib/llm-model-options';
+import { buildDiagramLlmOptionsFromEnv, getDefaultDiagramLlmChoice } from '@/lib/llm-model-options';
 
 // Environment variable schema with validation
 interface EnvironmentConfig {
@@ -23,7 +23,7 @@ interface EnvironmentConfig {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: string;
 
   // AI Provider Configuration
-  AI_PROVIDER: 'anthropic' | 'openai';
+  AI_PROVIDER?: 'anthropic' | 'openai';
   /** Comma-separated model IDs used to build picker options (provider inferred from prefix). */
   AVAILABLE_MODELS?: string;
   ANTHROPIC_API_KEY?: string;
@@ -153,7 +153,7 @@ function loadConfig(): EnvironmentConfig {
       NODE_ENV: 'development',
       NEXT_PUBLIC_SUPABASE_URL: 'https://placeholder.supabase.co',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: 'placeholder-key',
-      AI_PROVIDER: 'anthropic',
+      AI_PROVIDER: undefined,
       AVAILABLE_MODELS: undefined,
       ANTHROPIC_API_KEY: undefined,
       ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
@@ -219,12 +219,11 @@ function loadConfig(): EnvironmentConfig {
     'development'
   );
 
-  const aiProvider = validateEnum(
-    'AI_PROVIDER',
-    process.env.AI_PROVIDER,
-    ['anthropic', 'openai'] as const,
-    'anthropic'
-  );
+  const rawAiProvider = process.env.AI_PROVIDER?.trim();
+  const aiProvider =
+    rawAiProvider === 'anthropic' || rawAiProvider === 'openai'
+      ? rawAiProvider
+      : undefined;
 
   // Note: API key validation is deferred to when AI services are actually used
   // This prevents configuration errors when only accessing non-AI parts of the config
@@ -427,7 +426,7 @@ class ConfigProxy {
 
     const diagramLlmOptions = buildDiagramLlmOptionsFromEnv(cfg);
     const providersNeeded = new Set(diagramLlmOptions.map((o) => o.provider));
-    if (providersNeeded.size === 0) {
+    if (providersNeeded.size === 0 && cfg.AI_PROVIDER) {
       providersNeeded.add(cfg.AI_PROVIDER);
     }
 
@@ -444,8 +443,10 @@ class ConfigProxy {
       }
     }
 
+    const defaultDiagramLlm = getDefaultDiagramLlmChoice(cfg);
+
     return {
-      provider: cfg.AI_PROVIDER,
+      provider: defaultDiagramLlm.provider,
       temperature: cfg.AI_TEMPERATURE,
       anthropic: {
         apiKey: cfg.ANTHROPIC_API_KEY,

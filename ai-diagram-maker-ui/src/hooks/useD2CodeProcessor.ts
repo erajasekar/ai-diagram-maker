@@ -316,7 +316,7 @@ export const useD2CodeProcessor = ({
           cacheWriteInputTokens,
           totalTokens,
           creditsUsed: creditCalculation.credits,
-          costUsd: metadata?.totalCost || 0,
+          costUsd: creditCalculation.costUsd,
           modelUsed: metadata?.model,
           processingTime: metadata?.executionTime || 0,
           errorMessage: compilationError
