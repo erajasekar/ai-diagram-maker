@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import type { TaskProgressState } from '@/types/task-progress';
 import type { WelcomePromptCardSelection } from '@/types/welcome-prompt-cards';
 import type { InteractionMode } from '@/lib/diagram-types';
+import type { DiagramLlmOption } from '@/lib/llm-model-options';
 
 interface ChatInterfaceProps {
   messages: CustomUIMessage[];
@@ -39,6 +40,12 @@ interface ChatInterfaceProps {
   // Diagram type for prompt enhancement (default "auto" = no enhancement)
   diagramType?: string;
   onDiagramTypeChange?: (value: string) => void;
+  diagramLlmOptions?: DiagramLlmOption[];
+  selectedDiagramLlmOptionId?: string | null;
+  onDiagramLlmModelChange?: (
+    optionId: string,
+    choice: { provider: DiagramLlmOption['provider']; modelId: string }
+  ) => void;
   // Icon management props
   iconsEnabled: boolean;
   onIconsToggle: (enabled: boolean) => void;
@@ -69,6 +76,9 @@ export const ChatInterface = ({
   showCodeUpload = true,
   diagramType = "auto",
   onDiagramTypeChange,
+  diagramLlmOptions = [],
+  selectedDiagramLlmOptionId = null,
+  onDiagramLlmModelChange,
   iconsEnabled,
   onIconsToggle,
   taskProgress,
@@ -252,6 +262,9 @@ export const ChatInterface = ({
           onIconsToggle={onIconsToggle}
           diagramType={diagramType}
           onDiagramTypeChange={onDiagramTypeChange}
+          diagramLlmOptions={diagramLlmOptions}
+          selectedDiagramLlmOptionId={selectedDiagramLlmOptionId}
+          onDiagramLlmModelChange={onDiagramLlmModelChange}
         />
       </div>
     </div>

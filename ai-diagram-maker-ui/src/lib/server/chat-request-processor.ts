@@ -15,6 +15,7 @@ import { GENERATE_SYSTEM_PROMPT } from "@/config/generate-system-prompt";
 import { config } from "@/lib/config";
 import { getThemeById } from "@/config/color-themes";
 import { type InteractionMode } from "@/lib/diagram-types";
+import type { DiagramLlmChoice } from "@/lib/llm-model-options";
 
 export interface ChatRequest {
   messages: CustomUIMessage[];
@@ -25,6 +26,8 @@ export interface ChatRequest {
   colorMode?: 'light' | 'dark';
   /** When set (and not "auto"), the last user message is enhanced with diagram-type instructions. */
   diagramType?: string;
+  /** Client-selected LLM; validated server-side against env allowlist. */
+  llmChoice?: DiagramLlmChoice | null;
   /**
    * When true, the server may return a streamed canned D2 response for an exact welcome-card prompt (no LLM, no credits).
    * Must only be set from trusted UI for catalog prompt strings; unknown prompts fall through to the normal LLM path.

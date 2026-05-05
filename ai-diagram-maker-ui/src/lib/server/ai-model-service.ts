@@ -8,6 +8,7 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { openai } from "@ai-sdk/openai";
 import { config } from "@/lib/config";
+import type { DiagramLlmChoice } from "@/lib/llm-model-options";
 
 export type AIProvider = 'anthropic' | 'openai';
 
@@ -80,17 +81,31 @@ export class AIModelService {
   }
 
   /**
-   * Create model instance based on configuration
+   * Create model instance based on configuration, optionally overriding provider/model per request.
    */
-  public createModelInstance(): ModelInstance {
-    const config = this.getModelConfig();
-    this.validateApiKeys(config);
-    
-    const model = config.provider === 'openai' 
-      ? openai(config.openaiModel)
-      : anthropic(config.anthropicModel);
+  public createModelInstance(choice?: DiagramLlmChoice | null): ModelInstance {
+    const base = this.getModelConfig();
+    const provider = choice?.provider ?? base.provider;
+    const anthropicModel =
+      choice?.provider === "anthropic" ? choice.modelId : base.anthropicModel;
+    const openaiModel =
+      choice?.provider === "openai" ? choice.modelId : base.openaiModel;
 
-    return { model, config };
+    const effective: ModelConfig = {
+      ...base,
+      provider,
+      anthropicModel,
+      openaiModel,
+    };
+
+    this.validateApiKeys(effective);
+
+    const model =
+      provider === "openai"
+        ? openai(effective.openaiModel)
+        : anthropic(effective.anthropicModel);
+
+    return { model, config: effective };
   }
 
   /**

@@ -11,6 +11,8 @@
  * - Graceful handling of missing environment variables during build/compile time
  */
 
+import { buildDiagramLlmOptionsFromEnv, getDefaultDiagramLlmChoice } from '@/lib/llm-model-options';
+
 // Environment variable schema with validation
 interface EnvironmentConfig {
   // Node.js Environment
@@ -21,7 +23,8 @@ interface EnvironmentConfig {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: string;
 
   // AI Provider Configuration
-  AI_PROVIDER: 'anthropic' | 'openai';
+  /** Comma-separated model IDs used to build picker options (provider inferred from prefix). */
+  AVAILABLE_MODELS?: string;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL: string;
   OPENAI_API_KEY?: string;
@@ -145,7 +148,7 @@ function loadConfig(): EnvironmentConfig {
       NODE_ENV: 'development',
       NEXT_PUBLIC_SUPABASE_URL: 'https://placeholder.supabase.co',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: 'placeholder-key',
-      AI_PROVIDER: 'anthropic',
+      AVAILABLE_MODELS: undefined,
       ANTHROPIC_API_KEY: undefined,
       ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
       OPENAI_API_KEY: undefined,
@@ -208,13 +211,6 @@ function loadConfig(): EnvironmentConfig {
     'development'
   );
 
-  const aiProvider = validateEnum(
-    'AI_PROVIDER',
-    process.env.AI_PROVIDER,
-    ['anthropic', 'openai'] as const,
-    'anthropic'
-  );
-
   // Note: API key validation is deferred to when AI services are actually used
   // This prevents configuration errors when only accessing non-AI parts of the config
 
@@ -226,7 +222,7 @@ function loadConfig(): EnvironmentConfig {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: requireEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'required for database authentication'),
 
     // AI Configuration
-    AI_PROVIDER: aiProvider,
+    AVAILABLE_MODELS: process.env.AVAILABLE_MODELS,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
@@ -411,17 +407,30 @@ class ConfigProxy {
   get ai() {
     const cfg = getConfig();
 
-    // Validate API keys when AI config is accessed
-    if (cfg.AI_PROVIDER === 'anthropic' && !cfg.ANTHROPIC_API_KEY) {
-      throw new ConfigValidationError('ANTHROPIC_API_KEY is required when AI_PROVIDER is set to anthropic');
+    const diagramLlmOptions = buildDiagramLlmOptionsFromEnv(cfg);
+    const providersNeeded = new Set(diagramLlmOptions.map((o) => o.provider));
+    if (providersNeeded.size === 0) {
+      if (cfg.ANTHROPIC_API_KEY) providersNeeded.add('anthropic');
+      if (cfg.OPENAI_API_KEY) providersNeeded.add('openai');
     }
 
-    if (cfg.AI_PROVIDER === 'openai' && !cfg.OPENAI_API_KEY) {
-      throw new ConfigValidationError('OPENAI_API_KEY is required when AI_PROVIDER is set to openai');
+    for (const p of providersNeeded) {
+      if (p === 'anthropic' && !cfg.ANTHROPIC_API_KEY) {
+        throw new ConfigValidationError(
+          'ANTHROPIC_API_KEY is required when Anthropic models are available for diagram chat'
+        );
+      }
+      if (p === 'openai' && !cfg.OPENAI_API_KEY) {
+        throw new ConfigValidationError(
+          'OPENAI_API_KEY is required when OpenAI models are available for diagram chat'
+        );
+      }
     }
+
+    const defaultDiagramLlm = getDefaultDiagramLlmChoice(cfg);
 
     return {
-      provider: cfg.AI_PROVIDER,
+      provider: defaultDiagramLlm.provider,
       temperature: cfg.AI_TEMPERATURE,
       anthropic: {
         apiKey: cfg.ANTHROPIC_API_KEY,
@@ -431,6 +440,7 @@ class ConfigProxy {
         apiKey: cfg.OPENAI_API_KEY,
         model: cfg.OPENAI_MODEL,
       },
+      diagramLlmOptions,
     };
   }
 

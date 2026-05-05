@@ -2,7 +2,10 @@
 
 import { generateText } from 'ai'
 import { getUserId } from '@/lib/server/unified-auth'
-import { getCode2PromptModelService } from '@/lib/server/code2prompt-ai-model-service'
+import { AIModelService } from '@/lib/server/ai-model-service'
+import { getConfig } from '@/lib/config'
+import { normalizeDiagramLlmChoiceInput, resolveDiagramLlmChoice } from '@/lib/llm-model-options'
+import type { DiagramLlmChoice } from '@/lib/llm-model-options'
 import { SimpleCreditValidationService } from '@/lib/server/credit-validation-simple'
 import { calculateAICredits } from '@/lib/pricing/model-pricing'
 import { createDiagramConversation } from '@/prisma/diagramFunctions'
@@ -13,6 +16,7 @@ import { createDiagramConversation } from '@/prisma/diagramFunctions'
 export interface GenerateDiagramPromptFromCodePromptInput {
   prompt: string
   instructions: string
+  llmChoice?: DiagramLlmChoice | null
 }
 
 /**
@@ -87,10 +91,14 @@ export async function generateDiagramPromptFromCodePrompt(
       }
     }
 
-    // Get Code2Prompt AI model service
-    const modelService = getCode2PromptModelService()
-    const modelInstance = modelService.createModelInstance()
-    const modelName = modelService.getCurrentModelName()
+    const cfg = getConfig()
+    const fromClient = normalizeDiagramLlmChoiceInput(input.llmChoice)
+    const resolvedLlm = resolveDiagramLlmChoice(cfg, fromClient)
+    const modelInstance = AIModelService.getInstance().createModelInstance(resolvedLlm)
+    const modelName =
+      modelInstance.config.provider === 'openai'
+        ? modelInstance.config.openaiModel
+        : modelInstance.config.anthropicModel
 
     // Build messages: system prompt from code prompt, user prompt from instructions
     const systemPrompt = input.prompt

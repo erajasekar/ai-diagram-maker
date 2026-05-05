@@ -19,6 +19,8 @@ import {
 import { getPredefinedWelcomeAssistantMarkdown } from "@/lib/server/welcome-prompt-predefined";
 // Simple credit validation - just check if credits exist
 import { SimpleCreditValidationService } from "./credit-validation-simple";
+import { getConfig } from "@/lib/config";
+import { normalizeDiagramLlmChoiceInput, resolveDiagramLlmChoice } from "@/lib/llm-model-options";
 
 /**
  * Main Chat Service class that orchestrates all chat operations
@@ -78,9 +80,13 @@ export class ChatService {
 
       // Process the chat request
       const processedRequest = ChatRequestProcessor.processRequest(request);
-      
-      // Create model instance
-      const modelInstance = this.modelService.createModelInstance();
+
+      const cfg = getConfig();
+      const fromClient = normalizeDiagramLlmChoiceInput(request.llmChoice);
+      const resolvedLlm = resolveDiagramLlmChoice(cfg, fromClient);
+
+      // Create model instance (per-request provider/model from validated client choice)
+      const modelInstance = this.modelService.createModelInstance(resolvedLlm);
       
       // Generate response
       // Note: Token tracking will be handled by client-side after response is processed

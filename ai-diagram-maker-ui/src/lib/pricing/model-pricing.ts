@@ -32,6 +32,15 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
     cacheWrites1h: 6,
     cacheHits: 0.30
   },
+
+  // Claude Sonnet 4.6 (same pricing as Sonnet 4.5)
+  'claude-sonnet-4.6': {
+    baseInputTokens: 3,
+    outputTokens: 15,
+    cacheWrites5m: 3.75,
+    cacheWrites1h: 6,
+    cacheHits: 0.30
+  },
   
   // Claude Sonnet 4
   'claude-sonnet-4': {
@@ -58,8 +67,53 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
     cacheWrites5m: 1.25,
     cacheWrites1h: 2,
     cacheHits: 0.10
+  },
+
+  // GPT 5.1
+  'gpt-5.1': {
+    baseInputTokens: 1.25,
+    outputTokens: 10,
+    cacheHits: 0.13
+  },
+
+  // GPT 5 mini
+  'gpt-5-mini': {
+    baseInputTokens: 0.25,
+    outputTokens: 2,
+    cacheHits: 0.03
   }
 };
+
+const DEFAULT_BASE_COST_PER_CREDIT_USD = 0.003;
+
+function normalizeModelName(modelName: string): string {
+  return modelName
+    .toLowerCase()
+    .trim()
+    .replace(/^[a-z0-9_-]+:/, '') // Strip provider prefixes like "anthropic:"
+    .replace(/_/g, '-');
+}
+
+function getModelNameCandidates(modelName: string): string[] {
+  const normalized = normalizeModelName(modelName);
+  const candidates = new Set<string>([normalized]);
+
+  // Map common Anthropic runtime IDs to pricing aliases used in this file.
+  if (normalized.includes('claude-sonnet-4-5')) {
+    candidates.add('claude-sonnet-4.5');
+  }
+  if (normalized.includes('claude-sonnet-3-7')) {
+    candidates.add('claude-sonnet-3.7');
+  }
+  if (normalized.includes('claude-haiku-4-5')) {
+    candidates.add('claude-haiku-4.5');
+  }
+
+  // Normalize version separators, e.g. 4-5 -> 4.5.
+  candidates.add(normalized.replace(/(\d)-(\d)/g, '$1.$2'));
+
+  return Array.from(candidates);
+}
 
 /**
  * Get pricing information for a specific model
@@ -67,21 +121,24 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
  * @returns ModelPricing object or null if model not found
  */
 export function getModelPricing(modelName: string): ModelPricing | null {
-  // Normalize model name by removing version suffixes and converting to lowercase
-  const normalizedName = modelName.toLowerCase();
-  
-  // Try exact match first
-  if (MODEL_PRICING[normalizedName]) {
-    return MODEL_PRICING[normalizedName];
-  }
-  
-  // Try to find a match with partial name matching
-  for (const [key, pricing] of Object.entries(MODEL_PRICING)) {
-    if (normalizedName.includes(key) || key.includes(normalizedName)) {
-      return pricing;
+  const candidates = getModelNameCandidates(modelName);
+
+  // Try exact candidate matches first.
+  for (const candidate of candidates) {
+    if (MODEL_PRICING[candidate]) {
+      return MODEL_PRICING[candidate];
     }
   }
-  
+
+  // Try partial matching against normalized candidates.
+  for (const [key, pricing] of Object.entries(MODEL_PRICING)) {
+    for (const candidate of candidates) {
+      if (candidate.includes(key) || key.includes(candidate)) {
+        return pricing;
+      }
+    }
+  }
+
   return null;
 }
 
@@ -123,7 +180,7 @@ export function calculateLLMCost(
   cacheWriteInputTokens: number = 0
 ): CostCalculation {
   const pricing = getModelPricing(modelName);
-  
+
   if (!pricing) {
     return {
       inputCost: 0,
@@ -181,9 +238,7 @@ export interface CreditCalculation {
  * Calculate AI credits based on actual cost
  * 
  * This function implements cost-based credit calculation where:
- * 1 AI Credit = Cost of 1,000 base input tokens
- * 
- * For Claude Sonnet 4.5: 1 credit = $0.003 USD
+ * 1 AI Credit = $0.003 USD (fixed across all models)
  * 
  * This approach is fairer to users because:
  * - Cache reads (90% cheaper) use fewer credits
@@ -223,14 +278,9 @@ export function calculateAICredits(
     cacheWriteInputTokens
   );
   
-  // Get pricing for base cost per credit calculation
-  const pricing = getModelPricing(modelName);
-  
-  // Base cost per credit = cost of 1,000 base input tokens
-  // For Claude Sonnet 4.5: (1000 / 1,000,000) * $3.00 = $0.003
-  const baseCostPerCredit = pricing 
-    ? (1000 / 1_000_000) * pricing.baseInputTokens
-    : 0.003; // Fallback to $0.003 if pricing not found
+  // Credit-to-USD conversion is fixed globally so credits are always
+  // directly proportional to actual cost, regardless of model family.
+  const baseCostPerCredit = DEFAULT_BASE_COST_PER_CREDIT_USD;
   
   // Calculate credits based on actual cost
   // Round up to ensure we never undercharge

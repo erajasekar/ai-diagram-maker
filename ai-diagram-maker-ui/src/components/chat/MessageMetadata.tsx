@@ -18,6 +18,10 @@ export const MessageMetadata = ({ message }: MessageMetadataProps) => {
   const metadata = message.metadata;
   const hasRelevantMetadata = 
     metadata.totalTokens || 
+    metadata.inputTokens ||
+    metadata.outputTokens ||
+    metadata.cachedInputTokens ||
+    metadata.cacheWriteInputTokens ||
     metadata.totalCost || 
     metadata.executionTime || 
     metadata.model;
@@ -31,6 +35,17 @@ export const MessageMetadata = ({ message }: MessageMetadataProps) => {
           <div className="flex items-center space-x-1" title="Token Usage">
             <span className="w-3 h-3 text-center text-xs font-bold">T</span>
             <span>{metadata.totalTokens.toLocaleString()}</span>
+          </div>
+        )}
+
+        {(metadata.inputTokens || metadata.outputTokens || metadata.cachedInputTokens || metadata.cacheWriteInputTokens) && (
+          <div className="flex items-center space-x-1" title="AI token usage breakdown">
+            <span className="font-semibold">AI</span>
+            <span>
+              i:{(metadata.inputTokens ?? 0).toLocaleString()} o:{(metadata.outputTokens ?? 0).toLocaleString()}
+              {(metadata.cachedInputTokens ?? 0) > 0 ? ` c:${(metadata.cachedInputTokens ?? 0).toLocaleString()}` : ""}
+              {(metadata.cacheWriteInputTokens ?? 0) > 0 ? ` cw:${(metadata.cacheWriteInputTokens ?? 0).toLocaleString()}` : ""}
+            </span>
           </div>
         )}
         

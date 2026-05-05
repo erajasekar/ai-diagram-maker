@@ -18,6 +18,7 @@ import { calculateAICredits } from '@/lib/pricing/model-pricing';
 import { config } from '@/lib/config';
 import { enrichD2WithIcons } from '@/lib/services/d2-icon-enrichment';
 import type { TaskProgressState, TaskStage, TaskStatus } from '@/types/task-progress';
+import type { DiagramLlmChoice } from '@/lib/llm-model-options';
 
 const MAX_FILE_SIZE_MB = 5;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -56,6 +57,8 @@ interface UseChatInterfaceProps {
   diagramType?: string;
   /** Current interaction mode. */
   interactionMode?: InteractionMode;
+  /** Latest user-selected LLM for `/api/chat` (read in transport `body`). */
+  diagramLlmChoiceRef?: React.MutableRefObject<DiagramLlmChoice | null>;
 }
 
 interface UseChatInterfaceReturn {
@@ -111,6 +114,7 @@ export const useChatInterface = ({
   onColorThemeSet,
   diagramType = 'auto',
   interactionMode,
+  diagramLlmChoiceRef,
 }: UseChatInterfaceProps): UseChatInterfaceReturn => {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileList | undefined>(undefined);
@@ -211,6 +215,9 @@ export const useChatInterface = ({
         diagramType:
           diagramTypeRef.current === "auto" ? undefined : diagramTypeRef.current,
         interactionMode: interactionModeRef.current,
+        ...(diagramLlmChoiceRef?.current
+          ? { llmChoice: diagramLlmChoiceRef.current }
+          : {}),
       }),
     }),
     onFinish: async ({ message }) => {
@@ -366,7 +373,7 @@ export const useChatInterface = ({
               cacheWriteInputTokens,
               totalTokens: metadata.totalTokens,
               creditsUsed: creditCalculation.credits,
-              costUsd: metadata.totalCost,
+              costUsd: creditCalculation.costUsd,
               modelUsed: metadata.model,
               processingTime: metadata.executionTime,
               errorMessage: undefined
