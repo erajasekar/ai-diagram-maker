@@ -28,8 +28,9 @@ function main() {
       const rawConfig = getRawConfig();
       
       console.log(`Environment: ${rawConfig.NODE_ENV}`);
-      console.log(`AI Provider: ${rawConfig.AI_PROVIDER}`);
-      console.log(`AI Model: ${rawConfig.AI_PROVIDER === 'openai' ? rawConfig.OPENAI_MODEL : rawConfig.ANTHROPIC_MODEL}`);
+      console.log(`Available Models: ${rawConfig.AVAILABLE_MODELS || '(using defaults)'}`);
+      console.log(`Anthropic Model: ${rawConfig.ANTHROPIC_MODEL}`);
+      console.log(`OpenAI Model: ${rawConfig.OPENAI_MODEL}`);
       console.log(`Mock Responses: ${rawConfig.ENABLE_MOCK_RESPONSES ? 'Enabled' : 'Disabled'}`);
       console.log(`Supabase URL: ${rawConfig.NEXT_PUBLIC_SUPABASE_URL ? '✓ Set' : '✗ Missing'}`);
       console.log(`Supabase Key: ${rawConfig.NEXT_PUBLIC_SUPABASE_ANON_KEY ? '✓ Set' : '✗ Missing'}`);
@@ -37,12 +38,8 @@ function main() {
       console.log(`D2 Layout (Server): ${rawConfig.D2_LAYOUT}`);
       console.log(`D2 Dark Theme ID (Server): ${rawConfig.D2_DARK_THEME_ID}`);
       console.log(`Max LLM Retry: ${rawConfig.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY}`);
-      
-      if (rawConfig.AI_PROVIDER === 'anthropic') {
-        console.log(`Anthropic API Key: ${rawConfig.ANTHROPIC_API_KEY ? '✓ Set' : '✗ Missing'}`);
-      } else {
-        console.log(`OpenAI API Key: ${rawConfig.OPENAI_API_KEY ? '✓ Set' : '✗ Missing'}`);
-      }
+      console.log(`Anthropic API Key: ${rawConfig.ANTHROPIC_API_KEY ? '✓ Set' : '✗ Missing'}`);
+      console.log(`OpenAI API Key: ${rawConfig.OPENAI_API_KEY ? '✓ Set' : '✗ Missing'}`);
       
     } catch (error) {
       console.log('❌ Error displaying configuration:', error);
@@ -58,9 +55,9 @@ function main() {
     console.log('\n💡 Tips:');
     console.log('• Check your .env.local file exists and has the required variables');
     console.log('• Ensure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are set');
-    console.log('• Set ANTHROPIC_API_KEY if using Anthropic (default)');
-    console.log('• Set OPENAI_API_KEY if using OpenAI');
-    console.log('• Set AI_PROVIDER=openai if you want to use OpenAI instead of Anthropic');
+    console.log('• Set ANTHROPIC_API_KEY if using Anthropic models');
+    console.log('• Set OPENAI_API_KEY if using OpenAI models');
+    console.log('• Use AVAILABLE_MODELS to specify which models are available (e.g. anthropic/claude-3-5-sonnet-20241022)');
     
     process.exit(1);
   }
