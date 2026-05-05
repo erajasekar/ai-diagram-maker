@@ -23,17 +23,12 @@ interface EnvironmentConfig {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: string;
 
   // AI Provider Configuration
-  AI_PROVIDER?: 'anthropic' | 'openai';
   /** Comma-separated model IDs used to build picker options (provider inferred from prefix). */
   AVAILABLE_MODELS?: string;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL: string;
-  /** Second Anthropic model ID for the diagram chat model picker (optional). */
-  ANTHROPIC_MODEL_ALT?: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
-  /** Second OpenAI model ID for the diagram chat model picker (optional). */
-  OPENAI_MODEL_ALT?: string;
   AI_TEMPERATURE: number;
 
   // Feature Flags
@@ -153,14 +148,11 @@ function loadConfig(): EnvironmentConfig {
       NODE_ENV: 'development',
       NEXT_PUBLIC_SUPABASE_URL: 'https://placeholder.supabase.co',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: 'placeholder-key',
-      AI_PROVIDER: undefined,
       AVAILABLE_MODELS: undefined,
       ANTHROPIC_API_KEY: undefined,
       ANTHROPIC_MODEL: 'claude-3-5-sonnet-20241022',
-      ANTHROPIC_MODEL_ALT: undefined,
       OPENAI_API_KEY: undefined,
       OPENAI_MODEL: 'gpt-4o-mini',
-      OPENAI_MODEL_ALT: undefined,
       AI_TEMPERATURE: 0.0,
       ENABLE_MOCK_RESPONSES: false,
       LLM_CACHING_ENABLED: false,
@@ -219,12 +211,6 @@ function loadConfig(): EnvironmentConfig {
     'development'
   );
 
-  const rawAiProvider = process.env.AI_PROVIDER?.trim();
-  const aiProvider =
-    rawAiProvider === 'anthropic' || rawAiProvider === 'openai'
-      ? rawAiProvider
-      : undefined;
-
   // Note: API key validation is deferred to when AI services are actually used
   // This prevents configuration errors when only accessing non-AI parts of the config
 
@@ -236,14 +222,11 @@ function loadConfig(): EnvironmentConfig {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: requireEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'required for database authentication'),
 
     // AI Configuration
-    AI_PROVIDER: aiProvider,
     AVAILABLE_MODELS: process.env.AVAILABLE_MODELS,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
-    ANTHROPIC_MODEL_ALT: process.env.ANTHROPIC_MODEL_ALT,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     OPENAI_MODEL: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-    OPENAI_MODEL_ALT: process.env.OPENAI_MODEL_ALT,
     AI_TEMPERATURE: parseFloat(process.env.AI_TEMPERATURE || '0.0'),
 
     // Feature Flags
@@ -426,8 +409,9 @@ class ConfigProxy {
 
     const diagramLlmOptions = buildDiagramLlmOptionsFromEnv(cfg);
     const providersNeeded = new Set(diagramLlmOptions.map((o) => o.provider));
-    if (providersNeeded.size === 0 && cfg.AI_PROVIDER) {
-      providersNeeded.add(cfg.AI_PROVIDER);
+    if (providersNeeded.size === 0) {
+      if (cfg.ANTHROPIC_API_KEY) providersNeeded.add('anthropic');
+      if (cfg.OPENAI_API_KEY) providersNeeded.add('openai');
     }
 
     for (const p of providersNeeded) {
@@ -451,12 +435,10 @@ class ConfigProxy {
       anthropic: {
         apiKey: cfg.ANTHROPIC_API_KEY,
         model: cfg.ANTHROPIC_MODEL,
-        modelAlt: cfg.ANTHROPIC_MODEL_ALT,
       },
       openai: {
         apiKey: cfg.OPENAI_API_KEY,
         model: cfg.OPENAI_MODEL,
-        modelAlt: cfg.OPENAI_MODEL_ALT,
       },
       diagramLlmOptions,
     };

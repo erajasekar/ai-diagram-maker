@@ -28,6 +28,13 @@ export function DiagramLlmModelSelect({
 }: DiagramLlmModelSelectProps) {
   if (options.length === 0) return null;
 
+  const getModelTier = (modelId: string): "low" | "medium" | "high" => {
+    const normalized = modelId.toLowerCase();
+    if (normalized.includes("gpt-5-mini")) return "low";
+    if (normalized.includes("claude-sonnet")) return "high";
+    return "medium";
+  };
+
   return (
     <Select
       value={value ?? undefined}
@@ -51,7 +58,7 @@ export function DiagramLlmModelSelect({
         {options.map((o) => (
           <SelectItem key={o.id} value={o.id} className="text-xs">
             {o.label}{" "}
-            <span className="text-muted-foreground">({o.provider})</span>
+            <span className="text-muted-foreground">({getModelTier(o.modelId)})</span>
           </SelectItem>
         ))}
       </SelectContent>

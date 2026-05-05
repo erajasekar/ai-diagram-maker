@@ -2,17 +2,11 @@
  * Env fields needed for the diagram LLM picker (kept separate to avoid circular imports with config.ts).
  */
 export interface DiagramLlmEnvSlice {
-  /**
-   * @deprecated Legacy fallback only. Default selection now comes from AVAILABLE_MODELS order.
-   */
-  AI_PROVIDER?: 'anthropic' | 'openai';
   AVAILABLE_MODELS?: string;
   ANTHROPIC_API_KEY?: string;
   ANTHROPIC_MODEL: string;
-  ANTHROPIC_MODEL_ALT?: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL: string;
-  OPENAI_MODEL_ALT?: string;
 }
 
 export type DiagramLlmProvider = 'anthropic' | 'openai';
@@ -61,16 +55,16 @@ function inferProviderFromModelId(modelId: string): DiagramLlmProvider | null {
 function labelForModelId(modelId: string, provider: DiagramLlmProvider): string {
   const m = modelId.toLowerCase();
   if (m.includes('claude-sonnet') && (m.includes('4-6') || m.includes('4.6'))) {
-    return 'Claude Sonnet 4.6';
+    return 'sonnet-4.6';
   }
   if (m.includes('claude-haiku') && (m.includes('4-5') || m.includes('4.5'))) {
-    return 'Claude Haiku 4.5';
+    return 'haiku-4.5';
   }
-  if (m.includes('claude-haiku')) return 'Claude Haiku';
-  if (m === 'gpt-5.1' || m.includes('gpt-5.1')) return 'GPT 5.1';
-  if (m.includes('gpt-5-mini')) return 'GPT 5 mini';
-  if (m.includes('sonnet')) return 'Claude Sonnet';
-  if (provider === 'anthropic') return `Claude (${modelId})`;
+  if (m.includes('claude-haiku')) return 'haiku';
+  if (m === 'gpt-5.1' || m.includes('gpt-5.1')) return 'gpt-5.1';
+  if (m.includes('gpt-5-mini')) return 'gpt-5-mini';
+  if (m.includes('sonnet')) return 'sonnet';
+  if (provider === 'anthropic') return modelId.replace(/^claude-/, '');
   return modelId;
 }
 
@@ -110,20 +104,6 @@ export function buildDiagramLlmOptionsFromEnv(cfg: DiagramLlmEnvSlice): DiagramL
       if (provider === 'openai' && !cfg.OPENAI_API_KEY) continue;
       push(provider, modelId);
     }
-  } else {
-    // Legacy fallback: provider-specific env vars
-    if (cfg.ANTHROPIC_API_KEY) {
-      push('anthropic', cfg.ANTHROPIC_MODEL);
-      if (cfg.ANTHROPIC_MODEL_ALT?.trim()) {
-        push('anthropic', cfg.ANTHROPIC_MODEL_ALT);
-      }
-    }
-    if (cfg.OPENAI_API_KEY) {
-      push('openai', cfg.OPENAI_MODEL);
-      if (cfg.OPENAI_MODEL_ALT?.trim()) {
-        push('openai', cfg.OPENAI_MODEL_ALT);
-      }
-    }
   }
 
   if (out.length > 0) return out;
@@ -146,11 +126,13 @@ export function getDefaultDiagramLlmChoice(cfg: DiagramLlmEnvSlice): DiagramLlmC
   }
 
   // Ultra-safe fallback if options cannot be built at all.
-  const fallbackProvider: DiagramLlmProvider =
-    cfg.AI_PROVIDER === 'openai' ? 'openai' : 'anthropic';
-  const fallbackModel =
-    fallbackProvider === 'openai' ? cfg.OPENAI_MODEL : cfg.ANTHROPIC_MODEL;
-  return { provider: fallbackProvider, modelId: fallbackModel };
+  if (cfg.ANTHROPIC_API_KEY && cfg.ANTHROPIC_MODEL?.trim()) {
+    return { provider: 'anthropic', modelId: cfg.ANTHROPIC_MODEL };
+  }
+  if (cfg.OPENAI_API_KEY && cfg.OPENAI_MODEL?.trim()) {
+    return { provider: 'openai', modelId: cfg.OPENAI_MODEL };
+  }
+  return { provider: 'anthropic', modelId: cfg.ANTHROPIC_MODEL };
 }
 
 export function isDiagramLlmChoiceAllowed(
