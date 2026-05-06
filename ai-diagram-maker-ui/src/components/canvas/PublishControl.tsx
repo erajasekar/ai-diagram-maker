@@ -197,7 +197,7 @@ export function PublishControl({
                 <SquareArrowOutUpRight className={cn(iconClassName ?? "w-4 h-4")} />
               )}
               {!canPublishImage && (
-                <Gem className="absolute -top-0.5 -right-0.5 w-2 h-2 text-primary" fill="currentColor" />
+                <Gem className="absolute top-0 right-0 size-3 text-primary" fill="currentColor" />
               )}
             </Button>
           </DropdownMenuTrigger>

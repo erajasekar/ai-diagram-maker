@@ -120,7 +120,7 @@ export function DiagramEditorSidebar({
                   className="h-5 w-5"
                 />
                 {isConvertMermaidLocked && (
-                  <Gem className="h-2 w-2 text-primary absolute -top-0.5 -right-0.5" fill="currentColor" />
+                  <Gem className="text-primary absolute top-0 right-0" fill="currentColor" style={{ width: 12, height: 12 }} />
                 )}
               </ToolbarButton>
             </TooltipTrigger>
