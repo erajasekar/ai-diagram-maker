@@ -46,6 +46,7 @@ interface ChatInterfaceProps {
     optionId: string,
     choice: { provider: DiagramLlmOption['provider']; modelId: string }
   ) => void;
+  onOpenPricingModal?: (location: string) => void;
   // Icon management props
   iconsEnabled: boolean;
   onIconsToggle: (enabled: boolean) => void;
@@ -79,6 +80,7 @@ export const ChatInterface = ({
   diagramLlmOptions = [],
   selectedDiagramLlmOptionId = null,
   onDiagramLlmModelChange,
+  onOpenPricingModal,
   iconsEnabled,
   onIconsToggle,
   taskProgress,
@@ -265,6 +267,7 @@ export const ChatInterface = ({
           diagramLlmOptions={diagramLlmOptions}
           selectedDiagramLlmOptionId={selectedDiagramLlmOptionId}
           onDiagramLlmModelChange={onDiagramLlmModelChange}
+          onOpenPricingModal={onOpenPricingModal}
         />
       </div>
     </div>

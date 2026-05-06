@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Plus, FolderOpen, RotateCcw, Settings } from "lucide-react";
+import { Plus, FolderOpen, RotateCcw, Settings, Crown } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -19,8 +19,10 @@ interface DiagramEditorSidebarProps {
   viewMode: ViewMode;
   onClearChat: () => void;
   canConvertMermaid?: boolean;
+  isConvertMermaidLocked?: boolean;
   isConvertingMermaid?: boolean;
   onConvertMermaid?: () => void | Promise<void>;
+  onConvertMermaidLockedClick?: () => void;
 }
 
 export function DiagramEditorSidebar({
@@ -28,8 +30,10 @@ export function DiagramEditorSidebar({
   viewMode,
   onClearChat,
   canConvertMermaid = false,
+  isConvertMermaidLocked = false,
   isConvertingMermaid = false,
   onConvertMermaid,
+  onConvertMermaidLockedClick,
 }: DiagramEditorSidebarProps) {
   const [openDiagramDialogOpen, setOpenDiagramDialogOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -93,11 +97,18 @@ export function DiagramEditorSidebar({
             <TooltipTrigger asChild>
               <ToolbarButton
                 id="onboarding-sidebar-convert-mermaid"
-                onClick={() => void onConvertMermaid?.()}
+                onClick={() => {
+                  if (isConvertMermaidLocked) {
+                    onConvertMermaidLockedClick?.();
+                    return;
+                  }
+                  void onConvertMermaid?.();
+                }}
                 aria-label="Convert to Mermaid"
                 className={cn(
-                  "h-10 w-10",
-                  !canConvertMermaid || isConvertingMermaid ? "opacity-50 cursor-not-allowed" : ""
+                  "h-10 w-10 relative",
+                  (!canConvertMermaid || isConvertingMermaid) && "opacity-50 cursor-not-allowed",
+                  isConvertMermaidLocked && "opacity-45"
                 )}
                 disabled={!canConvertMermaid || isConvertingMermaid}
               >
@@ -108,10 +119,19 @@ export function DiagramEditorSidebar({
                   height={20}
                   className="h-5 w-5"
                 />
+                {isConvertMermaidLocked && (
+                  <Crown className="h-3 w-3 text-primary absolute -top-1 -right-1" />
+                )}
               </ToolbarButton>
             </TooltipTrigger>
             <TooltipContent side="right">
-              <p className="font-medium">{isConvertingMermaid ? 'Converting…' : 'Convert to Mermaid'}</p>
+              <p className="font-medium">
+                {isConvertMermaidLocked
+                  ? 'Convert to Mermaid'
+                  : isConvertingMermaid
+                    ? 'Converting…'
+                    : 'Convert to Mermaid'}
+              </p>
             </TooltipContent>
           </Tooltip>
 

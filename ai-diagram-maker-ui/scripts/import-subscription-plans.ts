@@ -63,8 +63,8 @@ async function importSubscriptionPlans() {
     console.log("🌱 Starting subscription plans import from CSV...");
 
     // Read CSV files
-    const plansFile = path.join(process.cwd(), 'scripts', 'SubscriptionPlan_rows_dev_nov_03.csv');
-    const propertiesFile = path.join(process.cwd(), 'scripts', 'PlanProperty_rows_dev_oct_2.csv');
+    const plansFile = path.join(process.cwd(), 'scripts', 'SubscriptionPlan_rows_dev_jan_08.csv');
+    const propertiesFile = path.join(process.cwd(), 'scripts', 'PlanProperty_rows_dev_jan_8.csv');
 
     console.log("📖 Reading CSV files...");
     const plans = parseCSV<SubscriptionPlanRow>(plansFile);

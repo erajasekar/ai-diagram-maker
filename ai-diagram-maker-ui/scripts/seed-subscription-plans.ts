@@ -27,6 +27,26 @@ const seedPlans: SeedPlan[] = [
       {
         propertyName: "DIAGRAM_REVISION_HISTORY",
         value: "0" // Free plan: keep only latest revision
+      },
+      {
+        propertyName: "CAN_EXPORT_PNG",
+        value: "false"
+      },
+      {
+        propertyName: "CAN_EXPORT_PDF",
+        value: "false"
+      },
+      {
+        propertyName: "CAN_EXPORT_MERMAID",
+        value: "false"
+      },
+      {
+        propertyName: "CAN_EXPORT_DRAWIO",
+        value: "false"
+      },
+      {
+        propertyName: "CAN_PUBLISH_IMAGE",
+        value: "false"
       }
     ]
   },
@@ -42,6 +62,26 @@ const seedPlans: SeedPlan[] = [
       {
         propertyName: "DIAGRAM_REVISION_HISTORY",
         value: "30" // Paid plan: keep 30 days of revision history
+      },
+      {
+        propertyName: "CAN_EXPORT_PNG",
+        value: "true"
+      },
+      {
+        propertyName: "CAN_EXPORT_PDF",
+        value: "true"
+      },
+      {
+        propertyName: "CAN_EXPORT_MERMAID",
+        value: "true"
+      },
+      {
+        propertyName: "CAN_EXPORT_DRAWIO",
+        value: "true"
+      },
+      {
+        propertyName: "CAN_PUBLISH_IMAGE",
+        value: "true"
       }
     ]
   }

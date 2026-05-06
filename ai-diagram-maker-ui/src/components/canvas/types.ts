@@ -115,6 +115,12 @@ export interface DiagramCanvasHeaderProps {
     onExportPdf: (orientation: PdfPageOrientation) => Promise<void>;
     onExportDrawio?: () => void;
     onExportMermaid?: () => void | Promise<void>;
+    canExportPng?: boolean;
+    canExportPdf?: boolean;
+    canExportMermaid?: boolean;
+    canExportDrawio?: boolean;
+    canPublishImage?: boolean;
+    onUpgradeRequired?: (location: string) => void;
     /** Publish diagram as public PNG URL (embed link). Only show when diagram is saved. */
     onPublish?: () => Promise<void>;
     /** Unpublish diagram (remove public link). Shown when diagram is published. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Download, ChevronDown, FileCode, Network } from "lucide-react";
+import { Download, ChevronDown, FileCode, Network, Crown } from "lucide-react";
 import {
   ASPECT_RATIOS,
   type AspectRatio,
@@ -36,6 +36,11 @@ interface ExportMenuProps {
   onboardingLayout?: "mobile" | "desktop";
   /** Disabled trigger (e.g. product tour on an empty diagram — keep coach-mark target in DOM). */
   triggerDisabled?: boolean;
+  canExportPng?: boolean;
+  canExportPdf?: boolean;
+  canExportMermaid?: boolean;
+  canExportDrawio?: boolean;
+  onUpgradeRequired?: (location: string) => void;
 }
 
 /**
@@ -53,6 +58,11 @@ export const ExportMenu = ({
   size = "sm",
   onboardingLayout,
   triggerDisabled = false,
+  canExportPng = true,
+  canExportPdf = true,
+  canExportMermaid = true,
+  canExportDrawio = true,
+  onUpgradeRequired,
 }: ExportMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -71,11 +81,19 @@ export const ExportMenu = ({
   const mermaidIconSrc = isDarkTheme ? "/mermaid-icon-dark.png" : "/mermaid-icon-white.png";
 
   const handleExportPng = (ratio: AspectRatio) => {
+    if (!canExportPng) {
+      onUpgradeRequired?.("export_png");
+      return;
+    }
     void onExportPng(ratio);
     setIsOpen(false);
   };
 
   const handleExportPdf = (orientation: PdfPageOrientation) => {
+    if (!canExportPdf) {
+      onUpgradeRequired?.("export_pdf");
+      return;
+    }
     void onExportPdf(orientation);
     setIsOpen(false);
   };
@@ -115,7 +133,10 @@ export const ExportMenu = ({
 
         {/* ── PNG (inline size icons) ── */}
         <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Export as PNG
+          <span className="inline-flex items-center gap-1">
+            Export as PNG
+            {!canExportPng && <Crown className="w-3 h-3 text-primary" />}
+          </span>
         </div>
         <div className="px-2 pb-2 flex flex-wrap gap-1.5">
           {ASPECT_RATIOS.map((ratio) => (
@@ -129,9 +150,11 @@ export const ExportMenu = ({
                     "w-8 h-8 shrink-0",
                     "hover:bg-accent hover:text-accent-foreground",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    "text-muted-foreground"
+                    "text-muted-foreground",
+                    !canExportPng && "opacity-45"
                   )}
                   aria-label={ratio.label}
+                  aria-disabled={!canExportPng}
                 >
                   <AspectRatioVisualIcon value={ratio.value} />
                 </button>
@@ -147,7 +170,10 @@ export const ExportMenu = ({
 
         {/* ── PDF (icon grid + tooltips, same pattern as PNG) ── */}
         <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Export as PDF
+          <span className="inline-flex items-center gap-1">
+            Export as PDF
+            {!canExportPdf && <Crown className="w-3 h-3 text-primary" />}
+          </span>
         </div>
         <div className="px-2 pb-2 flex flex-wrap gap-1.5">
           {(
@@ -169,9 +195,11 @@ export const ExportMenu = ({
                       "w-8 h-8 shrink-0",
                       "hover:bg-accent hover:text-accent-foreground",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      "text-muted-foreground"
+                      "text-muted-foreground",
+                      !canExportPdf && "opacity-45"
                     )}
                     aria-label={label}
+                    aria-disabled={!canExportPdf}
                   >
                     <AspectRatioVisualIcon value={aspect} />
                   </button>
@@ -188,19 +216,35 @@ export const ExportMenu = ({
         {onExportMermaid && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => void onExportMermaid()}
-              className="cursor-pointer"
-            >
-              <Image
-                src={mermaidIconSrc}
-                alt="Mermaid"
-                width={16}
-                height={16}
-                className="w-4 h-4 mr-2"
-              />
-              Export as Mermaid
-            </DropdownMenuItem>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (!canExportMermaid) {
+                      onUpgradeRequired?.("export_mermaid");
+                      return;
+                    }
+                    void onExportMermaid();
+                  }}
+                  className={cn("cursor-pointer", !canExportMermaid && "opacity-45")}
+                >
+                  <Image
+                    src={mermaidIconSrc}
+                    alt="Mermaid"
+                    width={16}
+                    height={16}
+                    className="w-4 h-4 mr-2"
+                  />
+                  Export as Mermaid
+                  {!canExportMermaid && <Crown className="w-3.5 h-3.5 ml-auto text-primary" />}
+                </DropdownMenuItem>
+              </TooltipTrigger>
+              {!canExportMermaid && (
+                <TooltipContent side="left" className="text-xs">
+                  Export as Mermaid
+                </TooltipContent>
+              )}
+            </Tooltip>
           </>
         )}
 
@@ -208,13 +252,29 @@ export const ExportMenu = ({
         {onExportDrawio && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={onExportDrawio}
-              className="cursor-pointer"
-            >
-              <Network className="w-4 h-4 mr-2" />
-              Export as Draw.io
-            </DropdownMenuItem>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (!canExportDrawio) {
+                      onUpgradeRequired?.("export_drawio");
+                      return;
+                    }
+                    onExportDrawio();
+                  }}
+                  className={cn("cursor-pointer", !canExportDrawio && "opacity-45")}
+                >
+                  <Network className="w-4 h-4 mr-2" />
+                  Export as Draw.io
+                  {!canExportDrawio && <Crown className="w-3.5 h-3.5 ml-auto text-primary" />}
+                </DropdownMenuItem>
+              </TooltipTrigger>
+              {!canExportDrawio && (
+                <TooltipContent side="left" className="text-xs">
+                  Export as Draw.io
+                </TooltipContent>
+              )}
+            </Tooltip>
           </>
         )}
       </DropdownMenuContent>

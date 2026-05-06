@@ -29,6 +29,7 @@ import { extractNodeIcon } from '@/lib/d2-parser/icon-replacer';
 import { hasChildren } from '@/lib/services/icon-shape-optimizer';
 import { useWorkspaceSelector } from '@/hooks/useWorkspaceSelector';
 import { useRevisionViewer } from '@/hooks/useRevisionViewer';
+import { useCreditDetails } from '@/hooks/useCredits';
 import { D2CodeSource, type ViewMode, type InteractionMode } from '@/lib/diagram-types';
 import { isAutoFixMessage } from '@/lib/diagram-utils';
 import { CreditSyncService } from '@/lib/client/credit-sync';
@@ -105,6 +106,8 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
+import { PricingModal } from '@/components/pricing/PricingModal';
+import { recordUpgradeClickAction } from '@/app/actions/user-event-actions';
 
 function DiagramChatPageInner({
   diagramId,
@@ -141,6 +144,7 @@ function DiagramChatPageInner({
   // D2 -> Mermaid conversion (emits a chat message)
   const [isConvertingMermaid, setIsConvertingMermaid] = useState(false);
   const [mermaidCache, setMermaidCache] = useState<{ d2: string; mermaid: string } | null>(null);
+  const [showPricingModal, setShowPricingModal] = useState(false);
 
   // Keep a synchronous reference to the *latest* D2 code the user has edited.
   // This avoids stale-state reads when the user edits via the bottom properties panel
@@ -244,6 +248,7 @@ function DiagramChatPageInner({
   });
   const colorThemePalette = getThemeById(selectedColorTheme)[diagramColorMode];
   const canvasBg = colorThemePalette.canvasBg;
+  const { exportCapabilities } = useCreditDetails();
   const router = useRouter();
   const searchParams = useSearchParams();
   const tipsQueryKey = searchParams.toString();
@@ -700,7 +705,19 @@ function DiagramChatPageInner({
     appendMessageRef.current = chat.append;
   }, [chat.append]);
 
+  const openPricingModal = useCallback((location: string) => {
+    void recordUpgradeClickAction({
+      location,
+      action: "open_pricing_modal",
+    });
+    setShowPricingModal(true);
+  }, []);
+
   const handleConvertToMermaid = useCallback(() => {
+    if (!exportCapabilities.canExportMermaid) {
+      openPricingModal("convert_mermaid_sidebar");
+      return;
+    }
     // Ensure any in-progress bottom-panel edits are applied before reading code.
     flushPendingPropertySaves();
 
@@ -744,9 +761,13 @@ function DiagramChatPageInner({
     } finally {
       setIsConvertingMermaid(false);
     }
-  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, chat.appendAssistantMessageStreaming, chat.appendUserMessage]);
+  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, chat.appendAssistantMessageStreaming, chat.appendUserMessage, exportCapabilities.canExportMermaid, openPricingModal]);
 
   const handleExportMermaid = useCallback(() => {
+    if (!exportCapabilities.canExportMermaid) {
+      openPricingModal("export_mermaid");
+      return;
+    }
     flushPendingPropertySaves();
 
     const code = d2Processor.editableD2Code || latestD2CodeRef.current || d2Processor.currentD2Code || '';
@@ -787,7 +808,7 @@ function DiagramChatPageInner({
       console.error('Mermaid export download failed:', e);
       toast.error('Mermaid export failed.');
     }
-  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, diagramTitle.title, isConvertingMermaid, mermaidCache]);
+  }, [d2Processor.editableD2Code, d2Processor.currentD2Code, diagramTitle.title, isConvertingMermaid, mermaidCache, exportCapabilities.canExportMermaid, openPricingModal]);
 
   // Wrap code-editor edits so our latest-code ref updates synchronously.
   const handleEditorCodeChange = useCallback((newCode: string) => {
@@ -887,6 +908,10 @@ function DiagramChatPageInner({
 
   // Publish diagram as public PNG URL (for embedding in Notion, Confluence, etc.)
   const handlePublish = useCallback(async () => {
+    if (!exportCapabilities.canPublishImage) {
+      openPricingModal("publish_image");
+      return;
+    }
     const diagramId = d2Processor.currentDiagramId;
     const title = diagramTitle.title?.trim() || 'Diagram';
     const compiledSvg = revisionViewer.isViewingLatest ? d2Processor.compiledSvg : revisionViewer.revisionSvg;
@@ -928,10 +953,14 @@ function DiagramChatPageInner({
       console.error('Publish failed:', e);
       toast.error('Failed to publish. Try again.');
     }
-  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, d2Processor.compiledSvg, diagramTitle.title, revisionViewer.isViewingLatest, revisionViewer.revisionSvg, revisionViewer.currentViewingVersion, revisionViewer.latestVersion, publishAspectRatio, canvasBg]);
+  }, [d2Processor.currentDiagramId, d2Processor.currentD2Code, d2Processor.compiledSvg, diagramTitle.title, revisionViewer.isViewingLatest, revisionViewer.revisionSvg, revisionViewer.currentViewingVersion, revisionViewer.latestVersion, publishAspectRatio, canvasBg, exportCapabilities.canPublishImage, openPricingModal]);
 
   // Export PNG with canvas-matched background color (applies only to downloaded PNG)
   const handleExportPng = useCallback(async (aspectRatio: AspectRatio = 'original') => {
+    if (!exportCapabilities.canExportPng) {
+      openPricingModal("export_png");
+      return;
+    }
     if (!d2Processor.compiledSvg) return;
     const filename = generateExportFilename(diagramTitle.title, 'png');
     try {
@@ -939,10 +968,14 @@ function DiagramChatPageInner({
     } catch (error) {
       console.error("Failed to export PNG:", error);
     }
-  }, [d2Processor.compiledSvg, diagramTitle.title, canvasBg]);
+  }, [d2Processor.compiledSvg, diagramTitle.title, canvasBg, exportCapabilities.canExportPng, openPricingModal]);
 
   const handleExportPdf = useCallback(
     async (orientation: PdfPageOrientation) => {
+      if (!exportCapabilities.canExportPdf) {
+        openPricingModal("export_pdf");
+        return;
+      }
       if (!d2Processor.compiledSvg) return;
       const filename = generateExportFilename(diagramTitle.title, 'pdf');
       try {
@@ -951,8 +984,16 @@ function DiagramChatPageInner({
         console.error('Failed to export PDF:', error);
       }
     },
-    [d2Processor.compiledSvg, diagramTitle.title, canvasBg]
+    [d2Processor.compiledSvg, diagramTitle.title, canvasBg, exportCapabilities.canExportPdf, openPricingModal]
   );
+
+  const handleExportDrawio = useCallback(() => {
+    if (!exportCapabilities.canExportDrawio) {
+      openPricingModal("export_drawio");
+      return;
+    }
+    d2Processor.exportDrawio();
+  }, [d2Processor, exportCapabilities.canExportDrawio, openPricingModal]);
 
   // Unpublish diagram (remove public image URL)
   const handleUnpublish = useCallback(async () => {
@@ -1821,8 +1862,10 @@ function DiagramChatPageInner({
                 viewMode={viewMode}
                 onClearChat={chat.clearMessages}
                 canConvertMermaid={!!(d2Processor.editableD2Code ?? d2Processor.currentD2Code ?? '').trim()}
+                isConvertMermaidLocked={!exportCapabilities.canExportMermaid}
                 isConvertingMermaid={isConvertingMermaid}
                 onConvertMermaid={handleConvertToMermaid}
+                onConvertMermaidLockedClick={() => openPricingModal("convert_mermaid_sidebar")}
               />
             </div>
 
@@ -1879,6 +1922,7 @@ function DiagramChatPageInner({
                       diagramLlmOptions={diagramLlmOptions}
                       selectedDiagramLlmOptionId={selectedDiagramLlmOptionId}
                       onDiagramLlmModelChange={handleDiagramLlmModelChange}
+                      onOpenPricingModal={openPricingModal}
                       taskProgress={chat.taskProgress}
                       onClearTaskProgress={chat.clearTaskProgress}
                       interactionMode={interactionMode}
@@ -1953,8 +1997,14 @@ function DiagramChatPageInner({
                 onExportSvg={d2Processor.exportSvg}
                 onExportPng={handleExportPng}
                 onExportPdf={handleExportPdf}
-                onExportDrawio={d2Processor.exportDrawio}
+                onExportDrawio={handleExportDrawio}
                 onExportMermaid={handleExportMermaid}
+                canExportPng={exportCapabilities.canExportPng}
+                canExportPdf={exportCapabilities.canExportPdf}
+                canExportMermaid={exportCapabilities.canExportMermaid}
+                canExportDrawio={exportCapabilities.canExportDrawio}
+                canPublishImage={exportCapabilities.canPublishImage}
+                onUpgradeRequired={openPricingModal}
                 onPublish={d2Processor.currentDiagramId ? handlePublish : undefined}
                 onUnpublish={d2Processor.currentDiagramId && isPublished ? handleUnpublish : undefined}
                 isPublished={isPublished}
@@ -2196,8 +2246,13 @@ function DiagramChatPageInner({
             onExportSvg={d2Processor.exportSvg}
             onExportPng={handleExportPng}
             onExportPdf={handleExportPdf}
-            onExportDrawio={d2Processor.exportDrawio}
+            onExportDrawio={handleExportDrawio}
             onExportMermaid={handleExportMermaid}
+            canExportPng={exportCapabilities.canExportPng}
+            canExportPdf={exportCapabilities.canExportPdf}
+            canExportMermaid={exportCapabilities.canExportMermaid}
+            canExportDrawio={exportCapabilities.canExportDrawio}
+            onUpgradeRequired={openPricingModal}
             canvasBackground={canvasBg}
             diagramTitle={diagramTitle.title}
           />
@@ -2227,6 +2282,7 @@ function DiagramChatPageInner({
           onFinishedOrSkipped={handleTourFinishedOrSkipped}
           onTargetsUnavailable={releaseCoachMarkLaunch}
         />
+        <PricingModal open={showPricingModal} onOpenChange={setShowPricingModal} />
       </>
     </DiagramThemeProvider>
   );
