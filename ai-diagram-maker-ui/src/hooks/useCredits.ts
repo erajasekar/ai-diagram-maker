@@ -24,6 +24,13 @@ interface CreditStatus {
    * client fallback from `planName` for older API responses without `isBasicPlan`).
    */
   isBasicPlanForCreditWarning: boolean | undefined;
+  exportCapabilities: {
+    canExportPng: boolean;
+    canExportPdf: boolean;
+    canExportMermaid: boolean;
+    canExportDrawio: boolean;
+    canPublishImage: boolean;
+  };
   isLoading: boolean;
   error?: Error;
 }
@@ -88,6 +95,13 @@ export function useCreditDetails(): CreditStatus {
     usedCredits: data?.usedCredits,
     planName,
     isBasicPlanForCreditWarning,
+    exportCapabilities: {
+      canExportPng: data?.exportCapabilities?.canExportPng ?? false,
+      canExportPdf: data?.exportCapabilities?.canExportPdf ?? false,
+      canExportMermaid: data?.exportCapabilities?.canExportMermaid ?? false,
+      canExportDrawio: data?.exportCapabilities?.canExportDrawio ?? false,
+      canPublishImage: data?.exportCapabilities?.canPublishImage ?? false,
+    },
     isLoading,
     error
   };

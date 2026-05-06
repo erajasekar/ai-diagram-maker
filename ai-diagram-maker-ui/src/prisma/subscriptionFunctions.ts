@@ -11,6 +11,30 @@ import { recordCreditLimitHitForBasicUserIfApplicable } from './userEventFunctio
 export const BASIC_PLAN_NAME = SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME
 export const BASIC_PLAN_LEMON_ORDER_ID = SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_LEMON_ORDER_ID
 
+export interface ExportCapabilities {
+  canExportPng: boolean
+  canExportPdf: boolean
+  canExportMermaid: boolean
+  canExportDrawio: boolean
+  canPublishImage: boolean
+}
+
+const DEFAULT_FREE_EXPORT_CAPABILITIES: ExportCapabilities = {
+  canExportPng: false,
+  canExportPdf: false,
+  canExportMermaid: false,
+  canExportDrawio: false,
+  canPublishImage: false,
+}
+
+function parseBooleanPlanProperty(value: string | null | undefined): boolean | null {
+  if (!value) return null
+  const normalized = value.trim().toLowerCase()
+  if (['true', '1', 'yes', 'y', 'on'].includes(normalized)) return true
+  if (['false', '0', 'no', 'n', 'off'].includes(normalized)) return false
+  return null
+}
+
 /**
  * Get the Basic subscription plan with its properties
  */
@@ -270,6 +294,37 @@ export async function getUserPlanDetails(userId: string): Promise<{
     subscriptionId: userPlan?.lemonSubscriptionId || null,
     status: userPlan?.status || null,
     validUntil: userPlan?.validUntil || null
+  }
+}
+
+/**
+ * Resolve export and publish entitlements for a user's plan.
+ * Basic users are always treated as free/locked. For paid plans, missing keys default to true
+ * to avoid accidentally downgrading existing paid users during rollout.
+ */
+export async function getUserExportCapabilities(userId: string): Promise<ExportCapabilities> {
+  const userPlan = await getUserPlan(userId)
+  if (!userPlan) {
+    return DEFAULT_FREE_EXPORT_CAPABILITIES
+  }
+
+  const isBasicPlan = userPlan.plan?.name === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME
+  const paidPlanFallback = !isBasicPlan
+  const properties = userPlan.plan?.properties ?? []
+
+  const getCapability = (propertyName: string) => {
+    const parsed = parseBooleanPlanProperty(
+      properties.find((prop) => prop.propertyName === propertyName)?.value
+    )
+    return parsed ?? paidPlanFallback
+  }
+
+  return {
+    canExportPng: getCapability(PLAN_PROPERTY_NAMES.CAN_EXPORT_PNG),
+    canExportPdf: getCapability(PLAN_PROPERTY_NAMES.CAN_EXPORT_PDF),
+    canExportMermaid: getCapability(PLAN_PROPERTY_NAMES.CAN_EXPORT_MERMAID),
+    canExportDrawio: getCapability(PLAN_PROPERTY_NAMES.CAN_EXPORT_DRAWIO),
+    canPublishImage: getCapability(PLAN_PROPERTY_NAMES.CAN_PUBLISH_IMAGE),
   }
 }
 

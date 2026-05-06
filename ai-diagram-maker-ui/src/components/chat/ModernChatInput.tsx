@@ -46,6 +46,7 @@ interface ModernChatInputProps {
     optionId: string,
     choice: { provider: DiagramLlmOption["provider"]; modelId: string }
   ) => void;
+  onOpenPricingModal?: (location: string) => void;
 }
 
 export const ModernChatInput = ({
@@ -67,6 +68,7 @@ export const ModernChatInput = ({
   diagramLlmOptions = [],
   selectedDiagramLlmOptionId = null,
   onDiagramLlmModelChange,
+  onOpenPricingModal,
 }: ModernChatInputProps) => {
   const {
     hasCredits,
@@ -114,6 +116,10 @@ export const ModernChatInput = ({
       location,
       action: "open_pricing_modal",
     });
+    if (onOpenPricingModal) {
+      onOpenPricingModal(location);
+      return;
+    }
     setShowPricingModal(true);
   };
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -373,10 +379,12 @@ export const ModernChatInput = ({
       </div>
 
       {/* Pricing Modal */}
-      <PricingModal
-        open={showPricingModal}
-        onOpenChange={setShowPricingModal}
-      />
+      {!onOpenPricingModal && (
+        <PricingModal
+          open={showPricingModal}
+          onOpenChange={setShowPricingModal}
+        />
+      )}
     </div>
   );
 };

@@ -7,6 +7,7 @@ import {
   Copy,
   Check,
   Loader2,
+  Crown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +43,8 @@ export interface PublishControlProps {
   onboardingLayout?: "mobile" | "desktop";
   /** Show a disabled publish control with coach-mark id when there is no SVG yet (empty-diagram tour). */
   onboardingPlaceholder?: boolean;
+  canPublishImage?: boolean;
+  onUpgradeRequired?: (location: string) => void;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -67,6 +70,8 @@ export function PublishControl({
   iconClassName,
   onboardingLayout,
   onboardingPlaceholder = false,
+  canPublishImage = true,
+  onUpgradeRequired,
 }: PublishControlProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -81,6 +86,10 @@ export function PublishControl({
   }, []);
 
   const handlePublish = useCallback(async () => {
+    if (!canPublishImage) {
+      onUpgradeRequired?.("publish_image");
+      return;
+    }
     if (!onPublish || isPublishing) return;
     setIsPublishing(true);
     try {
@@ -91,7 +100,7 @@ export function PublishControl({
     } finally {
       setIsPublishing(false);
     }
-  }, [onPublish, isPublishing, showCopiedFeedback]);
+  }, [canPublishImage, onUpgradeRequired, onPublish, isPublishing, showCopiedFeedback]);
 
   const handleUnpublish = useCallback(async () => {
     if (!onUnpublish || isUnpublishing) return;
@@ -146,14 +155,23 @@ export function PublishControl({
     );
   }
 
-  const canPublish = !!onPublish;
+  const canPublish = !!onPublish && canPublishImage;
   const publishEnabled = !!publishAspectRatio;
   const publishLabel = isPublished ? "Republish" : "Publish";
   const showPublishAction = canPublish && (!isPublished || showRepublish);
   const showUnpublishAction = isPublished && !!onUnpublish;
 
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+    <DropdownMenu
+      open={isOpen}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen && !canPublishImage) {
+          onUpgradeRequired?.("publish_image");
+          return;
+        }
+        setIsOpen(nextOpen);
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
@@ -167,6 +185,8 @@ export function PublishControl({
               }
               className={cn(
                 buttonClassName,
+                "relative",
+                !canPublishImage && "opacity-45",
                 isPublished && "text-primary"
               )}
               aria-label="Publish image"
@@ -176,11 +196,20 @@ export function PublishControl({
               ) : (
                 <SquareArrowOutUpRight className={cn(iconClassName ?? "w-4 h-4")} />
               )}
+              {!canPublishImage && (
+                <Crown className="absolute -top-1 -right-1 w-3.5 h-3.5 text-primary" />
+              )}
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          <p>{isPublished ? "Image published" : "Publish image"}</p>
+          <p>
+            {!canPublishImage
+              ? "Publish image"
+              : isPublished
+                ? "Image published"
+                : "Publish image"}
+          </p>
         </TooltipContent>
       </Tooltip>
 

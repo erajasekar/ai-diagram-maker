@@ -8,7 +8,7 @@
 import { getUserId } from "@/lib/server/unified-auth";
 import { SimpleCreditValidationService } from "@/lib/server/credit-validation-simple";
 import { getUserCreditBalance } from "@/prisma/creditFunctions";
-import { getUserPlanDetails } from "@/prisma/subscriptionFunctions";
+import { getUserPlanDetails, getUserExportCapabilities } from "@/prisma/subscriptionFunctions";
 import { subscriptionPlanQualifiesForBasicCreditWarnings } from "@/lib/credit-warning-plan";
 
 export async function GET() {
@@ -22,7 +22,10 @@ export async function GET() {
     const balance = await getUserCreditBalance(userId);
     const totalCredits = balance?.totalCreditsLimit ?? 0;
     const usedCredits = balance?.totalCreditsUsed ?? 0;
-    const { planName } = await getUserPlanDetails(userId);
+    const [{ planName }, exportCapabilities] = await Promise.all([
+      getUserPlanDetails(userId),
+      getUserExportCapabilities(userId),
+    ]);
     const isBasicPlan = subscriptionPlanQualifiesForBasicCreditWarnings(planName);
     
     return Response.json({
@@ -32,6 +35,7 @@ export async function GET() {
       usedCredits,
       planName,
       isBasicPlan,
+      exportCapabilities,
       lastUpdated: new Date().toISOString()
     });
 

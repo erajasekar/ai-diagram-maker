@@ -190,6 +190,12 @@ export const DiagramCanvasHeader = ({
   onExportPdf,
   onExportDrawio,
   onExportMermaid,
+  canExportPng = true,
+  canExportPdf = true,
+  canExportMermaid = true,
+  canExportDrawio = true,
+  canPublishImage = true,
+  onUpgradeRequired,
   onPublish,
   onUnpublish,
   isPublished = false,
@@ -271,6 +277,8 @@ export const DiagramCanvasHeader = ({
       onPublishAspectRatioChange={onPublishAspectRatioChange}
       onPublish={onPublish}
       onUnpublish={onUnpublish}
+      canPublishImage={canPublishImage}
+      onUpgradeRequired={onUpgradeRequired}
       buttonClassName={opts.buttonClassName}
       iconClassName={opts.iconClassName}
       onboardingLayout={opts.onboardingLayout}
@@ -342,6 +350,11 @@ export const DiagramCanvasHeader = ({
                     onExportPdf={onExportPdf}
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
+                    canExportPng={canExportPng}
+                    canExportPdf={canExportPdf}
+                    canExportMermaid={canExportMermaid}
+                    canExportDrawio={canExportDrawio}
+                    onUpgradeRequired={onUpgradeRequired}
                     onboardingLayout="mobile"
                     triggerDisabled={exportTourTriggerDisabled}
                   />
@@ -414,6 +427,11 @@ export const DiagramCanvasHeader = ({
                     onExportPdf={onExportPdf}
                     onExportDrawio={onExportDrawio}
                     onExportMermaid={onExportMermaid}
+                    canExportPng={canExportPng}
+                    canExportPdf={canExportPdf}
+                    canExportMermaid={canExportMermaid}
+                    canExportDrawio={canExportDrawio}
+                    onUpgradeRequired={onUpgradeRequired}
                     onboardingLayout="desktop"
                     triggerDisabled={exportTourTriggerDisabled}
                   />

@@ -18,6 +18,11 @@ interface FullscreenDiagramViewerProps {
   onExportPdf: (orientation: PdfPageOrientation) => Promise<void>;
   onExportDrawio?: () => void;
   onExportMermaid?: () => void | Promise<void>;
+  canExportPng?: boolean;
+  canExportPdf?: boolean;
+  canExportMermaid?: boolean;
+  canExportDrawio?: boolean;
+  onUpgradeRequired?: (location: string) => void;
   canvasBackground?: string;
   diagramTitle?: string;
 }
@@ -34,6 +39,11 @@ export const FullscreenDiagramViewer = ({
   onExportPdf,
   onExportDrawio,
   onExportMermaid,
+  canExportPng = true,
+  canExportPdf = true,
+  canExportMermaid = true,
+  canExportDrawio = true,
+  onUpgradeRequired,
   canvasBackground,
   diagramTitle,
 }: FullscreenDiagramViewerProps) => {
@@ -113,6 +123,11 @@ export const FullscreenDiagramViewer = ({
               onExportPdf={onExportPdf}
               onExportDrawio={onExportDrawio}
               onExportMermaid={onExportMermaid}
+              canExportPng={canExportPng}
+              canExportPdf={canExportPdf}
+              canExportMermaid={canExportMermaid}
+              canExportDrawio={canExportDrawio}
+              onUpgradeRequired={onUpgradeRequired}
             />
           )}
 
