@@ -29,6 +29,13 @@ export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
       skipBeacon: true,
     },
     {
+      target: "#onboarding-model-select",
+      title: "AI Model",
+      content: "Switch between different AI models that works best for your diagrams.",
+      placement: "top",
+      skipBeacon: true,
+    },
+    {
       target: "#onboarding-diagram-type",
       title: "Diagram type",
       content: "Choose the type of diagram you want to create.",

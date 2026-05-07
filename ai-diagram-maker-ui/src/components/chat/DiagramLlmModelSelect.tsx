@@ -45,6 +45,7 @@ export function DiagramLlmModelSelect({
       disabled={disabled}
     >
       <SelectTrigger
+        id="onboarding-model-select"
         className={cn(
           "h-8 w-full max-w-[11rem] min-w-0 shrink gap-1 rounded-full border-border/60 text-xs font-medium shadow-none",
           triggerClassName
