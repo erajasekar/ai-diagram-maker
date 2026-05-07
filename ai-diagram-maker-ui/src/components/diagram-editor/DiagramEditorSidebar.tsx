@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Plus, FolderOpen, RotateCcw, Settings, Crown } from "lucide-react";
+import { Plus, FolderOpen, RotateCcw, Settings, Gem } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -120,7 +120,7 @@ export function DiagramEditorSidebar({
                   className="h-5 w-5"
                 />
                 {isConvertMermaidLocked && (
-                  <Crown className="h-3 w-3 text-primary absolute -top-1 -right-1" />
+                  <Gem className="text-primary absolute top-0 right-0" fill="currentColor" style={{ width: 12, height: 12 }} />
                 )}
               </ToolbarButton>
             </TooltipTrigger>

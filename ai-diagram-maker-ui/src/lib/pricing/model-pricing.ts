@@ -86,6 +86,15 @@ export const MODEL_PRICING: Record<string, ModelPricing> = {
 
 const DEFAULT_BASE_COST_PER_CREDIT_USD = 0.003;
 
+/**
+ * Convert billed USD cost to AI credits (1 credit = $0.003 USD).
+ * Matches {@link calculateAICredits} rounding (ceil so usage is never undercounted).
+ */
+export function calculateCreditsFromUsdCost(costUsd: number): number {
+  if (costUsd <= 0) return 0;
+  return Math.ceil(costUsd / DEFAULT_BASE_COST_PER_CREDIT_USD);
+}
+
 function normalizeModelName(modelName: string): string {
   return modelName
     .toLowerCase()
@@ -281,10 +290,8 @@ export function calculateAICredits(
   // Credit-to-USD conversion is fixed globally so credits are always
   // directly proportional to actual cost, regardless of model family.
   const baseCostPerCredit = DEFAULT_BASE_COST_PER_CREDIT_USD;
-  
-  // Calculate credits based on actual cost
-  // Round up to ensure we never undercharge
-  const credits = Math.ceil(costCalculation.totalCost / baseCostPerCredit);
+
+  const credits = calculateCreditsFromUsdCost(costCalculation.totalCost);
   
   return {
     credits,

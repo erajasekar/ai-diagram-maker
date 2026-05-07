@@ -7,7 +7,7 @@ import {
   Copy,
   Check,
   Loader2,
-  Crown,
+  Gem,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -197,7 +197,7 @@ export function PublishControl({
                 <SquareArrowOutUpRight className={cn(iconClassName ?? "w-4 h-4")} />
               )}
               {!canPublishImage && (
-                <Crown className="absolute -top-1 -right-1 w-3.5 h-3.5 text-primary" />
+                <Gem className="absolute top-0 right-0 size-3 text-primary" fill="currentColor" />
               )}
             </Button>
           </DropdownMenuTrigger>
