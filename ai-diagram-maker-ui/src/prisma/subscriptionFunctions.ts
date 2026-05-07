@@ -27,6 +27,28 @@ const DEFAULT_FREE_EXPORT_CAPABILITIES: ExportCapabilities = {
   canPublishImage: false,
 }
 
+/** Pay-as-you-go / top-up credits unlock export & publish on any plan (including Basic). */
+const ALL_EXPORT_CAPABILITIES: ExportCapabilities = {
+  canExportPng: true,
+  canExportPdf: true,
+  canExportMermaid: true,
+  canExportDrawio: true,
+  canPublishImage: true,
+}
+
+/**
+ * True when the user still has unused pay-as-you-go (top-up) credits.
+ * `topupCreditsAvailable` is the granted pool; usage is tracked in `topupCreditsUsed`
+ * (see `getRemainingCreditsCount` / billing logic) — so we use the remainder, not the raw column alone.
+ */
+function hasUnusedPayAsYouGoCredits(
+  balance: { topupCreditsAvailable: Prisma.Decimal; topupCreditsUsed: Prisma.Decimal } | null
+): boolean {
+  if (!balance) return false
+  const unused = Number(balance.topupCreditsAvailable) - Number(balance.topupCreditsUsed)
+  return unused > 0
+}
+
 function parseBooleanPlanProperty(value: string | null | undefined): boolean | null {
   if (!value) return null
   const normalized = value.trim().toLowerCase()
@@ -303,6 +325,14 @@ export async function getUserPlanDetails(userId: string): Promise<{
  * to avoid accidentally downgrading existing paid users during rollout.
  */
 export async function getUserExportCapabilities(userId: string): Promise<ExportCapabilities> {
+  const creditBalance = await prismaClient.userCreditBalance.findUnique({
+    where: { userId },
+    select: { topupCreditsAvailable: true, topupCreditsUsed: true },
+  })
+  if (hasUnusedPayAsYouGoCredits(creditBalance)) {
+    return ALL_EXPORT_CAPABILITIES
+  }
+
   const userPlan = await getUserPlan(userId)
   if (!userPlan) {
     return DEFAULT_FREE_EXPORT_CAPABILITIES
