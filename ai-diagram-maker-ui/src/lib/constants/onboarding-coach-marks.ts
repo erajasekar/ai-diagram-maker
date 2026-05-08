@@ -1,19 +1,12 @@
 import type { Step } from "react-joyride";
 
-/** Auto-tour: first diagram render on `/diagram/new` after user prompt intent, if no `UserEvent` onboarding completion yet. In-page Help → Tips needs D2; `/diagram/new?tips=1` bypasses that. Up to 15 steps when every DOM target is present (sidebar step omitted on narrow viewports). */
+/** Auto-tour: first diagram render on `/diagram/new` after user prompt intent, if no `UserEvent` onboarding completion yet. In-page Help → Tips needs D2; `/diagram/new?tips=1` bypasses that. Up to 14 steps when every DOM target is present (sidebar step omitted on narrow viewports). */
 
 export type OnboardingCoachLayout = "mobile" | "desktop";
 
 export function buildCoachMarkSteps(layout: OnboardingCoachLayout): Step[] {
   const x = layout;
   return [
-    {
-      target: "#onboarding-mode-toggle",
-      title: "Plan vs Generate",
-      content: "Use Plan to think through complex diagrams before drawing, or Generate to create one instantly.",
-      placement: "top",
-      skipBeacon: true,
-    },
     {
       target: "#onboarding-icons-toggle",
       title: "Icons",
