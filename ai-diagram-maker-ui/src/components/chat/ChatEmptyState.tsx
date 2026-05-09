@@ -101,14 +101,6 @@ export function ChatEmptyState({
         )}
       </div>
 
-      {/* Plan mode tip - shown after prompt cards so it doesn't compete visually */}
-      <div className="mt-4 flex items-center gap-2 px-3 py-2.5 bg-primary/5 border border-primary/15 rounded-xl max-w-xl w-full">
-        <Lightbulb className="w-4 h-4 shrink-0 text-primary/70" />
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          <span className="font-medium text-foreground/80">Tip:</span>{" "}
-          {CHAT_EMPTY_STATE_STRINGS.planModeTip}
-        </p>
-      </div>
     </div>
   );
 }
