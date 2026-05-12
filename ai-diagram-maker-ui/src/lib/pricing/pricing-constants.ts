@@ -33,9 +33,9 @@ export const LEMONSQUEEZY_PAYG_SHARED_CHECKOUT_URL = `${LEMONSQUEEZY_CHECKOUT_BA
  * Dashboard-style numeric ids; not valid as `/checkout/buy/<id>` path segments on hosted checkout.
  */
 const PAYG_VARIANT_CREDITS: Record<string, { credits: number; priceUsd: number }> = {
-    '1555057': { credits: 100, priceUsd: 5 },
-    '1555070': { credits: 200, priceUsd: 10 },
-    '1555071': { credits: 300, priceUsd: 15 },
+    '1559550': { credits: 100, priceUsd: 5 },
+    '1559551': { credits: 200, priceUsd: 10 },
+    '1559552': { credits: 300, priceUsd: 15 },
 };
 
 /** Maps Lemon Squeezy variant id (as string) → credits and price for PAYG webhook fulfillment */
