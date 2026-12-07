@@ -4,6 +4,10 @@
 
 > **For the Claude session implementing this plan:** this document is the full spec. It covers two repos (paths in §2). Work in phases: do **Phase 1** (§4 and §5) now, and **Phase 2** (§7) only on or after **Jan 1, 2027**. Items marked 🧑 are manual dashboard steps for the owner. Don't try to do them; list them in your summary. Follow each repo's `CLAUDE.md`. Use "RAJA" in any temporary debug logs. Don't commit or push unless asked.
 
+> **Phase 1 implementation session (Claude Code):** `36f67012-c3ed-468b-97b7-d14e1a48631b` (2026-12-05).
+> Resume it for Phase 2 from this repo's folder: `cd ai-diagram-maker-ui && claude --resume 36f67012-c3ed-468b-97b7-d14e1a48631b`.
+> The transcript lives only on the machine that ran it and may be cleaned up, so §10 below records what Phase 1 changed. A fresh session can work from this document alone.
+
 ---
 
 ## 1. Context and final decisions
@@ -373,3 +377,25 @@ Archive the app, icons, API and MCP repos on GitHub (read-only). Keep the landin
 3. Landing §4.11 checks, with both `sunsetting` and `retired`.
 4. App §5.2 steps 1–8, then §5.3 checks.
 5. Summarize the changed files, and list every 🧑 manual step still open for the owner.
+
+## 10. Phase 1 implementation notes (2026-12-05)
+
+- **Branches:** `sunset-phase1` in both repos (the app branch was cut from `sunset`). **Tag:** `final-live-2026-12` on each repo's pre-sunset `main` (app `8e2f161`, landing `1e0c31d`), pushed to GitHub.
+- **Env vars:** landing `PUBLIC_PRODUCT_STATUS` defaults to `sunsetting` when unset. App `NEXT_PUBLIC_SUNSET_MODE` defaults to off and must be `true` in Vercel **before** the deploy, because `NEXT_PUBLIC_*` values are baked in at build time.
+- **Deviations from the spec:**
+  - The landing site shows a **"Sign in" link for existing users** (header, banner, contact note) while `sunsetting`. It is `APP_LOGIN_URL` in `src/utils/product-status.ts` and turns `null` when `retired`. So the §4.11 "no link to `app.aidiagrammaker.com`" check only holds for a `retired` build.
+  - Titles: the site-wide template ends in "(Retired)". The tool and pricing pages use full titles with `ignoreTitleTemplate: true`, so the suffix isn't doubled.
+  - The architecture diagram is rendered with the d2 CLI into `src/assets/images/about-this-project/architecture.svg`. Its source is `src/data/about-this-project/architecture.d2`, with the regenerate command at the top of that file. It can't live in `public/d2`, because astro-d2 deletes that folder on every local build.
+  - The tool pages pick up `src/assets/images/tool-examples/<key>.svg` automatically. Until each file exists, they fall back to that tool's OG image.
+  - `/about-this-project`: the Stats section stays hidden until every `stats` value is filled in, and "What I learned" stays hidden until `LEARNINGS_READY = true`.
+  - App: client components read the flag through `src/lib/sunset.ts` (which also holds all the copy). Server code uses `config.sunset`. The app banner height is the CSS variable `--sunset-banner-height`, which the header, diagram page, fullscreen viewer and dashboard sidebar subtract.
+- **Known issues, not fixed:**
+  - Basic-plan users can't export PNG (plan capability). The owner hasn't decided whether to enable it in sunset mode.
+  - App `npm run lint` crashes in the ESLint config loader.
+  - The app has no Vitest test files, and `test-simple.mjs` is missing.
+  - Landing `astro check` has 10 type errors, the same as on `main`.
+- **Phase 2 cleanup hints:**
+  - Delete `APP_LOGIN_URL` and its three uses.
+  - Delete `src/components/diagram-generator/*` except `DiagramGeneratorArchived` and `DiagramGeneratorHeader`.
+  - Delete `src/utils/diagram-generator/*`.
+  - Delete `src/pages/api/generate-diagram.ts`.
