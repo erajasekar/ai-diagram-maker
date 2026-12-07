@@ -6,6 +6,8 @@ import { createApiKey, listApiKeys, deleteApiKey, revokeApiKey, activateApiKey }
 import type { ActionResult } from '@/types/source-control'
 import type { ApiKeyRecord, CreateApiKeyActionData } from './api-key-types'
 import { API_KEY_ACTION_ERRORS, API_KEY_SETTINGS_PATH } from './api-key-constants'
+import { config } from '@/lib/config'
+import { SUNSET_COPY } from '@/lib/sunset'
 
 export type { ApiKeyRecord } from './api-key-types'
 
@@ -52,6 +54,9 @@ export async function listApiKeysAction(): Promise<ActionResult<ApiKeyRecord[]>>
 export async function createApiKeyAction(
   name: string
 ): Promise<ActionResult<CreateApiKeyActionData>> {
+  if (config.sunset.enabled) {
+    return { success: false, error: SUNSET_COPY.apiKeyCreationClosed }
+  }
   try {
     const userId = await getUserId()
     const trimmed = name?.trim()

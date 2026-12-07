@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HeaderHelpTourProvider } from "@/components/HeaderHelpTourContext";
 import { config } from "@/lib/config";
+import { SunsetBanner } from "@/components/SunsetBanner";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -71,6 +72,7 @@ export default function RootLayout({
         className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} ${notoSans.variable} ${firaCode.variable} antialiased`}
         suppressHydrationWarning={true}
       >
+        <SunsetBanner />
         <PostHogProvider>
           <ThemeProvider
             defaultTheme="light"

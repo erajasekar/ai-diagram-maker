@@ -15,7 +15,7 @@ import {
 export function DashboardSkeleton() {
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full pt-8 [&_[data-slot=sidebar-container]]:top-12 [&_[data-slot=sidebar-container]]:h-[calc(100vh-3rem)]">
+      <div className="flex min-h-screen w-full pt-8 [&_[data-slot=sidebar-container]]:top-[calc(3rem+var(--sunset-banner-height,0px))] [&_[data-slot=sidebar-container]]:h-[calc(100vh-3rem-var(--sunset-banner-height,0px))]">
         <Sidebar>
           <SidebarHeader className="border-b p-4">
             <div className="flex items-center gap-2">

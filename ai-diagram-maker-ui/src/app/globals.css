@@ -186,6 +186,20 @@ body {
   font-family: var(--font-noto-sans);
 }
 
+/* Sunset mode banner (src/components/SunsetBanner.tsx). 0 when the banner isn't rendered,
+   so layouts that subtract it are unchanged with sunset mode off. */
+:root {
+  --sunset-banner-height: 0px;
+}
+html:has([data-sunset-banner]) {
+  --sunset-banner-height: 3.25rem;
+}
+@media (min-width: 640px) {
+  html:has([data-sunset-banner]) {
+    --sunset-banner-height: 2.5rem;
+  }
+}
+
 /* Monaco Editor Font Override */
 .monaco-editor,
 .monaco-editor .view-lines,

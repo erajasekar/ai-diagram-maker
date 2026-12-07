@@ -40,6 +40,7 @@ function main() {
       console.log(`Max LLM Retry: ${rawConfig.NEXT_PUBLIC_MAX_LLM_D2_CODE_RETRY}`);
       console.log(`Anthropic API Key: ${rawConfig.ANTHROPIC_API_KEY ? '✓ Set' : '✗ Missing'}`);
       console.log(`OpenAI API Key: ${rawConfig.OPENAI_API_KEY ? '✓ Set' : '✗ Missing'}`);
+      console.log(`Sunset Mode: ${rawConfig.NEXT_PUBLIC_SUNSET_MODE ? 'Enabled' : 'Disabled'}`);
       
     } catch (error) {
       console.log('❌ Error displaying configuration:', error);

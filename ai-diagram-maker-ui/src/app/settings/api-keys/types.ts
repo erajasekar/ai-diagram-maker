@@ -27,6 +27,8 @@ export interface ApiKeysListProps {
   error: string | undefined
   onRetry: () => void
   onCreateClick: () => void
+  /** Sunset mode: new API keys can't be created */
+  createDisabled?: boolean
   onRevoke: (key: ApiKeyRecord) => void
   onActivate: (key: ApiKeyRecord) => void
   onDelete: (key: ApiKeyRecord) => void

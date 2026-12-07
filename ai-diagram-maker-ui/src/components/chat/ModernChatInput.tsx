@@ -17,6 +17,7 @@ import { useCreditDetails } from "@/hooks/useCredits";
 import { cn } from "@/lib/utils";
 import { PricingModal } from "@/components/pricing/PricingModal";
 import { recordUpgradeClickAction } from "@/app/actions/user-event-actions";
+import { isSunsetModeEnabled } from "@/lib/sunset";
 import { ChatCreditDisplay } from "./ChatCreditDisplay";
 import { DiagramTypeSelector } from "./DiagramTypeSelector";
 import { DiagramLlmModelSelect } from "./DiagramLlmModelSelect";
@@ -149,7 +150,11 @@ export const ModernChatInput = ({
 
   const getPlaceholderText = () => {
     if (creditsLoading) return "Loading...";
-    if (!hasCredits) return "Free credits used. Upgrade to keep creating more diagrams. ";
+    if (!hasCredits) {
+      return isSunsetModeEnabled()
+        ? "Credits used. Purchases are closed because AI Diagram Maker shuts down on Dec 31, 2026."
+        : "Free credits used. Upgrade to keep creating more diagrams. ";
+    }
     return "Describe your diagram... (Enter to send, Shift+Enter for new line)";
   };
 

@@ -29,6 +29,7 @@ import {
     appMarketingDialogTitleClass,
     pricingModalDialogContentClassName,
 } from "@/lib/constants/app-dialog-styles";
+import { isSunsetModeEnabled, SUNSET_COPY, SUNSET_SHUTDOWN_DATE } from "@/lib/sunset";
 
 interface PricingModalProps {
     open: boolean;
@@ -65,6 +66,33 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
         });
         window.open(LEMONSQUEEZY_PAYG_SHARED_CHECKOUT_URL, "_blank");
     };
+
+    // Sunset mode: no plans, tiers or checkout links at all.
+    if (isSunsetModeEnabled()) {
+        return (
+            <Dialog open={open} onOpenChange={onOpenChange}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className={appMarketingDialogTitleClass}>
+                            {SUNSET_COPY.purchaseClosedTitle}
+                        </DialogTitle>
+                        <DialogDescription className={appMarketingDialogDescriptionClass}>
+                            {SUNSET_COPY.purchaseClosedBody}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <p className="text-sm text-muted-foreground">
+                        Your current plan features stay active until {SUNSET_SHUTDOWN_DATE}. Export the diagrams
+                        you want to keep before then.
+                    </p>
+                    <div className="flex justify-end">
+                        <Button variant="outline" onClick={() => onOpenChange(false)}>
+                            Close
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        );
+    }
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>

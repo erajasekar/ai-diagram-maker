@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
-import { findOrCreateUser } from '@/prisma/userFunctions'
+import { findOrCreateUser, findUserById } from '@/prisma/userFunctions'
 import { config } from '@/lib/config'
 import { createDefaultWorkspace } from '@/prisma/workspaceFunctions'
 import { createLoopsContact } from '@/lib/loops'
@@ -32,6 +32,21 @@ export async function GET(request: Request) {
       })
       authError = error?.message ?? null
       authenticatedUser = data.user ?? null
+    }
+
+    if (!authError && authenticatedUser && config.sunset.enabled) {
+      // Sunset mode: only existing accounts may sign in. Backup to the Supabase
+      // "Allow new users to sign up" setting. Prisma user id === Supabase auth id.
+      let existingUser = null
+      try {
+        existingUser = await findUserById(authenticatedUser.id)
+      } catch (lookupError) {
+        console.error('Sunset mode: error looking up user during auth callback:', lookupError)
+      }
+      if (!existingUser) {
+        await supabase.auth.signOut()
+        return NextResponse.redirect(`${origin}/login?closed=1`)
+      }
     }
 
     if (!authError && authenticatedUser) {

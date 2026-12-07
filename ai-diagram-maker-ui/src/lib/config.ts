@@ -12,6 +12,7 @@
  */
 
 import { buildDiagramLlmOptionsFromEnv, getDefaultDiagramLlmChoice } from '@/lib/llm-model-options';
+import { SUNSET_SHUTDOWN_DATE } from '@/lib/sunset';
 
 // Environment variable schema with validation
 interface EnvironmentConfig {
@@ -55,6 +56,9 @@ interface EnvironmentConfig {
 
   // Pricing and Subscription Management
   NEXT_PUBLIC_PRICING_PAGE_URL: string;
+
+  // Sunset mode (product shutdown): blocks new sign-ups, purchases and API keys
+  NEXT_PUBLIC_SUNSET_MODE: boolean;
 
   // Analytics Configuration
   NEXT_PUBLIC_GTM_ID?: string;
@@ -171,6 +175,7 @@ function loadConfig(): EnvironmentConfig {
 
       // Pricing and Subscription Management (build-time placeholders)
       NEXT_PUBLIC_PRICING_PAGE_URL: 'https://placeholder-pricing.com',
+      NEXT_PUBLIC_SUNSET_MODE: process.env.NEXT_PUBLIC_SUNSET_MODE === 'true',
 
       // Analytics (build-time placeholders)
       NEXT_PUBLIC_GTM_ID: undefined,
@@ -262,6 +267,9 @@ function loadConfig(): EnvironmentConfig {
 
     // Pricing and Subscription Management
     NEXT_PUBLIC_PRICING_PAGE_URL: process.env.NEXT_PUBLIC_PRICING_PAGE_URL || '/pricing',
+
+    // Sunset mode
+    NEXT_PUBLIC_SUNSET_MODE: parseBoolean(process.env.NEXT_PUBLIC_SUNSET_MODE, false),
 
     // Analytics Configuration
     NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
@@ -520,6 +528,15 @@ class ConfigProxy {
     const cfg = getConfig();
     return {
       pricingPageUrl: cfg.NEXT_PUBLIC_PRICING_PAGE_URL,
+    };
+  }
+
+  // Sunset mode (product shutdown)
+  get sunset() {
+    const cfg = getConfig();
+    return {
+      enabled: cfg.NEXT_PUBLIC_SUNSET_MODE,
+      shutdownDate: SUNSET_SHUTDOWN_DATE,
     };
   }
 

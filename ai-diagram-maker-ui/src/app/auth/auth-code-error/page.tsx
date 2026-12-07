@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { AlertCircle } from 'lucide-react'
+import { isSunsetModeEnabled, SUNSET_COPY } from '@/lib/sunset'
 
 export default function AuthCodeError() {
   return (
@@ -15,6 +16,11 @@ export default function AuthCodeError() {
           <p className="mt-2 text-sm text-gray-600">
             Sorry, we couldn&apos;t log you in. There was an issue with the authentication process.
           </p>
+          {isSunsetModeEnabled() && (
+            <p className="mt-4 text-sm text-gray-700">
+              <strong>{SUNSET_COPY.signupClosedTitle}</strong> {SUNSET_COPY.signupClosedBody}
+            </p>
+          )}
         </div>
         
         <div className="mt-8 space-y-4">

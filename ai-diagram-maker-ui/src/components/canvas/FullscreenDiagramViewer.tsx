@@ -107,7 +107,7 @@ export const FullscreenDiagramViewer = ({
   }, []);
 
   return (
-    <div className="fixed inset-0 top-16 z-50 bg-background">
+    <div className="fixed inset-0 top-[calc(4rem+var(--sunset-banner-height,0px))] z-50 bg-background">
       {/* Header with controls */}
       <div className="absolute top-0 left-0 right-0 h-16 bg-background/95 backdrop-blur-sm border-b border-border flex items-center justify-center px-6 z-10">
         <h2 className="text-lg font-semibold text-foreground absolute left-1/2 -translate-x-1/2 truncate max-w-sm">

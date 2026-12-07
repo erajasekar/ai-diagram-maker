@@ -6,6 +6,7 @@ import { useCreditDetails, useCanPerformAction } from '@/hooks/useCredits'
 import { CreditSyncService } from '@/lib/client/credit-sync'
 import { SUBSCRIPTION_PLAN_CONSTANTS } from '@/prisma/constants'
 import { config } from '@/lib/config'
+import { isSunsetModeEnabled, SUNSET_COPY } from '@/lib/sunset'
 import { getUserPlanAction, getCustomerPortalUrlAction } from '@/app/actions/dashboard-actions'
 import {
   recordSubscriptionCancelReasonAction,
@@ -248,6 +249,7 @@ export default function AccountContent() {
                 
                 {/* Plan Management Button */}
                 {planName === SUBSCRIPTION_PLAN_CONSTANTS.BASIC_PLAN_NAME ? (
+                  isSunsetModeEnabled() ? null : (
                   <Button asChild variant="secondary">
                     <a
                       href={config.pricing.pricingPageUrl}
@@ -262,6 +264,7 @@ export default function AccountContent() {
                       <ExternalLink className="w-4 h-4 ml-2" />
                     </a>
                   </Button>
+                  )
                 ) : subscriptionId ? (
                   <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     <Button
@@ -565,7 +568,11 @@ export default function AccountContent() {
                     {hasCredits ? 'Active' : 'Credits Exhausted'}
                   </Badge>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {hasCredits ? 'Your account is ready to use' : 'Upgrade to continue creating diagrams'}
+                    {hasCredits
+                      ? 'Your account is ready to use'
+                      : isSunsetModeEnabled()
+                        ? SUNSET_COPY.accountPurchasesClosed
+                        : 'Upgrade to continue creating diagrams'}
                   </p>
                 </CardContent>
               </Card>

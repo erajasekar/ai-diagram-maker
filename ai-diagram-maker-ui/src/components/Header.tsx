@@ -18,7 +18,7 @@ interface HeaderProps {
 
 export default function Header({ user, showBackButton = false, backHref = "/dashboard", hideNewDiagramButton = false }: HeaderProps) {
   return (
-    <header className="bg-gradient-to-r from-[#1798A3] to-[#355CA8] dark:from-[#0d7377] dark:to-[#1e3a8a] shadow-lg sticky top-0 z-50">
+    <header className="bg-gradient-to-r from-[#1798A3] to-[#355CA8] dark:from-[#0d7377] dark:to-[#1e3a8a] shadow-lg sticky top-[var(--sunset-banner-height,0px)] z-50">
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Left side - Logo and optional back button */}

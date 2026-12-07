@@ -8,9 +8,12 @@ import { CreateApiKeyDialog } from './api-keys/CreateApiKeyDialog'
 import { NewApiKeyDialog } from './api-keys/NewApiKeyDialog'
 import { ApiKeyConfirmationDialogs } from './api-keys/ApiKeyConfirmationDialogs'
 import { API_KEYS_COPY } from './api-keys/constants'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { isSunsetModeEnabled, SUNSET_COPY } from '@/lib/sunset'
 
 export function ApiKeysSection() {
   const api = useApiKeys()
+  const createDisabled = isSunsetModeEnabled()
 
   return (
     <div className="space-y-6">
@@ -19,11 +22,19 @@ export function ApiKeysSection() {
           <Key className="w-5 h-5 text-primary" />
           {API_KEYS_COPY.sectionTitle}
         </h2>
-        <Button onClick={api.openCreateDialog} className="gap-2">
+        <Button onClick={api.openCreateDialog} disabled={createDisabled} className="gap-2">
           <Plus className="w-4 h-4" />
           {API_KEYS_COPY.createButton}
         </Button>
       </div>
+
+      {createDisabled && (
+        <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+          <AlertDescription className="text-amber-900/90">
+            {SUNSET_COPY.apiKeyCreationClosed} Existing keys keep working until then.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <ApiKeysList
         keys={api.keys}
@@ -31,6 +42,7 @@ export function ApiKeysSection() {
         error={api.error}
         onRetry={api.retry}
         onCreateClick={api.openCreateDialog}
+        createDisabled={createDisabled}
         onRevoke={api.openRevokeDialog}
         onActivate={api.openActivateDialog}
         onDelete={api.openDeleteDialog}

@@ -1,11 +1,26 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { Suspense, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Mail, Loader2, Github } from 'lucide-react'
+import { Mail, Loader2, Github, AlertCircle, Info } from 'lucide-react'
 import Link from 'next/link'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { isSunsetModeEnabled, SUNSET_COPY } from '@/lib/sunset'
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
+  )
+}
+
+function LoginPageContent() {
+  const sunsetMode = isSunsetModeEnabled()
+  const searchParams = useSearchParams()
+  const signupClosed = sunsetMode && searchParams.get('closed') === '1'
+
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const [isGitHubLoading, setIsGitHubLoading] = useState(false)
   const [isEmailLoading, setIsEmailLoading] = useState(false)
@@ -92,9 +107,27 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-900">Get Started</h2>
-            <p className="mt-2 text-gray-600">Sign in to start creating amazing diagrams</p>
+            <h2 className="text-2xl font-bold text-gray-900">{sunsetMode ? 'Sign in' : 'Get Started'}</h2>
+            <p className="mt-2 text-gray-600">
+              {sunsetMode ? 'Existing accounts only' : 'Sign in to start creating amazing diagrams'}
+            </p>
           </div>
+
+          {signupClosed && (
+            <Alert variant="destructive" className="mb-4 border-red-200 bg-red-50">
+              <AlertCircle />
+              <AlertTitle className="line-clamp-none">{SUNSET_COPY.signupClosedTitle}</AlertTitle>
+              <AlertDescription>{SUNSET_COPY.signupClosedBody}</AlertDescription>
+            </Alert>
+          )}
+
+          {sunsetMode && (
+            <Alert className="mb-6 border-amber-200 bg-amber-50 text-amber-900">
+              <Info />
+              <AlertTitle className="line-clamp-none">{SUNSET_COPY.loginNoticeTitle}</AlertTitle>
+              <AlertDescription className="text-amber-900/90">{SUNSET_COPY.loginNoticeBody}</AlertDescription>
+            </Alert>
+          )}
 
           <div className="space-y-3 ">
             <button

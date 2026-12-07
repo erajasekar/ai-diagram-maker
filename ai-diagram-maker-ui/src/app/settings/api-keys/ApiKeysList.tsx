@@ -15,6 +15,7 @@ export function ApiKeysList({
   error,
   onRetry,
   onCreateClick,
+  createDisabled = false,
   onRevoke,
   onActivate,
   onDelete,
@@ -69,7 +70,7 @@ export function ApiKeysList({
                 {API_KEYS_COPY.emptyDescription}
               </p>
             </div>
-            <Button onClick={onCreateClick} className="gap-2">
+            <Button onClick={onCreateClick} disabled={createDisabled} className="gap-2">
               <Plus className="w-4 h-4" />
               {API_KEYS_COPY.createButton}
             </Button>
